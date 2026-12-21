@@ -90,16 +90,27 @@ replace ``--release`` with ``--debug``.
    ardora --release -u Cmdenv -c AcousticToWired -r 0
    ardora --release -u Cmdenv -c AcousticToRadio -r 0
 
-The buoy sits 150 m above the sensor. At 1,500 m/s, sound takes 100 ms
-to cover that distance. The buoy must also receive the complete frame
-before its gateway can send a new UDP datagram to shore.
+Before comparing the runs, predict which events should occur at the
+same time. Both sensors send at **1 s**. Sound takes 100 ms to travel
+150 m at 1,500 m/s, but the buoy needs the complete frame before it
+can forward the reading.
 
-In each 15 s reference run, the gateway accepted and submitted one
-record. The shore application counted one unique reading with 11 bytes
-of payload. It arrived at **2.384019 s** over Ethernet and **2.384893 s**
-over the unit-disk radio. The difference was **0.874 ms**, less than
-one hundredth of the acoustic travel time alone. These runs tell you
-little about a busy buoy because only one record entered the queue.
+To follow the packet, add ``--cmdenv-express-mode=false`` to each command
+and look for events at ``sensor.app[0]``, ``buoy.app[0]`` and ``shore.app[0]``.
+The event log gives simulation times. Subtract the creation time to get
+the delivery delay.
+
+* **At the buoy**, both runs receive and forward the reading at 3.384 s.
+  The underwater leg took 3.384 − 1 = **2.384 s**.
+* **At shore over Ethernet**, the reading arrives at 3.384019 s.
+  The end-to-end delay is **2.384019 s**.
+* **At shore over radio**, it arrives at 3.384893 s.
+  The end-to-end delay is **2.384893 s**.
+
+Switching to radio added about **0.874 ms**. In each 15 s run the buoy
+accepted and submitted one record, and shore counted one unique reading
+with 11 bytes of payload. With only one reading, neither run tells you
+how long a second reading would wait behind the first.
 
 If the reading is missing, find the last event you can confirm.
 

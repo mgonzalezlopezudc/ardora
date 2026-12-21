@@ -50,47 +50,49 @@ interface, matching the point-to-point topology:
    *.radioMedium.mediumLimitCache.maxTransmissionDuration = 4s
    *.radioMedium.backgroundNoise.power = -100dBm
 
-Let us verify the exact airtime budget by hand. Starting from a 72-byte UDP
-payload, each layer adds its own header:
+Why does a 72-byte payload take more than a second to send at
+1,000 bit/s? The modem also sends 8 bytes of UDP header, 20 of IPv4,
+23 of acoustic MAC and 12 of physical header. That adds **63 bytes**
+to every packet in this example.
 
-* UDP header: 8 bytes
-* IPv4 header: 20 bytes
-* Acoustic MAC header: 23 bytes
-* Physical header: 12 bytes
+The complete frame carries 135 × 8 = 1,080 bits. Sending those bits
+takes 1.080 s. The preamble takes another 0.100 s, bringing the total
+to **1.180 s**. If you reduce the bit rate or increase the payload,
+check that ``mediumLimitCache.maxTransmissionDuration`` still covers
+the longest frame.
 
-The resulting 135 bytes (:math:`1{,}080\text{ bits}`) require
-:math:`1{,}080 / 1{,}000 = 1.080\text{ s}` at :math:`1{,}000\text{ bit/s}`.
-Adding the :math:`0.100\text{ s}` physical preamble gives a total frame
-duration of :math:`T_{\text{tx}} = 1.180\text{ s}`. Over an idle 150 m path
-(:math:`T_{\text{prop}} = 0.100\text{ s}`), a packet starting at ``1.000 s``
-finishes arriving at ``2.280 s``. Whenever you lower the bit rate or enlarge
-the payload, verify that ``mediumLimitCache.maxTransmissionDuration`` still
-exceeds your longest frame—otherwise the medium's spatial/temporal cache will
-warn or reject the transmission.
+What does a second packet cost?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Electrical energy accounting
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Suppose the sensor splits its 72 bytes into two 36-byte reports.
+The payload stays the same, but the sensor sends the 63 bytes of
+headers and the preamble twice. Predict how much longer it transmits.
 
-A battery powers the modem even while it listens. To measure that cost
-separately from the cost of sending data, run ``Listening``, ``OneReport`` and
-``TwoReports`` in ``showcases/acousticenergy``. All three configurations span a
-5-second observation window, and the last two deliver the exact same 72 useful
-bytes—either in one packet or split across two:
+* One packet occupies the transmitter for 1.180 s.
+* Each smaller packet takes (36 + 63) × 8 / 1,000 + 0.100 = 0.892 s.
+  Two take 1.784 s, an extra **0.604 s**.
 
-* **Listening only:** 5.0 s at :math:`0.1\text{ W}` consumes **0.5000 J**.
-* **OneReport:** Replacing 1.18 s of :math:`0.1\text{ W}` listening with
-  :math:`1.0\text{ W}` transmission adds :math:`1.18 \times (1.0 - 0.1) = 1.062\text{ J}`,
-  bringing the total to **1.5620 J**.
-* **TwoReports:** Splitting the 72 bytes into two packets pays the full
-  preamble, PHY, MAC, IPv4, and UDP overhead *twice*, pushing consumption to
-  **2.1056 J**.
+Run ``Listening``, ``OneReport`` and ``TwoReports`` in
+``showcases/acousticenergy``. The sensor draws 0.1 W while listening
+and 1.0 W while transmitting. Each second of transmission replaces
+one second of listening, adding 0.9 J to the listening baseline.
 
-In general, compute electrical energy by integrating the transceiver's
-state-dependent electrical power over time,
+1. In ``Listening``, the sensor uses 5 × 0.1 = **0.5000 J**.
+2. In ``OneReport``, it uses 0.5000 + 1.180 × 0.9 = **1.5620 J**.
+3. In ``TwoReports``, it uses 0.5000 + 1.784 × 0.9 = **2.1056 J**.
+   Splitting the report costs the sensor **0.5436 J** in this setup.
+
+Check ``powerConsumption:timeavg`` on ``sensor.energyStorage``. Multiply
+the mean power by the 5 s run length. For example, ``OneReport``
+records 0.3124 W, giving 1.5620 J. The last recorded battery sample
+can precede the end of the run and miss part of the final listening
+interval.
+
+For a modem that also receives data, include each state it visits.
+For three states the calculation is
 :math:`E = P_{\text{tx}} T_{\text{tx}} + P_{\text{rx}} T_{\text{rx}} + P_{\text{idle}} T_{\text{idle}}`.
-Never substitute the radio's acoustic propagation transmit power for battery
-draw: doing so ignores modem electronics efficiency and the dominant cost of
-continuous idle listening.
+Use the electrical power drawn by the modem. The acoustic power
+emitted into the water describes the signal reaching other nodes.
 
 Physics of underwater acoustic channels
 ---------------------------------------
@@ -216,14 +218,15 @@ plugging in your own sea-trial table.
 Point an underwater optical link
 --------------------------------
 
-When an autonomous underwater vehicle (AUV) hovers within a few meters of a
-seabed node, an underwater optical wireless link can deliver megabits per
-second at a fraction of the acoustic energy per bit—provided the beam is
-accurately aimed and the water is clear enough.
+A vehicle is 10 m from a sensor and the optical receiver reports
+nothing. Check two things before increasing transmit power. How much
+light survives the trip through the water? Is the receiver facing
+the source?
 
-Optical attenuation in seawater follows the **Beer–Lambert law**, where
-absorption and scattering combine into a single beam extinction coefficient
-:math:`c` (in :math:`\text{m}^{-1}`):
+The Beer–Lambert law describes the first effect. The extinction
+coefficient :math:`c` combines absorption and scattering. Here
+:math:`c` is measured in inverse meters and :math:`d` is the distance
+in meters.
 
 .. math::
 
@@ -231,11 +234,10 @@ absorption and scattering combine into a single beam extinction coefficient
    \quad\Longleftrightarrow\quad
    L_{\text{ext,dB}}(d) = 10\log_{10}\!\left(e^{c d}\right) \approx 4.343\,c\,d
 
-Because extinction grows linearly in decibels with distance, optical links are
-dramatically sensitive to water clarity: clear ocean water
-(:math:`c \approx 0.15\text{ m}^{-1}`) loses about 6.5 dB over 10 m, whereas
-turbid harbor water (:math:`c \approx 1.2\text{ m}^{-1}`) loses more than 52 dB
-over the same 10 m.
+Try two values at 10 m. With :math:`c = 0.15\text{ m}^{-1}`,
+extinction costs about 6.5 dB. With :math:`c = 1.2\text{ m}^{-1}`,
+it costs about 52.1 dB. These examples isolate water clarity. They
+exclude the effect of beam spread and receiver orientation.
 
 .. figure:: maritime/optical-attenuation.svg
    :width: 100%
@@ -245,9 +247,9 @@ over the same 10 m.
    types. Beyond a few tens of meters—or a few meters in turbid water—optical
    loss overtakes any practical link margin.
 
-Geometry is equally unforgiving. A transmitter with beam half-angle
-:math:`\theta` illuminates a circular footprint of radius
-:math:`r = d \tan\theta` at distance :math:`d`:
+Now check alignment. At an axial distance :math:`d` along the beam,
+a transmitter with half-angle :math:`\theta` illuminates a circle
+of radius :math:`r = d\tan\theta` in the plane perpendicular to the beam.
 
 .. figure:: maritime/beam.svg
    :width: 100%

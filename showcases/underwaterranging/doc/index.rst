@@ -145,48 +145,47 @@ vectors of length 4 m, forming a well-conditioned non-coplanar 3D geometry.
    :ned:`UnderwaterDbr`, gating forwarding over the separate data
    ``acousticMedium``.
 
-The position estimator retains observations up to five seconds old, so its
-validity depends on the timestamps of the measurements currently in hand.
-Halting an anchor stops new replies immediately, yet previously accepted
-measurements remain usable until they expire. Conversely, restarting an anchor
-does not restore the fix instantaneously—the estimator must wait for the next
-completed ranging exchange. Comparing the fix-validity bars in the timeline
-figure against the anchor outage window shows both lag effects directly.
+An anchor can stop answering while the relay still has a usable fix.
+The estimator accepts ranges up to five seconds old. A newer failed
+exchange can invalidate a range sooner. To tell which happened, compare
+the last valid estimate's ``expiry_tick`` in the CSV with the time of
+the next ``ranging deadline`` event in the Cmdenv log.
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini
    :lines: 105-118
 
-In ``DbrLive``, a local adapter exposes the position estimator's depth to the
-forwarding application in the configured coordinate frame. Although the literal
-4 m depth value also appears in ``DbrReplayBias``, the two cases diverge during
-the outage: when live input is enabled, the static fallback value cannot
-substitute for an expired fix.
-
-**Evaluate availability separately from accuracy.** Integrating the duration for
-which a valid fix exists and dividing by the 10 s simulation length yields fix
-availability; depth error is meaningful only over those valid intervals, since a
-missing fix has no numerical error to average. Reporting only depth error would
-conceal nearly half of the experiment, while reporting only delivery count
-would paradoxically reward an 86 m survey bias.
+The adapter passes a valid depth estimate to the forwarding application.
+Both ``DbrReplayBias`` and ``DbrLive`` specify 4 m, but only the replay
+keeps that estimate available throughout the run. The live relay stops
+forwarding when it loses its fix.
 
 Follow the gap
 --------------
 
-The source emits one observation every 2 s starting at 2.43 s. Record 0 arrives
-before the first four-anchor fix completes at 2.562 s and is dropped. With the
-fix active, the relay forwards record 1 at 5.300 s. Meanwhile, one anchor stops
-at 3.472 s and restarts at 6.472 s; its cached range expires at 5.743 s,
-invalidating the fix until the next full cycle completes at 8.215 s—too late for
-record 2. Finally, record 3 arrives during the restored fix window and reaches
-the sink at 9.370 s. Both delivered records experience an end-to-end delay of
-0.94 s.
+The source sends four readings at 2 s intervals, starting at 2.430 s.
+Use the sequence numbers in ``DbrLive-#0.csv`` to follow them. Divide
+the timestamps in ticks by one billion to get seconds for this run.
 
-**Try a prediction.** Hold the biased 4 m depth constant while removing the
-availability gap—which missing sequence numbers should reappear? Comparing the
-delivered sequence numbers in ``DbrReplayBias`` (all four) against ``DbrLive``
-(only records 1 and 3) cleanly separates position availability from position
-accuracy.
+* **Reading 0** reaches the relay before it has a position. The fourth
+  range arrives at 2.562 s, too late to forward this reading.
+* **Reading 1** gets through. Anchor 0 stops at 3.472 s, but the relay
+  still has a fix when it forwards the reading at 5.300 s. The sink
+  receives it at 5.370 s.
+* **Reading 2** arrives during the gap. To see what caused it, add
+  ``--cmdenv-express-mode=false`` to the run. At 5.743 s a request
+  times out and the estimator marks that anchor's range unavailable.
+  The preceding estimate had an expiry time of 7.844 s. The timeout
+  invalidated the fix more than two seconds early.
+* **Reading 3** gets through. Anchor 0 restarts at 6.472 s, but the
+  relay needs a new reply. It regains its fix at 8.215 s and the sink
+  receives the last reading at 9.370 s.
+
+Both delivered readings took 0.940 s to reach the sink. That delay
+tells you nothing about readings 0 and 2. Report how often the relay
+had a valid fix and how far that fix was from the true position.
+Here the relay had a fix for about half of the 10 s run, and its depth
+was wrong by 86 m whenever a fix was available.
 
 Run the comparison
 ------------------

@@ -5,12 +5,12 @@ Delay-tolerant bundle delivery
 
 A mooring creates a reading at 1 s. A survey vessel collects it at 5 s
 and reaches coastal radio coverage at 25 s. By then the vessel has
-left the mooring behind. Where does the reading spend those 20 seconds?
+left the mooring behind. Can it still deliver the reading?
 
 The vessel stores the reading and carries it to the next **contact**,
-a time interval when it can send data to another node. The reading's
-lifetime starts at creation. With a 15 s lifetime it expires at 16 s,
-while the vessel is still at sea.
+a time interval when it can send data to another node. The vessel waits
+20 s, but the reading is already **24 s old** when that contact opens.
+A 15 s lifetime would be too short.
 
 **Delay-Tolerant Networking (DTN)** and the **Bundle Protocol Version 7 (BPv7,
 RFC 9171)** use **store-carry-forward** delivery. Each bundle carries a
@@ -44,28 +44,25 @@ counts, expired records, and retained storage bytes at each node.
    *.sensor.app[0].routes = "dtn://sink/app 0"
    *.sensor.app[0].contacts = "0 5 10"
 
-Each line plays a distinct architectural role:
+Read the three settings together. Peer ``0`` is the relay's ``ppp0``
+address on UDP port ``9020``. The route sends bundles for
+``dtn://sink/app`` to that peer. The contact lets the sensor transmit
+to the relay from 5 to 10 s.
 
-* ``routes`` maps the final application destination EID (``dtn://sink/app``) to
-  local peer index ``0``.
-* ``peers`` binds peer index ``0`` to a concrete convergence-layer endpoint:
-  the relay's ``ppp0`` address, UDP port ``9020``, and a 93-byte IPv4 payload
-  budget.
-* ``contacts`` opens a transmission window to peer ``0`` from ``5 s`` to
-  ``10 s``.
+**Will the bundle fit?** The last number in ``peers``, 93, is the path
+maximum transmission unit (MTU) in bytes. It covers the whole IP
+datagram. The 59-byte bundle needs 8 bytes for UDP and 20 for IPv4,
+so it uses 87 of the 93 bytes. Include PPP framing separately when
+calculating transmission time on the wire.
 
-In this scenario, a 59-byte encoded bundle plus 28 bytes of UDP (8 B) and IPv4
-(20 B) headers totals 87 bytes, fitting cleanly within the 93-byte IP budget
-(remember to add PPP framing overhead separately when computing wire
-serialization time).
+**Will it last?** In ``Expired``, the bundle reaches its 15,000 ms
+lifetime at 16.000 s. ARDORA checks bundle age in whole milliseconds
+and expires the bundle when its age **exceeds** its lifetime. The first
+such instant is **16.001 s**. The second contact opens at 25 s.
 
-In ``Expired``, the source creates a bundle at ``1.000 s`` with a lifetime of
-``15,000 ms``. Because age is checked in whole milliseconds, the bundle's age
-equals its lifetime at ``16.000 s`` and it first expires at ``16.001 s``—well
-before the relay's second contact opens at ``25 s``. Notice that if both the
-source and the relay retain copies, the *same* logical bundle can expire in
-multiple stores; always count distinct application identities at the sink when
-measuring delivery ratio.
+Look for ``bundle expiry`` in the event log. Both the sensor and the
+relay expire a copy at 16.001 s. Those two events describe one bundle.
+Count distinct readings at the sink when measuring delivery.
 
 .. figure:: maritime/qtenv-dtncollection.png
    :width: 72%
@@ -78,30 +75,39 @@ measuring delivery ratio.
 Choose a forwarding policy
 --------------------------
 
-How should a bundle agent decide whether to spend a scarce contact window?
-``showcases/dtncollection`` compares four classic DTN forwarding policies on
-identical workloads—first when the second contact arrives on time, and then
-with the ``Late`` suffix when the second contact opens *after* bundle expiry:
+At 5 s the sensor can send a bundle to the relay. The relay's next
+contact with shore opens at 42 s, after the bundle expires. Would you
+spend the energy on the first transmission?
 
-* **Static forwarding (``CollectionStatic``):** Follows a fixed next-hop table
-  without checking whether downstream contacts will open before expiry.
-* **Blind / Epidemic replication (``CollectionBlind``):** Replicates bundles
-  onto every available outgoing contact, maximizing delivery chances in
-  unpredictable networks at the cost of heavy channel and buffer overhead.
-* **Spray-and-Wait (``CollectionSpray``):** Attaches a finite replication
-  budget (here four credits and two attempts), bounding network load without
-  needing a schedule of future contacts.
-* **Scheduled / Contact-Plan forwarding (``CollectionScheduled``):** Evaluates
-  a directed graph of known future contacts (in the spirit of Contact Graph
-  Routing) and checks whether an end-to-end path can deliver the bundle
-  *before* its expiry timestamp.
+Run the four ``Collection`` configurations in ``showcases/dtncollection``,
+then repeat each with the ``Late`` suffix. These runs use a **40 s**
+lifetime. The bundle starts at 1 s and expires at 41.001 s. The first
+contact stays at 5–10 s. The second moves from 25–30 s to 42–44 s.
 
-When comparing policies, inspect **source submitted bytes** even in runs where
-zero bundles reach shore: in ``CollectionScheduledLate``, the source sees from
-the contact plan that the relay's late contact misses the deadline and avoids
-wasting the first transmission altogether! Keep in mind that each agent plans
-locally and cannot reserve capacity on another node, so multiple senders can
-still contend for the same attractive contact.
+* ``CollectionStatic`` follows a fixed next hop. The sensor knows when
+  it can reach the relay but does not check the relay's onward contact.
+* ``CollectionBlind`` offers a copy at each outgoing opportunity.
+  The sensor has only one outgoing peer in this topology.
+* ``CollectionSpray`` limits replication with four copy credits and
+  up to two attempts. Its transfer includes a 24-byte credit header.
+* ``CollectionScheduled`` checks the planned contacts along the route.
+  The sensor can decline the first transmission if no route arrives
+  before expiry.
+
+In run 0, the receiver's agent reports ``delivered = 1`` for every
+on-time case and ``delivered = 0`` for every late case. Did all four
+policies make the same decision?
+
+Check ``submittedBytes`` on ``sensor.app[0].cla`` in the **late** runs.
+Static and blind forwarding each submit 59 bytes. Spray submits
+83 bytes including its credit header. Scheduled forwarding submits
+**zero bytes**. Only the scheduled policy uses the second contact's
+timing to avoid the first transmission. These counts exclude UDP, IP
+and link headers.
+
+The plan predicts an opportunity. It does not reserve capacity at
+the relay. With several sources, their bundles can still compete
+for the same contact.
 
 Scheduled bundle forwarding with a contact plan
 -----------------------------------------------
@@ -146,28 +152,33 @@ Follow these modeling rules when authoring contact plans:
 Bound storage, fragmentation, and status reports
 ------------------------------------------------
 
-:ned:`BundleProtocolAgent` enforces storage caps along two independent axes:
-``maxRecords`` (bundle count) and ``maxStoredBytes`` (total memory). A burst of
-tiny sensor readings can exhaust ``maxRecords`` long before filling
-``maxStoredBytes``. Duplicate-suppression history is bounded separately by
-``maxTombstones``. A local **residence limit** caps how long a bundle may sit
-at a specific relay without altering the global bundle lifetime seen
-downstream.
+If :ned:`BundleProtocolAgent` refuses a new bundle, check which
+resource ran out.
 
-For static UDP forwarding, ``deleteOnNoKnownRoute`` and
-``deleteOnNoTimelyContact`` let you distinguish a missing next hop from a
-contact that opens too late. Optional BPv7 **status reports** (reception,
-forwarding, delivery, and deletion) must be both enabled as agent capabilities
-and requested by the bundle producer—and remember that a generated status
-report is itself a bundle that requires a return route home.
+* ``maxRecords`` limits the number of live bundles. A burst of small
+  readings can reach this limit with space left for more bytes.
+* ``maxStoredBytes`` limits the serialized bundle bytes in storage.
+  A few large bundles can fill that space.
+* ``maxTombstones`` limits the identities retained for duplicate checks.
+  This includes both live bundles and retired ones whose identities
+  the agent still remembers.
 
-When links have small MTUs, enable **bundle fragmentation** via
-``fragmentPayloadBytes`` at the sender and size ``maxReassemblyBytes`` at the
-destination to hold the full original application data unit (ADU). Always
-budget separately for each encoded fragment on the wire and the reassembled ADU
-at the receiver. Fragment forwarding, refragmentation, Hop Count, and Previous
-Node blocks carry profile-specific options—start from a verified whole-bundle
-setup and toggle one feature at a time.
+A local **residence limit** bounds the time a bundle can spend at one
+relay. It leaves the lifetime encoded in the bundle unchanged. For
+static UDP forwarding, use ``deleteOnNoKnownRoute`` for a missing next
+hop and ``deleteOnNoTimelyContact`` for a contact that opens too late.
+
+To trace reception, forwarding, delivery or deletion, enable the
+corresponding status report at the agent and request it at the producer.
+Each report travels as a bundle. If no report comes back, check the
+return route before concluding that the original transfer failed.
+
+For small path MTUs, start with a working whole-bundle transfer.
+Set ``fragmentPayloadBytes`` at the sender and check that each fragment
+fits after encoding. At the destination, ``maxReassemblyBytes`` must
+accommodate the **entire** original application data unit (ADU).
+Check profile support before adding refragmentation, Hop Count or
+Previous Node blocks.
 
 Reliable convergence over TCP (TCPCLv4)
 ---------------------------------------

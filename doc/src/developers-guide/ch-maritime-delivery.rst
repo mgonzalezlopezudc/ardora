@@ -1,11 +1,14 @@
 Observation identity, queues and bundle transport
 =================================================
 
-A radio request, an observation and a bundle have different identifiers.
-Consider source 42, sequence 1. Its acoustic packet can be replaced by a UDP
-datagram at a gateway and encoded again in a bundle. A trace using only the
-OMNeT++ packet ID loses the relationship at the first replacement. Preserve
-the observation header and record the transport identifier at each handoff.
+Source 42 sends reading 1. The buoy receives an acoustic packet,
+creates a new UDP datagram and later sends the reading in a bundle.
+Which ID should you search for in the shore log?
+
+Follow **source 42, sequence 1** throughout the trace. At each handoff,
+record the new transport identifier alongside that pair. The packet
+ID helps you follow a single packet, while the observation pair lets
+you connect packets that carry the same reading.
 
 Read the observation without consuming it
 -----------------------------------------
@@ -37,12 +40,16 @@ packet`` and a configured payload limit.
                << " age=" << simTime() - created << "\n";
    }
 
-A null result leaves disposal to the caller. A valid header establishes
-structural validity. The receiving service still decides whether the record
-is fresh and fits its queue. Use ``encodeTimestamp()`` and
-``decodeTimestamp()`` for exact nanosecond conversion. At picosecond
-resolution a time of 1,001 ps has no exact representation in the header.
-Rounding it could move the deadline.
+The caller still owns the packet, even when ``readHeader()`` returns
+null. A valid header tells you that the fields and length are
+consistent. The gateway still has to check age and available queue
+space before accepting the record.
+
+Use ``encodeTimestamp()`` and ``decodeTimestamp()`` for exact conversion.
+The header stores whole nanoseconds. At picosecond resolution, 1,001 ps
+falls between two representable timestamps. Rounding down to 1 ns
+would make the reading appear 1 ps older, enough to change an expiry
+decision at the boundary.
 
 For numeric records inspect ``MarineNumericReading`` and
 ``MarineObservationBatch``. Preserve item sequence and generation time when
@@ -53,7 +60,8 @@ partial object and a final UDP port with no listening application.
 Connect a new input
 -------------------
 
-Two existing adapters illustrate different ownership rules.
+First ask whether the incoming event already represents a timestamped
+observation. That determines whose clock starts the age calculation.
 
 * :ned:`MarineJanusEventMapper` creates a new observation upon validated
   reception, using the current time. :ned:`MarineJanusUdpForwarder` sends
@@ -96,12 +104,17 @@ both networks.
 Preview a service decision before removing a record
 ---------------------------------------------------
 
-The base :ned:`MarineObservationGateway` maintains queued bytes, count limits,
-expiry and pacing. Its service timer also needs to wake when a record expires
-while every link is closed.
-``MarineMultiBearerGateway::previewExactService()`` evaluates one selected
-queue index. The decision carries the disposition, selected service, time and
-readiness mask. Several scheduling queries can precede one committed action.
+Suppose the service timer fires with a record due to expire in 2 s.
+The satellite link is ready, but the predicted transfer takes 3 s.
+The link passes the readiness check and fails the deadline check.
+Removing the record as soon as the link became ready would prevent
+another service from delivering it in time.
+
+:ned:`MarineObservationGateway` tracks queue limits, expiry and pacing.
+Its timer must wake at expiry even if all links stay closed.
+``MarineMultiBearerGateway::previewExactService()`` evaluates one queue
+entry without removing it. The scheduler may ask several times before
+it acts.
 
 1. Derive a candidate time for each service. Record which services are
    locally ready. The mask uses 1 for UDP, 2 for terrestrial VDE and
@@ -166,10 +179,14 @@ measured link arrival.
 For a transport-only control, :ned:`BundleExampleEndpoint` produces or consumes
 test data without the marine record format. When adding the marine gateway
 back, inspect ``computeDtnLifetimeMillis()`` in
-``applications/maritimedtn/MarineDtnLifetime.h``. It uses complete
-millisecond buckets before the exclusive application deadline. Copying the
-original age budget to a bundle created much later would grant the reading
-extra time.
+``applications/maritimedtn/MarineDtnLifetime.h``. Suppose the buoy creates a bundle at 5.000 s
+for a reading that must expire at 10.000 s. What lifetime should it
+request?
+
+Use **4,999 ms**. At 9.999 s the bundle's age equals that lifetime,
+so it is still valid. At 10.000 s its age exceeds the lifetime and
+the bundle expires. A lifetime of 5,000 ms would let the bundle
+outlive the reading by one millisecond.
 
 For TCPCL, follow ``Tcpclv4StreamFramer`` and ``tcpcl/BundleTcpCla.cc``.
 Exercise partial socket reads and multiple segments in one stream. Keep

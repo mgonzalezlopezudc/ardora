@@ -1,11 +1,15 @@
 Rendering a maritime survey
 ===========================
 
-A single Qtenv frame may cover several changes in vehicle position.
-Conversely, an orbit or a zoom can redraw the same simulated instant
-many times. To preserve the path in both cases, sample the model when
-it emits a signal and draw from the saved data. See :ned:`MaritimeOsgVisualizer`
-for the NED parameters. Here we trace how they affect the scene.
+Pause a survey in Qtenv and orbit the camera. The vehicle's trail
+should keep the same points through every redraw. Now run the
+simulation fast enough for the vehicle to turn between two frames.
+The trail should still show the turn.
+
+Both checks depend on one design choice. Record positions when the
+mobility model emits a signal and draw from those saved positions
+when Qtenv refreshes the view. See :ned:`MaritimeOsgVisualizer` for
+the parameters that control the 3D scene.
 
 .. figure:: maritime/survey-rendering.svg
    :width: 100%
@@ -90,11 +94,17 @@ the view retains its previous transform.
 Connect senders and receivers on the canvas
 -------------------------------------------
 
-In ``MaritimeCanvasVisualizer::receiveSignal()``, application mode pairs
-``packetSent`` and ``packetReceived`` by packet tree ID. Radio mode pairs
-``transmissionStarted`` and ``receptionEnded`` by transmission ID. The
-received frame in the signal details supplies the bit error flag. A
-successful radio reception can precede a destination check at the MAC.
+A radio can receive a frame that the MAC later discards because it
+was addressed to another node. Should the canvas show that exchange?
+The answer depends on which events you pair in
+``MaritimeCanvasVisualizer::receiveSignal()``.
+
+* **Application mode** pairs ``packetSent`` with ``packetReceived`` by
+  packet tree ID. Use it to see which applications received the packet.
+* **Radio mode** pairs ``transmissionStarted`` with ``receptionEnded`` by
+  transmission ID. The received frame in the signal details supplies
+  the bit error flag. This mode can show a reception even when the
+  destination check later fails.
 
 The sender's mobility component ID links each submission to a track.
 The history retains the latest sends for multiple receivers. Each

@@ -270,6 +270,16 @@ class JanusScheduleProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        // Runs 1 and 6 have identical departures. Check which packet took
+        // the slot and why, even when release builds disable ASSERT.
+        if (scenario == ON_TIME || scenario == ON_TIME_EMERGENCY) {
+            bool emergency = scenario == ON_TIME_EMERGENCY;
+            int expectedOutcome = emergency ? JanusMac::REPEAT_EMERGENCY : JanusMac::REPEAT_SENT;
+            if (departures != std::vector<simtime_t>{SimTime(2.2), due} ||
+                applicationData.size() != 2 || applicationData.back() != (emergency ? 20 : 42) ||
+                outcomes != std::vector<int>{expectedOutcome} || outcomeTimes != std::vector<simtime_t>{due})
+                throw cRuntimeError("Scenario %d: unexpected departure, payload or repeat outcome at the deadline", static_cast<int>(scenario));
+        }
         if (scenario != INVALID && scenario != RANGE) {
             ASSERT(!scheduleFlags.empty() && scheduleFlags.front());
             ASSERT(std::count(scheduleFlags.begin(), scheduleFlags.end(), true) == 1);

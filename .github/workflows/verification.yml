@@ -1,0 +1,86 @@
+name: ARDORA verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      native:
+        description: Run the complete native fixture selection after the focused checks
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - run: make check-project check-manual
+
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [release, debug]
+    env:
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: ardora
+      - uses: actions/checkout@v6
+        with:
+          repository: inet-framework/inet
+          ref: fc85ff93b4e1494ed26a991b52deb6c7ee2b463c
+          path: inet
+      - uses: actions/checkout@v6
+        with:
+          repository: omnetpp/omnetpp
+          ref: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f
+          path: omnetpp
+      - run: make -C ardora check-models
+      - uses: ./inet/.github/actions/packages
+      - name: Build matching simulator and model libraries
+        run: |
+          sudo apt-get install -y libssl-dev
+          source "$GITHUB_WORKSPACE/inet/_scripts/github/build-omnetpp.sh"
+          source "$GITHUB_WORKSPACE/inet/_scripts/github/build-inet.sh"
+          cd "$GITHUB_WORKSPACE/ardora"
+          source ./setenv
+          make -j"$(nproc)" MODE="$MODE"
+      - name: Validate receivers and exercise protocol boundaries
+        working-directory: ardora
+        run: |
+          source ../omnetpp/setenv -q
+          source ../inet/setenv -q
+          source ./setenv
+          make validation OUTPUT="$RUNNER_TEMP/validation"
+          tests/run-test tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test \
+            tests/protocol/ais/M13716AisGmskInterference.test \
+            tests/module/AcousticLinkBudget_1.test tests/protocol/janus/JanusScheduledService.test \
+            tests/protocol/maritime/MarineVdeTerGateway.test 2>&1 | tee "$RUNNER_TEMP/focused.log"
+        shell: bash
+      - name: Full native suite
+        if: inputs.native
+        working-directory: ardora
+        run: |
+          source ../omnetpp/setenv -q
+          source ../inet/setenv -q
+          source ./setenv
+          python3 tests/maritime/maritime.py native --mode "$MODE" --output "$RUNNER_TEMP/native"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-${{ matrix.mode }}
+          path: |
+            ${{ runner.temp }}/validation
+            ${{ runner.temp }}/focused.log
+            ${{ runner.temp }}/native

@@ -18,7 +18,9 @@ for (double distance : {0.0, 0.1, 1.0})
 // Evaluate the reference-relative spreading and the Thorp expression in dB
 // (Capacity Scaling Laws for Underwater Networks, Section 2, equations 1–2).
 const double expectedGain = 2.225000101546413e-5;
-ASSERT(std::abs(pathLoss.computeDistancePathLoss(speed, frequency, m(1000)) / expectedGain - 1) < 1e-8);
+const double measuredGain = pathLoss.computeDistancePathLoss(speed, frequency, m(1000));
+if (!(std::abs(measuredGain / expectedGain - 1) < 1e-8))
+    throw cRuntimeError("Unexpected acoustic gain at 1 km: %g", measuredGain);
 ASSERT(pathLoss.computeDistancePathLoss(speed, Hz(10000), m(1000)) > expectedGain);
 ASSERT(pathLoss.computeDistancePathLoss(speed, Hz(13000), m(1000)) < expectedGain);
 

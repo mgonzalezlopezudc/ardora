@@ -37,7 +37,7 @@ these observations prevent it from being mistaken for the strict reader.
 %includes:
 #include <fstream>
 #include <set>
-#include "inet/physicallayer/wireless/acousticimport/vendor/nlohmann/json.hpp"
+#include "ardora/physicallayer/wireless/acousticimport/vendor/nlohmann/json.hpp"
 
 %activity:
 for (auto file : {"valid", "unquoted", "units", "nonfinite", "comment", "line-comment", "trailing", "duplicate", "escaped", "escaped-valid"}) {

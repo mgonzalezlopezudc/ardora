@@ -543,7 +543,7 @@ rows introduced or removed by the change.
 
 The user approved replacing these three fingerprint entries and five
 statistical references on 2026-12-08. The scoped updaters regenerated the
-values above under the [baseline procedure](../../../guide/change-a-baseline.md).
+values above under the [baseline procedure](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/doc/project/guide/change-a-baseline.md).
 The fingerprint changes are in `tests/fingerprint/store.json`, and the
 five scalar files are in the local `statistics/examples/ais/` checkout.
 The verification reruns passed all three fingerprint comparisons and all

@@ -19,6 +19,7 @@ watch :doc:`a shared radio in action <showcases/maritime/radio>`.
    install
    Tutorial <tutorials/maritime/doc/index>
    User guide <doc/src/users-guide/ch-maritime>
+   Researcher’s guide <doc/src/researchers-guide/index>
    Showcases <showcases/maritime/index>
 
 .. toctree::
@@ -26,6 +27,7 @@ watch :doc:`a shared radio in action <showcases/maritime/radio>`.
    :maxdepth: 1
 
    Developer guide <doc/src/developers-guide/ch-maritime>
+   Contributor’s guide <doc/src/contributors-guide/index>
    COMPATIBILITY
    Migration notes <doc/src/migration-guide/index>
 

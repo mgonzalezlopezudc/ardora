@@ -104,6 +104,9 @@ class ImportedOverlapProbe : public cSimpleModule, public cListener
             std::vector<std::string> expected = scenario == 0 ? std::vector<std::string>{"primary"} :
                 scenario == 1 ? std::vector<std::string>{"primary", "secondary"} :
                 std::vector<std::string>{"secondary", "primary"};
+            if (arrivalOrder != expected || wantedPackets != (scenario == 2 ? 0 : 1) ||
+                otherPackets != (scenario == 2 ? 1 : 0))
+                throw cRuntimeError("Incorrect arrival order or packet delivery in overlap scenario %d", scenario);
             ASSERT(arrivalOrder == expected);
             if (scenario == 2) {
                 ASSERT(arrivalStarts.at(0) == SimTime::parse("1.2"));

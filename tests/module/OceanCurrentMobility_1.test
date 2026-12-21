@@ -89,16 +89,10 @@ Buoy and antenna motion passed
 
 %file: check-invalid.py
 import subprocess
-from pathlib import Path
 
-name = "OceanCurrentMobility_1"
-simulator = next(path.resolve() for path in (Path(name + "_dbg"), Path(name), Path("work"), Path("../work"))
-                 if path.is_file())
-root = Path.cwd().parents[3]
-excluded = ";".join((root / ".nedexclusions").read_text().splitlines())
 for override in ("wavePeriod=0s", "heaveAmplitude=-1m", "pitchAmplitude=-1deg", "faceForward=true"):
     result = subprocess.run(
-        [str(simulator), "-u", "Cmdenv", "-n", f"{root / 'src'};.", "-x", excluded,
+        ["ardora", "-u", "Cmdenv", "-n", ".", "-l", "../probe",
          "-f", "omnetpp.ini", "-r", "0", f"--*.wave.mobility.{override}"],
         text=True, capture_output=True, timeout=30)
     if result.returncode == 0 or "Invalid buoy motion" not in result.stderr:

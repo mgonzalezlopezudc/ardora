@@ -64,7 +64,7 @@ interference controls distinguish a bit-error packet with arrival
 timing from a DATA frame that the radio suppresses. A gated-out frame
 provides no upper-layer timestamp. All nine fixture cases passed with
 acoustic FAMA enabled in debug and release on `c429237a68`.
-[Receiver tag creation](../../../../../src/inet/physicallayer/wireless/common/base/packetlevel/ReceiverBase.cc#L102) · [Framing fixture](../../../../../tests/module/AcousticFamaPhyFraming_1.test).
+[Receiver tag creation](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/physicallayer/wireless/common/base/packetlevel/ReceiverBase.cc#L102) · [Framing fixture](../../../../../tests/module/AcousticFamaPhyFraming_1.test).
 
 The fixture's transmitter times come from a separate simulator probe.
 The receive tag describes a local arrival in simulation time. A
@@ -97,7 +97,7 @@ or a reading captured during the modeled event. A real exchange also
 needs a qualified way to associate a response with its request and
 account for reply timing. The clock fixture is an isolated arithmetic
 control, with no wire format or operational ranging result.
-[Clock contract](../../../../../src/inet/clock/contract/IClock.h).
+[Clock contract](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/clock/contract/IClock.h).
 
 ### Synthetic packet timing qualification
 
@@ -193,7 +193,7 @@ conversion of a static estimator result. Run
 
 #### Synthetic endpoint contract
 
-The [endpoint](../../../../../src/inet/applications/ranging/exchange/SyntheticRangingEndpoint.ned)
+The [endpoint](../../../../../src/ardora/applications/ranging/exchange/SyntheticRangingEndpoint.ned)
 is wired directly to its own whole-frame GenericRadio and local clock.
 Keep one pending initiator request and one responder wait in their
 respective endpoints. Extend the existing local radio signal path.
@@ -203,7 +203,7 @@ ID to connect receive-start and receive-end notifications, then check
 the delivered packet's immutable fields and error status at the upper
 gate. The transmission ID serves local event correlation only. Peer
 acceptance uses the configured endpoint IDs carried in the decoded
-packet. [Radio callbacks](../../../../../src/inet/physicallayer/wireless/common/radio/packetlevel/Radio.cc) · [Clock contract](../../../../../src/inet/clock/contract/IClock.h).
+packet. [Radio callbacks](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/physicallayer/wireless/common/radio/packetlevel/Radio.cc) · [Clock contract](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/clock/contract/IClock.h).
 
 For a separate native qualification, use an exact 22-byte laboratory
 record in network byte order. The fields are version 1 (u8), kind
@@ -291,7 +291,7 @@ creates the existing native DBR trace format. The composed test
 regenerates its XML from the static CSV inputs and checks forwarding
 at the exclusive validity boundary and after explicit withdrawal.
 [Native DBR handoff](../../../../../tests/protocol/underwaterrouting/dbr-estimate-replay.md#static-range-solver-handoff).
-[Observation group](../../../../../src/inet/applications/ranging/SyntheticRangeObservationGroup.h) · [DBR input contract](../../../../../plan/pending/u8-underwater-routing.md#u8-c4-follow-up--qualify-time-varying-local-estimates-for-dbr).
+[Observation group](../../../../../src/ardora/applications/ranging/SyntheticRangeObservationGroup.h) · [DBR input contract](../../../../../plan/pending/u8-underwater-routing.md#u8-c4-follow-up--qualify-time-varying-local-estimates-for-dbr).
 
 The [native ranging handoff](../../../../../tests/protocol/underwaterrouting/dbr-estimate-replay.md#native-ranging-solver-handoff)
 captures the endpoint's typed observations from four independent

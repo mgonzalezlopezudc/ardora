@@ -62,9 +62,13 @@ class AcousticBudgetProbe : public cSimpleModule, public cListener
         auto scale = par("scale").doubleValue();
         auto bandwidth = par("listeningBandwidth").doubleValue();
         const double referenceNoise = 6.504065040650407e-11;
-        ASSERT(std::abs(power / (referenceNoise * 100 * scale) - 1) < 1e-8);
-        ASSERT(std::abs(noise / (referenceNoise * bandwidth / 1000 * scale) - 1) < 1e-8);
-        ASSERT(std::abs(snir / 100 - 1) < 1e-8);
+        auto checkRatio = [](const char *name, double actual, double expected) {
+            if (!(std::abs(actual / expected - 1) < 1e-8))
+                throw cRuntimeError("Reference %s was %g, expected %g", name, actual, expected);
+        };
+        checkRatio("signal (W)", power, referenceNoise * 100 * scale);
+        checkRatio("noise (W)", noise, referenceNoise * bandwidth / 1000 * scale);
+        checkRatio("SNIR", snir, 100);
         EV << "Reference signal=" << power << " noise=" << noise << " SNIR=" << snir << "\n";
         arrivals++;
     }
@@ -72,7 +76,8 @@ class AcousticBudgetProbe : public cSimpleModule, public cListener
     using cListener::finish;
     virtual void finish() override
     {
-        ASSERT(arrivals == 1 && deliveries == 1);
+        if (arrivals != 1 || deliveries != 1)
+            throw cRuntimeError("Expected one arrival and one delivery, got %d and %d", arrivals, deliveries);
         EV << "Acoustic reference budget verified\n";
     }
   public:

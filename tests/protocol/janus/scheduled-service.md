@@ -35,6 +35,24 @@ In the fixture, seed 0, a 1 ns clock and fixed geometry give an exact 100 ms pro
 | 12–14 | Drive a peer access attempt whose candidate ends at the predicted interval start, starts at its start, or reaches the interval end. The first candidate can depart at 11.2 s. The other cases retain busy observations through the window ending at 13.4 s, show a clear window ending at 13.5 s, and depart later under ordinary contention. |
 | 15, 16, 20, 21, 23 | Reject invalid CRC, protocol, interval encoding, orphan follow-up and unrepresentable deadline without emitting an announcement. With the opt-in disabled a tagged announcement goes through ordinary access with no local outcome. Teardown runs with deadline and observation pending. Loss of RX during preparation expires the appointment and releases the stale follower when reception mode resumes. |
 
+## Reproduce the standalone checks
+
+From the ARDORA root, use matching library builds for each command.
+
+```sh
+MODE=debug tests/run-test tests/protocol/janus/JanusScheduledService.test
+MODE=release tests/run-test tests/protocol/janus/JanusScheduledService.test
+```
+
+Debug enables the assertions for all 24 scenarios. Both modes explicitly
+compare the sender's departures at 2.2 and 12.2 s, the second packet's
+application data and the outcome at 12.2 s. Run 1 sends the follow-up
+(42, `REPEAT_SENT`). In run 6 a head-of-queue emergency cancels the
+appointment and transmits instead (20, `REPEAT_EMERGENCY`). These values
+identify the packets in this fixture. See the [standalone evidence](../../../doc/project/evidence/claim-coverage.md#standalone-janus-checks).
+
+## Integrated INET history
+
 The existing [access fixture](JanusIdleAccess.test) verifies receiver occupancy and emergency bypass on the parent. The sender fixture needs the new request metadata, outcome signal and opt-in parameter, so the full test requires C4. Its default-off case verifies the ordinary path on the child. The service models awake stations, a fixed band and a FIFO provider. Annex B sender reservations, cargo and other PHY profiles have separate requirements.
 
 All 24 runs passed with the debug build. The release fixture completed the same 24 runs, including a direct run with signal validation enabled. An additional startup probe set the sender's background estimation to adaptive and verified rejection by the production configuration check. The [verification record](../../../doc/project/evidence/model/janus/results.md#single-repeat-sender-service) lists the controls.

@@ -31,7 +31,7 @@ simple AisMac extends SimpleModule
         @signal[aisBaseStationObserved](type=long); // MMSI of a base station identified from a received report.
         @signal[frameRejected](type=long); // Incoming frame rejected by the AIS MAC.
         @signal[carrierBusy](type=long); // Candidate period rejected because carrier sensing found activity.
-        @signal[candidateSetEvaluated](type=object); // Borrowed snapshot of eligible slots, reuse priorities and the optional selection.
+        @signal[candidateSetEvaluated](type=inet::ais::AisMac::CandidateSetObservation); // Borrowed snapshot of eligible slots, reuse priorities and the optional selection.
         @signal[candidateCount](type=long); // Number of candidates at the current slot selection step.
         @signal[evaluatedFrequency](type=long); // Center frequency in hertz of the channel under evaluation.
         @signal[selectedFrequency](type=long); // Center frequency in hertz of the chosen channel.

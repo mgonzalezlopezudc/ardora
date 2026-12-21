@@ -14,6 +14,9 @@ module AisRadioMedium extends ScalarRadioMedium
         listeningFilter = true;
         radioModeFilter = true;
         sameTransmissionStartTimeCheck = "ignore";
+        analogModel.typename = default(signalAnalogRepresentation == "scalar" ? "AisScalarMediumAnalogModel" :
+            signalAnalogRepresentation == "dimensional" ? "DimensionalMediumAnalogModel" :
+            signalAnalogRepresentation == "unitDisk" ? "UnitDiskMediumAnalogModel" : "");
         analogModel.ignorePartialInterference = true;
         backgroundNoise.power = default(-117dBm);
         mediumLimitCache.maxTransmissionDuration = default(134ms); // Five AIS slots at 9600 bit/s.

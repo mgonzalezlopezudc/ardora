@@ -58,7 +58,7 @@ called its verifier twice. It refused both Hop Count images before
 calling the verifier. The C++ probe used a counting verifier stub to
 locate the refusal. The independent HMAC check above supplies the
 cryptographic evidence.
-[Codec](../../../../../src/inet/applications/dtn/BundleEncoding.cc#L935) · [Probe command inputs and logs](bpsec-waypoint-policy.md#reproducing-the-codec-probe).
+[Codec](../../../../../src/ardora/applications/dtn/BundleEncoding.cc#L935) · [Probe command inputs and logs](bpsec-waypoint-policy.md#reproducing-the-codec-probe).
 
 ## Candidate policy and native acceptance
 

@@ -10,7 +10,7 @@ that identity. At research parent `d8d7852282`, INET's store compared
 the entire retained wire for an existing identity. A native TCPCL endpoint maps a store duplicate
 to the TCPCL `COMPLETED` refusal and a conflict to `NOT_ACCEPTABLE`.
 The store has only a tombstone after local delivery and then cannot
-compare the original content. [RFC 9171 §§4.2.7 and 5.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.7) · [RFC 9174 §5.2.4](https://www.rfc-editor.org/rfc/rfc9174.html#section-5.2.4) · [Store](../../../../../src/inet/applications/dtn/BundleStore.cc) · [TCPCL mapping](../../../../../src/inet/applications/dtn/tcpcl/BundleTcpCla.cc).
+compare the original content. [RFC 9171 §§4.2.7 and 5.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.7) · [RFC 9174 §5.2.4](https://www.rfc-editor.org/rfc/rfc9174.html#section-5.2.4) · [Store](../../../../../src/ardora/applications/dtn/BundleStore.cc) · [TCPCL mapping](../../../../../src/ardora/applications/dtn/tcpcl/BundleTcpCla.cc).
 
 The [native research fixture](BundleDuplicatePolicy.test) targets that
 parent library and feeds the same

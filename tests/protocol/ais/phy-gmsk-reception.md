@@ -159,7 +159,9 @@ after a previously cached clean SNIR. Reading the completed decision again
 consumes zero draws. Further controls match the two distinct-band results
 with and without overlap, check for finite minimum SNIR during overlap and
 infinite maximum and mean SNIR when a burst outlasts both interferers in a
-medium with zero background noise, and show that simultaneous bursts spanning local
+medium with zero background noise. Repeating the overlap with a −117 dBm noise
+floor and a −101 dBm wanted signal gives a finite 16 dB maximum.
+The final suppression control verifies that simultaneous bursts spanning local
 transmit mode are suppressed on both receive chains. [Interference fixture](M13716AisGmskInterference.test)
 
 ```mermaid

@@ -1,6 +1,6 @@
 # JANUS standards family
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [Standards test procedure](../../../guide/derive-tests-from-a-standard.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [Standards test procedure](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/doc/project/guide/derive-tests-from-a-standard.md)
 
 The governing edition for this pass is ANEP-87 Edition A Version 1, March 2017, promulgated under STANAG 4748. Use the normative technical specification in Chapter 2 and the lookup tables in Annexes B and C. Annex A identifies user classes. The references to TIA/EIA/IS-95 and STANAG 1074 explain coding lineage and the coexistence requirement. This pass only derives checks from ANEP-87. [ANEP-87 Edition A Version 1](https://jedi-sec.us/downloads/MISC_PDF/ANEP-87%20EDA%20V1%20E.pdf)
 

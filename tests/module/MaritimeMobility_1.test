@@ -48,12 +48,8 @@ def prepare():
 
 
 def run_ais():
-    candidates = (Path("MaritimeMobility_1_dbg"), Path("MaritimeMobility_1"), Path("work"))
-    simulator = next((path.resolve() for path in candidates if path.is_file()), None)
-    if simulator is None:
-        simulator = Path("../work").resolve(strict=True)
     with Path("ais.out").open("w", encoding="utf-8") as output:
-        subprocess.run([str(simulator), "-u", "Cmdenv", "-f", "omnetpp.ini",
+        subprocess.run(["ardora", "-n", ".", "-l", "../probe", "-u", "Cmdenv", "-f", "omnetpp.ini",
                         "-c", "AisAssertions", "-r", "0"], stdout=output,
                        stderr=subprocess.STDOUT, check=True)
 

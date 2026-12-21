@@ -31,10 +31,10 @@ for the fallback study.
 
 ## What a recording must match
 
-[JanusPerRadio](../../../../../src/inet/physicallayer/wireless/janusper/JanusPerRadio.ned)
+[JanusPerRadio](../../../../../src/ardora/physicallayer/wireless/janusper/JanusPerRadio.ned)
 binds the phased transmitter and receiver. Check the transmitted
 baseline fields, timing and CRC against the recording before assigning
-an offer ID. The [receiver](../../../../../src/inet/physicallayer/wireless/acousticper/AcousticPerReceiver.cc#L77)
+an offer ID. The [receiver](../../../../../src/ardora/physicallayer/wireless/acousticper/AcousticPerReceiver.cc#L77)
 checks whole-frame eligibility on the authorized medium path before
 looking up the linear SNIR statistic. Its default JANUS statistic is
 the mean. The outcome denominator includes attempted frames whose

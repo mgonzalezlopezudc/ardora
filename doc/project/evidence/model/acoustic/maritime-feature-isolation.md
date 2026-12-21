@@ -25,7 +25,7 @@ and `Ppp` as roots. The codec, store and local agent files passed.
 All three protocol files stopped during initialization because
 `PppInterface` needs the NED type `OmittedTrafficConditioner`, which
 `Queueing` supplies. The expanded fixture profile enables `Queueing`
-explicitly. [PPP NED composition](../../../../../src/inet/linklayer/ppp/PppInterface.ned) · [Omitted traffic conditioner](../../../../../src/inet/queueing/shaper/OmittedTrafficConditioner.ned).
+explicitly. [PPP NED composition](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/linklayer/ppp/PppInterface.ned) · [Omitted traffic conditioner](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/queueing/shaper/OmittedTrafficConditioner.ned).
 
 For each profile, export the revision with `git archive`, copy
 `.oppfeaturestate.default` to `.oppfeaturestate` and

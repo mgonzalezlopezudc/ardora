@@ -16,8 +16,8 @@ CSMA/CA. The regression checks both existing representations. The
 discriminator is local to INET. The DATA service selector uses the
 registered EtherType of the encapsulated service.
 
-The existing [MacProtocolBase](../../../../../src/inet/linklayer/base/MacProtocolBase.cc)
-registers the network interface. [AcousticTdmaMac](../../../../../src/inet/linklayer/acoustic/AcousticTdmaMac.cc)
+The existing [MacProtocolBase](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/linklayer/base/MacProtocolBase.cc)
+registers the network interface. [AcousticTdmaMac](../../../../../src/ardora/linklayer/acoustic/AcousticTdmaMac.cc)
 shows one queue-owned frame handed to the radio when the access timer is
 due. The transmission state change callback releases the MAC's occupancy,
 switches back to receive mode and resumes queue acquisition. FAMA will need

@@ -147,7 +147,7 @@ def sensitivity(output, mode):
                     receiver="threshold", offered_pattern="single stationary source",
                     ipv4_header_bytes=20, udp_header_bytes=8,
                     mac_acknowledgements=False)
-    result = dict(schema=1, simulator="INET", workload=workload, rows=rows,
+    result = dict(schema=1, simulator="ARDORA", workload=workload, rows=rows,
                   delay_offset_span_s=max(offsets)-min(offsets),
                   variance=factorial_effects(rows, list(workload["factors"]), "fraction"))
     (output / "sensitivity.json").write_text(json.dumps(result, indent=2, allow_nan=False))
@@ -252,12 +252,16 @@ def digest(path):
 
 def environment(mode):
     library = ROOT / "src" / ("libARDORA_dbg.so" if mode == "debug" else "libARDORA.so")
+    inet = Path(os.environ["INET_ROOT"]).resolve()
+    framework = inet / "src" / library.name.replace("ARDORA", "INET")
+    features = inet / ".oppfeaturestate"
     return dict(schema=1, mode=mode, binary=str(library), binary_sha256=digest(library),
+                inet_binary=str(framework), inet_binary_sha256=digest(framework),
                 revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                 working_tree=subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True).splitlines(),
                 python=os.sys.version, packages=sorted({d.metadata["Name"] + "==" + d.version
                                                         for d in metadata.distributions() if d.metadata["Name"]}),
-                feature_state_sha256=digest(ROOT / ".oppfeaturestate") if (ROOT / ".oppfeaturestate").exists() else None)
+                feature_state_sha256=digest(features) if features.exists() else None)
 
 
 def manifest(directory, paths, origin, license_id, version, calibration=None):
@@ -415,7 +419,8 @@ def main():
     if args.action == "catalogue":
         value = select_entries(args.match)
     elif args.action in ("smoke", "sensitivity"):
-        require(Path(os.environ.get("ARDORA_ROOT", "")).resolve() == ROOT, "load INET environment")
+        require(os.environ.get("INET_ROOT") and os.environ.get("ARDORA_ROOT")
+                and Path(os.environ["ARDORA_ROOT"]).resolve() == ROOT, "load the INET and ARDORA environments")
         args.output.mkdir()
         provenance = environment(args.mode)
         (args.output / "environment.json").write_text(json.dumps(provenance, indent=2))
@@ -426,8 +431,9 @@ def main():
                   args.timeout, args.first_per_ini)
         else:
             sensitivity(args.output.resolve(), args.mode)
-        require(digest(Path(provenance["binary"])) == provenance["binary_sha256"],
-                "INET library changed during experiment")
+        for key in ("binary", "inet_binary"):
+            require(digest(Path(provenance[key])) == provenance[key + "_sha256"],
+                    f"{provenance[key]} changed during experiment")
         return
     elif args.action == "compare":
         value = compare_runs(json.loads(args.reference.read_text()), json.loads(args.candidate.read_text()))

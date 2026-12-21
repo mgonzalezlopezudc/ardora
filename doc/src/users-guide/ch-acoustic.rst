@@ -214,7 +214,7 @@ Match the receiver model to the question your simulation asks:
   length, center frequency, bandwidth, profile ID, and the chosen SNIR
   statistic (frame-mean vs. frame-minimum SNIR) match the table's definition.
 
-To see PER sampling in action, enable ``AcousticPerValidation`` and run
+Follow the :doc:`receiver validation guide <../researchers-guide/validation>` or run
 ``SyntheticPer01`` in ``tests/validation/acoustic``. Dividing ``PER failures``
 by ``PER attempts`` on ``receiver.receiver`` in run 0 (seed 42) yields 1,022
 failures out of 10,000 attempts—note that signals rejected earlier (for

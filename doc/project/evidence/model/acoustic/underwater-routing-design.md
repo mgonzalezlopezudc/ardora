@@ -125,7 +125,7 @@ This compares constant configured estimates in one synthetic layout.
 ### Time-varying DBR estimate qualification
 
 Source inspection at `9c935f193e` locates two uses of local depth in
-the [forwarder](../../../../../src/inet/applications/underwaterrouting/UnderwaterForwarder.cc).
+the [forwarder](../../../../../src/ardora/applications/underwaterrouting/UnderwaterForwarder.cc).
 It reads and quantizes configured depth during initialization.
 `socketDataArrived()` then uses that cached depth for progress and
 suppression, and `submit()` serializes it as the previous-hop depth.
@@ -134,7 +134,7 @@ earliest-event timer processes expiry before submissions. A
 time-varying depth would need to reach both call sites under a common
 pending-record contract.
 
-The [native U14 replay group](../../../../../src/inet/applications/ranging/SyntheticRangeObservationGroup.h)
+The [native U14 replay group](../../../../../src/ardora/applications/ranging/SyntheticRangeObservationGroup.h)
 carries the ranges, reference IDs, frame and observation time.
 The [offline solver](../../../../../examples/syntheticacousticranging/estimate_static_position.py)
 selects the most recent usable sample per reference and exposes the

@@ -62,6 +62,8 @@ class Probe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        if (!candidateRequests || !currentSelections || !reservations || frames < 6)
+            throw cRuntimeError("Missing AIS selection, reservation or frame observations");
         ASSERT(candidateRequests > 0 && currentSelections > 0 && reservations > 0 && frames >= 6);
         EV << "MAC slot observations passed\n";
     }

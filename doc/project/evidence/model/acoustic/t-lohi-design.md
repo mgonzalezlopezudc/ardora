@@ -4,7 +4,7 @@
 
 The synchronized variant is the candidate for a first simulation because the common ideal epoch is already available in the acoustic fixtures. Its contention round is the maximum one-way propagation duration plus tone detection time. The round uses the number of detected competing tones. A model therefore needs a local observation that resolves multiple arrivals within the round. [Syed, Ye and Heidemann, §3.2.1](https://ant.isi.edu/~johnh/PAPERS/Syed08a.pdf#page=4).
 
-The U4 generic receive path supplies a listening decision and packet reception outcomes. A received-energy threshold cannot distinguish a coincident pair of equal-power tones from one tone with the same aggregate power. The half-duplex radio's packet receive path also does not produce observations while transmitting. The existing FAMA tests qualify local busy episodes and decoded frames only. [Generic listening decision](../../../../../src/inet/physicallayer/wireless/generic/GenericReceiver.cc#L50) · [FAMA evidence](slotted-fama-design.md).
+The U4 generic receive path supplies a listening decision and packet reception outcomes. A received-energy threshold cannot distinguish a coincident pair of equal-power tones from one tone with the same aggregate power. The half-duplex radio's packet receive path also does not produce observations while transmitting. The existing FAMA tests qualify local busy episodes and decoded frames only. [Generic listening decision](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/physicallayer/wireless/generic/GenericReceiver.cc#L50) · [FAMA evidence](slotted-fama-design.md).
 
 The numerical contender-count variant remains gated on a detector
 with independent resolution of coincident arrivals. The detector

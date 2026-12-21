@@ -140,10 +140,15 @@ branch root after deployment.
 ## Go further
 
 Use the [learning map](tutorials/maritime/doc/learning-map.rst) to select a
-model and the [research suite](tests/maritime/README.md) to reproduce
+model, the [Researcher’s guide](doc/src/researchers-guide/index.rst) to design a comparison
+and the [research suite](tests/maritime/README.md) to reproduce
 complete comparisons. Additional studies have their own feature and Python
 requirements. Start with the [maritime guide](doc/src/users-guide/ch-maritime.rst)
 or [developer notes](doc/src/developers-guide/ch-maritime.rst).
+
+To contribute a model or review a result, start with the
+[contributor’s guide](doc/project/README.md). Run `make check-project` to
+check local evidence links and NED package boundaries without a simulator.
 
 ## Origins and licensing
 

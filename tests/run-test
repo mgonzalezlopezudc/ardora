@@ -4,8 +4,6 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/setenv"
 mode=${MODE:-release}
-suffix=
-if [[ $mode == debug ]]; then suffix=_dbg; fi
 if (( !$# )); then echo "Usage: tests/run-test FILE.test ..." >&2; exit 2; fi
 for file in "$@"; do (
     cd "$(dirname "$file")"
@@ -19,7 +17,7 @@ for file in "$@"; do (
         (cd "$work" && opp_makemake --deep --make-so -o probe -I.. -I"$root/src" -I"$INET_ROOT/src" \
             -DINET_IMPORT -DINET_WITH_VDES -DINET_WITH_ACOUSTICRESERVATIONMAC -lssl -lcrypto &&
             make MODE="$mode")
-        args+=(-l "$PWD/$work/probe$suffix")
+        args+=(-l "$PWD/$work/probe")
     fi
     if ! ARDORA_MODE="$mode" opp_test run -v -w "$work" -p "$root/bin/ardora" -a "${args[@]}" -- "$file"; then
         tail -n 30 "$work"/*/test.err >&2

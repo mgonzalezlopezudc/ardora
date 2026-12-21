@@ -532,6 +532,9 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
             ASSERT(testCase == BUSY_BELOW ? measuredPower < threshold :
                    testCase == BUSY_EQUAL ? measuredPower == threshold : measuredPower > threshold);
             const bool above = testCase == BUSY_ABOVE;
+            if (energyBusyEnds.size() != (above ? 4 : 0) ||
+                departures != std::vector<simtime_t>{SimTime(above ? 3.4 : 2.2)})
+                throw cRuntimeError("Wrong busy decision or departure for measured power %g W", measuredPower);
             ASSERT(energyBusyEnds.size() == (above ? 4 : 0));
             ASSERT(departures == std::vector<simtime_t>{SimTime(above ? 3.4 : 2.2)});
         }

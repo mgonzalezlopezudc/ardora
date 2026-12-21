@@ -20,6 +20,8 @@ namespace inet::ais {
 using namespace physicallayer;
 
 Define_Module(AisMac);
+// Borrowed signal snapshots need a type check but no default constructor.
+Register_Abstract_Class(AisMac::CandidateSetObservation);
 
 namespace {
 

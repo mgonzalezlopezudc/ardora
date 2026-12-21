@@ -1,9 +1,10 @@
 # Maritime research validation
 
-The research runner extends the [maritime regression suite](README.md) with reproducible parameter studies and an evidence inventory. The following commands run from the INET root after building the selected library. The observed environment used OMNeT++ 6.5.0 and Python 3.14.4 on Linux x86-64.
+The research runner extends the [maritime regression suite](README.md) with reproducible parameter studies and an evidence inventory. The following commands run from the ARDORA root after building matching INET and ARDORA libraries. The observed environment used OMNeT++ 6.5.0 and Python 3.14.4 on Linux x86-64.
 
 ```sh
 source "$HOME/omnetpp/setenv" -q
+source ../inet/setenv -q
 source ./setenv -q
 work=$(mktemp -d)
 python3 tests/maritime/research.py catalogue > "$work/catalogue.json"
@@ -13,6 +14,8 @@ python3 tests/maritime/maritime.py benchmark --sizes 4 8 --pairs 200 \
 python3 tests/maritime/research.py smoke "$work/smoke" \
     --match '^(showcases/acoustic/omnetpp.ini:FixedNoise|showcases/janus/omnetpp.ini:WakeExchange)$'
 ```
+
+The smoke and sensitivity runs record the ARDORA revision and working tree, both library digests and the upstream feature state digest when available in `environment.json`. Both binaries must stay unchanged throughout a run.
 
 ### Select and run scenarios
 
@@ -146,7 +149,7 @@ For a calibrated dataset, add the frozen design or calibration record to the fil
 list and identify it with `--calibration design.json`. Its digest is then checked
 alongside the data. A change to the design invalidates the original manifest.
 
-The manifest records relative paths, file lengths, SHA-256 digests, version, origin and the supplied license description. A change to a listed artifact fails verification. Include all files required for the intended evidence bundle. The manifest does not determine legal rights or independently authenticate provenance. `environment.json` records the build digest, revision, working-tree state, feature-state digest, Python version and detected Python packages. The sensitivity and smoke commands verify the library digest at completion as well. Use [requirements-research.txt](requirements-research.txt) to reproduce the experiment dependencies at their observed versions in a compatible new environment. The OMNeT++ build, INET library and optional solver remain separately controlled dependencies. The lock lists the experiment libraries and their Python dependencies, excluding unrelated tools from the development environment. The dashboard renders the [current maturity inventory](../../plan/pending/maritime-inventory.md) with a text search over descriptions and limitations.
+The manifest records relative paths, file lengths, SHA-256 digests, version, origin and the supplied license description. A change to a listed artifact fails verification. Include all files required for the intended evidence bundle. The manifest does not determine legal rights or independently authenticate provenance. `environment.json` records the two library digests, revision, working-tree state, feature-state digest, Python version and detected Python packages. The sensitivity and smoke commands verify both library digests at completion as well. Use [requirements-research.txt](requirements-research.txt) to reproduce the experiment dependencies at their observed versions in a compatible new environment. The OMNeT++ build, INET library and optional solver remain separately controlled dependencies. The lock lists the experiment libraries and their Python dependencies, excluding unrelated tools from the development environment. The dashboard renders the [current maturity inventory](../../plan/pending/maritime-inventory.md) with a text search over descriptions and limitations.
 
 The package list was installed into a clean Python 3.14.4 virtual environment on Linux x86-64 using binary wheels. All 23 pinned packages installed at the specified versions. `pip check` reported no broken requirements and all ten research/unit tests passed inside that environment, including SimPy.
 

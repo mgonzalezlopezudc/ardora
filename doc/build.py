@@ -4,11 +4,12 @@ import re
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out/docs"
-INET = Path(os.environ["INET_ROOT"]).resolve()
+INET = Path(os.environ.get("INET_ROOT", ROOT.parent / "inet")).resolve()
 
 
 def build_ned(work):
@@ -63,10 +64,10 @@ def style_ned(generated):
         page.write_text(html)
 
 
-def build_manual(source):
+def build_manual(source, check=False):
     source.mkdir()
     (source / "index.rst").symlink_to(ROOT / "doc/index.rst")
-    for path in ("doc/src", "tutorials", "showcases", "images"):
+    for path in ("doc/src", "doc/project", "tutorials", "showcases", "images"):
         target = source / path
         target.parent.mkdir(exist_ok=True)
         target.symlink_to(ROOT / path)
@@ -80,11 +81,17 @@ def build_manual(source):
     compatibility = compatibility.replace('href="README.md"', 'href="index.html"')
     compatibility = compatibility.replace('src="images/maritime/svg/', 'src="_static/')
     (source / "COMPATIBILITY.md").write_text(compatibility)
-    subprocess.run(["sphinx-build", "-W", "-q", "-b", "html", "-c", "doc",
-                    "-d", source.parent / "doctrees", source, OUT], check=True)
+    builder = "dummy" if check else "html"
+    output = source.parent / "check" if check else OUT
+    subprocess.run(["sphinx-build", "-W", "-q", "-b", builder, "-c", "doc",
+                    "-d", source.parent / "doctrees", source, output], check=True)
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--check"]:
+        with TemporaryDirectory() as directory:
+            build_manual(Path(directory) / "manual", check=True)
+        sys.exit(0)
     if not (INET / "src/inet").is_dir():
         raise SystemExit("Set INET_ROOT to an INET checkout")
     for command in (os.environ.get("OPP_NEDDOC", "opp_neddoc"), "doxygen", "dot"):

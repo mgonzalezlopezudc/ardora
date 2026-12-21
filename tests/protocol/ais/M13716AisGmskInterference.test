@@ -1,10 +1,11 @@
 %description:
 Check calibrated overlap probabilities, late interference, distinct channels, and suppression during own transmission.
 
-%extraargs: -r 0..10
+%extraargs: -r 0..11
 
 %includes:
 #include "AisGmskTestSupport.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/INoise.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 
 %global:
@@ -36,6 +37,7 @@ class Observer : public GmskObservationProbe
     std::vector<int> started, ended;
     std::vector<simtime_t> off[2], on[2];
     bool warmed = false;
+    bool checkedNoiseFloor = false;
 
     const IRadioMedium *medium() const { return radio("sink", 0)->getMedium(); }
 
@@ -64,7 +66,7 @@ class Observer : public GmskObservationProbe
             add("near", POSITION, 0, start, 2511.88643151);
             add("far", VOYAGE, 1, testCase == 7 ? SimTime(0.3) : start, 2511.88643151);
         }
-        else if (testCase == 9) {
+        else if (testCase == 9 || testCase == 11) {
             add("near", VOYAGE, 0, start, 1000);
             add("far", POSITION, 0, start + ais::aisBitTime(56), 1995.26231497);
             add("other", POSITION, 0, start + ais::aisBitTime(100), 2511.88643151);
@@ -95,7 +97,9 @@ class Observer : public GmskObservationProbe
             ASSERT(toWarm && started.size() == 1 && ended.empty());
             const auto observed = receiver("sink", 0);
             ASSERT(observed->getRNG(0)->getNumbersDrawn() == 0);
-            ASSERT(medium()->getSNIR(radio("sink", 0), toWarm));
+            // Populating the cache is part of the stimulus in both build modes.
+            if (!toWarm || !medium()->getSNIR(radio("sink", 0), toWarm))
+                throw cRuntimeError("Could not warm the wanted reception's SNIR cache");
             ASSERT(observed->getRNG(0)->getNumbersDrawn() == 0);
             warmed = true;
         }
@@ -157,9 +161,28 @@ class Observer : public GmskObservationProbe
                 if (testCase == 9 && tx->getId() == bursts.front().id) {
                     // Both interferers finish before the wanted burst on the noise-free medium.
                     const auto snir = packet->getTag<SnirInd>();
-                    ASSERT(std::isfinite(snir->getMinimumSnir()) && snir->getMinimumSnir() > 0);
-                    ASSERT(snir->getMaximumSnir() == INFINITY);
-                    ASSERT(snir->getAverageSnir() == INFINITY);
+                    if (!(std::isfinite(snir->getMinimumSnir()) && snir->getMinimumSnir() > 0) ||
+                        snir->getMaximumSnir() != INFINITY || snir->getAverageSnir() != INFINITY)
+                        throw cRuntimeError("Expected finite positive minimum and infinite maximum and mean SNIR, got %g, %g, %g",
+                            snir->getMinimumSnir(), snir->getMaximumSnir(), snir->getAverageSnir());
+                    // A silent prefix could hide a positive rounding residue in the tail.
+                    const auto noise = medium()->getNoise(radio("sink", 0), tx);
+                    const auto lastEnd = std::max(bursts[1].end, bursts[2].end);
+                    const auto beforeEnd = lastEnd - SimTime::fromRaw(1);
+                    if (!(noise->computeMinPower(beforeEnd, beforeEnd).get() > 0) ||
+                        noise->computeMinPower(lastEnd, reception->getEndTime()).get() != 0 ||
+                        noise->computeMaxPower(lastEnd, reception->getEndTime()).get() != 0)
+                        throw cRuntimeError("Expected positive interference until the last burst ends and exact silence afterwards");
+                    checkedNoiseFloor = true;
+                }
+                else if (testCase == 11 && tx->getId() == bursts.front().id) {
+                    // Same overlap as case 9 with the default -117 dBm noise floor and -101 dBm signal.
+                    const auto snir = packet->getTag<SnirInd>();
+                    if (!(std::abs(10 * std::log10(snir->getMaximumSnir()) - 16) < 1e-5 &&
+                          snir->getMinimumSnir() > 0 && snir->getMinimumSnir() < snir->getAverageSnir() &&
+                          snir->getAverageSnir() < snir->getMaximumSnir()))
+                        throw cRuntimeError("Expected finite SNIR with 16 dB maximum above the AIS noise floor");
+                    checkedNoiseFloor = true;
                 }
                 const auto rx = check_and_cast<const IRadio *>(source);
                 const auto observed = check_and_cast<const ObservedAisReceiver *>(rx->getReceiver());
@@ -213,7 +236,9 @@ class Observer : public GmskObservationProbe
             return;
         }
         const auto d = std::find_if(decisions.begin(), decisions.end(), [&](const auto& decision) { return decision.transmission == wanted.id; });
-        ASSERT(d != decisions.end() && d->trainingStart == wanted.start + ais::aisBitTime(8));
+        if (d == decisions.end())
+            throw cRuntimeError("Missing GMSK decision for the wanted transmission");
+        ASSERT(d->trainingStart == wanted.start + ais::aisBitTime(8));
         ASSERT(d->draws == (d->per > 0 && d->per < 1 ? 1 : 0));
         if (testCase <= 2) {
             const double expected[] = {0.0001195, 0.0049054, 0.0090374};
@@ -227,13 +252,20 @@ class Observer : public GmskObservationProbe
         else if (testCase == 5 || testCase == 6) {
             ASSERT(warmed && decisions.front().transmission == wanted.id);
             const bool interfered = testCase == 6;
-            ASSERT(std::abs(d->per - (interfered ? 0.9995959 : 0.0483203)) < 1e-6);
+            if (!warmed || !(std::abs(d->per - (interfered ? 0.9995959 : 0.0483203)) < 1e-6))
+                throw cRuntimeError("Wrong packet error probability after cache warm-up: %g", d->per);
             ASSERT(std::abs(d->acquisition - (interfered ? 0.107194 : 1)) < 1e-6);
             ASSERT(d->success != interfered && reports.size() == 1);
             ASSERT(reports.front().report->getMmsi() == (interfered ? 244001002 : 244001001));
         }
+        else if (testCase == 11) {
+            if (!checkedNoiseFloor)
+                throw cRuntimeError("Missing AIS noise floor observation");
+        }
         else {
             // 44 bits with each interferer alone, 190 with both and 154 after both end.
+            if (!checkedNoiseFloor || !(std::abs(d->per - 0.055856001) < 1e-6) || !d->success)
+                throw cRuntimeError("Missing silence check or incorrect GMSK overlap result (PER %g)", d->per);
             ASSERT(std::abs(d->per - 0.055856001) < 1e-6 && d->success);
         }
     }
@@ -312,18 +344,18 @@ num-rngs = 3
 seed-set = 0
 seed-1-mt = 1
 seed-2-mt = 1
-*.observer.testCase = ${variant=0..10}
-*.sink.radio.receptionModel = ${"gmsk","gmsk","gmsk","threshold","threshold","gmsk","gmsk","gmsk","gmsk","gmsk","gmsk" ! variant}
+*.observer.testCase = ${variant=0..11}
+*.sink.radio.receptionModel = ${"gmsk","gmsk","gmsk","threshold","threshold","gmsk","gmsk","gmsk","gmsk","gmsk","gmsk","gmsk" ! variant}
 *.sink.radio.receiver[*].receiver.typename = "ObservedAisReceiver"
 *.sink.radio.receiver[0].receiver.rng-0 = 1
 *.sink.radio.receiver[1].receiver.rng-0 = 2
 *.radioMedium.pathLoss.systemLoss = 65.3323571358499dB
-*.radioMedium.backgroundNoise.typename = ${"IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","","IsotropicScalarBackgroundNoise" ! variant}
+*.radioMedium.backgroundNoise.typename = ${"IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise","","IsotropicScalarBackgroundNoise","IsotropicScalarBackgroundNoise" ! variant}
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
-*.near.mobility.initialX = ${1000m,1000m,1000m,1000m,1000m,3981.07170553m,3981.07170553m,2511.88643151m,2511.88643151m,1000m,1000m ! variant}
-*.far.mobility.initialX = ${3162.27766017m,1995.26231497m,1995.26231497m,1995.26231497m,1995.26231497m,3162.27766017m,3162.27766017m,2511.88643151m,2511.88643151m,1995.26231497m,1000m ! variant}
+*.near.mobility.initialX = ${1000m,1000m,1000m,1000m,1000m,3981.07170553m,3981.07170553m,2511.88643151m,2511.88643151m,1000m,1000m,1000m ! variant}
+*.far.mobility.initialX = ${3162.27766017m,1995.26231497m,1995.26231497m,1995.26231497m,1995.26231497m,3162.27766017m,3162.27766017m,2511.88643151m,2511.88643151m,1995.26231497m,1000m,1995.26231497m ! variant}
 *.other.mobility.initialX = 2511.88643151m
 *.extra.mobility.initialX = 1000m
 *.sink.mobility.initialX = 0m

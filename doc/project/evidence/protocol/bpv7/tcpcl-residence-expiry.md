@@ -45,8 +45,8 @@ The same transfer sequence was observed in each case.
 `sendSegment()` using that retained copy. BPA expiry drops the store
 record independently. On the final ACK, BPA's forwarding-report path
 checks the store again and finds no record in cases 2 and 3.
-[TCPCL source](../../../../../src/inet/applications/dtn/tcpcl/BundleTcpCla.cc) ·
-[BPA source](../../../../../src/inet/applications/dtn/BundleProtocolAgent.cc).
+[TCPCL source](../../../../../src/ardora/applications/dtn/tcpcl/BundleTcpCla.cc) ·
+[BPA source](../../../../../src/ardora/applications/dtn/BundleProtocolAgent.cc).
 
 ## Proposed acceptance for a future combined configuration
 

@@ -10,12 +10,11 @@ mode=${ARDORA_MODE:-release}
 case ${1:-} in
     --debug|--release) mode=${1#--}; shift ;;
 esac
-suffix=
-if [[ $mode == debug ]]; then suffix=_dbg; fi
 folders=()
 while read -r dir; do folders+=("$root/$dir"); done < "$root/.nedfolders"
 export OMNETPP_IMAGE_PATH="$root/images:$INET_ROOT/images:${OMNETPP_IMAGE_PATH:-}"
 # Resolve libARDORA's INET dependency to the same checkout loaded by bin/inet.
 export LD_LIBRARY_PATH="$INET_ROOT/src${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 IFS=:
-exec "$INET_ROOT/bin/inet" "--$mode" -l "$root/src/ARDORA$suffix" -n "${folders[*]}" "$@"
+# OMNeT++ adds the mode suffix to each -l base name, including test probes.
+exec "$INET_ROOT/bin/inet" "--$mode" -l "$root/src/ARDORA" -n "${folders[*]}" "$@"

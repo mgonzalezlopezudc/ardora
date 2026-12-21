@@ -44,8 +44,8 @@ The adapted sources and traces are in `/tmp/inet-slotted-handoff.KmiZro/Acoustic
 
 ## Implementation verification
 
-The approved implementations are in [AcousticSlottedAlohaMac.cc](../../../../../src/inet/linklayer/acoustic/AcousticSlottedAlohaMac.cc)
-and [AcousticTdmaMac.cc](../../../../../src/inet/linklayer/acoustic/AcousticTdmaMac.cc).
+The approved implementations are in [AcousticSlottedAlohaMac.cc](../../../../../src/ardora/linklayer/acoustic/AcousticSlottedAlohaMac.cc)
+and [AcousticTdmaMac.cc](../../../../../src/ardora/linklayer/acoustic/AcousticTdmaMac.cc).
 Both bind the existing GenericRadio and GenericTransmitter, check for zero
 radio switching delay, and enforce the single configured packet bitrate.
 The declared MTU determines the maximum frame duration. A different

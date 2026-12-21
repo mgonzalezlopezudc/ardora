@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="358" viewBox="0 0 800 358" font-family="Inter, Lato, 'Noto Sans', sans-serif" font-size="17" text-anchor="middle">
+  <title>Shore receives the observation before the ship receives confirmation</title>
+  <desc>In ObservatoryVdeTer run 0, the base station forwards the first record to the bridge. The sink receives it at 12.825853 seconds. A separate radio acknowledgement completes the ship's request at 13.465834 seconds.</desc>
+  <defs>
+    <marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#007668" d="M0 0 10 5 0 10Z"/></marker>
+    <marker id="ack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#155998" d="M0 0 10 5 0 10Z"/></marker>
+  </defs>
+  <rect width="800" height="358" rx="14" fill="#f3f8fc"/>
+  <g fill="#123653" font-weight="600">
+    <text x="100" y="35">Ship</text>
+    <text x="300" y="35">Base station</text>
+    <text x="500" y="35">Shore bridge</text>
+    <text x="700" y="35">Shore sink</text>
+  </g>
+  <path d="M100 48V287 M300 48V287 M500 48V287 M700 48V287" stroke="#9bb6c9" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <g stroke="#007668" stroke-width="2.5" marker-end="url(#data)">
+    <path d="M100 90H300"/><path d="M300 142H500"/><path d="M500 194H700"/>
+  </g>
+  <g fill="#006657">
+    <text x="200" y="79">VDE-TER data</text>
+    <text x="400" y="131">Local handoff</text>
+    <text x="600" y="183">UDP to port 3000</text>
+    <text x="700" y="220" font-weight="600">12.825853 s</text>
+  </g>
+  <path d="M300 246H100" stroke="#155998" stroke-width="2.5" stroke-dasharray="8 4" marker-end="url(#ack)"/>
+  <g fill="#155998">
+    <text x="200" y="234">Acknowledgement</text>
+    <text x="100" y="272" font-weight="600">13.465834 s</text>
+  </g>
+  <path d="M26 300H774" stroke="#c2d5e0"/>
+  <text x="400" y="334" fill="#324d62" font-size="16">Source 42, sequence 0  ·  Simulation time increases downwards  ·  Spacing is schematic</text>
+</svg>

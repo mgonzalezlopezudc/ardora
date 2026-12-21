@@ -49,10 +49,10 @@ const auto shuffled = Routing::parsePlan(
     "ab,dtn://a/,dtn://b/,0,5,800,1\n");
 REQUIRE(shuffled[0].id == contacts[0].id && shuffled[1].id == contacts[1].id &&
        shuffled[2].id == contacts[2].id);
-const char *inetRoot = std::getenv("INET_ROOT");
-if (!inetRoot)
-    throw cRuntimeError("INET_ROOT is required to locate the shared routing oracle");
-std::ifstream input(std::string(inetRoot) + "/tests/unit/data/bundle-contact-routing.csv");
+const char *ardoraRoot = std::getenv("ARDORA_ROOT");
+if (!ardoraRoot)
+    throw cRuntimeError("ARDORA_ROOT is required to locate the shared routing oracle");
+std::ifstream input(std::string(ardoraRoot) + "/tests/unit/data/bundle-contact-routing.csv");
 REQUIRE(input.good());
 std::string line;
 std::getline(input, line);

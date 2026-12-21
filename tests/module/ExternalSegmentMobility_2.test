@@ -7,14 +7,7 @@ past the last supplied segment must fail instead of extrapolating.
 %file: check-initial.py
 
 import subprocess
-from pathlib import Path
 
-name = "ExternalSegmentMobility_2"
-simulator = next(path.resolve() for path in (Path(name + "_dbg"), Path(name), Path("work"), Path("../work"))
-                 if path.is_file())
-root = Path.cwd().parents[3]
-ned_path = f"{root / 'src'};."
-excluded = ";".join((root / ".nedexclusions").read_text().splitlines())
 cases = (
     ("initialDurationTicks=0", "Invalid external segment duration"),
     ("initialDurationTicks=-1", "Invalid external segment duration"),
@@ -24,7 +17,7 @@ cases = (
 )
 for override, expected in cases:
     result = subprocess.run(
-        [str(simulator), "-u", "Cmdenv", "-n", ned_path, "-x", excluded,
+        ["ardora", "-u", "Cmdenv", "-n", ".", "-l", "../probe",
          "-f", "omnetpp.ini", "-r", "0", f"--*.ship.{override}"],
         text=True, capture_output=True, timeout=30)
     if result.returncode == 0 or expected not in result.stderr:

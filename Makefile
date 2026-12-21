@@ -30,3 +30,20 @@ docs:
 
 publish-docs:
 	bash doc/publish.sh
+
+.PHONY: check-project check-models check-manual
+check-project:
+	uv run --with 'markdown-it-py>=3,<5' python doc/project/enforcement/check_project.py
+	uv run --with 'markdown-it-py>=3,<5' python -m unittest discover -s doc/project/enforcement
+	python3 doc/project/enforcement/fixtures.py
+	python3 -m unittest discover -s tests/validation
+
+check-models:
+	python3 doc/project/enforcement/models.py "$(INET_ROOT)"
+
+check-manual:
+	uv run --python '>=3.12' --with-requirements doc/requirements.txt python doc/build.py --check
+
+.PHONY: validation
+validation:
+	INET_ROOT="$(INET_ROOT)" python3 tests/validation/validate.py --mode "$(MODE)" $(if $(OUTPUT),--output "$(OUTPUT)")

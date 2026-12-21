@@ -23,9 +23,9 @@ Both publicly readable HTML responses were downloaded on 2026-12-11 UTC and reta
 
 ## INET integration evidence
 
-- The generic transmitter sums the configured preamble and bitrate-derived header and data durations. The fixed service uses a scoped aggregate-duration transmitter with an exact-length ingress filter. [Generic timing](../../../../../src/inet/physicallayer/wireless/generic/GenericTransmitter.cc#L40).
-- The table-driven receiver loads paired metadata and table files. It checks the immutable transmission profile, band, payload and frame lengths and every phase duration before delegating to generic eligibility. C2 needs qualified whole-frame eligible attempts with both decoded and failed outcomes and a matching statistic and channel domain. WHOI’s published timing table provides no such trials. A success-only capture cannot establish the denominator. [Acoustic PER receiver eligibility](../../../../../src/inet/physicallayer/wireless/acousticper/AcousticPerReceiver.cc#L51).
-- The existing state-based energy consumer updates electrical power on radio state and signal-part changes. This is the candidate for the synthetic C1b fixture. C3 still requires sourced switching durations and a runtime probe. [State-based energy consumer](../../../../../src/inet/physicallayer/wireless/common/energyconsumer/StateBasedEpEnergyConsumer.cc#L38).
+- The generic transmitter sums the configured preamble and bitrate-derived header and data durations. The fixed service uses a scoped aggregate-duration transmitter with an exact-length ingress filter. [Generic timing](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/physicallayer/wireless/generic/GenericTransmitter.cc#L40).
+- The table-driven receiver loads paired metadata and table files. It checks the immutable transmission profile, band, payload and frame lengths and every phase duration before delegating to generic eligibility. C2 needs qualified whole-frame eligible attempts with both decoded and failed outcomes and a matching statistic and channel domain. WHOI’s published timing table provides no such trials. A success-only capture cannot establish the denominator. [Acoustic PER receiver eligibility](../../../../../src/ardora/physicallayer/wireless/acousticper/AcousticPerReceiver.cc#L51).
+- The existing state-based energy consumer updates electrical power on radio state and signal-part changes. This is the candidate for the synthetic C1b fixture. C3 still requires sourced switching durations and a runtime probe. [State-based energy consumer](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/physicallayer/wireless/common/energyconsumer/StateBasedEpEnergyConsumer.cc#L38).
 
 ## Verification
 
@@ -54,7 +54,7 @@ The radio passes the service packet through at both ends and uses one
 type lets each receiver recognize its own framing on a shared medium.
 The vendor's phase structure and empirical reception thresholds remain
 unqualified.
-[Composition](../../../../../src/inet/physicallayer/wireless/acousticmodemtiming/FixedModemTimingTx.ned) · [Reviewer test](../../../../../tests/protocol/acoustic/modem-timing.md).
+[Composition](../../../../../src/ardora/physicallayer/wireless/acousticmodemtiming/FixedModemTimingTx.ned) · [Reviewer test](../../../../../tests/protocol/acoustic/modem-timing.md).
 
 Both fixture configurations passed in debug and release. The fixture
 checks exactly 256 transmitted bits, one data interval from

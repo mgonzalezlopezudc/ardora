@@ -1,0 +1,32 @@
+# Gateway admission and delivery
+
+Give each queue one owner. Distinguish rejected input, overflow, admission,
+expiry, submission and service outcome. A local confirmation cannot
+establish a unique application receipt.
+
+## Turn parameters into a test matrix
+
+For `MarineVdeTerGateway`, hold the service closed while filling the FIFO.
+Vary one constraint at a time so a different limit cannot hide the result.
+
+| Input | Boundary and expected observation |
+|---|---|
+| `queueCapacity` | Fill the last slot, then offer a further valid record. Only the latter should overflow. |
+| `queueByteCapacity` | Fit the serialized record exactly, then repeat with one byte less capacity and ample slots. Include the header. |
+| `maxRecordAge` | With a positive limit, admit just before expiry and reject at equality. Repeat with −1 s to disable expiry. |
+| `serviceInterval` | Keep two records eligible and check submission spacing. Include a delayed first completion. |
+| `availability` | Check both ends of a service window and inspect unreleased records at the stop time. |
+
+Record the configuration, stimulus and expected counters. Change to a
+different parameter class and verify that the old expectation fails when
+the new value should change the event. These are review cases. Link the
+executed subset when claiming coverage.
+
+## Check both ends
+
+Follow source and sequence across re-encoding. For the [shore delivery
+experiment](../guide/experiments.md), compare handoffs, confirmations and
+unique records. Add the inverse control from
+`tests/protocol/maritime/MarineVdeTerGateway.test`, run 6. Suppressing
+the acknowledgement can produce repeated copies at shore and a sender
+failure while only one observation is counted.

@@ -20,7 +20,7 @@ report on standard output declares the frame and lists each segment's
 effective speed after quantization. The simulation uses the prepared times
 and positions rather than the generator's nominal speed.
 
-In [BonnMotionMobility](../../../../../src/inet/mobility/single/BonnMotionMobility.cc),
+In [BonnMotionMobility](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/mobility/single/BonnMotionMobility.cc),
 local initialization loads the file as binary64 values and computes the
 maximum speed. Mobility initialization selects the first segment. At each
 knot the module selects the next position and calculates the constant
@@ -45,7 +45,7 @@ the simulation's clearance calculation within the U5 coordinate convention.
 
 ### Runtime mission
 
-The public position query of [MovingMobilityBase](../../../../../src/inet/mobility/base/MovingMobilityBase.cc)
+The public position query of [MovingMobilityBase](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/src/inet/mobility/base/MovingMobilityBase.cc)
 calls `moveAndUpdate()`. At a segment boundary the same query can enter
 `LineSegmentsMobilityBase::move()`, which selects the next target before
 returning the position. Putting dwell completion or timeout in that
@@ -54,7 +54,7 @@ queries position at the boundary. The runtime control needs its own
 discrete events. Position sampling should only evaluate the current leg
 or return its endpoint, even at its final tick.
 
-The dedicated [mission mobility module](../../../../../src/inet/mobility/single/UnderwaterMissionMobility.ned)
+The dedicated [mission mobility module](../../../../../src/ardora/mobility/single/UnderwaterMissionMobility.ned)
 owns the approach, dwell, departure and parking events. A position read
 interpolates the current leg at the absolute simulation time. At the end
 of a leg it returns the endpoint even if the phase event is still pending.
@@ -164,14 +164,14 @@ horizontal quantities and yaw. The coordinator requires initial and
 endpoint elevation zero, and `ExternalSegmentMobility` independently
 rejects nonzero vertical velocity. Its loopback response deadline
 is monotonic wall time and aborts a failed exchange.
-[Coordinator initialization and exchange](../../../../../src/inet/applications/aiscosimulation/MaritimeCoSimulationCoordinator.cc#L177) · [Segment validation](../../../../../src/inet/mobility/single/ExternalSegmentMobility.cc#L43).
+[Coordinator initialization and exchange](../../../../../src/ardora/applications/aiscosimulation/MaritimeCoSimulationCoordinator.cc#L177) · [Segment validation](../../../../../src/ardora/mobility/single/ExternalSegmentMobility.cc#L43).
 
 `UnderwaterMissionMobility` owns its 3D endpoints and phase timer. A
 local completion event can select the departure leg while the mission
 is dwelling. Replacing mission motion with externally supplied
 intervals would require a separate owner and a contract for the phase
 and sample-completion events used by propulsion and collection.
-[Mission phase transitions](../../../../../src/inet/mobility/single/UnderwaterMissionMobility.cc#L159).
+[Mission phase transitions](../../../../../src/ardora/mobility/single/UnderwaterMissionMobility.cc#L159).
 
 ### Recorded track decision
 

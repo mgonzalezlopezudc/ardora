@@ -2,7 +2,7 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [U9-C6](../../../../../plan/pending/u9-delay-tolerant-networking.md#u9-c6--plan-qualify-optional-tcpclv4-and-bp-compliance-completion)
 
-The current [UDP convergence layer](../../../../../src/inet/applications/dtn/BundleUdpCla.cc)
+The current [UDP convergence layer](../../../../../src/ardora/applications/dtn/BundleUdpCla.cc)
 submits one retained bundle per datagram and applies local contact pacing.
 TCPCLv4 needs an independent session and transfer owner over INET's
 `TcpSocket`. Keep bundle identity separate from the transfer ID assigned

@@ -1,6 +1,11 @@
 Maritime Networks
 =================
 
+.. image:: ../../images/maritime/svg/ARDORA-wordmark-bioluminescence.svg
+   :align: center
+   :width: 42%
+   :alt: ARDORA – Maritime Network Simulator
+
 Follow a position report from ship to shore, a range request from an autonomous
 underwater vehicle (AUV) to an anchor, or a temperature observation from the seabed to a buoy.
 Each demonstration shows how a packet exchange changes what happens next.

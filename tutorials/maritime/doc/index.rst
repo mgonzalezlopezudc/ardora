@@ -1,6 +1,11 @@
 Maritime Seabed-to-Shore Tutorial
 =================================
 
+.. image:: ../../../images/maritime/svg/ARDORA-emblem.svg
+   :align: right
+   :width: 88px
+   :alt: ARDORA
+
 This step-by-step tutorial builds a complete **seabed-to-shore maritime sensor
 network** from scratch in INET. Starting from a two-node acoustic link, each
 step layers one core capability from the maritime stack (summarized in

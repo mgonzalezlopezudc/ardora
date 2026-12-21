@@ -3,6 +3,11 @@
 Maritime networks
 =================
 
+.. image:: ../../../images/maritime/svg/ARDORA-emblem.svg
+   :align: right
+   :width: 88px
+   :alt: ARDORA
+
 Maritime and underwater networking spans environments that behave nothing like
 terrestrial office Wi-Fi or fiber backbones. Above the sea surface, ships share
 narrow VHF marine channels over tens of kilometers while coastal stations and

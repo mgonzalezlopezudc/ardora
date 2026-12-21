@@ -1,4 +1,6 @@
-# ARDORA - Maritime Network Simulator
+<h1 align="center">
+  <img src="images/maritime/svg/ARDORA-emblem.svg" width="20%" alt=""><img src="images/maritime/svg/ARDORA-wordmark-bioluminescence.svg" width="54%" alt="ARDORA – Maritime Network Simulator">
+</h1>
 
 ARDORA models communications at sea with OMNeT++ and the
 [INET Framework](https://github.com/inet-framework/inet). It builds as a

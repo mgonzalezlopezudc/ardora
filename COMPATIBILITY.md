@@ -1,5 +1,7 @@
 # Using ARDORA with upstream INET
 
+<a href="README.md"><img align="right" width="88" src="images/maritime/svg/ARDORA-emblem.svg" alt="ARDORA home"></a>
+
 ARDORA builds `libARDORA` against a separately built `libINET`. The launcher
 uses INET's own runner for its library, NED folders and feature exclusions.
 It adds ARDORA's library, images and NED folders. The OMNeT++ project

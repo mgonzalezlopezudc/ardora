@@ -3,6 +3,11 @@
 Extending maritime models
 =========================
 
+.. image:: ../../../images/maritime/svg/ARDORA-emblem.svg
+   :align: right
+   :width: 88px
+   :alt: ARDORA
+
 Begin with one event whose meaning your change must preserve. If an
 application submits a report, the station still has to find a transmission
 opportunity. If a relay hears a packet, it still has to decide whether to

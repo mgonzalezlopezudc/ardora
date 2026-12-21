@@ -46,15 +46,15 @@ network ImportedChannelReplay
         }
         transmitter: GenericRadio {
             antenna.mobilityModule = "^.^.sourcePosition";
-            @display("p=165,180;i=maritime/sensor");
+            @display("p=165,180;i=ardora/detailed/sensor");
         }
         receiver: GenericRadio {
             antenna.mobilityModule = "^.^.buoyPosition";
-            @display("p=455,140;i=maritime/buoy");
+            @display("p=455,140;i=ardora/detailed/buoy");
         }
         thirdRadio: GenericRadio {
             antenna.mobilityModule = "^.^.thirdPosition";
-            @display("p=320,175;i=maritime/relay");
+            @display("p=320,175;i=ardora/detailed/relay");
         }
     connections allowunconnected:
         source.out --> transmitter.upperLayerIn;

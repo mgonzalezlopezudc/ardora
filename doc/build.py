@@ -83,7 +83,7 @@ def build_manual(source, check=False):
     compatibility = (ROOT / "COMPATIBILITY.md").read_text()
     compatibility = compatibility.replace("README.md#build-and-run-on-linux", "install.md")
     compatibility = compatibility.replace('href="README.md"', 'href="index.html"')
-    compatibility = compatibility.replace('src="images/maritime/svg/', 'src="_static/')
+    compatibility = compatibility.replace('src="images/brand/', 'src="_static/')
     # Keep GitHub-facing links usable in the checkout and resolve local NED
     # pages when building the standalone manual.
     compatibility = re.sub(r"\[(\w+)\]\(https://mgonzalezlopezudc\.github\.io/ardora/ned/ardora\.[\w.]+\.\1\.html\)",

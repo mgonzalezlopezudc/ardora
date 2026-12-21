@@ -44,7 +44,7 @@ class Diagram:
                               "font-weight": "bold" if bold else "normal"}).text = text
 
     def icon(self, name, x, y, size=60):
-        icon = ET.parse(HERE.parents[2] / "images/maritime/svg" / f"{name}.svg").getroot()
+        icon = ET.parse(HERE.parents[2] / "images/ardora/svg" / f"{name}.svg").getroot()
         icon.attrib.update(x=str(x-size/2), y=str(y-size/2), width=str(size), height=str(size))
         self.root.append(icon)
 

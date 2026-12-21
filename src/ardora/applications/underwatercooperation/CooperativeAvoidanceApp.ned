@@ -21,5 +21,5 @@ simple CooperativeAvoidanceApp extends UdpBasicApp
         @statistic[holding](source=holding; record=vector);
         @signal[predictedSeparation](type=double);
         @statistic[predictedSeparation](source=predictedSeparation; unit=m; record=vector);
-        @display("i=maritime/collision_avoidance");
+        @display("i=ardora/block/collision_avoidance");
 }

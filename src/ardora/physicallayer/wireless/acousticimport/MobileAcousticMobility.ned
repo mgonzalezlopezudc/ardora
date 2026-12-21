@@ -13,5 +13,5 @@ simple MobileAcousticMobility extends MarineTraceMobility
         is3D = default(true);
         nodeId = default(0);
         @class(MobileAcousticMobility);
-        @display("i=maritime/ocean_current");
+        @display("i=ardora/block/ocean_current");
 }

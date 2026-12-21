@@ -23,5 +23,5 @@ module JanusPerRadio extends JanusRadio
         receiver.tableFile = this.tableFile;
         receiver.snirStatistic = this.snirStatistic;
         @class(JanusPerRadio);
-        @display("i=maritime/acoustic_radio");
+        @display("i=ardora/block/acoustic_radio");
 }

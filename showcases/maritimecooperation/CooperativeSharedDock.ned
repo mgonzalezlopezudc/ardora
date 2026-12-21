@@ -21,10 +21,10 @@ network CooperativeSharedDock
             @display("p=490,40;is=s");
         }
         dock: StandardHost {
-            @display("p=430,170;i=maritime/underwater_dock");
+            @display("p=430,170;i=ardora/detailed/underwater_dock");
         }
         vehicle[3]: StandardHost {
-            @display("p=150,100,c,70;i=maritime/auv");
+            @display("p=150,100,c,70;i=ardora/detailed/auv");
         }
         probe[3]: CooperativePositionProbe {
             firstMobility = "^.dock.mobility";

@@ -14,5 +14,5 @@ module ImportedAcousticPathLoss extends Module like IPathLoss
     parameters:
         string channelDataModule; // Path to the shared AcousticChannelData instance for this medium.
         @class(ImportedAcousticPathLoss);
-        @display("i=maritime/path_loss");
+        @display("i=ardora/block/path_loss");
 }

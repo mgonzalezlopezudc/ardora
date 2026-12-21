@@ -46,15 +46,15 @@ network UnderwaterRoutingComparison
             @display("p=460,38;is=s");
         }
         source: <default("StandardHost")> like INetworkNode {
-            @display("p=310,338;i=maritime/sensor");
+            @display("p=310,338;i=ardora/detailed/sensor");
         }
         relayA: <default("StandardHost")> like INetworkNode {
-            @display("p=195,195;i=maritime/relay");
+            @display("p=195,195;i=ardora/detailed/relay");
         }
         relayB: <default("StandardHost")> like INetworkNode {
-            @display("p=425,235;i=maritime/relay");
+            @display("p=425,235;i=ardora/detailed/relay");
         }
         sink: <default("StandardHost")> like INetworkNode {
-            @display("p=310,76;i=maritime/buoy");
+            @display("p=310,76;i=ardora/detailed/buoy");
         }
 }

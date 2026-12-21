@@ -28,14 +28,14 @@ network VdesHarbor
         }
         shore: VdesShoreStation {
             mmsi = 244000001;
-            @display("p=240,140;i=maritime/coaststation");
+            @display("p=240,140;i=ardora/detailed/coaststation");
         }
         ship[fleetSize]: VdesVessel {
             mmsi = 244001001 + index;
-            @display("p=300,295,row,65;i=maritime/cargo");
+            @display("p=300,295,row,65;i=ardora/detailed/cargo");
         }
         legacy: AisVessel if hasLegacyVessel {
             mmsi = 244001900;
-            @display("p=195,345;i=maritime/fishing");
+            @display("p=195,345;i=ardora/detailed/fishing");
         }
 }

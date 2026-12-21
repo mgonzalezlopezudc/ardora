@@ -15,5 +15,5 @@ simple VdesSatelliteTrajectory extends MovingMobilityBase like IMobility
         xml trajectory;  // Ordered sample elements with time in seconds and x, y, z in ECEF meters.
         faceForward = default(false);
         @class(vdes::sat::VdesSatelliteTrajectory);
-        @display("i=maritime/satellite_orbit");
+        @display("i=ardora/block/satellite_orbit");
 }

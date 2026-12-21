@@ -13,5 +13,5 @@ simple MarineBearerRecorder extends SimpleModule
         string sinkModule; // Path to the final MarineObservationSink.
         string outputFile; // CSV capture created for this run.
         @class(MarineBearerRecorder);
-        @display("i=maritime/maritime_logger");
+        @display("i=ardora/block/maritime_logger");
 }

@@ -26,7 +26,7 @@ network VdesSatelliteHarbor
             utcEpochSeconds = parent.utcEpochSeconds;
             mobility.typename = default("VdesSatelliteTrajectory");
             mobility.trajectory = default(xml("<trajectory><sample time='0' x='6978137' y='0' z='0'/><sample time='240' x='6978137' y='20000' z='0'/></trajectory>"));
-            @display("i=maritime/satellite");
+            @display("i=ardora/detailed/satellite");
         }
         shore: VdesShoreStation if hasShore {
             mmsi = 244000001;
@@ -34,7 +34,7 @@ network VdesSatelliteHarbor
             enableTer = true;
             mobility.initialX = 6378137m;
             mobility.initialY = 500m;
-            @display("i=maritime/coaststation");
+            @display("i=ardora/detailed/coaststation");
         }
         ship[fleetSize]: VdesVessel {
             mmsi = 244001001 + index;
@@ -42,7 +42,7 @@ network VdesSatelliteHarbor
             enableSat = true;
             mobility.initialX = 6378137m;
             mobility.initialY = index * 120m;
-            @display("i=maritime/cargo");
+            @display("i=ardora/detailed/cargo");
         }
     connections allowunconnected:
 }

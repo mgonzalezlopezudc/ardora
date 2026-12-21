@@ -34,11 +34,11 @@ network AcousticComparison
         }
         source: GenericRadio {
             antenna.mobilityModule = "^.^.sourcePosition";
-            @display("p=165,180;i=maritime/sensor");
+            @display("p=165,180;i=ardora/detailed/sensor");
         }
         receiver: GenericRadio {
             antenna.mobilityModule = "^.^.receiverPosition";
-            @display("p=395,120;i=maritime/buoy");
+            @display("p=395,120;i=ardora/detailed/buoy");
         }
         generator: ActivePacketSource {
             @display("p=68,180;is=s");

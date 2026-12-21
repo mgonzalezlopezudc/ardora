@@ -18,7 +18,7 @@ module AisFootprintMonitor
     parameters:
         int mmsi; // Identifies this listener in the observation file.
         @networkNode;
-        @display("bgb=500,450;i=maritime/coaststation");
+        @display("bgb=500,450;i=ardora/detailed/coaststation");
     submodules:
         mobility: <default("StationaryMobility")> like IMobility {
             @display("p=100,100;is=s");
@@ -51,7 +51,7 @@ module AisSatelliteMonitor extends AisFootprintMonitor
 {
     parameters:
         @vdesSatellite;
-        @display("i=maritime/satellite");
+        @display("i=ardora/detailed/satellite");
 }
 
 // Compare the local and combined footprints for the same position reports.
@@ -82,7 +82,7 @@ network AisFootprint
         }
         ship[shipCount]: AisVessel {
             mmsi = 244001001 + index;
-            @display("p=145,270,row,280;i=maritime/cargo");
+            @display("p=145,270,row,280;i=ardora/detailed/cargo");
         }
         measurement: AisMeasurementObserver {
             @display("p=520,45;is=s");

@@ -17,7 +17,7 @@ module FusionVehicle
     parameters:
         bool enableWaypointController = default(false);
         @networkNode;
-        @display("i=maritime/auv");
+        @display("i=ardora/detailed/auv");
     submodules:
         mobility: <default("MarineTraceMobility")> like IMobility;
         clock: SettableClock;
@@ -45,9 +45,9 @@ network AcousticFusionStudy
         radioMedium: AcousticRadioMedium;
         scenarioManager: ScenarioManager;
         vehicle: FusionVehicle {
-            @display("p=300,210;i=maritime/auv");
+            @display("p=300,210;i=ardora/detailed/auv");
         }
         anchor[4]: RuntimeRangingAnchor {
-            @display("p=100,100,m,2,400,200;i=maritime/anchor");
+            @display("p=100,100,m,2,400,200;i=ardora/detailed/anchor");
         }
 }

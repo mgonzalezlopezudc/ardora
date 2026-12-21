@@ -39,12 +39,12 @@ network ModemTimingSweep
         service: FixedModemTimingTx {
             mobilityModule = "^.^.^.sourcePosition";
             @statistic[serviceAttempts](source=transmissionStarted; record=count); // Number of modem transmissions started, including unsuccessful receptions.
-            @display("p=183,128;i=maritime/sensor");
+            @display("p=183,128;i=ardora/detailed/sensor");
         }
         receiver: FixedAcousticModemRadio {
             antenna.mobilityModule = "^.^.receiverPosition";
             initialRadioMode = "receiver";
-            @display("p=420,128;i=maritime/buoy");
+            @display("p=420,128;i=ardora/detailed/buoy");
         }
         validReception: ContentBasedFilter {
             packetFilter = expr(!hasBitError);

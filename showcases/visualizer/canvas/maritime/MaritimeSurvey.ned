@@ -7,7 +7,7 @@ import ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer;
 
 module SurveyContact
 {
-    @display("bgb=240,180;i=maritime/cargo");
+    @display("bgb=240,180;i=ardora/detailed/cargo");
     submodules:
         mobility: <default("inet.mobility.static.StationaryMobility")> like IMobility {
             @display("p=120,90;is=s");

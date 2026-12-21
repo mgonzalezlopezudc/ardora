@@ -20,10 +20,10 @@ network CooperativeCollection extends MaritimeSwarmNetwork
 {
     submodules:
         eastSensor: StandardHost {
-            @display("p=570,310;i=maritime/sensor");
+            @display("p=570,310;i=ardora/detailed/sensor");
         }
         eastMule: StandardHost {
-            @display("p=500,240;i=maritime/auv");
+            @display("p=500,240;i=ardora/detailed/auv");
         }
         drive[2]: SurveyPropulsionEnergyConsumer {
             energySourceModule = index == 0 ? "^.dataMule.energyStorage" : "^.eastMule.energyStorage";

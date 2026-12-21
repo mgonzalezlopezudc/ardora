@@ -20,17 +20,17 @@ network AisClosedLoop
         shore: AisShoreStation {
             parameters:
                 mmsi = 1234500;
-                @display("i=maritime/coaststation");
+                @display("i=ardora/detailed/coaststation");
         }
         ship[2]: AisVessel {
             parameters:
                 mmsi = 244001001 + index;
-                @display("i=maritime/cargo");
+                @display("i=ardora/detailed/cargo");
         }
         source: AisVessel if hasSource {
             parameters:
                 mmsi = 244001003;
-                @display("i=maritime/fishing");
+                @display("i=ardora/detailed/fishing");
         }
         measurement: AisMeasurementObserver;
         coordinator: MaritimeCoSimulationCoordinator;

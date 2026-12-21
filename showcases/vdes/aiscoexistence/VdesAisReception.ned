@@ -14,7 +14,7 @@ network VdesAisReception extends VdesHarbor
     submodules:
         hidden: AisVessel if hiddenPair {
             mmsi = 244001901;
-            @display("p=520,235;i=maritime/cargo");
+            @display("p=520,235;i=ardora/detailed/cargo");
         }
         measurement: AisMeasurementObserver {
             includeVdes = true;

@@ -14,5 +14,5 @@ module ImportedAcousticPropagation extends PropagationBase
         string channelDataModule; // Path to the shared AcousticChannelData instance for this medium.
         propagationSpeed = default(1500mps);
         @class(ImportedAcousticPropagation);
-        @display("i=maritime/ssp_propagation");
+        @display("i=ardora/block/ssp_propagation");
 }

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 102 40" width="102" height="40">
+  <defs>
+    <filter id="ds" x="-8%" y="-12%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="hull-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2f1fc" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#94b8d4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#081b2e" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e7396"/><stop offset="22%" stop-color="#2e4d6b"/>
+      <stop offset="78%" stop-color="#1c344d"/><stop offset="100%" stop-color="#102033"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#607b96"/><stop offset="50%" stop-color="#48627a"/><stop offset="100%" stop-color="#334a60"/>
+    </linearGradient>
+    <linearGradient id="bridge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#dbe6f0"/><stop offset="100%" stop-color="#a8bdd0"/>
+    </linearGradient>
+    <linearGradient id="c-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f26b4e"/><stop offset="100%" stop-color="#b23820"/></linearGradient>
+    <linearGradient id="c-teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2bc2b3"/><stop offset="100%" stop-color="#117870"/></linearGradient>
+    <linearGradient id="c-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4b8ee0"/><stop offset="100%" stop-color="#215294"/></linearGradient>
+    <linearGradient id="c-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8b944"/><stop offset="100%" stop-color="#b97812"/></linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <!-- Hull with 3D sheer & tapered bow -->
+    <path d="M4 9 Q4 5 9 5 H72 Q86 5 98 20 Q86 35 72 35 H9 Q4 35 4 31 Z" fill="url(#hull)" stroke="url(#hull-rim)" stroke-width="1.2"/>
+    <path d="M8 8.5 H71 Q82 8.5 91.5 20 Q82 31.5 71 31.5 H8 Z" fill="url(#deck)"/>
+    <!-- Subtle inner gunwale bevel -->
+    <path d="M8 9.2 H71 Q81 9.2 90 20" fill="none" stroke="#a6c4de" stroke-opacity="0.4" stroke-width="0.9"/>
+    <!-- Aft white superstructure & funnel -->
+    <rect x="9.5" y="9.5" width="12.5" height="21" rx="2.2" fill="url(#bridge)" stroke="#3e5b75" stroke-opacity="0.45" stroke-width="0.7"/>
+    <rect x="18" y="11" width="2.8" height="18" rx="0.9" fill="#1b3550"/>
+    <rect x="11.5" y="15.5" width="4.5" height="9" rx="1.4" fill="#d97706"/>
+    <rect x="12.3" y="16.3" width="2.8" height="4" rx="0.8" fill="#fbbf24" fill-opacity="0.65"/>
+    <!-- 4x3 Container bays with 3D top highlights -->
+    <g>
+      <rect x="24.5" y="10.2" width="10.5" height="5.6" rx="1" fill="url(#c-red)"/>
+      <rect x="24.5" y="17.2" width="10.5" height="5.6" rx="1" fill="url(#c-teal)"/>
+      <rect x="24.5" y="24.2" width="10.5" height="5.6" rx="1" fill="url(#c-blue)"/>
+      <rect x="36.5" y="10.2" width="10.5" height="5.6" rx="1" fill="url(#c-amber)"/>
+      <rect x="36.5" y="17.2" width="10.5" height="5.6" rx="1" fill="url(#c-red)"/>
+      <rect x="36.5" y="24.2" width="10.5" height="5.6" rx="1" fill="url(#c-teal)"/>
+      <rect x="48.5" y="10.2" width="10.5" height="5.6" rx="1" fill="url(#c-blue)"/>
+      <rect x="48.5" y="17.2" width="10.5" height="5.6" rx="1" fill="url(#c-amber)"/>
+      <rect x="48.5" y="24.2" width="10.5" height="5.6" rx="1" fill="url(#c-red)"/>
+      <rect x="60.5" y="10.8" width="10" height="5.2" rx="1" fill="url(#c-teal)"/>
+      <rect x="60.5" y="17.4" width="10" height="5.2" rx="1" fill="url(#c-blue)"/>
+      <rect x="60.5" y="24.0" width="10" height="5.2" rx="1" fill="url(#c-amber)"/>
+    </g>
+    <!-- Container roof ribs highlight -->
+    <g stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.7">
+      <line x1="25.5" y1="11.2" x2="34" y2="11.2"/><line x1="37.5" y1="11.2" x2="46" y2="11.2"/>
+      <line x1="49.5" y1="11.2" x2="58" y2="11.2"/><line x1="61.5" y1="11.8" x2="69.5" y2="11.8"/>
+    </g>
+    <!-- Forecastle & bow mast -->
+    <path d="M74 13.5 Q82 15 88 20 Q82 25 74 26.5 Z" fill="#68849e"/>
+    <circle cx="79" cy="20" r="2.2" fill="#e2effa"/>
+    <line x1="81" y1="20" x2="90" y2="20" stroke="#cde3f5" stroke-width="1.3" stroke-linecap="round"/>
+
+  </g>
+</svg>

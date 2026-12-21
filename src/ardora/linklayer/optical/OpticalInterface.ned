@@ -28,5 +28,5 @@ module OpticalInterface extends WirelessInterface
         radio.transmitter.bitrate = this.bitrate;
         radio.transmitter.analogModel.power = this.emittedPower;
         radio.opticalSensitivity = this.sensitivity;
-        @display("i=maritime/optical_nic");
+        @display("i=ardora/block/optical_nic");
 }

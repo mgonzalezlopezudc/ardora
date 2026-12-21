@@ -68,16 +68,16 @@ network MaritimeCapstoneNetwork
             @display("p=520,50;is=s");
         }
         sensor: StandardHost {
-            @display("p=120,310;i=maritime/sensor");
+            @display("p=120,310;i=ardora/detailed/sensor");
         }
         auv: StandardHost {
-            @display("p=120,210;i=maritime/auv");
+            @display("p=120,210;i=ardora/detailed/auv");
         }
         buoy: CapstoneDtnBuoy {
-            @display("p=340,130;i=maritime/buoy");
+            @display("p=340,130;i=ardora/detailed/buoy");
         }
         shore: CapstoneDtnShore {
-            @display("p=580,112;i=maritime/dtn_server");
+            @display("p=580,112;i=ardora/detailed/dtn_server");
         }
     connections allowunconnected:
         buoy.ethg++ <--> EthernetLink { datarate = 100Mbps; } <--> shore.ethg++;
@@ -102,13 +102,13 @@ network MaritimeCapstoneMultiHop
             @display("p=440,50;is=s");
         }
         deepAuv: StandardHost {
-            @display("p=120,320;i=maritime/auv");
+            @display("p=120,320;i=ardora/detailed/auv");
         }
         relay: StandardHost {
-            @display("p=340,220;i=maritime/relay");
+            @display("p=340,220;i=ardora/detailed/relay");
         }
         buoy: StandardHost {
-            @display("p=560,120;i=maritime/buoy");
+            @display("p=560,120;i=ardora/detailed/buoy");
         }
 }
 
@@ -116,7 +116,7 @@ module CapstoneRangingAnchor
 {
     parameters:
         @networkNode;
-        @display("i=maritime/anchor");
+        @display("i=ardora/detailed/anchor");
     submodules:
         mobility: <default("StationaryMobility")> like IMobility {
             @display("p=100,90;is=s");
@@ -180,25 +180,25 @@ network MaritimeCapstoneLocalizedVbf
             @display("p=520,50;is=s");
         }
         anchorA: CapstoneRangingAnchor {
-            @display("p=80,150;i=maritime/anchor");
+            @display("p=80,150;i=ardora/detailed/anchor");
         }
         anchorB: CapstoneRangingAnchor {
-            @display("p=160,150;i=maritime/anchor");
+            @display("p=160,150;i=ardora/detailed/anchor");
         }
         anchorC: CapstoneRangingAnchor {
-            @display("p=80,220;i=maritime/anchor");
+            @display("p=80,220;i=ardora/detailed/anchor");
         }
         anchorD: CapstoneRangingAnchor {
-            @display("p=160,220;i=maritime/anchor");
+            @display("p=160,220;i=ardora/detailed/anchor");
         }
         deepAuv: StandardHost {
-            @display("p=120,340;i=maritime/auv");
+            @display("p=120,340;i=ardora/detailed/auv");
         }
         relay: CapstoneLocalizedRelay {
-            @display("p=350,240;i=maritime/relay");
+            @display("p=350,240;i=ardora/detailed/relay");
         }
         buoy: StandardHost {
-            @display("p=580,120;i=maritime/buoy");
+            @display("p=580,120;i=ardora/detailed/buoy");
         }
 }
 
@@ -217,18 +217,18 @@ network MaritimeCapstoneContention
             @display("p=240,50;is=s");
         }
         srcA: StandardHost {
-            @display("p=110,330;i=maritime/sensor");
+            @display("p=110,330;i=ardora/detailed/sensor");
         }
         srcB: StandardHost {
-            @display("p=180,350;i=maritime/sensor");
+            @display("p=180,350;i=ardora/detailed/sensor");
         }
         srcC: StandardHost {
-            @display("p=250,330;i=maritime/sensor");
+            @display("p=250,330;i=ardora/detailed/sensor");
         }
         relay: StandardHost {
-            @display("p=380,220;i=maritime/relay");
+            @display("p=380,220;i=ardora/detailed/relay");
         }
         buoy: StandardHost {
-            @display("p=560,120;i=maritime/buoy");
+            @display("p=560,120;i=ardora/detailed/buoy");
         }
 }

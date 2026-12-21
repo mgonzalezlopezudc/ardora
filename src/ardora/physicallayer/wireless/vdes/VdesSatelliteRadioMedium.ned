@@ -10,5 +10,5 @@ module VdesSatelliteRadioMedium extends VdesRadioMedium
     parameters:
         pathLoss.typename = default("VdeSatellitePathLoss");
         mediumLimitCache.maxTransmissionDuration = default(2400ms);
-        @display("i=maritime/sat_medium");
+        @display("i=ardora/block/sat_medium");
 }

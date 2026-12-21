@@ -1,6 +1,6 @@
 # Maritime regression suite
 
-<a href="../../README.md"><img align="right" width="128" src="../../images/maritime/svg/ARDORA-emblem.svg" alt="ARDORA home"></a>
+<a href="../../README.md"><img align="right" width="128" src="../../images/brand/ARDORA-emblem.svg" alt="ARDORA home"></a>
 
 The [research extension](research.md) adds precision-based stopping, full factorial sensitivity, an independent acoustic delay check, matched-input external comparisons, dataset provenance, a selectable scenario catalogue, profiling and the searchable model maturity dashboard.
 

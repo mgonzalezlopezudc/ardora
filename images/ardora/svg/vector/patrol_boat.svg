@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 40" width="96" height="40">
+  <defs>
+    <filter id="ds" x="-8%" y="-12%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="hull-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2f1fc" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#94b8d4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#081b2e" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0f5f9"/><stop offset="45%" stop-color="#cbd8e4"/><stop offset="100%" stop-color="#7c95ab"/>
+    </linearGradient>
+    <linearGradient id="cabin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#b5c9db"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <path d="M4 10 Q4 6 10 6 H62 Q80 6 93 20 Q80 34 62 34 H10 Q4 34 4 30 Z" fill="url(#hull)" stroke="#233f58" stroke-opacity="0.6" stroke-width="1.2"/>
+    <!-- Coastguard orange/blue diagonal racing stripes -->
+    <polygon points="56,6.5 64,6.5 58,33.5 50,33.5" fill="#e8532a"/>
+    <polygon points="48,6.5 52,6.5 46,33.5 42,33.5" fill="#1d5fa3"/>
+    <!-- Sleek deck & cabin -->
+    <path d="M10 10 H60 Q74 11 84 20 Q74 29 60 30 H10 Z" fill="#9eb2c4" fill-opacity="0.5"/>
+    <path d="M26 11.5 H56 Q64 13 67 20 Q64 27 56 28.5 H26 Q23 28.5 23 25 V15 Q23 11.5 26 11.5 Z" fill="url(#cabin)" stroke="#334e68" stroke-opacity="0.45" stroke-width="0.8"/>
+    <!-- Wrap-around tinted bridge windows -->
+    <path d="M51 13.5 H57 Q62 15 64 20 Q62 25 57 26.5 H51 Q55 20 51 13.5 Z" fill="#132c45"/>
+    <!-- Radar bar + RHIB on stern -->
+    <rect x="37" y="13.5" width="3.2" height="13" rx="1.4" fill="#1e3a5f"/>
+    <circle cx="38.6" cy="20" r="2.2" fill="#38bdf8"/>
+    <ellipse cx="14" cy="20" rx="5.5" ry="3.8" fill="#ea580c" stroke="#7c2d12" stroke-opacity="0.5" stroke-width="0.7"/>
+    <ellipse cx="14" cy="20" rx="3" ry="1.8" fill="#cbd5e1"/>
+
+  </g>
+</svg>

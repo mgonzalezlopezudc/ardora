@@ -18,7 +18,7 @@ module TrafficVessel extends AisVessel
     parameters:
         bool independentAntenna = default(false); // Add a separate mobility model for the antenna.
         string horizontalTrajectory = default(""); // Horizontal track specification for the vessel scenario.
-        @display("i=maritime/cargo;is=vs");
+        @display("i=ardora/detailed/cargo;is=vs");
     submodules:
         antennaMobility: <default("StationaryMobility")> like IMobility if independentAntenna {
             @display("p=100,240;is=s");
@@ -56,7 +56,7 @@ network AisTrafficDensity
         shore: TrafficShore {
             parameters:
                 mmsi = 1234500;
-                @display("i=maritime/coaststation");
+                @display("i=ardora/detailed/coaststation");
         }
         ship[fleetSize]: TrafficVessel {
             parameters:

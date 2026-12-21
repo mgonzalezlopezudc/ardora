@@ -19,7 +19,7 @@ module AisPhyMonitor
 {
     parameters:
         @networkNode;
-        @display("bgb=500,450;i=maritime/coaststation");
+        @display("bgb=500,450;i=ardora/detailed/coaststation");
     submodules:
         mobility: StationaryMobility {
             @display("p=100,100;is=s");
@@ -114,12 +114,12 @@ network AisPhyShowcase
         source: AisShoreStation {
             parameters:
                 mmsi = 1234500;
-                @display("i=maritime/coaststation,#8ae0fc,35");
+                @display("i=ardora/detailed/coaststation,#8ae0fc,35");
         }
         interferer: AisShoreStation if hasInterferer {
             parameters:
                 mmsi = 1234501;
-                @display("i=maritime/coaststation,#ffb362,35");
+                @display("i=ardora/detailed/coaststation,#ffb362,35");
         }
         monitor: AisPhyMonitor;
         visualizer: AisPhyVisualization {

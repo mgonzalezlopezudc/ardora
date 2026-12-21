@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 40" width="96" height="40">
+  <defs>
+    <filter id="ds" x="-8%" y="-12%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="hull-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2f1fc" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#94b8d4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#081b2e" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a7ca5"/><stop offset="45%" stop-color="#1f5578"/><stop offset="100%" stop-color="#10324a"/>
+    </linearGradient>
+    <linearGradient id="aft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c98ad"/><stop offset="100%" stop-color="#4e6a80"/>
+    </linearGradient>
+    <linearGradient id="super" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#dce8f2"/><stop offset="100%" stop-color="#9cb5ca"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <path d="M4 8 Q4 5 9 5 H66 Q82 5 92 20 Q82 35 66 35 H9 Q4 35 4 32 Z" fill="url(#hull)" stroke="url(#hull-rim)" stroke-width="1.2"/>
+    <!-- Wide working aft deck -->
+    <path d="M8 9 H44 V31 H8 Z" fill="url(#aft)"/>
+    <!-- Aft A-frame crane (orange) -->
+    <path d="M9 11 H15 V29 H9" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Winch & lab container on aft deck -->
+    <rect x="19" y="13" width="11" height="14" rx="1.8" fill="#2bc2b3" stroke="#0d524c" stroke-opacity="0.45" stroke-width="0.7"/>
+    <rect x="32.5" y="15" width="7.5" height="10" rx="1.5" fill="#e2e8f0" stroke="#475569" stroke-opacity="0.4" stroke-width="0.7"/>
+    <!-- Forward white research superstructure + radar dome -->
+    <path d="M42 9.5 H66 Q76 11 81 20 Q76 29 66 30.5 H42 Z" fill="url(#super)" stroke="#24425c" stroke-opacity="0.4" stroke-width="0.7"/>
+    <path d="M62 12 H67 Q72 14 74 20 Q72 26 67 28 H62 Z" fill="#17344f"/>
+    <circle cx="52" cy="20" r="5" fill="#f8fafc" stroke="#64748b" stroke-opacity="0.5" stroke-width="0.8"/>
+    <circle cx="51" cy="19" r="2.2" fill="#38bdf8" fill-opacity="0.45"/>
+    <!-- Bow helideck accent -->
+    <circle cx="84.5" cy="20" r="2.2" fill="#f59e0b"/>
+
+  </g>
+</svg>

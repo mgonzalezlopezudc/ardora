@@ -22,6 +22,6 @@ network JanusNetwork
             @display("p=200,60");
         }
         node[numNodes]: JanusNode {
-            @display("i=maritime/sensor");
+            @display("i=ardora/detailed/sensor");
         }
 }

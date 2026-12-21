@@ -72,10 +72,10 @@ network UnifiedObservation
             @display("p=540,400;is=s");
         }
         source: StandardHost {
-            @display("p=95,335;i=maritime/sensor");
+            @display("p=95,335;i=ardora/detailed/sensor");
         }
         gateway: UnifiedSurfaceGateway {
-            @display("p=280,335;i=maritime/buoy");
+            @display("p=280,335;i=ardora/detailed/buoy");
         }
         vessel: AdaptiveVessel {
             mmsi = 244001001;
@@ -83,12 +83,12 @@ network UnifiedObservation
             enableSat = true;
             aisProfile = "scripted";
             mobility.initialX = 6378137m;
-            @display("p=280,222;i=maritime/cargo");
+            @display("p=280,222;i=ardora/detailed/cargo");
         }
         satellite: AdaptiveSatellite {
             hasSatApp = true;
             mobility.initialX = 6978137m;
-            @display("p=435,72;i=maritime/satellite");
+            @display("p=435,72;i=ardora/detailed/satellite");
         }
         baseStation: VdesShoreStation {
             mmsi = 244000001;
@@ -96,16 +96,16 @@ network UnifiedObservation
             hasTerApp = true;
             mobility.initialX = 6378137m;
             mobility.initialY = 200m;
-            @display("p=480,215;i=maritime/coaststation");
+            @display("p=480,215;i=ardora/detailed/coaststation");
         }
         groundBridge: AdaptiveGroundBridge {
-            @display("p=635,72;i=maritime/ground_station");
+            @display("p=635,72;i=ardora/detailed/ground_station");
         }
         terBridge: StandardHost {
-            @display("p=635,215;i=maritime/bridge");
+            @display("p=635,215;i=ardora/detailed/bridge");
         }
         shore: UnifiedShore {
-            @display("p=635,335;i=maritime/dtn_server");
+            @display("p=635,335;i=ardora/detailed/dtn_server");
         }
     connections allowunconnected:
         gateway.ethg++ <--> EthernetLink { datarate = 100Mbps; } <--> shore.ethg++;

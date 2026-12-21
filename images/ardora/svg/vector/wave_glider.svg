@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 72" width="80" height="72">
+  <defs>
+    <filter id="ds" x="-10%" y="-10%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+
+    <linearGradient id="float" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde047"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="solar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="sub" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <!-- Umbilical tether -->
+    <path d="M40 28 C37 38 43 44 40 54" fill="none" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- Surface float (isometric surfboard) -->
+    <path d="M12 22 Q16 14 40 14 Q64 14 68 22 Q64 30 40 30 Q16 30 12 22 Z" fill="url(#float)" stroke="#451a03" stroke-opacity="0.45" stroke-width="1"/>
+    <path d="M22 17.5 H58 L54 25.5 H26 Z" fill="url(#solar)" stroke="#93c5fd" stroke-width="0.9"/>
+    <line x1="34" y1="17.5" x2="34" y2="25.5" stroke="#60a5fa" stroke-width="0.8"/>
+    <line x1="46" y1="17.5" x2="46" y2="25.5" stroke="#60a5fa" stroke-width="0.8"/>
+    <!-- Mast & sensor dome -->
+    <line x1="40" y1="5" x2="40" y2="18" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="40" cy="5" r="2.6" fill="#38bdf8"/>
+    <!-- Waterline ripple -->
+    <path d="M8 31 Q24 27 40 31 T72 31" fill="none" stroke="#7dd3fc" stroke-opacity="0.65" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Subsea hydrofoil sub-glider -->
+    <polygon points="18,56 40,51 62,56 58,64 40,61 22,64" fill="url(#sub)" stroke="#0f172a" stroke-opacity="0.45" stroke-width="0.9"/>
+    <rect x="26" y="54" width="28" height="4" rx="1.5" fill="#38bdf8" fill-opacity="0.7"/>
+    <rect x="23" y="60" width="34" height="3.5" rx="1.5" fill="#38bdf8" fill-opacity="0.55"/>
+
+  </g>
+</svg>

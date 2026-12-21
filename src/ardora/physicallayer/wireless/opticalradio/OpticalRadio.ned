@@ -27,5 +27,5 @@ module OpticalRadio extends GenericRadio
         receiver.analogModel.defaultBandwidth = this.opticalBandwidth;
         receiver.sensitivity = this.opticalSensitivity;
         @class(OpticalRadio);
-        @display("i=maritime/optical_radio");
+        @display("i=ardora/block/optical_radio");
 }

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 80" width="74" height="80">
+  <defs>
+    <filter id="ds" x="-10%" y="-10%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+
+    <linearGradient id="deck" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f87171"/><stop offset="50%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <!-- Steel jacket legs & cross-bracing -->
+    <line x1="18" y1="45" x2="12" y2="74" stroke="url(#leg)" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="56" y1="45" x2="62" y2="74" stroke="url(#leg)" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="37" y1="53" x2="37" y2="76" stroke="url(#leg)" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="15" y1="62" x2="59" y2="62" stroke="#b91c1c" stroke-width="2.2"/>
+    <line x1="16" y1="52" x2="37" y2="68" stroke="#991b1b" stroke-width="1.8"/>
+    <line x1="58" y1="52" x2="37" y2="68" stroke="#991b1b" stroke-width="1.8"/>
+    <!-- Isometric platform deck -->
+    <polygon points="8,36 37,22 66,36 37,50" fill="url(#deck)" stroke="#1e293b" stroke-opacity="0.45" stroke-width="0.9"/>
+    <polygon points="8,36 37,50 37,55 8,41" fill="#64748b"/>
+    <polygon points="37,50 66,36 66,41 37,55" fill="#334155"/>
+    <!-- Quarters module & orange crane -->
+    <polygon points="15,35 28,29 38,34 25,40" fill="#f8fafc"/>
+    <polygon points="15,35 25,40 25,45 15,40" fill="#cbd5e1"/>
+    <polygon points="25,40 38,34 38,39 25,45" fill="#64748b"/>
+    <!-- Helipad H -->
+    <ellipse cx="22" cy="27" rx="8" ry="4.5" fill="#0f766e" stroke="#fef08a" stroke-width="1.1"/>
+    <!-- Drilling derrick & flare -->
+    <polygon points="43,34 49,7 55,34" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linejoin="round"/>
+    <line x1="45" y1="25" x2="53" y2="25" stroke="#f59e0b" stroke-width="1.6"/>
+    <line x1="47" y1="17" x2="51" y2="17" stroke="#f59e0b" stroke-width="1.4"/>
+    <circle cx="49" cy="6" r="2.8" fill="#fef08a"/>
+
+  </g>
+</svg>

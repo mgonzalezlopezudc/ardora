@@ -21,7 +21,7 @@ network SmartOceanObservatory extends VdesConstellationDtn
         acousticMedium: AcousticRadioMedium;
         opticalMedium: OpticalRadioMedium;
         auv: StandardHost {
-            @display("p=120,310;i=maritime/auv");
+            @display("p=120,310;i=ardora/detailed/auv");
         }
         recorder: MarineObservationRecorder if capture {
             sourceModules = "^.source.app[0] ^.auv.app[0]";

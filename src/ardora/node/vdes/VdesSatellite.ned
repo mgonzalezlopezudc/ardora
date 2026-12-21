@@ -22,7 +22,7 @@ module VdesSatellite
         bool hasSatApp = default(false); // Add the satellite application specified by satApp.typename.
         @networkNode;
         @vdesSatellite;
-        @display("bgb=540,470;i=maritime/satellite");
+        @display("bgb=540,470;i=ardora/detailed/satellite");
         @figure[applicationLayer](type=rectangle; pos=200,15; size=320,130; lineColor=#808080; cornerRadius=5; fillColor=#ffff00; fillOpacity=0.08);
         @figure[applicationLayer.title](type=text; pos=515,20; anchor=ne; text="application layer");
         @figure[linkLayer](type=rectangle; pos=200,165; size=320,130; lineColor=#808080; cornerRadius=5; fillColor=#0080ff; fillOpacity=0.08);

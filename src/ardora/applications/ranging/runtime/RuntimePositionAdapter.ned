@@ -12,5 +12,5 @@ simple RuntimePositionAdapter extends SimpleModule
         string forwarderModule; // Same-node live VBF or HH-VBF relay
         @class(RuntimePositionAdapter);
         @lifecycleSupport;
-        @display("i=maritime/depth_gauge");
+        @display("i=ardora/block/depth_gauge");
 }

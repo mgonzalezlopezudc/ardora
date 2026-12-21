@@ -15,13 +15,13 @@ network AcousticToWired
         configurator: Ipv4NetworkConfigurator;
         acousticMedium: AcousticRadioMedium;
         sensor: StandardHost {
-            @display("i=maritime/sensor");
+            @display("i=ardora/detailed/sensor");
         }
         buoy: StandardHost {
-            @display("i=maritime/buoy");
+            @display("i=ardora/detailed/buoy");
         }
         shore: StandardHost {
-            @display("i=maritime/shore");
+            @display("i=ardora/detailed/shore");
         }
     connections:
         buoy.ethg++ <--> EthernetLink { datarate = 100Mbps; } <--> shore.ethg++;

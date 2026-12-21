@@ -8,7 +8,7 @@ This example shows vessel positions, trails, projected velocity arrows and stati
 
 Use the outline to follow a vessel through a turn. A cargo ship carries a rectangular grid of containers, a tanker has two circular tanks and a passenger ship has a long windowed cabin. The pointed end faces right before rotation. Only the vessel symbol turns. Zoom changes the chart scale while each symbol keeps its screen size.
 
-The [legend](../../../showcases/underwater/figures/maritime-icons.svg) is the source artwork. Each named group occupies a 40 × 40 square in local coordinates. With CairoSVG installed, run `python3 showcases/underwater/render_icons.py` from the INET root to regenerate the transparent PNGs under `images/maritime`.
+The icon artwork lives under `images/ardora/` in three selectable physical node styles—`detailed/` (Detailed 3D, Qtenv default, built from `masters/*.png` with PNG-backed SVGs in `svg/*.svg`), `vector/` (Vector 3D, from `svg/vector/*.svg`), and `flat/` (Flat outlined, from `svg/flat/*.svg`)—plus `block/` (dark-tile internal modules, from `svg/block/*.svg`). Run `python3 images/ardora/export_icons.py` from the ARDORA root to regenerate all five OMNeT++ PNG size variants.
 
 ## Synthetic traffic
 

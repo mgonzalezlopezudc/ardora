@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 40" width="96" height="40">
+  <defs>
+    <filter id="ds" x="-8%" y="-12%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="hull-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2f1fc" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#94b8d4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#081b2e" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#dde9f4"/><stop offset="100%" stop-color="#8eaac2"/>
+    </linearGradient>
+    <linearGradient id="sail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#e8f3fc"/><stop offset="100%" stop-color="#b8d4ec"/>
+    </linearGradient>
+    <linearGradient id="teak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#deb178"/><stop offset="100%" stop-color="#a8743c"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <path d="M6 12 Q6 7 15 6 H50 Q76 7 92 20 Q76 33 50 34 H15 Q6 33 6 28 Z" fill="url(#hull)" stroke="#1e3c58" stroke-opacity="0.6" stroke-width="1.2"/>
+    <!-- Teak cockpit -->
+    <path d="M11 12.5 H35 Q39 20 35 27.5 H11 Z" fill="url(#teak)"/>
+    <rect x="14" y="15.5" width="16" height="9" rx="3" fill="#2c4e6e" fill-opacity="0.75"/>
+    <!-- Cabin coachroof -->
+    <path d="M36 11.5 H66 Q75 14 78 20 Q75 26 66 28.5 H36 Z" fill="#edf4fa" stroke="#7d9ab3" stroke-opacity="0.5" stroke-width="0.7"/>
+    <!-- Swept 3D billowing mainsail & jib -->
+    <path d="M54 20 Q36 8 15 11 Q34 17 54 20 Z" fill="url(#sail)" stroke="#3b6e9c" stroke-opacity="0.5" stroke-width="0.8"/>
+    <path d="M56 20 Q72 13 88 20 Q72 23 56 20 Z" fill="#f8fbff" stroke="#3b6e9c" stroke-opacity="0.5" stroke-width="0.8"/>
+    <!-- Boom & mast -->
+    <line x1="15" y1="12" x2="54" y2="20" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="54" cy="20" r="3" fill="#1e3a5f" stroke="#ffffff" stroke-width="1"/>
+
+  </g>
+</svg>

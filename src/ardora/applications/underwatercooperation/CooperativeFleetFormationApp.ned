@@ -23,7 +23,7 @@ simple CooperativeFleetFormationApp extends UdpBasicApp
         receiveBroadcast = true;
         messageLength = 30B;
         @class(CooperativeFleetFormationApp);
-        @display("i=maritime/fleet_autonomy");
+        @display("i=ardora/block/fleet_autonomy");
         @signal[roundStarted](type=long);
         @signal[heartbeatReceived](type=long);
         @signal[voteSent](type=long);

@@ -44,30 +44,30 @@ network AcousticToVdeTer
             @display("p=555,44;is=s");
         }
         sensor: StandardHost {
-            @display("p=105,260;i=maritime/sensor");
+            @display("p=105,260;i=ardora/detailed/sensor");
         }
         buoy: StandardHost {
-            @display("p=205,175;i=maritime/buoy");
+            @display("p=205,175;i=ardora/detailed/buoy");
         }
         ship: VdesVessel {
             mmsi = 244001001;
             utcEpochSeconds = 946684800;
             enableTer = true;
             hasTerApp = true;
-            @display("p=295,122;i=maritime/cargo");
+            @display("p=295,122;i=ardora/detailed/cargo");
         }
         baseStation: VdesShoreStation {
             mmsi = 244000001;
             utcEpochSeconds = 946684800;
             enableTer = true;
             hasTerApp = true;
-            @display("p=420,185;i=maritime/coaststation");
+            @display("p=420,185;i=ardora/detailed/coaststation");
         }
         shoreBridge: StandardHost {
-            @display("p=505,185;i=maritime/bridge");
+            @display("p=505,185;i=ardora/detailed/bridge");
         }
         shore: StandardHost {
-            @display("p=600,185;i=maritime/shore");
+            @display("p=600,185;i=ardora/detailed/shore");
         }
     connections:
         shoreBridge.ethg++ <--> EthernetLink { datarate = 100Mbps; } <--> shore.ethg++;

@@ -22,10 +22,10 @@ network CooperativeVehicles
             @display("p=490,40;is=s");
         }
         first: StandardHost {
-            @display("p=160,180;i=maritime/auv");
+            @display("p=160,180;i=ardora/detailed/auv");
         }
         second: StandardHost {
-            @display("p=400,180;i=maritime/auv");
+            @display("p=400,180;i=ardora/detailed/auv");
         }
         probe: CooperativePositionProbe {
             firstMobility = "^.first.mobility";

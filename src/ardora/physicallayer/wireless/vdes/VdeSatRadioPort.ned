@@ -22,7 +22,7 @@ module VdeSatRadioPort
         *.antenna.mobilityModule = this.mobilityModule;
         *.receiver.energyDetection = this.sensitivity;
         *.receiver.analogModel.defaultSensitivity = this.sensitivity;
-        @display("bgb=500,240;i=block/wrxtx");
+        @display("bgb=500,240;i=ardora/block/rf_radio");
     gates:
         input transmitIn; // Frames from the MAC for transmission.
         output receiveOut; // Frames from each listening path to the MAC.
@@ -32,7 +32,7 @@ module VdeSatRadioPort
             initialRadioMode = "transmitter";
             receiver.analogModel.defaultCenterFrequency = parent.satellite ? 161.9125MHz : 157.3125MHz;
             receiver.analogModel.defaultBandwidth = 50kHz;
-            @display("p=110,120;i=block/wtx");
+            @display("p=110,120;i=ardora/block/rf_tx");
         }
         receiver: <receiverRadioType> like IRadio {
             initialRadioMode = parent.listen ? "receiver" : "sleep";
@@ -40,7 +40,7 @@ module VdeSatRadioPort
             receiver.typename = "VdesReceiver";
             receiver.analogModel.defaultCenterFrequency = parent.satellite ? 157.3125MHz : 161.9125MHz;
             receiver.analogModel.defaultBandwidth = 50kHz;
-            @display("p=250,120;i=block/wrx");
+            @display("p=250,120;i=ardora/block/rf_rx");
         }
         sharedReceiver: <receiverRadioType> like IRadio if enableSharing {
             initialRadioMode = parent.listen ? "receiver" : "sleep";
@@ -48,7 +48,7 @@ module VdeSatRadioPort
             receiver.typename = "VdesReceiver";
             receiver.analogModel.defaultCenterFrequency = parent.satellite ? 157.2625MHz : 161.8375MHz;
             receiver.analogModel.defaultBandwidth = parent.satellite ? 50kHz : 100kHz;
-            @display("p=390,120;i=block/wrx");
+            @display("p=390,120;i=ardora/block/rf_rx");
         }
     connections allowunconnected:
         transmitIn --> transmitter.upperLayerIn;

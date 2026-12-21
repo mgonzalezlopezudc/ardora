@@ -57,7 +57,7 @@ module RuntimeRangingAnchor
     parameters:
         int anchorId; // Responder identifier used to associate replies with this anchor.
         @networkNode;
-        @display("bgb=440,340;i=maritime/anchor");
+        @display("bgb=440,340;i=ardora/detailed/anchor");
     submodules:
         mobility: StationaryMobility {
             @display("p=100,90;is=s");
@@ -106,16 +106,16 @@ network RuntimeRouting
             @display("p=160,36;is=s");
         }
         source: StandardHost {
-            @display("p=320,330;i=maritime/sensor");
+            @display("p=320,330;i=ardora/detailed/sensor");
         }
         relay: RuntimeRangingRelay {
-            @display("p=320,205;i=maritime/relay");
+            @display("p=320,205;i=ardora/detailed/relay");
         }
         sink: StandardHost {
-            @display("p=320,74;i=maritime/buoy");
+            @display("p=320,74;i=ardora/detailed/buoy");
         }
         anchor[4]: RuntimeRangingAnchor {
-            @display("p=150,145,m,2,340,130;i=maritime/anchor");
+            @display("p=150,145,m,2,340,130;i=ardora/detailed/anchor");
         }
         recorder: RuntimeRoutingRecorder if recordCapture {
             sourceModule = "^.source.app[0]";

@@ -87,13 +87,13 @@ network DtnCollection
             @display("p=575,56;is=s");
         }
         sensor: StandardHost {
-            @display("p=110,175;i=maritime/sensor");
+            @display("p=110,175;i=ardora/detailed/sensor");
         }
         relay: StandardHost {
-            @display("p=315,175;i=maritime/asv");
+            @display("p=315,175;i=ardora/detailed/asv");
         }
         receiver: StandardHost {
-            @display("p=535,175;i=maritime/shore");
+            @display("p=535,175;i=ardora/detailed/shore");
         }
     connections:
         sensor.pppg++ <--> Wire <--> relay.pppg++;

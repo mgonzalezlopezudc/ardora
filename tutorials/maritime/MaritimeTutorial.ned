@@ -30,10 +30,10 @@ network Step1AcousticLink
             @display("p=200,44;is=s");
         }
         sensor: StandardHost {
-            @display("p=160,235;i=maritime/sensor");
+            @display("p=160,235;i=ardora/detailed/sensor");
         }
         buoy: StandardHost {
-            @display("p=340,96;i=maritime/buoy");
+            @display("p=340,96;i=ardora/detailed/buoy");
         }
 }
 
@@ -44,7 +44,7 @@ network Step2GatewayToShore extends Step1AcousticLink
 {
     submodules:
         shore: StandardHost {
-            @display("p=460,80;i=maritime/shore");
+            @display("p=460,80;i=ardora/detailed/shore");
         }
     connections:
         buoy.ethg++ <--> EthernetLink { datarate = 100Mbps; delay = 1ms; } <--> shore.ethg++;
@@ -115,13 +115,13 @@ network Step4DtnScheduledDelivery
             @display("p=310,44;is=s");
         }
         sensor: StandardHost {
-            @display("p=140,245;i=maritime/sensor");
+            @display("p=140,245;i=ardora/detailed/sensor");
         }
         buoy: TutorialDtnBuoy {
-            @display("p=320,104;i=maritime/buoy");
+            @display("p=320,104;i=ardora/detailed/buoy");
         }
         shore: TutorialDtnShore {
-            @display("p=510,88;i=maritime/shore");
+            @display("p=510,88;i=ardora/detailed/shore");
         }
     connections:
         buoy.ethg++ <--> EthernetLink { datarate = 100Mbps; delay = 1ms; } <--> shore.ethg++;

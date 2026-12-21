@@ -30,12 +30,12 @@ network AisVesselMobilityShowcase
         shore: AisShoreStation {
             parameters:
                 mmsi = 1234500;
-                @display("i=maritime/coaststation");
+                @display("i=ardora/detailed/coaststation");
         }
         ship[fleetSize]: AisVessel {
             parameters:
                 mmsi = 244001001 + index;
-                @display("i=maritime/cargo");
+                @display("i=ardora/detailed/cargo");
         }
         sceneVisualizer: SceneCanvasVisualizer {
             parameters:

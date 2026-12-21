@@ -26,7 +26,7 @@ simple UnderwaterNavigationSensor extends SimpleModule
         double outlierOffset @unit(m) = default(0m);
         @class(UnderwaterNavigationSensor);
         @lifecycleSupport;
-        @display("i=maritime/nav_sensor");
+        @display("i=ardora/block/nav_sensor");
         @signal[navigationSample](type=inet::NavigationSample); // Borrowed displacement and depth sample.
         @signal[observationGroup](type=inet::SyntheticRangeObservationGroup);
         @signal[truthX](type=double);

@@ -16,7 +16,7 @@ module MarineJanusReceiver
         string forwarderModule; // Relative to the mapper submodule.
         int sourceId; // Source identifier carried in the observation header.
         @networkNode;
-        @display("bgb=540,470;i=maritime/sensor");
+        @display("bgb=540,470;i=ardora/detailed/sensor");
         @figure[applicationLayer](type=rectangle; pos=190,15; size=330,130; lineColor=#808080; cornerRadius=5; fillColor=#ffff00; fillOpacity=0.08);
         @figure[applicationLayer.title](type=text; pos=515,20; anchor=ne; text="application layer");
         @figure[linkLayer](type=rectangle; pos=190,165; size=330,130; lineColor=#808080; cornerRadius=5; fillColor=#0080ff; fillOpacity=0.08);

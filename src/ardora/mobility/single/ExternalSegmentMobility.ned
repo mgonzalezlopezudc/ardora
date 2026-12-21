@@ -18,5 +18,5 @@ simple ExternalSegmentMobility extends MovingMobilityBase
         double maxSpeed @unit(mps) = default(nan mps); // Upper bound on the speed of each externally supplied segment.
         faceForward = false;
         @class(ExternalSegmentMobility);
-        @display("i=block/rightarrow");
+        @display("i=ardora/block/external_mobility");
 }

@@ -16,5 +16,5 @@ module LossyTwoRayInterference extends Module like IPathLoss
         double conductivity = default(5); // S/m
         string polarization @enum("horizontal","vertical") = default("vertical"); // Electric field orientation relative to the surface.
         @class(LossyTwoRayInterference);
-        @display("i=block/control");
+        @display("i=ardora/block/path_loss");
 }

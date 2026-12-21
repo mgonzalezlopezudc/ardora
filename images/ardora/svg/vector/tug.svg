@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 44" width="90" height="44">
+  <defs>
+    <filter id="ds" x="-8%" y="-12%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="hull-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2f1fc" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#94b8d4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#081b2e" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="fender" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#283545"/><stop offset="100%" stop-color="#111924"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dc4c3e"/><stop offset="55%" stop-color="#a82a20"/><stop offset="100%" stop-color="#751812"/>
+    </linearGradient>
+    <linearGradient id="cabin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#b8cadb"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <!-- Thick rubber push-fender perimeter -->
+    <path d="M6 12 Q6 5 18 5 H58 Q79 5 85 22 Q79 39 58 39 H18 Q6 39 6 32 Z" fill="url(#fender)" stroke="url(#hull-rim)" stroke-width="1.3"/>
+    <path d="M11 10 H56 Q72 10 78 22 Q72 34 56 34 H11 Z" fill="url(#deck)"/>
+    <!-- Heavy towing winch on stern -->
+    <rect x="14" y="15" width="12" height="14" rx="2.5" fill="#64748b" stroke="#1e293b" stroke-opacity="0.5" stroke-width="0.9"/>
+    <rect x="17" y="17.5" width="6" height="9" rx="1" fill="#cbd5e1"/>
+    <!-- Compact white wheelhouse & twin stacks -->
+    <rect x="33" y="12" width="26" height="20" rx="4" fill="url(#cabin)" stroke="#4a1d19" stroke-opacity="0.45" stroke-width="0.8"/>
+    <path d="M49 14 H55 Q58 17 58 22 Q58 27 55 30 H49 Z" fill="#132c45"/>
+    <circle cx="40" cy="17" r="3" fill="#f59e0b" stroke="#78350f" stroke-opacity="0.5" stroke-width="0.7"/>
+    <circle cx="40" cy="27" r="3" fill="#f59e0b" stroke="#78350f" stroke-opacity="0.5" stroke-width="0.7"/>
+    <!-- Bow push knee -->
+    <path d="M77 15 Q82 18 82 22 Q82 26 77 29" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+
+  </g>
+</svg>

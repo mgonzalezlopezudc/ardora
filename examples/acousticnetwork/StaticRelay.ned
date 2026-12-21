@@ -17,12 +17,12 @@ network StaticRelay
         secondMedium: AcousticRadioMedium;
         configurator: Ipv4NetworkConfigurator;
         sensor: StandardHost {
-            @display("p=100,200;i=maritime/sensor");
+            @display("p=100,200;i=ardora/detailed/sensor");
         }
         relay: Router {
-            @display("p=300,200;i=maritime/relay");
+            @display("p=300,200;i=ardora/detailed/relay");
         }
         sink: StandardHost {
-            @display("p=500,200;i=maritime/buoy");
+            @display("p=500,200;i=ardora/detailed/buoy");
         }
 }

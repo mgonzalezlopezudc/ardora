@@ -19,5 +19,5 @@ module VdesRadioMedium extends ScalarRadioMedium
         backgroundNoise.typename = default("VdesBandNoise");
         mediumLimitCache.maxTransmissionDuration = default(134ms);
         mediumLimitCache.minInterferenceTime = 0s;
-        @display("i=maritime/vhf_medium");
+        @display("i=ardora/block/vhf_medium");
 }

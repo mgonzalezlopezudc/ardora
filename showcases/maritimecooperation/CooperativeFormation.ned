@@ -18,10 +18,10 @@ network CooperativeFormation
             @display("p=490,40;is=s");
         }
         leader: StandardHost {
-            @display("p=400,160;i=maritime/auv");
+            @display("p=400,160;i=ardora/detailed/auv");
         }
         follower[2]: StandardHost {
-            @display("p=200,100,c,110;i=maritime/auv");
+            @display("p=200,100,c,110;i=ardora/detailed/auv");
         }
         probe[2]: CooperativePositionProbe {
             firstMobility = "^.leader.mobility";

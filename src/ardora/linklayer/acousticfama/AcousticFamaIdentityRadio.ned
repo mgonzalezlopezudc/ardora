@@ -10,5 +10,5 @@ module AcousticFamaIdentityRadio extends GenericRadio
     parameters:
         separateReceptionParts = default(false);
         @class(physicallayer::AcousticFamaIdentityRadio);
-        @display("i=maritime/acoustic_radio");
+        @display("i=ardora/block/acoustic_radio");
 }

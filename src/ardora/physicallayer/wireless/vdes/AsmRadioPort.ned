@@ -19,7 +19,7 @@ module AsmRadioPort
         *.receiver.energyDetection = this.sensitivity;
         *.receiver.analogModel.defaultSensitivity = this.sensitivity;
         *.receiver.analogModel.defaultBandwidth = 16kHz;
-        @display("bgb=440,240;i=block/wrxtx");
+        @display("bgb=440,240;i=ardora/block/rf_radio");
     gates:
         input transmitIn; // Frames from the MAC for transmission.
         output receiveOut[2]; // Frames from each listening path to the MAC.
@@ -27,14 +27,14 @@ module AsmRadioPort
         transmitter: VdesRadio {
             initialRadioMode = "transmitter";
             receiver.analogModel.defaultCenterFrequency = 161.950MHz;
-            @display("p=110,120;i=block/wtx");
+            @display("p=110,120;i=ardora/block/rf_tx");
         }
         receiver[2]: <receiverRadioType> like IRadio {
             initialRadioMode = "receiver";
             transmitter.typename = "VdesTransmitter";
             receiver.typename = "VdesReceiver";
             receiver.analogModel.defaultCenterFrequency = index == 0 ? 161.950MHz : 162.000MHz;
-            @display("p=260,120,row,110;i=block/wrx");
+            @display("p=260,120,row,110;i=ardora/block/rf_rx");
         }
     connections allowunconnected:
         transmitIn --> transmitter.upperLayerIn;

@@ -18,5 +18,5 @@ module AcousticRadioMedium extends RadioMedium
         analogModel.attenuateWithCenterFrequency = default(true);
         sameTransmissionStartTimeCheck = default("ignore");
         mediumLimitCache.minInterferenceTime = default(0s);
-        @display("i=maritime/acoustic_medium");
+        @display("i=ardora/block/acoustic_medium");
 }

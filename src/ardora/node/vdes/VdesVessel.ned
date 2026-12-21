@@ -45,7 +45,7 @@ module VdesVessel
         satRadio.*.energySourceModule = default("^.^.energyStorage");
         asmRadio.*.energySourceModule = default("^.^.energyStorage");
         @networkNode;
-        @display("bgb=1080,520;i=maritime/cargo");
+        @display("bgb=1080,520;i=ardora/detailed/cargo");
         @figure[applicationLayer](type=rectangle; pos=200,15; size=860,155; lineColor=#808080; cornerRadius=5; fillColor=#ffff00; fillOpacity=0.08);
         @figure[applicationLayer.title](type=text; pos=1055,20; anchor=ne; text="application layer");
         @figure[linkLayer](type=rectangle; pos=200,190; size=860,140; lineColor=#808080; cornerRadius=5; fillColor=#0080ff; fillOpacity=0.08);

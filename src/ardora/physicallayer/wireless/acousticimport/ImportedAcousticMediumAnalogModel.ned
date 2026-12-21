@@ -9,5 +9,5 @@ module ImportedAcousticMediumAnalogModel extends DimensionalMediumAnalogModel
 {
     parameters:
         @class(ImportedAcousticMediumAnalogModel);
-        @display("i=maritime/acoustic_multipath");
+        @display("i=ardora/block/acoustic_multipath");
 }

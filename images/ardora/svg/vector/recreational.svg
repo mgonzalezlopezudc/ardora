@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 40" width="96" height="40">
+  <defs>
+    <filter id="ds" x="-8%" y="-12%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="hull-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2f1fc" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#94b8d4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#081b2e" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#dfeaf4"/><stop offset="100%" stop-color="#9cb4c9"/>
+    </linearGradient>
+    <linearGradient id="teak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dfb178"/><stop offset="100%" stop-color="#a8763e"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f2942"/><stop offset="100%" stop-color="#2b6796"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <path d="M6 10 Q6 5 14 5 H58 Q80 6 92 20 Q80 34 58 35 H14 Q6 35 6 30 Z" fill="url(#hull)" stroke="#234059" stroke-opacity="0.58" stroke-width="1.2"/>
+    <!-- Teak swim platform & cockpit -->
+    <path d="M10 10 H36 V30 H10 Q8 20 10 10 Z" fill="url(#teak)"/>
+    <rect x="13" y="13.5" width="14" height="13" rx="3" fill="#f8fafc" stroke="#9a7248" stroke-width="0.7"/>
+    <!-- Sleek flybridge cabin -->
+    <path d="M31 10.5 H62 Q73 12 78 20 Q73 28 62 29.5 H31 Q28 20 31 10.5 Z" fill="#ffffff" stroke="#7d9ab3" stroke-opacity="0.5" stroke-width="0.8"/>
+    <!-- Swept dark windshield -->
+    <path d="M55 12.5 Q67 13 73 20 Q67 27 55 27.5 Q61 20 55 12.5 Z" fill="url(#glass)"/>
+    <!-- Foredeck sunpad -->
+    <path d="M74 15.5 Q81 17 84.5 20 Q81 23 74 24.5 Z" fill="url(#teak)"/>
+
+  </g>
+</svg>

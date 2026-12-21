@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 56" width="96" height="56">
+  <defs>
+    <filter id="ds" x="-10%" y="-10%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/><stop offset="45%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#1e40af"/><stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <!-- VHF tape-measure dipole antennas -->
+    <line x1="48" y1="36" x2="36" y2="52" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="54" y1="36" x2="64" y2="52" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Deployable side solar wings -->
+    <polygon points="6,14 35,23 31,34 4,24" fill="url(#wing)" stroke="#93c5fd" stroke-width="1"/>
+    <polygon points="63,31 92,40 88,50 59,41" fill="url(#wing)" stroke="#93c5fd" stroke-width="1"/>
+    <!-- 3U CubeSat rectangular anodized frame -->
+    <polygon points="34,20 55,10 67,18 46,28" fill="#e2e8f0" stroke="#334155" stroke-opacity="0.45" stroke-width="0.9"/>
+    <polygon points="34,20 46,28 46,42 34,34" fill="url(#gold)" stroke="#713f12" stroke-opacity="0.45" stroke-width="0.9"/>
+    <polygon points="46,28 67,18 67,32 46,42" fill="#334155" stroke="#0f172a" stroke-opacity="0.45" stroke-width="0.9"/>
+    <!-- Solar cell strip & optical/AIS aperture on CubeSat face -->
+    <polygon points="49,29 64,22 64,30 49,37" fill="#1d4ed8"/>
+    <circle cx="40" cy="31" r="3" fill="#22d3ee" stroke="#ffffff" stroke-width="0.9"/>
+
+  </g>
+</svg>

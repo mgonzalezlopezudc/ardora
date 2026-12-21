@@ -19,5 +19,5 @@ module JanusRadio extends Radio
         transmitter.analogModel.bandwidth = this.bandwidth;
         receiver.analogModel.defaultCenterFrequency = this.centerFrequency;
         receiver.analogModel.defaultBandwidth = this.bandwidth;
-        @display("i=maritime/acoustic_radio");
+        @display("i=ardora/block/acoustic_radio");
 }

@@ -1,7 +1,7 @@
 Maritime Networks
 =================
 
-.. image:: ../../images/maritime/svg/ARDORA-wordmark-bioluminescence.svg
+.. image:: ../../images/brand/ARDORA-wordmark-bioluminescence.svg
    :align: center
    :width: 42%
    :alt: ARDORA – Maritime Network Simulator

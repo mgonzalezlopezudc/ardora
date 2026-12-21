@@ -61,7 +61,7 @@ class PrepareAisTracksTest(unittest.TestCase):
         self.assertIn("*.vessel[0].mobility.trackStartTime = 0s", ini)
         self.assertIn("*.vessel[1].mobility.trackStartTime = 300s", ini)
         self.assertIn('readFile("tracks/224000001.csv")', ini)
-        self.assertIn('*.vessel[1].display-string = "i=maritime/tanker"', ini)
+        self.assertIn('*.vessel[1].display-string = "i=ardora/detailed/tanker"', ini)
         self.assertIn("accepted trajectory 224000001: 2 waypoints", result.stdout)
         self.assertEqual([row["time"] for row in self.track("224000002")], ["0", "600"])
 
@@ -77,7 +77,7 @@ class PrepareAisTracksTest(unittest.TestCase):
         ini = self.ini()
         self.assertIn("sim-time-limit = 1.574078s", ini)
         self.assertIn('*.vessel[0].display-name = "First"', ini)
-        self.assertIn('*.vessel[0].display-string = "i=maritime/fishing"', ini)
+        self.assertIn('*.vessel[0].display-string = "i=ardora/detailed/fishing"', ini)
         self.assertEqual([row["time"] for row in self.track()], ["0", "1.574078"])
 
     def test_reject_invalid_records_and_keep_other_waypoints(self):
@@ -128,7 +128,7 @@ class PrepareAisTracksTest(unittest.TestCase):
         )
         self.convert(path)
         self.assertIn(r'*.vessel[0].display-name = "A Coruña \"Pilot\" \\ \x24{configname} North"', self.ini())
-        self.assertIn('*.vessel[0].display-string = "i=maritime/cargo"', self.ini())
+        self.assertIn('*.vessel[0].display-string = "i=ardora/detailed/cargo"', self.ini())
         self.assertNotIn("${configname}", self.ini())
 
     def test_playback_duration_limit(self):

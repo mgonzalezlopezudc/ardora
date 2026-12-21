@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 78" width="76" height="78">
+  <defs>
+    <filter id="ds" x="-10%" y="-10%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+
+    <radialGradient id="dish" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>
+    </radialGradient>
+    <linearGradient id="ped" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e2e8f0"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <!-- Uplink signal arcs -->
+    <path d="M51 14 A14 14 0 0 1 62 24" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M55 7 A22 22 0 0 1 69 21" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="2.1" stroke-linecap="round"/>
+    <!-- Concrete pad & pedestal -->
+    <polygon points="10,63 34,51 64,65 40,75" fill="#475569" stroke="#cbd5e1" stroke-opacity="0.5" stroke-width="0.9"/>
+    <path d="M26 42 L22 65 H40 L36 42 Z" fill="url(#ped)" stroke="#1e293b" stroke-opacity="0.4" stroke-width="0.8"/>
+    <!-- Parabolic reflector dish angled up-right -->
+    <ellipse cx="32" cy="30" rx="20" ry="15" transform="rotate(-38 32 30)" fill="#475569"/>
+    <ellipse cx="34" cy="28" rx="19" ry="13.5" transform="rotate(-38 34 28)" fill="url(#dish)" stroke="#1e293b" stroke-opacity="0.4" stroke-width="0.9"/>
+    <!-- Feed horn tripod -->
+    <line x1="25" y1="22" x2="47" y2="17" stroke="#475569" stroke-width="1.6"/>
+    <line x1="40" y1="35" x2="47" y2="17" stroke="#475569" stroke-width="1.6"/>
+    <circle cx="47" cy="17" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/>
+    <!-- Ground transceiver shelter -->
+    <polygon points="44,58 56,52 66,57 54,63" fill="#e2e8f0"/>
+    <polygon points="44,58 54,63 54,71 44,66" fill="#94a3b8"/>
+    <polygon points="54,63 66,57 66,65 54,71" fill="#334155"/>
+
+  </g>
+</svg>

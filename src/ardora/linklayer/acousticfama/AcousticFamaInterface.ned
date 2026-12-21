@@ -31,5 +31,5 @@ module AcousticFamaInterface extends WirelessInterface
         radio.receiver.analogModel.defaultCenterFrequency = this.centerFrequency;
         radio.receiver.analogModel.defaultBandwidth = this.bandwidth;
         radio.receiver.analogModel.defaultSensitivity = default(-140dBm);
-        @display("i=maritime/acoustic_nic");
+        @display("i=ardora/block/acoustic_nic");
 }

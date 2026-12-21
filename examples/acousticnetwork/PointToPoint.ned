@@ -15,9 +15,9 @@ network PointToPoint
         radioMedium: AcousticRadioMedium;
         configurator: Ipv4NetworkConfigurator;
         sensor: StandardHost {
-            @display("p=150,200;i=maritime/sensor");
+            @display("p=150,200;i=ardora/detailed/sensor");
         }
         sink: StandardHost {
-            @display("p=400,200;i=maritime/buoy");
+            @display("p=400,200;i=ardora/detailed/buoy");
         }
 }

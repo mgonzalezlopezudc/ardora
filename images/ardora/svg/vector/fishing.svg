@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 40" width="96" height="40">
+  <defs>
+    <filter id="ds" x="-8%" y="-12%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="hull-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2f1fc" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#94b8d4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#081b2e" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b6e9c"/><stop offset="45%" stop-color="#224b70"/><stop offset="100%" stop-color="#112b45"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d99a5b"/><stop offset="50%" stop-color="#be7d3e"/><stop offset="100%" stop-color="#8f5824"/>
+    </linearGradient>
+    <linearGradient id="wheelhouse" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#c3d4e3"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <path d="M4 9 Q4 5 11 5 H64 Q81 5 92 20 Q81 35 64 35 H11 Q4 35 4 31 Z" fill="url(#hull)" stroke="url(#hull-rim)" stroke-width="1.2"/>
+    <path d="M8 9 H63 Q76 9 85 20 Q76 31 63 31 H8 Z" fill="url(#wood)"/>
+    <!-- Orange gunwale trim -->
+    <path d="M8 9 H63 Q76 9 85 20 Q76 31 63 31 H8 Z" fill="none" stroke="#ea580c" stroke-width="1.5"/>
+    <!-- Net drum & stern ramp -->
+    <rect x="11" y="13.5" width="9" height="13" rx="2" fill="#475569" stroke="#1e293b" stroke-opacity="0.5" stroke-width="0.8"/>
+    <line x1="13" y1="15" x2="18" y2="25" stroke="#94a3b8" stroke-width="1.2"/>
+    <line x1="18" y1="15" x2="13" y2="25" stroke="#94a3b8" stroke-width="1.2"/>
+    <!-- Fish hold hatch -->
+    <rect x="25" y="14" width="15" height="12" rx="2" fill="#8b5a2b" stroke="#5c3a18" stroke-width="0.9"/>
+    <!-- Forward wheelhouse -->
+    <path d="M46 11 H65 Q71 12 74 20 Q71 28 65 29 H46 Q43 29 43 26 V14 Q43 11 46 11 Z" fill="url(#wheelhouse)" stroke="#334e68" stroke-opacity="0.45" stroke-width="0.8"/>
+    <path d="M62 13 H66 Q70 15 71.5 20 Q70 25 66 27 H62 Z" fill="#17344f"/>
+    <rect x="49" y="16" width="8" height="8" rx="1.8" fill="#ea580c"/>
+
+  </g>
+</svg>

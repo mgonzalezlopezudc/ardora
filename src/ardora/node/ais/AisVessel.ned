@@ -12,5 +12,5 @@ module AisVessel extends AisStationBase
         string profile @enum("classA","classBSo","classBCs") = default("classA"); // Station access profile controlling report scheduling and channel use.
         mac.profile = this.profile;
         radio.carrierSense = this.profile == "classBCs";
-        @display("i=maritime/cargo");
+        @display("i=ardora/detailed/cargo");
 }

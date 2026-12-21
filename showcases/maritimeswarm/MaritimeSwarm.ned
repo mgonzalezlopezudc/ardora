@@ -62,16 +62,16 @@ network MaritimeSwarmNetwork
             @display("p=520,50;is=s");
         }
         sensor: StandardHost {
-            @display("p=120,310;i=maritime/sensor");
+            @display("p=120,310;i=ardora/detailed/sensor");
         }
         dataMule: StandardHost {
-            @display("p=250,240;i=maritime/auv");
+            @display("p=250,240;i=ardora/detailed/auv");
         }
         buoy: SwarmDtnBuoy {
-            @display("p=420,120;i=maritime/buoy");
+            @display("p=420,120;i=ardora/detailed/buoy");
         }
         shore: SwarmDtnShore {
-            @display("p=600,104;i=maritime/dtn_server");
+            @display("p=600,104;i=ardora/detailed/dtn_server");
         }
     connections allowunconnected:
         buoy.ethg++ <--> EthernetLink { datarate = 100Mbps; delay = 1ms; } <--> shore.ethg++;

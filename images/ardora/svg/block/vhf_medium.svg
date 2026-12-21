@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#14497E"/>
+      <stop offset="100%" stop-color="#0C3159"/>
+    </linearGradient>
+    <clipPath id="clip">
+      <rect x="4" y="4" width="120" height="120" rx="24"/>
+    </clipPath>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="url(#bg)"/>
+  <g clip-path="url(#clip)">
+
+    <path d="M4 72 Q34 58 64 72 T124 72 L124 124 L4 124 Z" fill="#0C4A6E"/>
+    <path d="M4 90 Q34 78 64 90 T124 90 L124 124 L4 124 Z" fill="#082F49"/>
+    <path d="M4 72 Q34 58 64 72 T124 72" fill="none" stroke="#38BDF8" stroke-width="4"/>
+    <circle cx="64" cy="64" r="8" fill="#FFFFFF" stroke="#00D4FF" stroke-width="3"/>
+    <path d="M44 58 A22 22 0 0 1 84 58" fill="none" stroke="#00D4FF" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M31 49 A37 37 0 0 1 97 49" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" stroke-opacity="0.85"/>
+    <path d="M18 40 A52 52 0 0 1 110 40" fill="none" stroke="#2ED8A7" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.7"/>
+
+  </g>
+  <rect x="5.5" y="5.5" width="117" height="117" rx="22.5" fill="none" stroke="#8BD3F5" stroke-opacity="0.48" stroke-width="3.5"/>
+</svg>

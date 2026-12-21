@@ -18,11 +18,11 @@ network AisNmeaLive
         radioMedium: AisRadioMedium;
         shore: AisShoreStation {
             mmsi = 1234500;
-            @display("i=maritime/coaststation");
+            @display("i=ardora/detailed/coaststation");
         }
         ship: AisVessel {
             mmsi = 244001001;
-            @display("i=maritime/cargo");
+            @display("i=ardora/detailed/cargo");
         }
         recorder: AisNmeaRecorder {
             stationModule = "^.ship";

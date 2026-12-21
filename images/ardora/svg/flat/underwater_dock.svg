@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<defs>
+  <linearGradient id="mi-dock-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fde047"/>
+    <stop offset="55%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="mi-dock-stand" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#94a3b8"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+</defs>
+<g id="icon-underwater_dock">
+  <!-- Steel seabed frame -->
+  <path d="M9 40 L14 29 H36 L41 40 Z" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M7 40 H43" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 35 H38" stroke="url(#mi-dock-stand)" stroke-width="2"/>
+  <!-- Docking cylinder barrel -->
+  <path d="M16 12 H39 Q43 16 43 22 Q43 28 39 32 H16 Z" fill="url(#mi-dock-body)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="27" y1="12" x2="27" y2="32" stroke="#1e293b" stroke-width="2"/>
+  <line x1="35" y1="12" x2="35" y2="32" stroke="#1e293b" stroke-width="2"/>
+  <!-- Capture funnel mouth -->
+  <ellipse cx="15" cy="22" rx="7.5" ry="11.5" fill="url(#mi-dock-body)" stroke="#0f172a" stroke-width="1.5"/>
+  <ellipse cx="14.5" cy="22" rx="4.8" ry="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+  <!-- Homing optical beacon -->
+  <circle cx="15" cy="8.5" r="2.6" fill="#22d3ee" stroke="#0f172a" stroke-width="1.2"/>
+</g>
+</svg>

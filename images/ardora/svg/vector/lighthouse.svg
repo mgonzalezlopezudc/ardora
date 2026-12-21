@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 88" width="52" height="88">
+  <defs>
+    <filter id="ds" x="-10%" y="-10%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+
+    <linearGradient id="white" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f87171"/><stop offset="45%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef9c3"/><stop offset="65%" stop-color="#facc15"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <!-- Lantern light beam glow -->
+    <polygon points="26,20 4,10 4,28" fill="#fef08a" fill-opacity="0.32"/>
+    <polygon points="26,20 48,10 48,28" fill="#fef08a" fill-opacity="0.32"/>
+    <!-- Rocky/stone base -->
+    <ellipse cx="26" cy="79" rx="20" ry="6.5" fill="#475569" stroke="#cbd5e1" stroke-opacity="0.4" stroke-width="0.9"/>
+    <!-- Tapered cylindrical tower -->
+    <path d="M13 78 L18 29 H34 L39 78 A13 4 0 0 1 13 78 Z" fill="url(#white)" stroke="#1e293b" stroke-opacity="0.45" stroke-width="1"/>
+    <!-- Red warning stripes -->
+    <path d="M16.5 44 H35.5 L36.6 55 H15.4 Z" fill="url(#red)"/>
+    <path d="M14.3 66 H37.7 L38.6 76 H13.4 Z" fill="url(#red)"/>
+    <!-- Gallery deck & lantern room -->
+    <rect x="14" y="26" width="24" height="4.5" rx="1.5" fill="#334155"/>
+    <rect x="18" y="15" width="16" height="11" rx="1.5" fill="#fef08a" stroke="#334155" stroke-width="1.2"/>
+    <circle cx="26" cy="20.5" r="7" fill="url(#glow)"/>
+    <!-- Red cupola roof -->
+    <path d="M16 15 Q26 4 36 15 Z" fill="url(#red)"/>
+    <line x1="26" y1="5" x2="26" y2="9" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round"/>
+
+  </g>
+</svg>

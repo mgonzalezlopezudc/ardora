@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 44" width="84" height="44">
+  <defs>
+    <filter id="ds" x="-8%" y="-12%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.1" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="hull-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2f1fc" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#94b8d4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#081b2e" stop-opacity="0.65"/>
+    </linearGradient>
+
+    <linearGradient id="pontoon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#d2e2f0"/><stop offset="100%" stop-color="#86a3bd"/>
+    </linearGradient>
+    <linearGradient id="solar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="bridge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2eef8"/><stop offset="100%" stop-color="#9cb5cb"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <!-- Twin catamaran hulls -->
+    <path d="M6 6 H62 Q74 6 80 11 Q74 16 62 16 H6 Q3 11 6 6 Z" fill="url(#pontoon)" stroke="#1e3c58" stroke-opacity="0.6" stroke-width="1.1"/>
+    <path d="M6 28 H62 Q74 28 80 33 Q74 38 62 38 H6 Q3 33 6 28 Z" fill="url(#pontoon)" stroke="#1e3c58" stroke-opacity="0.6" stroke-width="1.1"/>
+    <!-- Cross-beams & central payload deck -->
+    <rect x="20" y="13" width="38" height="18" rx="3.5" fill="url(#bridge)" stroke="#294866" stroke-opacity="0.5" stroke-width="0.9"/>
+    <!-- Solar panel array -->
+    <rect x="24" y="16" width="24" height="12" rx="1.8" fill="url(#solar)" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="32" y1="16" x2="32" y2="28" stroke="#60a5fa" stroke-opacity="0.55" stroke-width="0.7"/>
+    <line x1="40" y1="16" x2="40" y2="28" stroke="#60a5fa" stroke-opacity="0.55" stroke-width="0.7"/>
+    <line x1="24" y1="22" x2="48" y2="22" stroke="#60a5fa" stroke-opacity="0.55" stroke-width="0.7"/>
+    <!-- Forward telemetry mast dome -->
+    <circle cx="53.5" cy="22" r="4" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/>
+    <circle cx="53.5" cy="22" r="1.5" fill="#ffffff"/>
+
+  </g>
+</svg>

@@ -3,7 +3,7 @@
 Extending maritime models
 =========================
 
-.. image:: ../../../images/maritime/svg/ARDORA-emblem.svg
+.. image:: ../../../images/brand/ARDORA-emblem.svg
    :align: right
    :width: 128px
    :alt: ARDORA

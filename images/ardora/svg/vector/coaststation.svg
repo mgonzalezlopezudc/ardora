@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 88" width="66" height="88">
+  <defs>
+    <filter id="ds" x="-10%" y="-10%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+
+    <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <!-- RF emission arcs -->
+    <path d="M16 14 A15 15 0 0 0 16 32" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M10 9 A23 23 0 0 0 10 37" fill="none" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+    <path d="M40 14 A15 15 0 0 1 40 32" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M46 9 A23 23 0 0 1 46 37" fill="none" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round"/>
+    <!-- Concrete pad -->
+    <polygon points="8,72 28,62 56,74 36,84" fill="#64748b" stroke="#cbd5e1" stroke-opacity="0.5" stroke-width="0.9"/>
+    <!-- Steel lattice radio tower -->
+    <path d="M16 72 L25 22 H31 L40 72" fill="none" stroke="url(#tower)" stroke-width="3.2" stroke-linejoin="round"/>
+    <line x1="18" y1="60" x2="38" y2="60" stroke="#cbd5e1" stroke-width="2"/>
+    <line x1="20" y1="48" x2="36" y2="48" stroke="#cbd5e1" stroke-width="2"/>
+    <line x1="22" y1="36" x2="34" y2="36" stroke="#cbd5e1" stroke-width="1.8"/>
+    <line x1="18" y1="60" x2="36" y2="48" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="38" y1="60" x2="20" y2="48" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="20" y1="48" x2="34" y2="36" stroke="#64748b" stroke-width="1.4"/>
+    <line x1="36" y1="48" x2="22" y2="36" stroke="#64748b" stroke-width="1.4"/>
+    <!-- VHF antenna mast & glowing beacon -->
+    <line x1="28" y1="22" x2="28" y2="8" stroke="#f8fafc" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="28" cy="21" r="4.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/>
+    <!-- Isometric coastal equipment cabin -->
+    <polygon points="34,63 46,57 58,63 46,69" fill="url(#roof)" stroke="#334155" stroke-opacity="0.45" stroke-width="0.8"/>
+    <polygon points="34,63 46,69 46,80 34,74" fill="#cbd5e1"/>
+    <polygon points="46,69 58,63 58,74 46,80" fill="#475569"/>
+    <rect x="37" y="67" width="4" height="5" fill="#1e3a5f"/>
+
+  </g>
+</svg>

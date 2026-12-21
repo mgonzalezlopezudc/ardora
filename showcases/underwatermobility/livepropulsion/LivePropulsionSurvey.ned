@@ -50,7 +50,7 @@ network LivePropulsionSurvey
             completedLegDuration = 5s;
             timedOutLegDuration = 5s;
             @statistic[missionPhase](source=underwaterMissionPhaseChanged; record=vector; interpolationmode=sample-hold); // Mission phase held until the next transition, from approach through parking.
-            @display("i=maritime/auv;p=50,50");
+            @display("i=ardora/detailed/auv;p=50,50");
         }
         sampler: UnderwaterSampleCompletionTimer if completeEarly {
             completionDelay = 2s;

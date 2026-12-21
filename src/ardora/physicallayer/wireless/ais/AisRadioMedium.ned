@@ -21,5 +21,5 @@ module AisRadioMedium extends ScalarRadioMedium
         backgroundNoise.power = default(-117dBm);
         mediumLimitCache.maxTransmissionDuration = default(134ms); // Five AIS slots at 9600 bit/s.
         mediumLimitCache.minInterferenceTime = 0s;
-        @display("i=maritime/vhf_medium");
+        @display("i=ardora/block/vhf_medium");
 }

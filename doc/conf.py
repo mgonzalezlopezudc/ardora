@@ -18,8 +18,8 @@ html_theme = "furo"
 html_static_path = ["_static"]
 html_css_files = ["ardora.css"]
 html_title = "ARDORA documentation"
-html_logo = "../images/maritime/svg/ARDORA-wordmark-bioluminescence.svg"
-html_favicon = "../images/maritime/svg/ARDORA-emblem.svg"
+html_logo = "../images/brand/ARDORA-wordmark-bioluminescence.svg"
+html_favicon = "../images/brand/ARDORA-emblem.svg"
 html_theme_options = {
     "sidebar_hide_name": True,
     "light_css_variables": {"color-brand-primary": "#005c88", "color-brand-content": "#006a85"},

@@ -10,5 +10,5 @@ module FixedAcousticModemTransmitter extends TransmitterBase like ITransmitter
 {
     parameters:
         @class(FixedAcousticModemTransmitter);
-        @display("i=maritime/acoustic_tx");
+        @display("i=ardora/block/acoustic_tx");
 }

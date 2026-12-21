@@ -12,5 +12,5 @@ module VdesTransmitter extends TransmitterBase like ITransmitter
 {
     parameters:
         @class(VdesTransmitter);
-        @display("i=block/wtx");
+        @display("i=ardora/block/rf_tx");
 }

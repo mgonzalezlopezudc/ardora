@@ -33,16 +33,16 @@ network JanusObservationGateway
             @display("p=75,38;is=s");
         }
         sensor: JanusNode {
-            @display("p=115,245;i=maritime/sensor");
+            @display("p=115,245;i=ardora/detailed/sensor");
         }
         receiver: MarineJanusReceiver {
-            @display("p=175,145;i=maritime/relay");
+            @display("p=175,145;i=ardora/detailed/relay");
         }
         buoy: StandardHost {
-            @display("p=270,115;i=maritime/buoy");
+            @display("p=270,115;i=ardora/detailed/buoy");
         }
         shore: StandardHost {
-            @display("p=450,150;i=maritime/shore");
+            @display("p=450,150;i=ardora/detailed/shore");
         }
     connections allowunconnected:
         buoy.ethg++ <--> EthernetLink { datarate = 100Mbps; } <--> shore.ethg++;

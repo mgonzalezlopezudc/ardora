@@ -18,5 +18,5 @@ module AcousticTdmaMac extends AckingMac
         fullDuplex = false;
         useAck = false;
         @class(AcousticTdmaMac);
-        @display("i=maritime/tdma_mac");
+        @display("i=ardora/block/tdma_mac");
 }

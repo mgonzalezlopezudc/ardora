@@ -25,19 +25,19 @@ network ChartedGateway
             @display("p=365,110");
         }
         survey: StandardHost {
-            @display("p=50,50;i=maritime/auv;t=Survey start,n");
+            @display("p=50,50;i=ardora/detailed/auv;t=Survey start,n");
         }
         sensor: StandardHost {
-            @display("p=250,250;i=maritime/sensor");
+            @display("p=250,250;i=ardora/detailed/sensor");
         }
         buoy: StandardHost {
-            @display("p=150,150;i=maritime/buoy");
+            @display("p=150,150;i=ardora/detailed/buoy");
         }
         vessel: StandardHost {
-            @display("p=100,200;i=maritime/research_vessel");
+            @display("p=100,200;i=ardora/detailed/research_vessel");
         }
         shore: StandardHost {
-            @display("p=290,100;i=maritime/shore");
+            @display("p=290,100;i=ardora/detailed/shore");
         }
     connections:
         buoy.ethg++ <--> EthernetLink { datarate = 100Mbps; } <--> shore.ethg++;

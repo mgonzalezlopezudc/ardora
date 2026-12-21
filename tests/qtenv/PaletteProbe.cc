@@ -63,16 +63,24 @@ void checkMenu()
     auto network = getSimulation()->getSystemModule();
     auto canvas = network->getCanvas();
     QMenu *menu = nullptr;
-    for (auto window : QApplication::topLevelWidgets())
-        if ((menu = window->findChild<QMenu *>("ardoraPalette")))
-            break;
+    QMenu *styleMenu = nullptr;
+    for (auto window : QApplication::topLevelWidgets()) {
+        if (!menu)
+            menu = window->findChild<QMenu *>("ardoraPalette");
+        if (!styleMenu)
+            styleMenu = window->findChild<QMenu *>("ardoraIconStyle");
+    }
     require(menu && menu->actions().size() == 4, "four choices");
+    require(styleMenu && styleMenu->actions().size() == 3, "three icon style choices");
     auto actions = menu->actions();
+    auto styleActions = styleMenu->actions();
     if (canvas->getFigure("chart")) {
         require(!menu->isEnabled(), "preserve chart artwork");
+        require(styleMenu->isEnabled(), "icon style enabled on charts");
     }
     else if (canvas->getFigure("land")) {
         require(actions.last()->isChecked(), "remember Twilight Horizon across launches");
+        require(styleActions.last()->isChecked(), "remember Flat icon style across launches");
         require(Color(network->getDisplayString().getTagArg("bgb", 2)) == Color("#2B5280"), "overhead sea");
         require(check_and_cast<cRectangleFigure *>(canvas->getFigure("land"))->getFillColor() == Color("#55526E"), "shore");
     }
@@ -84,6 +92,16 @@ void checkMenu()
     else {
         require(menu->isEnabled(), "palette selection enabled");
         require(actions.at(1)->isChecked(), "initial Ría Atlantic selection");
+        require(styleMenu->isEnabled(), "icon style selection enabled");
+        require(styleActions.at(0)->isChecked(), "initial Detailed 3D icon style selection");
+        auto buoy = network->getSubmodule("buoy");
+        require(buoy && std::string(buoy->getDisplayString().getTagArg("i", 0)) == "ardora/detailed/buoy", "Detailed 3D buoy icon");
+        styleActions[1]->trigger();
+        require(styleActions[1]->isChecked(), "Vector 3D icon style selection");
+        require(std::string(buoy->getDisplayString().getTagArg("i", 0)) == "ardora/vector/buoy", "Vector 3D buoy icon");
+        styleActions[2]->trigger();
+        require(styleActions[2]->isChecked(), "Flat icon style selection");
+        require(std::string(buoy->getDisplayString().getTagArg("i", 0)) == "ardora/flat/buoy", "Flat buoy icon");
         const char *colors[][3] = {
             {"#1E5066", "#0C2E43", "#030A13"},
             {"#BADDF0", "#9BC8E1", "#476475"},

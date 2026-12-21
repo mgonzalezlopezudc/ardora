@@ -13,9 +13,9 @@ network AcousticEnergy
         radioMedium: AcousticRadioMedium;
         configurator: Ipv4NetworkConfigurator;
         sensor: StandardHost {
-            @display("p=140,180;i=maritime/sensor");
+            @display("p=140,180;i=ardora/detailed/sensor");
         }
         buoy: StandardHost {
-            @display("p=400,180;i=maritime/buoy");
+            @display("p=400,180;i=ardora/detailed/buoy");
         }
 }

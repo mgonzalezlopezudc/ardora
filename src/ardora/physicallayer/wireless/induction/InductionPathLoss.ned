@@ -19,5 +19,5 @@ module InductionPathLoss extends Module like IPathLoss
         double loadResistance @unit(Ohm); // Ideal load resistance
         double powerAttenuation @unit(per_m) = default(0per_m); // Extra exponential power decay coefficient
         @class(InductionPathLoss);
-        @display("i=block/control");
+        @display("i=ardora/block/path_loss");
 }

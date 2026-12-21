@@ -4,7 +4,9 @@
 
 #ifdef ARDORA_WITH_QTENV
 #include <cmath>
+#include <cstring>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <QtGui/QPaintEvent>
 #include <QtWidgets/QApplication>
@@ -42,6 +44,20 @@ const Palette palettes[] = {
 
 constexpr auto preference = "ardora/palette";
 const auto& defaultPalette = palettes[1]; // Ría Atlantic
+
+struct IconStyle {
+    const char *name;
+    const char *prefix;
+};
+
+const IconStyle iconStyles[] = {
+    {"Detailed 3D", "ardora/detailed/"},
+    {"Vector 3D", "ardora/vector/"},
+    {"Flat", "ardora/flat/"},
+};
+
+constexpr auto iconStylePreference = "ardora/iconStyle";
+const auto& defaultIconStyle = iconStyles[0]; // Detailed 3D
 
 // Match the designer's relative luminance thresholds in linear sRGB.
 QColor labelColor(Color background)
@@ -221,6 +237,34 @@ bool applyPalette(cModule *network, const Palette& palette)
     return true;
 }
 
+bool applyIconStyle(cModule *module, const IconStyle& style)
+{
+    if (!module)
+        return false;
+    bool hasSwitchable = false;
+    auto& display = module->getDisplayString();
+    const char *icon = display.getTagArg("i", 0);
+    if (icon && *icon) {
+        const char *name = nullptr;
+        for (const auto& candidate : iconStyles) {
+            if (opp_stringbeginswith(icon, candidate.prefix)) {
+                name = icon + std::strlen(candidate.prefix);
+                break;
+            }
+        }
+        if (name && *name) {
+            hasSwitchable = true;
+            std::string updated = std::string(style.prefix) + name;
+            if (updated != icon)
+                display.setTagArg("i", 0, updated.c_str());
+        }
+    }
+    for (cModule::SubmoduleIterator it(module); !it.end(); ++it)
+        if (applyIconStyle(*it, style))
+            hasSwitchable = true;
+    return hasSwitchable;
+}
+
 void setupPalette()
 {
     auto env = qtenv::getQtenv();
@@ -253,6 +297,31 @@ void setupPalette()
     for (auto action : menu->actions())
         action->setChecked(action->text() == QString::fromUtf8(current->name));
     menu->setEnabled(applyPalette(getSimulation()->getSystemModule(), *current));
+
+    auto styleMenu = view->findChild<QMenu *>("ardoraIconStyle");
+    auto selectedStyle = env->getPref(iconStylePreference).toString();
+    const IconStyle *currentStyle = &defaultIconStyle;
+    for (const auto& style : iconStyles)
+        if (selectedStyle == QString::fromUtf8(style.name))
+            currentStyle = &style;
+    if (!styleMenu) {
+        styleMenu = view->addMenu("ARDORA icon style");
+        styleMenu->setObjectName("ardoraIconStyle");
+        auto group = new QActionGroup(styleMenu);
+        for (const auto& style : iconStyles) {
+            auto action = styleMenu->addAction(QString::fromUtf8(style.name));
+            action->setCheckable(true);
+            group->addAction(action);
+            QObject::connect(action, &QAction::triggered, styleMenu, [env, &style]() {
+                env->setPref(iconStylePreference, QString::fromUtf8(style.name));
+                applyIconStyle(getSimulation()->getSystemModule(), style);
+                env->callRefreshInspectors();
+            });
+        }
+    }
+    for (auto action : styleMenu->actions())
+        action->setChecked(action->text() == QString::fromUtf8(currentStyle->name));
+    styleMenu->setEnabled(applyIconStyle(getSimulation()->getSystemModule(), *currentStyle));
 }
 
 EXECUTE_ON_SIMULATION_LIFECYCLE_EVENT(LF_POST_NETWORK_INITIALIZE, setupPalette());

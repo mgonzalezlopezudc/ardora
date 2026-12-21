@@ -41,12 +41,12 @@ network AcousticAccessComparison
             @display("p=545,44;is=s");
         }
         sensorA: StandardHost {
-            @display("p=130,290;i=maritime/sensor");
+            @display("p=130,290;i=ardora/detailed/sensor");
         }
         sensorB: StandardHost {
-            @display("p=490,290;i=maritime/sensor");
+            @display("p=490,290;i=ardora/detailed/sensor");
         }
         sink: StandardHost {
-            @display("p=310,88;i=maritime/buoy");
+            @display("p=310,88;i=ardora/detailed/buoy");
         }
 }

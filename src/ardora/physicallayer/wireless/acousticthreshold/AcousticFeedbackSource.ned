@@ -19,7 +19,7 @@ simple AcousticFeedbackSource extends SimpleModule
         @statistic[dataDecoded](source=dataDecoded; record=vector);
         @statistic[reportSent](source=reportSent; record=count,vector);
         @statistic[reportDropped](source=reportDropped; record=count,vector);
-        @display("i=maritime/delivery_feedback");
+        @display("i=ardora/block/delivery_feedback");
     gates:
         output out;
 }

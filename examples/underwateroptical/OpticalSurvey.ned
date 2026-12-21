@@ -26,9 +26,9 @@ network OpticalSurvey
             @display("p=395,30;is=s");
         }
         surveyor: StandardHost {
-            @display("p=155,132;i=maritime/auv");
+            @display("p=155,132;i=ardora/detailed/auv");
         }
         logger: StandardHost {
-            @display("p=385,232;i=maritime/sensor");
+            @display("p=385,232;i=ardora/detailed/sensor");
         }
 }

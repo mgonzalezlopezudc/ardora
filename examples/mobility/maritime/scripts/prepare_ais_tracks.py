@@ -184,7 +184,7 @@ def write_tracks(directory, tracks, start, end):
         lines.extend((
             "",
             f"{node}.display-name = {ini_string(track.name)}",
-            f'{node}.display-string = "i=maritime/{track.icon_type}"',
+            f'{node}.display-string = "i=ardora/detailed/{track.icon_type}"',
             f'{node}.mobility.trackData = readFile("tracks/{filename}")',
             f"{node}.mobility.trackStartTime = {elapsed_seconds(start, first)}s",
         ))

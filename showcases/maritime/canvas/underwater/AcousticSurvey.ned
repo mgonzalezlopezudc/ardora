@@ -21,15 +21,15 @@ network AcousticSurvey
             @display("p=250,30");
         }
         vessel[1]: StandardHost {
-            @display("p=51,183;i=maritime/research_vessel");
+            @display("p=51,183;i=ardora/detailed/research_vessel");
         }
         buoy[1]: StandardHost {
-            @display("p=231,210;i=maritime/buoy");
+            @display("p=231,210;i=ardora/detailed/buoy");
         }
         vehicle[1]: StandardHost {
-            @display("p=66,93;i=maritime/auv");
+            @display("p=66,93;i=ardora/detailed/auv");
         }
         sensor[3]: StandardHost {
-            @display("p=45,265,row,105;i=maritime/sensor");
+            @display("p=45,265,row,105;i=ardora/detailed/sensor");
         }
 }

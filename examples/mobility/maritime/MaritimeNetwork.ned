@@ -23,9 +23,9 @@ network MaritimeNetwork
         }
         vessel[numVessels]: NodeBase;
         coastStation: NodeBase {
-            @display("i=maritime/coaststation");
+            @display("i=ardora/detailed/coaststation");
         }
         buoy: NodeBase {
-            @display("i=maritime/buoy");
+            @display("i=ardora/detailed/buoy");
         }
 }

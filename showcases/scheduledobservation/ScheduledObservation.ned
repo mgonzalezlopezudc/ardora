@@ -55,7 +55,7 @@ module ScheduledRangingAnchor
     parameters:
         int anchorId; // Responder identifier used to associate replies with this anchor.
         @networkNode;
-        @display("i=maritime/anchor");
+        @display("i=ardora/detailed/anchor");
     submodules:
         mobility: StationaryMobility;
         clock: SettableClock;
@@ -152,22 +152,22 @@ network ScheduledObservation
             @display("p=685,42;is=s");
         }
         source: StandardHost {
-            @display("p=110,355;i=maritime/sensor");
+            @display("p=110,355;i=ardora/detailed/sensor");
         }
         relay: ScheduledRangingRelay {
-            @display("p=235,245;i=maritime/relay");
+            @display("p=235,245;i=ardora/detailed/relay");
         }
         sink: ScheduledSurfaceHost {
-            @display("p=345,104;i=maritime/buoy");
+            @display("p=345,104;i=ardora/detailed/buoy");
         }
         anchor[4]: ScheduledRangingAnchor {
-            @display("p=395,215,m,2,85,110;i=maritime/anchor");
+            @display("p=395,215,m,2,85,110;i=ardora/detailed/anchor");
         }
         dtnRelay: ScheduledBundleRelay {
-            @display("p=465,104;i=maritime/asv");
+            @display("p=465,104;i=ardora/detailed/asv");
         }
         shore: ScheduledBundleShore {
-            @display("p=650,175;i=maritime/shore");
+            @display("p=650,175;i=ardora/detailed/shore");
         }
         recorder: ScheduledObservationRecorder {
             sourceModule = "^.source.app[0]";

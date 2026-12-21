@@ -11,5 +11,5 @@ module VdesShoreStation extends VdesVessel
     parameters:
         aisProfile = "shore";
         mobility.typename = "StationaryMobility";
-        @display("i=maritime/coaststation");
+        @display("i=ardora/detailed/coaststation");
 }

@@ -129,7 +129,7 @@ network VdesConstellationDtn
             utcEpochSeconds = parent.utcEpochSeconds;
             hasSatApp = true;
             mobility.typename = "VdesSatelliteTrajectory";
-            @display("p=380,60,r,140;i=maritime/satellite");
+            @display("p=380,60,r,140;i=ardora/detailed/satellite");
         }
         ship[2]: ConstellationVessel {
             mmsi = 244001001 + index;
@@ -140,16 +140,16 @@ network VdesConstellationDtn
             aisProfile = "scripted";
             mobility.initialX = 6378137m;
             mobility.initialY = index * 120m;
-            @display("p=180,220,r,120;i=maritime/cargo");
+            @display("p=180,220,r,120;i=ardora/detailed/cargo");
         }
         groundRelay: ConstellationGroundRelay {
-            @display("p=480,220;i=maritime/ground_station");
+            @display("p=480,220;i=ardora/detailed/ground_station");
         }
         source: StandardHost if observationMode;
         gateway: ConstellationGateway if observationMode;
         groundIngress: ConstellationGroundIngress if observationMode;
         shore: ConstellationShore {
-            @display("p=620,220;i=maritime/dtn_server");
+            @display("p=620,220;i=ardora/detailed/dtn_server");
         }
     connections allowunconnected:
         groundRelay.ethg++ <--> EthernetLink { datarate = 100Mbps; delay = 1ms; } <--> shore.ethg++;

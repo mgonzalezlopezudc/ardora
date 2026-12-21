@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 82" width="68" height="82">
+  <defs>
+    <filter id="ds" x="-10%" y="-10%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#051320" flood-opacity="0.45"/>
+    </filter>
+
+    <radialGradient id="float" cx="38%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#fed7aa"/><stop offset="45%" stop-color="#f97316"/><stop offset="100%" stop-color="#9a3412"/>
+    </radialGradient>
+    <linearGradient id="cyl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e2e8f0"/><stop offset="35%" stop-color="#94a3b8"/><stop offset="75%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5eead4"/><stop offset="45%" stop-color="#0d9488"/><stop offset="100%" stop-color="#115e59"/>
+    </linearGradient>
+
+  </defs>
+  <g filter="url(#ds)">
+
+    <!-- Acoustic waves -->
+    <path d="M15 36 A18 18 0 0 0 15 62" fill="none" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M9 30 A26 26 0 0 0 9 68" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M53 36 A18 18 0 0 1 53 62" fill="none" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M59 30 A26 26 0 0 1 59 68" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Bottom transducer cage & weight -->
+    <path d="M25 66 H43 L40 76 H28 Z" fill="#1e293b" stroke="#64748b" stroke-width="0.9"/>
+    <!-- Main pressure housing cylinder -->
+    <rect x="23" y="32" width="22" height="35" rx="4" fill="url(#cyl)" stroke="#0f172a" stroke-opacity="0.45" stroke-width="1"/>
+    <rect x="23" y="42" width="22" height="15" fill="url(#band)"/>
+    <circle cx="34" cy="49.5" r="3.6" fill="#fef08a" stroke="#0f172a" stroke-opacity="0.35" stroke-width="0.8"/>
+    <!-- Neck & orange syntactic buoyancy sphere -->
+    <rect x="31" y="23" width="6" height="10" fill="#64748b"/>
+    <circle cx="34" cy="17" r="10.5" fill="url(#float)" stroke="#7c2d12" stroke-opacity="0.45" stroke-width="0.9"/>
+
+  </g>
+</svg>

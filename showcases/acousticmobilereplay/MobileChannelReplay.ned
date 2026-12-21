@@ -27,9 +27,9 @@ network MobileChannelReplay
             @display("p=485,32;is=s");
         }
         surveyor: StandardHost {
-            @display("p=165,140;i=maritime/auv");
+            @display("p=165,140;i=ardora/detailed/auv");
         }
         logger: StandardHost {
-            @display("p=395,225;i=maritime/sensor");
+            @display("p=395,225;i=ardora/detailed/sensor");
         }
 }

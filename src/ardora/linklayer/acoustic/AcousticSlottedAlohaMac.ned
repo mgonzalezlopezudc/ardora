@@ -18,5 +18,5 @@ module AcousticSlottedAlohaMac extends AckingMac
         fullDuplex = false;
         useAck = false;
         @class(AcousticSlottedAlohaMac);
-        @display("i=maritime/acoustic_mac");
+        @display("i=ardora/block/acoustic_mac");
 }

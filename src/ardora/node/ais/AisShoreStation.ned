@@ -11,5 +11,5 @@ module AisShoreStation extends AisStationBase
     parameters:
         mobility.typename = "inet.mobility.static.StationaryMobility";
         mac.profile = "shore";
-        @display("i=maritime/coaststation");
+        @display("i=ardora/detailed/coaststation");
 }

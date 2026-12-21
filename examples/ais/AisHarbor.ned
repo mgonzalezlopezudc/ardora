@@ -28,12 +28,12 @@ network AisHarbor
         shore: AisShoreStation {
             parameters:
                 mmsi = 1234500;
-                @display("i=maritime/coaststation");
+                @display("i=ardora/detailed/coaststation");
         }
         ship[fleetSize]: AisVessel {
             parameters:
                 mmsi = 244001001 + index;
-                @display("i=maritime/cargo");
+                @display("i=ardora/detailed/cargo");
         }
         // Keep the radio nodes' RNG group creation order.
         sceneVisualizer: SceneCanvasVisualizer {

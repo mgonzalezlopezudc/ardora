@@ -14,6 +14,6 @@ network SurveyMission
         @figure[waterDeep](type=rectangle; pos=0,115; size=360,105; fillColor=#8ac5e6; lineOpacity=0; zIndex=-3);
     submodules:
         survey: MarineTraceMobility {
-            @display("i=maritime/auv;p=50,50");
+            @display("i=ardora/detailed/auv;p=50,50");
         }
 }

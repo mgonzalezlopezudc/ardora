@@ -14,5 +14,5 @@ module OpticalPropagation extends ConstantSpeedPropagation
         ignoreMovementDuringPropagation = true;
         ignoreMovementDuringReception = true;
         @class(OpticalPropagation);
-        @display("i=maritime/ssp_propagation");
+        @display("i=ardora/block/optical_propagation");
 }

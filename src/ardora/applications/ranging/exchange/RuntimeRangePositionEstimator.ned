@@ -23,5 +23,5 @@ simple RuntimeRangePositionEstimator extends SimpleModule
         @class(RuntimeRangePositionEstimator);
         @lifecycleSupport;
         @signal[positionEstimateChanged](type=long); // Revision number of the new estimator result. Query the estimator for status and position.
-        @display("i=maritime/position_fusion");
+        @display("i=ardora/block/position_fusion");
 }

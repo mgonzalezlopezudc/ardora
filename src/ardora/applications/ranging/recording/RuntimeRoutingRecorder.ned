@@ -16,5 +16,5 @@ simple RuntimeRoutingRecorder extends SimpleModule
         string ipRadioModules; // Space-separated paths.
         string outputFile; // Destination file for the recorded observations.
         @class(RuntimeRoutingRecorder);
-        @display("i=maritime/maritime_logger");
+        @display("i=ardora/block/maritime_logger");
 }

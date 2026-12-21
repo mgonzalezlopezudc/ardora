@@ -26,9 +26,9 @@ network SurveyCollection
             @display("p=445,30;is=s");
         }
         sensor: StandardHost {
-            @display("p=360,220;i=maritime/sensor");
+            @display("p=360,220;i=ardora/detailed/sensor");
         }
         survey: StandardHost {
-            @display("p=150,130;i=maritime/auv");
+            @display("p=150,130;i=ardora/detailed/auv");
         }
 }

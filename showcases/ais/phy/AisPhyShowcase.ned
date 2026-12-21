@@ -57,7 +57,7 @@ module AisPhyVisualization
     parameters:
         *.visualizationSubjectModule = "^.^";
         *.visualizationTargetModule = "^.^";
-        @display("i=block/app");
+        @display("i=ardora/block/canvas_visualizer");
     submodules:
         sceneVisualizer: SceneCanvasVisualizer {
             parameters:
@@ -124,6 +124,6 @@ network AisPhyShowcase
         monitor: AisPhyMonitor;
         visualizer: AisPhyVisualization {
             parameters:
-                @display("p=505,215;i=block/app;is=vs");
+                @display("p=505,215;i=ardora/block/canvas_visualizer;is=vs");
         }
 }

@@ -25,7 +25,7 @@ module DtnCollectionApp like IApp
         string contacts; // Peer index, opening time and closing time triples in decimal seconds.
         int localPort; // UDP port bound by the convergence layer.
         int lifetimeMs = default(40000); // Lifetime in milliseconds from bundle creation.
-        @display("bgb=460,300;i=block/app");
+        @display("bgb=460,300;i=ardora/block/dtn_agent");
     gates:
         input socketIn; // Incoming UDP datagrams and service indications.
         output socketOut; // Outgoing UDP datagrams and socket requests.
@@ -93,7 +93,7 @@ network DtnCollection
             @display("p=315,175;i=ardora/detailed/asv");
         }
         receiver: StandardHost {
-            @display("p=535,175;i=ardora/detailed/shore");
+            @display("p=535,175;i=ardora/detailed/dtn_server");
         }
     connections:
         sensor.pppg++ <--> Wire <--> relay.pppg++;

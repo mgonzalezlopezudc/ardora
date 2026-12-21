@@ -21,7 +21,5 @@ network JanusNetwork
         visualizer: <default(firstAvailableOrEmpty("IntegratedCanvasVisualizer"))> like IIntegratedVisualizer if typename != "" {
             @display("p=200,60");
         }
-        node[numNodes]: JanusNode {
-            @display("i=ardora/detailed/sensor");
-        }
+        node[numNodes]: JanusNode;
 }

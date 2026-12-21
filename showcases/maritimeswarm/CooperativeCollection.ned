@@ -13,6 +13,7 @@ simple CollectionMobility extends TurtleMobility
 {
     parameters:
         @statistic[positionX](source=xCoord(mobilityPos(mobilityStateChanged)); record=vector; unit=m; interpolationmode=linear);
+        @display("i=ardora/block/mission_path");
 }
 
 // Reuse the scheduled acoustic collection path with a second station and AUV.
@@ -30,6 +31,7 @@ network CooperativeCollection extends MaritimeSwarmNetwork
         }
         dock[2]: AlternatingEpEnergyGenerator {
             energySinkModule = index == 0 ? "^.dataMule.energyStorage" : "^.eastMule.energyStorage";
+            @display("i=ardora/detailed/underwater_dock;is=s");
         }
         recorder: MarineObservationRecorder {
             sourceModules = "^.sensor.app[0] ^.eastSensor.app[0]";

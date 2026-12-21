@@ -51,7 +51,7 @@ module AisSatelliteMonitor extends AisFootprintMonitor
 {
     parameters:
         @vdesSatellite;
-        @display("i=ardora/detailed/satellite");
+        @display("i=ardora/detailed/satellite_cube");
 }
 
 // Compare the local and combined footprints for the same position reports.

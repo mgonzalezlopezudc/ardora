@@ -15,7 +15,9 @@ network CooperativeFleetFormation
     submodules:
         configurator: Ipv4NetworkConfigurator;
         radioMedium: AcousticRadioMedium;
-        node[3]: StandardHost;
+        node[3]: StandardHost {
+            @display("i=ardora/detailed/auv");
+        }
         probe[3]: CooperativePositionProbe {
             firstMobility = index == 2 ? "^.node[1].mobility" : "^.node[0].mobility";
             secondMobility = index == 0 ? "^.node[1].mobility" : "^.node[2].mobility";

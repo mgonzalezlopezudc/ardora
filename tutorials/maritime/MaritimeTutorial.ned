@@ -121,7 +121,7 @@ network Step4DtnScheduledDelivery
             @display("p=320,104;i=ardora/detailed/buoy");
         }
         shore: TutorialDtnShore {
-            @display("p=510,88;i=ardora/detailed/shore");
+            @display("p=510,88;i=ardora/detailed/dtn_server");
         }
     connections:
         buoy.ethg++ <--> EthernetLink { datarate = 100Mbps; delay = 1ms; } <--> shore.ethg++;

@@ -125,7 +125,7 @@ module CapstoneRangingAnchor
             @display("p=100,180;is=s");
         }
         radio: GenericRadio {
-            @display("p=300,240;i=block/wrxtx");
+            @display("p=300,240;i=ardora/block/acoustic_radio");
         }
         endpoint: SyntheticRangingEndpoint {
             @display("p=300,100");
@@ -142,7 +142,7 @@ module CapstoneLocalizedRelay extends StandardHost
             @display("p=125,320;is=s");
         }
         rangingRadio: GenericRadio {
-            @display("p=1100,400;i=block/wrxtx");
+            @display("p=1100,400;i=ardora/block/acoustic_radio");
         }
         endpoint: SyntheticRangingEndpoint {
             @display("p=1100,310");

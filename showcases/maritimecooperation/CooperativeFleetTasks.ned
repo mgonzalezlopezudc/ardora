@@ -16,7 +16,9 @@ network CooperativeFleetTasks
     submodules:
         configurator: Ipv4NetworkConfigurator;
         radioMedium: AcousticRadioMedium;
-        vehicle[fleetSize]: StandardHost;
+        vehicle[fleetSize]: StandardHost {
+            @display("i=ardora/detailed/auv");
+        }
         probe[fleetSize == 4 ? 6 : 3]: CooperativePositionProbe {
             firstMobility = index == 2 || index == 4 ? "^.vehicle[1].mobility" : index == 5 ? "^.vehicle[2].mobility" : "^.vehicle[0].mobility";
             secondMobility = index == 0 ? "^.vehicle[1].mobility" : index < 3 ? "^.vehicle[2].mobility" : "^.vehicle[3].mobility";

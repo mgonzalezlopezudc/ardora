@@ -10,6 +10,6 @@ network ThreeBearerSurvey extends OpticalAcousticSurvey
         inductionMedium: RadioMedium {
             signalAnalogRepresentation = "dimensional";
             pathLoss.typename = "InductionPathLoss";
-            @display("p=395,65;is=s");
+            @display("p=395,65;i=ardora/block/vhf_medium;is=s");
         }
 }

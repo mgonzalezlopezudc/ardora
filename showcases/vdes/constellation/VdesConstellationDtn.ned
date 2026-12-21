@@ -145,9 +145,15 @@ network VdesConstellationDtn
         groundRelay: ConstellationGroundRelay {
             @display("p=480,220;i=ardora/detailed/ground_station");
         }
-        source: StandardHost if observationMode;
-        gateway: ConstellationGateway if observationMode;
-        groundIngress: ConstellationGroundIngress if observationMode;
+        source: StandardHost if observationMode {
+            @display("p=100,310;i=ardora/detailed/sensor");
+        }
+        gateway: ConstellationGateway if observationMode {
+            @display("p=220,310;i=ardora/detailed/buoy");
+        }
+        groundIngress: ConstellationGroundIngress if observationMode {
+            @display("p=480,310;i=ardora/detailed/bridge");
+        }
         shore: ConstellationShore {
             @display("p=620,220;i=ardora/detailed/dtn_server");
         }

@@ -21,7 +21,10 @@ from tempfile import TemporaryDirectory
 TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?Z")
 MMSI = re.compile(r"[0-9]{9}")
 REQUIRED_COLUMNS = {"mmsi", "timestamp", "latitude", "longitude"}
-ICON_TYPES = {"cargo", "tanker", "passenger", "fishing", "recreational", "asv"}
+ICON_TYPES = {
+    "cargo", "tanker", "passenger", "fishing", "recreational", "asv",
+    "ferry", "patrol_boat", "research_vessel", "sailboat", "tug",
+}
 MERCATOR_LATITUDE = 85.05112878
 MICROSECONDS_PER_SECOND = 1_000_000
 MAX_DURATION_SECONDS = 9_223_372

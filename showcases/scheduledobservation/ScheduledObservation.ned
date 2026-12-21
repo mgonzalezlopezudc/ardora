@@ -29,6 +29,7 @@ module ScheduledRangingRelay extends StandardHost
         clock: SettableClock;
         rangingRadio: GenericRadio {
             antenna.mobilityModule = "^.^.mobility";
+            @display("i=ardora/block/acoustic_radio");
         }
         endpoint: SyntheticRangingEndpoint {
             initiator = true;
@@ -61,6 +62,7 @@ module ScheduledRangingAnchor
         clock: SettableClock;
         radio: GenericRadio {
             antenna.mobilityModule = "^.^.mobility";
+            @display("i=ardora/block/acoustic_radio");
         }
         endpoint: SyntheticRangingEndpoint {
             responderId = parent.anchorId;
@@ -167,7 +169,7 @@ network ScheduledObservation
             @display("p=465,104;i=ardora/detailed/asv");
         }
         shore: ScheduledBundleShore {
-            @display("p=650,175;i=ardora/detailed/shore");
+            @display("p=650,175;i=ardora/detailed/dtn_server");
         }
         recorder: ScheduledObservationRecorder {
             sourceModule = "^.source.app[0]";

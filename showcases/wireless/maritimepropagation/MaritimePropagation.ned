@@ -16,6 +16,7 @@ module MaritimeLinkRadio extends GenericRadio
 {
     parameters:
         @statistic[desiredSignalPower](source=receptionMinSignalPower(receptionEnded); record=vector; unit=W); // Minimum desired signal power in watts during the completed reception.
+        @display("i=ardora/block/rf_radio");
 }
 
 // Compares surface propagation models on a direct link between independently positioned
@@ -25,12 +26,18 @@ network MaritimePropagation
 {
     submodules:
         geographicCoordinateSystem: <default("Wgs84AnchoredGeographicCoordinateSystem")> like IGeographicCoordinateSystem;
-        radioMedium: ScalarRadioMedium;
+        radioMedium: ScalarRadioMedium {
+            @display("i=ardora/block/vhf_medium;is=s");
+        }
         transmitterMobility: StationaryMobility;
         receiverMobility: StationaryMobility;
         source: ActivePacketSource;
-        transmitter: MaritimeLinkRadio;
-        receiver: MaritimeLinkRadio;
+        transmitter: MaritimeLinkRadio {
+            @display("i=ardora/detailed/coaststation");
+        }
+        receiver: MaritimeLinkRadio {
+            @display("i=ardora/detailed/cargo");
+        }
         sink: PassivePacketSink;
     connections allowunconnected:
         source.out --> transmitter.upperLayerIn;

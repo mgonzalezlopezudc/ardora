@@ -27,7 +27,7 @@ module RuntimeRangingRelay extends StandardHost
         }
         rangingRadio: GenericRadio {
             antenna.mobilityModule = "^.^.mobility";
-            @display("p=1100,375;i=block/wrxtx");
+            @display("p=1100,375;i=ardora/block/acoustic_radio");
         }
         endpoint: SyntheticRangingEndpoint {
             initiator = true;
@@ -67,7 +67,7 @@ module RuntimeRangingAnchor
         }
         radio: GenericRadio {
             antenna.mobilityModule = "^.^.mobility";
-            @display("p=300,240;i=block/wrxtx");
+            @display("p=300,240;i=ardora/block/acoustic_radio");
         }
         endpoint: SyntheticRangingEndpoint {
             responderId = parent.anchorId;

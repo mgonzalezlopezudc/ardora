@@ -22,15 +22,15 @@ network MaritimeSurvey
             @display("p=550,100");
         }
         vessel[1]: SurveyContact {
-            @display("p=400,200");
+            @display("p=400,200;i=ardora/detailed/research_vessel");
         }
         buoy[1]: SurveyContact {
-            @display("p=750,240");
+            @display("p=750,240;i=ardora/detailed/buoy");
         }
         vehicle[1]: SurveyContact {
-            @display("p=350,350");
+            @display("p=350,350;i=ardora/detailed/auv");
         }
         sensor[3]: SurveyContact {
-            @display("p=250,520,row,300");
+            @display("p=250,520,row,300;i=ardora/detailed/sensor");
         }
 }

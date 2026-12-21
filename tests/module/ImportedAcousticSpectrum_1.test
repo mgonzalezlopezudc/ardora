@@ -194,7 +194,7 @@ Define_Module(ImportedSpectrumProbe);
 
 %file: test.ned
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium;
+import ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 simple ImportedSpectrumProbe

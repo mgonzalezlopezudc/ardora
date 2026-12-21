@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Build each fixture separately so probes with the same class name cannot collide.
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+source "$root/setenv"
+mode=${MODE:-release}
+suffix=
+if [[ $mode == debug ]]; then suffix=_dbg; fi
+if (( !$# )); then echo "Usage: tests/run-test FILE.test ..." >&2; exit 2; fi
+for file in "$@"; do (
+    cd "$(dirname "$file")"
+    file=$(basename "$file")
+    # Fixtures use relative paths from <suite>/<work>/<test> to reach input data.
+    work=$(mktemp -d .ardora-test.XXXXXX)
+    trap 'rm -rf "$work"' EXIT
+    opp_test gen -w "$work" "$file"
+    args=(-n .)
+    if compgen -G "$work/*/*.cc" >/dev/null; then
+        (cd "$work" && opp_makemake --deep --make-so -o probe -I.. -I"$root/src" -I"$INET_ROOT/src" \
+            -DINET_IMPORT -DINET_WITH_VDES -DINET_WITH_ACOUSTICRESERVATIONMAC -lssl -lcrypto &&
+            make MODE="$mode")
+        args+=(-l "$PWD/$work/probe$suffix")
+    fi
+    if ! ARDORA_MODE="$mode" opp_test run -v -w "$work" -p "$root/bin/ardora" -a "${args[@]}" -- "$file"; then
+        tail -n 30 "$work"/*/test.err >&2
+        exit 1
+    fi
+) done

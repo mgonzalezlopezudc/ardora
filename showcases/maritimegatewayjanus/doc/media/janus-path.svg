@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="308" viewBox="0 0 800 308" font-family="DejaVu Sans, sans-serif">
+<title>JANUS baseline to Ethernet</title>
+<defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#def6f6"/><stop offset="1" stop-color="#95c6d9"/></linearGradient></defs>
+<rect x="0" y="0" width="800" height="308" rx="12" fill="#f5f9fb"/>
+<rect x="0" y="122" width="800" height="186" rx="0" fill="url(#sea)"/>
+<path d="M0 122 L800 122" stroke="#309ca8" stroke-width="3" stroke-dasharray="none"/>
+<path d="M0 270 q110 -20 280 10 t300 -8 t220 -4 V308 H0Z" fill="#71a8bf"/>
+<path d="M0 288 Q150 273 350 296 T800 286 V308 H0Z" fill="#427995"/>
+<rect x="75" y="228" width="34" height="38" rx="7" fill="#12334c"/>
+<rect x="75" y="237" width="34" height="9" rx="0" fill="#ffb958"/>
+<path d="M92 228 L92 213" stroke="#12334c" stroke-width="4" stroke-dasharray="none"/>
+<circle cx="92" cy="213" r="5" fill="#00756f" stroke="white" stroke-width="2.5"/>
+<text x="92" y="189" fill="#12334c" text-anchor="middle" font-weight="700" font-size="18">Sensor</text>
+<path d="M117 222 L256.2029348642387 146.75517034365475" stroke="#00756f" stroke-width="4" stroke-dasharray="none"/>
+<path d="M265 142 l-8.987271949507461 12.815184076149526 l-6.657238481116637 -12.315891190065779Z" fill="#00756f"/>
+<text x="237" y="217" fill="#00756f" text-anchor="middle" font-weight="700" font-size="19">JANUS</text>
+<text x="237" y="242" fill="#435f71" text-anchor="middle" font-weight="400" font-size="17">150 m depth</text>
+<rect x="267" y="90" width="44" height="43" rx="15" fill="#b34619"/>
+<path d="M289 90 L289 60" stroke="#12334c" stroke-width="4" stroke-dasharray="none"/>
+<circle cx="289" cy="60" r="6" fill="#00756f" stroke="white" stroke-width="2.5"/>
+<text x="289" y="37" fill="#12334c" text-anchor="middle" font-weight="700" font-size="19">Buoy</text>
+<path d="M316 100 L652.0 100.0" stroke="#2856a1" stroke-width="4" stroke-dasharray="none"/>
+<path d="M662 100 l-14.0 7.0 l0.0 -14.0Z" fill="#2856a1"/>
+<text x="495" y="85" fill="#2856a1" text-anchor="middle" font-weight="700" font-size="18">Ethernet</text>
+<rect x="667" y="67" width="84" height="55" rx="4" fill="#12334c"/>
+<rect x="674" y="74" width="70" height="37" rx="0" fill="#ffffff"/>
+<text x="709" y="47" fill="#12334c" text-anchor="middle" font-weight="700" font-size="19">Shore</text>
+<path d="M289 136 L380 174" stroke="#435f71" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="366" y="148" width="404" height="103" rx="10" fill="#ffffff"/>
+<text x="568" y="178" fill="#00756f" text-anchor="middle" font-weight="700" font-size="18">Timestamp at the receiver</text>
+<text x="432" y="222" fill="#12334c" text-anchor="middle" font-weight="700" font-size="18">Mapper</text>
+<path d="M480 216 L654.0 216.0" stroke="#00756f" stroke-width="4" stroke-dasharray="none"/>
+<path d="M664 216 l-14.0 7.0 l0.0 -14.0Z" fill="#00756f"/>
+<text x="571" y="207" fill="#435f71" text-anchor="middle" font-weight="400" font-size="16">UDP loopback</text>
+<text x="711" y="222" fill="#12334c" text-anchor="middle" font-weight="700" font-size="18">FIFO</text>
+</svg>

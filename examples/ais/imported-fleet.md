@@ -23,7 +23,7 @@ python3 examples/ais/generate-imported-scenario.py \
   --default-profile classA --shore-mmsi 1234500 --shore 0 0 0 --anchor 0 0 0 \
   --warmup-seconds 90 --drain-seconds 1 \
   --drain-justification '134 ms maximum burst, under 5 us propagation, zero report delay'
-(cd "$fleet" && inet --debug -u Cmdenv -f imported.ini -r 0 --seed-set=0 \
+(cd "$fleet" && ardora --debug -u Cmdenv -f imported.ini -r 0 --seed-set=0 \
   '--*.recordObservations=true' '--*.measurement.sources="ship[*]"' \
   '--*.measurement.receivers="shore"' '--*.measurement.outputFile="observations.csv"')
 PYTHONPATH="$PWD/showcases/ais/analysis" python3 - "$fleet" <<'PY'

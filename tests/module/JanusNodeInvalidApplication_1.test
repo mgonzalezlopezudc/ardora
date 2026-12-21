@@ -3,8 +3,8 @@ Check that the JANUS application rejects values beyond both bounds of each
 baseline field and rejects zero and negative generation intervals at initialization.
 
 %file: test.ned
-import inet.node.janus.JanusNode;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 network JanusInvalidApplicationFixture
 {

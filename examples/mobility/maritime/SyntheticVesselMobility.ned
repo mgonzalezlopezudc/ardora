@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-package inet.examples.mobility.maritime;
+package ardora.examples.mobility.maritime;
 
-import inet.mobility.single.GnssTrackMobility;
+import ardora.mobility.single.VesselTrackMobility;
 
 // Records the three scene coordinates of a vessel following a GNSS track for comparison
 // with the input trajectory.
 //
-simple SyntheticVesselMobility extends GnssTrackMobility
+simple SyntheticVesselMobility extends VesselTrackMobility
 {
     parameters:
         @statistic[positionX](source=xCoord(mobilityPos(mobilityStateChanged)); record=last,mean,vector?; unit=m); // Scene x coordinate in metres along the replayed track.

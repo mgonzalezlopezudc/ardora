@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.acousticmodems;
+package ardora.showcases.acousticmodems;
 
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio;
-import inet.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio;
+import ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx;
 import inet.queueing.filter.ContentBasedFilter;
 import inet.queueing.sink.PassivePacketSink;
 import inet.queueing.source.ActivePacketSource;

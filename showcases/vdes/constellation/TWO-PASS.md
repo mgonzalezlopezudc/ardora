@@ -46,8 +46,8 @@ With the INET release library built and the OMNeT++ and INET environments
 active, run from `showcases/vdes/constellation`.
 
 ```sh
-inet --release -u Cmdenv -c ConstellationTwoPassDelivery -r 0
-inet --release -u Cmdenv -c ConstellationTwoPassMissedContact -r 0
+ardora --release -u Cmdenv -c ConstellationTwoPassDelivery -r 0
+ardora --release -u Cmdenv -c ConstellationTwoPassMissedContact -r 0
 python3 -m unittest -v test_constellation
 ```
 

@@ -1,0 +1,5 @@
+# Source in Bash after loading OMNeT++ and INET.
+export ARDORA_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export INET_ROOT=${INET_ROOT:-"$ARDORA_ROOT/../inet"}
+export PATH="$ARDORA_ROOT/bin:$PATH"
+export OMNETPP_IMAGE_PATH="$ARDORA_ROOT/images:${OMNETPP_IMAGE_PATH:-}"

@@ -6,8 +6,8 @@ Verify the JANUS baseline format through the packet serializer, filter, and prin
 #include "inet/common/packet/PacketFilter.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/common/packet/printer/PacketPrinter.h"
-#include "inet/linklayer/janus/JanusHeaderSerializer.h"
-#include "inet/linklayer/janus/JanusIntervals.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/linklayer/janus/JanusIntervals.h"
 
 %activity:
 using namespace inet;

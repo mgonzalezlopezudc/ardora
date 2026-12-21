@@ -7,8 +7,8 @@ The shared workload uses source ID 42, sequences 0–2 and generation times of 1
 From the INET root, after activating the matching OMNeT++ and INET environments:
 
 ```sh
-(cd showcases/maritimegateway && inet --debug -u Cmdenv -f surface-observatory.ini -c ObservatoryUdp -r 0)
-(cd showcases/maritimegatewayvde && inet --debug -u Cmdenv -f surface-observatory.ini -c ObservatoryVdeTer -r 0)
+(cd showcases/maritimegateway && ardora --debug -u Cmdenv -f surface-observatory.ini -c ObservatoryUdp -r 0)
+(cd showcases/maritimegatewayvde && ardora --debug -u Cmdenv -f surface-observatory.ini -c ObservatoryVdeTer -r 0)
 ```
 
 In both runs expect three unique deliveries and 33 delivered application bytes at shore. The wired gateway should have three submissions and an empty final queue. The TER gateway should have three submissions, three successful completions and no queued or outstanding records at the end.
@@ -34,7 +34,7 @@ for workload in Observatory Aquaculture OffshoreSurvey; do
         if [ "$bearer" = VdeTer ]; then folder=showcases/maritimegatewayvde; fi
         config="Recorded$workload$bearer"
         capture="$result_dir/$config.csv"
-        (cd "$folder" && inet --debug -u Cmdenv -f recorded-surface-observatory.ini \
+        (cd "$folder" && ardora --debug -u Cmdenv -f recorded-surface-observatory.ini \
             -c "$config" -r 0 --result-dir="$result_dir" \
             "--*.recorder.outputFile=\"$capture\"") || exit 1
         python3 examples/maritimegateway/scripts/observation_freshness.py \

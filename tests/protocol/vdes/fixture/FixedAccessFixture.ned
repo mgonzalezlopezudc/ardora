@@ -1,6 +1,6 @@
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.node.vdes.VdesVessel;
-import inet.physicallayer.wireless.vdes.VdesRadioMedium;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 simple FixedAccessProbe
 {

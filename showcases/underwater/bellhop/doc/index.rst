@@ -76,7 +76,7 @@ at 1, 6, and 11 s:
 .. code-block:: sh
 
    for c in AnalyticFixedReplay GeneratedFixedReplay; do
-       inet --release -u Cmdenv -f generated.ini -c "$c" -r 0 \
+       ardora --release -u Cmdenv -f generated.ini -c "$c" -r 0 \
            --result-dir="results/$c"
    done
 
@@ -103,7 +103,7 @@ solver):
    python3 scripts/validate_channel_dataset.py "$out/fixed/playback"
    head -4 "$out/fixed/playback/links.csv"
    cd ../../showcases/acousticmobilereplay
-   inet --release -u Cmdenv -f generated.ini -c GeneratedFixedReplay -r 0 \
+   ardora --release -u Cmdenv -f generated.ini -c GeneratedFixedReplay -r 0 \
        "--*.radioMedium.datasetDirectory=\"$out/fixed/playback\"" --result-dir="$out/run"
 
 Inspecting the Link Before Trusting the Packets

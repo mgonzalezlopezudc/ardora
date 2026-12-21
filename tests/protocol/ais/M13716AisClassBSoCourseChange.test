@@ -6,7 +6,7 @@ followed by congestion and recovery. Decode Class B SO Message 18 bursts.
 
 %includes:
 #include "AisTestSupport.h"
-#include "inet/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
@@ -143,9 +143,9 @@ EV << "Turn observer compiled\n";
 %file: test.ned
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.common.scenario.ScenarioManager;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 simple TurnObserver {}
 

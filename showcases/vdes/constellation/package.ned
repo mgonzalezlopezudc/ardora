@@ -1,3 +1,3 @@
-package inet.showcases.vdes.constellation;
+package ardora.showcases.vdes.constellation;
 
 @license(LGPL);

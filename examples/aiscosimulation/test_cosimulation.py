@@ -214,7 +214,7 @@ class ProcessTests(unittest.TestCase):
             for name, options, expected in cases:
                 with self.subTest(case=name):
                     result = subprocess.run(
-                        [str(ROOT / "bin/inet"), "--debug", "-u", "Cmdenv",
+                        [str(ROOT / "bin/ardora"), "--debug", "-u", "Cmdenv",
                          "-f", str(EXAMPLE / "omnetpp.ini"), "-c", "MotionOnly", "-r", "0",
                          f"--result-dir={Path(temp) / name}", *options],
                         cwd=EXAMPLE, capture_output=True, text=True, timeout=15)
@@ -246,7 +246,7 @@ class ProcessTests(unittest.TestCase):
             fixture = Path(temp)
             (fixture / "MismatchedReportingSystem.ned").write_text("""
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.examples.aiscosimulation.AisClosedLoop;
+import ardora.examples.aiscosimulation.AisClosedLoop;
 
 network MismatchedReportingSystem extends AisClosedLoop
 {
@@ -264,7 +264,7 @@ network MismatchedReportingSystem extends AisClosedLoop
             listener.listen()
             listener.setblocking(False)
             result = subprocess.run(
-                [str(ROOT / "bin/inet"), "--debug", "-u", "Cmdenv",
+                [str(ROOT / "bin/ardora"), "--debug", "-u", "Cmdenv",
                  *fixture_args, "-f", str(EXAMPLE / "omnetpp.ini"),
                  "-c", "ClosedLoop", "-r", "0", f"--result-dir={fixture}",
                  f"--*.coordinator.peerPort={listener.getsockname()[1]}",
@@ -369,9 +369,10 @@ network MismatchedReportingSystem extends AisClosedLoop
             for name in ("ReportBandStimulus.cc", "AisClosedLoopBandPolicy.ned.in", "BandPolicy.ini.in"):
                 source = EXAMPLE / "fixtures" / name
                 (fixture / name.removesuffix(".in")).write_bytes(source.read_bytes())
+            inet_src = Path(os.environ["INET_ROOT"]) / "src"
             for command in (
                 ["opp_makemake", "--make-so", "-o", "ais_cosim_test", f"-I{ROOT / 'src'}",
-                 f"-L{ROOT / 'src'}", "-lINET_dbg"],
+                 f"-I{inet_src}", f"-L{ROOT / 'src'}", "-lARDORA_dbg", f"-L{inet_src}", "-lINET_dbg"],
                 ["make", "MODE=debug"],
             ):
                 result = subprocess.run(command, cwd=fixture, capture_output=True, text=True, timeout=60)

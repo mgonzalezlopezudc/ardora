@@ -14,8 +14,8 @@ The [illustrated lesson](doc/index.rst) contrasts this control with a receiver m
 
 ```sh
 mkdir -p results
-inet -u Cmdenv -c Imported omnetpp.ini
-inet -u Cmdenv -c Analytical omnetpp.ini
+ardora -u Cmdenv -c Imported omnetpp.ini
+ardora -u Cmdenv -c Analytical omnetpp.ini
 python3 check_replay.py results
 ```
 
@@ -48,7 +48,7 @@ time. Use a matching release build or substitute `--debug`.
 runs="$(mktemp -d)"
 for config in AnalyticFixedReplay GeneratedFixedReplay AnalyticMovingReplay GeneratedMovingReplay; do
     mkdir "$runs/$config"
-    inet --release -u Cmdenv -f generated.ini -c "$config" -r 0 --result-dir="$runs/$config" || exit 1
+    ardora --release -u Cmdenv -f generated.ini -c "$config" -r 0 --result-dir="$runs/$config" || exit 1
 done
 python3 ../acousticchannels/plot_comparison.py --generated "$runs" --output "$runs/plots"
 ```

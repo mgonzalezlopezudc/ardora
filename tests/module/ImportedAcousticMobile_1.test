@@ -10,7 +10,7 @@ Replay moving acoustic endpoints through real radios. Check reversed arrival ord
 #include "inet/common/math/Point.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
-#include "inet/physicallayer/wireless/acousticimport/MobileAcousticMobility.h"
+#include "ardora/physicallayer/wireless/acousticimport/MobileAcousticMobility.h"
 #include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalReceptionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ICommunicationCache.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
@@ -166,8 +166,8 @@ b,a,10,13600,.00005,.11,0
   ]
 }
 %file: TestNetwork.ned
-import inet.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium;
-import inet.physicallayer.wireless.acousticimport.MobileAcousticMobility;
+import ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium;
+import ardora.physicallayer.wireless.acousticimport.MobileAcousticMobility;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 simple ShiftedAcousticMobility extends MobileAcousticMobility

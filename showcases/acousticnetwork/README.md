@@ -14,8 +14,8 @@ Run all 60 configurations in this directory with both acoustic networking
 and Power features enabled.
 
 ```sh
-inet --debug -u Cmdenv -f omnetpp.ini -c Aloha -r 0..29
-inet --debug -u Cmdenv -f omnetpp.ini -c Csma -r 0..29
+ardora --debug -u Cmdenv -f omnetpp.ini -c Aloha -r 0..29
+ardora --debug -u Cmdenv -f omnetpp.ini -c Csma -r 0..29
 python3 analyze.py results --output analysis
 ```
 

@@ -65,7 +65,7 @@ nodes or edit their east and north coordinates. Download both files into this
 `missions` directory. They define a NED network extending the existing
 observatory and an INI configuration with the chosen local coordinates,
 contact, waves and vehicle speed. Start the generated scenario from this
-directory with `inet --release -u Cmdenv -f ocean.ini -c CustomOcean -r 0`.
+directory with `ardora --release -u Cmdenv -f ocean.ini -c CustomOcean -r 0`.
 Then run `python3 analyze_design.py results --output /tmp/designed-run.json`
 and open that file in the dashboard. The analyzer accepts the exact generated
 network and configuration names and checks the scalar and vector run IDs,

@@ -32,7 +32,7 @@ start from the repository root.
    cd examples/vdes
    results=$(mktemp -d)
    echo "$results"
-   inet --release -u Cmdenv -f omnetpp.ini -c IntegratedVdes \
+   ardora --release -u Cmdenv -f omnetpp.ini -c IntegratedVdes \
        -r 0 --result-dir="$results"
 
 Repeat with run 1. It disables the three extra data transfers together while

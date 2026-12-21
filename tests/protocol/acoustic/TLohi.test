@@ -6,7 +6,7 @@ offer, lifecycle and the binary ambiguity policy.
 %file: observer.cc
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
-#include "inet/physicallayer/wireless/acoustictone/AcousticToneRound_m.h"
+#include "ardora/physicallayer/wireless/acoustictone/AcousticToneRound_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 using namespace inet;
@@ -130,8 +130,8 @@ Define_Module(ToneAccessProbe);
 %file: fixture.ned
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.acoustictone.AcousticTonePort;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustictone.AcousticTonePort;
 import inet.mobility.static.StationaryMobility;
 import inet.common.scenario.ScenarioManager;
 

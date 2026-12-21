@@ -349,7 +349,7 @@ python3 showcases/maritimecooperation/plot_adaptive_reliable_dock.py /tmp/adapti
 For the detailed half-duplex overlap trace:
 
 ```sh
-bin/inet --release -u Cmdenv -f showcases/maritimecooperation/adaptive-reliable-dock.ini \
+bin/ardora --release -u Cmdenv -f showcases/maritimecooperation/adaptive-reliable-dock.ini \
     -c ReliablePrioritySynchronizedRetries -r 0 --result-dir=/tmp/dock-overlap \
     --cmdenv-express-mode=false --cmdenv-log-level=detail
 ```

@@ -4,7 +4,7 @@
 #define __INET_ASMMITDMATESTSUPPORT_H
 
 #include "AsmAccessTestSupport.h"
-#include "inet/physicallayer/wireless/vdes/VdesPhyMode.h"
+#include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
 
 namespace inet::vdes::test {
 

@@ -3,7 +3,7 @@ Sample independent velocity and heading at a known geographic anchor. Check
 the motion supplied to the MAC and the fields of Messages 1 and 18.
 
 %file: MotionProbe.cc
-#include "inet/applications/ais/AisReporting.h"
+#include "ardora/applications/ais/AisReporting.h"
 #include "inet/mobility/static/StationaryMobility.h"
 
 using namespace inet;
@@ -63,7 +63,7 @@ class MotionProbe : public cSimpleModule
 Define_Module(MotionProbe);
 
 %file: test.ned
-import inet.applications.ais.AisReporting;
+import ardora.applications.ais.AisReporting;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.mobility.static.StationaryMobility;
 

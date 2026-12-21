@@ -29,7 +29,7 @@ excluding the end.
 
 ## How the modem chooses
 
-The [transmitter](../../src/inet/physicallayer/wireless/acousticthreshold/AcousticAdaptiveTransmitter.ned)
+The [transmitter](../../src/ardora/physicallayer/wireless/acousticthreshold/AcousticAdaptiveTransmitter.ned)
 starts in robust mode. The receiver reports the minimum signal-to-noise-
 and-interference ratio (SNIR) and the packet error flag at reception
 completion. This is an ideal local simulation signal. No return packet,
@@ -49,7 +49,7 @@ flowchart TD
     D -.->|"Ideal report at completion"| A
 ```
 
-*Figure 2. Adaptive policy.* The [receiver](../../src/inet/physicallayer/wireless/acousticthreshold/AcousticRateReceiver.ned)
+*Figure 2. Adaptive policy.* The [receiver](../../src/ardora/physicallayer/wireless/acousticthreshold/AcousticRateReceiver.ned)
 assumes fixed bandwidth and a constant energy-per-bit requirement.
 Its threshold in linear units is the reference threshold multiplied
 by the ratio of actual to reference bitrate. Doubling the rate raises

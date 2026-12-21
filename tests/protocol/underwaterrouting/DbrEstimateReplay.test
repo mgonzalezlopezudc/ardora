@@ -161,7 +161,7 @@ import inet.common.SimpleModule;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 simple DbrEstimateReplayInjector extends SimpleModule like IApp
 {

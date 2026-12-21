@@ -46,7 +46,7 @@ The buoy checks address, port and the entire response against its single
 outstanding record. The identity assumes a source never reuses a sequence
 and timestamp for different payloads. There is no authentication.
 
-The [feedback gateway](../../src/inet/applications/maritime/MarineFeedbackGateway.ned)
+The [feedback gateway](../../src/ardora/applications/maritime/MarineFeedbackGateway.ned)
 keeps one transmitted copy outside its bounded waiting queue. A retry
 uses the same bytes and shares the normal pacing and contact constraints.
 The minimum delivery time is a configured estimate. An attempt must leave

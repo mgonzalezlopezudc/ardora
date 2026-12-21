@@ -1,12 +1,12 @@
 # Maritime co-simulation
 
-The optional `AisCoSimulation` feature runs a fixed-step controller over a
-local TCP connection. The reference launcher starts the controller and INET,
+ARDORA runs a fixed-step controller over a local TCP connection.
+The reference launcher starts the controller and simulator,
 checks the final exchange, and retains the process output in the chosen
 directory.
 
-On Linux, enable the feature with `opp_featuretool enable -f AisCoSimulation`
-and rebuild INET in debug mode. Source the OMNeT++ and INET environments and
+On Linux, build INET and ARDORA with `make MODE=debug` in each project.
+Source the OMNeT++, INET and ARDORA environments and
 run the following commands from this example directory. Choose new output
 paths for each run.
 

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritimeswarm;
+package ardora.showcases.maritimeswarm;
 
-import inet.applications.maritime.MarineObservationRecorder;
+import ardora.applications.maritime.MarineObservationRecorder;
 import inet.mobility.single.TurtleMobility;
 import inet.node.inet.StandardHost;
-import inet.power.consumer.SurveyPropulsionEnergyConsumer;
+import ardora.power.consumer.SurveyPropulsionEnergyConsumer;
 import inet.power.generator.AlternatingEpEnergyGenerator;
 
 // The paired experiment follows two straight tracks at constant depth.

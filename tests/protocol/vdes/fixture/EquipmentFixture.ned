@@ -2,10 +2,10 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.common.scenario.ScenarioManager;
 import inet.applications.contract.IApp;
 import inet.mobility.static.StationaryMobility;
-import inet.node.vdes.VdesVessel;
-import inet.node.vdes.VdesSatellite;
-import inet.physicallayer.wireless.vdes.VdesRadio;
-import inet.physicallayer.wireless.vdes.VdesRadioMedium;
+import ardora.node.vdes.VdesVessel;
+import ardora.node.vdes.VdesSatellite;
+import ardora.physicallayer.wireless.vdes.VdesRadio;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 simple EquipmentProbe
 {

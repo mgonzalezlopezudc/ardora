@@ -9,8 +9,8 @@ source and shore payloads must be observed across all four production paths.
 #include <map>
 #include <set>
 
-#include "inet/applications/maritime/MarineObservationCodec.h"
-#include "inet/applications/maritimevde/MarineBearerEvent.h"
+#include "ardora/applications/maritime/MarineObservationCodec.h"
+#include "ardora/applications/maritimevde/MarineBearerEvent.h"
 #include "inet/common/Simsignals.h"
 
 using namespace inet;
@@ -105,7 +105,7 @@ class UnifiedObserver : public cSimpleModule, public cListener
 Define_Module(UnifiedObserver);
 
 %file: fixture.ned
-import inet.showcases.maritimegatewayvde.unified.UnifiedObservation;
+import ardora.showcases.maritimegatewayvde.unified.UnifiedObservation;
 
 simple UnifiedObserver
 {

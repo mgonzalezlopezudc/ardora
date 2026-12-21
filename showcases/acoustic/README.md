@@ -5,10 +5,10 @@ acoustic medium. Run each configuration from this directory after enabling the
 analytical acoustic showcase and its dependencies:
 
 ```sh
-inet -u Cmdenv -c FixedNoise
-inet -u Cmdenv -c AmbientNoise
-inet -u Cmdenv -c CenterFrequency
-inet -u Cmdenv -c FrequencyResolved
+ardora -u Cmdenv -c FixedNoise
+ardora -u Cmdenv -c AmbientNoise
+ardora -u Cmdenv -c CenterFrequency
+ardora -u Cmdenv -c FrequencyResolved
 ```
 
 `FixedNoise` and `AmbientNoise` differ only in the background spectrum. The

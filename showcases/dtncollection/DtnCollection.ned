@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-package inet.showcases.dtncollection;
+package ardora.showcases.dtncollection;
 
 import inet.applications.contract.IApp;
-import inet.applications.dtn.BundleExampleEndpoint;
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.dtn.BundleUdpCla;
+import ardora.applications.dtn.BundleExampleEndpoint;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleUdpCla;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
 

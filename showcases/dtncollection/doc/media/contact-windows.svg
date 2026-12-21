@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="286" viewBox="0 0 800 286" font-family="DejaVu Sans, sans-serif">
+<title>Bundle lifetime and contacts</title>
+<defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#def6f6"/><stop offset="1" stop-color="#95c6d9"/></linearGradient></defs>
+<rect x="0" y="0" width="800" height="286" rx="12" fill="#f5f9fb"/>
+<rect x="248" y="56" width="100" height="170" rx="0" fill="#d4eeeb"/>
+<text x="298" y="40" fill="#00756f" text-anchor="middle" font-weight="700" font-size="18">First hop</text>
+<rect x="648" y="56" width="100" height="170" rx="0" fill="#d4eeeb"/>
+<text x="698" y="40" fill="#00756f" text-anchor="middle" font-weight="700" font-size="18">Last hop</text>
+<path d="M148 56 L148 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="148" y="256" fill="#435f71" text-anchor="middle" font-weight="400" font-size="17">0 s</text>
+<path d="M248 56 L248 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="248" y="256" fill="#435f71" text-anchor="middle" font-weight="400" font-size="17">5 s</text>
+<path d="M348 56 L348 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="348" y="256" fill="#435f71" text-anchor="middle" font-weight="400" font-size="17">10 s</text>
+<path d="M448 56 L448 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="448" y="256" fill="#435f71" text-anchor="middle" font-weight="400" font-size="17">15 s</text>
+<path d="M548 56 L548 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="548" y="256" fill="#435f71" text-anchor="middle" font-weight="400" font-size="17">20 s</text>
+<path d="M648 56 L648 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="648" y="256" fill="#435f71" text-anchor="middle" font-weight="400" font-size="17">25 s</text>
+<path d="M748 56 L748 226" stroke="#c6dce4" stroke-width="2" stroke-dasharray="none"/>
+<text x="748" y="256" fill="#435f71" text-anchor="middle" font-weight="400" font-size="17">30 s</text>
+<text x="122" y="113" fill="#12334c" text-anchor="end" font-weight="700" font-size="18">Delivered</text>
+<path d="M168 107 L248 107" stroke="#2856a1" stroke-width="6" stroke-dasharray="none"/>
+<path d="M248 107 L648 107" stroke="#00756f" stroke-width="6" stroke-dasharray="none"/>
+<circle cx="168" cy="107" r="9" fill="#2856a1" stroke="white" stroke-width="2.5"/>
+<circle cx="248" cy="107" r="9" fill="#12334c" stroke="white" stroke-width="2.5"/>
+<circle cx="648" cy="107" r="9" fill="#00756f" stroke="white" stroke-width="2.5"/>
+<text x="208" y="90" fill="#2856a1" text-anchor="middle" font-weight="700" font-size="16">Source</text>
+<text x="448.0" y="90" fill="#00756f" text-anchor="middle" font-weight="700" font-size="16">Relay</text>
+<text x="122" y="200" fill="#12334c" text-anchor="end" font-weight="700" font-size="18">Expired</text>
+<path d="M168 194 L248 194" stroke="#2856a1" stroke-width="6" stroke-dasharray="none"/>
+<path d="M248 194 L468 194" stroke="#b34619" stroke-width="6" stroke-dasharray="none"/>
+<circle cx="168" cy="194" r="9" fill="#2856a1" stroke="white" stroke-width="2.5"/>
+<circle cx="248" cy="194" r="9" fill="#12334c" stroke="white" stroke-width="2.5"/>
+<circle cx="468" cy="194" r="9" fill="#b34619" stroke="white" stroke-width="2.5"/>
+<text x="208" y="177" fill="#2856a1" text-anchor="middle" font-weight="700" font-size="16">Source</text>
+<text x="358.0" y="177" fill="#b34619" text-anchor="middle" font-weight="700" font-size="16">Relay</text>
+<text x="664" y="113" fill="#00756f" text-anchor="start" font-weight="700" font-size="17">Sink</text>
+<text x="486" y="200" fill="#b34619" text-anchor="start" font-weight="700" font-size="17">16 s</text>
+</svg>

@@ -5,7 +5,7 @@ Check retained RATDMA candidates and reuse after successful shore transmission.
 
 %includes:
 #include "AisTestSupport.h"
-#include "inet/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/ais/AisMac.h"
 
 %global:
 using namespace inet;
@@ -248,14 +248,14 @@ Define_Module(RatdmaProbe);
 EV << "RATDMA probe compiled\n";
 
 %file: test.ned
-import inet.applications.ais.AisReporting;
+import ardora.applications.ais.AisReporting;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.linklayer.ais.AisMac;
+import ardora.linklayer.ais.AisMac;
 import inet.mobility.static.StationaryMobility;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple RatdmaProbe
 {

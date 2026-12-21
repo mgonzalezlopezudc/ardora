@@ -225,7 +225,8 @@ def read_transcript(path, *, exponent, completed):
                 not isinstance(header["peer_configuration"], dict) or
                 ("source_revision" in header and not isinstance(header["source_revision"], str))):
             raise ValueError("invalid or unsupported transcript header")
-        for key, alternatives in (("build_sha256", ({"simulator", "inet_library"}, {"inet_executable"})),
+        for key, alternatives in (("build_sha256", ({"simulator", "inet_library", "ardora_library"},
+                                                    {"simulator", "inet_library"}, {"inet_executable"})),
                                   ("fixture_sha256", (FIXTURE_FILES,))):
             hashes = header[key]
             if (not isinstance(hashes, dict) or set(hashes) not in alternatives or

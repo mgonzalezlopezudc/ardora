@@ -30,7 +30,7 @@ start from the repository root.
    cd showcases/maritimecooperation
    results=$(mktemp -d)
    echo "$results"
-   inet --release -u Cmdenv -f energy-shared-dock.ini -c EnergyMission \
+   ardora --release -u Cmdenv -f energy-shared-dock.ini -c EnergyMission \
        -r 0 --result-dir="$results"
 
 Compare EnergyMissionUnaware. Check mission completion alongside final battery

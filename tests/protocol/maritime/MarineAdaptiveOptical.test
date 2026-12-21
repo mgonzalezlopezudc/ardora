@@ -8,7 +8,7 @@ reset of hysteresis after a source restart.
 #include <array>
 #include <iostream>
 
-#include "inet/applications/maritime/MarineObservationCodec.h"
+#include "ardora/applications/maritime/MarineObservationCodec.h"
 #include "inet/common/Simsignals.h"
 #include "inet/networklayer/ipv4/Ipv4Header_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
@@ -152,8 +152,8 @@ Define_Module(AdaptiveOpticalProbe);
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.opticalradio.OpticalRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium;
 
 simple AdaptiveOpticalProbe
 {

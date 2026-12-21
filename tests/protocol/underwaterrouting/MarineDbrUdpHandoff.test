@@ -5,7 +5,7 @@ At the exact expiry tick, the gateway must discard the queued observation.
 %file: fixture.ned
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 module MarineDbrUdpBuoy extends StandardHost
 {

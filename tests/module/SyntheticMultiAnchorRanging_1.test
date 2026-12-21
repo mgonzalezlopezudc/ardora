@@ -3,7 +3,7 @@ Exercise sequential ranging through real whole-frame radios. The second anchor
 is absent, so its timeout must advance to the third without overlapping work.
 
 %file: probe.cc
-#include "inet/applications/ranging/SyntheticRangeObservationGroup.h"
+#include "ardora/applications/ranging/SyntheticRangeObservationGroup.h"
 #include "inet/common/Protocol.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
@@ -106,10 +106,10 @@ class MultiAnchorProbe : public cSimpleModule, public cListener
 Define_Module(MultiAnchorProbe);
 
 %file: test.ned
-import inet.applications.ranging.exchange.SyntheticRangingEndpoint;
+import ardora.applications.ranging.exchange.SyntheticRangingEndpoint;
 import inet.clock.model.SettableClock;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 module AcquisitionRadio extends GenericRadio {

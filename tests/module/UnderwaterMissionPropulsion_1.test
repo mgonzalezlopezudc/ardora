@@ -8,7 +8,7 @@ stop, crash and restart. Replay power accounting has a separate fixture.
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/mobility/contract/IMobility.h"
-#include "inet/mobility/single/UnderwaterSampleCompletion_m.h"
+#include "ardora/mobility/single/UnderwaterSampleCompletion_m.h"
 #include "inet/power/contract/IEpEnergyConsumer.h"
 #include "inet/power/contract/IEpEnergyStorage.h"
 
@@ -43,8 +43,8 @@ class PropulsionSampleListener : public cListener
 };
 
 %file: fixture.ned
-import inet.mobility.single.UnderwaterMissionMobility;
-import inet.power.consumer.SurveyPropulsionEnergyConsumer;
+import ardora.mobility.single.UnderwaterMissionMobility;
+import ardora.power.consumer.SurveyPropulsionEnergyConsumer;
 import inet.power.storage.SimpleEpEnergyStorage;
 
 simple PropulsionLifecycleController

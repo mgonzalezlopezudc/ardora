@@ -39,7 +39,7 @@ def check(output, mode):
     for config, expected in CASES.items():
         directory = output / config
         directory.mkdir()
-        command = ["inet", "--" + mode, "-u", "Cmdenv", "-f", "feedback.ini",
+        command = ["ardora", "--" + mode, "-u", "Cmdenv", "-f", "feedback.ini",
                    "-c", config, "-r", "0", f"--result-dir={directory}"]
         with (directory / "simulation.log").open("w") as stream:
             subprocess.run(command, cwd=HERE, stdout=stream, stderr=subprocess.STDOUT, check=True)
@@ -76,7 +76,7 @@ def check(output, mode):
         print(config, observed, flush=True)
     invalid = output / "DeliveryFeedbackInvalid"
     invalid.mkdir()
-    result = subprocess.run(["inet", "--" + mode, "-u", "Cmdenv", "-f", "feedback.ini",
+    result = subprocess.run(["ardora", "--" + mode, "-u", "Cmdenv", "-f", "feedback.ini",
                              "-c", "DeliveryFeedbackInvalid", "-r", "0", f"--result-dir={invalid}"],
                             cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     (invalid / "simulation.log").write_text(result.stdout)

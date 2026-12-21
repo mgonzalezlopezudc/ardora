@@ -18,7 +18,7 @@ def main():
                                        ("FixedSecondary", 8, 0), ("OnlineHoldDown", 6, 2),
                                        ("OnlineRecovery", 6, 3)):
         target = args.directory / config
-        command = ["inet", "--" + args.mode, "-u", "Cmdenv", "-f", "online.ini",
+        command = ["ardora", "--" + args.mode, "-u", "Cmdenv", "-f", "online.ini",
                    "-c", config, "-r", "0", f"--result-dir={target}"]
         log = args.directory / (config + ".log")
         with log.open("w") as stream:
@@ -37,7 +37,7 @@ def main():
 
     # A positive duration rounded to zero must never schedule an infinite
     # sequence of same-time decisions.
-    invalid = ["inet", "--" + args.mode, "-u", "Cmdenv", "-f", "online.ini", "-r", "0",
+    invalid = ["ardora", "--" + args.mode, "-u", "Cmdenv", "-f", "online.ini", "-r", "0",
                "-c", "OnlineAccess", f"--result-dir={args.directory / 'invalid'}", "--*.controller.epoch=0.1ps"]
     result = subprocess.run(invalid, cwd=HERE, capture_output=True, text=True, timeout=30)
     if result.returncode != 1 or "Invalid acoustic access controller configuration" not in result.stdout + result.stderr:

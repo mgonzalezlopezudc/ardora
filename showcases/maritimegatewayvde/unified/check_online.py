@@ -49,7 +49,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as output:
         for name in CASES:
-            command = ["inet", "--"+args.mode, "-u", "Cmdenv", "-f", "online.ini", "-r", "0",
+            command = ["ardora", "--"+args.mode, "-u", "Cmdenv", "-f", "online.ini", "-r", "0",
                        "--check-signals=true", "--result-dir="+output, "-c", name]
             subprocess.run(command, cwd=HERE, check=True, stdout=subprocess.DEVNULL)
             verify(Path(output), name)

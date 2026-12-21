@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.ais.phy;
+package ardora.showcases.ais.phy;
 
-import inet.applications.ais.AisReporting;
+import ardora.applications.ais.AisReporting;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.linklayer.ais.AisMac;
+import ardora.linklayer.ais.AisMac;
 import inet.mobility.static.StationaryMobility;
-import inet.node.ais.AisShoreStation;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisShoreStation;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 import inet.visualizer.canvas.common.StatisticCanvasVisualizer;
 import inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer;
 import inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer;

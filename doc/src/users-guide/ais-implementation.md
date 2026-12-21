@@ -259,13 +259,13 @@ result_root=$(mktemp -d)
 for run in 0 1; do
   for seed in 1 2 3 4 5 6 7 8 9 10; do
     (cd examples/ais &&
-      inet -u Cmdenv -c CongestedHarbor -r "$run" --seed-set="$seed" \
+      ardora -u Cmdenv -c CongestedHarbor -r "$run" --seed-set="$seed" \
         --result-dir="$result_root/CongestedHarbor/$seed") || exit 1
   done
 done
 for config in OpposingTraffic HarborManeuver; do
   (cd showcases/ais/vesselmobility &&
-    inet -u Cmdenv -c "$config" -r 0 --result-dir="$result_root/$config" \
+    ardora -u Cmdenv -c "$config" -r 0 --result-dir="$result_root/$config" \
       '--**.shore.reporting.reportsReceived.result-recording-modes=+vector(count)') || exit 1
 done
 python3 doc/src/users-guide/ais-implementation/plot-results.py \

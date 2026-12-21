@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.ais.vesselmobility;
+package ardora.showcases.ais.vesselmobility;
 
 import inet.common.geometry.common.IGeographicCoordinateSystem;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.visualizer.canvas.ais.AisVesselTooltipVisualizer;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.visualizer.canvas.ais.AisVesselTooltipVisualizer;
 import inet.visualizer.canvas.mobility.MobilityCanvasVisualizer;
 import inet.visualizer.canvas.scene.SceneCanvasVisualizer;
 

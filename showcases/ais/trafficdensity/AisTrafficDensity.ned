@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.ais.trafficdensity;
+package ardora.showcases.ais.trafficdensity;
 
-import inet.applications.ais.measurement.AisMeasurementObserver;
+import ardora.applications.ais.measurement.AisMeasurementObserver;
 import inet.common.geometry.common.IGeographicCoordinateSystem;
 import inet.mobility.contract.IMobility;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
 import inet.visualizer.canvas.scene.SceneCanvasVisualizer;
 
 // Allows a vessel's antenna to follow a separate trajectory from the mobility used to

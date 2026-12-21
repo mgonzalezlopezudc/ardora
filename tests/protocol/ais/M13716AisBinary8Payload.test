@@ -3,7 +3,7 @@ Check the Annex 7 Message 8 payload independently of VHF framing.
 
 %includes:
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ais/AisMessageSerializer.h"
+#include "ardora/linklayer/ais/AisMessageSerializer.h"
 
 %global:
 using namespace inet;

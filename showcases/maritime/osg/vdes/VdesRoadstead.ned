@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritime.osg.vdes;
+package ardora.showcases.maritime.osg.vdes;
 
-import inet.examples.vdes.VdesHarbor;
-import inet.visualizer.osg.scene.VdesOsgVisualizer;
+import ardora.examples.vdes.VdesHarbor;
+import ardora.visualizer.osg.scene.VdesOsgVisualizer;
 
 // Observe the existing harbor radios without adding any traffic to the channel.
 // Disable the scene for a matched run with the same nodes and applications.

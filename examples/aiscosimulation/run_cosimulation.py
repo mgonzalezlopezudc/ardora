@@ -30,13 +30,12 @@ def digest(path):
 
 
 def build_hashes():
-    binary = ROOT / "src/INET_dbg"
-    if binary.is_file():
-        return {"inet_executable": digest(binary)}
     simulator = shutil.which("opp_run_dbg")
     if simulator is None:
         raise ValueError("opp_run_dbg is missing from PATH. Source the OMNeT++ environment.")
-    return {"simulator": digest(Path(simulator)), "inet_library": digest(ROOT / "src/libINET_dbg.so")}
+    inet = Path(os.environ.get("INET_ROOT", ROOT.parent / "inet"))
+    return {"simulator": digest(Path(simulator)), "inet_library": digest(inet / "src/libINET_dbg.so"),
+            "ardora_library": digest(ROOT / "src/libARDORA_dbg.so")}
 
 
 def session_header(config, seed):
@@ -143,7 +142,7 @@ def launch(config, seed, directory, *, record=None, replay=None, peer_script=Non
     simulator = peer = None
     stage = None
     environment = os.environ.copy()
-    environment["INET_ROOT"] = str(ROOT)
+    environment["ARDORA_ROOT"] = str(ROOT)
     environment.pop("TOOL", None)
     log_dir = directory
     try:
@@ -161,7 +160,7 @@ def launch(config, seed, directory, *, record=None, replay=None, peer_script=Non
             peer_args.extend(["--replay", str(replay.resolve())])
         peer = start(peer_args, log_dir / "peer", environment)
         port = peer_port(log_dir / "peer.stdout", peer, min(deadline, time.monotonic() + 10))
-        simulator_args = [str(ROOT / "bin/inet"), "--debug", "-u", "Cmdenv",
+        simulator_args = [str(ROOT / "bin/ardora"), "--debug", "-u", "Cmdenv",
                           "-f", str(config_file or EXAMPLE / "omnetpp.ini"), "-c", config, "-r", "0",
                           f"--*.coordinator.peerPort={port}", f"--seed-set={seed}",
                           f"--result-dir={directory}"]

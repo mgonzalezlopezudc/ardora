@@ -49,7 +49,7 @@ The subshell prints the results directory and leaves you at the root.
        cd showcases/underwaterranging || exit 1
        results=$(mktemp -d) || exit 1
        echo "$results"
-       inet --release -u Cmdenv -f waypoint-navigation.ini -c Guarded \
+       ardora --release -u Cmdenv -f waypoint-navigation.ini -c Guarded \
            -r 0..2 --result-dir="$results"
    )
 

@@ -12,7 +12,7 @@ from check_restart import check
 def run(root, mode, label, name, *settings, failure=None):
     directory = root / label
     directory.mkdir()
-    command = ["inet", "--" + mode, "-u", "Cmdenv", "-f", "restart.ini", "-c", "Store" + name,
+    command = ["ardora", "--" + mode, "-u", "Cmdenv", "-f", "restart.ini", "-c", "Store" + name,
                "-r", "0", "--check-signals=true", "--result-dir=" + str(directory), *settings]
     log = directory / "simulation.log"
     with log.open("w") as stream:

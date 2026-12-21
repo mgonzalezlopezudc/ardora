@@ -4,7 +4,7 @@ inputs. Check group timestamps, canonical order, and explicit unavailable
 and absent observations. Refuse a malformed later group during setup.
 
 %includes:
-#include "inet/applications/ranging/SyntheticRangeObservationGroup.h"
+#include "ardora/applications/ranging/SyntheticRangeObservationGroup.h"
 
 %global:
 using namespace inet;
@@ -24,7 +24,7 @@ class RangeReplayListener : public cListener
 };
 
 %file: fixture.ned
-import inet.applications.ranging.SyntheticRangeReplay;
+import ardora.applications.ranging.SyntheticRangeReplay;
 
 network RangeReplayFixture
 {

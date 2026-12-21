@@ -157,7 +157,7 @@ cleanly at 36 s:
            if [ "$bearer" = VdeTer ]; then folder=showcases/maritimegatewayvde; fi
            config="Recorded$workload$bearer"
            capture="$result_dir/$config.csv"
-           (cd "$folder" && inet --debug -u Cmdenv -f recorded-surface-observatory.ini \
+           (cd "$folder" && ardora --debug -u Cmdenv -f recorded-surface-observatory.ini \
                -c "$config" -r 0 --result-dir="$result_dir" \
                "--*.recorder.outputFile=\"$capture\"") || exit 1
            python3 examples/maritimegateway/scripts/observation_freshness.py \

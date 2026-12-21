@@ -107,7 +107,7 @@ repetitions:
 .. code-block:: sh
 
    for c in Quiet Transition Noisy; do
-       inet -u Cmdenv -c "$c" || exit 1
+       ardora -u Cmdenv -c "$c" || exit 1
    done
    opp_scavetool x results/*.sca -F CSV-R \
        -f 'name =~ "packets:count" OR name =~ "serviceAttempts:count" OR (module =~ **.backgroundNoise AND name =~ power)' \

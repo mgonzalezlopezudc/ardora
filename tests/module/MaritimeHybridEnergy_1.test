@@ -41,10 +41,10 @@ Define_Module(HybridEnergyVerifier);
 import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.node.vdes.VdesVessel;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.opticalradio.OpticalRadioMedium;
-import inet.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
 
 simple HybridEnergyVerifier
 {

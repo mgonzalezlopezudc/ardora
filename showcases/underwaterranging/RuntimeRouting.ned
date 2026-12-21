@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.underwaterranging;
+package ardora.showcases.underwaterranging;
 
-import inet.applications.ranging.exchange.RuntimeRangePositionEstimator;
-import inet.applications.ranging.exchange.SyntheticRangingEndpoint;
-import inet.applications.ranging.recording.RuntimeRoutingRecorder;
-import inet.applications.ranging.runtime.RuntimeDepthAdapter;
+import ardora.applications.ranging.exchange.RuntimeRangePositionEstimator;
+import ardora.applications.ranging.exchange.SyntheticRangingEndpoint;
+import ardora.applications.ranging.recording.RuntimeRoutingRecorder;
+import ardora.applications.ranging.runtime.RuntimeDepthAdapter;
 import inet.clock.model.SettableClock;
 import inet.common.scenario.ScenarioManager;
 import inet.mobility.static.StationaryMobility;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 // Estimates its position from acoustic exchanges and can supply the resulting depth to

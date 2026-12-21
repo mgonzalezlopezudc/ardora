@@ -50,7 +50,7 @@ query the generated scalar files with ``opp_scavetool``:
 
 .. code-block:: sh
 
-   inet -u Cmdenv -c PointToPoint -r 0 --cmdenv-express-mode=false --cmdenv-log-level=info > PointToPoint.log
+   ardora -u Cmdenv -c PointToPoint -r 0 --cmdenv-express-mode=false --cmdenv-log-level=info > PointToPoint.log
    rg 'Transmission started:|Reception started:|Reception ended:' PointToPoint.log
    opp_scavetool query -l -T s -f 'name =~ "baselineReceived:count"' results/PointToPoint-*.sca
 
@@ -68,7 +68,7 @@ From ``showcases/janus``, using an OMNeT++ Python environment with
 
    data=$(mktemp -d)
    for config in PointToPoint LowerSoundSpeed Contention SimultaneousStart MobileNodes; do
-       inet -u Cmdenv -c "$config" -r 0 --result-dir="$data" \
+       ardora -u Cmdenv -c "$config" -r 0 --result-dir="$data" \
            --cmdenv-express-mode=false --cmdenv-log-level=info > "$data/$config.log" || exit 1
    done
    python plot_results.py --results "$data"

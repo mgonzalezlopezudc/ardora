@@ -4,9 +4,9 @@ agent across INET TCP in single-segment, segmented, and refusal cases.
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
-import inet.applications.dtn.BundleExampleEndpoint;
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.dtn.tcpcl.BundleTcpCla;
+import ardora.applications.dtn.BundleExampleEndpoint;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.tcpcl.BundleTcpCla;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
 
@@ -94,8 +94,8 @@ network BundleTcpSessionFixture
 %file: SecondBundleProducer.cc
 #include <set>
 
-#include "inet/applications/dtn/BundleProtocolAgent.h"
-#include "inet/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
 
 using namespace omnetpp;
 using namespace inet::dtn;
@@ -187,7 +187,7 @@ Define_Module(SecondBundleConsumer);
 } // namespace BundleTcpSession
 
 %file: FragmentReplayPeer.cc
-#include "inet/applications/dtn/Tcpclv4StreamFramer.h"
+#include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/networklayer/common/L3AddressResolver.h"

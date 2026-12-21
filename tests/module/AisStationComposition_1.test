@@ -47,9 +47,9 @@ class StationProbe : public cSimpleModule
 Define_Module(StationProbe);
 
 %file: fixture.ned
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 simple StationProbe
 {

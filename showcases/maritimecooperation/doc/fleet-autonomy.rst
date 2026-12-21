@@ -50,7 +50,7 @@ The subshell prints the results directory and leaves you at the root.
        cd showcases/maritimecooperation || exit 1
        results=$(mktemp -d) || exit 1
        echo "$results"
-       inet --release -u Cmdenv -f fleet-tasks.ini -c FleetTaskRecovery \
+       ardora --release -u Cmdenv -f fleet-tasks.ini -c FleetTaskRecovery \
            -r 0 --result-dir="$results"
    )
 

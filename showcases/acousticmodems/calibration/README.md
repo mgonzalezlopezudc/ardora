@@ -39,7 +39,7 @@ cycle1,tx1,rx1,offer1,synthetic-64,yes,10,
 cycle1,tx1,rx2,offer1,synthetic-64,no,,receiver switched off
 ```
 
-Use the [receiver attempt decision](../../../src/inet/physicallayer/wireless/acousticper/AcousticPerReceiver.cc)
+Use the [receiver attempt decision](../../../src/ardora/physicallayer/wireless/acousticper/AcousticPerReceiver.cc)
 for eligibility. Every eligible row must include a finite positive
 whole-frame linear signal-to-noise-and-interference ratio (SNIR) computed
 independently of detection. A missed detection still needs a row. A
@@ -76,7 +76,7 @@ python3 qualify.py screen design.json inventory.csv > support.json
 ```
 
 The tool accepts `mean` and `min` as used by
-[JanusPerRadio](../../../src/inet/physicallayer/wireless/janusper/JanusPerRadio.ned).
+[JanusPerRadio](../../../src/ardora/physicallayer/wireless/janusper/JanusPerRadio.ned).
 It sorts the groups by SHA-256 of the UTF-8 collection ID, a zero byte and
 the group ID. The first 60%, rounded down, go to calibration. The rest
 go to holdout. Each full calibration bin includes the left edge, with the
@@ -90,7 +90,7 @@ support and 2 for invalid input. A status of 0 leaves rights, physical
 group independence, frame identity, decoder validation, timing alignment
 and representativeness for independent review. It cannot establish
 equivalence without separately evaluated outcomes. The current
-[profile reader](../../../src/inet/physicallayer/wireless/acousticper/AcousticPerProfile.cc)
+[profile reader](../../../src/ardora/physicallayer/wireless/acousticper/AcousticPerProfile.cc)
 requires stationary additive white Gaussian noise. Field multipath
 measurements cannot be given that label to bypass the restriction.
 

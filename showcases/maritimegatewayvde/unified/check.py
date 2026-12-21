@@ -79,7 +79,7 @@ def main():
     for name in CASES:
         if args.run:
             with (directory / f"{name}.log").open("w") as log:
-                subprocess.run(["inet", f"--{args.run}", "-u", "Cmdenv", "-c", name,
+                subprocess.run(["ardora", f"--{args.run}", "-u", "Cmdenv", "-c", name,
                                 "-r", "0", f"--result-dir={directory}"], check=True,
                                cwd=Path(__file__).resolve().parent, stdout=log, stderr=subprocess.STDOUT)
         check(directory, name)

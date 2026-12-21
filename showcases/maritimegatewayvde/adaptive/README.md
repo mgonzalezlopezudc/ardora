@@ -19,7 +19,7 @@ Enable the `AdaptiveObservationShowcase` feature and build INET. The fixture use
 ```sh
 result_dir="$(mktemp -d)"
 for config in ShoreUdp ShoreTer ShoreSat ShoreClosed; do
-    inet --debug -u Cmdenv -f omnetpp.ini -c "$config" -r 0 --result-dir="$result_dir"
+    ardora --debug -u Cmdenv -f omnetpp.ini -c "$config" -r 0 --result-dir="$result_dir"
 done
 ```
 

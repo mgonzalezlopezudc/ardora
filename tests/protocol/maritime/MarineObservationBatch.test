@@ -3,7 +3,7 @@ Exercise count, time and byte limits through the production batch sender,
 Ethernet/IPv4/UDP and final sink. Check item and record accounting separately.
 
 %file: fixture.ned
-import inet.applications.maritime.MarineObservationRecorder;
+import ardora.applications.maritime.MarineObservationRecorder;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;

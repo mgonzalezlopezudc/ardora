@@ -4,7 +4,7 @@
 #define __INET_VDETERSHORESHARINGTESTSUPPORT_H
 
 #include "VdeTerShortTestSupport.h"
-#include "inet/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
 
 namespace inet::vdes::test {
 

@@ -68,7 +68,7 @@ Define_Module(ObservationNegativeControl);
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
-import inet.applications.maritime.MarineObservationRecorder;
+import ardora.applications.maritime.MarineObservationRecorder;
 import inet.common.SimpleModule;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;

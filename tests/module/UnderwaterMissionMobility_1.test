@@ -8,7 +8,7 @@ Repeat the scenarios with fake GUI position reads.
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/mobility/contract/IMobility.h"
-#include "inet/mobility/single/UnderwaterSampleCompletion_m.h"
+#include "ardora/mobility/single/UnderwaterSampleCompletion_m.h"
 
 %global:
 using namespace inet;
@@ -48,7 +48,7 @@ class UnderwaterMissionProbe : public cListener
 };
 
 %file: fixture.ned
-import inet.mobility.single.UnderwaterMissionMobility;
+import ardora.mobility.single.UnderwaterMissionMobility;
 
 simple MissionLifecycleController
 {

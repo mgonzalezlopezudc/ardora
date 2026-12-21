@@ -9,7 +9,7 @@ With the INET environment loaded, run these commands from this directory:
 ```sh
 result_dir=$(mktemp -d)
 for config in FloodingSparse DbrSparse VbfSparse FloodingDense DbrDense VbfDense FloodingVoid DbrVoid VbfVoid; do
-    inet --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
+    ardora --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
 done
 python3 summarize.py "$result_dir"
 ```
@@ -47,7 +47,7 @@ acoustic path stays fixed, and each seed-zero run offers the same three
 ```sh
 result_dir=$(mktemp -d)
 for config in DbrSparse DbrDeeperEstimate DbrNoProgressEstimate VbfSparse VbfPipeEdgeEstimate VbfOutsidePipeEstimate; do
-    inet --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
+    ardora --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
 done
 python3 summarize.py --estimate-bias "$result_dir"
 ```
@@ -80,7 +80,7 @@ control, the relay is moved outside acoustic range.
 ```sh
 result_dir=$(mktemp -d)
 for config in AodvAcoustic AodvDefaultTimers AodvVoid; do
-    inet --debug -u Cmdenv -f aodv.ini -c "$config" -r 0 --result-dir="$result_dir" || exit 1
+    ardora --debug -u Cmdenv -f aodv.ini -c "$config" -r 0 --result-dir="$result_dir" || exit 1
 done
 python3 summarize.py --aodv "$result_dir"
 ```

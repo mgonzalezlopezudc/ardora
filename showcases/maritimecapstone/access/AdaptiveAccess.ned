@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.showcases.maritimecapstone.access;
+package ardora.showcases.maritimecapstone.access;
 
-import inet.applications.ranging.AdaptiveAcousticAccess;
-import inet.showcases.maritimecapstone.SmartOceanObservatory;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.applications.ranging.AdaptiveAcousticAccess;
+import ardora.showcases.maritimecapstone.SmartOceanObservatory;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 network AdaptiveAccess extends SmartOceanObservatory
 {

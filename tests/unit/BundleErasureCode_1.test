@@ -3,7 +3,7 @@ Verify that any two distinct symbols recover a single record exactly once.
 Reject inconsistent symbols without consuming a decoder slot.
 
 %includes:
-#include "inet/applications/dtn/BundleErasureCode.h"
+#include "ardora/applications/dtn/BundleErasureCode.h"
 
 %activity:
 using Code = inet::dtn::BundleErasureCode;

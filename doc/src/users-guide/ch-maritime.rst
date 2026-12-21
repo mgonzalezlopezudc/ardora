@@ -110,8 +110,8 @@ environments loaded, run the following two configurations from the INET root.
 .. code-block:: sh
 
    cd examples/maritimegateway
-   inet --release -u Cmdenv -c AcousticToWired -r 0
-   inet --release -u Cmdenv -c AcousticToRadio -r 0
+   ardora --release -u Cmdenv -c AcousticToWired -r 0
+   ardora --release -u Cmdenv -c AcousticToRadio -r 0
 
 In both configurations, a seabed sensor transmits a short observation upward to
 a surface buoy positioned :math:`150\text{ m}` above it. At an underwater sound
@@ -158,7 +158,7 @@ compares the underlying channel and networking models.
 The table below maps common maritime research questions to ready-to-run
 configurations. Each row lists the OMNeT++ project feature to enable and the
 working directory relative to the INET root. Inside that directory, launch
-``inet --release -u Qtenv -c NAME -r 0`` to inspect a single run visually, or
+``ardora --release -u Qtenv -c NAME -r 0`` to inspect a single run visually, or
 switch to ``Cmdenv`` for batch result collection. Keep in mind that higher run
 numbers (``-r 1``, ``-r 2``, …) may sweep a parameter rather than merely
 changing the random seed—always check the configuration's iteration variables

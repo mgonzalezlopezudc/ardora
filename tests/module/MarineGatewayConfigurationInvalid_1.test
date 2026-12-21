@@ -3,7 +3,7 @@ Reject zero and invalid negative maximum age, unrepresentable age, service
 interval and availability times, and overlapping availability intervals.
 
 %file: test.ned
-import inet.applications.maritime.MarineObservationGateway;
+import ardora.applications.maritime.MarineObservationGateway;
 
 network MarineGatewayInvalidConfigurationFixture
 {

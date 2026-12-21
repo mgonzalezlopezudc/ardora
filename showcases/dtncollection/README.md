@@ -28,7 +28,7 @@ cd showcases/dtncollection
 for policy in Static Blind Spray Scheduled; do
     for suffix in "" Late; do
         config="Collection${policy}${suffix}"
-        inet -u Cmdenv -c "$config" -r 0
+        ardora -u Cmdenv -c "$config" -r 0
         python3 summarize.py "results/$config-#0.sca" --horizon-seconds 45
     done
 done
@@ -36,8 +36,8 @@ done
 
 ```sh
 cd showcases/dtncollection
-inet -u Cmdenv -c Delivered
-inet -u Cmdenv -c Expired
+ardora -u Cmdenv -c Delivered
+ardora -u Cmdenv -c Expired
 python3 summarize.py results/Delivered-#0.sca
 python3 summarize.py results/Expired-#0.sca
 ```

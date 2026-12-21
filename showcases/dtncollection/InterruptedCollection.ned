@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.showcases.dtncollection;
+package ardora.showcases.dtncollection;
 
 import inet.common.scenario.ScenarioManager;
 

@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent
 
 
-@unittest.skipUnless(shutil.which("inet"), "requires INET environment")
+@unittest.skipUnless(shutil.which("ardora"), "requires INET environment")
 class NmeaLiveTest(unittest.TestCase):
     def run_case(self, config):
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as listener:
@@ -23,7 +23,7 @@ class NmeaLiveTest(unittest.TestCase):
                 local = probe.getsockname()[1]
             with tempfile.TemporaryDirectory() as directory:
                 output = Path(directory) / "nmea.txt"
-                command = ["inet", "--debug", "-u", "Cmdenv", "-c", config, "-r", "0",
+                command = ["ardora", "--debug", "-u", "Cmdenv", "-c", config, "-r", "0",
                      f"--*.app.localPort={local}", f"--*.app.destinationPort={destination}",
                      f'--*.recorder.outputFile="{output}"', f"--result-dir={directory}"]
                 if config == "LoopbackMultipart":
@@ -110,7 +110,7 @@ class NmeaLiveTest(unittest.TestCase):
                 if not shutil.which("strace"):
                     self.skipTest("configuration test requires strace")
                 result = subprocess.run(
-                    ["strace", "-f", "-e", "trace=bind", "-o", str(trace), "inet",
+                    ["strace", "-f", "-e", "trace=bind", "-o", str(trace), "ardora",
                      "--debug", "-u", "Cmdenv", "-c", "LoopbackNmea", "-r", "0",
                      f'--*.recorder.outputFile="{directory}/nmea.txt"',
                      f"--result-dir={directory}", option],

@@ -5,7 +5,7 @@ its legacy service policy.
 %file: probe.cc
 #define REQUIRE(...) do { if (!(__VA_ARGS__)) throw omnetpp::cRuntimeError("Check failed at line %d: %s", __LINE__, #__VA_ARGS__); } while (false)
 
-#include "inet/applications/maritime/MarineObservationGateway.h"
+#include "ardora/applications/maritime/MarineObservationGateway.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 
 using namespace inet;
@@ -58,7 +58,7 @@ class MarineGatewayQueueSelectionProbe : public MarineObservationGateway
 Define_Module(MarineGatewayQueueSelectionProbe);
 
 %file: fixture.ned
-import inet.applications.maritime.MarineObservationGateway;
+import ardora.applications.maritime.MarineObservationGateway;
 
 simple MarineGatewayQueueSelectionProbe extends MarineObservationGateway
 {

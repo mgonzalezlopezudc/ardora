@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.acousticchannels;
+package ardora.showcases.acousticchannels;
 
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.acousticthreshold.AcousticFeedbackSource;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acousticthreshold.AcousticFeedbackSource;
 import inet.physicallayer.wireless.generic.GenericRadio;
 import inet.queueing.sink.PassivePacketSink;
 

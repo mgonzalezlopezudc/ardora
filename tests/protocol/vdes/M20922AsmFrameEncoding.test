@@ -4,7 +4,7 @@ Compare ASM Message 2 with an independent MSB-first block, including integrity, 
 %includes:
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/printer/PacketPrinter.h"
-#include "inet/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 
 %global:
 using namespace inet;

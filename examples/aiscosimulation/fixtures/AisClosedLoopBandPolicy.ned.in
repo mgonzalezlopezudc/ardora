@@ -1,12 +1,12 @@
-import inet.applications.ais.AisReporting;
-import inet.applications.ais.measurement.AisMeasurementObserver;
-import inet.applications.aiscosimulation.MaritimeCoSimulationCoordinator;
+import ardora.applications.ais.AisReporting;
+import ardora.applications.ais.measurement.AisMeasurementObserver;
+import ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.linklayer.ais.AisMac;
+import ardora.linklayer.ais.AisMac;
 import inet.mobility.static.StationaryMobility;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple ReportBandStimulus
 {

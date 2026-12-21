@@ -18,7 +18,7 @@ decoded all six offers and adaptive mode decoded five.*
 
 The original [adaptive modem](ADAPTIVE.md) receives a notification
 directly from the peer radio. The packet-feedback option instead
-connects the [feedback source](../../src/inet/physicallayer/wireless/acousticthreshold/AcousticFeedbackSource.ned)
+connects the [feedback source](../../src/ardora/physicallayer/wireless/acousticthreshold/AcousticFeedbackSource.ned)
 to a dedicated reverse transmitter and listens for reports at the
 local reverse receiver.
 

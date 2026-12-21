@@ -51,7 +51,7 @@ class SurveyTrackChecks : public cSimpleModule
 Define_Module(SurveyTrackChecks);
 
 %file: test.ned
-import inet.mobility.single.BonnMotionMobility;
+import ardora.mobility.single.MarineTraceMobility;
 
 simple SurveyTrackChecks
 {
@@ -62,7 +62,7 @@ simple SurveyTrackChecks
 network UnderwaterSurveyTrackFixture
 {
     submodules:
-        mobility: BonnMotionMobility;
+        mobility: MarineTraceMobility;
         checks: SurveyTrackChecks;
 }
 

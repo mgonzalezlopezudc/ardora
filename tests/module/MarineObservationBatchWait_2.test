@@ -3,7 +3,7 @@ Reject a 1.5 ns batch wait at a one-nanosecond simulation resolution before
 the source can round the duration to a representable wire timestamp.
 
 %file: fixture.ned
-import inet.applications.maritime.MarineObservationSource;
+import ardora.applications.maritime.MarineObservationSource;
 
 network MarineObservationBatchWaitFixture
 {

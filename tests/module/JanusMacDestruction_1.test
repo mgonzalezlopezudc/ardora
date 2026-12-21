@@ -3,8 +3,8 @@ End a run while the production JANUS MAC owns a pulled packet and its
 observation timer is scheduled.
 
 %file: test.ned
-import inet.node.janus.JanusNode;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 network JanusMacDestructionFixture
 {

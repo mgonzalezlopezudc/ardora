@@ -68,8 +68,8 @@ class JanusAcousticNoiseProbe : public cSimpleModule, public cListener
 Define_Module(JanusAcousticNoiseProbe);
 
 %file: test.ned
-import inet.node.janus.JanusNode;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 simple JanusAcousticNoiseProbe
 {

@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritimecapstone;
+package ardora.showcases.maritimecapstone;
 
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.ranging.exchange.RuntimeRangePositionEstimator;
-import inet.applications.ranging.exchange.SyntheticRangingEndpoint;
-import inet.applications.ranging.runtime.RuntimePositionAdapter;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.ranging.exchange.RuntimeRangePositionEstimator;
+import ardora.applications.ranging.exchange.SyntheticRangingEndpoint;
+import ardora.applications.ranging.runtime.RuntimePositionAdapter;
 import inet.clock.model.OscillatorBasedClock;
-import inet.linklayer.vdes.ter.VdeTerMac;
+import ardora.linklayer.vdes.ter.VdeTerMac;
 import inet.mobility.contract.IMobility;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
-import inet.physicallayer.wireless.opticalradio.OpticalRadioMedium;
-import inet.visualizer.osg.scene.MaritimeOsgVisualizer;
+import ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium;
+import ardora.visualizer.osg.scene.MaritimeOsgVisualizer;
 
 module CapstoneDtnBuoy extends StandardHost
 {

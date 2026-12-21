@@ -30,7 +30,7 @@ start from the repository root.
    cd showcases/maritimegateway
    results=$(mktemp -d)
    echo "$results"
-   inet --release -u Cmdenv -f omnetpp.ini -c DirectPathUdp \
+   ardora --release -u Cmdenv -f omnetpp.ini -c DirectPathUdp \
        -r 0 --result-dir="$results"
 
 Run BufferedSurface with the same repetition. The shore link stays closed until 20 s.

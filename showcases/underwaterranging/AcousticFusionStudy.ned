@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.underwaterranging;
+package ardora.showcases.underwaterranging;
 
-import inet.applications.ranging.exchange.SyntheticRangingEndpoint;
-import inet.applications.ranging.exchange.UnderwaterNavigationSensor;
-import inet.applications.ranging.exchange.UnderwaterPositionFusion;
-import inet.applications.ranging.exchange.UnderwaterWaypointController;
+import ardora.applications.ranging.exchange.SyntheticRangingEndpoint;
+import ardora.applications.ranging.exchange.UnderwaterNavigationSensor;
+import ardora.applications.ranging.exchange.UnderwaterPositionFusion;
+import ardora.applications.ranging.exchange.UnderwaterWaypointController;
 import inet.clock.model.SettableClock;
 import inet.common.scenario.ScenarioManager;
 import inet.mobility.contract.IMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 module FusionVehicle
@@ -19,7 +19,7 @@ module FusionVehicle
         @networkNode;
         @display("i=maritime/auv");
     submodules:
-        mobility: <default("BonnMotionMobility")> like IMobility;
+        mobility: <default("MarineTraceMobility")> like IMobility;
         clock: SettableClock;
         radio: GenericRadio {
             antenna.mobilityModule = "^.^.mobility";

@@ -6,7 +6,7 @@ application data unit through a zero-delay local request gate. The gateway
 retains request metadata until it receives the BPA's typed admission result.
 The source ID, observation sequence, creation time and payload bytes survive
 both convergence-layer hops. The BPA assigns its own bundle identity.
-[Selector](../../../src/inet/applications/maritimedtnvde/MarineDtnMultiBearerGateway.cc)
+[Selector](../../../src/ardora/applications/maritimedtnvde/MarineDtnMultiBearerGateway.cc)
 [Bundle forwarding profile](../dtn/bundle-contacts.md)
 [Wire subset](../dtn/bundle-format.md)
 
@@ -15,7 +15,7 @@ from the observation's creation time and the same configured maximum record
 age. The adapter rejects stale arrivals before the ordinary sink's duplicate
 and freshness accounting. The destination boundary is exercised independently
 of bundle expiry in the module fixture.
-[Destination adapter](../../../src/inet/applications/maritimedtn/MarineDtnObservationSink.cc)
+[Destination adapter](../../../src/ardora/applications/maritimedtn/MarineDtnObservationSink.cc)
 [Destination boundary test](../../module/MarineDtnObservationSink_1.test)
 
 ## Contact and deadline checks

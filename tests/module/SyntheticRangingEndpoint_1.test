@@ -3,7 +3,7 @@ Exercise the production 22-byte synthetic ranging exchange over a fixed
 GenericRadio path, including real clock and lifecycle events.
 
 %file: probe.cc
-#include "inet/applications/ranging/SyntheticRangeObservationGroup.h"
+#include "ardora/applications/ranging/SyntheticRangeObservationGroup.h"
 #include "inet/clock/model/SettableClock.h"
 #include "inet/common/Protocol.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -230,12 +230,12 @@ Define_Module(ExchangeProbe);
 } // namespace SyntheticRangingEndpointFixture
 
 %file: test.ned
-import inet.applications.ranging.exchange.SyntheticRangingEndpoint;
+import ardora.applications.ranging.exchange.SyntheticRangingEndpoint;
 import inet.clock.contract.IClock;
 import inet.clock.model.SettableClock;
 import inet.common.scenario.ScenarioManager;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 simple ExchangeProbe

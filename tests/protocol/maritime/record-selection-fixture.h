@@ -6,9 +6,9 @@
 #include <iostream>
 #include <map>
 
-#include "inet/applications/maritime/MarineObservationSource.h"
+#include "ardora/applications/maritime/MarineObservationSource.h"
 #include "inet/common/Simsignals.h"
-#include "inet/linklayer/vdes/ter/VdeServiceRequest_m.h"
+#include "ardora/linklayer/vdes/ter/VdeServiceRequest_m.h"
 
 using namespace inet;
 using namespace inet::units::values;

@@ -156,7 +156,7 @@ Define_Module(AcousticToneObservationProbe);
 
 %file: test.ned
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 simple AcousticToneObservationProbe

@@ -68,9 +68,9 @@ snir_db,per
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
-#include "inet/physicallayer/wireless/acousticper/AcousticPerRadio.h"
-#include "inet/physicallayer/wireless/acousticper/AcousticPerReceiver.h"
-#include "inet/physicallayer/wireless/acoustic/AcousticPathLoss.h"
+#include "ardora/physicallayer/wireless/acousticper/AcousticPerRadio.h"
+#include "ardora/physicallayer/wireless/acousticper/AcousticPerReceiver.h"
+#include "ardora/physicallayer/wireless/acoustic/AcousticPathLoss.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/INarrowbandSignalAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
@@ -205,9 +205,9 @@ Define_Module(AcousticPerReceiverProbe);
 
 %file: test.ned
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acousticper.AcousticPerMedium;
-import inet.physicallayer.wireless.acousticper.AcousticPerRadio;
-import inet.physicallayer.wireless.acoustic.AcousticPathLoss;
+import ardora.physicallayer.wireless.acousticper.AcousticPerMedium;
+import ardora.physicallayer.wireless.acousticper.AcousticPerRadio;
+import ardora.physicallayer.wireless.acoustic.AcousticPathLoss;
 
 module ZeroAcousticPathLoss extends AcousticPathLoss
 {

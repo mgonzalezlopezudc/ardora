@@ -3,7 +3,7 @@ Verify OceanCurrentMobility depth-stratified exponential current shear, deep bac
 and tidal oscillation combined with commanded AUV propulsion.
 
 %file: test.ned
-import inet.mobility.single.OceanCurrentMobility;
+import ardora.mobility.single.OceanCurrentMobility;
 
 simple OceanCurrentTestDriver
 {
@@ -52,7 +52,7 @@ network OceanCurrentTestNetwork
 
 %file: driver.cc
 #include <cmath>
-#include "inet/mobility/single/OceanCurrentMobility.h"
+#include "ardora/mobility/single/OceanCurrentMobility.h"
 
 using namespace inet;
 

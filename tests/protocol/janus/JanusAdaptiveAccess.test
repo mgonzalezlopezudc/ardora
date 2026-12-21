@@ -10,7 +10,7 @@ queued transmissions and a busy initial window through the production radio.
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
-#include "inet/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 
 using namespace inet;
@@ -197,10 +197,10 @@ Define_Module(JanusAdaptiveObserver);
 
 %file: test.ned
 import inet.mobility.static.StationaryMobility;
-import inet.node.janus.JanusNode;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
-import inet.physicallayer.wireless.janus.JanusRadio;
+import ardora.physicallayer.wireless.janus.JanusRadio;
 
 simple JanusAdaptiveObserver
 {

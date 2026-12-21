@@ -5,7 +5,7 @@ mobility timers are scheduled at that same tick.
 
 %file: test.cc
 
-#include "inet/mobility/single/ExternalSegmentMobility.h"
+#include "ardora/mobility/single/ExternalSegmentMobility.h"
 
 using namespace inet;
 
@@ -80,7 +80,7 @@ Define_Module(Probe);
 
 %file: test.ned
 
-import inet.mobility.single.ExternalSegmentMobility;
+import ardora.mobility.single.ExternalSegmentMobility;
 
 simple Probe
 {

@@ -3,7 +3,7 @@ Check UTC slot boundaries and their immediate neighbors against independently
 rounded offsets, including negative slots and an odd POSIX epoch.
 
 %includes:
-#include "inet/linklayer/vdes/VdesSlotClock.h"
+#include "ardora/linklayer/vdes/VdesSlotClock.h"
 
 %activity:
 using namespace inet::vdes;

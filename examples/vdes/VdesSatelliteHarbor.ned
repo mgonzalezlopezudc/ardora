@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.examples.vdes;
+package ardora.examples.vdes;
 
 import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
 import inet.common.scenario.ScenarioManager;
-import inet.node.vdes.VdesShoreStation;
-import inet.node.vdes.VdesSatellite;
-import inet.node.vdes.VdesVessel;
-import inet.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
 
 // Combines a satellite and a vessel fleet in Earth-centered coordinates. Add a shore
 // station to study simultaneous terrestrial and satellite service.

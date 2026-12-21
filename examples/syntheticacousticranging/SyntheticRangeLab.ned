@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.examples.syntheticacousticranging;
+package ardora.examples.syntheticacousticranging;
 
-import inet.applications.ranging.SyntheticRangeReplay;
+import ardora.applications.ranging.SyntheticRangeReplay;
 
 // Replays groups of range observations at their recorded times in a single coordinate
 // frame.

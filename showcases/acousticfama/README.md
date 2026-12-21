@@ -10,7 +10,7 @@ Run both configurations from this directory after activating the matching INET a
 ```sh
 result_dir=$(mktemp -d)
 for config in Aloha Fama; do
-    inet --debug -u Cmdenv -c "$config" -r 0..11 --result-dir="$result_dir" || exit 1
+    ardora --debug -u Cmdenv -c "$config" -r 0..11 --result-dir="$result_dir" || exit 1
 done
 python3 summarize.py "$result_dir" > "$result_dir/summary.csv"
 ```
@@ -45,7 +45,7 @@ tone radios at all three nodes.
 ```sh
 result_dir=$(mktemp -d)
 for config in AlohaShortRange FamaShortRange ToneShortRange; do
-    inet -u Cmdenv -f tonecomparison.ini -c "$config" -r 0..11 --result-dir="$result_dir" || exit 1
+    ardora -u Cmdenv -f tonecomparison.ini -c "$config" -r 0..11 --result-dir="$result_dir" || exit 1
 done
 python3 summarize.py --short-range "$result_dir" > "$result_dir/summary.csv"
 ```

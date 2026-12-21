@@ -6,11 +6,11 @@ Check registered FAMA and satellite VDE packet inspection, including corrupt fra
 #include "inet/common/packet/dissector/ProtocolDissectorRegistry.h"
 #include "inet/common/packet/printer/ProtocolPrinterRegistry.h"
 #ifdef INET_WITH_ACOUSTICRESERVATIONMAC
-#include "inet/linklayer/acousticfama/AcousticFamaFrameCodec.h"
+#include "ardora/linklayer/acousticfama/AcousticFamaFrameCodec.h"
 #endif
 #ifdef INET_WITH_VDES
-#include "inet/linklayer/vdes/sat/VdeSatFrameCodec.h"
-#include "inet/physicallayer/wireless/vdes/VdesModeReq_m.h"
+#include "ardora/linklayer/vdes/sat/VdeSatFrameCodec.h"
+#include "ardora/physicallayer/wireless/vdes/VdesModeReq_m.h"
 #endif
 
 %activity:

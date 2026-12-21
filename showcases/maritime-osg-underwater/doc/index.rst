@@ -28,12 +28,13 @@ needed. From the INET root with the OMNeT++ environment active, run:
 .. code-block:: shell
 
    source setenv
-   opp_featuretool enable -r MaritimeOsgShowcase
-   make makefiles
+   opp_featuretool enable -r VisualizationOsg
    make -j4 MODE=release
-   source setenv
+   cd ../ardora
+   source ./setenv
+   make -j4 MODE=release
    cd showcases/maritime-osg-underwater
-   inet --release -u Qtenv -c General -r 0
+   ardora --release -u Qtenv -c General -r 0
 
 Switch to the **3D scene** tab in the network inspector. Before pressing
 **Run**, drag to orbit and scroll to zoom. The initial cutaway view lets you
@@ -168,7 +169,7 @@ verify the packet totals without waiting for 3D rendering:
 
 .. code-block:: shell
 
-   inet --release -u Cmdenv -c Telemetry -r 0
+   ardora --release -u Cmdenv -c Telemetry -r 0
    grep -F 'scalar OceanSurvey.vehicle[0].app[0] packetSent:count' 'results/Telemetry-#0.sca'
    grep -F 'scalar OceanSurvey.buoy[0].app[0] packetReceived:count' 'results/Telemetry-#0.sca'
 
@@ -187,7 +188,7 @@ delivered:
 
 .. code-block:: shell
 
-   inet --release -u Qtenv -c Telemetry -r 0 \
+   ardora --release -u Qtenv -c Telemetry -r 0 \
        '--*.visualizer.radioMediumModule=""' --result-dir=results/control
 
 To reuse this 3D scene in your own models, see :ref:`the maritime visualizer

@@ -11,7 +11,7 @@ reject invalid wave parameters at startup.
 using namespace inet;
 
 %file: fixture.ned
-import inet.mobility.single.OceanCurrentMobility;
+import ardora.mobility.single.OceanCurrentMobility;
 import inet.mobility.single.AttachedMobility;
 
 module Buoy

@@ -233,7 +233,7 @@ class MarineGatewayQueueProbe : public cSimpleModule, public cListener
 Define_Module(MarineGatewayQueueProbe);
 
 %file: test.ned
-import inet.applications.maritime.MarineObservationGateway;
+import ardora.applications.maritime.MarineObservationGateway;
 import inet.common.scenario.ScenarioManager;
 
 simple MarineGatewayQueueProbe

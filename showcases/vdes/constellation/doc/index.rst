@@ -59,7 +59,7 @@ active:
 
 .. code-block:: sh
 
-   inet --release -u Cmdenv -c ConstellationHandover -r 0
+   ardora --release -u Cmdenv -c ConstellationHandover -r 0
    grep -F 'satelliteHandovers' 'results/ConstellationHandover-#0.sca'
 
 Both ``ship[0].satMac`` and ``ship[1].satMac`` record
@@ -84,7 +84,7 @@ To inspect the constellation passes in live 3D OpenSceneGraph, launch
 
 .. code-block:: sh
 
-   inet --release -u Qtenv -c Constellation3d -r 0
+   ardora --release -u Qtenv -c Constellation3d -r 0
 
 .. video:: constellation-3d.mp4
    :width: 100%

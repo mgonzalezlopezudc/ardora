@@ -126,7 +126,7 @@ From ``showcases/vdes``, run both channel pairs in each configuration. See
 
    for config in SharedChannels SharedChannelsWithAllocation; do
        for run in 0 1; do
-           inet --debug -u Cmdenv -c "$config" -r "$run"
+           ardora --debug -u Cmdenv -c "$config" -r "$run"
        done
    done
 

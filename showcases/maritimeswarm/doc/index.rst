@@ -45,9 +45,9 @@ loaded:
 
 .. code-block:: shell
 
-   inet --release -u Cmdenv -c DataMuleThermocline -r 0
-   inet --release -u Cmdenv -c DataMuleMunk -r 0
-   inet --release -u Cmdenv -c DataMule3d -r 0
+   ardora --release -u Cmdenv -c DataMuleThermocline -r 0
+   ardora --release -u Cmdenv -c DataMuleMunk -r 0
+   ardora --release -u Cmdenv -c DataMule3d -r 0
 
 Scheduled collection and offline planning
 -----------------------------------------
@@ -149,7 +149,7 @@ lower-left color legend):
 
 .. code-block:: shell
 
-   inet --release -u Qtenv -c DataMule3d -r 0
+   ardora --release -u Qtenv -c DataMule3d -r 0
 
 .. video:: swarm-3d.mp4
    :width: 100%

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-package inet.examples.mobility.maritime;
+package ardora.examples.mobility.maritime;
 
 import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
 import inet.node.base.NodeBase;

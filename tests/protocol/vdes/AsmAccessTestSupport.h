@@ -4,10 +4,10 @@
 #define __INET_ASMACCESSTESTSUPPORT_H
 
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/ais/AisMessage_m.h"
-#include "inet/linklayer/vdes/asm/AsmFrameCodec.h"
-#include "inet/linklayer/vdes/asm/AsmMac.h"
-#include "inet/linklayer/vdes/asm/AsmSocket.h"
+#include "ardora/linklayer/ais/AisMessage_m.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "ardora/linklayer/vdes/asm/AsmSocket.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"

@@ -3,8 +3,8 @@
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ais/AisFrameCodec.h"
-#include "inet/linklayer/ais/AisMessageSerializer.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisMessageSerializer.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
 using namespace inet;

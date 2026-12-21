@@ -139,7 +139,7 @@ def run_id(stream, config, network=None):
         elif identifier:
             break
     stream.seek(0)
-    networks = (network,) if network else (PREFIX[:-1], "inet.showcases.maritimecapstone." + PREFIX[:-1])
+    networks = (network,) if network else (PREFIX[:-1], "ardora.showcases.maritimecapstone." + PREFIX[:-1])
     require(identifier and attributes.get("configname") == config and attributes.get("runnumber") == "0"
             and attributes.get("network") in networks, f"Unexpected run in {stream.name}")
     return identifier
@@ -300,7 +300,7 @@ def main():
     results = {}
     for config in args.config or [*CASES, "Feedback"]:
         if args.run:
-            command = ["inet", "--" + args.mode, "-u", "Cmdenv", "-f", "observatory.ini"]
+            command = ["ardora", "--" + args.mode, "-u", "Cmdenv", "-f", "observatory.ini"]
             if config == "Feedback":
                 ini = directory / "feedback.ini"
                 ini.write_text(feedback([results["Observatory"], results["CoastalOutage"]]))

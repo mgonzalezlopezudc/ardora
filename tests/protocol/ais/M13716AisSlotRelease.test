@@ -6,7 +6,7 @@ Repeat with the same station's ITDMA keep reservation covering the released recu
 
 %includes:
 #include "AisTestSupport.h"
-#include "inet/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
 
 %global:
 using namespace inet;
@@ -107,12 +107,12 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 
-import inet.applications.ais.AisReporting;
-import inet.linklayer.ais.AisMac;
+import ardora.applications.ais.AisReporting;
+import ardora.linklayer.ais.AisMac;
 import inet.mobility.static.StationaryMobility;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple Observer
 {

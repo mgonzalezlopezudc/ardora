@@ -155,13 +155,13 @@ Enable ``MaritimeObservationGatewayShowcases`` and run from
 
    result_dir=$(mktemp -d)
    for config in DirectPathUdp ContendedAcoustic BufferedSurface ChartedMobility; do
-       inet -u Cmdenv -c "$config" -r 0..4 --result-dir="$result_dir" || exit 1
+       ardora -u Cmdenv -c "$config" -r 0..4 --result-dir="$result_dir" || exit 1
    done
    python3 analyze_gateway.py "$result_dir" --plot "$result_dir/comparison.png" \
        --records "$result_dir/records.csv" > "$result_dir/metrics.csv"
 
 Open ``ChartedMobility`` in Qtenv to inspect the static survey track overlay,
-or run ``inet -u Cmdenv -f survey-collection.ini`` to explore the separate
+or run ``ardora -u Cmdenv -f survey-collection.ini`` to explore the separate
 sensor-to-survey-vehicle collection scenario.
 
 Results

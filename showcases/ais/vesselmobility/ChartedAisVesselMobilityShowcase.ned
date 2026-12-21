@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.ais.vesselmobility;
+package ardora.showcases.ais.vesselmobility;
 
 import inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer;
 

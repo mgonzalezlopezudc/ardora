@@ -35,7 +35,7 @@ the repository root.
    cd showcases/maritimecooperation
    results=$(mktemp -d)
    echo "$results"
-   inet --release -u Cmdenv -f fleet-tasks.ini -c FleetTaskRecovery \
+   ardora --release -u Cmdenv -f fleet-tasks.ini -c FleetTaskRecovery \
        -r 0 --result-dir="$results"
 
 Run FleetTaskAsymmetricLoss. Count vehicles that commit in the first round using

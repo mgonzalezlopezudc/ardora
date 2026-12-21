@@ -62,7 +62,7 @@ the entire reception window.
 .. code-block:: sh
 
    for c in SyntheticPer01 SyntheticPer05 SyntheticPer09; do
-       inet --release -u Cmdenv -c "$c" -r 0 --result-dir=results/per
+       ardora --release -u Cmdenv -c "$c" -r 0 --result-dir=results/per
    done
    grep 'receiver.receiver "PER ' results/per/*.sca
 

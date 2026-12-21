@@ -8,10 +8,10 @@ MTU, a 0.1 s preamble and 1500 m/s propagation. The runs use computed IPv4 and
 UDP checksums because they serialize complete frames.
 
 ```sh
-inet -u Cmdenv -f omnetpp.ini -c PointToPoint -r 0
-inet -u Cmdenv -f omnetpp.ini -c PointToPoint -r 1
-inet -u Cmdenv -f omnetpp.ini -c SharedChannel -r 0
-inet -u Cmdenv -f omnetpp.ini -c StaticRelay -r 0
+ardora -u Cmdenv -f omnetpp.ini -c PointToPoint -r 0
+ardora -u Cmdenv -f omnetpp.ini -c PointToPoint -r 1
+ardora -u Cmdenv -f omnetpp.ini -c SharedChannel -r 0
+ardora -u Cmdenv -f omnetpp.ini -c StaticRelay -r 0
 python3 verify.py
 ```
 
@@ -32,8 +32,8 @@ interfaces. Both use a 77-byte IPv4 MTU, 2 s slots and a 0.5 s guard. A
 airtime including the MAC header, PHY header and preamble.
 
 ```sh
-inet -u Cmdenv -f omnetpp.ini -c SlottedAloha
-inet -u Cmdenv -f omnetpp.ini -c StaticTdma
+ardora -u Cmdenv -f omnetpp.ini -c SlottedAloha
+ardora -u Cmdenv -f omnetpp.ini -c StaticTdma
 ```
 
 In `SlottedAloha`, the datagram queues at 1 s and transmits at the first slot

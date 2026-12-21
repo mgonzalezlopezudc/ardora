@@ -7,7 +7,7 @@ actual transmitted geometry and the unchanged navigation report.
 
 %file: test.cc
 
-#include "inet/applications/ais/AisReporting.h"
+#include "ardora/applications/ais/AisReporting.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
@@ -77,7 +77,7 @@ Define_Module(Probe);
 
 %file: test.ned
 
-import inet.showcases.ais.trafficdensity.AisTrafficDensity;
+import ardora.showcases.ais.trafficdensity.AisTrafficDensity;
 
 simple Probe
 {

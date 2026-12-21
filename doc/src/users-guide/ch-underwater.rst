@@ -51,7 +51,7 @@ To couple sensing events directly with AUV trajectory and battery draw, enable
 .. code-block:: sh
 
    for c in Timeout EarlyCompletion; do
-       inet --release -u Cmdenv -f livepropulsion.ini -c "$c" -r 0
+       ardora --release -u Cmdenv -f livepropulsion.ini -c "$c" -r 0
    done
 
 Here :ned:`UnderwaterMissionMobility` guides the vehicle to the sampling site,
@@ -376,7 +376,7 @@ OMNeT++ and INET environments loaded.
    results=$(mktemp -d)
    echo "$results"
    for cfg in RoundRobinWaypoint InformationWaypoint; do
-       inet --release -u Cmdenv -f anchor-selection.ini -c "$cfg" -r 0 \
+       ardora --release -u Cmdenv -f anchor-selection.ini -c "$cfg" -r 0 \
            --result-dir="$results" || break
    done
 
@@ -479,7 +479,7 @@ battery and berth geometry.
    results=$(mktemp -d)
    echo "$results"
    for cfg in Docking DockingLostConfirmation DockingCrashCharging; do
-       inet --release -u Cmdenv -f formation-docking.ini -c "$cfg" -r 0 \
+       ardora --release -u Cmdenv -f formation-docking.ini -c "$cfg" -r 0 \
            --result-dir="$results" || break
    done
    grep -F 'second.energyStorage residualEnergyCapacity:last' "$results"/*.sca

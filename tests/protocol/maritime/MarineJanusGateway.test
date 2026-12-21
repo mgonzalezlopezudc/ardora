@@ -8,7 +8,7 @@ and wired loss.
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/Simsignals_m.h"
-#include "inet/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 using namespace inet;
@@ -246,10 +246,10 @@ import inet.mobility.static.StationaryMobility;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
-import inet.node.janus.JanusNode;
-import inet.node.maritimejanus.MarineJanusReceiver;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.janus.JanusRadio;
+import ardora.node.janus.JanusNode;
+import ardora.node.maritimejanus.MarineJanusReceiver;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.janus.JanusRadio;
 
 simple JanusGatewayObserver
 {

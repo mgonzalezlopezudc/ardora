@@ -4,7 +4,7 @@ occupancy for a Class B SO station without reading its private slot map.
 
 %file: test.cc
 
-#include "inet/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/ais/AisMac.h"
 
 using namespace inet;
 using namespace inet::ais;
@@ -74,7 +74,7 @@ Define_Module(Probe);
 
 %file: test.ned
 
-import inet.showcases.ais.trafficdensity.AisTrafficDensity;
+import ardora.showcases.ais.trafficdensity.AisTrafficDensity;
 
 simple Probe
 {

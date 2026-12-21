@@ -2,8 +2,8 @@
 Check a local BPv7 lifetime override, exact expiry, and deletion reporting without rewriting the bundle.
 
 %file: TrafficParedProbe.cc
-#include "inet/applications/dtn/BundleEncoding.h"
-#include "inet/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
@@ -199,8 +199,8 @@ Define_Module(TrafficParedProbe);
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.dtn.BundleUdpCla;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleUdpCla;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
 

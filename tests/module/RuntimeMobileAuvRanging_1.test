@@ -6,7 +6,7 @@ estimation and verifying continuous dead-reckoned propagation between fixes.
 
 %file: observer.cc
 #include <cmath>
-#include "inet/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
+#include "ardora/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
 #include "inet/mobility/contract/IMobility.h"
 
 using namespace inet;
@@ -84,11 +84,11 @@ class MobileAuvRangingProbe : public cSimpleModule
 Define_Module(MobileAuvRangingProbe);
 
 %file: test.ned
-import inet.applications.ranging.exchange.RuntimeRangePositionEstimator;
-import inet.applications.ranging.exchange.SyntheticRangingEndpoint;
+import ardora.applications.ranging.exchange.RuntimeRangePositionEstimator;
+import ardora.applications.ranging.exchange.SyntheticRangingEndpoint;
 import inet.clock.model.OscillatorBasedClock;
 import inet.mobility.contract.IMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 module RangingAnchorNode

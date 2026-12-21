@@ -3,8 +3,8 @@ Check Message 8 socket delivery, Class B CS opt-in, passive reporting, and close
 
 %includes:
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/ais/AisFrameCodec.h"
-#include "inet/linklayer/ais/AisSocket.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisSocket.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
 %global:
@@ -152,10 +152,10 @@ EV << "Broadcast receiver compiled\n";
 %file: test.ned
 import inet.applications.contract.IApp;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple BroadcastReceiver like IApp
 {

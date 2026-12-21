@@ -237,7 +237,7 @@ python3 showcases/maritimecooperation/plot_energy_shared_dock.py /tmp/energy-sha
 For the detailed overlapping-reception trace:
 
 ```sh
-bin/inet --release -u Cmdenv -f showcases/maritimecooperation/energy-shared-dock.ini \
+bin/ardora --release -u Cmdenv -f showcases/maritimecooperation/energy-shared-dock.ini \
     -c SharedDockEnergyPriority -r 0 --result-dir=/tmp/priority-trace \
     --cmdenv-express-mode=false --cmdenv-log-level=detail
 ```

@@ -15,8 +15,8 @@ The [legend](../../../showcases/underwater/figures/maritime-icons.svg) is the so
 Load the OMNeT++ and INET environments and run these commands from this directory. The supplied map and tracks require no downloads at simulation time.
 
 ```sh
-inet --debug -u Qtenv -i images -c SyntheticTraffic
-inet --debug -u Cmdenv -c SyntheticTraffic
+ardora --debug -u Qtenv -i images -c SyntheticTraffic
+ardora --debug -u Cmdenv -c SyntheticTraffic
 ```
 
 The `-i images` argument adds the local chart directory to the image search path. The INET environment supplies the shared node icons. In Qtenv, zoom out to view the chart, then zoom into the vessels northwest of A Coruña to watch their icons rotate and their trails grow. The cargo ship heads northwest and the tanker southeast. Both move at about 10.6 knots until 540 s, then dwell until 720 s. The moving legs were sampled along their great-circle arcs and fall on open-water pixels in the chart. The coast station and buoy remain fixed.
@@ -51,8 +51,8 @@ python3 scripts/prepare_ais_tracks.py \
     --input tracks/fixtures/staggered.csv --map maps/coruna.json \
     --from 2026-06-14T08:00:00Z --to 2026-06-14T08:15:00Z \
     --output-dir generated
-inet --debug -u Qtenv -i images -f generated/ais.ini -c AisTraffic
-inet --debug -u Cmdenv -f generated/ais.ini -c AisTraffic
+ardora --debug -u Qtenv -i images -f generated/ais.ini -c AisTraffic
+ardora --debug -u Cmdenv -f generated/ais.ini -c AisTraffic
 ```
 
 The Qtenv clock begins at 08:00:00 UTC. The first vessel starts at simulation time 0 s, reaches its destination at 600 s and remains there. The second remains at its first waypoint until 300 s, corresponding to 08:05:00 UTC, then moves until 900 s.

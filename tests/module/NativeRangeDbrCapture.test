@@ -2,7 +2,7 @@
 Capture typed native ranging observations and their actual delivery times.
 
 %file: capture.cc
-#include "inet/applications/ranging/SyntheticRangeObservationGroup.h"
+#include "ardora/applications/ranging/SyntheticRangeObservationGroup.h"
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -77,11 +77,11 @@ class NativeRangeCapture : public cSimpleModule, public cListener
 Define_Module(NativeRangeCapture);
 
 %file: fixture.ned
-import inet.applications.ranging.exchange.SyntheticRangingEndpoint;
+import ardora.applications.ranging.exchange.SyntheticRangingEndpoint;
 import inet.clock.model.SettableClock;
 import inet.common.scenario.ScenarioManager;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 simple NativeRangeCapture

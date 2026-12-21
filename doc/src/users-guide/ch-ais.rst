@@ -79,7 +79,7 @@ measurement studies. A great starting point is ``MixedFleet`` in
 .. code-block:: sh
 
    cd examples/ais
-   inet --release -u Qtenv -c MixedFleet -r 0
+   ardora --release -u Qtenv -c MixedFleet -r 0
 
 Let the simulation run past **60 s**. During the first minute, the vessels
 silently listen to populate their local SOTDMA slot maps; you will see shore
@@ -262,7 +262,7 @@ viewers:
   timestamped NMEA file. Keep the generated track bundle intact alongside the
   simulation and consult its scenario manifest to select the proper analysis
   window.
-* **NMEA 0183 export:** Run ``inet --debug -u Cmdenv -c NmeaHarbor`` in
+* **NMEA 0183 export:** Run ``ardora --debug -u Cmdenv -c NmeaHarbor`` in
   ``examples/ais`` to write ``shore.nmea``. The recorder formats decoded
   incoming reports as ``!AIVDM`` sentences and the station's own MAC
   submissions as ``!AIVDO`` sentences, automatically omitting unverified bands

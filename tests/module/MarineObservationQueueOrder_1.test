@@ -6,8 +6,8 @@ boundary to observe submissions.
 %file: probe.cc
 #include <algorithm>
 
-#include "inet/applications/maritime/MarineObservationCodec.h"
-#include "inet/applications/maritime/MarineObservationGateway.h"
+#include "ardora/applications/maritime/MarineObservationCodec.h"
+#include "ardora/applications/maritime/MarineObservationGateway.h"
 #include "inet/common/socket/SocketTag_m.h"
 #include "inet/transportlayer/contract/udp/UdpCommand_m.h"
 
@@ -135,7 +135,7 @@ class ObservationQueueOrderPeer : public cSimpleModule
 Define_Module(ObservationQueueOrderPeer);
 
 %file: fixture.ned
-import inet.applications.maritime.MarineObservationGateway;
+import ardora.applications.maritime.MarineObservationGateway;
 
 simple ObservationQueueOrderGateway extends MarineObservationGateway
 {

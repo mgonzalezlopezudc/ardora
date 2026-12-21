@@ -3,7 +3,7 @@ Reject a representable simulation wait of 500 ps because the batch flush
 timestamp has whole-nanosecond precision.
 
 %file: fixture.ned
-import inet.applications.maritime.MarineObservationSource;
+import ardora.applications.maritime.MarineObservationSource;
 
 network MarineObservationBatchWaitFixture
 {

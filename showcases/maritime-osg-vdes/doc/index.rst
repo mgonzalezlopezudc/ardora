@@ -31,12 +31,13 @@ environment active, build and launch the overview:
 .. code-block:: shell
 
    source setenv
-   opp_featuretool enable -r MaritimeOsgVdesShowcase
-   make makefiles
+   opp_featuretool enable -r VisualizationOsg
    make -j4 MODE=release
-   source setenv
+   cd ../ardora
+   source ./setenv
+   make -j4 MODE=release
    cd showcases/maritime-osg-vdes
-   inet --release -u Qtenv -c General -r 0
+   ardora --release -u Qtenv -c General -r 0
 
 Open the **3D scene** tab in the network inspector, press **Run**, and pause
 near 61 s. Drag to orbit and scroll to zoom; widening the inspector window

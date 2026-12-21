@@ -4,12 +4,12 @@ Check direct-path optical power, geometric domain boundaries and parameter valid
 %includes:
 #include <cmath>
 #include <limits>
-#include "inet/physicallayer/wireless/optical/OpticalPathLoss.h"
+#include "ardora/physicallayer/wireless/optical/OpticalPathLoss.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IPropagation.h"
 
 %file: TestNetwork.ned
-import inet.physicallayer.wireless.optical.OpticalPathLoss;
-import inet.physicallayer.wireless.optical.OpticalPropagation;
+import ardora.physicallayer.wireless.optical.OpticalPathLoss;
+import ardora.physicallayer.wireless.optical.OpticalPropagation;
 
 network TestNetwork
 {

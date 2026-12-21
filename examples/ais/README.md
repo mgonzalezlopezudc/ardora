@@ -1,6 +1,6 @@
 # Maritime AIS examples
 
-From this directory, run `inet -u Cmdenv -c MixedFleet` with the INET
+From this directory, run `ardora -u Cmdenv -c MixedFleet` with the INET
 environment loaded.
 
 For moving vessels, see the [AIS vessel mobility showcase](../../showcases/ais/vesselmobility/doc/index.rst).
@@ -16,7 +16,7 @@ payload bytes. The Class B CS vessel has no application. Use seed set 1 and
 run for the configured 155 simulated seconds.
 
 ```sh
-inet --debug -u Cmdenv -c BinaryBroadcast --cmdenv-express-mode=false \
+ardora --debug -u Cmdenv -c BinaryBroadcast --cmdenv-express-mode=false \
     --cmdenv-log-level=warn '--**.app.cmdenv-log-level=info'
 ```
 
@@ -34,7 +34,7 @@ This seeded scenario runs for 4,632 simulated seconds.
 
 ```sh
 for config in BinaryBroadcastRatdma BinaryBroadcastFatdma BinaryBroadcastItdma; do
-    inet --debug -u Cmdenv -c "$config" --cmdenv-express-mode=false \
+    ardora --debug -u Cmdenv -c "$config" --cmdenv-express-mode=false \
         --cmdenv-log-level=warn '--**.app.cmdenv-log-level=info'
 done
 ```
@@ -72,7 +72,7 @@ separate random streams for the MAC and receiver modules.
 
 ```sh
 for config in MixedFleet GmskReception; do
-    inet --debug -u Cmdenv -c "$config" --rng-grouping=module \
+    ardora --debug -u Cmdenv -c "$config" --rng-grouping=module \
         '--*.radioMedium.pathLoss.systemLoss=75.5dB' \
         --cmdenv-express-mode=false --cmdenv-log-level=warn \
         '--*.shore.radio.receiver[*].receiver.cmdenv-log-level=debug'
@@ -98,7 +98,7 @@ directory:
 
 ```sh
 inet -u Qtenv -i ../mobility/maritime/images -c ChartedMixedFleet
-inet -u Cmdenv -c ChartedMixedFleet
+ardora -u Cmdenv -c ChartedMixedFleet
 ```
 
 Zoom out in Qtenv to see the chart, vessels, and UTC clock together. The chart
@@ -112,7 +112,7 @@ The [verification results](../../doc/project/evidence/model/ais/results.md#harbo
 The [imported-fleet workflow](imported-fleet.md) builds a two-vessel scenario
 from timestamped positions and counts reports received at shore.
 
-Run `inet --debug -u Cmdenv -c NmeaHarbor` from this directory to write
+Run `ardora --debug -u Cmdenv -c NmeaHarbor` from this directory to write
 `shore.nmea`. The recorder writes VDM sentences for received reports and
 VDO sentences for the selected shore station's own MAC submissions.
 The [live UDP example](../aisnmea/README.md) streams those sentences locally.

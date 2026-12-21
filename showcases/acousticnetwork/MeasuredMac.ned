@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.acousticnetwork;
+package ardora.showcases.acousticnetwork;
 
 import inet.linklayer.acking.AckingMac;
 import inet.linklayer.csmaca.CsmaCaMac;

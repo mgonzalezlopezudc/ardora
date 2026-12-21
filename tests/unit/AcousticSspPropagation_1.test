@@ -3,7 +3,7 @@ Verify AcousticSspPropagation sound-speed profiles (constant, linear thermocline
 and canonical Munk deep-ocean SOFAR channel) and Gauss-Legendre travel-time integration.
 
 %file: test.ned
-import inet.physicallayer.wireless.acoustic.AcousticSspPropagation;
+import ardora.physicallayer.wireless.acoustic.AcousticSspPropagation;
 
 simple AcousticSspTestDriver
 {
@@ -58,7 +58,7 @@ network AcousticSspTestNetwork
 
 %file: driver.cc
 #include <cmath>
-#include "inet/physicallayer/wireless/acoustic/AcousticSspPropagation.h"
+#include "ardora/physicallayer/wireless/acoustic/AcousticSspPropagation.h"
 
 using namespace inet;
 using namespace inet::physicallayer;

@@ -49,8 +49,8 @@ early completion. Both totals hold through 26 s. The loads are synthetic.
 Run both configurations and reproduce the figure with Matplotlib.
 
 ```sh
-inet -u Cmdenv -f livepropulsion.ini -c Timeout -r 0
-inet -u Cmdenv -f livepropulsion.ini -c EarlyCompletion -r 0
+ardora -u Cmdenv -f livepropulsion.ini -c Timeout -r 0
+ardora -u Cmdenv -f livepropulsion.ini -c EarlyCompletion -r 0
 opp_scavetool x 'results/Timeout-#0.vec' 'results/EarlyCompletion-#0.vec' -F CSV-R -o /tmp/live-propulsion.csv
 python3 plot_live_propulsion.py /tmp/live-propulsion.csv /tmp/live-propulsion.png
 ```

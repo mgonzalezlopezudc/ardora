@@ -3,8 +3,8 @@ Check a deliveredBundle callback can re-enter the production agent and observes
 retired forwarding state and the original payload.
 
 %file: observer.cc
-#include "inet/applications/dtn/BundleProtocolAgent.h"
-#include "inet/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 
@@ -92,8 +92,8 @@ Define_Module(DeliveryReportProbe);
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.dtn.BundleUdpCla;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleUdpCla;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
 import inet.common.scenario.ScenarioManager;

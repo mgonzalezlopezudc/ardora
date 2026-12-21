@@ -3,7 +3,7 @@ Classroom & Self-Study Maritime Labs
 
 This curriculum provides three structured **60-minute hands-on labs** designed
 for university courses in wireless networking, ocean engineering, or marine
-robotics — or for self-paced mastery of ``inet-maritime``. Each lab pairs
+robotics or for self-paced study with ARDORA. Each lab pairs
 theoretical predictions from the :doc:`Interactive Maritime Physics Explorer <explorer>`
 with reproducible ``Cmdenv`` experiments and verifiable grading checkpoints.
 
@@ -58,21 +58,21 @@ Enable ``AcousticNetworking``, ``OpticalNetworking``, ``Power`` and
    cd tutorials/maritime
    results=$(mktemp -d)
    echo "$results"
-   inet --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/near"
-   inet --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/far" \
+   ardora --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/near"
+   ardora --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/far" \
        '--*.buoy.mobility.initialX=3000m'
-   inet --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/cutoff" \
+   ardora --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/cutoff" \
        '--*.buoy.mobility.initialX=3000m' \
        '--**.wlan[0].radio.receiver.analogModel.defaultSensitivity=-80dBm'
    awk '/buoy.app\[0\] packetReceived:count / {print FILENAME, $NF, "received"}
         /buoy.app\[0\] endToEndDelay:histogram/ {delay=1}
         delay && /^field mean / {print FILENAME, $3, "s"; delay=0}' "$results"/*/Step1-*.sca
 
-   inet --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/hybrid"
-   inet --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/acoustic" \
+   ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/hybrid"
+   ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/acoustic" \
        '--*.sensor.app[0].opticalAvailability="40s 41s"'
    for rate in 0.32 0.34; do
-       inet --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/ext-$rate" \
+       ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/ext-$rate" \
            "--*.opticalMedium.pathLoss.extinctionCoefficient=${rate}per_m"
    done
    grep -E 'sensor.energyStorage residualEnergyCapacity:last |shore.app\[0\] unique ' \
@@ -124,7 +124,7 @@ Enable the tutorial features plus ``AcousticReservationMac``, ``AcousticToneMac`
    echo "$results"
    for cfg in ContentionUnscheduled ContentionFama ContentionTLohi \
               MobileLocalizedVbf MobileUncompensatedVbf MobileLocalized3d; do
-       inet --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
    done
    python3 analyze_capstone.py "$results" --plot-dir "$results/plots"
    grep -E 'relay.app\[0\] estimateUnavailable |buoy.app\[0\] sinkUnique ' "$results"/Mobile*.sca
@@ -133,7 +133,7 @@ To inspect the 3D scene interactively, optionally run the following command.
 
 .. code-block:: bash
 
-   inet --release -u Qtenv -c MobileLocalized3d -r 0 --result-dir="$results/view"
+   ardora --release -u Qtenv -c MobileLocalized3d -r 0 --result-dir="$results/view"
 
 **Deliverables & Grading Rubric (15 min)**
 
@@ -182,14 +182,14 @@ generator below samples trajectories and selects visibility windows.
    cd tutorials/maritime
    results=$(mktemp -d)
    echo "$results"
-   inet --release -u Cmdenv -c Step4 -r 0 --result-dir="$results/default"
-   inet --release -u Cmdenv -c Step4 -r 0 --result-dir="$results/expiry" \
+   ardora --release -u Cmdenv -c Step4 -r 0 --result-dir="$results/default"
+   ardora --release -u Cmdenv -c Step4 -r 0 --result-dir="$results/expiry" \
        '--*.shore.app[1].maxRecordAge=8s'
    grep -E 'dtnAdmitted |shore.app\[1\] (unique|expiredAtDestination) ' "$results"/*/Step4-*.sca
 
    cd ../../showcases/vdes/constellation
    for cfg in ConstellationHandover ConstellationTwoPassDelivery ConstellationTwoPassMissedContact; do
-       inet --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
    done
    grep -F 'satelliteHandovers:last' "$results/ConstellationHandover-#0.sca"
    awk '$1=="vector" && $3 ~ /ship\[0\]\.satMac$/ && $4=="activeSatelliteId:vector" {id=$2}
@@ -202,7 +202,7 @@ generator below samples trajectories and selects visibility windows.
        --altitude-km 600 --inclination-deg 97.8 --num-sats 4 \
        --min-elevation-deg 10 --duration-s 3600 --sample-step-s 30 >> "$config"
    grep -E '^# Satellite|groundRelay.app\[0\].contacts' "$config"
-   inet --release -u Cmdenv -f "$config" -c GeneratedPasses -r 0 --result-dir="$results"
+   ardora --release -u Cmdenv -f "$config" -c GeneratedPasses -r 0 --result-dir="$results"
    grep -F 'shore.app[1] unique ' "$results/GeneratedPasses-#0.sca"
 
 **Deliverables & Grading Rubric (15 min)**

@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritimegatewayvde.unified;
+package ardora.showcases.maritimegatewayvde.unified;
 
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.maritimevderecording.MarineBearerRecorder;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.maritimevderecording.MarineBearerRecorder;
 import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
-import inet.node.vdes.VdesShoreStation;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.opticalradio.OpticalRadioMedium;
-import inet.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
-import inet.showcases.maritimegatewayvde.adaptive.AdaptiveGroundBridge;
-import inet.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite;
-import inet.showcases.maritimegatewayvde.adaptive.AdaptiveSurfaceGateway;
-import inet.showcases.maritimegatewayvde.adaptive.AdaptiveVessel;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+import ardora.showcases.maritimegatewayvde.adaptive.AdaptiveGroundBridge;
+import ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite;
+import ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSurfaceGateway;
+import ardora.showcases.maritimegatewayvde.adaptive.AdaptiveVessel;
 
 // The same gateway queue can submit to either VDE MAC, UDP or the local bundle agent.
 module UnifiedSurfaceGateway extends AdaptiveSurfaceGateway

@@ -90,7 +90,7 @@ packet five seconds after their first.
 .. code-block:: sh
 
    for c in Immediate Sense Slots Assigned; do
-       inet --release -u Cmdenv -f schedule.ini -c "$c" -r 0,1 \
+       ardora --release -u Cmdenv -f schedule.ini -c "$c" -r 0,1 \
            --result-dir=results/schedule
    done
    grep -F 'sink.app[0] packetReceived:count' results/schedule/*.sca

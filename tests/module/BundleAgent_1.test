@@ -5,8 +5,8 @@ Isolate the live record, serialized byte and retained identity limits.
 %extraargs: -r 0..3
 
 %file: BundleAgentProbe.cc
-#include "inet/applications/dtn/BundleRequest_m.h"
-#include "inet/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/dtn/BundleEncoding.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/common/packet/Packet.h"
@@ -166,7 +166,7 @@ class BundleAgentProbe : public cSimpleModule, public LifecycleController
 Define_Module(BundleAgentProbe);
 
 %file: fixture.ned
-import inet.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleProtocolAgent;
 
 simple BundleAgentProbe
 {

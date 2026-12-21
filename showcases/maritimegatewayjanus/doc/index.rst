@@ -125,7 +125,7 @@ Enable ``MaritimeJanusGatewayShowcases`` and run from
 
 .. code-block:: sh
 
-   inet -u Cmdenv -c JanusObservation -r 0
+   ardora -u Cmdenv -c JanusObservation -r 0
 
 Results
 -------

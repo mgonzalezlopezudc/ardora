@@ -167,8 +167,8 @@ Enable ``DtnCollectionShowcase`` and run from ``showcases/dtncollection``:
 
 .. code-block:: sh
 
-   inet -u Cmdenv -c Delivered -r 0
-   inet -u Cmdenv -c Expired -r 0
+   ardora -u Cmdenv -c Delivered -r 0
+   ardora -u Cmdenv -c Expired -r 0
    python3 summarize.py 'results/Delivered-#0.sca'
    python3 summarize.py 'results/Expired-#0.sca'
 
@@ -213,7 +213,7 @@ delivery count is identical.
    for policy in Static Blind Spray Scheduled; do
        for suffix in "" Late; do
            c="Collection$policy$suffix"
-           inet --release -u Cmdenv -c "$c" -r 0 || exit 1
+           ardora --release -u Cmdenv -c "$c" -r 0 || exit 1
            python3 summarize.py "results/$c-#0.sca" --horizon-seconds 45
        done
    done

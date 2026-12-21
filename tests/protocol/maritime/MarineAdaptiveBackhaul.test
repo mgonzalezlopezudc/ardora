@@ -10,11 +10,11 @@ wire handoffs, service completion, duplicate disposition and delivery.
 #include <set>
 #include <tuple>
 
-#include "inet/applications/maritime/MarineObservationSource.h"
-#include "inet/applications/maritimevde/MarineBearerEvent.h"
+#include "ardora/applications/maritime/MarineObservationSource.h"
+#include "ardora/applications/maritimevde/MarineBearerEvent.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/socket/SocketTag_m.h"
-#include "inet/linklayer/vdes/ter/VdeServiceRequest_m.h"
+#include "ardora/linklayer/vdes/ter/VdeServiceRequest_m.h"
 
 using namespace inet;
 using namespace inet::units::values;
@@ -296,16 +296,16 @@ void AllocatedBackhaulProbe::finish()
 }
 
 %file: fixture.ned
-import inet.applications.maritime.MarineObservationSource;
+import ardora.applications.maritime.MarineObservationSource;
 import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
-import inet.node.vdes.VdesShoreStation;
-import inet.node.vdes.VdesSatellite;
-import inet.node.vdes.VdesVessel;
-import inet.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
 
 simple AllocatedBackhaulSource extends MarineObservationSource
 {

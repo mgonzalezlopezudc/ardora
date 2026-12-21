@@ -25,14 +25,6 @@ TUTORIAL = ROOT / "tutorials/maritime"
 CAPSTONE = ROOT / "showcases/maritimecapstone"
 CONSTELLATION = ROOT / "showcases/vdes/constellation"
 SWARM = ROOT / "showcases/maritimeswarm"
-NATIVE = {
-    "unit": (r"/(?:Acoustic|Ais|BonnMotion|Bundle|ExternalSegmentMobility|ImportedAcoustic|ImportedGeneratedAcoustic|"
-             r"Janus|LossyTwoRayInterference|Marine|Maritime|NativeRangeDbr|OceanCurrentMobility|Optical|RuntimeDepth|"
-             r"RuntimeMobile|RuntimePosition|RuntimeRange|SphericalEarthDiffraction|Synthetic|Underwater|Vde|"
-             r"WirelessSignalInspection)[^/]*\.test$"),
-    "protocol": r"^tests/protocol/(?:acoustic|acousticfama|ais|dtn|janus|maritime|ranging|underwaterrouting|vdes)$",
-}
-NATIVE["module"] = NATIVE["unit"]
 SUITES = ["python", "tutorial", "integration", "extensions", "missions", "contacts", "native", "benchmark", "scale", "live"]
 STUDIES = {
     "navigation": (
@@ -190,7 +182,7 @@ class Suite:
         if not inis:
             inis.append(folder / "omnetpp.ini")
             overrides.extend(("-f", str(inis[0])))
-        command = [str(ROOT / "bin/inet"), "--" + self.mode, "-u", "Cmdenv",
+        command = [str(ROOT / "bin/ardora"), "--" + self.mode, "-u", "Cmdenv",
                    "-c", config, "-r", "0", f"--seed-set={seed}", f"--result-dir={directory}",
                    *overrides]
         rss = directory / "peak-kib.txt"
@@ -377,17 +369,12 @@ class Suite:
     def native(self, select_only):
         for category in ("unit", "module", "protocol"):
             path = self.output / f"{category}.json"
-            command = [f"opp_run_{category}_tests", "--load", "./inet.opp", "-p", "inet",
-                       "-m", self.mode, "--no-build", "-w" if category == "protocol" else "-f",
-                       NATIVE[category], "--result-file", str(path)]
-            if select_only:
-                command.append("--dry-run")
-            run_command(command, ROOT, self.output / f"{category}.log")
-            results = json.loads(path.read_text())["results"]
-            require(results and all(r["expected"] and
-                    (r["reason"] == "Dry run" if select_only else r["result"] in ("PASS", "FAIL"))
-                    for r in results), f"empty, skipped or unexpected native outcome in {path}")
-            print(f"{category} {len(results)} files " + ("selected" if select_only else "executed"))
+            files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "tests" / category).rglob("*.test"))
+            require(files, f"No {category} tests found")
+            path.write_text(json.dumps({"selected": files}, indent=2))
+            if not select_only:
+                run_command(["env", f"MODE={self.mode}", "tests/run-test", *files], ROOT, self.output / f"{category}.log")
+            print(f"{category} {len(files)} files " + ("selected" if select_only else "executed"))
 
     def python(self, live):
         folders = {ROOT / "examples/aisnmea"} if live else {HERE}
@@ -508,7 +495,7 @@ def load_study_bundle(root, name, groups, mode):
         campaigns.append(rows)
         directories.append(directory)
         if original:
-            campaign_env = dict(env, binary_sha256=env["files"]["src/libINET.so"],
+            campaign_env = dict(env, binary_sha256=env["files"]["src/libARDORA.so"],
                                 feature_state_sha256=env["files"][".oppfeaturestate"])
             inputs.update(env["tracked_input_hashes"])
         else:
@@ -618,19 +605,21 @@ def main():
             or set(args.suites) >= {"native", "select"}):
         parser.error("choose distinct suites, use all alone and select separately from native")
     suites = SUITES if args.suites == ["all"] else args.suites
-    if Path(os.environ.get("INET_ROOT", "")).resolve() != ROOT or not os.environ.get("INET_ROOT"):
-        parser.error("source the OMNeT++ and this checkout's INET setenv scripts")
+    if Path(os.environ.get("ARDORA_ROOT", "")).resolve() != ROOT or not os.environ.get("ARDORA_ROOT"):
+        parser.error("source the OMNeT++, INET and ARDORA setenv scripts")
     if args.output:
         args.output.mkdir(parents=True)
     output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="inet-maritime-"))
     print(f"Outputs in {output}", flush=True)
     os.environ.setdefault("MPLCONFIGDIR", str(output / "matplotlib"))
-    library = ROOT / "src" / ("libINET_dbg.so" if args.mode == "debug" else "libINET.so")
+    library = ROOT / "src" / ("libARDORA_dbg.so" if args.mode == "debug" else "libARDORA.so")
     metadata = dict(argv=sys.argv, revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                     status=subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True).splitlines(),
                     library=str(library), mode=args.mode)
     with library.open("rb") as stream:
         metadata["sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+    inet_library = Path(os.environ["INET_ROOT"]) / "src" / library.name.replace("ARDORA", "INET")
+    metadata.update(inet_library=str(inet_library), inet_sha256=digest(inet_library))
     (output / "environment.json").write_text(json.dumps(metadata, indent=2))
     if args.jobs < 1:
         parser.error("jobs must be positive")

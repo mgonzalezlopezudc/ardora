@@ -22,7 +22,7 @@ def run_series(mode, directory, results, series):
     for config, count in series.items():
         log = results / f"{config}.log"
         with log.open("w") as output:
-            result = subprocess.run(["inet", f"--{mode}", "-u", "Cmdenv", "-c", config,
+            result = subprocess.run(["ardora", f"--{mode}", "-u", "Cmdenv", "-c", config,
                                      f"--result-dir={results}"], cwd=directory,
                                     stdout=output, stderr=subprocess.STDOUT)
         require(result.returncode == 0, f"{config} failed, see {log}")

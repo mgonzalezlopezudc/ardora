@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.vdes.aiscoexistence;
+package ardora.showcases.vdes.aiscoexistence;
 
-import inet.applications.ais.measurement.AisMeasurementObserver;
-import inet.examples.vdes.VdesHarbor;
-import inet.node.ais.AisVessel;
+import ardora.applications.ais.measurement.AisMeasurementObserver;
+import ardora.examples.vdes.VdesHarbor;
+import ardora.node.ais.AisVessel;
 
 // Record AIS receptions at a vessel while it uses the other VDES services.
 network VdesAisReception extends VdesHarbor

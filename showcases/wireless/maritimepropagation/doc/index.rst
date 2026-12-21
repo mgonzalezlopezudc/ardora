@@ -110,7 +110,7 @@ with seed set 0.
 
    runs=$(mktemp -d)
    for c in FreeSpace LossyFlatSea SphericalEarth; do
-       inet --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs" || exit 1
+       ardora --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs" || exit 1
    done
    opp_scavetool export -F CSV-R -o "$runs/power.csv" \
        -f 'module =~ MaritimePropagation.receiver AND name =~ "desiredSignalPower:vector"' "$runs"/*.vec

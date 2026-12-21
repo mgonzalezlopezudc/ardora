@@ -1,3 +1,3 @@
-package inet.tutorials.maritime;
+package ardora.tutorials.maritime;
 
 @license(LGPL);

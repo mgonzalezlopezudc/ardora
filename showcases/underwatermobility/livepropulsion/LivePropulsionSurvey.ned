@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.underwatermobility.livepropulsion;
+package ardora.showcases.underwatermobility.livepropulsion;
 
-import inet.mobility.single.UnderwaterMissionMobility;
-import inet.power.consumer.SurveyPropulsionEnergyConsumer;
+import ardora.mobility.single.UnderwaterMissionMobility;
+import ardora.power.consumer.SurveyPropulsionEnergyConsumer;
 import inet.power.storage.SimpleEpEnergyStorage;
 
 // Answers a sampling request after a configured delay so the mission can leave the

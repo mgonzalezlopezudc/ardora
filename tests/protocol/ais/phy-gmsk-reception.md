@@ -52,7 +52,7 @@ adjacent-channel RF effects require other evidence.
 Run from the repository root with Python, NumPy 2.5.3 and SciPy 1.18.1.
 The [reference manifest](gmsk-reference.json) records the seeds, input
 vectors, counts, confidence intervals and fitted knots. The
-[generator](generate_gmsk_reference.py) writes the [compiled table](../../../src/inet/physicallayer/wireless/ais/AisGmskData.h)
+[generator](generate_gmsk_reference.py) writes the [compiled table](../../../src/ardora/physicallayer/wireless/ais/AisGmskData.h)
 and can also regenerate the header from the manifest with `--reuse`. Reuse
 checks the waveform settings, trial schedule, encoded lengths, count bounds,
 and sensitivity anchor. It refits the saved observations and recomputes the
@@ -62,7 +62,7 @@ for byte with the versions above.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 tests/protocol/ais/generate_gmsk_reference.py \
-    --jobs 6 --header src/inet/physicallayer/wireless/ais/AisGmskData.h
+    --jobs 6 --header src/ardora/physicallayer/wireless/ais/AisGmskData.h
 ```
 
 ## Replay a complete calibration manifest
@@ -74,7 +74,7 @@ replay_dir="$(mktemp -d)"
 python3 tests/protocol/ais/generate_gmsk_reference.py --reuse \
     --manifest tests/protocol/ais/gmsk-reference.json \
     --header "$replay_dir/AisGmskData.h"
-cmp "$replay_dir/AisGmskData.h" src/inet/physicallayer/wireless/ais/AisGmskData.h
+cmp "$replay_dir/AisGmskData.h" src/ardora/physicallayer/wireless/ais/AisGmskData.h
 ```
 
 Reuse consumes complete saved reference observations and derived metadata.

@@ -4,7 +4,7 @@ departure, exclusive expiry, estimate replacement and withdrawal, and restart.
 
 %file: observer.cc
 #include "../../DbrLiveTestSupport.h"
-#include "inet/applications/underwaterrouting/UnderwaterForwarder.h"
+#include "ardora/applications/underwaterrouting/UnderwaterForwarder.h"
 
 using namespace dbrtest;
 
@@ -146,7 +146,7 @@ import inet.common.SimpleModule;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 simple LiveDbrDepthWireProbe extends SimpleModule like IApp
 {

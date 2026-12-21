@@ -45,7 +45,7 @@ assert samples[3 * ticks].prediction_longitude > 0.01
 %file: test.cc
 
 #include "inet/common/packet/Packet.h"
-#include "inet/linklayer/ais/AisMessage_m.h"
+#include "ardora/linklayer/ais/AisMessage_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
 using namespace inet;
@@ -94,7 +94,7 @@ Define_Module(TrackingObservationDriver);
 
 %file: test.ned
 
-import inet.showcases.ais.trafficdensity.AisTrafficDensity;
+import ardora.showcases.ais.trafficdensity.AisTrafficDensity;
 
 simple TrackingObservationDriver
 {

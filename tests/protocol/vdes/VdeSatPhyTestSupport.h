@@ -3,17 +3,17 @@
 #ifndef __INET_VDESATPHYTESTSUPPORT_H
 #define __INET_VDESATPHYTESTSUPPORT_H
 
-#include "inet/applications/ais/AisReporting.h"
+#include "ardora/applications/ais/AisReporting.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/geometry/common/Wgs84.h"
-#include "inet/linklayer/vdes/sat/VdeSatFrameCodec.h"
+#include "ardora/linklayer/vdes/sat/VdeSatFrameCodec.h"
 #include "inet/mobility/contract/IMobility.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarReceptionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
-#include "inet/physicallayer/wireless/vdes/VdesModeReq_m.h"
-#include "inet/physicallayer/wireless/vdes/VdeSatellitePathLoss.h"
+#include "ardora/physicallayer/wireless/vdes/VdesModeReq_m.h"
+#include "ardora/physicallayer/wireless/vdes/VdeSatellitePathLoss.h"
 
 namespace inet::vdes::test {
 

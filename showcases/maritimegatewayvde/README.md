@@ -33,7 +33,7 @@ segment carries the object's original generation time. The shore app
 reassembles the object and checks its CRC and age.
 
 ```sh
-inet --debug -u Cmdenv -f bulk-observatory.ini -c BulkTer
+ardora --debug -u Cmdenv -f bulk-observatory.ini -c BulkTer
 ```
 
 Use the other configuration names to run the shore expiry and unbound

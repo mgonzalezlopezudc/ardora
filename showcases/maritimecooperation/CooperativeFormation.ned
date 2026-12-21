@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritimecooperation;
+package ardora.showcases.maritimecooperation;
 
-import inet.applications.underwatercooperation.CooperativePositionProbe;
+import ardora.applications.underwatercooperation.CooperativePositionProbe;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 network CooperativeFormation
 {

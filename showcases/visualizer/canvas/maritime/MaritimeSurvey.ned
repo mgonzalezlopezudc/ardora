@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.visualizer.canvas.maritime;
+package ardora.showcases.visualizer.canvas.maritime;
 
 import inet.mobility.contract.IMobility;
-import inet.visualizer.canvas.scene.MaritimeCanvasVisualizer;
+import ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer;
 
 module SurveyContact
 {

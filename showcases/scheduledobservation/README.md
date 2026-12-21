@@ -30,7 +30,7 @@ run the fixed seed in the matching build mode:
 ```sh
 result_dir=$(mktemp -d)
 for config in DbrLive NoRelay NoFix; do
-    inet --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
+    ardora --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
 done
 python3 summarize.py "$result_dir"
 ```

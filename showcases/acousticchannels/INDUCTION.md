@@ -18,7 +18,7 @@ The dashed line shows its 100 pW threshold.
 
 The [packet study](induction.ini) reuses the stationary radio positions
 and packet source from the acoustic comparison. It selects a generic
-radio medium with [InductionPathLoss](../../src/inet/physicallayer/wireless/induction/InductionPathLoss.cc).
+radio medium with [InductionPathLoss](../../src/ardora/physicallayer/wireless/induction/InductionPathLoss.cc).
 The transmitter sends 204 payload bits and a 96-bit header at 1 kbps at
 1, 6 and 11 s. Each frame occupies 300 ms.
 

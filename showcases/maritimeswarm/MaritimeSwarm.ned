@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritimeswarm;
+package ardora.showcases.maritimeswarm;
 
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.linklayer.vdes.ter.VdeTerMac;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.linklayer.vdes.ter.VdeTerMac;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.opticalradio.OpticalRadioMedium;
-import inet.visualizer.osg.scene.MaritimeOsgVisualizer;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium;
+import ardora.visualizer.osg.scene.MaritimeOsgVisualizer;
 
 module SwarmDtnBuoy extends StandardHost
 {

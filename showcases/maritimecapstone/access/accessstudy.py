@@ -21,7 +21,7 @@ def choose_access(offered, unique, minimum_delivery):
 
 def simulate(folder, mode, config, seed, sources=None):
     folder.mkdir(parents=True, exist_ok=False)
-    args = ["inet", "--" + mode, "-u", "Cmdenv", "-f", "access.ini", "-c", config,
+    args = ["ardora", "--" + mode, "-u", "Cmdenv", "-f", "access.ini", "-c", config,
             "-r", "0", f"--seed-set={seed}", f"--result-dir={folder}"]
     if sources == 1:
         args += ["--*.srcB.app[0].recordCount=0", "--*.srcC.app[0].recordCount=0"]

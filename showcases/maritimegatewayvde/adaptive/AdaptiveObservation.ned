@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-package inet.showcases.maritimegatewayvde.adaptive;
+package ardora.showcases.maritimegatewayvde.adaptive;
 
-import inet.applications.maritimevderecording.MarineBearerRecorder;
+import ardora.applications.maritimevderecording.MarineBearerRecorder;
 import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
-import inet.node.vdes.VdesShoreStation;
-import inet.node.vdes.VdesSatellite;
-import inet.node.vdes.VdesVessel;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.opticalradio.OpticalRadioMedium;
-import inet.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
 
 // Exposes the gateway application's terrestrial and satellite service gates for
 // connection to the vessel's two VDE MACs.

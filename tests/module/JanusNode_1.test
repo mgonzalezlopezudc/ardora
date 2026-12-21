@@ -4,7 +4,7 @@ The listener is 150 m above the transmitting sensor.
 
 %file: observer.cc
 #include "inet/common/Simsignals.h"
-#include "inet/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
 using namespace inet;
@@ -53,8 +53,8 @@ class JanusNodeObserver : public cSimpleModule, public cListener
 Define_Module(JanusNodeObserver);
 
 %file: test.ned
-import inet.node.janus.JanusNode;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 simple JanusNodeObserver
 {

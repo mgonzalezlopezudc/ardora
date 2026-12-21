@@ -16,7 +16,7 @@ baseline bytes.
 Run `JanusObservation` using an INET build with
 `MaritimeJanusGatewayShowcases` enabled. The configuration supplies five
 repetitions with seeds 0 through 4. To run just the first repetition from
-this directory, use `inet -u Cmdenv -c JanusObservation -r 0` after sourcing
+this directory, use `ardora -u Cmdenv -c JanusObservation -r 0` after sourcing
 the INET environment. The buoy gateway records ingress, admission, and
 local submission. The independent shore sink records unique arrivals and
 observation delay.

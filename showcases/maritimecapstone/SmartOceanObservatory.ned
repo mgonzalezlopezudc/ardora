@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritimecapstone;
+package ardora.showcases.maritimecapstone;
 
-import inet.applications.maritime.MarineObservationRecorder;
+import ardora.applications.maritime.MarineObservationRecorder;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.opticalradio.OpticalRadioMedium;
-import inet.showcases.vdes.constellation.VdesConstellationDtn;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium;
+import ardora.showcases.vdes.constellation.VdesConstellationDtn;
 
 // The buoy gateway is attached to ship[0]'s VDE-SAT service. The sensor,
 // vehicle and buoy transducers use a local Cartesian frame. The VDE radios

@@ -176,7 +176,7 @@ Enable ``UnderwaterForwarding`` and run from ``showcases/underwaterrouting``.
 
    result_dir=$(mktemp -d)
    for config in FloodingSparse DbrSparse VbfSparse FloodingDense DbrDense VbfDense FloodingVoid DbrVoid VbfVoid; do
-       inet --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
+       ardora --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
    done
    python3 summarize.py "$result_dir"
 
@@ -221,7 +221,7 @@ relay out of range prevents delivery as expected.
 
 .. code-block:: sh
 
-   inet --debug -u Cmdenv -f aodv.ini -c AodvAcoustic -r 0
+   ardora --debug -u Cmdenv -f aodv.ini -c AodvAcoustic -r 0
 
 The :download:`README <../README.md>` includes the full set of AODV controls and
 the summary command.

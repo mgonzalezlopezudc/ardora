@@ -5,8 +5,8 @@ Check the tick-exact Message 8 deadline, static-report preemption, receive-slot 
 
 %includes:
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/ais/AisMac.h"
-#include "inet/linklayer/ais/AisSocket.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/ais/AisSocket.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include <tuple>
 
@@ -266,10 +266,10 @@ import inet.applications.contract.IApp;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.common.scenario.ScenarioManager;
 import inet.mobility.static.StationaryMobility;
-import inet.node.ais.AisVessel;
-import inet.node.ais.AisShoreStation;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisVessel;
+import ardora.node.ais.AisShoreStation;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple ArbitrationProbe like IApp
 {

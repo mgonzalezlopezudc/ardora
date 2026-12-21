@@ -10,7 +10,7 @@ simtime-resolution = ns
 #define REQUIRE(...) do { if (!(__VA_ARGS__)) throw omnetpp::cRuntimeError("Check failed at line %d: %s", __LINE__, #__VA_ARGS__); } while (false)
 
 #include <limits>
-#include "inet/applications/maritime/MarineBearerSelection.h"
+#include "ardora/applications/maritime/MarineBearerSelection.h"
 
 %activity:
 using namespace inet;

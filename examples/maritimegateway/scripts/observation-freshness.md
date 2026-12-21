@@ -59,7 +59,7 @@ an OMNeT++ string expression and keeps the captures with the result files.
 ```sh
 result_dir=$(mktemp -d)
 for config in NumericEverySample NumericThreshold; do
-    inet --debug -u Cmdenv -f numeric-workload.ini -c "$config" -r 0 \
+    ardora --debug -u Cmdenv -f numeric-workload.ini -c "$config" -r 0 \
         --result-dir="$result_dir" \
         "--*.recorder.outputFile=\"$result_dir/$config.csv\"" || exit 1
     python3 scripts/observation_freshness.py "$result_dir/$config.csv" \

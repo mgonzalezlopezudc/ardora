@@ -1,5 +1,5 @@
 %description:
-Run a prepared depth track through the production BonnMotionMobility module.
+Run a prepared depth track through the production MarineTraceMobility module.
 Sample positions and velocities between updates, at knots, and after the
 track ends.
 
@@ -48,7 +48,7 @@ class UnderwaterTrackChecks : public cSimpleModule
 Define_Module(UnderwaterTrackChecks);
 
 %file: test.ned
-import inet.mobility.single.BonnMotionMobility;
+import ardora.mobility.single.MarineTraceMobility;
 simple UnderwaterTrackChecks
 {
     parameters:
@@ -57,7 +57,7 @@ simple UnderwaterTrackChecks
 network UnderwaterTrackMobilityFixture
 {
     submodules:
-        mobility: BonnMotionMobility;
+        mobility: MarineTraceMobility;
         checks: UnderwaterTrackChecks;
 }
 

@@ -35,7 +35,7 @@ the release INET library built, run:
 config="$(mktemp --suffix=.ini)"
 printf 'include %s/omnetpp.ini\n\n[Config GeneratedPasses]\nextends = ConstellationObservation\n' "$PWD" > "$config"
 python3 generate_leo_pass.py --num-sats 4 --duration-s 3600 >> "$config"
-opp_run -u Cmdenv -l ../../../src/INET -n ../../../src:. -c GeneratedPasses "$config"
+ardora --release -u Cmdenv -c GeneratedPasses "$config"
 rm "$config"
 ```
 

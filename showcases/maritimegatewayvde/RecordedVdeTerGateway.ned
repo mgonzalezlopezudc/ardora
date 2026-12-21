@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritimegatewayvde;
+package ardora.showcases.maritimegatewayvde;
 
-import inet.applications.maritime.MarineObservationRecorder;
+import ardora.applications.maritime.MarineObservationRecorder;
 
 // Adds an observation recorder to the terrestrial VDE gateway path for correlating source
 // and sink records.

@@ -19,7 +19,7 @@ echo "Experiment directory: $PWD"
 set -- -I"$root/src" -L"$root/src" -lINET
 if [ "$experiment" = waypoint ]; then
     if ! grep -Fq 'dtn/security/BundleSecurity.o' "$root/src/Makefile"; then
-        cp "$root/src/inet/applications/dtn/security/BundleSecurity.cc" .
+        cp "$root/src/ardora/applications/dtn/security/BundleSecurity.cc" .
     fi
     set -- "$@" -lcrypto
 fi

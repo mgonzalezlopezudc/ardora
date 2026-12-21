@@ -6,14 +6,14 @@ service. Verify the record that informed eligibility is the one submitted.
 #include "../../record-selection-fixture.h"
 
 %file: fixture.ned
-import inet.applications.maritime.MarineObservationSource;
+import ardora.applications.maritime.MarineObservationSource;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
-import inet.node.vdes.VdesShoreStation;
-import inet.node.vdes.VdesVessel;
-import inet.physicallayer.wireless.vdes.VdesRadioMedium;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 simple RecordSelectionSource extends MarineObservationSource
 {

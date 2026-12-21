@@ -6,7 +6,7 @@ Raise channel B later and verify the upper threshold clamp with a stronger burst
 %includes:
 #include "AisTestSupport.h"
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "inet/common/math/Functions.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarNoise.h"
 #include "inet/physicallayer/wireless/common/backgroundnoise/IsotropicScalarBackgroundNoise.h"
@@ -99,9 +99,9 @@ EV << "Observer compiled\n";
 
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.mobility.static.StationaryMobility;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 import inet.queueing.sink.PassivePacketSink;
 import inet.physicallayer.wireless.common.backgroundnoise.IsotropicScalarBackgroundNoise;
 

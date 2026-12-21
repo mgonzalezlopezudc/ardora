@@ -42,8 +42,8 @@ Define_Module(SurveyChecker);
 } // namespace MaritimeCanvasVisualizer_1
 
 %file: test.ned
-import inet.mobility.single.BonnMotionMobility;
-import inet.visualizer.canvas.scene.MaritimeCanvasVisualizer;
+import ardora.mobility.single.MarineTraceMobility;
+import ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer;
 
 simple SurveyChecker
 {
@@ -52,7 +52,7 @@ simple SurveyChecker
 module Diver
 {
     submodules:
-        mobility: BonnMotionMobility;
+        mobility: MarineTraceMobility;
 }
 
 network Test

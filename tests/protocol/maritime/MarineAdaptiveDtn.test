@@ -64,8 +64,8 @@ class AdaptiveDtnObserver : public cSimpleModule, public cListener
 Define_Module(AdaptiveDtnObserver);
 
 %file: fixture.ned
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.linklayer.vdes.ter.VdeTerMac;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.linklayer.vdes.ter.VdeTerMac;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;

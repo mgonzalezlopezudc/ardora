@@ -2,7 +2,7 @@
 Exercise bounded blind replication in the real IPv4 UDP CLA across disconnected diamond contacts.
 
 %file: BundleReplicationProbe.cc
-#include "inet/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 
@@ -118,8 +118,8 @@ Define_Module(BundleReplicationProbe);
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.dtn.BundleUdpCla;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleUdpCla;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
 

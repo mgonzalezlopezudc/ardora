@@ -4,8 +4,8 @@
 #define __INET_VDETERPHYTESTSUPPORT_H
 
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/vdes/ter/VdeTerFrameCodec.h"
-#include "inet/linklayer/vdes/ter/VdeTerSlotMap.h"
+#include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
+#include "ardora/linklayer/vdes/ter/VdeTerSlotMap.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"

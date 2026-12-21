@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.underwaterrouting;
+package ardora.showcases.underwaterrouting;
 
-import inet.applications.underwaterrouting.UnderwaterForwarder;
+import ardora.applications.underwaterrouting.UnderwaterForwarder;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.networklayer.ipv4.RoutingTableRecorder;
 import inet.node.contract.INetworkNode;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 // Records cumulative application submissions and deliveries for the underwater routing
 // comparison.

@@ -3,7 +3,7 @@ Exercise production estimator ingress, geometry, sample expiry, and atomic
 rejection through a bound module in the same event context.
 
 %file: fixture.cc
-#include "inet/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
+#include "ardora/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
 #include <cmath>
 #include <limits>
 
@@ -155,7 +155,7 @@ class EstimatorProbe : public cSimpleModule, public cListener
 Define_Module(EstimatorProbe);
 
 %file: test.ned
-import inet.applications.ranging.exchange.RuntimeRangePositionEstimator;
+import ardora.applications.ranging.exchange.RuntimeRangePositionEstimator;
 simple TestEstimator extends RuntimeRangePositionEstimator { @class(::TestEstimator); }
 simple EstimatorProbe { @class(::EstimatorProbe); }
 network RuntimeRangePositionFixture

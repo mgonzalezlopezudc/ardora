@@ -1,10 +1,10 @@
-import inet.applications.ais.AisReporting;
+import ardora.applications.ais.AisReporting;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.common.lifecycle.NodeStatus;
-import inet.linklayer.vdes.asm.AsmMac;
+import ardora.linklayer.vdes.asm.AsmMac;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.vdes.AsmRadioPort;
-import inet.physicallayer.wireless.vdes.VdesRadioMedium;
+import ardora.physicallayer.wireless.vdes.AsmRadioPort;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 simple DeliveryFixtureMac extends AsmMac
 {

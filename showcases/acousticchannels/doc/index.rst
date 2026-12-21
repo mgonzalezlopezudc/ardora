@@ -125,7 +125,7 @@ environment equipped with the OMNeT++ result API and Matplotlib:
 
    result_dir=$(mktemp -d)
    for config in AnalyticReplay ImportedReplay; do
-       inet --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
+       ardora --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
    done
    python plot_comparison.py "$result_dir" "$result_dir"
 

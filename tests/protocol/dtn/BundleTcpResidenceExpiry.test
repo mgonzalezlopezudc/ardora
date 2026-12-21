@@ -8,9 +8,9 @@ old-connection ACK rejection at restart, and session recovery.
 #include <optional>
 #include <vector>
 
-#include "inet/applications/dtn/BundleEncoding.h"
-#include "inet/applications/dtn/BundleRequest_m.h"
-#include "inet/applications/dtn/Tcpclv4StreamFramer.h"
+#include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/socket/SocketTag_m.h"
@@ -349,9 +349,9 @@ Define_Module(TcpResidenceObserver);
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
-import inet.applications.dtn.BundleExampleEndpoint;
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.dtn.tcpcl.BundleTcpCla;
+import ardora.applications.dtn.BundleExampleEndpoint;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.tcpcl.BundleTcpCla;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;

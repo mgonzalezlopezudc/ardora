@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 //
 
-package inet.showcases.vdes.constellation;
+package ardora.showcases.vdes.constellation;
 
-import inet.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleProtocolAgent;
 import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
-import inet.node.vdes.VdesSatellite;
-import inet.node.vdes.VdesVessel;
-import inet.linklayer.vdes.ter.VdeTerMac;
-import inet.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
-import inet.visualizer.osg.scene.VdesOsgVisualizer;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.linklayer.vdes.ter.VdeTerMac;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+import ardora.visualizer.osg.scene.VdesOsgVisualizer;
 
 // Satellite forwarding validated observations to a ground DTN relay.
 module ConstellationSatellite extends VdesSatellite

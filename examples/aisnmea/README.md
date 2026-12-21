@@ -1,9 +1,9 @@
 # Live AIS NMEA output
 
-Enable the optional AisNmeaLive feature on Linux and build INET. Bind a UDP listener to 127.0.0.1:40001, then run:
+On Linux, enable `NetworkEmulationSupport` in INET and build INET and ARDORA in debug mode. Bind a UDP listener to 127.0.0.1:40001 and run the following command.
 
 ```sh
-inet --debug -u Cmdenv -c LoopbackNmea -r 0
+ardora --debug -u Cmdenv -c LoopbackNmea -r 0
 ```
 
 Each datagram contains one CRLF-terminated NMEA sentence received by the selected ship. The recorder also writes the sentences to `nmea.txt`. Set distinct local and destination ports for independent bridges. The real-time scheduler requires nanosecond or finer simulation resolution. UDP delivery is best effort.
@@ -22,7 +22,7 @@ chart near 52° N, 4.5° E and enable AIS targets. Start OpenCPN's listener
 before running the example from this directory.
 
 ```sh
-inet --debug -u Cmdenv -c LoopbackMultipart -r 0
+ardora --debug -u Cmdenv -c LoopbackMultipart -r 0
 ```
 
 In the AIS target list, expect the base station `001234500` and two Class B

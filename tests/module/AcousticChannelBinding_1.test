@@ -4,7 +4,7 @@ reject duplicate, missing, displaced, display-controlled and moving endpoints.
 
 %file: probe.cc
 #include "inet/common/InitStages.h"
-#include "inet/physicallayer/wireless/acousticimport/AcousticChannelData.h"
+#include "ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h"
 #include "inet/mobility/contract/IMobility.h"
 
 using namespace inet;
@@ -30,8 +30,8 @@ Define_Module(AcousticChannelBindingProbe);
 
 %file: test.ned
 import inet.mobility.contract.IMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.acousticimport.AcousticChannelData;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acousticimport.AcousticChannelData;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 simple AcousticChannelBindingProbe

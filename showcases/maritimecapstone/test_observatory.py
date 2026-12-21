@@ -187,9 +187,9 @@ class ObservatoryTest(unittest.TestCase):
         self.write_results()
         for path in (self.sca, self.vec):
             path.write_text(path.read_text().replace("attr network SmartOceanObservatory",
-                "attr network inet.showcases.maritimecapstone.SmartOceanObservatory"))
+                "attr network ardora.showcases.maritimecapstone.SmartOceanObservatory"))
         read_results(self.directory, "Demo")
-        self.vec.write_text(self.vec.read_text().replace("inet.showcases.maritimecapstone.", "other."))
+        self.vec.write_text(self.vec.read_text().replace("ardora.showcases.maritimecapstone.", "other."))
         with self.assertRaisesRegex(ValueError, "Unexpected run"):
             read_results(self.directory, "Demo")
 

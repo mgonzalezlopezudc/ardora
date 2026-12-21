@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.showcases.janus.battery;
+package ardora.showcases.janus.battery;
 
-import inet.examples.janus.JanusNetwork;
+import ardora.examples.janus.JanusNetwork;
 import inet.power.storage.SimpleEpEnergyStorage;
-import inet.power.consumer.SignalEpEnergyConsumer;
+import ardora.power.consumer.SignalEpEnergyConsumer;
 
 // The detector and decoder share one dedicated battery. The transmitting
 // station has its own supply and the receiver radio represents the detector.

@@ -7,9 +7,9 @@
 
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/ais/AisMac.h"
-#include "inet/linklayer/vdes/ter/VdeTerFrameCodec.h"
-#include "inet/linklayer/vdes/ter/VdeTerMac.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
+#include "ardora/linklayer/vdes/ter/VdeTerMac.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 

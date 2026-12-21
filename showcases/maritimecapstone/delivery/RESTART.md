@@ -8,7 +8,7 @@ clock keep running.
 
 ## What survives?
 
-Enable `persistentStore` on a [BundleProtocolAgent](../../../src/inet/applications/dtn/BundleProtocolAgent.ned)
+Enable `persistentStore` on a [BundleProtocolAgent](../../../src/ardora/applications/dtn/BundleProtocolAgent.ned)
 to model nonvolatile storage during a simulation. The default is false.
 The module must survive the lifecycle operation. Its retained C++ objects
 model stored state within one run. This does not save a file for a new

@@ -14,8 +14,8 @@ The survey vehicle and logger each have an optical and an acoustic interface. Th
 Run from this directory.
 
 ```sh
-inet -u Cmdenv -c OpticalBearer omnetpp.ini
-inet -u Cmdenv -c AcousticBearer omnetpp.ini
+ardora -u Cmdenv -c OpticalBearer omnetpp.ini
+ardora -u Cmdenv -c AcousticBearer omnetpp.ini
 python3 analyze_survey.py --bearer optical 'results/OpticalBearer-#0.vec'
 python3 analyze_survey.py --bearer acoustic 'results/AcousticBearer-#0.vec'
 python3 -m unittest -v

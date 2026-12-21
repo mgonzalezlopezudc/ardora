@@ -128,7 +128,7 @@ metrics strictly over available samples:
 
    runs=$(mktemp -d)
    for c in ReliableTracking TrackingOutage ManeuveringVessel; do
-       inet --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs" || exit 1
+       ardora --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs" || exit 1
        track=linear.csv
        if [ "$c" = ManeuveringVessel ]; then track=maneuver.csv; fi
        python3 analyze-tracking.py "$runs/$c-0.csv" "$track"

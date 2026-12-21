@@ -83,9 +83,9 @@ snir_db,per
 #include "inet/common/Simsignals.h"
 #include "inet/common/Simsignals_m.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
-#include "inet/linklayer/janus/JanusEmergencyReq_m.h"
-#include "inet/linklayer/janus/JanusHeaderSerializer.h"
-#include "inet/physicallayer/wireless/acousticper/AcousticPerTransmission.h"
+#include "ardora/linklayer/janus/JanusEmergencyReq_m.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/physicallayer/wireless/acousticper/AcousticPerTransmission.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/queueing/contract/IPassivePacketSink.h"
@@ -317,9 +317,9 @@ Define_Module(JanusPerProtocolProbe);
 
 %file: test.ned
 import inet.mobility.static.StationaryMobility;
-import inet.node.janusper.JanusPerNode;
-import inet.physicallayer.wireless.acousticper.AcousticPerMedium;
-import inet.physicallayer.wireless.janusper.JanusPerRadio;
+import ardora.node.janusper.JanusPerNode;
+import ardora.physicallayer.wireless.acousticper.AcousticPerMedium;
+import ardora.physicallayer.wireless.janusper.JanusPerRadio;
 
 simple JanusPerProtocolProbe
 {

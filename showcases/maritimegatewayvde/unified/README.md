@@ -18,7 +18,7 @@ with the OMNeT++ and INET environments active.
 ```sh
 python3 check.py --run release "$(mktemp -d)"
 mkdir -p results
-inet --release -u Cmdenv -c UnifiedSequence -r 0
+ardora --release -u Cmdenv -c UnifiedSequence -r 0
 ```
 
 The checker runs nine configurations for 123 simulated seconds each at

@@ -132,7 +132,7 @@ all four configurations and both receiver models, run:
 .. code-block:: sh
 
    for config in WeakLink TrainingOverlap LateOverlap SeparateChannels; do
-       inet -u Cmdenv -c "$config" -r 0..1
+       ardora -u Cmdenv -c "$config" -r 0..1
    done
 
 Generate the summary chart from the transmitted-report scalars at the sending
@@ -260,7 +260,7 @@ probability, and final outcome:
 
 .. code-block:: sh
 
-   inet --debug -u Cmdenv -c LateOverlap -r 1 \
+   ardora --debug -u Cmdenv -c LateOverlap -r 1 \
        --cmdenv-express-mode=false --cmdenv-log-level=warn \
        '--*.monitor.radio.receiver[*].receiver.cmdenv-log-level=debug'
 

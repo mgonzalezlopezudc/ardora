@@ -41,7 +41,7 @@ with TemporaryDirectory() as output:
 
 %file: test.ned
 
-import inet.showcases.ais.trafficdensity.AisTrafficDensity;
+import ardora.showcases.ais.trafficdensity.AisTrafficDensity;
 
 network ObserverFixture extends AisTrafficDensity {}
 

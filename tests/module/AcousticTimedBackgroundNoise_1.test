@@ -43,7 +43,7 @@ class TimedNoiseProbe : public cSimpleModule
 Define_Module(TimedNoiseProbe);
 
 %file: test.ned
-import inet.physicallayer.wireless.acoustic.AcousticBackgroundNoise;
+import ardora.physicallayer.wireless.acoustic.AcousticBackgroundNoise;
 
 simple TimedNoiseProbe { parameters: @class(::TimedNoiseProbe); }
 network TimedNoiseFixture

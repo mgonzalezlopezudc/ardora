@@ -2,7 +2,7 @@ Rename the VDES shore station type
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Replace ``inet.node.vdes.VdesBaseStation`` with
-``inet.node.vdes.VdesShoreStation`` in imports and type references.
+``ardora.node.vdes.VdesShoreStation`` in imports and type references.
 Change the short type name in submodule declarations, derived modules
 and configuration strings. Keep instance names, gate paths and parameters.
 

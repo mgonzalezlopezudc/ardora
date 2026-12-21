@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.examples.vdes;
+package ardora.examples.vdes;
 
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.node.ais.AisVessel;
-import inet.node.vdes.VdesShoreStation;
-import inet.node.vdes.VdesVessel;
-import inet.physicallayer.wireless.vdes.VdesRadioMedium;
+import ardora.node.ais.AisVessel;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 // Places a VDES fleet and a shore station on one VHF medium. An optional AIS-only vessel
 // lets the scenario include legacy channel use.

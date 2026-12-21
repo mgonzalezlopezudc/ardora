@@ -31,10 +31,10 @@ path. This example selects a bottom bounce with half the power retained.
 *.radioMedium.pathLoss.typename = "AcousticPathLoss"
 ```
 
-The [propagation module](../../src/inet/physicallayer/wireless/acoustic/AcousticSspPropagation.cc)
+The [propagation module](../../src/ardora/physicallayer/wireless/acoustic/AcousticSspPropagation.cc)
 mirrors the transmitter across the selected boundary. The straight
 distance from that image to the receiver equals the sum of both legs.
-The [path-loss module](../../src/inet/physicallayer/wireless/acoustic/AcousticPathLoss.cc)
+The [path-loss module](../../src/ardora/physicallayer/wireless/acoustic/AcousticPathLoss.cc)
 applies spreading and Thorp absorption once over this distance, then
 multiplies the power by the retained fraction. With Doppler enabled the
 image's vertical velocity also reverses. Direct range remains a conservative

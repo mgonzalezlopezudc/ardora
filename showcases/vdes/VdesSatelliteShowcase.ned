@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.vdes;
+package ardora.showcases.vdes;
 
-import inet.examples.vdes.VdesSatelliteHarbor;
+import ardora.examples.vdes.VdesSatelliteHarbor;
 
 // Uses the satellite harbor to study satellite delivery and shared access with
 // terrestrial VDE.

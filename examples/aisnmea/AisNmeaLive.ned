@@ -1,12 +1,12 @@
-package inet.examples.aisnmea;
+package ardora.examples.aisnmea;
 
-import inet.applications.ais.AisNmeaRecorder;
-import inet.applications.aisnmealive.AisNmeaUdpApp;
+import ardora.applications.ais.AisNmeaRecorder;
+import ardora.applications.aisnmealive.AisNmeaUdpApp;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.emulation.transportlayer.udp.ExtLowerUdp;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 // Exports reports from the simulated harbor as NMEA sentences over loopback UDP during a
 // real-time run.

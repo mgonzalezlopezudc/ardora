@@ -4,9 +4,9 @@ same tick, and the final observation deadline at one tick before expiry and at
 equality. Verify duplicate observation suppression across distinct bundle IDs.
 
 %file: MarineDtnObservationProbe.cc
-#include "inet/applications/dtn/BundleProtocolAgent.h"
-#include "inet/applications/dtn/BundleRequest_m.h"
-#include "inet/applications/maritimedtn/MarineDtnLifetime.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/maritimedtn/MarineDtnLifetime.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 
@@ -101,8 +101,8 @@ class MarineDtnObservationProbe : public cSimpleModule, public LifecycleControll
 Define_Module(MarineDtnObservationProbe);
 
 %file: network.ned
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.maritimedtn.MarineDtnObservationSink;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.maritimedtn.MarineDtnObservationSink;
 
 simple MarineDtnObservationProbe
 {

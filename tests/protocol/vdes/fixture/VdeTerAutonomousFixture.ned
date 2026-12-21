@@ -1,9 +1,9 @@
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.mobility.static.StationaryMobility;
-import inet.node.vdes.VdesShoreStation;
-import inet.node.vdes.VdesVessel;
-import inet.physicallayer.wireless.vdes.VdesRadio;
-import inet.physicallayer.wireless.vdes.VdesRadioMedium;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadio;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 channel VdeTerModeControlLoss extends ned.IdealChannel
 {

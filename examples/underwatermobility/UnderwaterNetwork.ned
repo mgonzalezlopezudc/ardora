@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.examples.underwatermobility;
+package ardora.examples.underwatermobility;
 
 import inet.node.inet.StandardHost;
 

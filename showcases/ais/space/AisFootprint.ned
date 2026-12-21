@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.ais.space;
+package ardora.showcases.ais.space;
 
-import inet.applications.ais.AisReporting;
-import inet.applications.ais.measurement.AisMeasurementObserver;
+import ardora.applications.ais.AisReporting;
+import ardora.applications.ais.measurement.AisMeasurementObserver;
 import inet.common.geometry.common.IGeographicCoordinateSystem;
 import inet.environment.contract.IPhysicalEnvironment;
-import inet.linklayer.ais.AisMac;
+import ardora.linklayer.ais.AisMac;
 import inet.mobility.contract.IMobility;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 // Listen on both AIS channels without scheduling any transmissions.
 module AisFootprintMonitor

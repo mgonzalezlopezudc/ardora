@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.examples.ais;
+package ardora.examples.ais;
 
 import inet.common.geometry.common.IGeographicCoordinateSystem;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
 import inet.visualizer.canvas.scene.SceneCanvasVisualizer;
 
 // Combines a shore station and a configurable fleet on one AIS medium. The shared

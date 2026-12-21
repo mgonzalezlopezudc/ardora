@@ -35,7 +35,7 @@ checker requires Python 3. Matplotlib is needed only for the figure.
 
 ```sh
 for config in Quiet Transition Noisy; do
-    inet -u Cmdenv -c "$config"
+    ardora -u Cmdenv -c "$config"
 done
 opp_scavetool x results/*.sca -F CSV-R \
     -f 'name =~ "packets:count" OR name =~ "serviceAttempts:count" OR (module =~ **.backgroundNoise AND name =~ power)' \

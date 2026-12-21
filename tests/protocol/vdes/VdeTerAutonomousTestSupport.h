@@ -4,8 +4,8 @@
 #define __INET_VDETERAUTONOMOUSTESTSUPPORT_H
 
 #include "VdeTerShortTestSupport.h"
-#include "inet/linklayer/vdes/ter/VdeTerMessageSerializer.h"
-#include "inet/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+#include "ardora/linklayer/vdes/ter/VdeTerMessageSerializer.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 
 namespace inet::vdes::test {

@@ -12,7 +12,7 @@ def main():
         for config in ("PointToPoint", "SharedChannel", "StaticRelay"):
             for run in (0, 1):
                 result = subprocess.run(
-                    ["inet", "--debug", "-u", "Cmdenv", "-f", "omnetpp.ini",
+                    ["ardora", "--debug", "-u", "Cmdenv", "-f", "omnetpp.ini",
                      "-c", config, "-r", str(run), "--cmdenv-express-mode=false",
                      "--result-dir=" + directory,
                      "--output-scalar-file=${resultdir}/${configname}-${runnumber}.sca"],

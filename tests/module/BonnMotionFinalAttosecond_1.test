@@ -3,12 +3,12 @@ Verify final-knot handling at 9 seconds with attosecond resolution. The
 terminal sentinel must not participate in SimTime subtraction.
 
 %file: probe.cc
-#include "inet/mobility/single/BonnMotionMobility.h"
+#include "ardora/mobility/single/MarineTraceMobility.h"
 #include "inet/common/InitStages.h"
 
 using namespace inet;
 
-class FinalPlayback : public BonnMotionMobility {};
+class FinalPlayback : public MarineTraceMobility {};
 Define_Module(FinalPlayback);
 
 class FinalChecks : public cSimpleModule
@@ -36,8 +36,8 @@ class FinalChecks : public cSimpleModule
 Define_Module(FinalChecks);
 
 %file: test.ned
-import inet.mobility.single.BonnMotionMobility;
-simple FinalPlayback extends BonnMotionMobility
+import ardora.mobility.single.MarineTraceMobility;
+simple FinalPlayback extends MarineTraceMobility
 {
     parameters:
         @class(::FinalPlayback);

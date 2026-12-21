@@ -2,9 +2,9 @@
 Check duplicate and conflict dispositions over two native TCPCL sessions.
 
 %file: PreviousNodePeer.cc
-#include "inet/applications/dtn/BundleEncoding.h"
-#include "inet/applications/dtn/BundleProtocolAgent.h"
-#include "inet/applications/dtn/Tcpclv4StreamFramer.h"
+#include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+#include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/networklayer/common/L3AddressResolver.h"
@@ -165,8 +165,8 @@ Define_Module(PreviousNodePeer);
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.dtn.tcpcl.BundleTcpCla;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.tcpcl.BundleTcpCla;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.acousticmobilereplay;
+package ardora.showcases.acousticmobilereplay;
 
 // Records offered packet sequence numbers alongside mobile replay results so missing
 // deliveries can be identified.

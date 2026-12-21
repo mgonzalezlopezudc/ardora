@@ -16,7 +16,7 @@ Only StraightGradient and UpwardRay isolate the effect of path shape.
 ## What changes in the radio
 
 The existing linear model integrates inverse speed along a straight
-segment. With `refract = true`, the [propagation module](../../src/inet/physicallayer/wireless/acoustic/AcousticSspPropagation.cc)
+segment. With `refract = true`, the [propagation module](../../src/ardora/physicallayer/wireless/acoustic/AcousticSspPropagation.cc)
 uses a direct circular arc. For endpoint separation D, endpoint speeds
 c₁ and c₂, and constant nonzero gradient g, travel time in seconds is
 

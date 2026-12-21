@@ -1,6 +1,6 @@
 # JANUS underwater communication
 
-Run `inet -u Cmdenv -c PointToPoint` from this directory. The scenarios use the original JANUS frequency band and an unextended baseline message.
+Run `ardora -u Cmdenv -c PointToPoint` from this directory. The scenarios use the original JANUS frequency band and an unextended baseline message.
 
 | Config | What to observe |
 | --- | --- |

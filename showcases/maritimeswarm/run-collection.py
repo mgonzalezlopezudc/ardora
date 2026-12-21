@@ -134,7 +134,7 @@ def main():
     energy = {}
     for case in CASES:
         with (directory / f"{case}.log").open("w") as log:
-            subprocess.run(["inet", "--" + args.mode, "-u", "Cmdenv", "-f", "collection.ini", "-f",
+            subprocess.run(["ardora", "--" + args.mode, "-u", "Cmdenv", "-f", "collection.ini", "-f",
                             str(ini), "-c", case, "-r", "0", f"--result-dir={directory}"], check=True,
                            cwd=HERE, stdout=log, stderr=subprocess.STDOUT)
         energy[case] = verify(directory, case, assignments, scenario)

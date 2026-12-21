@@ -26,7 +26,7 @@ directory with a matching mode:
 ```sh
 result_dir=$(mktemp -d)
 for config in DbrIdeal DbrReplayBias DbrLive; do
-    inet --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
+    ardora --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
 done
 python3 ../underwaterrouting/summarize.py --runtime-estimates "$result_dir"
 ```

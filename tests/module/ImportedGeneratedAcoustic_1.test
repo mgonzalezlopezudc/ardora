@@ -64,8 +64,8 @@ class GeneratedAcousticProbe : public cListener
 %file: TestNetwork.ned
 import inet.mobility.contract.IMobility;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium;
-import inet.physicallayer.wireless.acousticimport.MobileAcousticMobility;
+import ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium;
+import ardora.physicallayer.wireless.acousticimport.MobileAcousticMobility;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 simple GeneratedAcousticSink

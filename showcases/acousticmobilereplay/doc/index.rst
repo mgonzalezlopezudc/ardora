@@ -122,8 +122,8 @@ Enable ``MobileAcousticReplayShowcase`` and run from
 
 .. code-block:: sh
 
-   inet -u Cmdenv -c Imported -r 0
-   inet -u Cmdenv -c Analytical -r 0
+   ardora -u Cmdenv -c Imported -r 0
+   ardora -u Cmdenv -c Analytical -r 0
    python3 check_replay.py results
 
 Results
@@ -179,7 +179,7 @@ motion:
    runs=$(mktemp -d)
    for c in AnalyticFixedReplay GeneratedFixedReplay AnalyticMovingReplay GeneratedMovingReplay; do
        mkdir "$runs/$c"
-       inet --release -u Cmdenv -f generated.ini -c "$c" -r 0 --result-dir="$runs/$c" || exit 1
+       ardora --release -u Cmdenv -f generated.ini -c "$c" -r 0 --result-dir="$runs/$c" || exit 1
    done
    python3 ../acousticchannels/plot_comparison.py --generated "$runs" --output "$runs/plots"
 

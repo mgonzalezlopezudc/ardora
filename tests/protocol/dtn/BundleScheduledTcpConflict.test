@@ -4,9 +4,9 @@ concurrently. TCP initializes either before the agent and UDP adapter or after b
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.dtn.BundleUdpCla;
-import inet.applications.dtn.tcpcl.BundleTcpCla;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleUdpCla;
+import ardora.applications.dtn.tcpcl.BundleTcpCla;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
 

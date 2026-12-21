@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.examples.acousticnetwork;
+package ardora.examples.acousticnetwork;
 
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 // Places two transmitting sensors and a common sink on one acoustic medium so their
 // transmissions can overlap at the receiver.

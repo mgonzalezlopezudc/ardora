@@ -114,7 +114,7 @@ From ``showcases/vdes``, run the seed set 1 scenario:
 
 .. code-block:: sh
 
-   inet --debug -u Cmdenv -c TerrestrialCoverage -r 0
+   ardora --debug -u Cmdenv -c TerrestrialCoverage -r 0
 
 .. figure:: qtenv.webp
    :alt: Qtenv shows a coastal station and three vessels.

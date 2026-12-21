@@ -10,7 +10,7 @@ separately from unique application delivery.
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/acousticfama/AcousticFamaFrameCodec.h"
+#include "ardora/linklayer/acousticfama/AcousticFamaFrameCodec.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/physicallayer/wireless/generic/GenericPhyHeader_m.h"
@@ -260,7 +260,7 @@ Define_Module(SlottedFamaRetryProbe);
 import inet.mobility.static.StationaryMobility;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 simple SlottedFamaRetryProbe

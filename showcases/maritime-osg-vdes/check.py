@@ -9,7 +9,7 @@ import tempfile
 
 def trace(config, directory):
     command = [
-        "inet", "--release", "-u", "Cmdenv", "-c", config, "-r", "0",
+        "ardora", "--release", "-u", "Cmdenv", "-c", config, "-r", "0",
         "--cmdenv-express-mode=false", "--cmdenv-event-banners=false",
         "--cmdenv-log-prefix=[%t|%d] ", "--result-dir=" + directory,
         # Exercise refreshDisplay without interpolating sub-picosecond steps.

@@ -5,8 +5,8 @@ Exercise production Message 8 multi-slot RATDMA, deadlines, complete-span eligib
 
 %includes:
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/ais/AisMac.h"
-#include "inet/linklayer/ais/AisSocket.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/ais/AisSocket.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
 %global:
@@ -402,10 +402,10 @@ EV << "Multi-slot RATDMA probe compiled\n";
 %file: test.ned
 import inet.applications.contract.IApp;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple MultiSlotProbe like IApp
 {

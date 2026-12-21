@@ -1,10 +1,10 @@
 import inet.common.lifecycle.NodeStatus;
 import inet.common.scenario.ScenarioManager;
-import inet.linklayer.vdes.asm.AsmMac;
+import ardora.linklayer.vdes.asm.AsmMac;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.vdes.AsmRadioPort;
-import inet.physicallayer.wireless.vdes.VdesRadio;
-import inet.physicallayer.wireless.vdes.VdesRadioMedium;
+import ardora.physicallayer.wireless.vdes.AsmRadioPort;
+import ardora.physicallayer.wireless.vdes.VdesRadio;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 simple AccessProbe
 {

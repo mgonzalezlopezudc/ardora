@@ -32,7 +32,7 @@ flowchart LR
     R -->|"Sleep interrupts packet"| S
 ```
 
-*Figure 2. States used by this experiment.* The [schedule controller](../../src/inet/physicallayer/wireless/acoustic/AcousticListenSchedule.cc)
+*Figure 2. States used by this experiment.* The [schedule controller](../../src/ardora/physicallayer/wireless/acoustic/AcousticListenSchedule.cc)
 issues commands at absolute simulation times. INET's radio controls
 switching and reception. Its state-based energy consumer reports power
 to an ideal supply. The example uses explicit synthetic powers and an
@@ -66,7 +66,7 @@ Real timing uncertainty would require a separately justified margin.
 
 ## Use and verify
 
-Add an [AcousticListenSchedule](../../src/inet/physicallayer/wireless/acoustic/AcousticListenSchedule.ned)
+Add an [AcousticListenSchedule](../../src/ardora/physicallayer/wireless/acoustic/AcousticListenSchedule.ned)
 to a dedicated receiving radio initially asleep. Set `radioModule` and
 supply increasing pairs such as `windows = "1.049s 1.45s 6.049s 6.45s"`.
 An empty list leaves the radio asleep. Avoid commands during a transition

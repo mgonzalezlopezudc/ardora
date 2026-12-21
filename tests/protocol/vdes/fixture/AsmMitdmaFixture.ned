@@ -1,6 +1,6 @@
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.vdes.VdesRadio;
-import inet.physicallayer.wireless.vdes.VdesRadioMedium;
+import ardora.physicallayer.wireless.vdes.VdesRadio;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 simple AsmMitdmaProbe
 {

@@ -453,7 +453,7 @@ function ini() {
   const value = id =&gt; $(id).valueAsNumber;
   return [
     &quot;include observatory.ini&quot;, &quot;&quot;, &quot;[Config CustomOcean]&quot;, &quot;extends = Observatory&quot;,
-    &quot;network = inet.showcases.maritimecapstone.SmartOceanObservatory&quot;,
+    &quot;network = ardora.showcases.maritimecapstone.SmartOceanObservatory&quot;,
     &#x27;*.groundRelay.app[0].contacts = &quot;0 &#x27;+value(&quot;start&quot;)+&quot; &quot;+value(&quot;stop&quot;)+&#x27;&quot;&#x27;,
     &#x27;*.groundRelay.app[0].pacingSeconds = &quot;&#x27;+value(&quot;pacing&quot;)+&#x27;&quot;&#x27;,
     &quot;*.shore.app[1].maxRecordAge = &quot;+value(&quot;limit&quot;)+&quot;s&quot;,

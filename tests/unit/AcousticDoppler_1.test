@@ -2,7 +2,7 @@
 Verify opt-in radial-velocity Doppler shift and Lorentzian SNR penalty in AcousticPathLoss.
 
 %file: test.ned
-import inet.physicallayer.wireless.acoustic.AcousticPathLoss;
+import ardora.physicallayer.wireless.acoustic.AcousticPathLoss;
 
 simple AcousticDopplerTestDriver
 {
@@ -24,7 +24,7 @@ network AcousticDopplerTestNetwork
 
 %file: driver.cc
 #include <cmath>
-#include "inet/physicallayer/wireless/acoustic/AcousticPathLoss.h"
+#include "ardora/physicallayer/wireless/acoustic/AcousticPathLoss.h"
 
 using namespace inet;
 using namespace inet::physicallayer;

@@ -15,8 +15,8 @@ Probe departure geometry using GenericRadio, StationaryMobility and the scalar m
 import inet.mobility.static.StationaryMobility;
 import inet.physicallayer.wireless.common.medium.ScalarRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
-import inet.physicallayer.wireless.optical.OpticalPathLoss;
-import inet.physicallayer.wireless.optical.OpticalPropagation;
+import ardora.physicallayer.wireless.optical.OpticalPathLoss;
+import ardora.physicallayer.wireless.optical.OpticalPropagation;
 
 network TestNetwork
 {

@@ -9,7 +9,7 @@ Check the private Slotted FAMA MAC frame bytes, CRC, and admission checks.
 
 #include "inet/common/checksum/Checksum.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/acousticfama/AcousticFamaFrameCodec.h"
+#include "ardora/linklayer/acousticfama/AcousticFamaFrameCodec.h"
 #include "inet/physicallayer/wireless/generic/GenericPhyHeader_m.h"
 #endif
 

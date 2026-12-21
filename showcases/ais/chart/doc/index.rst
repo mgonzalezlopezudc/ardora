@@ -56,7 +56,7 @@ indicators:
 
 .. code-block:: sh
 
-   inet --release -u Qtenv -i images -c SyntheticTraffic -r 0
+   ardora --release -u Qtenv -i images -c SyntheticTraffic -r 0
 
 Zoom out first to locate the shore station and buoy, then zoom in on the two
 vessels northwest of A Coruña—the container-carrying cargo ship and the tanker
@@ -79,7 +79,7 @@ headlessly with vector recording enabled:
 
 .. code-block:: sh
 
-   inet --release -u Cmdenv -c SyntheticTraffic -r 0 \
+   ardora --release -u Cmdenv -c SyntheticTraffic -r 0 \
        '--**.position*.result-recording-modes=default,+vector'
 
 Plot ``positionX``, ``positionY``, and ``positionZ`` (all in meters) for

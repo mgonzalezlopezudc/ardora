@@ -3,7 +3,7 @@ Exercise a real sequential ranging exchange across a stop and restart. A pending
 request is canceled and the restarted sequence returns to the first anchor.
 
 %file: probe.cc
-#include "inet/applications/ranging/SyntheticRangeObservationGroup.h"
+#include "ardora/applications/ranging/SyntheticRangeObservationGroup.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -61,11 +61,11 @@ class MultiAnchorProbe : public cSimpleModule, public cListener
 Define_Module(MultiAnchorProbe);
 
 %file: test.ned
-import inet.applications.ranging.exchange.SyntheticRangingEndpoint;
+import ardora.applications.ranging.exchange.SyntheticRangingEndpoint;
 import inet.clock.model.SettableClock;
 import inet.common.scenario.ScenarioManager;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 simple MultiAnchorProbe { @class(::MultiAnchorProbe); }

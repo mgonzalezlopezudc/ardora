@@ -52,7 +52,7 @@ From this directory, with the debug INET environment loaded:
 ```sh
 result_dir=$(mktemp -d)
 for config in PairedDirect ImportedChannel; do
-    opp_run_dbg -u Cmdenv -l ../../src/INET -n ../../src:../../examples:../../showcases \
+    ardora --debug -u Cmdenv \
       -c "$config" -r 0..4 --result-dir="$result_dir" omnetpp.ini || exit 1
 done
 python3 analyze_pair.py "$result_dir" --plot "$result_dir/comparison.png" > "$result_dir/metrics.csv"

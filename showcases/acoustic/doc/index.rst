@@ -153,7 +153,7 @@ Enable ``AcousticAnalyticalExamples`` and run the four configurations from
 .. code-block:: sh
 
    for config in FixedNoise AmbientNoise CenterFrequency FrequencyResolved; do
-       inet -u Cmdenv -c "$config" -r 0 || exit 1
+       ardora -u Cmdenv -c "$config" -r 0 || exit 1
    done
 
 Results

@@ -68,7 +68,7 @@ Define_Module(UnderwaterPropagationChecks);
 %file: test.ned
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 simple UnderwaterPropagationChecks
 {
     parameters:
@@ -97,7 +97,7 @@ cmdenv-express-mode = false
 *.checks.moving = ${moving=false,true}
 *.source.numWlanInterfaces = 1
 *.sink.numWlanInterfaces = 1
-*.source.mobility.typename = ${mobilityType="StationaryMobility","BonnMotionMobility" ! moving}
+*.source.mobility.typename = ${mobilityType="StationaryMobility","MarineTraceMobility" ! moving}
 *.source.mobility.nodeId = 0
 *.source.mobility.traceFile = "moving.trace"
 *.source.mobility.is3D = true

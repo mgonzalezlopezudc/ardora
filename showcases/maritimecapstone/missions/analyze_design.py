@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from observatory import read_results
 
-NETWORK = "inet.showcases.maritimecapstone.missions.DashboardOceanNetwork"
+NETWORK = "ardora.showcases.maritimecapstone.missions.DashboardOceanNetwork"
 
 
 def main():

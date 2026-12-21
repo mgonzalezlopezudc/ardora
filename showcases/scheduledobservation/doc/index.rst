@@ -153,7 +153,7 @@ observation's 30 s deadline elapses cleanly:
 
    runs=$(mktemp -d)
    for c in DbrLive NoRelay NoFix; do
-       inet --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs" || exit 1
+       ardora --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs" || exit 1
    done
    python3 summarize.py "$runs"
 

@@ -41,7 +41,7 @@ at the third. The close-range induction loop gain exceeds
 sensitivity, but at the first and third positions its power falls
 below sensitivity.
 
-The [application](../../src/inet/applications/underwater/UnderwaterProbeApp.cc)
+The [application](../../src/ardora/applications/underwater/UnderwaterProbeApp.cc)
 uses the original 8-byte echo token, the active probe's remote
 address, port and exclusive deadline. The three destination addresses
 are listed in optical, acoustic and induction order for compatibility

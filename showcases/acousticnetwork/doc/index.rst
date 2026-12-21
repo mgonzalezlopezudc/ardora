@@ -178,8 +178,8 @@ SciPy.
 
 .. code-block:: sh
 
-   inet --debug -u Cmdenv -c Aloha -r 0..29
-   inet --debug -u Cmdenv -c Csma -r 0..29
+   ardora --debug -u Cmdenv -c Aloha -r 0..29
+   ardora --debug -u Cmdenv -c Csma -r 0..29
    python3 analyze.py results --output analysis
 
 Results

@@ -7,7 +7,7 @@ Encode and decode independent Annex 7 field-order vectors for the supported AIS 
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/PacketFilter.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/ais/AisMessageSerializer.h"
+#include "ardora/linklayer/ais/AisMessageSerializer.h"
 
 %global:
 using namespace inet;

@@ -232,7 +232,7 @@ def smoke(output, pattern, mode, horizon, timeout, first_per_ini=False):
     for i, entry in enumerate(selected):
         directory = output / str(i)
         ini = ROOT / entry["ini"]
-        command = [str(ROOT / "bin/inet"), "--"+mode, "-u", "Cmdenv",
+        command = [str(ROOT / "bin/ardora"), "--"+mode, "-u", "Cmdenv",
                    "-f", str(ini), "-c", entry["config"], "-r", "0", "--seed-set=0",
                    f"--result-dir={directory}"]
         if horizon is not None:
@@ -251,7 +251,7 @@ def digest(path):
 
 
 def environment(mode):
-    library = ROOT / "src" / ("libINET_dbg.so" if mode == "debug" else "libINET.so")
+    library = ROOT / "src" / ("libARDORA_dbg.so" if mode == "debug" else "libARDORA.so")
     return dict(schema=1, mode=mode, binary=str(library), binary_sha256=digest(library),
                 revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                 working_tree=subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True).splitlines(),
@@ -415,7 +415,7 @@ def main():
     if args.action == "catalogue":
         value = select_entries(args.match)
     elif args.action in ("smoke", "sensitivity"):
-        require(Path(os.environ.get("INET_ROOT", "")).resolve() == ROOT, "load INET environment")
+        require(Path(os.environ.get("ARDORA_ROOT", "")).resolve() == ROOT, "load INET environment")
         args.output.mkdir()
         provenance = environment(args.mode)
         (args.output / "environment.json").write_text(json.dumps(provenance, indent=2))

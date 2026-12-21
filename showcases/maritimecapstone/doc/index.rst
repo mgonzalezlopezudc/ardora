@@ -35,9 +35,9 @@ loaded:
 
 .. code-block:: shell
 
-   inet --release -u Cmdenv -c HybridDtnPass -r 0
-   inet --release -u Cmdenv -c AcousticOnlyDtnPass -r 0
-   inet --release -u Cmdenv -c Capstone3d -r 0
+   ardora --release -u Cmdenv -c HybridDtnPass -r 0
+   ardora --release -u Cmdenv -c AcousticOnlyDtnPass -r 0
+   ardora --release -u Cmdenv -c Capstone3d -r 0
    python3 analyze_capstone.py results --plot-dir doc
 
 To watch the full 3D seabed-to-shore mission interactively (acoustic
@@ -46,7 +46,7 @@ launch ``Capstone3d`` in Qtenv:
 
 .. code-block:: shell
 
-   inet --release -u Qtenv -c Capstone3d -r 0
+   ardora --release -u Qtenv -c Capstone3d -r 0
 
 Verified Comparison Results
 ---------------------------
@@ -139,7 +139,7 @@ moving relay AUVs:
 .. code-block:: shell
 
    for cfg in MultiHopFama MultiHopTLohi MultiHopVbfLocalized MobileLocalizedVbf MobileUncompensatedVbf MobileLocalized3d; do
-     inet --release -u Cmdenv -c "$cfg" -r 0
+     ardora --release -u Cmdenv -c "$cfg" -r 0
    done
    python3 analyze_capstone.py results --plot-dir doc
 
@@ -189,7 +189,7 @@ the surface buoy sink.
 .. code-block:: shell
 
    for cfg in ContentionUnscheduled ContentionFama ContentionTLohi; do
-     inet --release -u Cmdenv -c "$cfg" -r 0
+     ardora --release -u Cmdenv -c "$cfg" -r 0
    done
    python3 analyze_capstone.py results --plot-dir doc
 

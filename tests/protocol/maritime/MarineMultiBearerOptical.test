@@ -8,7 +8,7 @@ acoustic interface.
 #include <array>
 #include <iostream>
 
-#include "inet/applications/maritime/MarineObservationCodec.h"
+#include "ardora/applications/maritime/MarineObservationCodec.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 #include "inet/networklayer/common/NetworkInterface.h"
@@ -172,11 +172,11 @@ class ObservationBearerProbe : public cSimpleModule, public cListener
 Define_Module(ObservationBearerProbe);
 
 %file: network.ned
-import inet.applications.maritime.MarineObservationRecorder;
+import ardora.applications.maritime.MarineObservationRecorder;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.opticalradio.OpticalRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium;
 
 simple ObservationBearerProbe
 {

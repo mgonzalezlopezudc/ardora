@@ -54,7 +54,7 @@ Enable ``Janus`` and ``JanusExamples``, then run ``PointToPoint`` from
 .. code-block:: sh
 
    cd examples/janus
-   inet --release -u Qtenv -c PointToPoint -r 0
+   ardora --release -u Qtenv -c PointToPoint -r 0
 
 Keep the three distinct intervals clear as you watch the timeline: the initial
 listen (**2.200 s**), the frame transmission (**1.100 s**), and acoustic

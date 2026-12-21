@@ -31,8 +31,8 @@ snir_db,per
 
 %file: test.ned
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acousticper.AcousticPerMedium;
-import inet.physicallayer.wireless.acousticper.AcousticPerRadio;
+import ardora.physicallayer.wireless.acousticper.AcousticPerMedium;
+import ardora.physicallayer.wireless.acousticper.AcousticPerRadio;
 import inet.queueing.source.ActivePacketSource;
 
 network AcousticPerInvalidLength

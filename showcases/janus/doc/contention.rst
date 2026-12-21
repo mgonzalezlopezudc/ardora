@@ -98,7 +98,7 @@ the gap between the last busy sample and sender 1's departure diamond in the
 plot below.
 
 To observe how JANUS handles an unknown noise floor, run
-``inet -u Cmdenv -c AdaptiveBackground -r 0`` from ``showcases/janus``. In that
+``ardora -u Cmdenv -c AdaptiveBackground -r 0`` from ``showcases/janus``. In that
 two-node control with an idle initial observation, ``backgroundEstimate:vector``
 at node 0 settles at about 1 pW at 2.2 s and six frames reach the buoy in 30 s.
 The fixed-background configurations below remove estimator dynamics so that the

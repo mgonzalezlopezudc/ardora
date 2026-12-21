@@ -249,12 +249,12 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 
-import inet.applications.ais.AisReporting;
-import inet.linklayer.ais.AisMac;
+import ardora.applications.ais.AisReporting;
+import ardora.linklayer.ais.AisMac;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
-import inet.physicallayer.wireless.ais.AisReceiver;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
+import ardora.physicallayer.wireless.ais.AisReceiver;
 
 module ObservedAisReceiver extends AisReceiver
 {

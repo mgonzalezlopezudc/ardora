@@ -4,7 +4,7 @@ The source injects a fixed CRC-32C bundle and the downstream TCP observer
 checks the incremented bundle bytes before the native destination delivers.
 
 %file: HopCountWirePeer.cc
-#include "inet/applications/dtn/Tcpclv4StreamFramer.h"
+#include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -178,9 +178,9 @@ Define_Module(HopCountWirePeer);
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
-import inet.applications.dtn.BundleExampleEndpoint;
-import inet.applications.dtn.BundleProtocolAgent;
-import inet.applications.dtn.tcpcl.BundleTcpCla;
+import ardora.applications.dtn.BundleExampleEndpoint;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.tcpcl.BundleTcpCla;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
 

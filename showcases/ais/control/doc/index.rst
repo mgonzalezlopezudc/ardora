@@ -64,11 +64,11 @@ one another's scalar files.
 .. code-block:: sh
 
    out=$(mktemp -d)
-   inet --release -u Cmdenv -c MixedFleet -r 0 --result-dir="$out/base"
-   inet --release -u Cmdenv -c ShoreControl -r 0 --result-dir="$out/both"
+   ardora --release -u Cmdenv -c MixedFleet -r 0 --result-dir="$out/base"
+   ardora --release -u Cmdenv -c ShoreControl -r 0 --result-dir="$out/both"
    for t in 86 130; do
        command=$(grep 'shoreCommands' omnetpp.ini | grep -o "<command time='${t}s'[^>]*/>")
-       inet --release -u Cmdenv -c ShoreControl -r 0 --result-dir="$out/$t" \
+       ardora --release -u Cmdenv -c ShoreControl -r 0 --result-dir="$out/$t" \
            "--*.shore.mac.shoreCommands=xml(\"<commands>$command</commands>\")"
    done
    grep 'reportsTransmitted:count' "$out"/*/*.sca

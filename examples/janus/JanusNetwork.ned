@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.examples.janus;
+package ardora.examples.janus;
 
-import inet.node.janus.JanusNode;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.visualizer.contract.IIntegratedVisualizer;
 
 // Places a configurable set of JANUS nodes on one acoustic medium. Configure the node

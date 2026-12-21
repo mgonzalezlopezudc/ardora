@@ -19,7 +19,7 @@ CASES = {
 def run(mode):
     with tempfile.TemporaryDirectory() as output:
         for name, (start, awake, capacity, announcements, delivered) in CASES.items():
-            command = ["inet", "--"+mode, "-u", "Cmdenv", "-r", "0", "-c", name,
+            command = ["ardora", "--"+mode, "-u", "Cmdenv", "-r", "0", "-c", name,
                        "--result-dir="+output, "--check-signals=true"]
             subprocess.run(command, cwd=Path(__file__).parent, check=True, stdout=subprocess.DEVNULL)
             scalars = {}

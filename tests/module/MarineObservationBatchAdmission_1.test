@@ -104,7 +104,7 @@ class ObservationBatchPeer : public cSimpleModule
 Define_Module(ObservationBatchPeer);
 
 %file: fixture.ned
-import inet.applications.maritime.MarineObservationSink;
+import ardora.applications.maritime.MarineObservationSink;
 
 simple ObservationBatchPeer
 {

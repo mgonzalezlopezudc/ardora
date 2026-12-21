@@ -51,9 +51,9 @@ with tempfile.TemporaryDirectory() as temp:
 %file: test.cc
 
 #include <cmath>
-#include "inet/applications/ais/AisReporting.h"
+#include "ardora/applications/ais/AisReporting.h"
 #include "inet/common/packet/Packet.h"
-#include "inet/linklayer/ais/AisMessage_m.h"
+#include "ardora/linklayer/ais/AisMessage_m.h"
 #include "inet/mobility/contract/IMobility.h"
 
 using namespace inet;
@@ -127,7 +127,7 @@ class ImportedTracksProbe : public cSimpleModule, public cListener
 Define_Module(ImportedTracksProbe);
 
 %file: test.ned
-import inet.examples.ais.ImportedAisFleet;
+import ardora.examples.ais.ImportedAisFleet;
 
 simple ImportedTracksProbe { parameters: @class(::ImportedTracksProbe); }
 network ImportedFixture extends ImportedAisFleet

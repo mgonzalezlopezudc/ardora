@@ -11,7 +11,7 @@ Check whole-frame optical arrival, positive-power threshold and half-open overla
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
-#include "inet/physicallayer/wireless/opticalradio/OpticalRadio.h"
+#include "ardora/physicallayer/wireless/opticalradio/OpticalRadio.h"
 
 %global:
 using namespace inet;
@@ -57,8 +57,8 @@ class OpticalProbeListener : public cListener
 
 %file: TestNetwork.ned
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.opticalradio.OpticalRadio;
-import inet.physicallayer.wireless.opticalradio.OpticalRadioMedium;
+import ardora.physicallayer.wireless.opticalradio.OpticalRadio;
+import ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium;
 
 simple OpticalProbeSink
 {

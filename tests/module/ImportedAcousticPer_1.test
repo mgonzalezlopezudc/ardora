@@ -152,7 +152,7 @@ snir_db,per
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
-#include "inet/physicallayer/wireless/acousticper/AcousticPerReceiver.h"
+#include "ardora/physicallayer/wireless/acousticper/AcousticPerReceiver.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/INarrowbandSignalAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
@@ -330,9 +330,9 @@ class ImportedAcousticPerProbe : public cSimpleModule, public cListener
 Define_Module(ImportedAcousticPerProbe);
 
 %file: test.ned
-import inet.physicallayer.wireless.acousticimport.MobileAcousticMobility;
-import inet.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium;
-import inet.physicallayer.wireless.acousticper.AcousticPerRadio;
+import ardora.physicallayer.wireless.acousticimport.MobileAcousticMobility;
+import ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium;
+import ardora.physicallayer.wireless.acousticper.AcousticPerRadio;
 
 simple ImportedAcousticPerProbe
 {

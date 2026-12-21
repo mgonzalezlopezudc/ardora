@@ -2,8 +2,8 @@
 Bind exactly the declared v2 mobility instances after radio registration, then sample the validated tracks through BonnMotion.
 
 %includes:
-#include "inet/physicallayer/wireless/acousticimport/AcousticChannelData.h"
-#include "inet/physicallayer/wireless/acousticimport/MobileAcousticMobility.h"
+#include "ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h"
+#include "ardora/physicallayer/wireless/acousticimport/MobileAcousticMobility.h"
 
 %file: dataset/a.trace
 0 0 0 -10 12 12 0 -10
@@ -84,8 +84,8 @@ b,a,10,13600,0.00004,0.1,0
   "maxSnapshotAgeSeconds": "5"
 }
 %file: TestNetwork.ned
-import inet.physicallayer.wireless.acousticimport.AcousticChannelData;
-import inet.physicallayer.wireless.acousticimport.MobileAcousticMobility;
+import ardora.physicallayer.wireless.acousticimport.AcousticChannelData;
+import ardora.physicallayer.wireless.acousticimport.MobileAcousticMobility;
 import inet.physicallayer.wireless.common.medium.ScalarRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 

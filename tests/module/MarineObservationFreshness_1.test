@@ -58,9 +58,9 @@ class ObservationFreshnessPeer : public cSimpleModule
 Define_Module(ObservationFreshnessPeer);
 
 %file: fixture.ned
-import inet.applications.maritime.MarineObservationRecorder;
-import inet.applications.maritime.MarineObservationSink;
-import inet.applications.maritime.MarineObservationSource;
+import ardora.applications.maritime.MarineObservationRecorder;
+import ardora.applications.maritime.MarineObservationSink;
+import ardora.applications.maritime.MarineObservationSource;
 
 simple ObservationFreshnessPeer
 {

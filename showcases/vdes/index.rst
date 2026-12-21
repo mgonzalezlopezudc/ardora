@@ -70,10 +70,10 @@ shared-acknowledgment timeline reconstructs exact RF transmission intervals.
    mkdir -p traces
    for config in AsmOffloading SatelliteTransfer SharedChannels SharedChannelsWithAllocation; do
        for run in 0 1; do
-           inet --debug -u Cmdenv -c "$config" -r "$run" > "traces/$config-$run.log" 2>&1
+           ardora --debug -u Cmdenv -c "$config" -r "$run" > "traces/$config-$run.log" 2>&1
        done
    done
-   inet --debug -u Cmdenv -c TerrestrialCoverage -r 0 > traces/TerrestrialCoverage-0.log 2>&1
+   ardora --debug -u Cmdenv -c TerrestrialCoverage -r 0 > traces/TerrestrialCoverage-0.log 2>&1
    python plot-performance.py traces
    python plot-sharing.py traces sharing/doc/shared-acknowledgment.png
 

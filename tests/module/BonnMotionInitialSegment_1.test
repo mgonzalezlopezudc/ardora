@@ -4,18 +4,18 @@ vertical and horizontal segments, terminal hold, a single waypoint and 2D
 compatibility through the production BonnMotion implementation.
 
 %file: probe.cc
-#include "inet/mobility/single/BonnMotionMobility.h"
+#include "ardora/mobility/single/MarineTraceMobility.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 
 using namespace inet;
 
-class InstrumentedPlayback : public BonnMotionMobility
+class InstrumentedPlayback : public MarineTraceMobility
 {
   protected:
     void initializePosition() override
     {
-        BonnMotionMobility::initializePosition();
+        MarineTraceMobility::initializePosition();
         ASSERT(std::isfinite(lastPosition.z));
         ASSERT(std::isfinite(lastVelocity.x));
         ASSERT(std::isfinite(lastVelocity.y));
@@ -118,8 +118,8 @@ Define_Module(InstrumentedPlayback);
 Define_Module(PlaybackChecks);
 
 %file: test.ned
-import inet.mobility.single.BonnMotionMobility;
-simple InstrumentedPlayback extends BonnMotionMobility
+import ardora.mobility.single.MarineTraceMobility;
+simple InstrumentedPlayback extends MarineTraceMobility
 {
     parameters:
         @class(::InstrumentedPlayback);

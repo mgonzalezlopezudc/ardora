@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritime.canvas.vdes;
+package ardora.showcases.maritime.canvas.vdes;
 
-import inet.examples.vdes.VdesHarbor;
-import inet.visualizer.canvas.scene.MaritimeCanvasVisualizer;
+import ardora.examples.vdes.VdesHarbor;
+import ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer;
 
 network CoastalTraffic extends VdesHarbor
 {

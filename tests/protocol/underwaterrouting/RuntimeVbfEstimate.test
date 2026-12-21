@@ -9,7 +9,7 @@ rejection without fallback to static coordinates when unavailable.
 #include <cmath>
 #include <vector>
 
-#include "inet/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
+#include "ardora/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -193,12 +193,12 @@ class RuntimeVbfObserver : public cSimpleModule, public cListener
 Define_Module(RuntimeVbfObserver);
 
 %file: test.ned
-import inet.applications.ranging.exchange.RuntimeRangePositionEstimator;
-import inet.applications.ranging.runtime.RuntimePositionAdapter;
+import ardora.applications.ranging.exchange.RuntimeRangePositionEstimator;
+import ardora.applications.ranging.runtime.RuntimePositionAdapter;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 simple DrivenVbfRangeEstimator extends RuntimeRangePositionEstimator
 {

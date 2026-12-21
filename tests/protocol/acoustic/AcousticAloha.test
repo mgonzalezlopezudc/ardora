@@ -310,7 +310,7 @@ Define_Module(AcousticTestObserver);
 import inet.applications.contract.IApp;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 simple AcousticTestSender like IApp
 {

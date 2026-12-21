@@ -49,8 +49,8 @@ class UnderwaterPropulsionObserver : public cSimpleModule
 Define_Module(UnderwaterPropulsionObserver);
 
 %file: test.ned
-import inet.mobility.single.BonnMotionMobility;
-import inet.power.consumer.SurveyPropulsionEnergyConsumer;
+import ardora.mobility.single.MarineTraceMobility;
+import ardora.power.consumer.SurveyPropulsionEnergyConsumer;
 import inet.power.storage.SimpleEpEnergyStorage;
 
 simple UnderwaterPropulsionObserver
@@ -67,7 +67,7 @@ network UnderwaterPropulsionFixture
         electronics: SurveyPropulsionEnergyConsumer;
         referenceStorage: SimpleEpEnergyStorage;
         reference: SurveyPropulsionEnergyConsumer;
-        survey: BonnMotionMobility;
+        survey: MarineTraceMobility;
         observer: UnderwaterPropulsionObserver;
 }
 

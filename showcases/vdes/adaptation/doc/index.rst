@@ -83,7 +83,7 @@ each other:
 .. code-block:: sh
 
    for mode in false true; do
-       inet --release -u Cmdenv -c VdeTerRateAdaptation -r 0 \
+       ardora --release -u Cmdenv -c VdeTerRateAdaptation -r 0 \
            "--**.terMac.adaptiveMode=$mode" --result-dir="results/$mode" \
            --cmdenv-express-mode=false --cmdenv-event-banners=false > "$mode.log"
        grep 'terApp\]' "$mode.log"

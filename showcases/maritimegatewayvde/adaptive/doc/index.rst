@@ -246,11 +246,11 @@ fixed to isolate the other):
 
    runs=$(mktemp -d)
    for c in ShoreUdp ShoreTer ShoreSat ShoreClosed Legacy; do
-       inet --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs" || exit 1
+       ardora --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs" || exit 1
    done
    for prefix in "" Agreement Source Gateway; do
        for policy in Earliest WeightedDelay WeightedEnergy; do
-           inet --release -u Cmdenv -c "$prefix$policy" -r 0 --result-dir="$runs" || exit 1
+           ardora --release -u Cmdenv -c "$prefix$policy" -r 0 --result-dir="$runs" || exit 1
        done
    done
    python3 compare-bearers.py "$runs" --mode release --seed 0 --revision "$(git rev-parse HEAD)"

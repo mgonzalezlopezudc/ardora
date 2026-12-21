@@ -109,8 +109,8 @@ loaded, or launch either run in Qtenv to inspect the harbor interactively:
 
 .. code-block:: sh
 
-   inet --debug -u Cmdenv -c AsmOffloading -r 0
-   inet --debug -u Cmdenv -c AsmOffloading -r 1
+   ardora --debug -u Cmdenv -c AsmOffloading -r 0
+   ardora --debug -u Cmdenv -c AsmOffloading -r 1
 
 .. figure:: qtenv.webp
    :alt: Qtenv shows the twelve coastal vessels and the shore receiver in the ASM run.

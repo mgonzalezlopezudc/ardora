@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.acousticchannels;
+package ardora.showcases.acousticchannels;
 
-import inet.physicallayer.wireless.acoustic.AcousticListenSchedule;
+import ardora.physicallayer.wireless.acoustic.AcousticListenSchedule;
 import inet.power.storage.IdealEpEnergyStorage;
 
 // The receiver has its own supply. No transmitter power is charged to it.

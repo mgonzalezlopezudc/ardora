@@ -1,8 +1,8 @@
-package inet.examples.aiscosimulation;
+package ardora.examples.aiscosimulation;
 
-import inet.applications.aiscosimulation.MaritimeCoSimulationCoordinator;
+import ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.mobility.single.ExternalSegmentMobility;
+import ardora.mobility.single.ExternalSegmentMobility;
 
 // Counts motion updates at the boundaries of externally supplied segments.
 //

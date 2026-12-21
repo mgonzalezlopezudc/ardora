@@ -8,7 +8,7 @@ masking, coincident tones and adjacent tones.
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/physicallayer/wireless/acoustictone/AcousticToneRound_m.h"
+#include "ardora/physicallayer/wireless/acoustictone/AcousticToneRound_m.h"
 #include "inet/power/contract/IEpEnergyStorage.h"
 
 using namespace inet;
@@ -93,8 +93,8 @@ Define_Module(TonePortProbe);
 
 %file: fixture.ned
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.acoustictone.AcousticTonePort;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustictone.AcousticTonePort;
 import inet.physicallayer.wireless.generic.GenericRadio;
 import inet.power.storage.SimpleEpEnergyStorage;
 

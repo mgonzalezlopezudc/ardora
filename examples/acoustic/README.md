@@ -17,9 +17,9 @@ Run a configuration from this directory after enabling the analytical acoustic
 and generic radio features.
 
 ```sh
-inet -u Cmdenv -c ReferenceBudget
-inet -u Cmdenv -c AmbientNoise
-inet -u Cmdenv -c FrequencySelective
+ardora -u Cmdenv -c ReferenceBudget
+ardora -u Cmdenv -c AmbientNoise
+ardora -u Cmdenv -c FrequencySelective
 ```
 
 The reference-power convention, numerical checks and limits are described in

@@ -63,10 +63,8 @@ With OMNeT++ and the INET debug library available, use these commands
 from the showcase directory.
 
 ```sh
-repo="$(realpath ../..)"
 for config in AnalyticReplay ImportedReplay; do
-    opp_run_dbg -u Cmdenv -l "$repo/src/INET" \
-        -n "$repo/src:$repo/examples:$repo/showcases" \
+    ardora --debug -u Cmdenv \
         -c "$config" -r 0 --check-signals=true
 done
 python plot_comparison.py results doc

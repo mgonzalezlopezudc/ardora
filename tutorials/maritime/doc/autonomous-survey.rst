@@ -26,7 +26,7 @@ separate directories under the printed path.
        set -e
        cd "showcases/$1"
        for cfg in "$4" "$5"; do
-           inet --release -u Cmdenv -f "$2" -c "$cfg" -r "$3" \
+           ardora --release -u Cmdenv -f "$2" -c "$cfg" -r "$3" \
                --result-dir="$results/$cfg"
        done
    )

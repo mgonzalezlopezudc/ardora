@@ -3,7 +3,7 @@ Check JANUS field widths, byte order, CRC and preservation of incorrect CRCs.
 
 %includes:
 #include "inet/common/packet/chunk/BytesChunk.h"
-#include "inet/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 
 %activity:
 using namespace inet;

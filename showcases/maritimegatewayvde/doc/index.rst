@@ -119,7 +119,7 @@ Enable ``MaritimeVdeGatewayShowcases`` and run from
 
 .. code-block:: sh
 
-   inet --debug -u Cmdenv -c VdeTer -r 0..4
+   ardora --debug -u Cmdenv -c VdeTer -r 0..4
 
 Open :download:`VdeTer.anf <../VdeTer.anf>` in the OMNeT++ IDE to inspect the
 gateway and shore sink counters side by side.
@@ -168,7 +168,7 @@ the shore application listens on port 3000:
 .. code-block:: sh
 
    for c in BulkTer BulkTerShoreExpiry BulkTerUnboundShorePort; do
-       inet --release -u Cmdenv -f bulk-observatory.ini -c "$c" -r 0 || exit 1
+       ardora --release -u Cmdenv -f bulk-observatory.ini -c "$c" -r 0 || exit 1
    done
 
 .. list-table:: Seed-zero counts over 55 seconds

@@ -77,8 +77,8 @@ class InterruptedWakeProbe : public cSimpleModule, public cListener
 Define_Module(InterruptedWakeProbe);
 
 %file: test.ned
-import inet.node.janus.JanusNode;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 simple InterruptedWakeProbe
 {

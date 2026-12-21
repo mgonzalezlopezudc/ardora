@@ -111,7 +111,7 @@ both receptions complete cleanly within the 5 s window.
 .. code-block:: sh
 
    for c in Listening OneReport TwoReports; do
-       inet --release -u Cmdenv -c "$c" -r 0 || exit 1
+       ardora --release -u Cmdenv -c "$c" -r 0 || exit 1
    done
    opp_scavetool query -l -T s -f 'name =~ "powerConsumption:timeavg" OR name =~ "packetReceived:count"' results/*.sca
 

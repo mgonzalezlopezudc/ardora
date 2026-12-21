@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritimegateway;
+package ardora.showcases.maritimegateway;
 
-import inet.mobility.single.BonnMotionMobility;
+import ardora.mobility.single.MarineTraceMobility;
 
 // Replays the survey track in the chart's scene coordinates.
 //
-simple ChartedSurveyMobility extends BonnMotionMobility
+simple ChartedSurveyMobility extends MarineTraceMobility
 {
     parameters:
         @statistic[positionX](source=xCoord(mobilityPos(mobilityStateChanged)); record=vector; unit=m; interpolationmode=linear); // Scene x coordinate in metres along the replayed track.

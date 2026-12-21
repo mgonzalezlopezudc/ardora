@@ -71,7 +71,7 @@ requests disabled:
 .. code-block:: sh
 
    for r in 0 1; do
-       inet --release -u Cmdenv -c IntegratedVdes -r "$r" \
+       ardora --release -u Cmdenv -c IntegratedVdes -r "$r" \
            --cmdenv-express-mode=false --cmdenv-event-banners=false \
            --result-dir="results/mix$r" > "mix$r.log"
        grep -E '(satApp|terApp|asmApp)\]' "mix$r.log"

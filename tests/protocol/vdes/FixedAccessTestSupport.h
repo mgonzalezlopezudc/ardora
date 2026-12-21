@@ -4,11 +4,11 @@
 #define __INET_FIXEDACCESSTESTSUPPORT_H
 
 #include "inet/common/ModuleAccess.h"
-#include "inet/linklayer/ais/AisMac.h"
-#include "inet/linklayer/vdes/asm/AsmFrameCodec.h"
-#include "inet/linklayer/vdes/asm/AsmMac.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
-#include "inet/physicallayer/wireless/vdes/VdesPhyMode.h"
+#include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
 
 namespace inet::vdes::test {
 

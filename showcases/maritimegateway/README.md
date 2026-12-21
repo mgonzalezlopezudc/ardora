@@ -7,7 +7,7 @@ Two underwater sensors send timestamped records to a surface buoy. The buoy forw
 
 The [coastal observatory comparison](SurfaceObservatory.md) runs the same acoustic workload over independent wired UDP and VDE-TER surface paths.
 
-Run `inet -u Cmdenv -f survey-collection.ini` here to collect three temperature observations over the acoustic link while the survey vehicle follows the prepared waypoint mission. The bottom sensor stays at 30 m depth and the vehicle passes 20 m above it. The fixture records unique observations and their source-to-sink delay.
+Run `ardora -u Cmdenv -f survey-collection.ini` here to collect three temperature observations over the acoustic link while the survey vehicle follows the prepared waypoint mission. The bottom sensor stays at 30 m depth and the vehicle passes 20 m above it. The fixture records unique observations and their source-to-sink delay.
 
 | Configuration | Change from the direct-path control |
 |---|---|
@@ -25,7 +25,7 @@ Run the four cases from this directory with the INET environment loaded:
 ```sh
 result_dir=$(mktemp -d)
 for config in DirectPathUdp ContendedAcoustic BufferedSurface ChartedMobility; do
-    inet -u Cmdenv -c "$config" -r 0..4 --result-dir="$result_dir" || exit 1
+    ardora -u Cmdenv -c "$config" -r 0..4 --result-dir="$result_dir" || exit 1
 done
 python3 analyze_gateway.py "$result_dir" --plot doc/comparison.png \
     --records "$result_dir/records.csv" > "$result_dir/metrics.csv"

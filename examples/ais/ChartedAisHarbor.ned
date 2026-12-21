@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.examples.ais;
+package ardora.examples.ais;
 
 import inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer;
 

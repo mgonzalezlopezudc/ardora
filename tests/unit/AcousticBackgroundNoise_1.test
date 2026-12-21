@@ -54,7 +54,7 @@ class AcousticBackgroundNoiseProbe : public cSimpleModule
 Define_Module(AcousticBackgroundNoiseProbe);
 
 %file: test.ned
-import inet.physicallayer.wireless.acoustic.AcousticBackgroundNoise;
+import ardora.physicallayer.wireless.acoustic.AcousticBackgroundNoise;
 
 simple AcousticBackgroundNoiseProbe
 {

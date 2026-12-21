@@ -3,9 +3,9 @@
 Run the examples from this directory after building INET with the `Vdes` and `VdesExamples` features enabled.
 
 ```sh
-inet --debug -u Cmdenv -f omnetpp.ini -c AsmBroadcast -r 0
-inet --debug -u Cmdenv -f omnetpp.ini -c AisAsmOffloading -r 0,1
-inet --debug -u Cmdenv -f omnetpp.ini -c CongestedHarbor -r 0,1
+ardora --debug -u Cmdenv -f omnetpp.ini -c AsmBroadcast -r 0
+ardora --debug -u Cmdenv -f omnetpp.ini -c AisAsmOffloading -r 0,1
+ardora --debug -u Cmdenv -f omnetpp.ini -c CongestedHarbor -r 0,1
 ```
 
 `AsmBroadcast` runs a Class A legacy vessel alongside integrated ships. One ship sends an autonomous ASM broadcast to shore. Shore advertises a fixed ASM slot and sends its own broadcast in that slot.

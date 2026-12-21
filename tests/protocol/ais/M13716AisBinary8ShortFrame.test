@@ -3,7 +3,7 @@ Decode the independently framed 112-bit Message 8, reject corrupt bursts,
 and keep the legacy frame-size limit.
 
 %includes:
-#include "inet/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
 
 %global:
 using namespace inet;

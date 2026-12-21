@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.scheduledobservation;
+package ardora.showcases.scheduledobservation;
 
-import inet.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium;
+import ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium;
 
-import inet.applications.ranging.exchange.RuntimeRangePositionEstimator;
-import inet.applications.ranging.exchange.SyntheticRangingEndpoint;
-import inet.applications.ranging.runtime.RuntimeDepthAdapter;
-import inet.applications.maritimedbrrecording.ScheduledObservationRecorder;
-import inet.applications.dtn.BundleProtocolAgent;
+import ardora.applications.ranging.exchange.RuntimeRangePositionEstimator;
+import ardora.applications.ranging.exchange.SyntheticRangingEndpoint;
+import ardora.applications.ranging.runtime.RuntimeDepthAdapter;
+import ardora.applications.maritimedbrrecording.ScheduledObservationRecorder;
+import ardora.applications.dtn.BundleProtocolAgent;
 import inet.clock.model.SettableClock;
 import inet.common.scenario.ScenarioManager;
 import inet.mobility.static.StationaryMobility;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
-import inet.linklayer.vdes.ter.VdeTerMac;
+import ardora.linklayer.vdes.ter.VdeTerMac;
 
 // Combines a routing relay with a ranging endpoint and estimator. Enable live depth to
 // feed the local solution into depth-based forwarding.

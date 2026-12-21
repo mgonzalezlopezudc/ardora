@@ -12,7 +12,7 @@ Run the five controls from ``showcases/janus`` with INET active.
 
 .. code-block:: sh
 
-   inet --release -u Cmdenv -c WakeExchange -r 0
+   ardora --release -u Cmdenv -c WakeExchange -r 0
    python3 check-wake.py --mode release
 
 Inspect the receiver's ``experimentWake``, ``experimentAnnouncement`` and

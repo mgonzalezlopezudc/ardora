@@ -150,7 +150,7 @@ def collect(directory, mode=None):
         for policy, counts in zip(("Fixed", "Adaptive"), expected, strict=True):
             config = mission + policy
             if mode:
-                command = ["inet", "--"+mode, "-u", "Cmdenv", "-f", "missions.ini", "-c", config,
+                command = ["ardora", "--"+mode, "-u", "Cmdenv", "-f", "missions.ini", "-c", config,
                            "-r", "0", "--check-signals=true", f"--result-dir={directory}"]
                 log = directory / (config+".log")
                 with log.open("w") as stream:

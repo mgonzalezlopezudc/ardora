@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.examples.maritimegatewayvde;
+package ardora.examples.maritimegatewayvde;
 
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;
 import inet.node.inet.StandardHost;
-import inet.node.vdes.VdesShoreStation;
-import inet.node.vdes.VdesVessel;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.vdes.VdesRadioMedium;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
 // Moves a sensor observation from the acoustic link through a buoy and a ship's
 // terrestrial VDE service to a shore endpoint.

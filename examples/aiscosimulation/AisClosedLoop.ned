@@ -1,11 +1,11 @@
-package inet.examples.aiscosimulation;
+package ardora.examples.aiscosimulation;
 
-import inet.applications.ais.measurement.AisMeasurementObserver;
-import inet.applications.aiscosimulation.MaritimeCoSimulationCoordinator;
+import ardora.applications.ais.measurement.AisMeasurementObserver;
+import ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 // Drives vessel motion from an external controller and records AIS observations. An
 // optional extra vessel provides a source of reports for the controlled station.

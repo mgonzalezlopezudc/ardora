@@ -34,7 +34,7 @@ following commands with a fresh results directory.
 
 The checker runs ten propagation and footprint cases and nine co-site
 cases. To inspect just the collisions in Qtenv, run
-``inet --release -u Qtenv -c SatelliteOverlap -r 0``. Inspect the two
+``ardora --release -u Qtenv -c SatelliteOverlap -r 0``. Inspect the two
 first admissions at about 60.773 s. Both use 161.975 MHz. The satellite
 reports two failed physical receptions and neither report reaches its
 AIS application.

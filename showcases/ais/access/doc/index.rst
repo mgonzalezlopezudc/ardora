@@ -92,7 +92,7 @@ across stations.
 .. code-block:: sh
 
    for c in BinaryBroadcastRatdma BinaryBroadcastFatdma BinaryBroadcastItdma; do
-       inet --release -u Cmdenv -c "$c" -r 0 --cmdenv-express-mode=false \
+       ardora --release -u Cmdenv -c "$c" -r 0 --cmdenv-express-mode=false \
            '--cmdenv-log-prefix=[%t|%m] ' --cmdenv-log-level=warn \
            '--**.app.cmdenv-log-level=info' > "$c.log"
        grep 'Message 8' "$c.log"

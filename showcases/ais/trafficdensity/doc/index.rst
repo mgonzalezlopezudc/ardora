@@ -119,8 +119,8 @@ the same five seed sets for 240 simulated seconds. The analyzer evaluates the
 
 .. code-block:: sh
 
-   inet -u Cmdenv -c CompareLowLoad -r 0
-   inet -u Cmdenv -c CompareHighLoad -r 0
+   ardora -u Cmdenv -c CompareLowLoad -r 0
+   ardora -u Cmdenv -c CompareHighLoad -r 0
    python3 analyze-traffic-density.py results/CompareLowLoad-0.csv
    python3 analyze-traffic-density.py results/CompareHighLoad-0.csv
 
@@ -150,7 +150,7 @@ identical to ``CompareHighLoad``:
 
 .. code-block:: sh
 
-   inet -u Cmdenv -c CompareSeparatedHighLoad -r 0
+   ardora -u Cmdenv -c CompareSeparatedHighLoad -r 0
    python3 analyze-traffic-density.py results/CompareHighLoad-0.csv --first-class-a-vessels 100 --overlap
    python3 analyze-traffic-density.py results/CompareSeparatedHighLoad-0.csv --first-class-a-vessels 100 --overlap
 
@@ -197,13 +197,13 @@ vessel symbols stay legible:
 .. code-block:: sh
 
    inet -u Qtenv -c CompareLowLoad -r 0 \
-     --network=inet.showcases.ais.trafficdensity.AisTrafficDensityView \
+     --network=ardora.showcases.ais.trafficdensity.AisTrafficDensityView \
      '--*.sceneVisualizer.viewScale="0.62 0.7"'
    inet -u Qtenv -c CompareHighLoad -r 0 \
-     --network=inet.showcases.ais.trafficdensity.AisTrafficDensityView \
+     --network=ardora.showcases.ais.trafficdensity.AisTrafficDensityView \
      '--*.sceneVisualizer.viewScale="0.62 0.47"'
    inet -u Qtenv -c CompareSeparatedHighLoad -r 0 \
-     --network=inet.showcases.ais.trafficdensity.AisTrafficDensityView \
+     --network=ardora.showcases.ais.trafficdensity.AisTrafficDensityView \
      '--*.sceneVisualizer.viewScale="0.62 0.0157"'
 
 .. figure:: figures/qtenv-low-load.webp

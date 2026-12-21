@@ -68,7 +68,7 @@ the recorded file:
 
 .. code-block:: sh
 
-   inet --debug -u Cmdenv -c LoopbackNmea -r 0
+   ardora --debug -u Cmdenv -c LoopbackNmea -r 0
    cat nmea.txt
 
 Verify that the sentence order and ``\r\n`` line endings received on UDP match

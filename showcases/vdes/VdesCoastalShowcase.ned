@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.vdes;
+package ardora.showcases.vdes;
 
-import inet.examples.vdes.VdesHarbor;
+import ardora.examples.vdes.VdesHarbor;
 
 // Uses the VDES harbor to compare coastal channel access, application-specific messages
 // and terrestrial data transfers.

@@ -5,8 +5,8 @@ Check Message 8 FIFO, readiness and cancellation at legacy RATDMA, application R
 
 %includes:
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/ais/AisMac.h"
-#include "inet/linklayer/ais/AisSocket.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/ais/AisSocket.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
 %global:
@@ -333,10 +333,10 @@ EV << "Broadcast lifecycle fixture compiled\n";
 %file: test.ned
 import inet.applications.contract.IApp;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple BroadcastLifecycle like IApp
 {
@@ -404,7 +404,7 @@ cmdenv-log-finalization = true
 *.shore.app.sender = true
 **.app.variant = ${variant=0,1,2,3,4,5,6,7,8,9,10,11,12,13}
 *.ship.mac.directUtc = ${variant} != 6
-*.ship.mobility.typename = ${mobility=StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,BonnMotionMobility,BonnMotionMobility ! variant}
+*.ship.mobility.typename = ${mobility=StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,MarineTraceMobility,MarineTraceMobility ! variant}
 *.ship.mobility.traceFile = "acceleration.movements"
 *.ship.mobility.nodeId = 0
 *.ship.mobility.constraintAreaMaxX = 2000m

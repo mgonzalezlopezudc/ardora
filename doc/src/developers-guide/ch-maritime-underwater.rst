@@ -241,7 +241,7 @@ is the station and ``second.app[0]`` is the vehicle. Run the
 :ref:`three docking controls <ug:underwater:cooperation>` and align
 ``dockMessageSent``, ``dockMessageReceived`` and ``dockState`` on each peer.
 Inspect ``chargingPower`` on the vehicle. The relevant handlers are in
-``src/inet/applications/underwatercooperation/CooperativePeerApps.cc``.
+``src/ardora/applications/underwatercooperation/CooperativePeerApps.cc``.
 
 .. figure:: maritime/lost-confirmation.svg
    :width: 100%

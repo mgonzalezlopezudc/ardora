@@ -6,7 +6,7 @@ and SimpleEpEnergyStorage integrates the electrical power over time.
 
 Run the example with the acoustic networking and Power features enabled.
 
-    inet -u Cmdenv -f omnetpp.ini
+    ardora -u Cmdenv -f omnetpp.ini
 
 The electrical power values are synthetic. Receive idle uses 0.1 W, receiving
 uses 0.2 W, energy-busy uses 0.3 W, and transmitting uses 1 W. They describe

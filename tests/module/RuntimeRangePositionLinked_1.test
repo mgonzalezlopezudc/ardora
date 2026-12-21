@@ -3,7 +3,7 @@ Connect the production sequential endpoint to the production estimator and
 acquire four ranges over actual radios in one stationary laboratory frame.
 
 %file: fixture.cc
-#include "inet/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
+#include "ardora/applications/ranging/exchange/RuntimeRangePositionEstimator.h"
 #include <cmath>
 
 using namespace inet;
@@ -94,12 +94,12 @@ class LinkedEstimatorProbe : public cSimpleModule
 Define_Module(LinkedEstimatorProbe);
 
 %file: test.ned
-import inet.applications.ranging.exchange.SyntheticRangingEndpoint;
-import inet.applications.ranging.exchange.RuntimeRangePositionEstimator;
+import ardora.applications.ranging.exchange.SyntheticRangingEndpoint;
+import ardora.applications.ranging.exchange.RuntimeRangePositionEstimator;
 import inet.clock.model.SettableClock;
 import inet.common.scenario.ScenarioManager;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import inet.physicallayer.wireless.generic.GenericRadio;
 
 simple LinkedEstimatorProbe { @class(::LinkedEstimatorProbe); }

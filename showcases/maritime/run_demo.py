@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Run the three maritime replay comparisons from the INET root."""
+"""Run the three maritime replay comparisons from the ARDORA root."""
 
 import subprocess
 import sys
@@ -14,7 +14,7 @@ COOPERATION = ROOT / "showcases/maritimecooperation"
 def simulate(output, folder, ini, config, run=0):
     directory = output / f"{config}-{run}"
     directory.mkdir()
-    command = ["inet", "--release", "-u", "Cmdenv", "-f", ini, "-c", config,
+    command = [str(ROOT / "bin/ardora"), "--release", "-u", "Cmdenv", "-f", ini, "-c", config,
                "-r", str(run), f"--result-dir={directory}"]
     log = directory / "simulation.log"
     with log.open("w") as stream:
@@ -44,7 +44,7 @@ def main():
     if not __debug__:
         sys.exit("Enable Python assertions to check the simulation results.")
     if not (COOPERATION / "check_fleet.py").is_file():
-        sys.exit("Run this script from the root of the INET maritime checkout.")
+        sys.exit("Run this script from the ARDORA checkout root.")
     sys.path.insert(0, str(COOPERATION))
     from check_cooperation import read
     from check_energy_shared_dock import energy_case

@@ -47,7 +47,7 @@ def main():
         # OMNeT++ resolves unqualified network names against the NED
         # package of the original INI directory. Keep that identity while
         # running each process in its own writable working directory.
-        base = [str(ROOT / "bin/inet"), "--" + args.mode, "-u", "Cmdenv",
+        base = [str(ROOT / "bin/ardora"), "--" + args.mode, "-u", "Cmdenv",
                 "-f", str(ini), "-c", entry["config"]]
         query = execute(base + ["-q", "runnumbers"], ini.parent, output / f"query-{index}", args.timeout)
         try:

@@ -5,9 +5,9 @@
 #ifndef __INET_TEST_BUNDLESCHEDULEDTESTSUPPORT_H
 #define __INET_TEST_BUNDLESCHEDULEDTESTSUPPORT_H
 
-#include "inet/applications/dtn/BundleProtocolAgent.h"
-#include "inet/applications/dtn/BundleRequest_m.h"
-#include "inet/applications/dtn/BundleUdpCla.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+#include "ardora/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/dtn/BundleUdpCla.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"

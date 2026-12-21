@@ -3,7 +3,7 @@ Check both underwater observation header layouts against network-order bytes,
 including signed coordinates, raw creation ticks and a truncated length field.
 
 %includes:
-#include "inet/applications/underwaterrouting/UnderwaterRoutingHeader_m.h"
+#include "ardora/applications/underwaterrouting/UnderwaterRoutingHeader_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 

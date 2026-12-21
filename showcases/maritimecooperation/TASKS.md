@@ -98,7 +98,7 @@ bid before sending its own.
 
 ## Model scope
 
-The [waypoint mobility](../../src/inet/mobility/single/CooperativeWaypointMobility.cc)
+The [waypoint mobility](../../src/ardora/mobility/single/CooperativeWaypointMobility.cc)
 integrates straight legs at up to 2 m/s, stops at their endpoint,
 and handles a new command by freezing the current position before
 recalculating a leg. It uses no acceleration, drag, current or battery

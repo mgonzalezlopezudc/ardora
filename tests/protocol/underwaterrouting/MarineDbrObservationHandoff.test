@@ -3,7 +3,7 @@ Check a DBR source's serialized maritime observation through a unique sink deliv
 
 %file: monitor.cc
 #include <iostream>
-#include "inet/applications/maritime/MarineObservationCodec.h"
+#include "ardora/applications/maritime/MarineObservationCodec.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/transportlayer/contract/udp/UdpSocket.h"
@@ -139,12 +139,12 @@ Define_Module(MarineDbrHandoffMonitor);
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
-import inet.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleProtocolAgent;
 import inet.common.SimpleModule;
-import inet.linklayer.vdes.ter.VdeTerMac;
+import ardora.linklayer.vdes.ter.VdeTerMac;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
 simple MarineDbrDuplicateSender extends SimpleModule like IApp
 {

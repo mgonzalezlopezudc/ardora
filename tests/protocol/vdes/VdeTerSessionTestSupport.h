@@ -5,7 +5,7 @@
 
 #include "VdeTerShortTestSupport.h"
 #include "inet/common/lifecycle/LifecycleController.h"
-#include "inet/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
 
 namespace inet::vdes::test {
 

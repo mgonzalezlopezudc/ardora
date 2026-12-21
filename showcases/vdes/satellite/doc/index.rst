@@ -110,8 +110,8 @@ From ``showcases/vdes``, run both tracks:
 
 .. code-block:: sh
 
-   inet --debug -u Cmdenv -c SatelliteTransfer -r 0
-   inet --debug -u Cmdenv -c SatelliteTransfer -r 1
+   ardora --debug -u Cmdenv -c SatelliteTransfer -r 0
+   ardora --debug -u Cmdenv -c SatelliteTransfer -r 1
 
 .. figure:: qtenv.webp
    :alt: Qtenv shows the satellite and three vessels in the visible-track run.

@@ -2,7 +2,7 @@ Rename the AIS shore station type
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Replace ``inet.node.ais.AisBaseStation`` with
-``inet.node.ais.AisShoreStation`` in imports and type references.
+``ardora.node.ais.AisShoreStation`` in imports and type references.
 Change the short type name in submodule declarations, derived modules
 and configuration strings. Keep instance names, gate paths and parameters.
 

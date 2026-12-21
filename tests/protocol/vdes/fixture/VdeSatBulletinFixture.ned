@@ -1,10 +1,10 @@
 import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
-import inet.node.vdes.VdesSatellite;
-import inet.node.vdes.VdesVessel;
-import inet.node.vdes.VdesShoreStation;
-import inet.physicallayer.wireless.vdes.VdeSatRadioPort;
-import inet.physicallayer.wireless.vdes.VdesRadio;
-import inet.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.physicallayer.wireless.vdes.VdeSatRadioPort;
+import ardora.physicallayer.wireless.vdes.VdesRadio;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
 
 simple VdeSatBulletinProbe
 {

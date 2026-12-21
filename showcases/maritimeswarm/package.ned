@@ -1,1 +1,1 @@
-package inet.showcases.maritimeswarm;
+package ardora.showcases.maritimeswarm;

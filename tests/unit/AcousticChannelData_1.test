@@ -67,7 +67,7 @@ simtime-resolution = ns
 #include <cmath>
 #include <fstream>
 #include <functional>
-#include "inet/physicallayer/wireless/acousticimport/AcousticChannelData.h"
+#include "ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h"
 
 %global:
 std::string readText(const char *path)

@@ -1,1 +1,1 @@
-package inet.examples.aisnmea;
+package ardora.examples.aisnmea;

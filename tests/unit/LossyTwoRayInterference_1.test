@@ -3,7 +3,7 @@ Check coherent flat-surface attenuation against the independent reference in
 reference/lossy_two_ray_reference.py, including the lossy vertical phase case.
 
 %includes:
-#include "inet/physicallayer/wireless/common/pathloss/LossyTwoRayInterference.h"
+#include "ardora/physicallayer/wireless/common/pathloss/LossyTwoRayInterference.h"
 
 %global:
 using namespace inet;

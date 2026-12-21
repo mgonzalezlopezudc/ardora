@@ -19,7 +19,7 @@ The default autonomous selection interval is 235 physical slots. The ship is all
 
 ## Receiver wiring
 
-The [vessel](../../../src/inet/node/vdes/VdesVessel.ned) connects the port's
+The [vessel](../../../src/ardora/node/vdes/VdesVessel.ned) connects the port's
 lower and upper data outputs to `terMac.radioIn[0]` and `terMac.radioIn[1]`.
 Inputs 2 and 3 carry bulletins. For a custom ship or shore station, each
 data path must start at the corresponding radio. The MAC follows the

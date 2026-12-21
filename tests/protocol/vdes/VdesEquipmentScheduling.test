@@ -3,7 +3,7 @@ Exercise simultaneous requests against the equipment coordinator without MAC res
 Check insertion order for equal priorities and late conflict reporting without preemption.
 
 %includes:
-#include "inet/linklayer/vdes/VdesTransmissionCoordinator.h"
+#include "ardora/linklayer/vdes/VdesTransmissionCoordinator.h"
 
 %global:
 using namespace inet;
@@ -69,7 +69,7 @@ Define_Module(EquipmentSchedulingProbe);
 EV << "Equipment scheduling probe compiled\n";
 
 %file: scheduling.ned
-import inet.linklayer.vdes.VdesTransmissionCoordinator;
+import ardora.linklayer.vdes.VdesTransmissionCoordinator;
 
 simple EquipmentSchedulingProbe {}
 

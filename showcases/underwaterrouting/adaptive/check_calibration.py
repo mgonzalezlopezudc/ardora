@@ -21,7 +21,7 @@ def main():
     for config, delivered, rate in cases:
         target = args.directory / config
         log = args.directory / (config + ".log")
-        command = ["inet", "--" + args.mode, "-u", "Cmdenv", "-f", "omnetpp.ini",
+        command = ["ardora", "--" + args.mode, "-u", "Cmdenv", "-f", "omnetpp.ini",
                    "-c", config, "-r", "0", f"--result-dir={target}"]
         with log.open("w") as stream:
             subprocess.run(command, cwd=HERE, stdout=stream, stderr=subprocess.STDOUT, check=True)

@@ -114,7 +114,7 @@ Enable ``MaritimeImportedChannelShowcase`` and run from
 
    result_dir=$(mktemp -d)
    for config in PairedDirect ImportedChannel; do
-       inet --debug -u Cmdenv -c "$config" -r 0..4 --result-dir="$result_dir" || exit 1
+       ardora --debug -u Cmdenv -c "$config" -r 0..4 --result-dir="$result_dir" || exit 1
    done
    python3 analyze_pair.py "$result_dir" --plot "$result_dir/comparison.png" > "$result_dir/metrics.csv"
 

@@ -3,7 +3,7 @@ Check acoustic slot boundary arithmetic at exact, adjacent and limiting ticks.
 
 %includes:
 #include <limits>
-#include "inet/linklayer/acoustic/AcousticSlotTiming.h"
+#include "ardora/linklayer/acoustic/AcousticSlotTiming.h"
 
 #define REQUIRE(expression) do { if (!(expression)) throw cRuntimeError("REQUIRE failed at line %d: %s", __LINE__, #expression); } while (false)
 

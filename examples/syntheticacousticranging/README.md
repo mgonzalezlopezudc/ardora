@@ -74,7 +74,7 @@ python3 -B examples/syntheticacousticranging/plot_range_seed_sweep.py /tmp/range
 ## Replay in OMNeT++
 
 With the `SyntheticAcousticRanging` feature enabled, run
-`inet -u Cmdenv` from this directory. The supplied XML replays the
+`ardora -u Cmdenv` from this directory. The supplied XML replays the
 exact fixture and records two observation groups. To replay a new trace,
 validate and convert it with the exporter, then select the generated XML.
 
@@ -82,7 +82,7 @@ validate and convert it with the exporter, then select the generated XML.
 run_dir=$(mktemp -d)
 python3 generate_range_fixture.py "$run_dir/biased.csv" --seed 7
 python3 export_range_replay.py "$run_dir/biased.csv" "$run_dir/biased.xml"
-inet -u Cmdenv --result-dir="$run_dir" \
+ardora -u Cmdenv --result-dir="$run_dir" \
     "--*.replay.trace=xmldoc(\"$run_dir/biased.xml\")"
 ```
 

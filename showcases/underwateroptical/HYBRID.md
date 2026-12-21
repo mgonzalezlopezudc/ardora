@@ -60,7 +60,7 @@ magnetic induction probe before acoustic fallback.
 
 ## What the exchange costs
 
-The [sender](../../src/inet/applications/underwater/UnderwaterProbeApp.cc)
+The [sender](../../src/ardora/applications/underwater/UnderwaterProbeApp.cc)
 offers a 16-byte observation at 1, 4 and 7 s. Each offer starts with an
 8-byte UDP probe. The logger echoes its sequence number. The sender checks
 the source address, port and sequence and accepts one reply strictly
@@ -122,7 +122,7 @@ occupies 165.6 ms. The logger delivers it before sending the acknowledgment.
 | ReserveRetry, weak grant and one retry | 2 | 0 | 2/3 |
 
 In ReserveRetry the logger received the second request while it still
-held the first grant. The [MAC](../../src/inet/linklayer/acousticfama/AcousticFamaMac.cc)
+held the first grant. The [MAC](../../src/ardora/linklayer/acousticfama/AcousticFamaMac.cc)
 accepts a request only when no grant is active. The logger therefore
 sent just one grant. Its transmit power stayed at the deliberately weak
 setting of 10⁻²⁰ W, so a later retry alone would not repair the return link.

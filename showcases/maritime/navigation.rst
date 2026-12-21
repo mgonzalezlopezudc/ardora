@@ -29,7 +29,7 @@ start from the repository root.
    cd showcases/underwaterranging
    results=$(mktemp -d)
    echo "$results"
-   inet --release -u Cmdenv -f omnetpp.ini -c DbrLive \
+   ardora --release -u Cmdenv -f omnetpp.ini -c DbrLive \
        -r 0 --result-dir="$results"
 
 Compare DbrReplayBias with DbrLive. The biased depth delivers all four observations.

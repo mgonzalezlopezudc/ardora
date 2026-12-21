@@ -198,7 +198,7 @@ Enable ``RuntimeRoutingShowcase`` and build INET. From
 
    runs=$(mktemp -d)
    for c in DbrIdeal DbrReplayBias DbrLive; do
-       inet --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs" || exit 1
+       ardora --release -u Cmdenv -c "$c" -r 0 --result-dir="$runs" || exit 1
    done
    python3 ../underwaterrouting/summarize.py --runtime-estimates "$runs"
 

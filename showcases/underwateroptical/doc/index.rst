@@ -130,8 +130,8 @@ Enable ``OpticalAcousticComparison`` and run both bearers from
 
 .. code-block:: sh
 
-   inet -u Cmdenv -c OpticalBearer -r 0
-   inet -u Cmdenv -c AcousticBearer -r 0
+   ardora -u Cmdenv -c OpticalBearer -r 0
+   ardora -u Cmdenv -c AcousticBearer -r 0
    python3 analyze_survey.py --bearer optical 'results/OpticalBearer-#0.vec'
    python3 analyze_survey.py --bearer acoustic 'results/AcousticBearer-#0.vec'
 

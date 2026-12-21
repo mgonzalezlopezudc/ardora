@@ -6,7 +6,7 @@ and ignore a decoded reservation with an invalid span.
 
 %includes:
 #include "AisTestSupport.h"
-#include "inet/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
 
 %global:
 using namespace inet;
@@ -118,13 +118,13 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 
-import inet.applications.ais.AisReporting;
+import ardora.applications.ais.AisReporting;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.linklayer.ais.AisMac;
+import ardora.linklayer.ais.AisMac;
 import inet.mobility.static.StationaryMobility;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
-import inet.physicallayer.wireless.ais.AisRadioPort;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple Observer
 {

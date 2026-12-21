@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.examples.ais;
+package ardora.examples.ais;
 
-import inet.applications.ais.measurement.AisMeasurementObserver;
+import ardora.applications.ais.measurement.AisMeasurementObserver;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 // Runs a fleet with externally prepared motion and an optional observer for comparing
 // transmissions with reception at selected stations.

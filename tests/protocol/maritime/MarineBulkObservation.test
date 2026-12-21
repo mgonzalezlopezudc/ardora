@@ -6,7 +6,7 @@ with independent fault vectors.
 %file: probe.cc
 #include <array>
 
-#include "inet/applications/maritime/MarineObservationSource.h"
+#include "ardora/applications/maritime/MarineObservationSource.h"
 
 using namespace inet;
 
@@ -85,7 +85,7 @@ Define_Module(BulkObservationInjector);
 Define_Module(BulkObservationObserver);
 
 %file: fixture.ned
-import inet.applications.maritime.MarineObservationSource;
+import ardora.applications.maritime.MarineObservationSource;
 import inet.common.scenario.ScenarioManager;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.ethernet.EthernetLink;

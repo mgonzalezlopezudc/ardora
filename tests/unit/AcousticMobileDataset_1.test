@@ -6,9 +6,9 @@ Validate the version 2 acoustic dataset, check bounded file parsing and distingu
 
 #include <fstream>
 #include <functional>
-#include "inet/physicallayer/wireless/acousticimport/AcousticChannelData.h"
-#include "inet/physicallayer/wireless/acousticimport/ChannelSha256.h"
-#include "inet/physicallayer/wireless/acousticimport/ImportedAcousticPropagation.h"
+#include "ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h"
+#include "ardora/physicallayer/wireless/acousticimport/ChannelSha256.h"
+#include "ardora/physicallayer/wireless/acousticimport/ImportedAcousticPropagation.h"
 
 %inifile: omnetpp.ini
 [General]

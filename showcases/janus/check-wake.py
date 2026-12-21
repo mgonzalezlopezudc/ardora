@@ -24,7 +24,7 @@ def main():
     with tempfile.TemporaryDirectory() as output:
         for config, (detected, missed, spurious, announcements, deliveries, awake) in cases.items():
             subprocess.run(
-                ["inet", "--" + args.mode, "-u", "Cmdenv", "-c", config, "-r", "0",
+                ["ardora", "--" + args.mode, "-u", "Cmdenv", "-c", config, "-r", "0",
                  "--check-signals=true", "--result-dir=" + output],
                 cwd=Path(__file__).resolve().parent, check=True, stdout=subprocess.DEVNULL,
             )

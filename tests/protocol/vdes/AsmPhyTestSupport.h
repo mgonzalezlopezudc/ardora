@@ -4,7 +4,7 @@
 #define __INET_ASMPHYTESTSUPPORT_H
 
 #include "inet/common/ProtocolTag_m.h"
-#include "inet/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"

@@ -30,7 +30,7 @@ INET, run from this directory:
 ```sh
 result_dir=$(mktemp -d)
 for config in Baseline Hold ClockBias ClockBiasHold; do
-    inet -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
+    ardora -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
 done
 ```
 

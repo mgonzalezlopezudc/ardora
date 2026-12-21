@@ -142,7 +142,7 @@ further reservation is created, and the buoy delivers two packets over the
 
 .. code-block:: sh
 
-   inet -u Cmdenv -c SingleRepeat -r 0 --cmdenv-express-mode=false
+   ardora -u Cmdenv -c SingleRepeat -r 0 --cmdenv-express-mode=false
 
 Inspecting the JANUS Packet and Schedule Fields in Qtenv
 --------------------------------------------------------

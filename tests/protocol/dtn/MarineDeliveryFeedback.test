@@ -30,7 +30,7 @@ class FeedbackEmitter : public cSimpleModule
 Define_Module(FeedbackEmitter);
 
 %file: fixture.ned
-import inet.applications.maritimedtn.MarineDeliveryFeedback;
+import ardora.applications.maritimedtn.MarineDeliveryFeedback;
 
 simple FeedbackEmitter
 {

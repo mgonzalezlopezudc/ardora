@@ -2,7 +2,7 @@
 Check handoff mask bits, static backhaul preference and strictly future retry times.
 
 %includes:
-#include "inet/applications/maritimevde/MarineBearerReadiness.h"
+#include "ardora/applications/maritimevde/MarineBearerReadiness.h"
 
 #define REQUIRE(...) do { if (!(__VA_ARGS__)) throw omnetpp::cRuntimeError("Check failed at line %d: %s", __LINE__, #__VA_ARGS__); } while (false)
 

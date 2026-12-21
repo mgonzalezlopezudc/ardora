@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-package inet.showcases.maritime.canvas.underwater;
+package ardora.showcases.maritime.canvas.underwater;
 
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.visualizer.canvas.scene.MaritimeCanvasVisualizer;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer;
 
 network AcousticSurvey
 {

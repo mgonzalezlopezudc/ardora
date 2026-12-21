@@ -62,10 +62,9 @@ Companion guides in this tutorial:
 Running the Tutorial
 --------------------
 
-Load OMNeT++ and build INET in release mode. Step 1 uses
-``AcousticNetworking``. For all five steps enable ``MaritimeObservationGateway``,
-``OpticalNetworking``, ``Power``, ``MaritimeDtnGateway``, ``VisualizationOsg``
-and their dependencies. Start in the INET root in Bash. Keep the same shell
+Load OMNeT++ and the upstream INET environment. Step 5 requires the
+``VisualizationOsg`` feature in INET. Build INET and ARDORA in release mode.
+Start in the ARDORA root in Bash. Keep the same shell
 for the variations below. The loop writes a separate baseline for each step.
 
 .. code-block:: bash
@@ -75,7 +74,7 @@ for the variations below. The loop writes a separate baseline for each step.
    results=$(mktemp -d)
    echo "$results"
    for step in Step1 Step2 Step3 Step4 Step5; do
-       inet --release -u Cmdenv -c "$step" -r 0 --result-dir="$results/$step" || break
+       ardora --release -u Cmdenv -c "$step" -r 0 --result-dir="$results/$step" || break
    done
 
 For Step 1 alone, use just ``Step1`` in the loop. Optional interactive viewing
@@ -83,7 +82,7 @@ uses a separate directory.
 
 .. code-block:: bash
 
-   inet --release -u Qtenv -c Step5 -r 0 --result-dir="$results/view"
+   ardora --release -u Qtenv -c Step5 -r 0 --result-dir="$results/view"
 
 Checking results and continuing toward fleet missions
 -----------------------------------------------------
@@ -147,7 +146,7 @@ Because sound travels at :math:`1500\text{ m/s}`, the 25 m slant path adds
 
       .. code-block:: shell
 
-         inet --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/distant" \
+         ardora --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/distant" \
            '--*.buoy.mobility.initialX=3000m'
 
       **Expected result:** ``packetReceived:count = 3`` and
@@ -158,7 +157,7 @@ Because sound travels at :math:`1500\text{ m/s}`, the 25 m slant path adds
 
       .. code-block:: shell
 
-         inet --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/cutoff" \
+         ardora --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/cutoff" \
            '--*.buoy.mobility.initialX=3000m' \
            '--**.wlan[0].radio.receiver.analogModel.defaultSensitivity=-80dBm'
 
@@ -197,7 +196,7 @@ switches to:
 
    .. code-block:: shell
 
-      inet --release -u Cmdenv -c Step2 -r 0 --result-dir="$results/queue" \
+      ardora --release -u Cmdenv -c Step2 -r 0 --result-dir="$results/queue" \
         '--*.buoy.app[0].serviceInterval=5s' \
         '--*.buoy.app[0].maxRecordAge=2s'
 
@@ -249,7 +248,7 @@ consumed) and ``buoy.energyStorage residualEnergyCapacity:last ≈ 999.17 J``
 
    .. code-block:: shell
 
-      inet --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/acoustic" \
+      ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/acoustic" \
         --'*.sensor.app[0].opticalAvailability="40s 41s"'
 
    **Expected result:** All 3 records still arrive (``unique = 3``), but
@@ -298,7 +297,7 @@ BPv7 bundles on the surface buoy until a scheduled contact opens.
 
    .. code-block:: shell
 
-      inet --release -u Cmdenv -c Step4 -r 0 --result-dir="$results/expiry" \
+      ardora --release -u Cmdenv -c Step4 -r 0 --result-dir="$results/expiry" \
         '--*.shore.app[1].maxRecordAge=8s'
 
    **Expected result:** The buoy still admits all three bundles

@@ -3,7 +3,7 @@ Check fixed and hop-by-hop VBF pipe membership, relay eligibility and suitabilit
 
 %includes:
 #include <cmath>
-#include "inet/applications/underwaterrouting/VbfHop.h"
+#include "ardora/applications/underwaterrouting/VbfHop.h"
 
 #define REQUIRE(expression) do { if (!(expression)) throw cRuntimeError("Failed at line %d: %s", __LINE__, #expression); } while (false)
 

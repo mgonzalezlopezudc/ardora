@@ -7,10 +7,10 @@ and acoustic medium, including conditions that consume the appointment.
 %file: fixture.cc
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
-#include "inet/linklayer/janus/JanusEmergencyReq_m.h"
-#include "inet/linklayer/janus/JanusHeaderSerializer.h"
-#include "inet/linklayer/janus/JanusMac.h"
-#include "inet/linklayer/janus/JanusScheduleReq_m.h"
+#include "ardora/linklayer/janus/JanusEmergencyReq_m.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/linklayer/janus/JanusMac.h"
+#include "ardora/linklayer/janus/JanusScheduleReq_m.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/queueing/queue/PacketQueue.h"
@@ -362,10 +362,10 @@ class JanusScheduleProbe : public cSimpleModule, public cListener
 Define_Module(JanusScheduleProbe);
 
 %file: test.ned
-import inet.linklayer.janus.JanusMac;
+import ardora.linklayer.janus.JanusMac;
 import inet.mobility.static.StationaryMobility;
-import inet.physicallayer.wireless.acoustic.AcousticRadioMedium;
-import inet.physicallayer.wireless.janus.JanusRadio;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.janus.JanusRadio;
 import inet.queueing.queue.PacketQueue;
 
 simple JanusScheduleProbe

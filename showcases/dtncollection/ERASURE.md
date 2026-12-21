@@ -35,7 +35,7 @@ flowchart LR
 left half, then the right. One-second pacing allows two submissions in
 the half-open interval from 25 to 27 s.*
 
-The [codec](../../src/inet/applications/dtn/BundleErasureCode.h) prefixes
+The [codec](../../src/ardora/applications/dtn/BundleErasureCode.h) prefixes
 each symbol with a version byte, an index byte and a two-byte original
 length in network byte order. The receiver uses the length to remove
 padding. It decodes once at the second distinct symbol. An identical

@@ -47,8 +47,8 @@ class ConstellationIntegrationTest(unittest.TestCase):
             self.assertLess(arrival, end)
 
     def test_delivery_controls_and_visualizer_parity(self):
-        runner = shutil.which("opp_run")
-        library = ROOT / "src/libINET.so"
+        runner = shutil.which("ardora")
+        library = ROOT / "src/libARDORA.so"
         if not runner or not library.exists():
             self.skipTest("activate OMNeT++ and build the INET release library")
         cases = {
@@ -64,8 +64,7 @@ class ConstellationIntegrationTest(unittest.TestCase):
             for config, (generated, expected) in cases.items():
                 with self.subTest(config=config):
                     result_dir = Path(output) / config
-                    subprocess.run([runner, "-u", "Cmdenv", "-l", str(ROOT / "src/INET"),
-                                    "-n", f"{ROOT / 'src'}:{HERE}", "-c", config,
+                    subprocess.run([runner, "-u", "Cmdenv", "-c", config,
                                     f"--result-dir={result_dir}", "omnetpp.ini"],
                                    cwd=HERE, check=True, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.PIPE, env=os.environ.copy())
@@ -86,8 +85,7 @@ class ConstellationIntegrationTest(unittest.TestCase):
             for config in ("ConstellationHandover", "Constellation3d"):
                 with self.subTest(config=config):
                     result_dir = Path(output) / config
-                    subprocess.run([runner, "-u", "Cmdenv", "-l", str(ROOT / "src/INET"),
-                                    "-n", f"{ROOT / 'src'}:{HERE}", "-c", config,
+                    subprocess.run([runner, "-u", "Cmdenv", "-c", config,
                                     f"--result-dir={result_dir}", "omnetpp.ini"],
                                    cwd=HERE, check=True, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.PIPE, env=os.environ.copy())
@@ -106,8 +104,7 @@ class ConstellationIntegrationTest(unittest.TestCase):
                     config.write_text(f'include {HERE / "omnetpp.ini"}\n\n'
                                       '[Config GeneratedPasses]\nextends = ConstellationObservation\n' + generated)
                     result_dir = Path(output) / config.stem
-                    subprocess.run([runner, "-u", "Cmdenv", "-l", str(ROOT / "src/INET"),
-                                    "-n", f"{ROOT / 'src'}:{HERE}", "-c", "GeneratedPasses",
+                    subprocess.run([runner, "-u", "Cmdenv", "-c", "GeneratedPasses",
                                     f"--result-dir={result_dir}", str(config)], cwd=HERE,
                                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
                     scalars = next(result_dir.glob("*.sca")).read_text()
@@ -123,8 +120,7 @@ class ConstellationIntegrationTest(unittest.TestCase):
             config.write_text(f'include {HERE / "omnetpp.ini"}\n\n'
                               '[Config GeneratedPasses]\nextends = ConstellationObservation\n' + generated)
             result_dir = Path(output) / "no-passes"
-            subprocess.run([runner, "-u", "Cmdenv", "-l", str(ROOT / "src/INET"),
-                            "-n", f"{ROOT / 'src'}:{HERE}", "-c", "GeneratedPasses",
+            subprocess.run([runner, "-u", "Cmdenv", "-c", "GeneratedPasses",
                             f"--result-dir={result_dir}", str(config)], cwd=HERE,
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
             scalars = next(result_dir.glob("*.sca")).read_text()

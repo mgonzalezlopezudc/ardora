@@ -3,7 +3,7 @@ Check the additional P.526-16 attenuation against the independent reference in
 reference/spherical_earth_diffraction_reference.py, including both horizon branches.
 
 %includes:
-#include "inet/physicallayer/wireless/common/pathloss/SphericalEarthDiffractionPathLoss.h"
+#include "ardora/physicallayer/wireless/common/pathloss/SphericalEarthDiffractionPathLoss.h"
 #include "inet/common/geometry/common/Wgs84.h"
 
 %global:

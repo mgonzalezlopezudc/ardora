@@ -4,8 +4,8 @@ volatile tracker state, last-known fields, logical expiry and node lifecycle.
 
 %file: test.cc
 
-#include "inet/applications/ais/AisVesselTracker.h"
-#include "inet/linklayer/ais/AisMessage_m.h"
+#include "ardora/applications/ais/AisVesselTracker.h"
+#include "ardora/linklayer/ais/AisMessage_m.h"
 #include "inet/common/packet/Packet.h"
 
 using namespace inet;
@@ -127,8 +127,8 @@ Define_Module(TrackerDriver);
 
 %file: test.ned
 
-import inet.applications.ais.AisReporting;
-import inet.applications.ais.AisVesselTracker;
+import ardora.applications.ais.AisReporting;
+import ardora.applications.ais.AisVesselTracker;
 import inet.common.lifecycle.NodeStatus;
 import inet.common.scenario.ScenarioManager;
 import inet.mobility.static.StationaryMobility;

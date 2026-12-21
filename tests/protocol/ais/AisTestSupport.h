@@ -3,7 +3,7 @@
 #ifndef __INET_AISTESTSUPPORT_H
 #define __INET_AISTESTSUPPORT_H
 
-#include "inet/linklayer/ais/AisMessageSerializer.h"
+#include "ardora/linklayer/ais/AisMessageSerializer.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
 namespace inet::aistest {

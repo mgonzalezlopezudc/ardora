@@ -4,9 +4,9 @@
 #define __INET_ASMDELIVERYTESTSUPPORT_H
 
 #include "inet/common/ModuleAccess.h"
-#include "inet/linklayer/vdes/asm/AsmFrameCodec.h"
-#include "inet/linklayer/vdes/asm/AsmMac.h"
-#include "inet/linklayer/vdes/asm/AsmSocket.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "ardora/linklayer/vdes/asm/AsmSocket.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 

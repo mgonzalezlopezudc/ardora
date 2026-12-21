@@ -10,8 +10,8 @@ Run either configuration from this directory after setting up INET with the
 `MaritimeObservationGatewayExamples` feature enabled.
 
 ```sh
-inet -u Cmdenv -c AcousticToWired
-inet -u Cmdenv -c AcousticToRadio
+ardora -u Cmdenv -c AcousticToWired
+ardora -u Cmdenv -c AcousticToRadio
 ```
 
 `AcousticToWired` connects the buoy to shore with Ethernet.

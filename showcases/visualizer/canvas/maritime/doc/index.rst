@@ -12,7 +12,7 @@ From a release build with the OMNeT++ and INET environments active, run
 .. code-block:: shell
 
    cd showcases/visualizer/canvas/maritime
-   inet --release -u Qtenv -c General
+   ardora --release -u Qtenv -c General
 
 Open the network canvas, fit it to the window and press Run. In the object
 tree, edit the visualizer's **azimuth** between 0 and 90 degrees to separate
@@ -30,8 +30,8 @@ between submodules, turn off message animation in Preferences.
 .. code-block:: shell
 
    cd showcases/maritime/canvas/underwater
-   inet --release -u Qtenv -c Telemetry -r 0
-   inet --release -u Qtenv -c Radio -r 0
+   ardora --release -u Qtenv -c Telemetry -r 0
+   ardora --release -u Qtenv -c Radio -r 0
 
 At 1 s a ring expands from Nereid as it sends a 72-byte UDP report.
 In **Telemetry** the arrow appears when Relay's application receives the
@@ -51,7 +51,7 @@ For surface traffic, start from the INET root again.
 .. code-block:: shell
 
    cd showcases/maritime/canvas/vdes
-   inet --release -u Qtenv -c Broadcast -r 0
+   ardora --release -u Qtenv -c Broadcast -r 0
 
 In **Broadcast**, run to 60 s and then resume at normal speed. Vega
 transmits an Application-Specific Message (ASM) at 60.48 s. Three arrows
@@ -74,7 +74,7 @@ The two examples use the **MaritimeCanvasShowcase** and
 Using the visualizer in another simulation
 ------------------------------------------
 
-Add ``inet.visualizer.canvas.scene.MaritimeCanvasVisualizer`` to the network.
+Add ``ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer`` to the network.
 Give it a dedicated 1100 by 740 canvas using ``visualizationTargetModule``.
 The opaque background covers the ordinary module layout. Set
 ``visualizationSubjectModule`` to the subtree containing the mobility models.

@@ -14,14 +14,14 @@ the second ground contact changes the shore result.
 
 ```sh
 cd showcases/vdes/constellation
-inet --release -u Cmdenv -c ConstellationHandover -r 0
-inet --release -u Cmdenv -c ConstellationObservation -r 0
+ardora --release -u Cmdenv -c ConstellationHandover -r 0
+ardora --release -u Cmdenv -c ConstellationObservation -r 0
 ```
 
 For the live 3D OpenSceneGraph view with luminous blue `VDE-SAT` pass arcs:
 
 ```sh
-inet --release -u Qtenv -c Constellation3d -r 0
+ardora --release -u Qtenv -c Constellation3d -r 0
 ```
 
 `ConstellationObservationMissedContact` closes the ground contact before the

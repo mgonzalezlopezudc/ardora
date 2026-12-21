@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-package inet.showcases.maritimecapstone.delivery;
+package ardora.showcases.maritimecapstone.delivery;
 
-import inet.applications.maritimedtn.MarineDeliveryFeedback;
-import inet.showcases.maritimecapstone.SmartOceanObservatory;
+import ardora.applications.maritimedtn.MarineDeliveryFeedback;
+import ardora.showcases.maritimecapstone.SmartOceanObservatory;
 
 // Service links explicitly model reverse-path propagation. They do not model
 // contention, radio reception, or battery consumption.

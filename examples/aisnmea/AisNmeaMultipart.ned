@@ -1,13 +1,13 @@
-package inet.examples.aisnmea;
+package ardora.examples.aisnmea;
 
-import inet.applications.ais.AisNmeaRecorder;
-import inet.applications.ais.measurement.AisMeasurementObserver;
-import inet.applications.aisnmealive.AisNmeaUdpApp;
+import ardora.applications.ais.AisNmeaRecorder;
+import ardora.applications.ais.measurement.AisMeasurementObserver;
+import ardora.applications.aisnmealive.AisNmeaUdpApp;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.emulation.transportlayer.udp.ExtLowerUdp;
-import inet.node.ais.AisShoreStation;
-import inet.node.ais.AisVessel;
-import inet.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 // Pairs NMEA export with AIS measurements so a multipart report can be matched to the
 // sentences received over UDP.

@@ -72,7 +72,7 @@ class CampaignEvidenceTest(unittest.TestCase):
                     f"attr configname Case\nattr runnumber {entry['run']}\nattr seedset {entry['run']}\n"
                     'attr iterationvars ""\nconfig sim-time-limit 40s\nvector 0 model sample ETV\n')
                 (directory / "simulation.log").write_text("Simulation time limit reached -- at t=40s, event #1\n")
-                rows.append(dict(entry, directory=directory.name, status=0, command=["inet", "--release"]))
+                rows.append(dict(entry, directory=directory.name, status=0, command=["ardora", "--release"]))
             (root / "plan.json").write_text(json.dumps(plan))
             (root / "environment.json").write_text(json.dumps(dict(mode="release", binary_sha256="hash")))
             for candidate in (rows, rows[:1], [rows[0], rows[0]], [rows[0], dict(rows[1], status=1)],

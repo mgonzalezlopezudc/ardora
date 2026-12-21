@@ -120,7 +120,7 @@ that a record survived the surface buffer.
 Running the Showcase
 --------------------
 
-Enable ``MaritimeJanusGatewayShowcases`` and run from
+Run from
 ``showcases/maritimegatewayjanus``:
 
 .. code-block:: sh

@@ -102,7 +102,7 @@ decode the weaker signal, the first packet finishes at 3.5 s—not 6.8 s—becau
 only the 100 ms propagation leg doubles while :math:`T_{\text{listen}}` and
 :math:`T_{\text{tx}}` stay unchanged.
 
-Enable ``JanusExamples``, build INET, and run the following commands from
+Run the following commands from
 ``showcases/janus`` using run 0 for the comparison.
 
 Compare the two speeds

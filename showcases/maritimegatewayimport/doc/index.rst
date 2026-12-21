@@ -107,7 +107,7 @@ departures while endpoints stay fixed, continue with
 Running the Showcase
 --------------------
 
-Enable ``MaritimeImportedChannelShowcase`` and run from
+Run from
 ``showcases/maritimegatewayimport``:
 
 .. code-block:: sh

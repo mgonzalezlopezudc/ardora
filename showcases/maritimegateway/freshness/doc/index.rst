@@ -142,9 +142,8 @@ counts.
 Reproducing the Measurements
 ----------------------------
 
-Enable ``MaritimeObservationGatewayExamples`` and
-``MaritimeVdeGatewayShowcases`` along with their dependencies, build INET in
-debug mode, load the environment, and run from the INET root. Each recorder
+Build INET and ARDORA in debug mode. Load all three environments and
+start in the ARDORA root. Each recorder
 configuration runs to 36.001 s so the analyzer can close the common horizon
 cleanly at 36 s:
 

@@ -8,7 +8,7 @@ the two-byte value. The experiment uses three ordinary JANUS baselines to
 study these decisions. It makes no claim to implement standardized wake-up
 tones, contiguous JANUS cargo or a calibrated modem.
 
-Run the five controls from ``showcases/janus`` with INET active.
+Run the five controls from ``showcases/janus`` with the ARDORA environment loaded.
 
 .. code-block:: sh
 

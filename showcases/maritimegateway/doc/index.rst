@@ -148,7 +148,7 @@ creation timestamp.
 Running the Showcase
 --------------------
 
-Enable ``MaritimeObservationGatewayShowcases`` and run from
+Run from
 ``showcases/maritimegateway``:
 
 .. code-block:: sh

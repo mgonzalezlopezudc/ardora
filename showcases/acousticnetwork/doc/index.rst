@@ -172,7 +172,7 @@ run.
 Running the Showcase
 --------------------
 
-Enable ``AcousticNetworkingShowcases`` and run from
+Run from
 ``showcases/acousticnetwork``. The analysis script requires Matplotlib and
 SciPy.
 

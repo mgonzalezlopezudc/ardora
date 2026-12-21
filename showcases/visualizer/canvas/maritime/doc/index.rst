@@ -7,7 +7,7 @@ the first and second lines of a synthetic BonnMotion trace. The three
 instruments sit at 120 m. The dashed lines connect submerged contacts to
 their surface projections. Solid trails show recent movement.
 
-From a release build with the OMNeT++ and INET environments active, run
+From a release build with the OMNeT++, INET and ARDORA environments active, run
 
 .. code-block:: shell
 
@@ -22,7 +22,7 @@ contacts. At zero degrees X points right and Y points up the chart.
 Following live packets
 ----------------------
 
-Compare the same acoustic transmission at two layers. From the INET root
+Compare the same acoustic transmission at two layers. From the ARDORA root
 with a release build, run each command and pause near 2.5 s. Use **Run**
 in the network canvas. If Qtenv stops frequently to animate messages
 between submodules, turn off message animation in Preferences.
@@ -46,7 +46,7 @@ error. Their nodes do not deliver it to a UDP application.
    **Radio**, run 0. Each arrow points to a receiver. Hover over a path
    for the packet name, size and exact send and reception times.
 
-For surface traffic, start from the INET root again.
+For surface traffic, start from the ARDORA root again.
 
 .. code-block:: shell
 
@@ -67,9 +67,6 @@ frames, including those addressed to another station.
    **Broadcast**, run 0. The surface chart projects all four stations onto
    the same plane. The header shows the latest reception even after its
    arrow fades.
-
-The two examples use the **MaritimeCanvasShowcase** and
-**MaritimeCanvasVdesShowcase** features, respectively.
 
 Using the visualizer in another simulation
 ------------------------------------------

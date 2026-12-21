@@ -40,7 +40,7 @@ Run one configuration
 ---------------------
 
 Follow the :ref:`maritime setup instructions <maritime-study-setup>`.
-From the INET root, run ``FormationTriangle`` once (run 0).
+From the ARDORA root, run ``FormationTriangle`` once (run 0).
 The subshell prints the results directory and leaves you at the root.
 
 .. code-block:: bash
@@ -63,7 +63,7 @@ the square root. For the charging comparison use ``Docking`` and
 
 Run the :ref:`complete cooperation suite <maritime-study-results>`
 once. To repeat just this analysis on its 14 saved runs, use the same
-shell at the INET root.
+shell at the ARDORA root.
 
 .. code-block:: bash
 

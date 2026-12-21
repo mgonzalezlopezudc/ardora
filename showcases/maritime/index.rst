@@ -115,10 +115,11 @@ Browse by topic
 From acoustic links to autonomous fleets
 ----------------------------------------
 
-The following path connects propagation, position estimates and fleet decisions
-using reproducible synthetic experiments. Build the release library with the
-required features enabled and load the OMNeT++, INET and ARDORA environments. Run the
-commands from the ARDORA root. Keep the output directories from each study.
+Follow a signal from its journey through the water to the position
+estimate a vehicle uses to make a decision. These experiments use
+synthetic inputs. Follow :doc:`/install` for a release build, load the
+OMNeT++, INET and ARDORA environments and start in the ARDORA root.
+Keep the output directories from each study.
 
 1. Begin with the :doc:`seabed-to-shore tutorial </tutorials/maritime/doc/index>`.
    Step1 uses ``AcousticNetworking`` and sends three UDP datagrams across the
@@ -209,15 +210,12 @@ on each page use the original experiment settings.
 3D maritime visualization
 -------------------------
 
-For an immediate three-dimensional visual introduction in Qtenv (requires
-enabling the optional ``VisualizationOsg`` feature together with
-``MaritimeOsgShowcase`` or ``MaritimeOsgVdesShowcase``), follow
-:doc:`Nereid's dive <../maritime-osg-underwater/doc/index>` beneath the surface
-and compare the arrival of the leading acoustic wavefront at the buoy with the
-completion of the full report, or visit
-:doc:`three ships at North Light <../maritime-osg-vdes/doc/index>` to contrast
-an Application-Specific Message (ASM) broadcast with a shore-addressed VDE-TER
-transfer on the same coastline:
+For 3D scenes, enable INET's ``VisualizationOsg`` before building both
+libraries. In :doc:`Nereid's dive <../maritime-osg-underwater/doc/index>`,
+measure the gap between the first sign of an acoustic signal and the
+arrival of the complete report. In
+:doc:`three ships at North Light <../maritime-osg-vdes/doc/index>`,
+compare a broadcast with a data transfer addressed to shore.
 
 .. toctree::
    :maxdepth: 1
@@ -282,9 +280,8 @@ Reading and timing the simulations
    schematic layouts, always read physical distances from the mobility model
    rather than measuring pixels on the canvas.
 
-Run every command from the directory specified on each showcase page with both
-the OMNeT++, INET and ARDORA environments loaded and the required project features
-built (matching your release or debug library mode). Use
+Load the OMNeT++, INET and ARDORA environments. Use matching build modes
+for both libraries and start in the directory named on each page. Use
 ``ardora --release -u Qtenv -c NAME -r 0`` to inspect a run interactively, or ``Cmdenv``
 for batch data collection. Check each page's iteration table carefully: higher
 run numbers can sweep scenario parameters rather than merely changing random

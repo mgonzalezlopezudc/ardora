@@ -4,13 +4,15 @@
 
 **[Read the ARDORA documentation](https://mgonzalezlopezudc.github.io/ardora/)**
 
-ARDORA models communications at sea with OMNeT++ and the
-[INET Framework](https://github.com/inet-framework/inet). It builds as a
-separate shared library. Use it to ask how a radio schedule,
-missed acoustic message or intermittent contact changes what a vessel,
-underwater vehicle or shore station can do.
+A buoy receives a temperature reading from the seabed. By the time the
+next ship can relay it to shore, is the reading still useful? ARDORA lets
+you follow the reading from the sensor to the operator and measure where
+it spent time along the way.
 
-ARDORA takes its name from Mar de Ardora, the natural marine bioluminescence phenomenon deeply rooted in Galician seafaring culture. Mar de Ardora is the Galician name for the marine bioluminescence phenomenon in which the ocean glows blue at night. The name reflects the project's origins and its mission to simulate the interconnected maritime world.
+ARDORA simulates maritime networks with OMNeT++ and the
+[INET Framework](https://github.com/inet-framework/inet). It builds as a
+separate shared library. Its name comes from *Mar de Ardora*, the Galician
+term for the blue glow of marine bioluminescence at night.
 
 ![A vessel shares terrestrial and satellite links while an underwater sensor reaches shore through a relay and gateway buoy.](showcases/maritime/sea.svg)
 

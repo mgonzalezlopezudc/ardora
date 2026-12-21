@@ -6,29 +6,23 @@ Maritime Seabed-to-Shore Tutorial
    :width: 128px
    :alt: ARDORA
 
-This step-by-step tutorial builds a complete **seabed-to-shore maritime sensor
-network** from scratch in ARDORA. Starting from a two-node acoustic link, each
-step layers one core capability from the maritime stack (summarized in
-``src/ardora/Maritime.dox``):
+Three temperature readings leave a seabed sensor. The buoy receives
+all three, yet the operator ashore may see only two. Can you tell where
+the third reading went?
 
-1. **Step 1 — Seabed-to-Buoy Acoustic Link:** Configure an analytical underwater
-   acoustic channel (:ned:`AcousticInterface` + :ned:`AcousticRadioMedium`) between a
-   submerged sensor and a surface buoy.
-2. **Step 2 — Observation Gateway to Shore:** Replace raw UDP traffic with the
-   structured :ned:`MarineObservationSource` → :ned:`MarineObservationGateway` →
-   :ned:`MarineObservationSink` pipeline so every observation keeps its origin ID,
-   sequence number, and creation timestamp end to end.
-3. **Step 3 — Hybrid Optical + Acoustic Ingress & Physical Energy:** Add a
-   short-range blue-green :ned:`OpticalInterface` alongside the acoustic modem,
-   enable adaptive bearer selection, and attach `StateBasedEpEnergyConsumer <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html>`__
-   and `SimpleEpEnergyStorage <https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html>`__ for grounded radio energy accounting.
-4. **Step 4 — Scheduled Bundle Delivery (BPv7):** Upgrade the buoy and
-   shore nodes with :ned:`BundleProtocolAgent`, :ned:`BundleUdpCla`, and
-   :ned:`MarineDtnMultiBearerGateway` to retain observations until a shore contact opens.
-5. **Step 5 — 3D OpenSceneGraph Visualization:** Attach
-   :ned:`MaritimeOsgVisualizer` to inspect expanding turquoise acoustic wavefronts,
-   directional blue-green optical beam cones, and amber DTN transfer arcs.
-   Compare the recorded results with Step 4.
+Follow the readings through five configurations. Run each baseline
+first, then change one part of the network and check the result.
+
+1. **Send three packets to a buoy.** Predict when the last bit of each
+   packet will arrive.
+2. **Forward the readings to shore.** Slow down the buoy and find out
+   which counter records a reading that expires in its queue.
+3. **Choose between light and sound.** Deliver the same readings with
+   two different transmission policies and compare battery use.
+4. **Wait for a connection to shore.** Let the buoy store the readings
+   until it can send them. Decide which ones are still fresh on arrival.
+5. **Watch the exchange in 3D.** Compare the recorded results with
+   Step 4 to check whether adding the visualizer changed them.
 
 .. figure:: tutorial-progression.svg
    :width: 100%
@@ -38,22 +32,15 @@ step layers one core capability from the maritime stack (summarized in
    acoustic link to hybrid optical/acoustic energy accounting, BPv7 storage,
    and live 3D OpenSceneGraph visualization.
 
-The five tutorial steps use files in ``tutorials/maritime/``:
-``MaritimeTutorial.ned``, ``omnetpp.ini``, and ``interfaces.xml``.
+The network definitions, settings and interface configuration are in
+``tutorials/maritime/MaritimeTutorial.ned``, ``omnetpp.ini`` and
+``interfaces.xml``, respectively. The examples below show excerpts from
+those files. You can run them without editing anything.
 
-Companion guides in this tutorial:
-
-- :doc:`Maritime Learning Map, Model Decision Matrix & Glossary <learning-map>` —
-  curated reading tracks by role, a "which model should I pick?" decision
-  matrix, and a units/coordinates reference.
-- :doc:`Interactive Maritime Physics Explorer <explorer>` — live in-browser
-  calculators for Thorp/Wenz acoustic link budgets, Beer-Lambert underwater
-  optical budgets, DBR holding times, LEO VDE-SAT passes, and MAC contention
-  with live ``omnetpp.ini`` snippet export.
-- :doc:`Classroom & Self-Study Maritime Labs <labs>` — three structured
-  60-minute lab assignments with verifiable ``Cmdenv`` grading checkpoints.
-- :doc:`Autonomous survey <autonomous-survey>` — compare drift, waypoint
-  accuracy, lost bids and battery use in four pairs of showcase runs.
+Use the :doc:`physics explorer <explorer>` to try a calculation in your
+browser or the :doc:`learning map <learning-map>` to choose a model and
+look up terms. For more practice, try the :doc:`three one-hour labs <labs>`
+or apply the same comparisons to an :doc:`autonomous survey <autonomous-survey>`.
 
 .. toctree::
    :maxdepth: 1
@@ -64,13 +51,16 @@ Companion guides in this tutorial:
    labs
    autonomous-survey
 
-Running the Tutorial
---------------------
+Save the baseline runs
+----------------------
 
-Load OMNeT++ and the upstream INET environment. Step 5 requires the
-``VisualizationOsg`` feature in INET. Build INET and ARDORA in release mode.
-Start in the ARDORA root in Bash. Keep the same shell
-for the variations below. The loop writes a separate baseline for each step.
+Follow :doc:`/install` for a release build. Step 5 and the full tutorial
+check require INET's ``VisualizationOsg`` feature. If you built without
+it, remove ``Step5`` from the loop and work through Steps 1 to 4.
+
+Start Bash in the ARDORA root with OMNeT++ and INET loaded. Keep this
+shell open. The loop prints the path to a temporary directory, and the
+later commands use ``$results`` to find each baseline there.
 
 .. code-block:: bash
 
@@ -82,40 +72,24 @@ for the variations below. The loop writes a separate baseline for each step.
        ardora --release -u Cmdenv -c "$step" -r 0 --result-dir="$results/$step" || break
    done
 
-For Step 1 alone, use just ``Step1`` in the loop. Optional interactive viewing
-uses a separate directory.
+For just the acoustic link, keep only ``Step1`` in the loop. If you have
+3D support, you can also open Step 5 in Qtenv. This command saves its
+output separately so you can still compare the original runs.
 
 .. code-block:: bash
 
    ardora --release -u Qtenv -c Step5 -r 0 --result-dir="$results/view"
 
-Checking results and continuing toward fleet missions
------------------------------------------------------
-
-Step1 delivers three 48-byte datagrams with a mean application delay of about
-0.2055 s under the default synthetic configuration. To check the complete
-tutorial and its controls, run the following in a separate shell from the
-ARDORA root with the OMNeT++, INET and ARDORA environments loaded.
-
-.. code-block:: shell
-
-   python3 tests/maritime/maritime.py tutorial --mode release
-
-The output includes the simulation commands, logs, scalar and vector results
-and CSV exports. A failure identifies the affected run directory. Continue
-with the :doc:`maritime learning path </showcases/maritime/index>` for checked
-navigation and cooperative fleet experiments. The runner guide
-``tests/maritime/README.md`` gives the commands and the study-specific source
-and checker paths.
-
----
+Check that the loop produced a results directory for each step you
+selected. If it stopped early, look for the first error in the terminal.
 
 Step 1: Two-Node Acoustic Link
 ------------------------------
 
-**Goal:** Send three 48-byte UDP datagrams from a seabed sensor at
-:math:`z = -15\text{ m}` to a surface buoy at :math:`(20, 0, 0)\text{ m}` over
-an analytical underwater acoustic medium.
+The sensor sits 15 m below the surface and the buoy is 20 m away
+horizontally. The sound travels along the diagonal, so the distance is
+25 m. At 1,500 m/s that takes about 16.7 ms. Should you expect the
+application to receive each 48-byte UDP datagram that quickly?
 
 :ned:`Step1AcousticLink` in ``MaritimeTutorial.ned`` connects two `StandardHost <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html>`__
 nodes through :ned:`AcousticRadioMedium` using :ned:`AcousticInterface` (10 kbps) and
@@ -134,10 +108,10 @@ nodes through :ned:`AcousticRadioMedium` using :ned:`AcousticInterface` (10 kbps
    **.wlan[0].radio.radioMediumModule = "acousticMedium"
    **.wlan[0].radio.receiver.analogModel.defaultSensitivity = -130dBm
 
-**What to check:** After running ``Step1``, ``$results/Step1/Step1-#0.sca`` records
-``buoy.app[0] packetReceived:count = 3`` with mean ``endToEndDelay = 0.2055 s``.
-Because sound travels at :math:`1500\text{ m/s}`, the 25 m slant path adds
-~16.7 ms of propagation delay on top of ~188.8 ms of acoustic frame airtime.
+Read the buoy's packet count and mean delay from
+``$results/Step1/Step1-#0.sca``. Expect **3 packets** and a mean of
+**0.2055 s**. Only 16.7 ms of that delay comes from propagation. The
+modem spends about 188.8 ms sending the complete frame.
 
 .. code-block:: bash
 
@@ -145,7 +119,7 @@ Because sound travels at :math:`1500\text{ m/s}`, the 25 m slant path adds
         /buoy.app\[0\] endToEndDelay:histogram/ {delay=1}
         delay && /^field mean / {print $3, "s"; delay=0}' "$results"/Step1/*.sca
 
-.. admonition:: Try It Yourself — Propagation Delay vs. Link Budget
+.. admonition:: Will the packets arrive later or disappear?
 
    1. Move the surface buoy 3 km away and compare the mean end-to-end delay:
 
@@ -158,7 +132,7 @@ Because sound travels at :math:`1500\text{ m/s}`, the 25 m slant path adds
       ``endToEndDelay:histogram`` mean jumps to ``2.1888 s`` (+1.983 s of
       underwater acoustic propagation delay at 1500 m/s).
 
-   2. Now tighten the receiver sensitivity at 3 km to ``-80 dBm``:
+   2. Keep the distance fixed and raise the minimum received power to ``-80 dBm``:
 
       .. code-block:: shell
 
@@ -176,28 +150,28 @@ Because sound travels at :math:`1500\text{ m/s}`, the 25 m slant path adds
 Step 2: Structured Observation Gateway to Shore
 -----------------------------------------------
 
-**Goal:** Carry structured observations with explicit identity and freshness
-metadata from the seabed sensor, through a buffered surface buoy gateway, to a
-coastal shore sink over Ethernet.
+The buoy now sends a new packet to shore. To recognize the same reading
+in both packets, follow its source ID and sequence number.
 
-:ned:`Step2GatewayToShore` extends :ned:`Step1AcousticLink` with a ``shore`` host
-connected to ``buoy`` via a 100 Mbps `EthernetLink <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html>`__. The application stack
-switches to:
+:ned:`Step2GatewayToShore` adds a 100 Mbps
+`EthernetLink <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html>`__
+between ``buoy`` and ``shore``. Follow one reading through three applications.
 
-- :ned:`MarineObservationSource` on ``sensor`` (``sourceId = 42``, 3 records of
-  ``"temp=12.4C"`` every 3 s),
-- :ned:`MarineObservationGateway` on ``buoy`` (16-record FIFO, 0.5 s pacing,
-  20 s ``maxRecordAge``),
-- :ned:`MarineObservationSink` on ``shore`` (counts unique ``(sourceId, sequence)``
-  arrivals).
+- :ned:`MarineObservationSource` on ``sensor`` sends ``"temp=12.4C"`` at
+  1, 4 and 7 s. All three readings have ``sourceId = 42``.
+- :ned:`MarineObservationGateway` on ``buoy`` holds up to 16 records in
+  a first-in, first-out queue. It spaces transmissions by at least 0.5 s
+  and applies a 20 s age limit.
+- :ned:`MarineObservationSink` on ``shore`` counts each
+  ``(sourceId, sequence)`` pair once.
 
-**What to check:** ``$results/Step2/Step2-#0.sca`` reports
-``shore.app[0] unique = 3`` and ``uniquePayloadBytes = 30``.
+Check ``$results/Step2/Step2-#0.sca``. Each reading contains 10 bytes,
+so ``shore.app[0]`` should report ``unique = 3`` and ``uniquePayloadBytes = 30``.
 
-.. admonition:: Try It Yourself — Freshness Expiry in the Buoy FIFO
+.. admonition:: Can the buoy keep up?
 
-   Slow down the gateway egress pacing to 5 s while tightening ``maxRecordAge``
-   to 2 s:
+   Keep the 3 s sampling interval. Space transmissions 5 s apart and
+   lower the age limit to 2 s. Where would you expect to see a loss?
 
    .. code-block:: shell
 
@@ -216,13 +190,13 @@ switches to:
 
 ---
 
-Step 3: Hybrid Optical + Acoustic Ingress & Grounded Energy
------------------------------------------------------------
+Step 3: Compare battery use with light and sound
+------------------------------------------------
 
-**Goal:** Combine a short-range blue-green optical link (:ned:`OpticalInterface`
-on ``wlan[0]``) with the longer-range acoustic link (:ned:`AcousticInterface` on
-``wlan[1]``), select dynamically between them, and measure physical radio
-energy consumption.
+Can you deliver all three readings with less energy? Give the
+sensor an optical interface (``wlan[0]``) and an acoustic modem
+(``wlan[1]``). Check which one it uses for each reading, then compare
+the energy left in each battery with an acoustic-only run.
 
 :ned:`Step3HybridOpticalAcoustic` adds :ned:`OpticalRadioMedium` (520 nm, 20° beam
 half-angle) and places ``sensor`` and ``buoy`` 10 m apart facing each other at
@@ -246,7 +220,7 @@ while ``$results/Step3/Step3-#0.sca`` records residual battery energy:
 consumed) and ``buoy.energyStorage residualEnergyCapacity:last ≈ 999.17 J``
 (0.83 J consumed).
 
-.. admonition:: Try It Yourself — Quantify the Optical Energy Savings
+.. admonition:: How much energy did the optical link save?
 
    Force all three observations onto the acoustic modem by moving the optical
    availability window past ``sim-time-limit``:
@@ -256,11 +230,15 @@ consumed) and ``buoy.energyStorage residualEnergyCapacity:last ≈ 999.17 J``
       ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/acoustic" \
         --'*.sensor.app[0].opticalAvailability="40s 41s"'
 
-   **Expected result:** All 3 records still arrive (``unique = 3``), but
-   ``sensor.energyStorage residualEnergyCapacity:last`` drops to ``993.67 J``
-   (**6.33 J** consumed vs. **2.83 J** in the hybrid run — more than 2.2× the
-   sensor battery drain), and ``buoy.energyStorage`` drops to ``998.82 J``
-   (**1.18 J** vs. **0.83 J**).
+   Check ``unique = 3`` first. Both runs delivered the same workload.
+   The sensor now has 993.67 J left and the buoy has 998.82 J left.
+   Subtract each value from the initial 1,000 J.
+
+   * The sensor used 6.33 J instead of 2.83 J, an increase of **3.50 J**.
+   * The buoy used 1.18 J instead of 0.83 J, an increase of **0.35 J**.
+
+   These savings depend on the configured power levels and the 10 m
+   alignment. Try the comparison again if you change the geometry.
 
    .. code-block:: bash
 
@@ -273,8 +251,13 @@ consumed) and ``buoy.energyStorage residualEnergyCapacity:last ≈ 999.17 J``
 Step 4: Scheduled Bundle Delivery (BPv7)
 ----------------------------------------------
 
-**Goal:** Survive intermittent shore connectivity by storing observations as
-BPv7 bundles on the surface buoy until a scheduled contact opens.
+The sensor still takes readings at 1, 4 and 7 s. The buoy cannot send
+anything to shore until 10 s. By then the oldest reading is already
+9 s old. Would you still use it?
+
+The buoy now stores each observation in a Bundle Protocol version 7
+(BPv7) message called a **bundle**. This form of delay-tolerant networking
+(DTN) separates accepting a reading from sending it over the next link.
 
 :ned:`Step4DtnScheduledDelivery` upgrades ``buoy`` to :ned:`TutorialDtnBuoy` and
 ``shore`` to :ned:`TutorialDtnShore`:
@@ -295,7 +278,7 @@ BPv7 bundles on the surface buoy until a scheduled contact opens.
 ``buoy.app[0] dtnAdmitted = 3``, ``buoy.app[1] submitted = 3`` and
 ``shore.app[1] unique = 3``. Each count measures a different event.
 
-.. admonition:: Try It Yourself — DTN Delay vs. End-to-End Freshness
+.. admonition:: Which reading expires at shore?
 
    Tighten the shore sink's ``maxRecordAge`` to 8 s while the DTN contact still
    opens at :math:`t = 10\text{ s}`:
@@ -326,8 +309,9 @@ BPv7 bundles on the surface buoy until a scheduled contact opens.
 Step 5: Live 3D Visualization in OpenSceneGraph
 -----------------------------------------------
 
-**Goal:** Inspect acoustic wavefronts, directional optical beam cones, and DTN
-transfers in 3D. Check whether selected results match Step 4.
+Open the Step 5 Qtenv run from the start of the tutorial. Watch how
+the buoy holds the first two readings while the sensor prepares to
+send the third. Then compare the counters with Step 4.
 
 :ned:`Step5Osg3dVisualization` adds :ned:`MaritimeOsgVisualizer` with all three
 overlays enabled:
@@ -388,9 +372,9 @@ How to Debug a Dropped Maritime Packet
    Five-stage bottom-up diagnostic flow for locating dropped maritime packets
    across PHY, MAC, IPv4/ARP, gateway freshness, and DTN storage layers.
 
-When an observation or datagram fails to reach its sink in a maritime scenario,
-walk the stack bottom-up in Cmdenv (add ``--cmdenv-express-mode=false`` for
-event-level traces):
+If a reading goes missing, rerun the case in Cmdenv with
+``--cmdenv-express-mode=false`` to see individual events. Follow one
+reading and stop at the first stage where it disappears.
 
 1. **PHY sensitivity & SNIR:** Check whether the receiver's
    ``defaultSensitivity`` (acoustic) or ``sensitivity`` (optical) is tighter
@@ -413,6 +397,24 @@ event-level traces):
    :ned:`BundleTcpCla`, verify ``contacts`` overlap ``sim-time-limit``, EIDs
    (``dtn://...``) match ``routes`` and ``localServiceEids``, and
    ``maxRecordAge`` at the sink accommodates the scheduled contact delay.
+
+Check all five steps
+--------------------
+
+To verify every baseline and its variations, open a separate shell in
+the ARDORA root with the OMNeT++, INET and ARDORA environments loaded.
+This check includes the 3D configuration.
+
+.. code-block:: shell
+
+   python3 tests/maritime/maritime.py tutorial --mode release
+
+The output includes the simulation commands, logs, scalar and vector results
+and CSV exports. A failure identifies the affected run directory. Continue
+with the :doc:`maritime learning path </showcases/maritime/index>` for checked
+navigation and cooperative fleet experiments. The runner guide
+``tests/maritime/README.md`` gives the commands and the study-specific source
+and checker paths.
 
 Next Steps
 ----------

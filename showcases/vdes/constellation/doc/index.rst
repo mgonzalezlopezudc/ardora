@@ -54,7 +54,7 @@ Each vessel's :ned:`VdeSatMac` emits ``satelliteHandover`` (with the newly adopt
 Running the Showcase
 --------------------
 
-From ``showcases/vdes/constellation`` with the OMNeT++ and INET environments
+From ``showcases/vdes/constellation`` with the OMNeT++, INET and ARDORA environments
 active:
 
 .. code-block:: sh

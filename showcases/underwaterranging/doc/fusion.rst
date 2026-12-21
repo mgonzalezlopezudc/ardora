@@ -53,7 +53,7 @@ Run one configuration
 ---------------------
 
 Follow the :ref:`maritime setup instructions <maritime-study-setup>`.
-From the INET root, run ``Fused`` for seeds 0, 1 and 2.
+From the ARDORA root, run ``Fused`` for seeds 0, 1 and 2.
 The subshell prints the results directory and leaves you at the root.
 
 .. code-block:: bash
@@ -77,7 +77,7 @@ excluding 24 s.
 
 Run the :ref:`complete navigation suite <maritime-study-results>`
 once. To repeat just this analysis on its 36 saved runs, use the same
-shell at the INET root.
+shell at the ARDORA root.
 
 .. code-block:: bash
 

@@ -8,11 +8,15 @@ Extending maritime models
    :width: 128px
    :alt: ARDORA
 
-Begin with one event whose meaning your change must preserve. If an
-application submits a report, the station still has to find a transmission
-opportunity. If a relay hears a packet, it still has to decide whether to
-forward. If a gateway hands a record to a service, the destination may never
-receive it. Each of these boundaries has a different owner in INET.
+Suppose a ship logs a successful transmission and the coast station
+records nothing. Which module should you change? Start by finding the
+event behind each log entry. The application requests a transmission,
+the medium access control (MAC) layer schedules it and the radio sends
+the frame. Only the receiver can tell you whether it decoded the frame.
+
+When you extend a model, keep those events distinguishable in the trace.
+The same principle applies at a relay deciding whether to forward a
+packet and at a gateway waiting for a connection to shore.
 
 .. figure:: maritime/owners.svg
    :width: 100%

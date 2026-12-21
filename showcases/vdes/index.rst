@@ -1,14 +1,16 @@
 VHF Data Exchange (VDES)
 ========================
 
-Which event actually proves that a maritime radio message has arrived? The
-VHF Data Exchange System (VDES) showcases carefully separate **channel
-access**, **over-the-air delivery at the receiver**, and **completion
-acknowledgment back at the sender** across Application-Specific Messages (ASM),
-coastal terrestrial VDE (VDE-TER), and satellite VDE (VDE-SAT).
+The receiver has the data, but the ship is still waiting for an
+acknowledgment. Did the transfer succeed? The answer depends on which
+end of the link you are measuring.
 
-For an interactive 3D introduction before diving into the trace comparisons,
-enable ``MaritimeOsgVdesShowcase`` and visit
+In these VHF Data Exchange System (VDES) examples, trace when the ship
+gains access to the channel and when the receiver gets the message.
+For an acknowledged transfer, also check when the sender learns that
+the data arrived.
+
+For a 3D introduction, follow the setup instructions for
 :doc:`North Light <../maritime-osg-vdes/doc/index>` in Qtenv to watch AIS, ASM,
 and terrestrial VDE operate concurrently across the same coastal fleet.
 
@@ -41,8 +43,8 @@ To follow a decoded VDES observation onward through a multi-bearer coastal
 gateway, continue with the
 :doc:`adaptive observation gateway <../maritimegatewayvde/adaptive/doc/index>`.
 
-Enable ``VdesShowcases`` and run all configurations below from
-``showcases/vdes`` (which reuse the harbor topologies from ``examples/vdes``):
+The examples reuse harbor networks from ``examples/vdes``. Start in
+``showcases/vdes`` unless the individual page specifies another directory.
 
 .. toctree::
    :maxdepth: 1

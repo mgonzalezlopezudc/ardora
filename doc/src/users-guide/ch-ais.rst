@@ -1,24 +1,25 @@
 Maritime AIS
 ============
 
-The Automatic Identification System (AIS) is the global maritime VHF broadcast
-system used by ships and coastal Vessel Traffic Services (VTS) to exchange
-position, course, speed, identity, and safety-related messages. INET's AIS
-model implements a practical subset of ITU-R M.1371-6 link framing, TDMA
-channel access, and payload encoding over a packet-level scalar radio medium,
-enabling harbor-scale and coastal-scale studies of channel congestion,
-interference, vessel tracking accuracy, NMEA 0183 integration, and closed-loop
-co-simulation.
+Two coast stations listen to the same ship. One updates its track and
+the other still shows the ship's previous position. To explain the
+difference, follow one report from the ship's time slot to each receiver.
+
+Ships use the Automatic Identification System (AIS) to broadcast their
+identity, position, course and speed over VHF radio. ARDORA models a
+subset of ITU-R M.1371-6 framing, time division multiple access (TDMA)
+and payload encoding. Its packet-level scalar radio model lets you
+compare interference and reception at each station.
 
 How AIS organizes time and channels
 -----------------------------------
 
-Before running a harbor scenario, it helps to understand how AIS shares the
-maritime VHF spectrum without a central base station. Standard terrestrial AIS
+How can ships share a channel without a central scheduler? Each ship
+uses the same clock to identify transmission slots. Terrestrial AIS
 operates on two dedicated 25 kHz VHF channels—**AIS 1** (161.975 MHz) and
 **AIS 2** (162.025 MHz)—using Gaussian Minimum Shift Keying (GMSK) at
-:math:`9{,}600\text{ bit/s}`. Rather than relying purely on random contention,
-AIS divides every UTC minute on each channel into exactly **2,250 time slots**:
+:math:`9{,}600\text{ bit/s}`. Each channel has **2,250 slots per UTC minute**. Dividing the minute
+by the number of slots gives the duration of one slot.
 
 .. math::
 
@@ -92,7 +93,7 @@ inside AIS payloads) and its OMNeT++ **module index** (such as ``ship[0]``).
 Record both when comparing runs that vary fleet size so that individual ships
 remain unambiguously traceable.
 
-INET provides three core NED building blocks for assembling an AIS network:
+ARDORA provides three core NED building blocks for assembling an AIS network:
 
 * :ned:`AisVessel` models a shipboard transponder. Its profile parameter
   selects **Class A** (``classA``), **Class B self-organizing TDMA**
@@ -252,8 +253,8 @@ height and coordinate conventions, see :doc:`/showcases/wireless/maritimepropaga
 Import real tracks and export NMEA 0183 reports
 -----------------------------------------------
 
-INET's AIS workflow connects smoothly to external maritime datasets and chart
-viewers:
+You can replay a recorded voyage as input, export the reports a station
+decodes, or compare the two to find gaps in coverage.
 
 * **Track import:** Use the track preparation utilities in
   ``examples/mobility/maritime/scripts`` together with the imported-fleet
@@ -266,9 +267,8 @@ viewers:
   ``examples/ais`` to write ``shore.nmea``. The recorder formats decoded
   incoming reports as ``!AIVDM`` sentences and the station's own MAC
   submissions as ``!AIVDO`` sentences, automatically omitting unverified bands
-  and channels outside AIS 1 and AIS 2. On Linux, enabling the optional
-  ``AisNmeaLive`` feature adds a live loopback UDP streaming example in
-  ``examples/aisnmea``.
+  and channels outside AIS 1 and AIS 2. For live UDP output on Linux, see the
+  loopback example below.
 * **Dataset export and validation:** The analysis exporter in
   ``showcases/ais/analysis`` writes receiver-local observation tables to
   separate CSV files. Reference payload test vectors, external receiver
@@ -278,8 +278,9 @@ viewers:
 Connect a live chart or closed-loop controller
 ----------------------------------------------
 
-Two optional Linux features let external software interact with a running AIS
-simulation:
+On Linux, build INET and ARDORA in debug mode. For live UDP output,
+enable INET's ``NetworkEmulationSupport`` before building. See
+:doc:`/COMPATIBILITY` for details.
 
 **Read-only live chart feed (``AisNmeaLive``).** Start a local UDP listener on
 port ``40001`` before launching ``LoopbackNmea`` in ``examples/aisnmea``, then
@@ -295,13 +296,11 @@ controller or autopilot needs to *react* to decoded AIS reports, use
 ``ClosedLoopOperational`` scenario. The controller and OMNeT++ advance across
 fixed simulation-time barriers: the controller supplies vessel motion commands
 between barriers and receives decoded AIS observations in return, allowing a
-radio reception to trigger a subsequent evasive turn. Because timing is
-deterministic, you can record a live session and replay it bit-for-bit to
-verify that a maneuver was genuinely caused by a radio event.
+radio reception to trigger a subsequent evasive turn. Record the session and replay it to check whether the
+same inputs reproduce the maneuver. To test whether a particular report
+caused the turn, compare against a run that withholds that report.
 
-From ``examples/aiscosimulation`` with a Linux debug build containing
-``AisCoSimulation``, run the reference controller in record and replay modes
-using fresh output directories:
+From ``examples/aiscosimulation``, use fresh directories for each run.
 
 .. code-block:: sh
 
@@ -315,10 +314,9 @@ Explore the :doc:`AIS showcases </showcases/ais/index>` for interactive
 chart views, slot occupancy maps, physical-layer overlap traces, and a full
 record-and-replay walkthrough.
 
-.. tip:: Key Mental Model — Slot Ownership vs. Coastal Visibility
+.. tip::
 
-   A vessel transmitting in an uncontested SOTDMA slot guarantees only that its
-   *local* frame left the antenna—not that a distant coast station decoded it
-   without hidden-terminal overlap or updated its extrapolated track display.
-   Always compare MAC slot logs against shore-side decoded report counts and
-   track-age scalars.
+   If a track looks stale, compare the ship's slot log with the coast
+   station's decoded report count. A second ship outside the sender's
+   range may have transmitted at the same time and interfered at the
+   receiver. If the report decoded successfully, check the track-age scalars.

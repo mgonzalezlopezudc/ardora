@@ -145,7 +145,7 @@ boundary.
 Removing One Prerequisite at a Time
 -----------------------------------
 
-Enable ``ScheduledObservationShowcase``, build INET, and run from
+Run from
 ``showcases/scheduledobservation``. Each 40 s run uses seed set 0 so every
 observation's 30 s deadline elapses cleanly:
 

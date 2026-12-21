@@ -113,7 +113,7 @@ channel is busy or the follow-up is absent, that single opportunity is consumed
 without a transmission—the announcement only tells the listener *when* to
 expect a frame, never *what* data it would have carried.
 
-Enable ``JanusExamples`` and work from ``showcases/janus``. Run
+Work from ``showcases/janus``. Run
 ``PointToPoint`` first as the periodic control before running ``SingleRepeat``,
 comparing both the departure timestamps and the final delivery counts over the
 shared 30 s horizon.

@@ -30,7 +30,7 @@ All scenario files live in ``showcases/maritimecapstone/``:
 Running the Showcase
 --------------------
 
-From ``showcases/maritimecapstone/`` with your OMNeT++ and INET environments
+From ``showcases/maritimecapstone/`` with your OMNeT++, INET and ARDORA environments
 loaded:
 
 .. code-block:: shell
@@ -225,7 +225,7 @@ the scheduled contact with shore.
    its original source, sequence number and age.
 
 From ``showcases/maritimecapstone``, run the paired controls with the
-release library and the OMNeT++ and INET environments loaded.
+release library and the OMNeT++, INET and ARDORA environments loaded.
 
 .. code-block:: shell
 

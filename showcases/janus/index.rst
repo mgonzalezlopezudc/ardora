@@ -1,19 +1,21 @@
 JANUS Signaling
 ===============
 
-NATO's **JANUS** standard (ANEP-87 Edition A, Version 1) defines a universal
-digital acoustic signaling layer in the 9.44–13.6 kHz band so underwater assets
-from different manufacturers can discover one another and exchange short
-alerts. Start with :doc:`doc/propagation` to separate three fundamental instants
-on the acoustic timeline: when transmission begins, when the leading wavefront
-reaches the buoy, and when the full 1.1 s frame finishes arriving so the
-receiver can verify the CRC. Carry that same timeline directly into
-:doc:`doc/scheduling` to interpret 10-second single-repeat reservations.
+A buoy detects the start of an acoustic alert. When can it verify the
+message? In :doc:`doc/propagation`, mark three times on the trace. Find
+the start of transmission, the arrival of the first bit and the arrival
+of the last bit. The last two events are 1.1 s apart. Only then can
+the buoy check the frame for errors.
+
+JANUS (NATO ANEP-87 Edition A, Version 1) lets underwater devices
+exchange short messages in the 9.44–13.6 kHz band. In
+:doc:`doc/scheduling`, use the same three events to interpret a
+reservation for a repeat transmission 10 seconds later.
 
 These showcases share the same :ned:`AcousticRadioMedium` and half-duplex
 :ned:`JanusNode` stack operating on the original JANUS band with 64-bit
 (8-byte) baseline packets. Run the configurations from ``showcases/janus`` with
-the OMNeT++ and INET environments loaded:
+the OMNeT++, INET and ARDORA environments loaded:
 
 .. figure:: janus-frame-flow.svg
    :width: 100%

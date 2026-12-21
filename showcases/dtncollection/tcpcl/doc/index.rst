@@ -52,8 +52,8 @@ Four distinct boundaries separate transmission from application usability:
 Running the Session Cases
 -------------------------
 
-From the checkout root, load the OMNeT++ and INET environments and use a
-release build with ``BundleProtocolResearch`` and ``BundleTcpcl`` enabled. The
+Start in the ARDORA root with release builds of both libraries and the
+OMNeT++, INET and ARDORA environments loaded. The
 following command extracts the native session fixture into a fresh temporary
 directory, compiles its example endpoints, and verifies the expected scalar
 outcomes. The printed path holds the generated network, configuration, and

@@ -3,23 +3,19 @@
 Acoustic and optical links
 ==========================
 
-Radio waves barely penetrate seawater: salt water is an electrical conductor,
-so VHF and GHz electromagnetic signals attenuate to unusable levels within a
-few meters. Underwater networks therefore rely on two radically different
-physical carriers: **acoustic waves** for ranges from tens of meters to tens of
-kilometers, and **blue-green optical beams** for high-rate, short-range links
-over a few meters to tens of meters.
+A sensor starts sending at 1 s. The buoy is 150 m above it. At a sound
+speed of 1,500 m/s, the first bit takes 0.100 s to reach the buoy.
+When can the buoy read the whole packet?
 
-Both carriers obey physics that immediately reshape how you design and interpret
-simulations. Consider a modest 72-byte UDP payload on a :math:`1{,}000\text{ bit/s}`
-acoustic modem: once framing and preamble are added, the packet occupies the
-transmitter for **1.180 s**. A buoy hovering 150 m directly above the seabed
-sensor does not see the first bit until 100 ms later—and does not finish
-receiving the last bit until 1.280 s after transmission began. Changing water
-depth shifts the propagation interval without touching the airtime; changing
-bit rate stretches or shrinks the airtime without touching propagation. Always
-predict both intervals first, then choose the channel and reception detail your
-experiment actually needs.
+In this example, the 1,000 bit/s modem takes **1.180 s** to send a
+72-byte UDP payload with its headers, framing and preamble. The first
+bit arrives at 1.100 s and the last at **2.280 s**. Each bit travels
+for the same 0.100 s, so you add that delay only once.
+
+Try varying one quantity at a time. Moving the buoy changes the travel
+time. Changing the bit rate changes how long the transmitter is busy.
+For a short link, you can also try a blue-green optical beam. Check
+whether the receiver lies inside the beam and how much light reaches it.
 
 .. figure:: maritime/airtime.svg
    :width: 100%
@@ -33,10 +29,7 @@ experiment actually needs.
 Assemble a packet-level acoustic link
 -------------------------------------
 
-Enable ``Acoustic`` for underwater propagation, ``AcousticThreshold`` for
-dimensional SNIR threshold reception, and ``AcousticNetworking`` for the
-network interface modules. With ``AcousticNetworkingExamples`` enabled, run
-``PointToPoint`` in ``examples/acousticnetwork``: run 0 equips the nodes with
+Run ``PointToPoint`` in ``examples/acousticnetwork``. Run 0 uses
 :ned:`AcousticInterface` (immediate transmit), while run 1 switches to
 :ned:`AcousticCsmaInterface` (carrier-sense access). Both hosts need compatible
 radio parameters, a shared :ned:`AcousticRadioMedium`, and IPv4 routes (the
@@ -78,10 +71,8 @@ warn or reject the transmission.
 Electrical energy accounting
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In underwater deployments, battery life is often the binding constraint, and
-electrical draw is *not* equal to acoustic transmit power. To see how idle
-listening and framing overhead shape the energy budget, enable
-``AcousticNetworkingEnergyExamples`` and run ``Listening``, ``OneReport``, and
+A battery powers the modem even while it listens. To measure that cost
+separately from the cost of sending data, run ``Listening``, ``OneReport`` and
 ``TwoReports`` in ``showcases/acousticenergy``. All three configurations span a
 5-second observation window, and the last two deliver the exact same 72 useful
 bytes—either in one packet or split across two:
@@ -147,10 +138,13 @@ a strongly frequency-dependent noise floor:
    falls with frequency across the acoustic communication band until thermal
    noise takes over above ~100 kHz.
 
-Choose a channel model in INET
-------------------------------
+Which channel model fits your experiment?
+-----------------------------------------
 
-INET supports three progressive levels of acoustic channel fidelity:
+Start with an analytical model if you want to isolate distance or
+frequency. Use imported data if your question depends on a particular
+path through the water. For moving nodes, check how often those data
+change as the nodes move.
 
 **Analytical path** (:ned:`AcousticPathLoss`). Combines geometric spreading
 with Thorp absorption along the direct line-of-sight path. For example, with
@@ -169,10 +163,8 @@ Start in ``showcases/acoustic`` and inspect two controlled pairs:
   time and frequency, always compare within each matched pair (the two pairs
   use different ranges and powers).
 
-**Imported stationary channels (``AcousticChannelImport``).** When an
-experiment needs realistic bathymetry or time-varying oceanography without
-running an acoustic ray tracer online, enable ``AcousticChannelImport`` and
-``AcousticChannelImportExamples`` and run ``TimeIndexedChannel`` in
+**Imported stationary channels.** To replay a changing channel between
+fixed nodes, run ``TimeIndexedChannel`` in
 ``examples/acousticchannels``. An imported channel file maps ordered endpoint
 pairs to complex gain and propagation delay across specified timestamps and
 frequencies. Use ``endpointBindings`` to bind dataset IDs to INET radio
@@ -181,8 +173,7 @@ modules—making sure to bind *every* endpoint, including silent receivers. In
 100, and 120 ms respectively; always check which time snapshot was selected
 before tuning transmit power.
 
-**Moving endpoints and BELLHOP ray tracing.** Enable
-``MobileAcousticReplayShowcase`` and compare ``Analytical`` with ``Imported``
+**Moving endpoints and BELLHOP ray tracing.** Compare ``Analytical`` with ``Imported``
 in ``showcases/acousticmobilereplay``. For a solver-generated comparison, run
 ``GeneratedMovingReplay`` from ``generated.ini`` with its matching trajectory
 files. Remember that a held channel snapshot remains constant between table
@@ -202,12 +193,12 @@ Match the receiver model to the question your simulation asks:
 * **Sensitivity and interference studies:** Use the dimensional threshold
   receiver (``AcousticThreshold``). Before tuning SNIR thresholds, verify that
   the transmitted signal band actually overlaps the receiver's listening band.
-* **Fixed modem timing studies:** Enable ``AcousticModemTiming`` and run
+* **Fixed modem timing studies:** Run
   ``Quiet`` in ``showcases/acousticmodems``. The 32-byte modem service occupies
   3.9 s on the channel, while the cycle initiation interval sits outside that
   packet duration. A timing model alone isolates latency and scheduling; it
   makes no claim about bit-error probability.
-* **Sampled packet error rates (PER):** Enable ``AcousticPer`` with a matched
+* **Sampled packet error rates (PER):** Use ``AcousticPer`` with a matched
   profile and empirical or synthetic PER lookup table, or use
   ``AcousticChannelImportPer`` (:ned:`ImportedAcousticPerMedium`) to combine
   imported channels with table-driven PER sampling. Always verify that frame
@@ -272,11 +263,9 @@ offset by 5 m sideways falls completely outside the cone—no amount of extra
 transmit power can rescue a missed alignment. Once both orientations align,
 verify receiver aperture area, extinction coefficient, and sensitivity.
 
-In INET, :ned:`OpticalPathLoss` models the direct beam, :ned:`OpticalRadio` adds
-packet transmission and reception, and ``OpticalNetworking`` provides
-:ned:`OpticalInterface`. Start with ``Survey`` in
-``examples/underwateroptical`` (feature ``OpticalNetworkingExamples``), or
-enable ``OpticalAcousticComparison`` to run the matched ``OpticalBearer`` and
+:ned:`OpticalPathLoss` models the direct beam. :ned:`OpticalRadio` handles
+transmission and reception in :ned:`OpticalInterface`. Start with ``Survey``
+in ``examples/underwateroptical``, or compare the matched ``OpticalBearer`` and
 ``AcousticBearer`` pair in ``showcases/underwateroptical``.
 
 .. figure:: maritime/qtenv-underwateroptical.png
@@ -291,7 +280,7 @@ enable ``OpticalAcousticComparison`` to run the matched ``OpticalBearer`` and
 Depth-dependent sound speed, ocean currents, and Doppler
 --------------------------------------------------------
 
-Beyond constant :math:`1500\text{ m/s}` propagation, INET provides three opt-in
+Beyond constant :math:`1500\text{ m/s}` propagation, ARDORA provides three opt-in
 environmental refinements for mobile underwater missions:
 
 - **Sound-speed profiles** (:ned:`AcousticSspPropagation`): Set

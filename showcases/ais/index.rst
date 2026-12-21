@@ -1,14 +1,15 @@
 Vessel Tracking and AIS
 =======================
 
-Every Automatic Identification System (AIS) transmission is a discrete snapshot
-of a moving ship—its position, speed over ground (SOG), course over ground
-(COG), and Maritime Mobile Service Identity (MMSI) at a single instant. A shore
-station or nearby bridge must stitch a stream of those snapshots back into a
-continuous picture of harbor traffic, even as slots fill up, bursts collide,
-and ships change heading between reports. These showcases start with a single
-vessel and scale outward to dense fleets, live NMEA feeds, and closed-loop
-autopilot co-simulation.
+A ship turns just after it broadcasts its position. Until the next
+report arrives, a coast station may keep projecting the ship along its
+old course. How far apart will the displayed and actual positions be?
+
+Start with one vessel and compare its path with the reports the station
+decodes through the Automatic Identification System (AIS). Then add
+ships to see how interference changes the gaps between updates. The
+live chart and controller examples show how those gaps affect software
+that uses the reports.
 
 .. figure:: vesselmobility/doc/figures/harbor.svg
    :width: 100%

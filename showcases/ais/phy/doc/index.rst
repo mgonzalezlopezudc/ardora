@@ -116,7 +116,7 @@ occupy AIS 1 and AIS 2 independently.
 Run the showcase
 ----------------
 
-Load the INET environment and launch Qtenv from ``showcases/ais/phy``. Run 0
+Load the OMNeT++, INET and ARDORA environments and launch Qtenv from ``showcases/ais/phy``. Run 0
 selects the threshold receiver and run 1 selects the calibrated GMSK receiver:
 
 .. code-block:: sh

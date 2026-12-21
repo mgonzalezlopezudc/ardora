@@ -97,7 +97,7 @@ on screen.
 Run the scenarios
 -----------------
 
-Load the INET environment and launch either scenario from
+Load the OMNeT++, INET and ARDORA environments and launch either scenario from
 ``showcases/ais/vesselmobility``:
 
 .. code-block:: sh

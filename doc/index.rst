@@ -1,16 +1,22 @@
 ARDORA documentation
 ====================
 
-Model how a ship, a buoy or an underwater vehicle exchanges data with
-shore. ARDORA runs on OMNeT++ and the INET Framework.
+A ship broadcasts its position. A sensor sends a reading to a buoy.
+What reaches shore, and how old is the information when it arrives?
+Use ARDORA with OMNeT++ and the INET Framework to follow either journey.
 
 .. image:: showcases/maritime/sea.svg
    :alt: A vessel shares radio and satellite links while a seabed sensor sends observations through a relay and a gateway buoy.
 
-Start with :doc:`install` to send three datagrams from a sensor to a buoy.
-To explore without installing the simulator, change the distance in the
-:doc:`interactive physics explorer <tutorials/maritime/doc/explorer>` or
-watch :doc:`a shared radio in action <showcases/maritime/radio>`.
+**Try it in your browser.** Move the receiver farther away in the
+:doc:`physics explorer <tutorials/maritime/doc/explorer>` and see how
+much signal power it loses. Or watch a ship
+:doc:`share one radio <showcases/maritime/radio>` between services.
+
+**Run your first simulation.** Follow :doc:`install` to send three
+datagrams from a sensor to a buoy. Then use the
+:doc:`tutorial <tutorials/maritime/doc/index>` to carry the readings
+on to shore and find out which ones arrive in time.
 
 .. toctree::
    :caption: Get started

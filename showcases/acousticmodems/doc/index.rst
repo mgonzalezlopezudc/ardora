@@ -100,7 +100,7 @@ noise values more heavily and alter the delivery fraction above.
 Reproducing the 192 Trials
 --------------------------
 
-Enable ``AcousticModemTiming`` and build INET. From the showcase directory,
+From the showcase directory,
 omit the run-number flag so each configuration executes all 64 seeded
 repetitions:
 

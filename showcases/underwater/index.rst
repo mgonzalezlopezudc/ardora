@@ -1,12 +1,13 @@
 Underwater Physical Layers
 ==========================
 
-How far can a seabed sensor actually transmit a measurement before seawater
-swallows the signal? Answering that question requires building the underwater
-link budget from the ground up: first tracing the 3D path sound takes through
-the water column, then computing geometric spreading, frequency-dependent Thorp
-absorption, and Wenz ambient noise, and finally comparing acoustic propagation
-against a short-range blue-green optical beam on the very same survey route.
+A sensor can reach a buoy overhead. Can it reach a vehicle moving
+past the buoy at the same depth? First calculate the distance along
+the signal path. Then estimate how much power reaches the receiver
+and compare it with the background noise.
+
+Try the same route with a narrow optical beam. Even at close range,
+the result now depends on which way the vehicle is facing.
 
 .. figure:: figures/coastal-observatory.svg
    :align: center
@@ -44,7 +45,7 @@ multi-hop relays in :doc:`networking`.
 Reproducing the Plots
 ---------------------
 
-From the INET root, run ``python3 showcases/underwater/plot_results.py OUTPUT``
+From the ARDORA root, run ``python3 showcases/underwater/plot_results.py OUTPUT``
 (Python 3.10 or newer) to regenerate the depth, mean SNIR, CSMA, and Slotted
 FAMA figures under ``OUTPUT/showcases`` from the prepared tracks and published
 results. The channel-snapshot and charted-gateway pages provide their own

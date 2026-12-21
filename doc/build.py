@@ -1,5 +1,6 @@
 """Build the standalone site from the ARDORA root."""
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -18,25 +19,48 @@ def build_ned(work):
     shutil.copy(INET / ".project", inet)
     (inet / ".nedfolders").write_text("src\n")
     (inet / "src").symlink_to(INET / "src", target_is_directory=True)
+    (inet / "images").symlink_to(INET / "images", target_is_directory=True)
     subprocess.run([
         os.environ.get("OPP_NEDDOC", "opp_neddoc"), "--verbose",
         "-r", inet, "-l", "inet=https://inet.omnetpp.org/docs/neddoc",
-        "--no-network-diagrams", "--no-usage-diagrams", "--no-inheritance-diagrams",
+        # OMNeT++ 6.5's SVG exporter cannot draw dashed canvas figures.
+        "--network-diagrams", "--usage-diagrams", "--inheritance-diagrams", "--raster-images",
         "-o", work, ROOT,
     ], check=True)
     # The IDE launcher can return success even when Eclipse fails to start.
     generated = work / "ardora/doc/neddoc"
     if not (generated / "index.html").is_file():
         raise SystemExit("opp_neddoc produced no index. Check the OMNeT++ IDE and display.")
+    style_ned(generated)
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(generated, OUT / "ned")
+
+
+def style_ned(generated):
+    head = """<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
+"""
+    home = """<a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
+    """
     # OMNeT++ 6.5 nests the header inside main. Material Design Lite expects
     # a direct child for fixed headers and otherwise fails to initialize.
     for page in generated.glob("*.html"):
         html = page.read_text()
         if '<main class="mdl-layout__content">\n    <header' in html:
-            page.write_text(html.replace(" mdl-layout--fixed-header", ""))
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    shutil.copytree(generated, OUT / "ned")
+            html = html.replace(" mdl-layout--fixed-header", "")
+        html = html.replace("</head>", head + "</head>", 1)
+        html = html.replace('<nav id="side-nav"', home + '<nav id="side-nav"', 1)
+        # Usage maps link inner types to nonexistent pages. Their definitions
+        # are in the enclosing network's source listing (e.g. channel Wire).
+        for name in re.findall(rf'href="{re.escape(page.stem)}\.(\w+)\.html"', html):
+            target = f"{page.stem}.{name}.html"
+            if not (generated / target).exists():
+                html = html.replace(f'href="{target}"', 'href="#source"')
+                html = html.replace('<pre class="src">', '<pre class="src" id="source">', 1)
+        page.write_text(html)
 
 
 def build_manual(source):

@@ -10,6 +10,8 @@ extensions = ["myst_parser", "sphinx.ext.graphviz", "sphinxcontrib.video"]
 include_patterns = ["index.rst", "install.md", "COMPATIBILITY.md", "doc/src/api.rst", "doc/src/**/*.rst",
                     "showcases/**/*.rst", "tutorials/**/*.rst"]
 html_theme = "furo"
+html_static_path = ["_static"]
+html_css_files = ["ardora.css"]
 html_title = "ARDORA documentation"
 html_logo = "../images/maritime/svg/ARDORA-wordmark-bioluminescence.svg"
 html_favicon = "../images/maritime/svg/ARDORA-emblem.svg"

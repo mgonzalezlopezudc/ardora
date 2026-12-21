@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="images/maritime/svg/ARDORA-emblem.svg" width="20%" alt=""><img src="images/maritime/svg/ARDORA-wordmark-bioluminescence.svg" width="54%" alt="ARDORA – Maritime Network Simulator">
+  <img src="images/maritime/svg/ARDORA-emblem.svg" width="26%" alt=""><img src="images/maritime/svg/ARDORA-wordmark-bioluminescence.svg" width="60%" alt="ARDORA – Maritime Network Simulator">
 </h1>
 
 **[Read the ARDORA documentation](https://mgonzalezlopezudc.github.io/ardora/)**

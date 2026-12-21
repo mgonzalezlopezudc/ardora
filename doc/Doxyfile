@@ -1,4 +1,7 @@
 PROJECT_NAME           = ARDORA
+PROJECT_LOGO           = images/maritime/svg/ARDORA-emblem.svg
+PROJECT_ICON           = images/maritime/svg/ARDORA-emblem.svg
+HTML_EXTRA_STYLESHEET  = doc/_static/cpp.css
 OUTPUT_DIRECTORY       = out/docs/cpp
 HTML_OUTPUT            = .
 INPUT                  = src/ardora
@@ -13,5 +16,10 @@ MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
 PREDEFINED             = INET_API=
 GENERATE_LATEX         = NO
-HAVE_DOT               = NO
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+HIDE_UNDOC_RELATIONS   = NO
+TEMPLATE_RELATIONS     = YES
 QUIET                  = YES

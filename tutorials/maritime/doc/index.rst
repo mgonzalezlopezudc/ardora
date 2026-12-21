@@ -3,7 +3,7 @@ Maritime Seabed-to-Shore Tutorial
 
 .. image:: ../../../images/maritime/svg/ARDORA-emblem.svg
    :align: right
-   :width: 88px
+   :width: 128px
    :alt: ARDORA
 
 This step-by-step tutorial builds a complete **seabed-to-shore maritime sensor

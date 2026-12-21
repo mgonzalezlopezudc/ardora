@@ -246,8 +246,8 @@ collide with another ship's burst or fall below receiver sensitivity. Only
 decoded reports carrying valid coordinates can refresh a vessel's track.
 
 For an interactive comparison between ground-truth ship motion and the last
-usable shore report, see :ref:`ug:sec:visualization:maritime`. For antenna
-height and coordinate conventions, see :ref:`ug:sec:medium:path-loss-models`.
+usable shore report, see :doc:`/showcases/ais/vesseltracking/doc/index`. For antenna
+height and coordinate conventions, see :doc:`/showcases/wireless/maritimepropagation/doc/index`.
 
 Import real tracks and export NMEA 0183 reports
 -----------------------------------------------
@@ -311,7 +311,7 @@ using fresh output directories:
        --output-dir replay-output --replay session.jsonl
    python3 run_cosimulation.py --compare record-output replay-output
 
-Explore the :docs:`AIS showcases <showcases/ais/index.html>` for interactive
+Explore the :doc:`AIS showcases </showcases/ais/index>` for interactive
 chart views, slot occupancy maps, physical-layer overlap traces, and a full
 record-and-replay walkthrough.
 

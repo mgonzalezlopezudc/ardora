@@ -293,5 +293,5 @@ only from gateway arrival would hide the first ``1.255 s`` of underwater
 transit—always measure against creation time.
 
 Consult :doc:`ch-bundles` for contact-plan authoring and browse the
-:docs:`gateway showcases <showcases/maritime/gateways.html>` for matched
+:doc:`gateway showcases </showcases/maritime/gateways>` for matched
 comparisons of delivery ratio, deadline compliance, and information freshness.

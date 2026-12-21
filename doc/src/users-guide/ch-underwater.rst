@@ -312,8 +312,8 @@ To see localization directly drive routing behavior, enable
    *.relay.app[0].depthAdapterModule = "^.adapter"
 
 Here ``liveDepth`` is a parameter of this showcase's relay node, while the
-final three lines configure its DBR forwarder (see :doc:`ch-routing` for the
-reciprocal path wiring). In ``DbrLive``, the relay's valid depth fix expires at
+final three lines configure its DBR forwarder (see the
+:doc:`routing showcase </showcases/underwaterrouting/doc/index>`). In ``DbrLive``, the relay's valid depth fix expires at
 ``5.743 s`` and does not recover until ``8.215 s``—demonstrating that even a
 crystal-clear physical data link cannot forward DBR packets while the relay
 lacks a fresh depth estimate.
@@ -346,10 +346,10 @@ through :ned:`RuntimePositionAdapter`.
    dropping multi-hop HH-VBF delivery from **3 / 3** to **0 / 3**. Compare
    ``MobileLocalizedVbf`` against ``MobileUncompensatedVbf`` (and the 3-source
    ``ContentionTLohi`` vs. ``ContentionFama`` MAC study) in the
-   :docs:`Maritime End-to-End Capstone Showcase <showcases/maritimecapstone/doc/index.html>`.
+   :doc:`Maritime End-to-End Capstone Showcase </showcases/maritimecapstone/doc/index>`.
 
-Explore the :docs:`underwater networking showcases
-<showcases/underwater/networking.html>` to isolate each source of packet loss,
+Explore the :doc:`underwater networking showcases
+</showcases/underwater/networking>` to isolate each source of packet loss,
 then continue to :doc:`ch-observations` to carry surviving readings across a
 surface gateway to shore.
 
@@ -424,10 +424,10 @@ synthetic. The margin gives no guaranteed arrival probability, and
 bounded movement commands omit propulsion and steering dynamics.
 
 Use the study plots to compare
-:docs:`sensor fusion <showcases/underwaterranging/doc/fusion.html>`,
-:docs:`request timing <showcases/underwaterranging/doc/adaptive-ranging.html>`,
-:docs:`anchor choice <showcases/underwaterranging/doc/anchor-selection.html>`
-and :docs:`waypoint accuracy <showcases/underwaterranging/doc/waypoint-navigation.html>`.
+:doc:`sensor fusion </showcases/underwaterranging/doc/fusion>`,
+:doc:`request timing </showcases/underwaterranging/doc/adaptive-ranging>`,
+:doc:`anchor choice </showcases/underwaterranging/doc/anchor-selection>`
+and :doc:`waypoint accuracy </showcases/underwaterranging/doc/waypoint-navigation>`.
 For a first check, look for waypoint 0 in ``vehicle.controller`` at
 14.00 s in ``RoundRobinWaypoint`` and 12.75 s in ``InformationWaypoint``
 in run 0. Earlier acceptance does not establish smaller position error.
@@ -452,22 +452,22 @@ supply their local positions.
    * - Experiment
      - Local and remote inputs
      - What happens when information is missing?
-   * - :docs:`Task allocation <showcases/maritimecooperation/doc/task-allocation.html>`
-       and :docs:`fleet bids <showcases/maritimecooperation/doc/fleet-autonomy.html>`
+   * - :doc:`Task allocation </showcases/maritimecooperation/doc/task-allocation>`
+       and :doc:`fleet bids </showcases/maritimecooperation/doc/fleet-autonomy>`
      - Each vehicle computes costs from its simulated position and broadcasts a bid.
      - A vehicle missing a bid holds. Another may have a complete set and commit.
-   * - :docs:`Crossing avoidance <showcases/maritimecooperation/doc/avoidance.html>`
+   * - :doc:`Crossing avoidance </showcases/maritimecooperation/doc/avoidance>`
      - The yielding vehicle compares its motion with a peer's reported position and velocity.
      - Stale reports can prevent yielding. After a stop, missing updates can delay resumption.
-   * - :docs:`Tracking <showcases/maritimecooperation/doc/observations.html>`
-       and :docs:`formation <showcases/maritimecooperation/doc/formation-docking.html>`
+   * - :doc:`Tracking </showcases/maritimecooperation/doc/observations>`
+       and :doc:`formation </showcases/maritimecooperation/doc/formation-docking>`
      - Followers use local mobility and predict a target or leader from successive reports.
      - An expired report makes a follower hold. The next fresh report starts a new track.
-   * - :docs:`Leader recovery <showcases/maritimecooperation/doc/fleet-autonomy.html>`
+   * - :doc:`Leader recovery </showcases/maritimecooperation/doc/fleet-autonomy>`
      - Members exchange positions in heartbeats, then vote in synchronized rounds.
      - A member needs a strict majority of the configured roster to follow a leader.
        One survivor in a fleet of three must hold.
-   * - :docs:`Shared docking <showcases/maritimecooperation/doc/energy-shared-dock.html>`
+   * - :doc:`Shared docking </showcases/maritimecooperation/doc/energy-shared-dock>`
      - The vehicle checks local energy. The station grants a lease and confirms arrival.
      - An approach can succeed while charging fails. A grant alone supplies no energy.
 
@@ -489,4 +489,4 @@ Losing the confirmation leaves 25 J. A crash at 9 s interrupts charging
 at about 31.435 J. These runs model packet-controlled permission and
 energy transfer. They do not model mechanical capture. For a lost grant
 with retransmission, compare the
-:docs:`reliable docking controls <showcases/maritimecooperation/doc/adaptive-reliable-dock.html>`.
+:doc:`reliable docking controls </showcases/maritimecooperation/doc/adaptive-reliable-dock>`.

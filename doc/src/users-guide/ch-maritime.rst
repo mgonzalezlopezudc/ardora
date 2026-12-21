@@ -44,10 +44,10 @@ display looks to an operator ashore.
    **waiting** (MAC slot, gateway FIFO, or DTN contact gap), **airtime**
    (frame duration at low acoustic/VHF bitrates), and **propagation**
    (:math:`d / 1{,}500\text{ m/s}` underwater). New to the stack? Start with the
-   :docs:`Maritime Seabed-to-Shore Tutorial <tutorials/maritime/doc/index.html>`,
-   browse the :docs:`Learning Map & Model Decision Matrix <tutorials/maritime/doc/learning-map.html>`,
+   :doc:`Maritime Seabed-to-Shore Tutorial </tutorials/maritime/doc/index>`,
+   browse the :doc:`Learning Map & Model Decision Matrix </tutorials/maritime/doc/learning-map>`,
    or test equations live in the
-   :docs:`Interactive Maritime Physics Explorer <tutorials/maritime/doc/explorer.html>`.
+   :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`.
 
 How this part of the guide is organized
 ---------------------------------------
@@ -157,12 +157,13 @@ survey from uncertain onboard measurements, start with
 :ref:`navigation and waypoint arrival <ug:underwater:guidance>`. To study
 what vehicles can agree on after exchanging packets, start with
 :ref:`cooperative missions <ug:underwater:cooperation>`. The
-:docs:`maritime learning map <tutorials/maritime/doc/learning-map.html>`
+:doc:`maritime learning map </tutorials/maritime/doc/learning-map>`
 compares the underlying channel and networking models.
 
 The table below maps common maritime research questions to ready-to-run
-configurations. Each row lists the OMNeT++ project feature to enable and the
-working directory relative to the INET root. Inside that directory, launch
+configurations. Directories are relative to the ARDORA root. The feature
+names identify model groups from the former INET branch. ARDORA builds
+them together. See :doc:`/COMPATIBILITY` for optional dependencies. Inside that directory, launch
 ``ardora --release -u Qtenv -c NAME -r 0`` to inspect a single run visually, or
 switch to ``Cmdenv`` for batch result collection. Keep in mind that higher run
 numbers (``-r 1``, ``-r 2``, …) may sweep a parameter rather than merely
@@ -174,7 +175,7 @@ before aggregating runs as independent repetitions.
    :widths: 31 38 31
 
    * - Research question
-     - Project feature
+     - Former project feature
      - Directory and configuration
    * - Which coastal stations can hear a ship?
      - ``AisExamples``
@@ -182,13 +183,13 @@ before aggregating runs as independent repetitions.
    * - Can a ship combine terrestrial and satellite VDE?
      - ``VdesExamples``
      - ``examples/vdes``, ``IntegratedVdes``
-   * - Which :ref:`VDES radios <ug:sec:visualization:vdes-osg>` heard the frame?
+   * - Which :doc:`VDES radios </showcases/maritime-osg-vdes/doc/index>` heard the frame?
      - ``MaritimeOsgVdesShowcase``
      - ``showcases/maritime-osg-vdes``, ``General``
    * - How much acoustic power reaches the hydrophone?
      - ``AcousticAnalyticalExamples``
      - ``showcases/acoustic``, ``AmbientNoise``
-   * - How does an underwater :ref:`dive look in 3D <ug:sec:visualization:maritime-osg>`?
+   * - How does an underwater :doc:`dive look in 3D </showcases/maritime-osg-underwater/doc/index>`?
      - ``MaritimeOsgShowcase``
      - ``showcases/maritime-osg-underwater``, ``Dive``
    * - When can two seabed sensors safely transmit?
@@ -244,7 +245,7 @@ receives it at :math:`6\text{ s}`, and shore receives it at :math:`14\text{ s}`:
   reading any younger—only a freshly generated observation resets the age
   sawtooth.
 
-For worked simulation studies and plots, browse the :docs:`maritime showcases
-<showcases/maritime/index.html>`. If you plan to extend INET with a new
+For worked simulation studies and plots, browse the :doc:`maritime showcases
+</showcases/maritime/index>`. If you plan to extend INET with a new
 maritime radio, MAC protocol, or gateway adapter in C++, start with the
-:doc:`maritime developer guide </developers-guide/ch-maritime>`.
+:doc:`maritime developer guide </doc/src/developers-guide/ch-maritime>`.

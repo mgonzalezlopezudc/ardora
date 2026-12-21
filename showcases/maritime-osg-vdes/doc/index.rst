@@ -177,7 +177,6 @@ terrestrial VDES services—for beyond-the-horizon links, see the
 much slower acoustic wavefront, visit the
 :doc:`underwater survey <../../maritime-osg-underwater/doc/index>`.
 
-For scene parameters, see :ref:`the VDES scene settings
-<ug:sec:visualization:vdes-osg>`. The :doc:`developer walkthrough
-</developers-guide/ch-maritime-visualization>` traces a frame all the way from
+For scene parameters, see :ned:`VdesOsgVisualizer`. The :doc:`developer walkthrough
+</doc/src/developers-guide/ch-maritime-visualization>` traces a frame all the way from
 the radio signal to the OpenSceneGraph scene graph.

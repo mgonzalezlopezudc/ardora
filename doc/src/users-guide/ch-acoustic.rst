@@ -187,8 +187,8 @@ in ``showcases/acousticmobilereplay``. For a solver-generated comparison, run
 ``GeneratedMovingReplay`` from ``generated.ini`` with its matching trajectory
 files. Remember that a held channel snapshot remains constant between table
 timestamps even while nodes keep moving—shorten the snapshot interval to verify
-that temporal quantization does not skew your results. The :docs:`BELLHOP
-showcase <showcases/underwater/bellhop/doc/index.html>` supplies a prepared
+that temporal quantization does not skew your results. The :doc:`BELLHOP
+showcase </showcases/underwater/bellhop/doc/index>` supplies a prepared
 two-endpoint ray-tracing dataset and an optional regeneration script; the first
 arrival determines packet transit time, while recorded delay spread summarizes
 multipath dispersion (replay does not synthesize time-domain modem waveforms
@@ -218,8 +218,8 @@ To see PER sampling in action, enable ``AcousticPerValidation`` and run
 ``SyntheticPer01`` in ``tests/validation/acoustic``. Dividing ``PER failures``
 by ``PER attempts`` on ``receiver.receiver`` in run 0 (seed 42) yields 1,022
 failures out of 10,000 attempts—note that signals rejected earlier (for
-instance, below sensitivity) increment neither counter. Review the :docs:`three
-synthetic profiles <showcases/underwater/reception/doc/index.html>` before
+instance, below sensitivity) increment neither counter. Review the :doc:`three
+synthetic profiles </showcases/underwater/reception/doc/index>` before
 plugging in your own sea-trial table.
 
 Point an underwater optical link
@@ -321,8 +321,8 @@ environmental refinements for mobile underwater missions:
    SNR penalty versus radial closing speed at 12 kHz and 25 kHz.
 
 Explore these formulas interactively in Section 6 of the
-:docs:`Interactive Maritime Physics Explorer <tutorials/maritime/doc/explorer.html>`
-or run the :docs:`AUV Data-Mule Swarm showcase <showcases/maritimeswarm/doc/index.html>`.
+:doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`
+or run the :doc:`AUV Data-Mule Swarm showcase </showcases/maritimeswarm/doc/index>`.
 
 .. tip:: Rule of Thumb — Choosing Acoustic vs. Optical Bearers
 

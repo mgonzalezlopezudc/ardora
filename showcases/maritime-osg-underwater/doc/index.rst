@@ -191,10 +191,9 @@ delivered:
    ardora --release -u Qtenv -c Telemetry -r 0 \
        '--*.visualizer.radioMediumModule=""' --result-dir=results/control
 
-To reuse this 3D scene in your own models, see :ref:`the maritime visualizer
-settings <ug:sec:visualization:maritime-osg>`. To customize how contacts and
+To reuse this 3D scene in your own models, see :ned:`MaritimeOsgVisualizer`. To customize how contacts and
 wavefronts are rendered, see :doc:`the renderer walkthrough
-</developers-guide/ch-maritime-visualization>`.
+</doc/src/developers-guide/ch-maritime-visualization>`.
 
 .. _optical-beam-cones-and-dtn-custody-overlays:
 

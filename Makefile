@@ -23,3 +23,7 @@ clean:
 
 check: all
 	INET_ROOT="$(INET_ROOT)" python3 showcases/maritime/run_demo.py
+
+.PHONY: docs
+docs:
+	INET_ROOT="$(INET_ROOT)" uv run --python '>=3.12' --with-requirements doc/requirements.txt python doc/build.py

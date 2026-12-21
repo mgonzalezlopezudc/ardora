@@ -4,9 +4,8 @@ Rendering a maritime survey
 A single Qtenv frame may cover several changes in vehicle position.
 Conversely, an orbit or a zoom can redraw the same simulated instant
 many times. To preserve the path in both cases, sample the model when
-it emits a signal and draw from the saved data. The
-:ref:`User's Guide <ug:sec:visualization:maritime-osg>` describes the
-NED parameters. Here we trace how they affect the scene.
+it emits a signal and draw from the saved data. See :ned:`MaritimeOsgVisualizer`
+for the NED parameters. Here we trace how they affect the scene.
 
 .. figure:: maritime/survey-rendering.svg
    :width: 100%
@@ -20,7 +19,7 @@ NED parameters. Here we trace how they affect the scene.
 Choose the extension point
 --------------------------
 
-Start in ``src/inet/visualizer``. The three source paths below correspond
+Start in ``src/ardora/visualizer``. The three source paths below correspond
 to three different changes.
 
 * Change how both views classify or sample a moving object in
@@ -145,8 +144,8 @@ reuses the vessel geometry and builds a quay and lighthouse for the
 shore role. ``updateLabel()`` displays station names. Both hooks leave
 the shared mobility sampling and camera transforms intact.
 
-Follow Vega's broadcast at 60.48 s in the :docs:`VDES showcase
-<showcases/maritime-osg-vdes/doc/index.html>`.
+Follow Vega's broadcast at 60.48 s in the :doc:`VDES showcase
+</showcases/maritime-osg-vdes/doc/index>`.
 
 1. The visualizer listens for ``transmissionStarted`` and
    ``receptionEnded`` on the subject subtree. It identifies the service
@@ -188,8 +187,8 @@ the subject subscriptions and its animation speed request.
   sampling changes. It rotates the canvas during a vertical dive.
   The two retained points must reproject to (116, 190) and (116, 256)
   with the marker on the latter. This test exercises the canvas path.
-* For OSG changes, run the :docs:`ocean survey
-  <showcases/maritime-osg-underwater/doc/index.html>` in Qtenv. Orbit during
+* For OSG changes, run the :doc:`ocean survey
+  </showcases/maritime-osg-underwater/doc/index>` in Qtenv. Orbit during
   **Dive**, check the transition at 5 s and check the depth at 50 s.
   In **Telemetry**, pause during a wave and orbit again. The radius
   should stay constant while simulation time is stopped.

@@ -1,0 +1,17 @@
+PROJECT_NAME           = ARDORA
+OUTPUT_DIRECTORY       = out/docs/cpp
+HTML_OUTPUT            = .
+INPUT                  = src/ardora
+RECURSIVE              = YES
+FILE_PATTERNS          = *.h *.cc *.dox
+EXCLUDE_PATTERNS       = */vendor/* *_m.h *_m.cc
+STRIP_FROM_PATH        = src/
+EXTRACT_ALL            = YES
+EXTRACT_ANON_NSPACES   = YES
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = INET_API=
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+QUIET                  = YES

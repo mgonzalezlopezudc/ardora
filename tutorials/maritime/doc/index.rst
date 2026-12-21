@@ -7,9 +7,9 @@ Maritime Seabed-to-Shore Tutorial
    :alt: ARDORA
 
 This step-by-step tutorial builds a complete **seabed-to-shore maritime sensor
-network** from scratch in INET. Starting from a two-node acoustic link, each
+network** from scratch in ARDORA. Starting from a two-node acoustic link, each
 step layers one core capability from the maritime stack (summarized in
-``src/inet/Maritime.dox``):
+``src/ardora/Maritime.dox``):
 
 1. **Step 1 — Seabed-to-Buoy Acoustic Link:** Configure an analytical underwater
    acoustic channel (``AcousticInterface`` + ``AcousticRadioMedium``) between a
@@ -95,7 +95,7 @@ Checking results and continuing toward fleet missions
 Step1 delivers three 48-byte datagrams with a mean application delay of about
 0.2055 s under the default synthetic configuration. To check the complete
 tutorial and its controls, run the following in a separate shell from the
-INET root with both environments loaded.
+ARDORA root with the OMNeT++, INET and ARDORA environments loaded.
 
 .. code-block:: shell
 

@@ -157,7 +157,7 @@ the holding timer. ``expire()`` removes an invalidated candidate even if
 another fix is now available. A withdrawal also clears pending work. Check
 ``tests/protocol/ranging/SyntheticMultiAnchorExchange.test`` and
 ``tests/protocol/underwaterrouting/LiveDbrDepth.test``, then compare the
-three runs in :doc:`/users-guide/ch-underwater`.
+three runs in :doc:`/doc/src/users-guide/ch-underwater`.
 
 Use ``SyntheticRangeReplay`` for a prepared input without a live exchange.
 For the live comparison, ``RuntimeRoutingRecorder`` records the estimate and
@@ -173,7 +173,7 @@ Start with :ref:`the two waypoint runs <ug:underwater:guidance>`.
 In ``InformationWaypoint``, one position update can change the next
 movement command and the next acoustic exchange. To change one decision,
 first identify which listener owns it. The files below are in
-``src/inet/applications/ranging/exchange``.
+``src/ardora/applications/ranging/exchange``.
 
 1. **Sample.** In ``UnderwaterSensorFusion.cc``,
    :ned:`UnderwaterNavigationSensor` reads simulated motion and emits
@@ -277,8 +277,8 @@ state sequences and the battery trace. For fleet decisions, follow
 ``CooperativeFleetFormationApp.cc`` for heartbeat and vote handling.
 A missing row prevents local assignment. An election can succeed
 without every member if a candidate has a strict majority.
-See :doc:`ch-testing` for the navigation and cooperation campaign commands
-and the inputs required by the checkers.
+See the :doc:`navigation studies </showcases/underwaterranging/doc/index>` and
+:doc:`fleet experiments </showcases/maritimecooperation/doc/index>` for worked examples.
 
 Respond to a sampling request
 -----------------------------

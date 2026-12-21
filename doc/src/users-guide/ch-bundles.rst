@@ -187,7 +187,7 @@ From the INET root (with OMNeT++ build tools and a release library), run
 ``sh showcases/dtncollection/run_contacts.sh tcpcl`` and inspect the printed
 temporary directory: compare cases ``0`` and ``1`` for segmentation, case ``5``
 for transfer refusal, and cases ``14`` and ``15`` for reassembly. See the
-:docs:`TCPCL walkthrough <showcases/dtncollection/tcpcl/doc/index.html>` for
+:doc:`TCPCL walkthrough </showcases/dtncollection/tcpcl/doc/index>` for
 session idle timeouts and keepalive tuning.
 
 Select the right scope of security: TLS vs. BPSec
@@ -238,9 +238,9 @@ reject a bundle that fit on ingress!
    ``MarineDtnObservationSink`` rejects it if its age at arrival reaches
    ``maxRecordAge``. Allow time for queueing and delivery as well as the gap.
    Bundle lifetime can also limit delivery. Explore both bounds in Section 4 of
-   the :docs:`Interactive Maritime Physics Explorer <tutorials/maritime/doc/explorer.html>`.
+   the :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`.
 
-Review the :docs:`waypoint protection
-cases <showcases/dtncollection/protection/doc/index.html>` before combining
+Review the :doc:`waypoint protection
+cases </showcases/dtncollection/protection/doc/index>` before combining
 security and fragmentation features, and always remember that a successful
 transport session alone does not prove end-to-end application delivery.

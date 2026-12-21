@@ -35,9 +35,8 @@ operate directly on the same medium.
    geometry up to a 3,000 km slant range.
 
 To see all three coastal services operating simultaneously in a single 3D Qtenv
-scene, open the :docs:`North Light showcase
-<showcases/maritime-osg-vdes/doc/index.html>`. The :ref:`VDES 3D visualizer
-guide <ug:sec:visualization:vdes-osg>` explains how to visually distinguish
+scene, open the :doc:`North Light showcase
+</showcases/maritime-osg-vdes/doc/index>`. Use :ned:`VdesOsgVisualizer` to distinguish
 over-the-air radio reception from application delivery at an addressed station.
 
 Choose the right VDES service
@@ -177,7 +176,7 @@ Satellite VDE (VDE-SAT)
 
 For beyond-horizon maritime coverage, deploy :ned:`VdesSatellite` and
 :ned:`VdesSatelliteRadioMedium` together with
-:ned:`Wgs84EcefGeographicCoordinateSystem`. Both station coordinates and
+INET’s ``Wgs84EcefGeographicCoordinateSystem``. Both station coordinates and
 prescribed orbital trajectory samples are expressed in Earth-centered,
 Earth-fixed (ECEF) meters. A satellite link is physically feasible only when
 two geometric conditions hold simultaneously:
@@ -232,16 +231,16 @@ satellite's bulletin, emitting ``satelliteHandover`` and recording
 
 .. tip:: Building Custom LEO Pass Schedules
 
-   See :docs:`VDE-SAT LEO Constellation Pass Handover <showcases/vdes/constellation/doc/index.html>`
+   See :doc:`VDE-SAT LEO Constellation Pass Handover </showcases/vdes/constellation/doc/index>`
    for a runnable two-satellite handover with 3D ``VdesOsgVisualizer`` sky arcs
    and a BPv7 DTN ground relay. Use ``showcases/vdes/constellation/generate_leo_pass.py``
-   (or Section 4 of the :docs:`Interactive Maritime Physics Explorer <tutorials/maritime/doc/explorer.html>`)
+   (or Section 4 of the :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`)
    to compute circular-orbit Keplerian ECEF trajectories and matching
    ``VdeSatMac`` / ``BundleUdpCla`` contact schedules from altitude,
    inclination, satellite count, and minimum elevation angle.
 
-Enable ``VdesShowcases`` to explore the :docs:`VDES showcases
-<showcases/vdes/index.html>`, which present measured comparisons for ASM
+Enable ``VdesShowcases`` to explore the :doc:`VDES showcases
+</showcases/vdes/index>`, which present measured comparisons for ASM
 offloading, terrestrial bulletin expiry, adaptive rate control, satellite
 visibility windows, and shared-channel admission. As with terrestrial VDE, the
 satellite model uses functional packet-level reception thresholds: its timing,

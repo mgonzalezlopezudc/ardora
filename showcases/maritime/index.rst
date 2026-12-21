@@ -39,11 +39,9 @@ For an offline presentation, open ``showcases/maritime/demo.html`` in
 a local checkout. The three clips cover the shared radio, fleet bids
 and charging. Each includes a question and a comparison with another run.
 
-To reproduce the comparisons, enable ``VdesExamples`` and
-``CooperativeUnderwaterNetworking`` with their dependencies, build in
-release mode and load the OMNeT++ and INET environments. From the INET
-root, run the :download:`demonstration script <run_demo.py>` with
-Python assertions enabled.
+To reproduce the comparisons, follow the :doc:`release build instructions
+</install>`. From the ARDORA root, run the :download:`demonstration script
+<run_demo.py>` with Python assertions enabled.
 
 .. code-block:: bash
 
@@ -88,11 +86,11 @@ Choose an experiment
      - Shore connectivity
      - End-to-end delay and delivery
 
-For the underlying models, see :doc:`Maritime networks </users-guide/ch-maritime>`
-in the User’s Guide. Follow the surface path through :doc:`AIS </users-guide/ch-ais>`
-and :doc:`VDES </users-guide/ch-vdes>`, or the underwater path through
-:doc:`acoustic and optical links </users-guide/ch-acoustic>` and
-:doc:`motion, access and routing </users-guide/ch-underwater>`.
+For the underlying models, see :doc:`Maritime networks </doc/src/users-guide/ch-maritime>`
+in the User’s Guide. Follow the surface path through :doc:`AIS </doc/src/users-guide/ch-ais>`
+and :doc:`VDES </doc/src/users-guide/ch-vdes>`, or the underwater path through
+:doc:`acoustic and optical links </doc/src/users-guide/ch-acoustic>` and
+:doc:`motion, access and routing </doc/src/users-guide/ch-underwater>`.
 
 Browse by topic
 ---------------
@@ -100,6 +98,7 @@ Browse by topic
 .. toctree::
    :maxdepth: 1
 
+   Canvas visualization <../visualizer/canvas/maritime/doc/index>
    AIS and vessel tracking <../ais/index>
    VHF data exchange <../vdes/index>
    Underwater physical layers <../underwater/index>
@@ -118,8 +117,8 @@ From acoustic links to autonomous fleets
 
 The following path connects propagation, position estimates and fleet decisions
 using reproducible synthetic experiments. Build the release library with the
-required features enabled and load the OMNeT++ and INET environments. Run the
-commands from the INET root. Keep the output directories from each study.
+required features enabled and load the OMNeT++, INET and ARDORA environments. Run the
+commands from the ARDORA root. Keep the output directories from each study.
 
 1. Begin with the :doc:`seabed-to-shore tutorial </tutorials/maritime/doc/index>`.
    Step1 uses ``AcousticNetworking`` and sends three UDP datagrams across the
@@ -127,10 +126,7 @@ commands from the INET root. Keep the output directories from each study.
    optical, energy, gateway, bundle and OSG configurations.
 2. Follow :doc:`position fusion <../underwaterranging/doc/fusion>` through
    :doc:`waypoint navigation <../underwaterranging/doc/waypoint-navigation>`.
-   Enable ``SyntheticAcousticRangingExchange`` and ``RuntimeRoutingShowcase``
-   with their dependencies.
-3. Enable ``CooperativeUnderwaterNetworking`` with its dependencies for
-   :doc:`cooperative missions <../maritimecooperation/doc/index>`. Start with
+3. Explore :doc:`cooperative missions <../maritimecooperation/doc/index>`. Start with
    :doc:`two bidders <../maritimecooperation/doc/task-allocation>` and progress to
    :doc:`fleet recovery <../maritimecooperation/doc/fleet-autonomy>` or
    :doc:`adaptive charging <../maritimecooperation/doc/adaptive-reliable-dock>`.
@@ -146,7 +142,7 @@ Reproduce the navigation and cooperation studies
 -------------------------------------------------
 
 After :ref:`setting up the models <maritime-study-setup>`, open Bash at
-the INET root. Use Python 3.11 or later with NumPy and assertions enabled.
+the ARDORA root. Use Python 3.11 or later with NumPy and assertions enabled.
 Install Matplotlib to redraw the time series. Run this block once and
 keep the shell open for the checker commands on the study pages.
 
@@ -287,9 +283,9 @@ Reading and timing the simulations
    rather than measuring pixels on the canvas.
 
 Run every command from the directory specified on each showcase page with both
-the OMNeT++ and INET environments loaded and the required project features
+the OMNeT++, INET and ARDORA environments loaded and the required project features
 built (matching your release or debug library mode). Use
-``inet -u Qtenv -c NAME -r 0`` to inspect a run interactively, or ``Cmdenv``
+``ardora --release -u Qtenv -c NAME -r 0`` to inspect a run interactively, or ``Cmdenv``
 for batch data collection. Check each page's iteration table carefully: higher
 run numbers can sweep scenario parameters rather than merely changing random
 seeds.

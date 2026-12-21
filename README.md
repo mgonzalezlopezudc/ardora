@@ -105,6 +105,28 @@ topology sets ship and shore coordinates in
 four general position settings. The recovery case replaces fixed noise
 with scheduled noise, leaving the constant noise power unused.
 
+## Build the documentation
+
+Run `make docs` from the ARDORA root to generate the guides, tutorials,
+showcases, migration notes and API references. Open `out/docs/index.html`
+in a browser. Each build replaces the contents of `out/docs`.
+
+On Linux, install `uv`, Doxygen and Graphviz (`dot`). Use the full OMNeT++
+6.5.0 distribution with the IDE and a graphical display for `opp_neddoc`.
+The build reads INET sources from `../inet` by default. Neither simulator
+library needs to be compiled. The first run uses `uv` to obtain Python
+3.12 or newer and the packages in [doc/requirements.txt](doc/requirements.txt).
+
+```bash
+source "$HOME/omnetpp-6.5.0/setenv" -q
+make docs
+```
+
+For a different layout, set `INET_ROOT` to the INET checkout and
+`OPP_NEDDOC` to the full path of the IDE distribution's `bin/opp_neddoc`.
+The NED reference includes optional modules regardless of the INET features
+selected for simulation.
+
 ## Go further
 
 Use the [learning map](tutorials/maritime/doc/learning-map.rst) to select a

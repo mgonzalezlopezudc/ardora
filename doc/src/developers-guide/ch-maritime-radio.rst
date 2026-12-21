@@ -134,7 +134,7 @@ To change terrestrial rate feedback follow ``VdeTerLinkQuality::add()``
 through ``recommendedLinkId()``, the receive session and the future
 assignment. A recommendation alone does not switch the sender's active burst.
 Compare the same application lengths with ``adaptiveMode`` on and off as
-described in :doc:`/users-guide/ch-vdes`.
+described in :doc:`/doc/src/users-guide/ch-vdes`.
 
 Map the station to its radio ports
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

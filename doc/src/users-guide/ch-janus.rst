@@ -142,7 +142,7 @@ data** phases, drawing packet-error probabilities from the configured table for
 the abstract signal model.
 
 See :doc:`ch-acoustic` for guidance on choosing between threshold and PER-table
-receivers, explore the :docs:`JANUS showcases <showcases/janus/index.html>` for
+receivers, explore the :doc:`JANUS showcases </showcases/janus/index>` for
 worked experiments on sound speed, contention, mobility, and repeat scheduling,
 and continue with :doc:`ch-observations` to turn validated JANUS receipts into
 timestamped marine observations over UDP.

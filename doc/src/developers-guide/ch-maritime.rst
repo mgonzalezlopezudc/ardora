@@ -33,7 +33,7 @@ receive it. Each of these boundaries has a different owner in INET.
 Locate the change
 -----------------
 
-Paths below are relative to ``src/inet``. Start with the NED compound module
+Paths below are relative to ``src/ardora``. Start with the NED compound module
 to find the connected instances. Follow the gates or signals into the
 corresponding implementation. A parameter on an example network may simply
 choose which submodules exist.
@@ -83,8 +83,9 @@ choose which submodules exist.
      - Local retention versus encoded lifetime
 
 For the supported combinations and example directories see the :doc:`User's
-Guide </users-guide/ch-maritime>`. For the mechanics of representing data,
-read :doc:`ch-packets`, :doc:`ch-tags` and :doc:`ch-sockets`.
+Guide </doc/src/users-guide/ch-maritime>`. For the mechanics of representing data,
+read the sections on packets, tags and sockets in the
+`INET Developer’s Guide <https://inet.omnetpp.org/docs/developers-guide/>`_.
 
 Verify the event at both ends
 -----------------------------
@@ -96,18 +97,12 @@ packet name or constructing a new UDP datagram should leave that correlation
 intact. A request ID can repeat on another socket. A simulation message ID
 can change at an application boundary.
 
-Use the protocol suites in ``tests/protocol`` for focused checks. The project
-features ``AisTests``, ``VdesTests`` and ``JanusTests`` cover their
-corresponding test support. Check the dependencies of the selected fixture,
-particularly optional packet error models and transports. After building the
-matching release library, run a small selection from the INET root in the
-OMNeT++ test environment.
+After building both release libraries, run these two protocol checks
+from the ARDORA root with the simulation environments loaded.
 
 .. code-block:: sh
 
-   opp_run_protocol_tests --load ./inet.opp -p inet -m release --no-build \
-       -w '^tests/protocol/(dtn|janus)$' \
-       -f '(BundleTcpSession|JanusPerReception)\.test$'
+   tests/run-test tests/protocol/dtn/BundleTcpSession.test tests/protocol/janus/JanusPerReception.test
 
 Each selected test runs several scenarios. The JANUS fixture checks seven
 reception cases. The TCPCL fixture checks 18 session cases. Two passing test

@@ -2,6 +2,8 @@
   <img src="images/maritime/svg/ARDORA-emblem.svg" width="20%" alt=""><img src="images/maritime/svg/ARDORA-wordmark-bioluminescence.svg" width="54%" alt="ARDORA – Maritime Network Simulator">
 </h1>
 
+**[Read the ARDORA documentation](https://mgonzalezlopezudc.github.io/ardora/)**
+
 ARDORA models communications at sea with OMNeT++ and the
 [INET Framework](https://github.com/inet-framework/inet). It builds as a
 separate shared library. Use it to ask how a radio schedule,
@@ -126,6 +128,14 @@ For a different layout, set `INET_ROOT` to the INET checkout and
 `OPP_NEDDOC` to the full path of the IDE distribution's `bin/opp_neddoc`.
 The NED reference includes optional modules regardless of the INET features
 selected for simulation.
+
+### Publish to GitHub Pages
+
+After a successful `make docs`, review `out/docs/index.html` and run
+`make publish-docs` from the ARDORA root. This publishes **everything in
+`out/docs/`** to the public `gh-pages` branch on `origin`, including any
+local additions. It does not rebuild the site. GitHub Pages serves the
+branch root after deployment.
 
 ## Go further
 

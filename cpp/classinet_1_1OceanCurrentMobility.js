@@ -1,0 +1,26 @@
+var classinet_1_1OceanCurrentMobility =
+[
+    [ "OceanCurrentMobility", "classinet_1_1OceanCurrentMobility.html#aefeb10fb663a1719a8f73a256ef562a6", null ],
+    [ "computeCurrentVelocity", "classinet_1_1OceanCurrentMobility.html#a3f9e27926b51b9b848c3673b2413f55a", null ],
+    [ "getMaxSpeed", "classinet_1_1OceanCurrentMobility.html#a26e4770bf723fee3e45a4d8498e15c74", null ],
+    [ "initialize", "classinet_1_1OceanCurrentMobility.html#acb29f5980105ac441060126f3cbe51e3", null ],
+    [ "initializePosition", "classinet_1_1OceanCurrentMobility.html#a79c4b88aa5b2914ae8b1b6444fe9621c", null ],
+    [ "move", "classinet_1_1OceanCurrentMobility.html#acd4c81e17c6a560011fc3c3e26f24ff1", null ],
+    [ "numInitStages", "classinet_1_1OceanCurrentMobility.html#a0fc84406e36e32802c83a610dfa8569e", null ],
+    [ "orient", "classinet_1_1OceanCurrentMobility.html#a8a632d78628087632fe13fd556ed6348", null ],
+    [ "commandedVelocity", "classinet_1_1OceanCurrentMobility.html#a6e511ac36cf5f1ba8738708c73bf791b", null ],
+    [ "currentDecayDepth", "classinet_1_1OceanCurrentMobility.html#abd35baeaad7b88f50028854ca3ad0f9c", null ],
+    [ "deepCurrentX", "classinet_1_1OceanCurrentMobility.html#a945372c4e7afce3ec0960a6960bcefdf", null ],
+    [ "deepCurrentY", "classinet_1_1OceanCurrentMobility.html#a48a728b9496c5397e9eff7bc5924847a", null ],
+    [ "heaveAmplitude", "classinet_1_1OceanCurrentMobility.html#a07934ca45a6088c0137d2590e7e5a5f1", null ],
+    [ "pitchAmplitude", "classinet_1_1OceanCurrentMobility.html#ab86475b104698aa07d0c7133e6f4f491", null ],
+    [ "restingOrientation", "classinet_1_1OceanCurrentMobility.html#a6566947ed76305e33ef5977c6810bf4b", null ],
+    [ "speed", "classinet_1_1OceanCurrentMobility.html#ad647f32ed17425bac3ed0d7b5b55d74a", null ],
+    [ "surfaceCurrentX", "classinet_1_1OceanCurrentMobility.html#a3d9acbee3aecd0c79dc840c1e3a8833f", null ],
+    [ "surfaceCurrentY", "classinet_1_1OceanCurrentMobility.html#a82c421f4ff76b6c5ae788f690ca92c49", null ],
+    [ "surfaceZ", "classinet_1_1OceanCurrentMobility.html#a646396bb7a8ce55813173db0ea62b469", null ],
+    [ "tidalAmplitudeX", "classinet_1_1OceanCurrentMobility.html#a31a1722c42726fe857cbcf458a6e7a0c", null ],
+    [ "tidalAmplitudeY", "classinet_1_1OceanCurrentMobility.html#aa7b082f2ff4e4188ffc195233de075a8", null ],
+    [ "tidalPeriod", "classinet_1_1OceanCurrentMobility.html#a18bd7410d5570369a1bf4a6fa9707a8e", null ],
+    [ "waveRate", "classinet_1_1OceanCurrentMobility.html#a1e2cf40230adde8e2c866fb26d7581d2", null ]
+];

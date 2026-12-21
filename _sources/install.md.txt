@@ -1,0 +1,46 @@
+# Build and run on Linux
+
+Use Bash, OMNeT++ 6.5.0, Python 3.11 or later and OpenSSL development
+headers for the bundle and TCP convergence layer models. Start in the
+parent directory of the two projects. The INET revision below pins the
+upstream APIs used by ARDORA. No patches or submodules are required.
+
+```bash
+source "$HOME/omnetpp/setenv" -q
+git clone https://github.com/inet-framework/inet.git
+git clone https://github.com/mgonzalezlopezudc/ardora.git
+cd inet
+git checkout fc85ff93b4e1494ed26a991b52deb6c7ee2b463c
+source ./setenv -q
+make makefiles
+make -j4 MODE=release
+cd ../ardora
+source ./setenv
+make -j4 MODE=release
+```
+
+In a new shell, source OMNeT++, then INET's `setenv`, then ARDORA's
+`setenv`. The latter adds `ardora` to your path. For a different directory
+layout, point `INET_ROOT` at the built INET checkout. Use the same build
+mode in both projects. See [Compatibility](COMPATIBILITY.md) for 3D
+visualization, live UDP, native tests and differences from the old branch.
+
+## Confirm the first delivery
+
+Run this from the checkout root. The subshell keeps the working directory
+unchanged and prints the path to the saved results.
+
+```bash
+(
+    cd tutorials/maritime || exit 1
+    results=$(mktemp -d) || exit 1
+    echo "$results"
+    ardora --release -u Cmdenv -c Step1 -r 0 --result-dir="$results" || exit 1
+    grep -F 'buoy.app[0] packetReceived:count ' "$results"/*.sca
+)
+```
+
+Expect a count of **3**. The seabed sensor sends three 48-byte datagrams
+to a buoy 25 m away. To investigate a missing delivery, start with the
+[acoustic link exercise](tutorials/maritime/doc/labs.rst).
+

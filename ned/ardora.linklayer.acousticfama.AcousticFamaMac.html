@@ -1,0 +1,496 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>AcousticFamaMac</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">AcousticFamaMac</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_linklayer_acousticfama">ardora.linklayer.acousticfama</a></p>
+<h2 class="comptitle" style="float: left;">AcousticFamaMac</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #ff000040;">
+    <span class="mdl-chip__text">simple module</span>
+</span><div style="clear: both;"/>
+
+<p>Ideal-clock reservation MAC for the private FAMA frame.</p>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.linklayer.base.MacProtocolBase [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.linklayer.base.MacProtocolBase.html">MacProtocolBase</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> base for different MAC protocols.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>interfaceTableModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>address</td>
+      <td>string</td>
+      <td>"auto"</td>
+      <td>
+<p>Link-layer address of this interface. The auto setting allocates one.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>mtu</td>
+      <td>int</td>
+      <td>220B</td>
+      <td>
+<p>Maximum packet size accepted from the upper layer.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bitrate</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Data rate used to translate a packet length into airtime.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>epoch</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Simulation time of the common slot origin for all participants.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>slotDuration</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>Interval between consecutive slot boundaries.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxPropagation</td>
+      <td>double</td>
+      <td>0.5s</td>
+      <td>
+<p>Upper bound on one-way propagation delay between peers.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>guard</td>
+      <td>double</td>
+      <td>0.25s</td>
+      <td>
+<p>Time reserved to separate transmissions in adjacent slots.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>controlDuration</td>
+      <td>double</td>
+      <td>0.25s</td>
+      <td>
+<p>Airtime budget for a control frame.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>protectedIdentity</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Use the DATA format with a separately verifiable identity prefix.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>negativeAcknowledgments</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Requires protected DATA identity on both peers.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>allowBroadcast</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Permit one-hop broadcast DATA transmission on contention slots while honoring reservation deferral.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxDataDuration</td>
+      <td>double</td>
+      <td>protectedIdentity ? 0.81s : 0.8s</td>
+      <td>
+<p>Maximum permitted DATA airtime including framing.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxExchangeAge</td>
+      <td>double</td>
+      <td>60s</td>
+      <td>
+<p>Maximum time allowed for a pending FAMA exchange.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>historyCapacity</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>Maximum identities retained for duplicate detection.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxRetries</td>
+      <td>int</td>
+      <td>3</td>
+      <td>
+<p>Retransmission limit for a failed exchange.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>waitForGrantExpiry</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>After missing CTS, defer retry until the possible receiver grant expires.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>backoffWindow</td>
+      <td>int</td>
+      <td>4</td>
+      <td>
+<p>Size of the random backoff window in slots.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>backoffRng</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local random number stream used to draw backoff values.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>AcousticFamaMac</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=maritime/acoustic_mac</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>upperLayerIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>upperLayerOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>lowerLayerIn</td>
+      <td>input</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>lowerLayerOut</td>
+      <td>output</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>packetSentToUpper</td>
+      <td>cPacket</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetReceivedFromUpper</td>
+      <td>cPacket</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetSentToLower</td>
+      <td>cPacket</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetReceivedFromLower</td>
+      <td>cPacket</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>packetDropped</td>
+      <td>cPacket</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>linkBroken</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td>
+<p>Frame dropped after retry exhaustion, excluding exchange expiry.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>reservationSucceeded</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td>
+<p>Frame for which the reservation exchange completed successfully.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>reservationFailed</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td>
+<p>Frame discarded after exchange expiry or retry exhaustion.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>corruptGrantIdentity</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td>
+<p>Damaged frame for which the protected identity can still be examined.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>backoffSlots</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Number of slots selected for the next contention delay.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Statistics</h3>
+<table class="statisticstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="title">Title</th>
+      <th class="source">Source</th>
+      <th class="record">Record</th>
+      <th class="unit">Unit</th>
+      <th class="interpolationmode">Interpolation Mode</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>reservationSucceeded</td>
+      <td></td>
+      <td>count(reservationSucceeded)</td>
+      <td>last</td>
+      <td></td>
+      <td></td>
+      <td>
+<p>Frame for which the reservation exchange completed successfully.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>reservationFailed</td>
+      <td></td>
+      <td>count(reservationFailed)</td>
+      <td>last</td>
+      <td></td>
+      <td></td>
+      <td>
+<p>Frame discarded after exchange expiry or retry exhaustion.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Ideal-clock reservation MAC for the private FAMA frame.
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AcousticFamaMac</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MacProtocolBase</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IMacProtocol</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">address</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;auto&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Link-layer address of this interface. The auto setting allocates one.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mtu</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">220</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Maximum packet size accepted from the upper layer.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bitrate</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">bps</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Data rate used to translate a packet length into airtime.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">epoch</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Simulation time of the common slot origin for all participants.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">slotDuration</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Interval between consecutive slot boundaries.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxPropagation</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Upper bound on one-way propagation delay between peers.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">guard</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Time reserved to separate transmissions in adjacent slots.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">controlDuration</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Airtime budget for a control frame.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">protectedIdentity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Use the DATA format with a separately verifiable identity prefix.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">negativeAcknowledgments</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Requires protected DATA identity on both peers.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">allowBroadcast</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Permit one-hop broadcast DATA transmission on contention slots while honoring reservation deferral.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxDataDuration</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">protectedIdentity</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">81</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Maximum permitted DATA airtime including framing.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxExchangeAge</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">60</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Maximum time allowed for a pending FAMA exchange.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">historyCapacity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">128</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Maximum identities retained for duplicate detection.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxRetries</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Retransmission limit for a failed exchange.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">waitForGrantExpiry</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// After missing CTS, defer retry until the possible receiver grant expires.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">backoffWindow</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Size of the random backoff window in slots.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">backoffRng</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Local random number stream used to draw backoff values.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">AcousticFamaMac</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">linkBroken</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">Packet</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frame dropped after retry exhaustion, excluding exchange expiry.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">reservationSucceeded</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">Packet</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frame for which the reservation exchange completed successfully.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">reservationFailed</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">Packet</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frame discarded after exchange expiry or retry exhaustion.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">corruptGrantIdentity</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">Packet</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Damaged frame for which the protected identity can still be examined.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">backoffSlots</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Number of slots selected for the next contention delay.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">reservationSucceeded</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">reservationSucceeded</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">last</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frame for which the reservation exchange completed successfully.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">reservationFailed</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">reservationFailed</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">last</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frame discarded after exchange expiry or retry exhaustion.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/acoustic_mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+}
+</span></pre>
+File: <a href="src-ardora-linklayer-acousticfama-AcousticFamaMac.ned.html">src/ardora/linklayer/acousticfama/AcousticFamaMac.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>RuntimeRouting.ned</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">RuntimeRouting.ned</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <h2 class="comptitle">NED File showcases/underwaterranging/RuntimeRouting.ned</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.RuntimeRangingRelay" href="ardora.showcases.underwaterranging.RuntimeRangingRelay.html">RuntimeRangingRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Estimates its position from acoustic exchanges and can supply the resulting depth to
+the local routing application.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.RuntimeRangingAnchor" href="ardora.showcases.underwaterranging.RuntimeRangingAnchor.html">RuntimeRangingAnchor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Replies to the relay's measurement requests using the configured anchor identity and
+clock.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.RuntimeRouting" href="ardora.showcases.underwaterranging.RuntimeRouting.html">RuntimeRouting</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compares depth-based forwarding with and without live range estimates. Separate
+acoustic media carry observations and ranging traffic.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// SPDX-License-Identifier: LGPL-3.0-or-later
+</span><span style="color: #1a1a1a; font-style: italic; ">
+</span><span style="color: #8b0000; font-weight: bold; ">package</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ardora</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">showcases</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">underwaterranging</span><span style="color: #1a1a1a; font-style: italic; ">;
+
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ardora</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">applications</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ranging</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">exchange</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">RuntimeRangePositionEstimator</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ardora</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">applications</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ranging</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">exchange</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">SyntheticRangingEndpoint</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ardora</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">applications</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ranging</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">recording</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">RuntimeRoutingRecorder</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ardora</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">applications</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ranging</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">runtime</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">RuntimeDepthAdapter</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">clock</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">model</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">SettableClock</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">common</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">scenario</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">static</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">networklayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ipv4</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">Ipv4NetworkConfigurator</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">node</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ardora</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">physicallayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">wireless</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">acoustic</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; ">;
+</span><span style="color: #8b0000; font-weight: bold; ">import</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">physicallayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">wireless</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">generic</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; ">;
+
+</span><span style="color: #a9a9a9; font-style: italic; ">// Estimates its position from acoustic exchanges and can supply the resulting depth to
+// the local routing application.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">RuntimeRangingRelay</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">liveDepth</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Supply depth from the local position estimator through the adapter.
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">clock</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SettableClock</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=125,320;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">rangingRadio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=1100,375;i=block/wrxtx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SyntheticRangingEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">initiator</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">acquisitionMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;sequential&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">estimatorModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.estimator&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=1100,275&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">estimator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RuntimeRangePositionEstimator</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">producerModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.endpoint&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=1100,175&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">adapter</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RuntimeDepthAdapter</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">liveDepth</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">estimatorModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.estimator&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">forwarderModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.app[0]&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=1100,75&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">rangingRadio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">rangingRadio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #a9a9a9; font-style: italic; ">// Replies to the relay's measurement requests using the configured anchor identity and
+// clock.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">RuntimeRangingAnchor</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">anchorId</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Responder identifier used to associate replies with this anchor.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=440,340;i=maritime/anchor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,90;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">clock</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SettableClock</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,180;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,240;i=block/wrxtx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SyntheticRangingEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">responderId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">anchorId</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,100&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #a9a9a9; font-style: italic; ">// Compares depth-based forwarding with and without live range estimates. Separate
+// acoustic media carry observations and ranging traffic.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">RuntimeRouting</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">recordCapture</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Enable the experiment recorder for event correlation.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=640,380&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">sky</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">640</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">74</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">eaf4fb</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">waterUpper</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">74</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">640</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">146</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">bfe3f6</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">waterDeep</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">220</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">640</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">160</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">7</span><span style="color: #1a1a1a; ">ebce0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">surfaceLine</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">line</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">points</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">74</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">640</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">74</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; ">b7ab0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineWidth</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">surfaceLabel</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">14</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">80</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;Surface (Z = 0 m)&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">color</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">103550</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+        *.</span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">updateDisplayString</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ipv4NetworkConfigurator</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=65,36;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">acousticMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=485,36;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">rangingMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=575,36;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">scenarioManager</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=160,36;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,330;i=maritime/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">relay</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RuntimeRangingRelay</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,205;i=maritime/relay&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,74;i=maritime/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">RuntimeRangingAnchor</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=150,145,m,2,340,130;i=maritime/anchor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">recorder</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RuntimeRoutingRecorder</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">recordCapture</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">sourceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.source.app[0]&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">relayModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.relay.app[0]&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">sinkModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.sink.app[0]&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">estimatorModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.relay.estimator&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">rangingRadioModules</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.relay.rangingRadio ^.anchor[0].radio ^.anchor[1].radio ^.anchor[2].radio ^.anchor[3].radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">ipRadioModules</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.source.wlan[0].radio ^.relay.wlan[0].radio ^.sink.wlan[0].radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=575,335;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+}
+</span></pre>
+
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

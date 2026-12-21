@@ -1,0 +1,277 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>SurveyMission</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">SurveyMission</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_underwatermobility">ardora.showcases.underwatermobility</a></p>
+<h2 class="comptitle" style="float: left;">SurveyMission</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+
+<p>Replays a survey vehicle's BonnMotion track without a communication stack so the
+trajectory can be inspected independently.</p>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=360,220,#bfe3f6</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"p: {position}\nv: {velocity}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.subjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p>The module path that determines the subject module, the motion of which this mobility model describes. The default value is the parent module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.coordinateSystemModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The module path of the geographic coordinate system module; optional, empty disables geographic conversion (and the {geo_position} directive)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.updateDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update of the subject module's position by modifying its display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.constraintAreaMinX</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum x position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.constraintAreaMinY</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum y position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.constraintAreaMinZ</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum z position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.constraintAreaMaxX</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum x position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.constraintAreaMaxY</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum y position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.constraintAreaMaxZ</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum z position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.updateInterval</td>
+      <td>double</td>
+      <td>0.1s</td>
+      <td>
+<p>The simulation time interval used to regularly signal mobility state changes and update the display</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.faceForward</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.is3D</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Whether the trace file contains triplets or quadruples</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.traceFile</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>The BonnMotion trace file</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">survey</a>.nodeId</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>Selects line in the trace file; -1 gets substituted with the parent module's index</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Replays a survey vehicle's BonnMotion track without a communication stack so the
+// trajectory can be inspected independently.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SurveyMission</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=360,220,#bfe3f6&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">waterDeep</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">115</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">360</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">105</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; ">ac5e6</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=-</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">survey</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MarineTraceMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/auv;p=50,50&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+}
+</span></pre>
+File: <a href="showcases-underwatermobility-SurveyMission.ned.html">showcases/underwatermobility/SurveyMission.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

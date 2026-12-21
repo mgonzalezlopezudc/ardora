@@ -1,0 +1,713 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>DtnCollectionApp</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">DtnCollectionApp</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_dtncollection">ardora.showcases.dtncollection</a></p>
+<h2 class="comptitle" style="float: left;">DtnCollectionApp</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+
+<p>Connects a local bundle endpoint to a protocol agent and a UDP convergence layer. The
+endpoint role selects production, consumption or relay-only operation.</p>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>role</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Produce or consume a record, or leave the endpoint idle for relay operation.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>sourceEid</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Local bundle source endpoint identifier.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>serviceEid</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Endpoint registered for bundle delivery.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>peers</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Space-separated peer address, UDP port and path MTU triples.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>routes</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Destination endpoint and zero-based peer index pairs.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>contacts</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Peer index, opening time and closing time triples in decimal seconds.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>localPort</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>UDP port bound by the convergence layer.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>lifetimeMs</td>
+      <td>int</td>
+      <td>40000</td>
+      <td>
+<p>Lifetime in milliseconds from bundle creation.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=460,300;i=block/app</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>socketIn</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Incoming UDP datagrams and service indications.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>socketOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Outgoing UDP datagrams and socket requests.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.maxRecords</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>Maximum number of live bundles retained at once.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.maxTombstones</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>Maximum retained identities, including both live and retired records.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.maxStoredBytes</td>
+      <td>int</td>
+      <td>1MiB</td>
+      <td>
+<p>Storage budget for serialized bundles.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.persistentStore</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Model nonvolatile bundle and duplicate state across stop/crash of this module within one simulation. Services must register again.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.exportQueueFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Save unsent locally originated whole bundles on the first stop or crash.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.importQueueFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Load an exported queue into an empty agent on its first restart.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.maxReassemblyBytes</td>
+      <td>int</td>
+      <td>0B</td>
+      <td>
+<p>ADU-byte budget for CRC-32C fragments addressed to local services.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.maxReassemblies</td>
+      <td>int</td>
+      <td>32</td>
+      <td>
+<p>Includes completed identities retained through expiry.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.maxReassemblyReportSubjects</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>Pending fragment expiry report subjects across local reassemblies.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.maxHopLimitReportSubjects</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>Identities reserved to suppress repeated hop-limit deletion reports.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.fragmentPayloadBytes</td>
+      <td>int</td>
+      <td>0B</td>
+      <td>
+<p>Maximum payload of each locally originated fragment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.forwardFragments</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Forward accepted nonlocal CRC-32C fragments as separate bundles.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.forwardHopCount</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Advance CRC-32C Hop Count on static forwarding of whole bundles.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.attachPreviousNode</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Attach this relay's node ID when statically forwarding received whole data bundles.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.refragmentPayloadBytes</td>
+      <td>int</td>
+      <td>0B</td>
+      <td>
+<p>Refragment larger nonlocal fragment payloads on admission.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.enableDeliveryReports</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Generate and receive whole-bundle delivery status reports.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.retireDeliveredBundles</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p><a class="externaltype" title="inet::Request [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Request.html">Request</a> delivery reports for local bundles and retire matching stored copies. Requests requiring source fragmentation are refused as unsupported.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.enableReceptionReports</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Report committed whole-bundle ingress.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.enableForwardingReports</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Report the first confirmed TCPCL transfer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.enableDeletionReports</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Enable deletion reports for supported reasons.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.maxDataBundleResidence</td>
+      <td>int</td>
+      <td>0ms</td>
+      <td>
+<p>Optional exclusive residence cap for unprotected whole data bundles. Zero disables it.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.deleteOnNoKnownRoute</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Delete whole data bundles with no route in the owning static UDP layer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.deleteOnNoTimelyContact</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Delete whole data bundles when the configured next hop has no submission window before expiry.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.deliveryReportLifetimeMs</td>
+      <td>int</td>
+      <td>60000</td>
+      <td>
+<p>Lifetime in milliseconds assigned to generated delivery reports.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.securityModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional configured end-to-end whole-bundle protection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.bpsecWaypoint</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Dedicated keyless UDP relay for primary-and-payload BIB with Hop Count.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.bpsecWaypointSource</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Expected source node ID for the keyless waypoint.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.bpsecWaypointDestination</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Expected remote service endpoint for the keyless waypoint.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.bpsecWaypointMaxResidence</td>
+      <td>int</td>
+      <td>2000ms</td>
+      <td>
+<p>Exclusive residence limit in whole DTN milliseconds.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">agent</a>.acceptBpsecWaypointHopCount</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Accept the bounded protected Hop Count profile from the owning UDP CLA.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.localAddress</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Local address for the UDP socket.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.blindReplication</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Consider all configured outgoing peers for each remote bundle.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.sprayCopies</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Positive enables the private credit service on this port.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.sprayPeerNodes</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>BP node EIDs in configured peer order.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.sprayLedgerCapacity</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>Each of the outgoing and incoming ledgers.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.sprayAttempts</td>
+      <td>int</td>
+      <td>2</td>
+      <td>
+<p>Total submissions per offer, paced like other data.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.scheduledRouting</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Use the static contact-plan research routing profile.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.contactPlanVersion</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Format version of the scheduled contact plan.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.contactPlanFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>CSV file of directed contacts with opening and closing times, bit rates and one-way delays.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.scheduledPeerNodes</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Canonical node <a class="externaltype" title="inet.linklayer.ieee80211.mac.contract.IDs [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.linklayer.ieee80211.mac.contract.IDs.html">IDs</a> in peer order.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.pacingSeconds</td>
+      <td>string</td>
+      <td>"1"</td>
+      <td>
+<p>Minimum submission spacing expressed as decimal seconds.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">cla</a>.maxBundleBytes</td>
+      <td>int</td>
+      <td>65507B</td>
+      <td>
+<p>Maximum serialized bundle size before adding IPv4 and UDP headers.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleExampleEndpoint" href="ardora.applications.dtn.BundleExampleEndpoint.html">endpoint</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleExampleEndpoint" href="ardora.applications.dtn.BundleExampleEndpoint.html">endpoint</a>.startTime</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>Simulation time for the first submission.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleExampleEndpoint" href="ardora.applications.dtn.BundleExampleEndpoint.html">endpoint</a>.codedPayload</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Nonempty selects the single-record erasure example. The receiver verifies the reconstructed bytes against this value.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleExampleEndpoint" href="ardora.applications.dtn.BundleExampleEndpoint.html">endpoint</a>.symbolOrder</td>
+      <td>string</td>
+      <td>"012"</td>
+      <td>
+<p>Producer order of two data symbols (0,1) and optional XOR parity (2).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleExampleEndpoint" href="ardora.applications.dtn.BundleExampleEndpoint.html">endpoint</a>.codedBatch</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Pipe-separated records in priority order, identical at producer and consumer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleExampleEndpoint" href="ardora.applications.dtn.BundleExampleEndpoint.html">endpoint</a>.symbolBudget</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Predicted bundle slots across the route. -1 permits the entire batch.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleExampleEndpoint" href="ardora.applications.dtn.BundleExampleEndpoint.html">endpoint</a>.forecastModules</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Ordered UDP convergence layers supplying single-contact forecasts for the producer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleExampleEndpoint" href="ardora.applications.dtn.BundleExampleEndpoint.html">endpoint</a>.forecastHopDelay</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Assumed time from UDP submission to availability at the next hop.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleExampleEndpoint" href="ardora.applications.dtn.BundleExampleEndpoint.html">endpoint</a>.batchSchedule</td>
+      <td>string</td>
+      <td>"complete"</td>
+      <td>
+<p>Complete each record first or send one symbol per record per round.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Connects a local bundle endpoint to a protocol agent and a UDP convergence layer. The
+// endpoint role selects production, consumption or relay-only operation.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">DtnCollectionApp</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IApp</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">role</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@enum</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;produce&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;consume&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;idle&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Produce or consume a record, or leave the endpoint idle for relay operation.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sourceEid</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Local bundle source endpoint identifier.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">serviceEid</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Endpoint registered for bundle delivery.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">peers</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Space-separated peer address, UDP port and path MTU triples.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">routes</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Destination endpoint and zero-based peer index pairs.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">contacts</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Peer index, opening time and closing time triples in decimal seconds.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">localPort</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// UDP port bound by the convergence layer.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lifetimeMs</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">40000</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Lifetime in milliseconds from bundle creation.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=460,300;i=block/app&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Incoming UDP datagrams and service indications.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Outgoing UDP datagrams and socket requests.
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">agent</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BundleProtocolAgent</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">sourceEid</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">sourceEid</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">epochOffsetMs</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1000</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">producerIds</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;sample&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">localServiceEids</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">serviceEid</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">udpClaModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.cla&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=260,150&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">cla</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BundleUdpCla</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">agentModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.agent&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">peers</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">peers</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">routes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">routes</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">contacts</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">contacts</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">localPort</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">localPort</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=390,150&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">BundleExampleEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">role</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">role</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">lifetimeMs</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">lifetimeMs</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=120,150&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">cla</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">cla</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">cla</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">bundleOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">agent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">bundleIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">requestOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">agent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">producerIn</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">agent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">producerOut</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">resultIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">registrationOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">agent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">registrationIn</span><span style="color: #1a1a1a; font-style: italic; ">++;
+        </span><span style="color: #1a1a1a; ">agent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">consumerOut</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">consumerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span></pre>
+File: <a href="showcases-dtncollection-DtnCollection.ned.html">showcases/dtncollection/DtnCollection.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

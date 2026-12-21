@@ -1,0 +1,851 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="Maritime Learning Map, Model Decision Matrix &amp; Glossary" href="learning-map.html"><link rel="prev" title="Build and run on Linux" href="../../../install.html">
+        <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
+
+    <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Maritime Seabed-to-Shore Tutorial - ARDORA documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #005c88;
+  --color-brand-content: #006a85;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #52dbef;
+  --color-brand-content: #74dfee;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #52dbef;
+  --color-brand-content: #74dfee;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../../index.html"><div class="brand">ARDORA documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="../../../_static/ARDORA-wordmark-bioluminescence.svg" alt="Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Build and run on Linux</a></li>
+<li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">Tutorial</a><input aria-label="Toggle navigation of Tutorial" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="explorer.html">Interactive Maritime Physics Explorer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-ais.html">Maritime AIS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/radio.html">AIS and VDES on a shared radio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/navigation.html">Underwater navigation and packet forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/fleet.html">An autonomous fleet recovers after lost bids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/energy.html">An energy-aware survey mission</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/observatory.html">A seabed observatory reports to shore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/visualizer/canvas/maritime/doc/index.html">Canvas visualization</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/ais/index.html">AIS and vessel tracking</a><input aria-label="Toggle navigation of AIS and vessel tracking" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/chart/doc/index.html">From Geographic Fixes to a Maritime Scenario</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesselmobility/doc/index.html">Vessel Mobility and AIS Position Reports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html">Maritime Propagation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/phy/doc/index.html">AIS Reception and Overlapping Bursts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/space/doc/index.html">Satellite and coastal AIS reception</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/access/doc/index.html">How Ships Reserve Radio Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/multislot/doc/index.html">When One AIS Slot Is Too Small</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/control/doc/index.html">Controlling AIS Traffic from Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/trafficdensity/doc/index.html">AIS Traffic Density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html">AIS Vessel Tracking and Maritime Coverage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/nmea/doc/index.html">Connecting a Simulated AIS Receiver to a Chart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/cosimulation/doc/index.html">When a Received AIS Report Changes a Vessel’s Course</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Offloading Application Data from AIS to ASM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">From Shore-Controlled VDE to Autonomous Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">Adapting Terrestrial VDE to Channel Quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/satellite/doc/index.html">Satellite Discovery, Paging and Data Transfer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html">Multi-Satellite LEO Constellation and Pass Handover</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/sharing/doc/index.html">Sharing Terrestrial and Satellite VDE Resources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/integrated/doc/index.html">Four Radio Services in One Harbor</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">Underwater Mobility and Bathymetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acoustic/doc/index.html">Analytical Acoustic Links</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/reception/doc/index.html">From Signal Quality to Packet Delivery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmodems/doc/index.html">Fixed Acoustic Modem Timing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticenergy/doc/index.html">What Does One Acoustic Report Cost?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticchannels/doc/index.html">Imported Acoustic Channel Snapshots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html">From an Ocean Profile to a Simulated Channel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Mobile Acoustic Channel Replay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Optical and Acoustic Transfer on the Same Survey</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticnetwork/doc/index.html">Acoustic ALOHA and CSMA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html">Scheduling an Underwater Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticfama/doc/index.html">Acoustic ALOHA and Slotted FAMA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html">Underwater Forwarding at a Coastal Observatory</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html">When Does a Ranging Fix Change Forwarding?</a><input aria-label="Toggle navigation of When Does a Ranging Fix Change Forwarding?" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/fusion.html">Fusing motion, depth and acoustic ranges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/adaptive-ranging.html">When should an AUV request another range?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/waypoint-navigation.html">Deciding when a waypoint is reached</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/anchor-selection.html">Which anchor should answer next?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/index.html">Cooperative underwater vehicles</a><input aria-label="Toggle navigation of Cooperative underwater vehicles" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/task-allocation.html">Two vehicles, one preferred task</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/avoidance.html">When should a crossing vehicle yield?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/observations.html">From acoustic observations to target tracking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/formation-docking.html">Following a leader and confirming a berth</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/energy-shared-dock.html">Can the vehicle afford to return?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/fleet-autonomy.html">Fleet allocation and leader recovery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/adaptive-reliable-dock.html">How long should a vehicle charge?</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/janus/index.html">JANUS signaling</a><input aria-label="Toggle navigation of JANUS signaling" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/propagation.html">Measuring Acoustic Propagation Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/contention.html">Carrier Sensing and Simultaneous Transmissions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/mobility.html">Tracking Acoustic Delay Along a Moving Sensor’s Route</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/scheduling.html">An announced JANUS repeat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/wake.html">Decoder duty cycling and a private two-byte exchange</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/dtn.html">Delay-tolerant networking</a><input aria-label="Toggle navigation of Delay-tolerant networking" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/doc/index.html">Disconnected Bundle Collection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html">Transferring Bundles Across Intermittent TCP Connections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/protection/doc/index.html">Protecting Data Across Maritime Relays</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/gateways.html">Maritime gateways and integration</a><input aria-label="Toggle navigation of Maritime gateways and integration" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/doc/index.html">Charted Underwater Monitoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayimport/doc/index.html">Fixed-Endpoint Acoustic Channel at an Observation Gateway</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayjanus/doc/index.html">JANUS Observations to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/doc/index.html">Observation Forwarding over VDE-TER</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html">When Every Reading Arrives but Some Arrive Late</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/scheduledobservation/doc/index.html">From an Underwater Sensor to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/adaptive/doc/index.html">Choosing a Path to Shore</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html">End-to-end maritime capstone</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritimeswarm/doc/index.html">AUV data-mule swarm, currents and SSP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-underwater/doc/index.html">Ocean survey in OpenSceneGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-vdes/doc/index.html">Three ships at North Light</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop and migrate</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/developers-guide/ch-maritime.html">Developer guide</a><input aria-label="Toggle navigation of Developer guide" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/developers-guide/ch-maritime-radio.html">AIS and VDES applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/developers-guide/ch-maritime-underwater.html">Underwater radios, motion and forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/developers-guide/ch-maritime-visualization.html">Rendering a maritime survey</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/developers-guide/ch-maritime-delivery.html">Observation identity, queues and bundle transport</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Using ARDORA with upstream INET</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/migration-guide/index.html">Migration notes</a><input aria-label="Toggle navigation of Migration notes" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/migration-guide/development/ais-receiver-inputs.html">AIS follows receiver connections for tuning and sensing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/migration-guide/development/ais-shore-station.html">Rename the AIS shore station type</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/migration-guide/development/asm-receiver-inputs.html">ASM identifies listening radios through MAC connections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/migration-guide/development/dtn-primary-payload-integrity.html">Bundle security providers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/migration-guide/development/fixed-acoustic-modem-timing.html">Receivers for fixed acoustic modem timing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/migration-guide/development/maritime-observation-queue.html">Update subclasses of MarineObservationGateway</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/migration-guide/development/maritimedbr-gateway-selection.html">Select the gateway for depth-based observation forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/migration-guide/development/vdes-shore-station.html">Rename the VDES shore station type</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/migration-guide/development/vdes-ter-receiver-inputs.html">Terrestrial VDES data receiver connections</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../doc/src/api.html">Model and C++ references</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../../_sources/tutorials/maritime/doc/index.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="maritime-seabed-to-shore-tutorial">
+<h1>Maritime Seabed-to-Shore Tutorial<a class="headerlink" href="#maritime-seabed-to-shore-tutorial" title="Link to this heading">¶</a></h1>
+<a class="reference internal image-reference" href="../../../_images/ARDORA-emblem.svg"><img alt="ARDORA" class="align-right" src="../../../_images/ARDORA-emblem.svg" style="width: 88px;" />
+</a>
+<p>This step-by-step tutorial builds a complete <strong>seabed-to-shore maritime sensor
+network</strong> from scratch in ARDORA. Starting from a two-node acoustic link, each
+step layers one core capability from the maritime stack (summarized in
+<code class="docutils literal notranslate"><span class="pre">src/ardora/Maritime.dox</span></code>):</p>
+<ol class="arabic simple">
+<li><p><strong>Step 1 — Seabed-to-Buoy Acoustic Link:</strong> Configure an analytical underwater
+acoustic channel (<code class="docutils literal notranslate"><span class="pre">AcousticInterface</span></code> + <code class="docutils literal notranslate"><span class="pre">AcousticRadioMedium</span></code>) between a
+submerged sensor and a surface buoy.</p></li>
+<li><p><strong>Step 2 — Observation Gateway to Shore:</strong> Replace raw UDP traffic with the
+structured <code class="docutils literal notranslate"><span class="pre">MarineObservationSource</span></code> → <code class="docutils literal notranslate"><span class="pre">MarineObservationGateway</span></code> →
+<code class="docutils literal notranslate"><span class="pre">MarineObservationSink</span></code> pipeline so every observation keeps its origin ID,
+sequence number, and creation timestamp end to end.</p></li>
+<li><p><strong>Step 3 — Hybrid Optical + Acoustic Ingress &amp; Physical Energy:</strong> Add a
+short-range blue-green <code class="docutils literal notranslate"><span class="pre">OpticalInterface</span></code> alongside the acoustic modem,
+enable adaptive bearer selection, and attach <code class="docutils literal notranslate"><span class="pre">StateBasedEpEnergyConsumer</span></code>
+and <code class="docutils literal notranslate"><span class="pre">SimpleEpEnergyStorage</span></code> for grounded radio energy accounting.</p></li>
+<li><p><strong>Step 4 — Scheduled Bundle Delivery (BPv7):</strong> Upgrade the buoy and
+shore nodes with <code class="docutils literal notranslate"><span class="pre">BundleProtocolAgent</span></code>, <code class="docutils literal notranslate"><span class="pre">BundleUdpCla</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">MarineDtnMultiBearerGateway</span></code> to retain observations until a shore contact opens.</p></li>
+<li><p><strong>Step 5 — 3D OpenSceneGraph Visualization:</strong> Attach
+<code class="docutils literal notranslate"><span class="pre">MaritimeOsgVisualizer</span></code> to inspect expanding turquoise acoustic wavefronts,
+directional blue-green optical beam cones, and amber DTN transfer arcs.
+Compare the recorded results with Step 4.</p></li>
+</ol>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../../_images/tutorial-progression.svg"><img alt="../../../_images/tutorial-progression.svg" src="../../../_images/tutorial-progression.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Architecture progression across the five tutorial steps—from a single
+acoustic link to hybrid optical/acoustic energy accounting, BPv7 storage,
+and live 3D OpenSceneGraph visualization.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>The five tutorial steps use files in <code class="docutils literal notranslate"><span class="pre">tutorials/maritime/</span></code>:
+<code class="docutils literal notranslate"><span class="pre">MaritimeTutorial.ned</span></code>, <code class="docutils literal notranslate"><span class="pre">omnetpp.ini</span></code>, and <code class="docutils literal notranslate"><span class="pre">interfaces.xml</span></code>.</p>
+<p>Companion guides in this tutorial:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="learning-map.html"><span class="doc">Maritime Learning Map, Model Decision Matrix &amp; Glossary</span></a> —
+curated reading tracks by role, a “which model should I pick?” decision
+matrix, and a units/coordinates reference.</p></li>
+<li><p><a class="reference internal" href="explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a> — live in-browser
+calculators for Thorp/Wenz acoustic link budgets, Beer-Lambert underwater
+optical budgets, DBR holding times, LEO VDE-SAT passes, and MAC contention
+with live <code class="docutils literal notranslate"><span class="pre">omnetpp.ini</span></code> snippet export.</p></li>
+<li><p><a class="reference internal" href="labs.html"><span class="doc">Classroom &amp; Self-Study Maritime Labs</span></a> — three structured
+60-minute lab assignments with verifiable <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code> grading checkpoints.</p></li>
+<li><p><a class="reference internal" href="autonomous-survey.html"><span class="doc">Autonomous survey</span></a> — compare drift, waypoint
+accuracy, lost bids and battery use in four pairs of showcase runs.</p></li>
+</ul>
+<div class="toctree-wrapper compound">
+</div>
+<section id="running-the-tutorial">
+<h2>Running the Tutorial<a class="headerlink" href="#running-the-tutorial" title="Link to this heading">¶</a></h2>
+<p>Load OMNeT++ and the upstream INET environment. Step 5 requires the
+<code class="docutils literal notranslate"><span class="pre">VisualizationOsg</span></code> feature in INET. Build INET and ARDORA in release mode.
+Start in the ARDORA root in Bash. Keep the same shell
+for the variations below. The loop writes a separate baseline for each step.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>./setenv
+<span class="nb">cd</span><span class="w"> </span>tutorials/maritime
+<span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
+<span class="k">for</span><span class="w"> </span>step<span class="w"> </span><span class="k">in</span><span class="w"> </span>Step1<span class="w"> </span>Step2<span class="w"> </span>Step3<span class="w"> </span>Step4<span class="w"> </span>Step5<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$step</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$step</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">break</span>
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>For Step 1 alone, use just <code class="docutils literal notranslate"><span class="pre">Step1</span></code> in the loop. Optional interactive viewing
+uses a separate directory.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>Step5<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/view"</span>
+</pre></div>
+</div>
+</section>
+<section id="checking-results-and-continuing-toward-fleet-missions">
+<h2>Checking results and continuing toward fleet missions<a class="headerlink" href="#checking-results-and-continuing-toward-fleet-missions" title="Link to this heading">¶</a></h2>
+<p>Step1 delivers three 48-byte datagrams with a mean application delay of about
+0.2055 s under the default synthetic configuration. To check the complete
+tutorial and its controls, run the following in a separate shell from the
+ARDORA root with the OMNeT++, INET and ARDORA environments loaded.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>tests/maritime/maritime.py<span class="w"> </span>tutorial<span class="w"> </span>--mode<span class="w"> </span>release
+</pre></div>
+</div>
+<p>The output includes the simulation commands, logs, scalar and vector results
+and CSV exports. A failure identifies the affected run directory. Continue
+with the <a class="reference internal" href="../../../showcases/maritime/index.html"><span class="doc">maritime learning path</span></a> for checked
+navigation and cooperative fleet experiments. The runner guide
+<code class="docutils literal notranslate"><span class="pre">tests/maritime/README.md</span></code> gives the commands and the study-specific source
+and checker paths.</p>
+<p>—</p>
+</section>
+<section id="step-1-two-node-acoustic-link">
+<h2>Step 1: Two-Node Acoustic Link<a class="headerlink" href="#step-1-two-node-acoustic-link" title="Link to this heading">¶</a></h2>
+<p><strong>Goal:</strong> Send three 48-byte UDP datagrams from a seabed sensor at
+<span class="math notranslate nohighlight">\(z = -15\text{ m}\)</span> to a surface buoy at <span class="math notranslate nohighlight">\((20, 0, 0)\text{ m}\)</span> over
+an analytical underwater acoustic medium.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Step1AcousticLink</span></code> in <code class="docutils literal notranslate"><span class="pre">MaritimeTutorial.ned</span></code> connects two <code class="docutils literal notranslate"><span class="pre">StandardHost</span></code>
+nodes through <code class="docutils literal notranslate"><span class="pre">AcousticRadioMedium</span></code> using <code class="docutils literal notranslate"><span class="pre">AcousticInterface</span></code> (10 kbps) and
+<code class="docutils literal notranslate"><span class="pre">GlobalArp</span></code>:</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config Step1]</span>
+<span class="na">network</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Step1AcousticLink</span>
+<span class="na">sim-time-limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">12s</span>
+
+<span class="na">*.sensor.numWlanInterfaces</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+<span class="na">*.buoy.numWlanInterfaces</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+<span class="na">**.wlan[0].typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"AcousticInterface"</span>
+<span class="na">**.wlan[0].bitrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">10kbps</span>
+<span class="na">**.wlan[0].radio.radioMediumModule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"acousticMedium"</span>
+<span class="na">**.wlan[0].radio.receiver.analogModel.defaultSensitivity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-130dBm</span>
+</pre></div>
+</div>
+<p><strong>What to check:</strong> After running <code class="docutils literal notranslate"><span class="pre">Step1</span></code>, <code class="docutils literal notranslate"><span class="pre">$results/Step1/Step1-#0.sca</span></code> records
+<code class="docutils literal notranslate"><span class="pre">buoy.app[0]</span> <span class="pre">packetReceived:count</span> <span class="pre">=</span> <span class="pre">3</span></code> with mean <code class="docutils literal notranslate"><span class="pre">endToEndDelay</span> <span class="pre">=</span> <span class="pre">0.2055</span> <span class="pre">s</span></code>.
+Because sound travels at <span class="math notranslate nohighlight">\(1500\text{ m/s}\)</span>, the 25 m slant path adds
+~16.7 ms of propagation delay on top of ~188.8 ms of acoustic frame airtime.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>awk<span class="w"> </span><span class="s1">'/buoy.app\[0\] packetReceived:count / {print $NF, "received"}</span>
+<span class="s1">     /buoy.app\[0\] endToEndDelay:histogram/ {delay=1}</span>
+<span class="s1">     delay &amp;&amp; /^field mean / {print $3, "s"; delay=0}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/Step1/*.sca
+</pre></div>
+</div>
+<div class="admonition-try-it-yourself-propagation-delay-vs-link-budget admonition">
+<p class="admonition-title">Try It Yourself — Propagation Delay vs. Link Budget</p>
+<ol class="arabic">
+<li><p>Move the surface buoy 3 km away and compare the mean end-to-end delay:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step1<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/distant"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'--*.buoy.mobility.initialX=3000m'</span>
+</pre></div>
+</div>
+<p><strong>Expected result:</strong> <code class="docutils literal notranslate"><span class="pre">packetReceived:count</span> <span class="pre">=</span> <span class="pre">3</span></code> and
+<code class="docutils literal notranslate"><span class="pre">endToEndDelay:histogram</span></code> mean jumps to <code class="docutils literal notranslate"><span class="pre">2.1888</span> <span class="pre">s</span></code> (+1.983 s of
+underwater acoustic propagation delay at 1500 m/s).</p>
+</li>
+<li><p>Now tighten the receiver sensitivity at 3 km to <code class="docutils literal notranslate"><span class="pre">-80</span> <span class="pre">dBm</span></code>:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step1<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/cutoff"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'--*.buoy.mobility.initialX=3000m'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'--**.wlan[0].radio.receiver.analogModel.defaultSensitivity=-80dBm'</span>
+</pre></div>
+</div>
+<p><strong>Expected result:</strong> <code class="docutils literal notranslate"><span class="pre">packetReceived:count</span> <span class="pre">=</span> <span class="pre">0</span></code> because geometric
+spreading and Thorp absorption push received power below <code class="docutils literal notranslate"><span class="pre">-80</span> <span class="pre">dBm</span></code>.
+Use the <a class="reference internal" href="explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a> to explore
+how distance changes transmission loss.</p>
+</li>
+</ol>
+</div>
+<p>—</p>
+</section>
+<section id="step-2-structured-observation-gateway-to-shore">
+<h2>Step 2: Structured Observation Gateway to Shore<a class="headerlink" href="#step-2-structured-observation-gateway-to-shore" title="Link to this heading">¶</a></h2>
+<p><strong>Goal:</strong> Carry structured observations with explicit identity and freshness
+metadata from the seabed sensor, through a buffered surface buoy gateway, to a
+coastal shore sink over Ethernet.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Step2GatewayToShore</span></code> extends <code class="docutils literal notranslate"><span class="pre">Step1AcousticLink</span></code> with a <code class="docutils literal notranslate"><span class="pre">shore</span></code> host
+connected to <code class="docutils literal notranslate"><span class="pre">buoy</span></code> via a 100 Mbps <code class="docutils literal notranslate"><span class="pre">EthernetLink</span></code>. The application stack
+switches to:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">MarineObservationSource</span></code> on <code class="docutils literal notranslate"><span class="pre">sensor</span></code> (<code class="docutils literal notranslate"><span class="pre">sourceId</span> <span class="pre">=</span> <span class="pre">42</span></code>, 3 records of
+<code class="docutils literal notranslate"><span class="pre">&quot;temp=12.4C&quot;</span></code> every 3 s),</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MarineObservationGateway</span></code> on <code class="docutils literal notranslate"><span class="pre">buoy</span></code> (16-record FIFO, 0.5 s pacing,
+20 s <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>),</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MarineObservationSink</span></code> on <code class="docutils literal notranslate"><span class="pre">shore</span></code> (counts unique <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code>
+arrivals).</p></li>
+</ul>
+<p><strong>What to check:</strong> <code class="docutils literal notranslate"><span class="pre">$results/Step2/Step2-#0.sca</span></code> reports
+<code class="docutils literal notranslate"><span class="pre">shore.app[0]</span> <span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code> and <code class="docutils literal notranslate"><span class="pre">uniquePayloadBytes</span> <span class="pre">=</span> <span class="pre">30</span></code>.</p>
+<div class="admonition-try-it-yourself-freshness-expiry-in-the-buoy-fifo admonition">
+<p class="admonition-title">Try It Yourself — Freshness Expiry in the Buoy FIFO</p>
+<p>Slow down the gateway egress pacing to 5 s while tightening <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>
+to 2 s:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step2<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/queue"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'--*.buoy.app[0].serviceInterval=5s'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'--*.buoy.app[0].maxRecordAge=2s'</span>
+</pre></div>
+</div>
+<p><strong>Expected result:</strong> <code class="docutils literal notranslate"><span class="pre">buoy.app[0]</span> <span class="pre">expiredInQueue</span> <span class="pre">=</span> <span class="pre">1</span></code>,
+<code class="docutils literal notranslate"><span class="pre">shore.app[0]</span> <span class="pre">unique</span> <span class="pre">=</span> <span class="pre">2</span></code>, and <code class="docutils literal notranslate"><span class="pre">uniquePayloadBytes</span> <span class="pre">=</span> <span class="pre">20</span></code>. One observation
+waited longer than its freshness budget in the buoy FIFO and was dropped
+before shore transmission.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'expiredInQueue |unique |uniquePayloadBytes '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/<span class="o">{</span>Step2,queue<span class="o">}</span>/*.sca
+</pre></div>
+</div>
+</div>
+<p>—</p>
+</section>
+<section id="step-3-hybrid-optical-acoustic-ingress-grounded-energy">
+<h2>Step 3: Hybrid Optical + Acoustic Ingress &amp; Grounded Energy<a class="headerlink" href="#step-3-hybrid-optical-acoustic-ingress-grounded-energy" title="Link to this heading">¶</a></h2>
+<p><strong>Goal:</strong> Combine a short-range blue-green optical link (<code class="docutils literal notranslate"><span class="pre">OpticalInterface</span></code>
+on <code class="docutils literal notranslate"><span class="pre">wlan[0]</span></code>) with the longer-range acoustic link (<code class="docutils literal notranslate"><span class="pre">AcousticInterface</span></code> on
+<code class="docutils literal notranslate"><span class="pre">wlan[1]</span></code>), select dynamically between them, and measure physical radio
+energy consumption.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Step3HybridOpticalAcoustic</span></code> adds <code class="docutils literal notranslate"><span class="pre">OpticalRadioMedium</span></code> (520 nm, 20° beam
+half-angle) and places <code class="docutils literal notranslate"><span class="pre">sensor</span></code> and <code class="docutils literal notranslate"><span class="pre">buoy</span></code> 10 m apart facing each other at
+<span class="math notranslate nohighlight">\(z = -5\text{ m}\)</span>:</p>
+<ul class="simple">
+<li><p><strong>Adaptive selection:</strong> <code class="docutils literal notranslate"><span class="pre">opticalAvailability</span> <span class="pre">=</span> <span class="pre">&quot;0s</span> <span class="pre">6s&quot;</span></code> keeps the optical
+link open for the first two observations (t = 1 s and t = 4 s) and closes it
+before the third (t = 7 s). With <code class="docutils literal notranslate"><span class="pre">bearerSelectionMode</span> <span class="pre">=</span> <span class="pre">&quot;adaptive&quot;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">bearerUtilityMetric</span> <span class="pre">=</span> <span class="pre">&quot;energy&quot;</span></code>, the source prefers optical when available
+and automatically falls back to acoustic for the third record.</p></li>
+<li><p><strong>Physical radio energy:</strong> Both <code class="docutils literal notranslate"><span class="pre">sensor</span></code> and <code class="docutils literal notranslate"><span class="pre">buoy</span></code> mount
+<code class="docutils literal notranslate"><span class="pre">SimpleEpEnergyStorage</span></code> (1000 J) and <code class="docutils literal notranslate"><span class="pre">StateBasedEpEnergyConsumer</span></code> on both
+transceivers (optical TX 2.5 W / idle 0.05 W; acoustic TX 10.0 W / idle
+0.10 W). Notice that <code class="docutils literal notranslate"><span class="pre">OpticalInterface</span></code> explicitly sets
+<code class="docutils literal notranslate"><span class="pre">energySourceModule</span> <span class="pre">=</span> <span class="pre">&quot;^.energyStorage&quot;</span></code> so its consumer draws from the
+host battery.</p></li>
+</ul>
+<p><strong>What to check:</strong> All 3 records still reach <code class="docutils literal notranslate"><span class="pre">shore.app[0]</span></code> (<code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code>),
+while <code class="docutils literal notranslate"><span class="pre">$results/Step3/Step3-#0.sca</span></code> records residual battery energy:
+<code class="docutils literal notranslate"><span class="pre">sensor.energyStorage</span> <span class="pre">residualEnergyCapacity:last</span> <span class="pre">≈</span> <span class="pre">997.17</span> <span class="pre">J</span></code> (2.83 J
+consumed) and <code class="docutils literal notranslate"><span class="pre">buoy.energyStorage</span> <span class="pre">residualEnergyCapacity:last</span> <span class="pre">≈</span> <span class="pre">999.17</span> <span class="pre">J</span></code>
+(0.83 J consumed).</p>
+<div class="admonition-try-it-yourself-quantify-the-optical-energy-savings admonition">
+<p class="admonition-title">Try It Yourself — Quantify the Optical Energy Savings</p>
+<p>Force all three observations onto the acoustic modem by moving the optical
+availability window past <code class="docutils literal notranslate"><span class="pre">sim-time-limit</span></code>:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step3<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/acoustic"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--<span class="s1">'*.sensor.app[0].opticalAvailability="40s 41s"'</span>
+</pre></div>
+</div>
+<p><strong>Expected result:</strong> All 3 records still arrive (<code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code>), but
+<code class="docutils literal notranslate"><span class="pre">sensor.energyStorage</span> <span class="pre">residualEnergyCapacity:last</span></code> drops to <code class="docutils literal notranslate"><span class="pre">993.67</span> <span class="pre">J</span></code>
+(<strong>6.33 J</strong> consumed vs. <strong>2.83 J</strong> in the hybrid run — more than 2.2× the
+sensor battery drain), and <code class="docutils literal notranslate"><span class="pre">buoy.energyStorage</span></code> drops to <code class="docutils literal notranslate"><span class="pre">998.82</span> <span class="pre">J</span></code>
+(<strong>1.18 J</strong> vs. <strong>0.83 J</strong>).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'residualEnergyCapacity:last |shore.app\[0\] unique '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/<span class="o">{</span>Step3,acoustic<span class="o">}</span>/*.sca
+</pre></div>
+</div>
+</div>
+<p>—</p>
+</section>
+<section id="step-4-scheduled-bundle-delivery-bpv7">
+<span id="step-4-delay-tolerant-custody-delivery-bpv7"></span><h2>Step 4: Scheduled Bundle Delivery (BPv7)<a class="headerlink" href="#step-4-scheduled-bundle-delivery-bpv7" title="Link to this heading">¶</a></h2>
+<p><strong>Goal:</strong> Survive intermittent shore connectivity by storing observations as
+BPv7 bundles on the surface buoy until a scheduled contact opens.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Step4DtnScheduledDelivery</span></code> upgrades <code class="docutils literal notranslate"><span class="pre">buoy</span></code> to <code class="docutils literal notranslate"><span class="pre">TutorialDtnBuoy</span></code> and
+<code class="docutils literal notranslate"><span class="pre">shore</span></code> to <code class="docutils literal notranslate"><span class="pre">TutorialDtnShore</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">buoy.app[0]</span></code> uses <code class="docutils literal notranslate"><span class="pre">MarineDtnMultiBearerGateway</span></code> with
+<code class="docutils literal notranslate"><span class="pre">exactRecordSelection</span> <span class="pre">=</span> <span class="pre">true</span></code> and <code class="docutils literal notranslate"><span class="pre">bearerSelectionMode</span> <span class="pre">=</span> <span class="pre">&quot;adaptive&quot;</span></code>,
+unified across UDP, VDE-TER, and DTN.</p></li>
+<li><p>Direct UDP and VDE-TER windows are closed during <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">20s)</span></code>, while
+<code class="docutils literal notranslate"><span class="pre">dtnAvailability</span> <span class="pre">=</span> <span class="pre">&quot;0s</span> <span class="pre">20s&quot;</span></code> admits observations into the local
+<code class="docutils literal notranslate"><span class="pre">BundleProtocolAgent</span></code>.</p></li>
+<li><p>The agent retains the bundles in <code class="docutils literal notranslate"><span class="pre">BundleStore</span></code>. At 10 s the contact
+<code class="docutils literal notranslate"><span class="pre">&quot;0</span> <span class="pre">10.0</span> <span class="pre">14.0&quot;</span></code> opens. The UDP adapter <code class="docutils literal notranslate"><span class="pre">buoy.app[1]</span></code> submits one
+bundle per second at 10, 11 and 12 s. The receiver <code class="docutils literal notranslate"><span class="pre">shore.app[0]</span></code>
+passes incoming bundles to <code class="docutils literal notranslate"><span class="pre">shore.agent</span></code>. The observation sink
+<code class="docutils literal notranslate"><span class="pre">shore.app[1]</span></code> checks each record’s original creation time.</p></li>
+</ul>
+<p><strong>What to check:</strong> <code class="docutils literal notranslate"><span class="pre">$results/Step4/Step4-#0.sca</span></code> records
+<code class="docutils literal notranslate"><span class="pre">buoy.app[0]</span> <span class="pre">dtnAdmitted</span> <span class="pre">=</span> <span class="pre">3</span></code>, <code class="docutils literal notranslate"><span class="pre">buoy.app[1]</span> <span class="pre">submitted</span> <span class="pre">=</span> <span class="pre">3</span></code> and
+<code class="docutils literal notranslate"><span class="pre">shore.app[1]</span> <span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code>. Each count measures a different event.</p>
+<div class="admonition-try-it-yourself-dtn-delay-vs-end-to-end-freshness admonition">
+<p class="admonition-title">Try It Yourself — DTN Delay vs. End-to-End Freshness</p>
+<p>Tighten the shore sink’s <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code> to 8 s while the DTN contact still
+opens at <span class="math notranslate nohighlight">\(t = 10\text{ s}\)</span>:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step4<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/expiry"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'--*.shore.app[1].maxRecordAge=8s'</span>
+</pre></div>
+</div>
+<p><strong>Expected result:</strong> The buoy still admits all three bundles
+(<code class="docutils literal notranslate"><span class="pre">buoy.app[0]</span> <span class="pre">dtnAdmitted</span> <span class="pre">=</span> <span class="pre">3</span></code>), but at the shore sink
+<code class="docutils literal notranslate"><span class="pre">shore.app[1]</span> <span class="pre">unique</span> <span class="pre">=</span> <span class="pre">2</span></code> and <code class="docutils literal notranslate"><span class="pre">expiredAtDestination</span> <span class="pre">=</span> <span class="pre">1</span></code>. Record 0
+(created at <span class="math notranslate nohighlight">\(t = 1\text{ s}\)</span>, age ~9 s at delivery) exceeds the 8 s
+freshness threshold, while records 1 (<span class="math notranslate nohighlight">\(t = 4\text{ s}\)</span>) and 2
+(<span class="math notranslate nohighlight">\(t = 7\text{ s}\)</span>) arrive fresh.</p>
+<p>The first record reaches shore at 10.0010116 s, so its age is
+9.0010116 s. Setting the limit to that exact age still rejects it.
+Increasing the limit by one simulation tick (1 ns) admits it.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'dtnAdmitted |buoy.app\[1\] submitted |unique |expiredAtDestination '</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/<span class="o">{</span>Step4,expiry<span class="o">}</span>/*.sca
+</pre></div>
+</div>
+</div>
+<p>—</p>
+</section>
+<section id="step-5-live-3d-visualization-in-openscenegraph">
+<h2>Step 5: Live 3D Visualization in OpenSceneGraph<a class="headerlink" href="#step-5-live-3d-visualization-in-openscenegraph" title="Link to this heading">¶</a></h2>
+<p><strong>Goal:</strong> Inspect acoustic wavefronts, directional optical beam cones, and DTN
+transfers in 3D. Check whether selected results match Step 4.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Step5Osg3dVisualization</span></code> adds <code class="docutils literal notranslate"><span class="pre">MaritimeOsgVisualizer</span></code> with all three
+overlays enabled:</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config Step5]</span>
+<span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Step4</span>
+<span class="na">network</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Step5Osg3dVisualization</span>
+
+<span class="na">*.visualizer.radioMediumModule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"^.acousticMedium"</span>
+<span class="na">*.visualizer.opticalMediumModule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"^.opticalMedium"</span>
+<span class="na">*.visualizer.opticalBeamHalfAngle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">20deg</span>
+<span class="na">*.visualizer.opticalBeamLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">12m</span>
+<span class="na">*.visualizer.opticalBeamPersistence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1.5s</span>
+<span class="na">*.visualizer.displayDtnTransfers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<span class="na">*.visualizer.dtnTransferPersistence</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">3.5s</span>
+</pre></div>
+</div>
+<p>When launched in Qtenv (switch to the <strong>3D scene</strong> tab):</p>
+<ul class="simple">
+<li><p>At <strong>t = 1 s</strong> and <strong>t = 4 s</strong>, translucent <strong>blue-green optical beam cones</strong>
+flash from <code class="docutils literal notranslate"><span class="pre">sensor</span></code> toward <code class="docutils literal notranslate"><span class="pre">buoy</span></code> as records 0 and 1 use the optical leg,
+while an <strong>amber storage ring</strong> pulses around <code class="docutils literal notranslate"><span class="pre">buoy</span></code> as <code class="docutils literal notranslate"><span class="pre">BundleProtocolAgent</span></code>
+retains the bundles. The legend calls this overlay <code class="docutils literal notranslate"><span class="pre">DTN</span> <span class="pre">CUSTODY</span></code>.
+Check the sink’s counters to confirm delivery.</p></li>
+<li><p>At <strong>t = 7 s</strong>, after the optical window closes, an expanding <strong>turquoise
+acoustic wavefront</strong> (clipped at the sea surface) carries record 2 from
+<code class="docutils literal notranslate"><span class="pre">sensor</span></code> to <code class="docutils literal notranslate"><span class="pre">buoy</span></code>.</p></li>
+<li><p>At <strong>t = 10 s</strong>, when the scheduled DTN contact opens, elevated <strong>amber-gold
+parabolic transfer arcs</strong> bridge <code class="docutils literal notranslate"><span class="pre">buoy</span></code> to <code class="docutils literal notranslate"><span class="pre">shore</span></code> during bundle forwarding.</p></li>
+</ul>
+<p>Compare admissions, adapter submissions, unique deliveries and final battery
+energy in the two baseline runs. The following Bash commands remove the
+different network names before comparing the selected scalar rows.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>step<span class="w"> </span><span class="k">in</span><span class="w"> </span>Step4<span class="w"> </span>Step5<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>awk<span class="w"> </span><span class="s1">'$1=="scalar" &amp;&amp; ($3=="dtnAdmitted" || $3=="unique" ||</span>
+<span class="s1">         $3=="residualEnergyCapacity:last" || ($2 ~ /buoy\.app\[1\]$/ &amp;&amp; $3=="submitted")) {</span>
+<span class="s1">         sub(/^[^.]+\./, "", $2); print $2, $3, $4</span>
+<span class="s1">    }'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$step</span><span class="s2">/</span><span class="nv">$step</span><span class="s2">-#0.sca"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/</span><span class="nv">$step</span><span class="s2">.txt"</span>
+<span class="k">done</span>
+diff<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/Step4.txt"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/Step5.txt"</span>
+</pre></div>
+</div>
+<p>Expect five rows per run and an empty diff. Agreement covers these values
+for run 0. Packet timing requires a separate event or vector comparison.</p>
+<p>—</p>
+</section>
+<section id="how-to-debug-a-dropped-maritime-packet">
+<h2>How to Debug a Dropped Maritime Packet<a class="headerlink" href="#how-to-debug-a-dropped-maritime-packet" title="Link to this heading">¶</a></h2>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../../../_images/debug-funnel.svg"><img alt="../../../_images/debug-funnel.svg" src="../../../_images/debug-funnel.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Five-stage bottom-up diagnostic flow for locating dropped maritime packets
+across PHY, MAC, IPv4/ARP, gateway freshness, and DTN storage layers.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>When an observation or datagram fails to reach its sink in a maritime scenario,
+walk the stack bottom-up in Cmdenv (add <code class="docutils literal notranslate"><span class="pre">--cmdenv-express-mode=false</span></code> for
+event-level traces):</p>
+<ol class="arabic simple">
+<li><p><strong>PHY sensitivity &amp; SNIR:</strong> Check whether the receiver’s
+<code class="docutils literal notranslate"><span class="pre">defaultSensitivity</span></code> (acoustic) or <code class="docutils literal notranslate"><span class="pre">sensitivity</span></code> (optical) is tighter
+than the received power, or whether <code class="docutils literal notranslate"><span class="pre">mediumLimitCache.maxTransmissionDuration</span></code>
+is shorter than the slow acoustic frame airtime. For optical links, verify
+both nodes’ <code class="docutils literal notranslate"><span class="pre">initialHeading</span></code>/orientation keep the partner inside
+<code class="docutils literal notranslate"><span class="pre">beamHalfAngle</span></code> and <code class="docutils literal notranslate"><span class="pre">fieldOfViewHalfAngle</span></code> and beyond <code class="docutils literal notranslate"><span class="pre">minimumDistance</span></code>.</p></li>
+<li><p><strong>MAC deferral, contention, or broadcast support:</strong> Check MAC drop counters
+and queue overflow scalars. Long acoustic propagation delays amplify
+hidden-terminal collisions in ALOHA; switch to <code class="docutils literal notranslate"><span class="pre">AcousticToneAccessMac</span></code>
+(T-Lohi) or <code class="docutils literal notranslate"><span class="pre">AcousticFamaMac</span></code> (Slotted FAMA) for contested channels.</p></li>
+<li><p><strong>IPv4 MTU &amp; ARP:</strong> Acoustic and optical links often configure small MTUs
+(e.g., <code class="docutils literal notranslate"><span class="pre">100B</span></code>–<code class="docutils literal notranslate"><span class="pre">256B</span></code>). Ensure <code class="docutils literal notranslate"><span class="pre">egressIpv4Mtu</span></code> and payload sizes fit
+without unexpected fragmentation, and verify <code class="docutils literal notranslate"><span class="pre">GlobalArp</span></code> or static routes
+match <code class="docutils literal notranslate"><span class="pre">interfaces.xml</span></code>.</p></li>
+<li><p><strong>Gateway queue &amp; freshness:</strong> Inspect <code class="docutils literal notranslate"><span class="pre">expiredOnArrival</span></code>,
+<code class="docutils literal notranslate"><span class="pre">expiredInQueue</span></code>, <code class="docutils literal notranslate"><span class="pre">overflow</span></code>, and <code class="docutils literal notranslate"><span class="pre">admissionRefused</span></code> on
+<code class="docutils literal notranslate"><span class="pre">MarineObservationGateway</span></code> / <code class="docutils literal notranslate"><span class="pre">MarineDtnMultiBearerGateway</span></code>.</p></li>
+<li><p><strong>DTN contact and storage:</strong> On <code class="docutils literal notranslate"><span class="pre">BundleProtocolAgent</span></code> and <code class="docutils literal notranslate"><span class="pre">BundleUdpCla</span></code> /
+<code class="docutils literal notranslate"><span class="pre">BundleTcpCla</span></code>, verify <code class="docutils literal notranslate"><span class="pre">contacts</span></code> overlap <code class="docutils literal notranslate"><span class="pre">sim-time-limit</span></code>, EIDs
+(<code class="docutils literal notranslate"><span class="pre">dtn://...</span></code>) match <code class="docutils literal notranslate"><span class="pre">routes</span></code> and <code class="docutils literal notranslate"><span class="pre">localServiceEids</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code> at the sink accommodates the scheduled contact delay.</p></li>
+</ol>
+</section>
+<section id="next-steps">
+<h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Browse the <a class="reference internal" href="learning-map.html"><span class="doc">Maritime Learning Map, Model Decision Matrix &amp; Glossary</span></a>
+to choose the right MAC, routing, channel, and backhaul models for your own
+scenario.</p></li>
+<li><p>Experiment with live link-budget and DBR formulas in the
+<a class="reference internal" href="explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a>.</p></li>
+<li><p>Explore 3D underwater wavefronts and moving AUVs in
+<a class="reference internal" href="../../../showcases/maritime-osg-underwater/doc/index.html"><span class="doc">Ocean survey in OpenSceneGraph</span></a>.</p></li>
+<li><p>Explore 3D coastal VDES/AIS/satellite links in
+<a class="reference internal" href="../../../showcases/maritime-osg-vdes/doc/index.html"><span class="doc">North Light in OpenSceneGraph</span></a>.</p></li>
+<li><p>Explore multi-satellite LEO VDE-SAT pass handovers in
+<a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html"><span class="doc">VDE-SAT LEO Constellation Pass Handover</span></a>.</p></li>
+<li><p>Compare full multi-bearer policies (UDP, VDE-TER, VDE-SAT) with grounded
+energy in <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde/adaptive/energy.ini</span></code>.</p></li>
+</ul>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="learning-map.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Maritime Learning Map, Model Decision Matrix &amp; Glossary</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../../../install.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Build and run on Linux</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Maritime Seabed-to-Shore Tutorial</a><ul>
+<li><a class="reference internal" href="#running-the-tutorial">Running the Tutorial</a></li>
+<li><a class="reference internal" href="#checking-results-and-continuing-toward-fleet-missions">Checking results and continuing toward fleet missions</a></li>
+<li><a class="reference internal" href="#step-1-two-node-acoustic-link">Step 1: Two-Node Acoustic Link</a></li>
+<li><a class="reference internal" href="#step-2-structured-observation-gateway-to-shore">Step 2: Structured Observation Gateway to Shore</a></li>
+<li><a class="reference internal" href="#step-3-hybrid-optical-acoustic-ingress-grounded-energy">Step 3: Hybrid Optical + Acoustic Ingress &amp; Grounded Energy</a></li>
+<li><a class="reference internal" href="#step-4-scheduled-bundle-delivery-bpv7">Step 4: Scheduled Bundle Delivery (BPv7)</a></li>
+<li><a class="reference internal" href="#step-5-live-3d-visualization-in-openscenegraph">Step 5: Live 3D Visualization in OpenSceneGraph</a></li>
+<li><a class="reference internal" href="#how-to-debug-a-dropped-maritime-packet">How to Debug a Dropped Maritime Packet</a></li>
+<li><a class="reference internal" href="#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    </body>
+</html>

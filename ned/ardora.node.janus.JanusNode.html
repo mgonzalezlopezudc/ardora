@@ -1,0 +1,445 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>JanusNode</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">JanusNode</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_node_janus">ardora.node.janus</a></p>
+<h2 class="comptitle" style="float: left;">JanusNode</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+
+<p>Half-duplex JANUS node with an unbounded FIFO by default. A replacement radio
+must support JANUS framing, bandwidth-based timing and immediate mode changes.
+The application pushes packets without checking for backpressure.</p>
+<h3 class="subtitle">Used in</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.janus.JanusNetwork" href="ardora.examples.janus.JanusNetwork.html">JanusNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places a configurable set of JANUS nodes on one acoustic medium. Configure the node
+applications and positions to vary offered load and propagation delay.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayjanus.JanusObservationGateway" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html">JanusObservationGateway</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Converts a received JANUS event into an observation for forwarding through the buoy to
+the shore sink.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Known subclasses</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">JanusPerNode</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Half-duplex baseline JANUS node for a dedicated <a title="ardora.physicallayer.wireless.acousticper.AcousticPerMedium" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a>.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>radioMediumModule</td>
+      <td>string</td>
+      <td>"radioMedium"</td>
+      <td>
+<p>Path to the shared medium as resolved by the radio.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>networkNode</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=540,470;i=maritime/acoustic_modem</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.classUserId</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Eight-bit JANUS class user identifier.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.applicationType</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Six-bit application code within the selected class.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.applicationData</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Unsigned 34-bit baseline application field before any scheduled repeat encoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.mobilityFlag</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Set the baseline header flag identifying a mobile transmitter.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.announceSingleRepeat</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Queue one scheduled pair at startTime. Requires singleRepeatService in the MAC.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.experimentRole</td>
+      <td>string</td>
+      <td>"off"</td>
+      <td>
+<p>Private one-shot multi-frame exchange. The sender uses applicationData as a unique 16-bit transaction ID.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.sendWakeMarker</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Precede the announcement with a separate baseline in the private experiment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.experimentCargo</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Unsigned two-byte follow-up value, or -1 to send only the announcement after the optional wake marker.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.startTime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Simulation time for the first submission.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">app</a>.sendInterval</td>
+      <td>double</td>
+      <td>5s</td>
+      <td>
+<p>Time between successive application submissions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.radioModule</td>
+      <td>string</td>
+      <td>"^.radio"</td>
+      <td>
+<p>Path to the radio used for channel observations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.backgroundPower</td>
+      <td>double</td>
+      <td>1pW</td>
+      <td>
+<p>Fixed in-band background estimate for carrier sensing. Match it to the scenario's acoustic noise.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.backgroundEstimationMode</td>
+      <td>string</td>
+      <td>"fixed"</td>
+      <td>
+<p>Use configured background power or adapt it from successive channel observations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.singleRepeatService</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Initial-band, fixed-sensing baseline service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.experimentWakeReceiver</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Receive-only decoder duty cycling with a low-power marker detector. The underlying radio listens continuously.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.wakeProbability</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Detection probability conditional on receiving a valid private wake marker.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.awakeDuration</td>
+      <td>double</td>
+      <td>7s</td>
+      <td>
+<p>Hold the decoder awake for this long from each detection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.falseWakeTime</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Inject one spurious detector event. -1 s disables it.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.detectorPower</td>
+      <td>double</td>
+      <td>1mW</td>
+      <td>
+<p>Synthetic total receiver power during decoder sleep.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.awakePower</td>
+      <td>double</td>
+      <td>100mW</td>
+      <td>
+<p>Synthetic total receiver power while decoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.decoderStartup</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Time from cold detection until a whole frame can be decoded.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.startupPower</td>
+      <td>double</td>
+      <td>100mW</td>
+      <td>
+<p>Total receiver power during decoder startup.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.decoderBatteryModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional EP battery used by the decoder load. Empty assumes unlimited energy.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Half-duplex JANUS node with an unbounded FIFO by default. A replacement radio
+// must support JANUS framing, bandwidth-based timing and immediate mode changes.
+// The application pushes packets without checking for backpressure.
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">JanusNode</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioMediumModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;radioMedium&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the shared medium as resolved by the radio.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=540,470;i=maritime/acoustic_modem&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">applicationLayer</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">190</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">15</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">330</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">130</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">808080</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">ffff00</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">08</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">applicationLayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">title</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">515</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">20</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">ne</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;application layer&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">linkLayer</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">190</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">165</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">330</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">130</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">808080</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">0080</span><span style="color: #1a1a1a; ">ff</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">08</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">linkLayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">title</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">515</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">170</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">ne</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;link layer&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">physicalLayer</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">190</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">315</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">330</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">135</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">808080</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">00</span><span style="color: #1a1a1a; ">ff00</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">08</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">physicalLayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">title</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">515</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">320</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">ne</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;physical layer&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;StationaryMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=95,100;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">app</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">JanusApplication</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=355,85&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">queue</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;PacketQueue&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IPacketQueue</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=275,235;q=l2queue&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">JanusMac</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=415,235&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;JanusRadio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+                </span><span style="color: #1a1a1a; ">radioMediumModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioMediumModule</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=415,385&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">app</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">queue</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">queue</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">packetIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">packetOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">app</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">in</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+File: <a href="src-ardora-node-janus-JanusNode.ned.html">src/ardora/node/janus/JanusNode.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

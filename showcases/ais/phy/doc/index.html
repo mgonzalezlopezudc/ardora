@@ -1,0 +1,740 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../../../genindex.html"><link rel="search" title="Search" href="../../../../search.html"><link rel="next" title="Satellite and coastal AIS reception" href="../../space/doc/index.html"><link rel="prev" title="Maritime Propagation" href="../../../wireless/maritimepropagation/doc/index.html">
+        <link rel="prefetch" href="../../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
+
+    <link rel="shortcut icon" href="../../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>AIS Reception and Overlapping Bursts - ARDORA documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #005c88;
+  --color-brand-content: #006a85;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #52dbef;
+  --color-brand-content: #74dfee;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #52dbef;
+  --color-brand-content: #74dfee;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../../../index.html"><div class="brand">ARDORA documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="../../../../_static/ARDORA-wordmark-bioluminescence.svg" alt="Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../../../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../install.html">Build and run on Linux</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../../tutorials/maritime/doc/index.html">Tutorial</a><input aria-label="Toggle navigation of Tutorial" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-ais.html">Maritime AIS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../../../maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../../maritime/radio.html">AIS and VDES on a shared radio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../maritime/navigation.html">Underwater navigation and packet forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../maritime/fleet.html">An autonomous fleet recovers after lost bids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../maritime/energy.html">An energy-aware survey mission</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../maritime/observatory.html">A seabed observatory reports to shore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../visualizer/canvas/maritime/doc/index.html">Canvas visualization</a></li>
+<li class="toctree-l2 current has-children"><a class="reference internal" href="../../index.html">AIS and vessel tracking</a><input aria-label="Toggle navigation of AIS and vessel tracking" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../../chart/doc/index.html">From Geographic Fixes to a Maritime Scenario</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../vesselmobility/doc/index.html">Vessel Mobility and AIS Position Reports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../wireless/maritimepropagation/doc/index.html">Maritime Propagation</a></li>
+<li class="toctree-l3 current current-page"><a class="current reference internal" href="#">AIS Reception and Overlapping Bursts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../space/doc/index.html">Satellite and coastal AIS reception</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../access/doc/index.html">How Ships Reserve Radio Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../multislot/doc/index.html">When One AIS Slot Is Too Small</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../control/doc/index.html">Controlling AIS Traffic from Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../trafficdensity/doc/index.html">AIS Traffic Density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../vesseltracking/doc/index.html">AIS Vessel Tracking and Maritime Coverage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../nmea/doc/index.html">Connecting a Simulated AIS Receiver to a Chart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cosimulation/doc/index.html">When a Received AIS Report Changes a Vessel’s Course</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../vdes/asmoffloading/doc/index.html">Offloading Application Data from AIS to ASM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../vdes/terrestrial/doc/index.html">From Shore-Controlled VDE to Autonomous Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../vdes/adaptation/doc/index.html">Adapting Terrestrial VDE to Channel Quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../vdes/satellite/doc/index.html">Satellite Discovery, Paging and Data Transfer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../vdes/constellation/doc/index.html">Multi-Satellite LEO Constellation and Pass Handover</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../vdes/sharing/doc/index.html">Sharing Terrestrial and Satellite VDE Resources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../vdes/integrated/doc/index.html">Four Radio Services in One Harbor</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../underwatermobility/doc/index.html">Underwater Mobility and Bathymetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../acoustic/doc/index.html">Analytical Acoustic Links</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../underwater/reception/doc/index.html">From Signal Quality to Packet Delivery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../acousticmodems/doc/index.html">Fixed Acoustic Modem Timing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../acousticenergy/doc/index.html">What Does One Acoustic Report Cost?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../acousticchannels/doc/index.html">Imported Acoustic Channel Snapshots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../underwater/bellhop/doc/index.html">From an Ocean Profile to a Simulated Channel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../acousticmobilereplay/doc/index.html">Mobile Acoustic Channel Replay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../underwateroptical/doc/index.html">Optical and Acoustic Transfer on the Same Survey</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../acousticnetwork/doc/index.html">Acoustic ALOHA and CSMA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../underwater/scheduling/doc/index.html">Scheduling an Underwater Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../acousticfama/doc/index.html">Acoustic ALOHA and Slotted FAMA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../underwaterrouting/doc/index.html">Underwater Forwarding at a Coastal Observatory</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../../underwaterranging/doc/index.html">When Does a Ranging Fix Change Forwarding?</a><input aria-label="Toggle navigation of When Does a Ranging Fix Change Forwarding?" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../underwaterranging/doc/fusion.html">Fusing motion, depth and acoustic ranges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../underwaterranging/doc/adaptive-ranging.html">When should an AUV request another range?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../underwaterranging/doc/waypoint-navigation.html">Deciding when a waypoint is reached</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../underwaterranging/doc/anchor-selection.html">Which anchor should answer next?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../maritimecooperation/doc/index.html">Cooperative underwater vehicles</a><input aria-label="Toggle navigation of Cooperative underwater vehicles" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimecooperation/doc/task-allocation.html">Two vehicles, one preferred task</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimecooperation/doc/avoidance.html">When should a crossing vehicle yield?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimecooperation/doc/observations.html">From acoustic observations to target tracking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimecooperation/doc/formation-docking.html">Following a leader and confirming a berth</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimecooperation/doc/energy-shared-dock.html">Can the vehicle afford to return?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimecooperation/doc/fleet-autonomy.html">Fleet allocation and leader recovery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimecooperation/doc/adaptive-reliable-dock.html">How long should a vehicle charge?</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../janus/index.html">JANUS signaling</a><input aria-label="Toggle navigation of JANUS signaling" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../janus/doc/propagation.html">Measuring Acoustic Propagation Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../janus/doc/contention.html">Carrier Sensing and Simultaneous Transmissions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../janus/doc/mobility.html">Tracking Acoustic Delay Along a Moving Sensor’s Route</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../janus/doc/scheduling.html">An announced JANUS repeat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../janus/doc/wake.html">Decoder duty cycling and a private two-byte exchange</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../maritime/dtn.html">Delay-tolerant networking</a><input aria-label="Toggle navigation of Delay-tolerant networking" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../dtncollection/doc/index.html">Disconnected Bundle Collection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../dtncollection/tcpcl/doc/index.html">Transferring Bundles Across Intermittent TCP Connections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../dtncollection/protection/doc/index.html">Protecting Data Across Maritime Relays</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../maritime/gateways.html">Maritime gateways and integration</a><input aria-label="Toggle navigation of Maritime gateways and integration" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimegateway/doc/index.html">Charted Underwater Monitoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimegatewayimport/doc/index.html">Fixed-Endpoint Acoustic Channel at an Observation Gateway</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimegatewayjanus/doc/index.html">JANUS Observations to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimegatewayvde/doc/index.html">Observation Forwarding over VDE-TER</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimegateway/freshness/doc/index.html">When Every Reading Arrives but Some Arrive Late</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../scheduledobservation/doc/index.html">From an Underwater Sensor to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../maritimegatewayvde/adaptive/doc/index.html">Choosing a Path to Shore</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../maritimecapstone/doc/index.html">End-to-end maritime capstone</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../maritimeswarm/doc/index.html">AUV data-mule swarm, currents and SSP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../maritime-osg-underwater/doc/index.html">Ocean survey in OpenSceneGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../maritime-osg-vdes/doc/index.html">Three ships at North Light</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop and migrate</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../../doc/src/developers-guide/ch-maritime.html">Developer guide</a><input aria-label="Toggle navigation of Developer guide" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/developers-guide/ch-maritime-radio.html">AIS and VDES applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/developers-guide/ch-maritime-underwater.html">Underwater radios, motion and forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/developers-guide/ch-maritime-visualization.html">Rendering a maritime survey</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/developers-guide/ch-maritime-delivery.html">Observation identity, queues and bundle transport</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../COMPATIBILITY.html">Using ARDORA with upstream INET</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../../doc/src/migration-guide/index.html">Migration notes</a><input aria-label="Toggle navigation of Migration notes" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/migration-guide/development/ais-receiver-inputs.html">AIS follows receiver connections for tuning and sensing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/migration-guide/development/ais-shore-station.html">Rename the AIS shore station type</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/migration-guide/development/asm-receiver-inputs.html">ASM identifies listening radios through MAC connections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/migration-guide/development/dtn-primary-payload-integrity.html">Bundle security providers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/migration-guide/development/fixed-acoustic-modem-timing.html">Receivers for fixed acoustic modem timing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/migration-guide/development/maritime-observation-queue.html">Update subclasses of MarineObservationGateway</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/migration-guide/development/maritimedbr-gateway-selection.html">Select the gateway for depth-based observation forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/migration-guide/development/vdes-shore-station.html">Rename the VDES shore station type</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/migration-guide/development/vdes-ter-receiver-inputs.html">Terrestrial VDES data receiver connections</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../doc/src/api.html">Model and C++ references</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../../../_sources/showcases/ais/phy/doc/index.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="ais-reception-and-overlapping-bursts">
+<h1>AIS Reception and Overlapping Bursts<a class="headerlink" href="#ais-reception-and-overlapping-bursts" title="Link to this heading">¶</a></h1>
+<p>Two AIS bursts that overlap on the same VHF channel can produce the exact same
+minimum signal-to-noise-and-interference ratio (SNIR) yet have opposite
+decoding outcomes. These scenarios isolate how received power, interference
+timing, and channel separation govern AIS reception by placing a dual-channel
+shore monitor opposite one or two stationary base stations. Using identical
+traffic and propagation geometry, you compare INET’s default power-threshold
+receiver against the calibrated packet-level GMSK receiver.</p>
+<div class="graphviz"><object data="../../../../_images/graphviz-262e66d86fd4578e8938cf3d86b4daa44adfa7f6.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">digraph ais_phy {
+    rankdir=LR;
+    graph [bgcolor=&quot;#f5f9fb&quot;, pad=0.25];
+    node [shape=box, style=&quot;rounded,filled&quot;, fontname=&quot;DejaVu Sans&quot;, fontsize=13,
+          color=&quot;#00756f&quot;, fillcolor=&quot;#cfede8&quot;, fontcolor=&quot;#12334c&quot;, margin=&quot;0.18,0.12&quot;];
+    edge [fontname=&quot;DejaVu Sans&quot;, fontsize=12, color=&quot;#2856a1&quot;, fontcolor=&quot;#12334c&quot;,
+          penwidth=1.8, arrowsize=0.8];
+    source [label=&quot;Source\nMMSI 001234500&quot;];
+    interferer [label=&quot;Interferer\nMMSI 001234501&quot;];
+    monitor [label=&quot;Shore monitor\nAIS 1 and AIS 2 receivers&quot;, fillcolor=&quot;#12334c&quot;, fontcolor=&quot;white&quot;, color=&quot;#12334c&quot;];
+    source -&gt; monitor [label=&quot;Wanted report&quot;];
+    interferer -&gt; monitor [label=&quot;Same or separate channel&quot;];
+}</p></object></div>
+<div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/phy-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code>, run 0. The interfering burst follows the source by
+about 417 µs. The recording extends the run from 60 ms to 20.06 s to show
+repeated overlaps.</p>
+<section id="from-a-burst-to-a-decoding-decision">
+<h2>From a burst to a decoding decision<a class="headerlink" href="#from-a-burst-to-a-decoding-decision" title="Link to this heading">¶</a></h2>
+<p>Received radio power in dBm expresses power relative to <span class="math notranslate nohighlight">\(1\;\text{mW}\)</span>
+on a logarithmic scale, <span class="math notranslate nohighlight">\(P_{\text{mW}} = 10^{P_{\text{dBm}}/10}\)</span>, so a
+3 dB difference corresponds to roughly a factor of two in linear power. During
+a same-channel overlap, thermal noise <span class="math notranslate nohighlight">\(N\)</span> and interfering power
+<span class="math notranslate nohighlight">\(P_i\)</span> add in linear units before taking the ratio against the wanted
+signal <span class="math notranslate nohighlight">\(P_s\)</span>:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\text{SNIR} = \frac{P_s}{N + P_i}.\]</div>
+</div>
+<p>Outside the overlap interval, <span class="math notranslate nohighlight">\(P_i = 0\)</span> and only background noise
+remains.</p>
+<p>Recording only the <em>minimum</em> SNIR across a burst discards two decisive facts:
+how long the interference lasted, and <em>which symbols</em> it corrupted. Every AIS
+burst opens with an 8-bit power ramp-up followed by a 24-bit alternating
+training sequence that the receiver uses for symbol timing and carrier
+synchronization. Interference hitting those early acquisition symbols degrades
+demodulation far more severely than an equally strong burst arriving near the
+end of the payload.</p>
+<p>Whereas a hard threshold model applies a deterministic pass/fail cutoff, the
+packet-level Gaussian minimum shift keying (GMSK) model evaluates the burst’s
+time-varying SNIR profile and computes a packet error probability (PER). A PER
+of 0.16 means that across many independent trials under identical conditions,
+roughly 16 in 100 bursts fail—so in any single trial, both a decoded burst and
+a lost burst are physically plausible. Always inspect the computed error
+probability first, then examine the realized outcome for a chosen seed.</p>
+</section>
+<section id="controlling-what-reaches-the-monitor">
+<h2>Controlling what reaches the monitor<a class="headerlink" href="#controlling-what-reaches-the-monitor" title="Link to this heading">¶</a></h2>
+<p>In a full maritime scenario, vessel motion, varying payload lengths, and
+dynamic MAC slot selection all shift reception conditions at once. Here, two
+fixed base stations generate repeatable bursts with controlled timing offsets
+relative to a shore monitor at the origin, with the wanted source positioned
+1 km away so received power stays constant throughout every burst.</p>
+<p>The suite begins with a weak-link control (<code class="docutils literal notranslate"><span class="pre">WeakLink</span></code>) where the interferer
+is absent and added system loss lowers the wanted signal power, testing how
+each receiver handles a weak but isolated transmission. The overlap
+configurations then restore the stronger link and introduce the second
+station so that both power margin and arrival timing enter the decision.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config Overlap]</span>
+<span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Place the interfering vessel in the same AIS slot as the desired sender"</span>
+<span class="na">abstract</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<span class="na">*.interferer.mobility.initialX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-1258.92541179m</span>
+<span class="na">*.interferer.mac.shoreSlot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+
+<span class="k">[Config TrainingOverlap]</span>
+<span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Overlap</span>
+<span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Co-channel interference during training"</span>
+<span class="na">sim-time-limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">60ms</span>
+<span class="na">*.interferer.utcEpoch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.02125s</span><span class="w">  </span><span class="c1"># Starts 0.417 ms after the wanted transmission</span>
+
+<span class="k">[Config LateOverlap]</span>
+<span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Overlap</span>
+<span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Co-channel interference near the end"</span>
+<span class="na">sim-time-limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">60ms</span>
+<span class="na">*.interferer.utcEpoch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.001666666667s</span><span class="w">  </span><span class="c1"># Starts 20 ms after the wanted transmission</span>
+</pre></div>
+</div>
+<p>Because each base station schedules slots against its own UTC clock, adjusting
+<code class="docutils literal notranslate"><span class="pre">utcEpoch</span></code> shifts the alignment between local slots and simulation time
+without moving any station. In the overlap suite, the wanted burst starts at
+5 ms of simulation time, whereas the late interferer begins about 20 ms later.
+To determine the exact overlap window at the monitor’s antenna, add each
+station’s propagation delay before subtracting their start times; a small
+residual offset remains because the two transmitters sit at different ranges.</p>
+</section>
+<section id="read-a-burst-from-left-to-right">
+<h2>Read a burst from left to right<a class="headerlink" href="#read-a-burst-from-left-to-right" title="Link to this heading">¶</a></h2>
+<p>Picture each arriving burst as a time interval from its first arriving energy
+to its last:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Delta t_{\text{overlap}} = \max\bigl(0,\; \min(t_{\text{end},1}, t_{\text{end},2}) - \max(t_{\text{start},1}, t_{\text{start},2})\bigr).\]</div>
+</div>
+<p>Comparing that overlap span against the ramp-up and training region in the
+figure below reveals what a scalar minimum-SNIR metric conceals.</p>
+<p>When running comparisons, keep the configuration name fixed while toggling run
+0 (threshold receiver) and run 1 (GMSK receiver). To isolate overlap timing,
+compare <code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code> against <code class="docutils literal notranslate"><span class="pre">LateOverlap</span></code> at the <em>same</em> run number.
+Finally, <code class="docutils literal notranslate"><span class="pre">SeparateChannels</span></code> serves as a frequency-domain control, confirming
+that the dual-channel monitor decodes simultaneous bursts cleanly when they
+occupy AIS 1 and AIS 2 independently.</p>
+</section>
+<section id="run-the-showcase">
+<h2>Run the showcase<a class="headerlink" href="#run-the-showcase" title="Link to this heading">¶</a></h2>
+<p>Load the INET environment and launch Qtenv from <code class="docutils literal notranslate"><span class="pre">showcases/ais/phy</span></code>. Run 0
+selects the threshold receiver and run 1 selects the calibrated GMSK receiver:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>inet<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>LateOverlap<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
+inet<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>LateOverlap<span class="w"> </span>-r<span class="w"> </span><span class="m">1</span>
+</pre></div>
+</div>
+<p>Press <strong>Run</strong> (F5) to watch AIS bursts propagate across the canvas; the
+monitor’s annotation displays the active reception mode and updates its
+decoded-report counter as bursts arrive. For headless batch comparisons across
+all four configurations and both receiver models, run:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>config<span class="w"> </span><span class="k">in</span><span class="w"> </span>WeakLink<span class="w"> </span>TrainingOverlap<span class="w"> </span>LateOverlap<span class="w"> </span>SeparateChannels<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>..1
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>Generate the summary chart from the transmitted-report scalars at the sending
+MACs and the decoded-report count at <code class="docutils literal notranslate"><span class="pre">monitor.reporting</span></code> (using the Python
+environment with OMNeT++ result analysis and Matplotlib):</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>plot.py<span class="w"> </span>results<span class="w"> </span>results/reception.png
+</pre></div>
+</div>
+</section>
+<section id="weak-link">
+<h2>Weak link<a class="headerlink" href="#weak-link" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">WeakLink</span></code> runs a single transmitter whose added free-space system loss
+brings received power down to roughly −114 dBm—well below the threshold
+receiver’s −107 dBm eligibility cutoff. The threshold receiver therefore
+discards every burst (0 decoded). By contrast, the GMSK receiver attempts each
+burst with a predicted packet error probability of about 16% for the first
+base-station report, decoding 41 of 48 reports over the 300-second run.</p>
+</section>
+<section id="same-channel-overlap">
+<h2>Same-channel overlap<a class="headerlink" href="#same-channel-overlap" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code> and <code class="docutils literal notranslate"><span class="pre">LateOverlap</span></code> use the exact same pair of stations on
+AIS 1 (161.975 MHz), arriving at the monitor at about −101 dBm (wanted) and
+−103 dBm (interferer). Only the interferer’s shore clock shifts between the
+two configurations. For the wanted burst at 9,600 bit/s, the 8-bit ramp-up
+lasts about 0.83 ms and the 24-bit training sequence occupies the next 2.50 ms.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../../_images/overlap1.svg"><img alt="Early interference covers training and overlaps 23.85 ms of the burst. Late interference covers just the last 4.27 ms." src="../../../../_images/overlap1.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Time is measured from the wanted burst’s arrival at the monitor. Blue marks
+the training sequence and orange marks the interfering overlap; the PER
+column gives the GMSK model’s error probability for the wanted report. Both
+runs share the same minimum SNIR—only the top run exposes the training
+sequence to interference.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Configuration</p></th>
+<th class="head"><p>Interferer starts after wanted RF arrival</p></th>
+<th class="head"><p>RF overlap</p></th>
+<th class="head"><p>Wanted GMSK packet-error probability</p></th>
+<th class="head"><p>Wanted report in GMSK</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code></p></td>
+<td><p>0.418 ms, during ramp-up</p></td>
+<td><p>23.85 ms</p></td>
+<td><p>45.6%</p></td>
+<td><p>Lost</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LateOverlap</span></code></p></td>
+<td><p>20.001 ms, after training</p></td>
+<td><p>4.27 ms</p></td>
+<td><p>11.7%</p></td>
+<td><p>Decoded</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Both runs experience the same minimum SNIR during overlap—about 1.83 dB—and
+the threshold receiver rejects the wanted burst in both cases. In GMSK mode,
+however, the early interferer blanks the entire training sequence plus most of
+the payload (45.6% PER, lost), whereas the late interferer touches only the
+tail of the payload (11.7% PER, decoded). Both outcomes use the same seed set
+and receiver random-stream position.</p>
+</section>
+<section id="separate-channels">
+<h2>Separate channels<a class="headerlink" href="#separate-channels" title="Link to this heading">¶</a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">SeparateChannels</span></code>, the wanted source transmits on AIS 2 (162.025 MHz)
+while the second station transmits on AIS 1. Although the two bursts overlap
+in time for about 19.28 ms near 10 s, each monitor receiver is tuned to its
+own frequency, so both threshold and GMSK modes decode both reports within the
+9.99–10.06 s observation window (with the warm-up period excluding earlier
+transmissions from the counts).</p>
+</section>
+<section id="inspecting-ais-vhf-bursts-in-qtenv">
+<h2>Inspecting AIS VHF Bursts in Qtenv<a class="headerlink" href="#inspecting-ais-vhf-bursts-in-qtenv" title="Link to this heading">¶</a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">WeakLink</span></code> in Qtenv past <code class="docutils literal notranslate"><span class="pre">30</span> <span class="pre">s</span></code> to watch the repeated 26.67 ms AIS
+bursts arriving at <code class="docutils literal notranslate"><span class="pre">monitor</span></code> in Qtenv’s bottom packet log:</p>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../../../../_images/qtenv-aisphy-packets.png"><img alt="Live Qtenv capture of WeakLink showing repeated AIS VHF burst frames from source to monitor at 10.005, 16.832, 20.005, and 30.005 s." src="../../../../_images/qtenv-aisphy-packets.png" style="width: 92%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Live Qtenv view of <code class="docutils literal notranslate"><span class="pre">WeakLink</span></code>. Events <code class="docutils literal notranslate"><span class="pre">#28</span></code> through <code class="docutils literal notranslate"><span class="pre">#65</span></code> log
+repeated <code class="docutils literal notranslate"><span class="pre">AIS</span> <span class="pre">VHF</span> <span class="pre">burst</span></code> transmissions (protocol <code class="docutils literal notranslate"><span class="pre">AIS</span> <span class="pre">VHF</span> <span class="pre">frame</span> <span class="pre">Message</span></code>)
+from <code class="docutils literal notranslate"><span class="pre">source</span></code> to <code class="docutils literal notranslate"><span class="pre">monitor</span></code>; opening any row in the packet inspector
+shows the 256-bit slot framing, training sequence timing, and GMSK/threshold
+reception decision.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="results-for-seed-set-1">
+<h2>Results for seed set 1<a class="headerlink" href="#results-for-seed-set-1" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Configuration</p></th>
+<th class="head"><p>Reports sent</p></th>
+<th class="head"><p>Decoded with threshold</p></th>
+<th class="head"><p>Decoded with GMSK</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WeakLink</span></code></p></td>
+<td><p>48</p></td>
+<td><p>0</p></td>
+<td><p>41</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code></p></td>
+<td><p>2</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LateOverlap</span></code></p></td>
+<td><p>2</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SeparateChannels</span></code></p></td>
+<td><p>2</p></td>
+<td><p>2</p></td>
+<td><p>2</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Because those counts reflect a single seed set, you can inspect the exact
+underlying PER calculation for every attempted GMSK burst by enabling debug
+logging on the monitor’s receivers. Each decision line prints the transmission
+ID, carrier frequency, wanted power, training start time, packet-error
+probability, and final outcome:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--debug<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>LateOverlap<span class="w"> </span>-r<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--cmdenv-express-mode<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--cmdenv-log-level<span class="o">=</span>warn<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s1">'--*.monitor.radio.receiver[*].receiver.cmdenv-log-level=debug'</span>
+</pre></div>
+</div>
+<p>In these scenarios, the scalar radio medium models AIS 1 and AIS 2 as
+independent channels, while the GMSK receiver evaluates packet-level decoding
+from the exact power and time-overlap geometry of each burst and its
+interferers.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../../space/doc/index.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Satellite and coastal AIS reception</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../../../wireless/maritimepropagation/doc/index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Maritime Propagation</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">AIS Reception and Overlapping Bursts</a><ul>
+<li><a class="reference internal" href="#from-a-burst-to-a-decoding-decision">From a burst to a decoding decision</a></li>
+<li><a class="reference internal" href="#controlling-what-reaches-the-monitor">Controlling what reaches the monitor</a></li>
+<li><a class="reference internal" href="#read-a-burst-from-left-to-right">Read a burst from left to right</a></li>
+<li><a class="reference internal" href="#run-the-showcase">Run the showcase</a></li>
+<li><a class="reference internal" href="#weak-link">Weak link</a></li>
+<li><a class="reference internal" href="#same-channel-overlap">Same-channel overlap</a></li>
+<li><a class="reference internal" href="#separate-channels">Separate channels</a></li>
+<li><a class="reference internal" href="#inspecting-ais-vhf-bursts-in-qtenv">Inspecting AIS VHF Bursts in Qtenv</a></li>
+<li><a class="reference internal" href="#results-for-seed-set-1">Results for seed set 1</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    </body>
+</html>

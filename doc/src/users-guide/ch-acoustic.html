@@ -1,0 +1,793 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="Underwater motion, access and routing" href="ch-underwater.html"><link rel="prev" title="VHF data exchange (VDES)" href="ch-vdes.html">
+        <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
+
+    <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Acoustic and optical links - ARDORA documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #005c88;
+  --color-brand-content: #006a85;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #52dbef;
+  --color-brand-content: #74dfee;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #52dbef;
+  --color-brand-content: #74dfee;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../../index.html"><div class="brand">ARDORA documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="../../../_static/ARDORA-wordmark-bioluminescence.svg" alt="Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Build and run on Linux</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a><input aria-label="Toggle navigation of Tutorial" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Maritime AIS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant bundle delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/radio.html">AIS and VDES on a shared radio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/navigation.html">Underwater navigation and packet forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/fleet.html">An autonomous fleet recovers after lost bids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/energy.html">An energy-aware survey mission</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/observatory.html">A seabed observatory reports to shore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/visualizer/canvas/maritime/doc/index.html">Canvas visualization</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/ais/index.html">AIS and vessel tracking</a><input aria-label="Toggle navigation of AIS and vessel tracking" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/chart/doc/index.html">From Geographic Fixes to a Maritime Scenario</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesselmobility/doc/index.html">Vessel Mobility and AIS Position Reports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html">Maritime Propagation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/phy/doc/index.html">AIS Reception and Overlapping Bursts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/space/doc/index.html">Satellite and coastal AIS reception</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/access/doc/index.html">How Ships Reserve Radio Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/multislot/doc/index.html">When One AIS Slot Is Too Small</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/control/doc/index.html">Controlling AIS Traffic from Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/trafficdensity/doc/index.html">AIS Traffic Density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html">AIS Vessel Tracking and Maritime Coverage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/nmea/doc/index.html">Connecting a Simulated AIS Receiver to a Chart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/cosimulation/doc/index.html">When a Received AIS Report Changes a Vessel’s Course</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Offloading Application Data from AIS to ASM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">From Shore-Controlled VDE to Autonomous Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">Adapting Terrestrial VDE to Channel Quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/satellite/doc/index.html">Satellite Discovery, Paging and Data Transfer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html">Multi-Satellite LEO Constellation and Pass Handover</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/sharing/doc/index.html">Sharing Terrestrial and Satellite VDE Resources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/integrated/doc/index.html">Four Radio Services in One Harbor</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">Underwater Mobility and Bathymetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acoustic/doc/index.html">Analytical Acoustic Links</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/reception/doc/index.html">From Signal Quality to Packet Delivery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmodems/doc/index.html">Fixed Acoustic Modem Timing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticenergy/doc/index.html">What Does One Acoustic Report Cost?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticchannels/doc/index.html">Imported Acoustic Channel Snapshots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html">From an Ocean Profile to a Simulated Channel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Mobile Acoustic Channel Replay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Optical and Acoustic Transfer on the Same Survey</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticnetwork/doc/index.html">Acoustic ALOHA and CSMA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html">Scheduling an Underwater Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticfama/doc/index.html">Acoustic ALOHA and Slotted FAMA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html">Underwater Forwarding at a Coastal Observatory</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html">When Does a Ranging Fix Change Forwarding?</a><input aria-label="Toggle navigation of When Does a Ranging Fix Change Forwarding?" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/fusion.html">Fusing motion, depth and acoustic ranges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/adaptive-ranging.html">When should an AUV request another range?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/waypoint-navigation.html">Deciding when a waypoint is reached</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/anchor-selection.html">Which anchor should answer next?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/index.html">Cooperative underwater vehicles</a><input aria-label="Toggle navigation of Cooperative underwater vehicles" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/task-allocation.html">Two vehicles, one preferred task</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/avoidance.html">When should a crossing vehicle yield?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/observations.html">From acoustic observations to target tracking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/formation-docking.html">Following a leader and confirming a berth</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/energy-shared-dock.html">Can the vehicle afford to return?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/fleet-autonomy.html">Fleet allocation and leader recovery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/adaptive-reliable-dock.html">How long should a vehicle charge?</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/janus/index.html">JANUS signaling</a><input aria-label="Toggle navigation of JANUS signaling" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/propagation.html">Measuring Acoustic Propagation Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/contention.html">Carrier Sensing and Simultaneous Transmissions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/mobility.html">Tracking Acoustic Delay Along a Moving Sensor’s Route</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/scheduling.html">An announced JANUS repeat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/wake.html">Decoder duty cycling and a private two-byte exchange</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/dtn.html">Delay-tolerant networking</a><input aria-label="Toggle navigation of Delay-tolerant networking" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/doc/index.html">Disconnected Bundle Collection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html">Transferring Bundles Across Intermittent TCP Connections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/protection/doc/index.html">Protecting Data Across Maritime Relays</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/gateways.html">Maritime gateways and integration</a><input aria-label="Toggle navigation of Maritime gateways and integration" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/doc/index.html">Charted Underwater Monitoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayimport/doc/index.html">Fixed-Endpoint Acoustic Channel at an Observation Gateway</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayjanus/doc/index.html">JANUS Observations to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/doc/index.html">Observation Forwarding over VDE-TER</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html">When Every Reading Arrives but Some Arrive Late</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/scheduledobservation/doc/index.html">From an Underwater Sensor to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/adaptive/doc/index.html">Choosing a Path to Shore</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html">End-to-end maritime capstone</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritimeswarm/doc/index.html">AUV data-mule swarm, currents and SSP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-underwater/doc/index.html">Ocean survey in OpenSceneGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-vdes/doc/index.html">Three ships at North Light</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop and migrate</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-maritime.html">Developer guide</a><input aria-label="Toggle navigation of Developer guide" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-radio.html">AIS and VDES applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-underwater.html">Underwater radios, motion and forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-visualization.html">Rendering a maritime survey</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-delivery.html">Observation identity, queues and bundle transport</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Using ARDORA with upstream INET</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/index.html">Migration notes</a><input aria-label="Toggle navigation of Migration notes" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-receiver-inputs.html">AIS follows receiver connections for tuning and sensing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-shore-station.html">Rename the AIS shore station type</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/asm-receiver-inputs.html">ASM identifies listening radios through MAC connections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/dtn-primary-payload-integrity.html">Bundle security providers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/fixed-acoustic-modem-timing.html">Receivers for fixed acoustic modem timing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/maritime-observation-queue.html">Update subclasses of MarineObservationGateway</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/maritimedbr-gateway-selection.html">Select the gateway for depth-based observation forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/vdes-shore-station.html">Rename the VDES shore station type</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/vdes-ter-receiver-inputs.html">Terrestrial VDES data receiver connections</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">Model and C++ references</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../../_sources/doc/src/users-guide/ch-acoustic.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="acoustic-and-optical-links">
+<span id="ug-cha-acoustic"></span><h1>Acoustic and optical links<a class="headerlink" href="#acoustic-and-optical-links" title="Link to this heading">¶</a></h1>
+<p>Radio waves barely penetrate seawater: salt water is an electrical conductor,
+so VHF and GHz electromagnetic signals attenuate to unusable levels within a
+few meters. Underwater networks therefore rely on two radically different
+physical carriers: <strong>acoustic waves</strong> for ranges from tens of meters to tens of
+kilometers, and <strong>blue-green optical beams</strong> for high-rate, short-range links
+over a few meters to tens of meters.</p>
+<p>Both carriers obey physics that immediately reshape how you design and interpret
+simulations. Consider a modest 72-byte UDP payload on a <span class="math notranslate nohighlight">\(1{,}000\text{ bit/s}\)</span>
+acoustic modem: once framing and preamble are added, the packet occupies the
+transmitter for <strong>1.180 s</strong>. A buoy hovering 150 m directly above the seabed
+sensor does not see the first bit until 100 ms later—and does not finish
+receiving the last bit until 1.280 s after transmission began. Changing water
+depth shifts the propagation interval without touching the airtime; changing
+bit rate stretches or shrinks the airtime without touching propagation. Always
+predict both intervals first, then choose the channel and reception detail your
+experiment actually needs.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../_images/airtime.svg"><img alt="A 1.18 s transmission starts at 1 s. The receiver sees the same interval 100 ms later." src="../../../_images/airtime.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Transmission time vs. propagation delay for a 72-byte UDP report over 150 m
+of water at 1,500 m/s. Both the leading and trailing edges shift by 100 ms,
+meaning a half-duplex sensor finishes transmitting before the buoy has
+finished receiving.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<section id="assemble-a-packet-level-acoustic-link">
+<h2>Assemble a packet-level acoustic link<a class="headerlink" href="#assemble-a-packet-level-acoustic-link" title="Link to this heading">¶</a></h2>
+<p>Enable <code class="docutils literal notranslate"><span class="pre">Acoustic</span></code> for underwater propagation, <code class="docutils literal notranslate"><span class="pre">AcousticThreshold</span></code> for
+dimensional SNIR threshold reception, and <code class="docutils literal notranslate"><span class="pre">AcousticNetworking</span></code> for the
+network interface modules. With <code class="docutils literal notranslate"><span class="pre">AcousticNetworkingExamples</span></code> enabled, run
+<code class="docutils literal notranslate"><span class="pre">PointToPoint</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork</span></code>: run 0 equips the nodes with
+<a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a> (immediate transmit), while run 1 switches to
+<a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticCsmaInterface.html">AcousticCsmaInterface</a> (carrier-sense access). Both hosts need compatible
+radio parameters, a shared <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>, and IPv4 routes (the
+example uses global ARP to isolate the data exchange from address-resolution
+chatter).</p>
+<p>The snippet below configures a <strong>pair of hosts</strong>, each with a single acoustic
+interface, matching the point-to-point topology:</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">**.numWlanInterfaces</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+<span class="na">**.wlan[0].typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"AcousticInterface"</span>
+<span class="na">**.wlan[0].bitrate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1000bps</span>
+<span class="na">**.wlan[0].centerFrequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">11520Hz</span>
+<span class="na">**.wlan[0].bandwidth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4160Hz</span>
+<span class="na">*.radioMedium.propagation.propagationSpeed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1500mps</span>
+<span class="na">*.radioMedium.mediumLimitCache.maxTransmissionDuration</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4s</span>
+<span class="na">*.radioMedium.backgroundNoise.power</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-100dBm</span>
+</pre></div>
+</div>
+<p>Let us verify the exact airtime budget by hand. Starting from a 72-byte UDP
+payload, each layer adds its own header:</p>
+<ul class="simple">
+<li><p>UDP header: 8 bytes</p></li>
+<li><p>IPv4 header: 20 bytes</p></li>
+<li><p>Acoustic MAC header: 23 bytes</p></li>
+<li><p>Physical header: 12 bytes</p></li>
+</ul>
+<p>The resulting 135 bytes (<span class="math notranslate nohighlight">\(1{,}080\text{ bits}\)</span>) require
+<span class="math notranslate nohighlight">\(1{,}080 / 1{,}000 = 1.080\text{ s}\)</span> at <span class="math notranslate nohighlight">\(1{,}000\text{ bit/s}\)</span>.
+Adding the <span class="math notranslate nohighlight">\(0.100\text{ s}\)</span> physical preamble gives a total frame
+duration of <span class="math notranslate nohighlight">\(T_{\text{tx}} = 1.180\text{ s}\)</span>. Over an idle 150 m path
+(<span class="math notranslate nohighlight">\(T_{\text{prop}} = 0.100\text{ s}\)</span>), a packet starting at <code class="docutils literal notranslate"><span class="pre">1.000</span> <span class="pre">s</span></code>
+finishes arriving at <code class="docutils literal notranslate"><span class="pre">2.280</span> <span class="pre">s</span></code>. Whenever you lower the bit rate or enlarge
+the payload, verify that <code class="docutils literal notranslate"><span class="pre">mediumLimitCache.maxTransmissionDuration</span></code> still
+exceeds your longest frame—otherwise the medium’s spatial/temporal cache will
+warn or reject the transmission.</p>
+<section id="electrical-energy-accounting">
+<h3>Electrical energy accounting<a class="headerlink" href="#electrical-energy-accounting" title="Link to this heading">¶</a></h3>
+<p>In underwater deployments, battery life is often the binding constraint, and
+electrical draw is <em>not</em> equal to acoustic transmit power. To see how idle
+listening and framing overhead shape the energy budget, enable
+<code class="docutils literal notranslate"><span class="pre">AcousticNetworkingEnergyExamples</span></code> and run <code class="docutils literal notranslate"><span class="pre">Listening</span></code>, <code class="docutils literal notranslate"><span class="pre">OneReport</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">TwoReports</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticenergy</span></code>. All three configurations span a
+5-second observation window, and the last two deliver the exact same 72 useful
+bytes—either in one packet or split across two:</p>
+<ul class="simple">
+<li><p><strong>Listening only:</strong> 5.0 s at <span class="math notranslate nohighlight">\(0.1\text{ W}\)</span> consumes <strong>0.5000 J</strong>.</p></li>
+<li><p><strong>OneReport:</strong> Replacing 1.18 s of <span class="math notranslate nohighlight">\(0.1\text{ W}\)</span> listening with
+<span class="math notranslate nohighlight">\(1.0\text{ W}\)</span> transmission adds <span class="math notranslate nohighlight">\(1.18 \times (1.0 - 0.1) = 1.062\text{ J}\)</span>,
+bringing the total to <strong>1.5620 J</strong>.</p></li>
+<li><p><strong>TwoReports:</strong> Splitting the 72 bytes into two packets pays the full
+preamble, PHY, MAC, IPv4, and UDP overhead <em>twice</em>, pushing consumption to
+<strong>2.1056 J</strong>.</p></li>
+</ul>
+<p>In general, compute electrical energy by integrating the transceiver’s
+state-dependent electrical power over time,
+<span class="math notranslate nohighlight">\(E = P_{\text{tx}} T_{\text{tx}} + P_{\text{rx}} T_{\text{rx}} + P_{\text{idle}} T_{\text{idle}}\)</span>.
+Never substitute the radio’s acoustic propagation transmit power for battery
+draw: doing so ignores modem electronics efficiency and the dominant cost of
+continuous idle listening.</p>
+</section>
+</section>
+<section id="physics-of-underwater-acoustic-channels">
+<h2>Physics of underwater acoustic channels<a class="headerlink" href="#physics-of-underwater-acoustic-channels" title="Link to this heading">¶</a></h2>
+<p>An underwater acoustic link budget balances two sources of attenuation against
+a strongly frequency-dependent noise floor:</p>
+<ol class="arabic">
+<li><p><strong>Geometric spreading loss</strong> distributes acoustic energy over an expanding
+wavefront. With reference distance <span class="math notranslate nohighlight">\(d_0\)</span> and spreading factor
+<span class="math notranslate nohighlight">\(k\)</span> (<span class="math notranslate nohighlight">\(k = 1\)</span> cylindrical in shallow water, <span class="math notranslate nohighlight">\(k = 2\)</span>
+spherical in deep water, and <span class="math notranslate nohighlight">\(k = 1.5\)</span> for practical coastal
+spreading), spreading loss in decibels is
+<span class="math notranslate nohighlight">\(k \cdot 10\log_{10}(d / d_0)\)</span>.</p></li>
+<li><p><strong>Thorp absorption</strong> converts sound energy into heat through chemical
+relaxation (boric acid and magnesium sulfate) and water viscosity. For
+frequency <span class="math notranslate nohighlight">\(f\)</span> in kHz (above a few hundred hertz), Thorp’s empirical
+formula gives the absorption coefficient <span class="math notranslate nohighlight">\(\alpha(f)\)</span> in dB/km:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\alpha(f) = \frac{0.11\,f^2}{1 + f^2}
+          + \frac{44\,f^2}{4100 + f^2}
+          + 2.75\times 10^{-4}\,f^2 + 0.003\]</div>
+</div>
+<p>Combining both effects yields the total path loss at range <span class="math notranslate nohighlight">\(d\)</span> (in
+meters, with <span class="math notranslate nohighlight">\(d_{\text{km}} = d / 1000\)</span>):</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[A_{\text{dB}}(d, f) = k \cdot 10\log_{10}\!\left(\frac{d}{d_0}\right)
+                    + \alpha(f)\,d_{\text{km}}\]</div>
+</div>
+</li>
+<li><p><strong>Wenz ambient noise</strong> sums four physical noise sources whose spectral
+densities dominate different frequency bands: ocean turbulence (below 10 Hz),
+distant shipping (10–100 Hz), wind-driven surface waves (100 Hz–100 kHz),
+and thermal molecular agitation (above 100 kHz).</p></li>
+</ol>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../../../_images/acoustic-physics-curves.svg"><img alt="Top: Thorp acoustic absorption coefficient in dB/km versus frequency, highlighting the JANUS and 45 kHz bands. Bottom: Wenz ambient noise spectral density for calm and rough seas." src="../../../_images/acoustic-physics-curves.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The upper plot shows how Thorp absorption rises steeply with frequency.
+A wide band near 45 kHz can experience noticeably different
+attenuation at its lower and upper edges. The lower plot shows how Wenz ambient noise
+falls with frequency across the acoustic communication band until thermal
+noise takes over above ~100 kHz.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="choose-a-channel-model-in-inet">
+<h2>Choose a channel model in INET<a class="headerlink" href="#choose-a-channel-model-in-inet" title="Link to this heading">¶</a></h2>
+<p>INET supports three progressive levels of acoustic channel fidelity:</p>
+<p><strong>Analytical path (:ned:`AcousticPathLoss`).</strong> Combines geometric spreading
+with Thorp absorption along the direct line-of-sight path. For example, with
+<code class="docutils literal notranslate"><span class="pre">referenceDistance</span> <span class="pre">=</span> <span class="pre">1m</span></code> and <code class="docutils literal notranslate"><span class="pre">spreadingFactor</span> <span class="pre">=</span> <span class="pre">1.5</span></code>, increasing range from
+10 m to 100 m adds <span class="math notranslate nohighlight">\(1.5 \times 10\log_{10}(10) = 15\text{ dB}\)</span> of
+spreading loss plus Thorp absorption over the extra 90 m. Because Thorp’s
+approximation is empirical, keep carrier frequencies above a few hundred hertz.
+Start in <code class="docutils literal notranslate"><span class="pre">showcases/acoustic</span></code> and inspect two controlled pairs:</p>
+<ul class="simple">
+<li><p>Compare <code class="docutils literal notranslate"><span class="pre">FixedNoise</span></code> with <code class="docutils literal notranslate"><span class="pre">AmbientNoise</span></code> to switch between flat
+background noise and a wind/shipping Wenz spectrum.</p></li>
+<li><p>Compare <code class="docutils literal notranslate"><span class="pre">CenterFrequency</span></code> with <code class="docutils literal notranslate"><span class="pre">FrequencyResolved</span></code> to see the difference
+between evaluating absorption at a single center frequency versus integrating
+across narrow sub-bands over a 4.16 kHz passband. Because the dimensional
+analog model integrates signal, interference, and noise in linear watts over
+time and frequency, always compare within each matched pair (the two pairs
+use different ranges and powers).</p></li>
+</ul>
+<p><strong>Imported stationary channels (``AcousticChannelImport``).</strong> When an
+experiment needs realistic bathymetry or time-varying oceanography without
+running an acoustic ray tracer online, enable <code class="docutils literal notranslate"><span class="pre">AcousticChannelImport</span></code> and
+<code class="docutils literal notranslate"><span class="pre">AcousticChannelImportExamples</span></code> and run <code class="docutils literal notranslate"><span class="pre">TimeIndexedChannel</span></code> in
+<code class="docutils literal notranslate"><span class="pre">examples/acousticchannels</span></code>. An imported channel file maps ordered endpoint
+pairs to complex gain and propagation delay across specified timestamps and
+frequencies. Use <code class="docutils literal notranslate"><span class="pre">endpointBindings</span></code> to bind dataset IDs to INET radio
+modules—making sure to bind <em>every</em> endpoint, including silent receivers. In
+<code class="docutils literal notranslate"><span class="pre">TimeIndexedChannel</span></code>, departures at 1, 6, and 11 s experience delays of 100,
+100, and 120 ms respectively; always check which time snapshot was selected
+before tuning transmit power.</p>
+<p><strong>Moving endpoints and BELLHOP ray tracing.</strong> Enable
+<code class="docutils literal notranslate"><span class="pre">MobileAcousticReplayShowcase</span></code> and compare <code class="docutils literal notranslate"><span class="pre">Analytical</span></code> with <code class="docutils literal notranslate"><span class="pre">Imported</span></code>
+in <code class="docutils literal notranslate"><span class="pre">showcases/acousticmobilereplay</span></code>. For a solver-generated comparison, run
+<code class="docutils literal notranslate"><span class="pre">GeneratedMovingReplay</span></code> from <code class="docutils literal notranslate"><span class="pre">generated.ini</span></code> with its matching trajectory
+files. Remember that a held channel snapshot remains constant between table
+timestamps even while nodes keep moving—shorten the snapshot interval to verify
+that temporal quantization does not skew your results. The <a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html"><span class="doc">BELLHOP
+showcase</span></a> supplies a prepared
+two-endpoint ray-tracing dataset and an optional regeneration script; the first
+arrival determines packet transit time, while recorded delay spread summarizes
+multipath dispersion (replay does not synthesize time-domain modem waveforms
+from individual eigenrays).</p>
+</section>
+<section id="choose-a-reception-model">
+<h2>Choose a reception model<a class="headerlink" href="#choose-a-reception-model" title="Link to this heading">¶</a></h2>
+<p>Match the receiver model to the question your simulation asks:</p>
+<ul class="simple">
+<li><p><strong>Sensitivity and interference studies:</strong> Use the dimensional threshold
+receiver (<code class="docutils literal notranslate"><span class="pre">AcousticThreshold</span></code>). Before tuning SNIR thresholds, verify that
+the transmitted signal band actually overlaps the receiver’s listening band.</p></li>
+<li><p><strong>Fixed modem timing studies:</strong> Enable <code class="docutils literal notranslate"><span class="pre">AcousticModemTiming</span></code> and run
+<code class="docutils literal notranslate"><span class="pre">Quiet</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticmodems</span></code>. The 32-byte modem service occupies
+3.9 s on the channel, while the cycle initiation interval sits outside that
+packet duration. A timing model alone isolates latency and scheduling; it
+makes no claim about bit-error probability.</p></li>
+<li><p><strong>Sampled packet error rates (PER):</strong> Enable <code class="docutils literal notranslate"><span class="pre">AcousticPer</span></code> with a matched
+profile and empirical or synthetic PER lookup table, or use
+<code class="docutils literal notranslate"><span class="pre">AcousticChannelImportPer</span></code> (<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium.html">ImportedAcousticPerMedium</a>) to combine
+imported channels with table-driven PER sampling. Always verify that frame
+length, center frequency, bandwidth, profile ID, and the chosen SNIR
+statistic (frame-mean vs. frame-minimum SNIR) match the table’s definition.</p></li>
+</ul>
+<p>To see PER sampling in action, enable <code class="docutils literal notranslate"><span class="pre">AcousticPerValidation</span></code> and run
+<code class="docutils literal notranslate"><span class="pre">SyntheticPer01</span></code> in <code class="docutils literal notranslate"><span class="pre">tests/validation/acoustic</span></code>. Dividing <code class="docutils literal notranslate"><span class="pre">PER</span> <span class="pre">failures</span></code>
+by <code class="docutils literal notranslate"><span class="pre">PER</span> <span class="pre">attempts</span></code> on <code class="docutils literal notranslate"><span class="pre">receiver.receiver</span></code> in run 0 (seed 42) yields 1,022
+failures out of 10,000 attempts—note that signals rejected earlier (for
+instance, below sensitivity) increment neither counter. Review the <a class="reference internal" href="../../../showcases/underwater/reception/doc/index.html"><span class="doc">three
+synthetic profiles</span></a> before
+plugging in your own sea-trial table.</p>
+</section>
+<section id="point-an-underwater-optical-link">
+<h2>Point an underwater optical link<a class="headerlink" href="#point-an-underwater-optical-link" title="Link to this heading">¶</a></h2>
+<p>When an autonomous underwater vehicle (AUV) hovers within a few meters of a
+seabed node, an underwater optical wireless link can deliver megabits per
+second at a fraction of the acoustic energy per bit—provided the beam is
+accurately aimed and the water is clear enough.</p>
+<p>Optical attenuation in seawater follows the <strong>Beer–Lambert law</strong>, where
+absorption and scattering combine into a single beam extinction coefficient
+<span class="math notranslate nohighlight">\(c\)</span> (in <span class="math notranslate nohighlight">\(\text{m}^{-1}\)</span>):</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[P_{\text{rx}}(d) \propto P_{\text{tx}}\,e^{-c d}
+\quad\Longleftrightarrow\quad
+L_{\text{ext,dB}}(d) = 10\log_{10}\!\left(e^{c d}\right) \approx 4.343\,c\,d\]</div>
+</div>
+<p>Because extinction grows linearly in decibels with distance, optical links are
+dramatically sensitive to water clarity: clear ocean water
+(<span class="math notranslate nohighlight">\(c \approx 0.15\text{ m}^{-1}\)</span>) loses about 6.5 dB over 10 m, whereas
+turbid harbor water (<span class="math notranslate nohighlight">\(c \approx 1.2\text{ m}^{-1}\)</span>) loses more than 52 dB
+over the same 10 m.</p>
+<figure class="align-default" id="id3">
+<a class="reference internal image-reference" href="../../../_images/optical-attenuation.svg"><img alt="Beer-Lambert extinction loss in decibels versus distance for pure ocean, clear ocean, coastal, and turbid harbor water." src="../../../_images/optical-attenuation.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Beer–Lambert optical extinction loss versus range across four canonical water
+types. Beyond a few tens of meters—or a few meters in turbid water—optical
+loss overtakes any practical link margin.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>Geometry is equally unforgiving. A transmitter with beam half-angle
+<span class="math notranslate nohighlight">\(\theta\)</span> illuminates a circular footprint of radius
+<span class="math notranslate nohighlight">\(r = d \tan\theta\)</span> at distance <span class="math notranslate nohighlight">\(d\)</span>:</p>
+<figure class="align-default" id="id4">
+<a class="reference internal image-reference" href="../../../_images/beam.svg"><img alt="A receiver inside the transmitter beam can still face away from the source." src="../../../_images/beam.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Optical link alignment requires <em>two</em> simultaneous geometric checks: the
+receiver aperture must lie inside the transmitter’s beam cone, and the
+arriving ray must fall within the receiver’s field-of-view (FoV) cone.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>At <span class="math notranslate nohighlight">\(d = 10\text{ m}\)</span> with a half-angle of <span class="math notranslate nohighlight">\(\theta = 20^\circ\)</span>, the
+beam radius is <span class="math notranslate nohighlight">\(10 \tan 20^\circ \approx 3.64\text{ m}\)</span>. A receiver
+offset by 5 m sideways falls completely outside the cone—no amount of extra
+transmit power can rescue a missed alignment. Once both orientations align,
+verify receiver aperture area, extinction coefficient, and sensitivity.</p>
+<p>In INET, <code class="docutils literal notranslate"><span class="pre">OpticalPathLoss</span></code> models the direct beam, <code class="docutils literal notranslate"><span class="pre">OpticalRadio</span></code> adds
+packet transmission and reception, and <code class="docutils literal notranslate"><span class="pre">OpticalNetworking</span></code> provides
+<a class="reference external" href="../../../ned/ardora.linklayer.optical.OpticalInterface.html">OpticalInterface</a>. Start with <code class="docutils literal notranslate"><span class="pre">Survey</span></code> in
+<code class="docutils literal notranslate"><span class="pre">examples/underwateroptical</span></code> (feature <code class="docutils literal notranslate"><span class="pre">OpticalNetworkingExamples</span></code>), or
+enable <code class="docutils literal notranslate"><span class="pre">OpticalAcousticComparison</span></code> to run the matched <code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> and
+<code class="docutils literal notranslate"><span class="pre">AcousticBearer</span></code> pair in <code class="docutils literal notranslate"><span class="pre">showcases/underwateroptical</span></code>.</p>
+<figure class="align-default" id="id5">
+<a class="reference internal image-reference" href="../../../_images/qtenv-underwateroptical.png"><img alt="Qtenv canvas of the underwater optical survey showcase showing the optical and acoustic network setup." src="../../../_images/qtenv-underwateroptical.png" style="width: 78%;" />
+</a>
+<figcaption>
+<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/underwateroptical</span></code> opened in Qtenv. When a
+node carries both acoustic and optical interfaces, always attach them to
+separate radio media and inspect the routing table—otherwise a successful
+UDP packet might have silently crossed the other bearer.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="depth-dependent-sound-speed-ocean-currents-and-doppler">
+<h2>Depth-dependent sound speed, ocean currents, and Doppler<a class="headerlink" href="#depth-dependent-sound-speed-ocean-currents-and-doppler" title="Link to this heading">¶</a></h2>
+<p>Beyond constant <span class="math notranslate nohighlight">\(1500\text{ m/s}\)</span> propagation, INET provides three opt-in
+environmental refinements for mobile underwater missions:</p>
+<ul class="simple">
+<li><p><strong>Sound-speed profiles (:ned:`AcousticSspPropagation`):</strong> Set
+<code class="docutils literal notranslate"><span class="pre">*.acousticMedium.propagation.typename</span> <span class="pre">=</span> <span class="pre">&quot;AcousticSspPropagation&quot;</span></code> and
+select <code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">=</span> <span class="pre">&quot;linear&quot;</span></code> (thermocline gradient <code class="docutils literal notranslate"><span class="pre">soundSpeedGradient</span></code>)
+or <code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">=</span> <span class="pre">&quot;munk&quot;</span></code> (canonical deep-ocean SOFAR channel with minimum
+sound speed at <code class="docutils literal notranslate"><span class="pre">munkAxisDepth</span> <span class="pre">=</span> <span class="pre">1300m</span></code>). Slant-path travel time is computed
+via 8-point Gauss-Legendre slowness integration <span class="math notranslate nohighlight">\(\int ds / c(z(s))\)</span>.</p></li>
+<li><p><strong>Depth-stratified ocean currents (:ned:`OceanCurrentMobility`):</strong> Combines
+commanded AUV propulsion with an exponentially decaying surface current
+(<code class="docutils literal notranslate"><span class="pre">surfaceCurrentX/Y</span></code>, <code class="docutils literal notranslate"><span class="pre">currentDecayDepth</span></code>), deep background flow, and
+optional semidiurnal tidal oscillation.</p></li>
+<li><p><strong>Acoustic Doppler SNR penalty (:ned:`AcousticPathLoss`):</strong> Enable
+<code class="docutils literal notranslate"><span class="pre">enableDopplerPenalty</span> <span class="pre">=</span> <span class="pre">true</span></code> (default <code class="docutils literal notranslate"><span class="pre">false</span></code>) to apply a Lorentzian
+carrier-offset attenuation <span class="math notranslate nohighlight">\(1 / (1 + (\Delta f / B_{\text{coh}})^2)\)</span>
+driven by the relative radial velocity between transmitter and receiver
+(<span class="math notranslate nohighlight">\(\Delta f = f_c |v_{\text{rad}}| / c\)</span>, with <code class="docutils literal notranslate"><span class="pre">dopplerCoherenceBandwidth</span></code>
+defaulting to <code class="docutils literal notranslate"><span class="pre">20Hz</span></code>).</p></li>
+</ul>
+<figure class="align-center" id="id6">
+<a class="reference internal image-reference" href="../../../_images/ssp-current-doppler.svg"><img alt="../../../_images/ssp-current-doppler.svg" src="../../../_images/ssp-current-doppler.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Environmental refinements for mobile underwater missions: (A) constant,
+linear thermocline, and canonical Munk SOFAR sound-speed profiles,
+(B) depth-stratified Ekman ocean current decay, and (C) acoustic Doppler
+SNR penalty versus radial closing speed at 12 kHz and 25 kHz.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>Explore these formulas interactively in Section 6 of the
+<a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a>
+or run the <a class="reference internal" href="../../../showcases/maritimeswarm/doc/index.html"><span class="doc">AUV Data-Mule Swarm showcase</span></a>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Rule of Thumb — Choosing Acoustic vs. Optical Bearers</p>
+<p>Use <strong>blue-green optics</strong> (<code class="docutils literal notranslate"><span class="pre">OpticalInterface</span></code>) whenever an AUV or sensor
+can close to within 5–30 m in clear water (<span class="math notranslate nohighlight">\(c \le 0.15\text{ m}^{-1}\)</span>)
+with aligned beams—it delivers megabit rates at less than half the sensor
+energy per observation. Fall back to <strong>acoustics</strong> (<code class="docutils literal notranslate"><span class="pre">AcousticInterface</span></code>)
+for omnidirectional coverage, turbid coastal water, or ranges beyond ~50 m,
+and always bind optical and acoustic interfaces to <em>separate</em> radio media.</p>
+</div>
+<p>Continue with <a class="reference internal" href="ch-underwater.html"><span class="doc">Underwater motion, access and routing</span></a> for underwater mobility, multi-node channel
+access, and routing, or jump to <a class="reference internal" href="ch-janus.html"><span class="doc">Underwater acoustic communication and JANUS</span></a> for the standardized NATO JANUS
+signaling service.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="ch-underwater.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Underwater motion, access and routing</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="ch-vdes.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">VHF data exchange (VDES)</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Acoustic and optical links</a><ul>
+<li><a class="reference internal" href="#assemble-a-packet-level-acoustic-link">Assemble a packet-level acoustic link</a><ul>
+<li><a class="reference internal" href="#electrical-energy-accounting">Electrical energy accounting</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#physics-of-underwater-acoustic-channels">Physics of underwater acoustic channels</a></li>
+<li><a class="reference internal" href="#choose-a-channel-model-in-inet">Choose a channel model in INET</a></li>
+<li><a class="reference internal" href="#choose-a-reception-model">Choose a reception model</a></li>
+<li><a class="reference internal" href="#point-an-underwater-optical-link">Point an underwater optical link</a></li>
+<li><a class="reference internal" href="#depth-dependent-sound-speed-ocean-currents-and-doppler">Depth-dependent sound speed, ocean currents, and Doppler</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    </body>
+</html>

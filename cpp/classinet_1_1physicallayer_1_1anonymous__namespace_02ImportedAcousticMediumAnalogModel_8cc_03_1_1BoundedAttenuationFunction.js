@@ -1,0 +1,6 @@
+var classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction =
+[
+    [ "BoundedAttenuationFunction", "classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html#aca249f382d3707b2dec295f4ed26b44e", null ],
+    [ "getValue", "classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html#af7d6bc7b9397176786d82cace9689a0c", null ],
+    [ "partition", "classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html#a060765b2956623a0cf3a6c71d2a8e290", null ]
+];

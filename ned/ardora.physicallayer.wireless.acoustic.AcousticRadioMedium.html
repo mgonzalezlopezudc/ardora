@@ -1,0 +1,643 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>AcousticRadioMedium</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">AcousticRadioMedium</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_physicallayer_wireless_acoustic">ardora.physicallayer.wireless.acoustic</a></p>
+<h2 class="comptitle" style="float: left;">AcousticRadioMedium</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+
+<p>Dimensional medium for direct-path underwater acoustic links. Set the
+background noise spectral density and maximum signal duration for the scenario.</p>
+<h3 class="subtitle">Used in</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticfama.AcousticAccessComparison" href="ardora.showcases.acousticfama.AcousticAccessComparison.html">AcousticAccessComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compares acoustic access policies with two sensors sending to one sink. The sink
+measures end-to-end delay for delivered packets.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acoustic.AcousticAnalytical" href="ardora.examples.acoustic.AcousticAnalytical.html">AcousticAnalytical</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Two generic radios exercise the analytical acoustic medium directly.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acoustic.AcousticComparison" href="ardora.showcases.acoustic.AcousticComparison.html">AcousticComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Drives an acoustic radio pair directly to compare analytical propagation and reception
+settings without network routing.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acousticenergy.AcousticEnergy" href="ardora.examples.acousticenergy.AcousticEnergy.html">AcousticEnergy</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Two stationary acoustic hosts with synthetic electrical power consumption.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticchannels.AcousticFeedbackComparison" href="ardora.showcases.acousticchannels.AcousticFeedbackComparison.html">AcousticFeedbackComparison</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.AcousticFusionStudy" href="ardora.showcases.underwaterranging.AcousticFusionStudy.html">AcousticFusionStudy</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritime.canvas.underwater.AcousticSurvey" href="ardora.showcases.maritime.canvas.underwater.AcousticSurvey.html">AcousticSurvey</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.maritimegateway.AcousticToRadio" href="ardora.examples.maritimegateway.AcousticToRadio.html">AcousticToRadio</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>The buoy has separate acoustic and surface radio interfaces. The surface
+medium uses an idealized range model and is independent of the acoustic medium.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.maritimegatewayvde.AcousticToVdeTer" href="ardora.examples.maritimegatewayvde.AcousticToVdeTer.html">AcousticToVdeTer</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Moves a sensor observation from the acoustic link through a buoy and a ship's
+terrestrial VDE service to a shore endpoint.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.maritimegateway.AcousticToWired" href="ardora.examples.maritimegateway.AcousticToWired.html">AcousticToWired</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>An underwater sensor sends observations to a buoy, which forwards them
+over Ethernet to shore using a separate UDP socket.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.access.AdaptiveAccess" href="ardora.showcases.maritimecapstone.access.AdaptiveAccess.html">AdaptiveAccess</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation.html">AdaptiveObservation</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compares acoustic and optical ingress with UDP, terrestrial VDE and satellite VDE
+delivery to shore. The satellite path includes a two-second ground link after radio
+delivery.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeFleetFormation" href="ardora.showcases.maritimecooperation.CooperativeFleetFormation.html">CooperativeFleetFormation</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeFleetTasks" href="ardora.showcases.maritimecooperation.CooperativeFleetTasks.html">CooperativeFleetTasks</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeFormation" href="ardora.showcases.maritimecooperation.CooperativeFormation.html">CooperativeFormation</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeLocalization" href="ardora.showcases.maritimecooperation.CooperativeLocalization.html">CooperativeLocalization</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeSharedDock" href="ardora.showcases.maritimecooperation.CooperativeSharedDock.html">CooperativeSharedDock</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeVehicles" href="ardora.showcases.maritimecooperation.CooperativeVehicles.html">CooperativeVehicles</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.janus.JanusNetwork" href="ardora.examples.janus.JanusNetwork.html">JanusNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places a configurable set of JANUS nodes on one acoustic medium. Configure the node
+applications and positions to vary offered load and propagation delay.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayjanus.JanusObservationGateway" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html">JanusObservationGateway</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Converts a received JANUS event into an observation for forwarding through the buoy to
+the shore sink.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.MaritimeCapstoneContention" href="ardora.showcases.maritimecapstone.MaritimeCapstoneContention.html">MaritimeCapstoneContention</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.MaritimeCapstoneLocalizedVbf" href="ardora.showcases.maritimecapstone.MaritimeCapstoneLocalizedVbf.html">MaritimeCapstoneLocalizedVbf</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.MaritimeCapstoneMultiHop" href="ardora.showcases.maritimecapstone.MaritimeCapstoneMultiHop.html">MaritimeCapstoneMultiHop</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.MaritimeCapstoneNetwork" href="ardora.showcases.maritimecapstone.MaritimeCapstoneNetwork.html">MaritimeCapstoneNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.MaritimeSwarmNetwork" href="ardora.showcases.maritimeswarm.MaritimeSwarmNetwork.html">MaritimeSwarmNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticmodems.ModemTimingSweep" href="ardora.showcases.acousticmodems.ModemTimingSweep.html">ModemTimingSweep</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Measures reception over a direct acoustic path while changing modem timing and link
+parameters.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritime.osg.underwater.OceanSurvey" href="ardora.showcases.maritime.osg.underwater.OceanSurvey.html">OceanSurvey</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwateroptical.OpticalAcousticSurvey" href="ardora.showcases.underwateroptical.OpticalAcousticSurvey.html">OpticalAcousticSurvey</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds an acoustic path to the optical survey so the source can select between two
+underwater interfaces.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acousticnetwork.PointToPoint" href="ardora.examples.acousticnetwork.PointToPoint.html">PointToPoint</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Sends traffic from a sensor to a sink over a single acoustic link. Use this topology to
+isolate propagation and packet timing.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.RuntimeRouting" href="ardora.showcases.underwaterranging.RuntimeRouting.html">RuntimeRouting</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compares depth-based forwarding with and without live range estimates. Separate
+acoustic media carry observations and ranging traffic.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledObservation" href="ardora.showcases.scheduledobservation.ScheduledObservation.html">ScheduledObservation</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Traces a sensor record through underwater forwarding, a surface gateway and scheduled
+bundle contacts to shore. A separate medium carries the relay's ranging exchanges.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acousticnetwork.SharedChannel" href="ardora.examples.acousticnetwork.SharedChannel.html">SharedChannel</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places two transmitting sensors and a common sink on one acoustic medium so their
+transmissions can overlap at the receiver.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.SmartOceanObservatory" href="ardora.showcases.maritimecapstone.SmartOceanObservatory.html">SmartOceanObservatory</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>The buoy gateway is attached to ship[0]'s VDE-SAT service. The sensor,
+vehicle and buoy transducers use a local Cartesian frame. The VDE radios
+use their own Earth-fixed coordinates, coupled only by the service gates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acousticnetwork.StaticRelay" href="ardora.examples.acousticnetwork.StaticRelay.html">StaticRelay</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Connects a sensor to a sink through a relay with a separate acoustic medium on each
+hop.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.Step1AcousticLink" href="ardora.tutorials.maritime.Step1AcousticLink.html">Step1AcousticLink</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Step 1: A single seabed sensor transmitting UDP datagrams over an
+analytical underwater acoustic channel to a surface buoy.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.Step4DtnScheduledDelivery" href="ardora.tutorials.maritime.Step4DtnScheduledDelivery.html">Step4DtnScheduledDelivery</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Step 4: Replace the simple buoy and shore hosts with DTN-capable nodes
+that store observations as BPv7 bundles until the next shore contact.
+The sensor still uses adaptive optical/acoustic ingress.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegateway.SurveyCollection" href="ardora.showcases.maritimegateway.SurveyCollection.html">SurveyCollection</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places a sensor and survey host on the same acoustic medium to study collection along a
+survey trajectory.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison" href="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison.html">UnderwaterRoutingComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places two potential relays between a source and sink on a common acoustic medium to
+compare relay selection and duplicate suppression.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.unified.UnifiedObservation" href="ardora.showcases.maritimegatewayvde.unified.UnifiedObservation.html">UnifiedObservation</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds a scheduled BPv7 path to the adaptive observation comparison.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Known subclasses</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticMultipathRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathRadioMedium.html">AcousticMultipathRadioMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Keep all ray power and echo tails available to the interference calculation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticper.AcousticPerMedium" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Dedicated medium for paired, whole-signal acoustic PER radios.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium" href="ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium.html">ImportedAcousticRadioMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Dimensional medium for a fixed set of radios. The dataset
+supplies both delay and environmental power gain at departure.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.physicallayer.wireless.common.medium.RadioMedium [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.medium.RadioMedium.html">RadioMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>The medium model describes the shared physical medium where communication
+takes place. It keeps track of radios, noise sources, ongoing transmissions,
+background noise, and other ongoing noises. The medium computes when, where
+and how transmissions and noises arrive at receivers. It also efficiently
+provides the set of interfering transmissions and noises for the receivers.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>physicalEnvironmentModule</td>
+      <td>string</td>
+      <td>"physicalEnvironment"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path of the physical environment model</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>signalAnalogRepresentation</td>
+      <td>string</td>
+      <td>"dimensional"</td>
+      <td>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>rangeFilter</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>filter parameters that control when signals are sent to receiver radios</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>radioModeFilter</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>When enabled, the radio medium doesn't send signals to a radio if it's neither in receiver nor in transceiver mode</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>listeningFilter</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>When enabled, the radio medium doesn't send signals to a radio if it listens on the channel in an incompatible mode (e.g. different carrier frequency and bandwidth, different modulation)</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>macAddressFilter</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>When enabled, the radio medium doesn't send signals to a radio if the destination MAC address differs</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>recordTransmissionLog</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>logging parameters</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>recordReceptionLog</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>When enabled, the medium writes one line per reception into the communication log file</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>sameTransmissionStartTimeCheck</td>
+      <td>string</td>
+      <td>"ignore"</td>
+      <td>
+<p>Specifies what should happen if two transmissions start at the same moment</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>transmissionPurgeMode</td>
+      <td>string</td>
+      <td>"timer"</td>
+      <td>
+<p>When transmissions that can no longer interfere are removed from the cache: "timer" schedules a self-message at the interference end time of the oldest transmission that can still interfere; "onTransmission" removes them whenever a new transmission is added, and adds no events of its own</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>RadioMedium</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=maritime/acoustic_medium</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>radioAdded</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>radioRemoved</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>signalAdded</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>signalRemoved</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>signalDepartureStarted</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>signalDepartureEnded</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>signalArrivalStarted</td>
+      <td></td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>signalArrivalEnded</td>
+      <td></td>
+      <td></td>
+      <td>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Dimensional medium for direct-path underwater acoustic links. Set the
+// background noise spectral density and maximum signal duration for the scenario.
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">RadioMedium</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">signalAnalogRepresentation</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;dimensional&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">propagation</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;ConstantSpeedPropagation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; ">propagation</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">propagationSpeed</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1500</span><span style="color: #1a1a1a; ">mps</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; ">pathLoss</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;AcousticPathLoss&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; ">backgroundNoise</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;IsotropicDimensionalBackgroundNoise&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; ">communicationCache</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;VectorCommunicationCache&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; ">analogModel</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">attenuateWithCenterFrequency</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; ">sameTransmissionStartTimeCheck</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;ignore&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; ">mediumLimitCache</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">minInterferenceTime</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/acoustic_medium&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+}
+</span></pre>
+File: <a href="src-ardora-physicallayer-wireless-acoustic-AcousticRadioMedium.ned.html">src/ardora/physicallayer/wireless/acoustic/AcousticRadioMedium.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

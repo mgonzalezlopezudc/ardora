@@ -1,0 +1,706 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>BundleProtocolAgent</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">BundleProtocolAgent</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_applications_dtn">ardora.applications.dtn</a></p>
+<h2 class="comptitle" style="float: left;">BundleProtocolAgent</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #ff000040;">
+    <span class="mdl-chip__text">simple module</span>
+</span><div style="clear: both;"/>
+
+<p>Accepts local bundle requests and delivers the modeled BPv7 subset to registered
+services. Admission is a local storage decision. A bundle can expire before a contact
+opens. Retired identities still consume duplicate history capacity after their bytes
+are released.</p>
+<h3 class="subtitle">Used in compound modules</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneDtnBuoy" href="ardora.showcases.maritimecapstone.CapstoneDtnBuoy.html">CapstoneDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneDtnShore" href="ardora.showcases.maritimecapstone.CapstoneDtnShore.html">CapstoneDtnShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationGroundRelay" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html">ConstellationGroundRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Ground station hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and UDP CLA that buffers
+satellite-downlinked observations for scheduled delivery to shore.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationShore" href="ardora.showcases.vdes.constellation.ConstellationShore.html">ConstellationShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Coastal shore host hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and <a title="ardora.applications.maritimedtn.MarineDtnObservationSink" href="ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.dtncollection.DtnCollectionApp" href="ardora.showcases.dtncollection.DtnCollectionApp.html">DtnCollectionApp</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects a local bundle endpoint to a protocol agent and a UDP convergence layer. The
+endpoint role selects production, consumption or relay-only operation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledBundleRelay" href="ardora.showcases.scheduledobservation.ScheduledBundleRelay.html">ScheduledBundleRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Stores received bundles for forwarding over a later contact.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledBundleShore" href="ardora.showcases.scheduledobservation.ScheduledBundleShore.html">ScheduledBundleShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Registers the shore observation sink with the local bundle agent for final delivery.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledSurfaceHost" href="ardora.showcases.scheduledobservation.ScheduledSurfaceHost.html">ScheduledSurfaceHost</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects local underwater delivery to an observation gateway with a bundle agent and
+terrestrial VDE service gates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.SwarmDtnBuoy" href="ardora.showcases.maritimeswarm.SwarmDtnBuoy.html">SwarmDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.SwarmDtnShore" href="ardora.showcases.maritimeswarm.SwarmDtnShore.html">SwarmDtnShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.TutorialDtnBuoy" href="ardora.tutorials.maritime.TutorialDtnBuoy.html">TutorialDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Surface gateway host pairing <a title="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway" href="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> with a local
+BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and UDP convergence layer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.TutorialDtnShore" href="ardora.tutorials.maritime.TutorialDtnShore.html">TutorialDtnShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Coastal shore host hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a>, UDP convergence
+layer, and <a title="ardora.applications.maritimedtn.MarineDtnObservationSink" href="ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a> alongside an ordinary UDP sink.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.unified.UnifiedShore" href="ardora.showcases.maritimegatewayvde.unified.UnifiedShore.html">UnifiedShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Direct UDP and bundle deliveries use separate observation sinks on this host.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.unified.UnifiedSurfaceGateway" href="ardora.showcases.maritimegatewayvde.unified.UnifiedSurfaceGateway.html">UnifiedSurfaceGateway</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>The same gateway queue can submit to either VDE MAC, UDP or the local bundle agent.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.SimpleModule.html">SimpleModule</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Base module for all INET simple modules.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>sourceEid</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Local bundle source endpoint identifier.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>epochOffsetMs</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>DTN time in milliseconds at simulation time zero.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>producerIds</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Configures the producer ID for each producerIn gate index.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>localServiceEids</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Configures each registrationIn gate index.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>udpClaModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional local UDP convergence-layer module.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxRecords</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>Maximum number of live bundles retained at once.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxTombstones</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>Maximum retained identities, including both live and retired records.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxStoredBytes</td>
+      <td>int</td>
+      <td>1MiB</td>
+      <td>
+<p>Storage budget for serialized bundles.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>persistentStore</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Model nonvolatile bundle and duplicate state across stop/crash of this module within one simulation. Services must register again.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>exportQueueFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Save unsent locally originated whole bundles on the first stop or crash.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>importQueueFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Load an exported queue into an empty agent on its first restart.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxReassemblyBytes</td>
+      <td>int</td>
+      <td>0B</td>
+      <td>
+<p>ADU-byte budget for CRC-32C fragments addressed to local services.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxReassemblies</td>
+      <td>int</td>
+      <td>32</td>
+      <td>
+<p>Includes completed identities retained through expiry.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxReassemblyReportSubjects</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>Pending fragment expiry report subjects across local reassemblies.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxHopLimitReportSubjects</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>Identities reserved to suppress repeated hop-limit deletion reports.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>fragmentPayloadBytes</td>
+      <td>int</td>
+      <td>0B</td>
+      <td>
+<p>Maximum payload of each locally originated fragment.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>forwardFragments</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Forward accepted nonlocal CRC-32C fragments as separate bundles.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>forwardHopCount</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Advance CRC-32C Hop Count on static forwarding of whole bundles.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>attachPreviousNode</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Attach this relay's node ID when statically forwarding received whole data bundles.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>refragmentPayloadBytes</td>
+      <td>int</td>
+      <td>0B</td>
+      <td>
+<p>Refragment larger nonlocal fragment payloads on admission.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>enableDeliveryReports</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Generate and receive whole-bundle delivery status reports.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>retireDeliveredBundles</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p><a class="externaltype" title="inet::Request [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Request.html">Request</a> delivery reports for local bundles and retire matching stored copies. Requests requiring source fragmentation are refused as unsupported.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>enableReceptionReports</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Report committed whole-bundle ingress.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>enableForwardingReports</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Report the first confirmed TCPCL transfer.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>enableDeletionReports</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Enable deletion reports for supported reasons.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maxDataBundleResidence</td>
+      <td>int</td>
+      <td>0ms</td>
+      <td>
+<p>Optional exclusive residence cap for unprotected whole data bundles. Zero disables it.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>deleteOnNoKnownRoute</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Delete whole data bundles with no route in the owning static UDP layer.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>deleteOnNoTimelyContact</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Delete whole data bundles when the configured next hop has no submission window before expiry.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>deliveryReportLifetimeMs</td>
+      <td>int</td>
+      <td>60000</td>
+      <td>
+<p>Lifetime in milliseconds assigned to generated delivery reports.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>securityModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional configured end-to-end whole-bundle protection.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bpsecWaypoint</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Dedicated keyless UDP relay for primary-and-payload BIB with Hop Count.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bpsecWaypointSource</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Expected source node ID for the keyless waypoint.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bpsecWaypointDestination</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Expected remote service endpoint for the keyless waypoint.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bpsecWaypointMaxResidence</td>
+      <td>int</td>
+      <td>2000ms</td>
+      <td>
+<p>Exclusive residence limit in whole DTN milliseconds.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>acceptBpsecWaypointHopCount</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Accept the bounded protected Hop Count profile from the owning UDP CLA.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>BundleProtocolAgent</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=maritime/dtn_agent</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>lifecycleSupport</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>producerIn [ ]</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Bundle requests from local applications.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>producerOut [ ]</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Admission results returned to the corresponding producer.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>registrationIn [ ]</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Local endpoint registrations from consumers.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>consumerOut [ ]</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Deliver accepted payloads to registered consumers.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bundleIn</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Complete serialized bundle, after convergence layer validation.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>deliveryReportOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Validated administrative reports for the local node.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>receptionReportOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Reception status reports for locally originated bundles.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>dispositionReportOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p><a class="externaltype" title="inet.protocolelement.forwarding.Forwarding [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.protocolelement.forwarding.Forwarding.html">Forwarding</a> and deletion status reports.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>deliveredBundle</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td>
+<p>Borrowed payload emitted after retirement and forwarding-state updates.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Accepts local bundle requests and delivers the modeled BPv7 subset to registered
+// services. Admission is a local storage decision. A bundle can expire before a contact
+// opens. Retired identities still consume duplicate history capacity after their bytes
+// are released.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">BundleProtocolAgent</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SimpleModule</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sourceEid</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Local bundle source endpoint identifier.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">epochOffsetMs</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// DTN time in milliseconds at simulation time zero.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">producerIds</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Configures the producer ID for each producerIn gate index.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">localServiceEids</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Configures each registrationIn gate index.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">udpClaModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Optional local UDP convergence-layer module.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxRecords</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">128</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Maximum number of live bundles retained at once.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxTombstones</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">128</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Maximum retained identities, including both live and retired records.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxStoredBytes</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">MiB</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Storage budget for serialized bundles.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">persistentStore</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Model nonvolatile bundle and duplicate state across stop/crash of this module within one simulation. Services must register again.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">exportQueueFile</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Save unsent locally originated whole bundles on the first stop or crash.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">importQueueFile</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Load an exported queue into an empty agent on its first restart.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxReassemblyBytes</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// ADU-byte budget for CRC-32C fragments addressed to local services.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxReassemblies</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">32</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Includes completed identities retained through expiry.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxReassemblyReportSubjects</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">128</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Pending fragment expiry report subjects across local reassemblies.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxHopLimitReportSubjects</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">128</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Identities reserved to suppress repeated hop-limit deletion reports.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">fragmentPayloadBytes</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Maximum payload of each locally originated fragment.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">forwardFragments</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Forward accepted nonlocal CRC-32C fragments as separate bundles.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">forwardHopCount</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Advance CRC-32C Hop Count on static forwarding of whole bundles.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">attachPreviousNode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Attach this relay's node ID when statically forwarding received whole data bundles.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">refragmentPayloadBytes</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Refragment larger nonlocal fragment payloads on admission.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableDeliveryReports</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Generate and receive whole-bundle delivery status reports.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">retireDeliveredBundles</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Request delivery reports for local bundles and retire matching stored copies. Requests requiring source fragmentation are refused as unsupported.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">deliveredBundle</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">Packet</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Borrowed payload emitted after retirement and forwarding-state updates.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableReceptionReports</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Report committed whole-bundle ingress.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableForwardingReports</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Report the first confirmed TCPCL transfer.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableDeletionReports</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Enable deletion reports for supported reasons.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maxDataBundleResidence</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Optional exclusive residence cap for unprotected whole data bundles. Zero disables it.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">deleteOnNoKnownRoute</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Delete whole data bundles with no route in the owning static UDP layer.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">deleteOnNoTimelyContact</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Delete whole data bundles when the configured next hop has no submission window before expiry.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">deliveryReportLifetimeMs</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">60000</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Lifetime in milliseconds assigned to generated delivery reports.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">securityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Optional configured end-to-end whole-bundle protection.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bpsecWaypoint</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Dedicated keyless UDP relay for primary-and-payload BIB with Hop Count.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bpsecWaypointSource</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Expected source node ID for the keyless waypoint.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bpsecWaypointDestination</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Expected remote service endpoint for the keyless waypoint.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bpsecWaypointMaxResidence</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2000</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Exclusive residence limit in whole DTN milliseconds.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">acceptBpsecWaypointHopCount</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Accept the bounded protected Hop Count profile from the owning UDP CLA.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">BundleProtocolAgent</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/dtn_agent&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@lifecycleSupport</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">producerIn</span><span style="color: #1a1a1a; font-style: italic; ">[]; </span><span style="color: #a9a9a9; font-style: italic; ">// Bundle requests from local applications.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">producerOut</span><span style="color: #1a1a1a; font-style: italic; ">[]; </span><span style="color: #a9a9a9; font-style: italic; ">// Admission results returned to the corresponding producer.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">registrationIn</span><span style="color: #1a1a1a; font-style: italic; ">[]; </span><span style="color: #a9a9a9; font-style: italic; ">// Local endpoint registrations from consumers.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">consumerOut</span><span style="color: #1a1a1a; font-style: italic; ">[]; </span><span style="color: #a9a9a9; font-style: italic; ">// Deliver accepted payloads to registered consumers.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bundleIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@loose</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Complete serialized bundle, after convergence layer validation.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">deliveryReportOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@loose</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Validated administrative reports for the local node.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">receptionReportOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@loose</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Reception status reports for locally originated bundles.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">dispositionReportOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@loose</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Forwarding and deletion status reports.
+</span><span style="color: #1a1a1a; font-style: italic; ">}
+</span></pre>
+File: <a href="src-ardora-applications-dtn-BundleProtocolAgent.ned.html">src/ardora/applications/dtn/BundleProtocolAgent.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

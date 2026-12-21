@@ -1,0 +1,267 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>JanusPerReceiver</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">JanusPerReceiver</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_physicallayer_wireless_janusper">ardora.physicallayer.wireless.janusper</a></p>
+<h2 class="comptitle" style="float: left;">JanusPerReceiver</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+
+<p>Applies whole-packet error probabilities to the 64-bit JANUS baseline format. The
+profile supplies distinct preamble and data durations.</p>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticper.AcousticPerReceiver" href="ardora.physicallayer.wireless.acousticper.AcousticPerReceiver.html">AcousticPerReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Makes a whole-packet reception decision using an empirical packet error rate table.
+The frame, band and SNIR statistic must match the table metadata. The receiver
+interpolates in decibels and uses the nearest endpoint outside the sampled range.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>ignoreInterference</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>True means interfering transmissions are ignored when determining whether a reception is successful or not</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>signalAnalogRepresentation</td>
+      <td>string</td>
+      <td>"scalar"</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>snirThreshold</td>
+      <td>double</td>
+      <td>-100dB</td>
+      <td>
+<p>Reception is not successful if the SNIR is below this threshold (unsuccessful reception)</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>snirThresholdMode</td>
+      <td>string</td>
+      <td>"min"</td>
+      <td></td>
+   </tr>
+   <tr class="inherited">
+      <td>energyDetection</td>
+      <td>double</td>
+      <td>-87dBm</td>
+      <td>
+<p>Received power threshold for declaring the listening band busy.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>profileId</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Identifier matching the transmitter, receiver and packet error metadata.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>payloadLength</td>
+      <td>int</td>
+      <td>64b</td>
+      <td>
+<p>Payload size in bits for which the error profile is valid.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>profileBitrate</td>
+      <td>double</td>
+      <td>0bps</td>
+      <td>
+<p>Bit rate assumed by the packet error profile.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>tableFile</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>CSV file of SNIR in decibels and packet error probability.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>metadataFile</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Profile metadata specifying the frame, channel and timing assumed by the table.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>snirStatistic</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Use minimum or mean SNIR as specified by the table profile.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>JanusPerReceiver</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=maritime/acoustic_rx</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Applies whole-packet error probabilities to the 64-bit JANUS baseline format. The
+// profile supplies distinct preamble and data durations.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">JanusPerReceiver</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AcousticPerReceiver</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">energyDetection</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">87</span><span style="color: #1a1a1a; ">dBm</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; ">payloadLength</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">64</span><span style="color: #1a1a1a; ">b</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">profileBitrate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">bps</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// The phased profile supplies explicit timing.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">JanusPerReceiver</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/acoustic_rx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+}
+</span></pre>
+File: <a href="src-ardora-physicallayer-wireless-janusper-JanusPerReceiver.ned.html">src/ardora/physicallayer/wireless/janusper/JanusPerReceiver.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

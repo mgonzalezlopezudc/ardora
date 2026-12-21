@@ -1,0 +1,796 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>MarineMultiBearerGateway</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">MarineMultiBearerGateway</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_applications_maritimevde">ardora.applications.maritimevde</a></p>
+<h2 class="comptitle" style="float: left;">MarineMultiBearerGateway</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #ff000040;">
+    <span class="mdl-chip__text">simple module</span>
+</span><div style="clear: both;"/>
+
+<p>Shares a paced observation queue between UDP and acknowledged terrestrial VDE. Set an
+explicit egressIpv4Mtu. Adaptive selection and deadline ordering require
+exactRecordSelection. In adaptive mode configure probability, delay and energy for
+both bearers.</p>
+<h3 class="subtitle">Known subclasses</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway" href="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Adds bundle submission to the UDP and terrestrial VDE gateway. A record must fit the
+bundle payload limit and have enough time left for a valid bundle lifetime. A handoff
+precedes the agent's admission result. Count delivery at the remote sink. Set a
+positive maxRecordAge and an explicit egressIpv4Mtu. Supports legacy preference,
+exactRecordSelection, and adaptive bearer selection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevde.MarineSatMultiBearerGateway" href="ardora.applications.maritimevde.MarineSatMultiBearerGateway.html">MarineSatMultiBearerGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Adds allocated satellite VDE as a fallback or a candidate in adaptive selection.
+Set a positive maxRecordAge and supply satellite contact windows. A handoff
+must fit the satellite record size limit, including the observation header.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.MarineObservationGateway" href="ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Queues validated UDP observations for paced forwarding. Availability is a sequence of
+nonoverlapping start and end times. Service can start at the opening instant but must
+precede closing. Records can expire while the queue waits for the next window.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>localAddress</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Local address for the UDP socket.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>localPort</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>Local UDP port to bind.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>outputAddress</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Local address bound to the outgoing UDP socket.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>outputPort</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>Local port of the outgoing UDP socket.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>destAddress</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Address of the next UDP endpoint.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>destPort</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>UDP port of the next endpoint.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>maxPayloadBytes</td>
+      <td>int</td>
+      <td>1449B</td>
+      <td>
+<p>Maximum application payload excluding the observation header.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>egressIpv4Mtu</td>
+      <td>int</td>
+      <td>0B</td>
+      <td>
+<p>Minimum configured IPv4 path MTU. Zero leaves legacy downstream MTU handling in effect.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>queueCapacity</td>
+      <td>int</td>
+      <td>16</td>
+      <td>
+<p>Maximum number of records waiting for service.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>queueByteCapacity</td>
+      <td>int</td>
+      <td>32768B</td>
+      <td>
+<p>Maximum total serialized size of queued records, including headers.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>serviceInterval</td>
+      <td>double</td>
+      <td>0.1s</td>
+      <td>
+<p>Minimum spacing between successive queue submissions.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>maxRecordAge</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Age from creation at which a record expires. Use -1s to disable expiry.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>udpOldestFirstInterval</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Zero serves FIFO. K &gt;= 2 selects the earliest deadline except on every Kth successful UDP submission.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>availability</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Space-separated pairs of decimal times, e.g. "2s 5s 10s 12s".</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>stopOperationTimeout</td>
+      <td>double</td>
+      <td>2s</td>
+      <td>
+<p>Maximum wait for a graceful application stop.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>exactRecordSelection</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select one queue record before scoring its bearers.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bearerSelectionMode</td>
+      <td>string</td>
+      <td>"legacy"</td>
+      <td>
+<p>legacy or adaptive</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bearerUtilityMetric</td>
+      <td>string</td>
+      <td>"delay"</td>
+      <td>
+<p>delay or energy</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>feedbackSinks</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Space-separated observation sink paths for ideal feedback. Mutually exclusive with feedbackPort.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>diversifyCopies</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Prefer another feasible bearer for a second identical copy while awaiting confirmation.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>feedbackPort</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Accept UDP receipts from this port at destAddress on the gateway output socket. Zero disables transmitted feedback.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>feedbackTimeout</td>
+      <td>double</td>
+      <td>30s</td>
+      <td>
+<p>Only receipts strictly before this elapsed time count as timely.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>feedbackWeight</td>
+      <td>double</td>
+      <td>0.5</td>
+      <td>
+<p>Weight of the newest observation in the exponential average.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>feedbackActivePower</td>
+      <td>double</td>
+      <td>0W</td>
+      <td>
+<p>Optional cost per second waiting for confirmation. Zero preserves configured energy costs.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>feedbackCapacity</td>
+      <td>int</td>
+      <td>1024</td>
+      <td>
+<p>Maximum number of live observation identities, including duplicate guards.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bearerSwitchMargin</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Fractional utility improvement required to switch away from an eligible previous bearer.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bearerEnergyFloor</td>
+      <td>double</td>
+      <td>1e-9J</td>
+      <td>
+<p>Positive lower bound on the energy divisor in adaptive scoring.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>udpDeliveryProbability</td>
+      <td>double</td>
+      <td>-1</td>
+      <td>
+<p>Estimated UDP delivery probability from 0 to 1 in adaptive mode. Leave at -1 otherwise.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>udpEstimatedDelay</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Predicted UDP delivery delay used for deadline checks and delay scoring.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>udpAttemptEnergy</td>
+      <td>double</td>
+      <td>-1J</td>
+      <td>
+<p>Estimated energy per UDP attempt for adaptive selection.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>terDeliveryProbability</td>
+      <td>double</td>
+      <td>-1</td>
+      <td>
+<p>Estimated terrestrial VDE delivery probability from 0 to 1 in adaptive mode. Leave at -1 otherwise.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>terEstimatedDelay</td>
+      <td>double</td>
+      <td>-1s</td>
+      <td>
+<p>Predicted terrestrial VDE delivery delay used for deadline checks and delay scoring.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>terAttemptEnergy</td>
+      <td>double</td>
+      <td>-1J</td>
+      <td>
+<p>Estimated energy per terrestrial VDE attempt for adaptive selection.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>shoreStationId</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>Address of the shore station receiving terrestrial VDE requests.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>vdeAvailability</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Space-separated start and end times for terrestrial service. Each end is exclusive.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>preferVde</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Give terrestrial VDE priority over UDP when both are eligible in legacy mode.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>MarineMultiBearerGateway</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>lifecycleSupport</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=maritime/multi_bearer_gateway</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>socketIn</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Incoming UDP data and service indications.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>socketOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Data and control requests to the UDP service.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>vdeSocketIn</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Binding results, completions and data from terrestrial VDE.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>vdeSocketOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Service requests to the terrestrial VDE MAC.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>packetReceived</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td>
+<p><a class="externaltype" title="inet::Packet [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Packet.html">Packet</a> observed at the receiving application or gateway.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>packetSent</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td>
+<p><a class="externaltype" title="inet::Packet [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Packet.html">Packet</a> submitted locally, before confirmation of delivery at the destination.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>ingress</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Records presented to the gateway before validation and admission.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>accepted</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Records admitted to the forwarding queue.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>malformed</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Records rejected because the header, payload or timestamp failed validation.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>overflow</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Records refused because the queue's record or byte limit would be exceeded.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>expiredOnArrival</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Records already past their lifetime when presented for admission.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>expiredInQueue</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Records whose lifetime ended while waiting for service.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>discardedOnStop</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Queued records removed during application shutdown.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>discardedAfterStop</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Arrivals discarded after admission has stopped.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>submitted</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Records handed to the outgoing service. The remote sink may still receive fewer records.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>localDrop</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Records lost locally at submission.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>admissionRefused</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Records that cannot fit an eligible outgoing transport.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>queueLength</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Number of records waiting for service after a queue change.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>queueWait</td>
+      <td>simtime_t</td>
+      <td></td>
+      <td>
+<p>Time between admission and removal for submission.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>vdeSubmitted</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Observations submitted for acknowledged terrestrial VDE transfer.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>vdeCompletedSuccess</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Terrestrial requests completed successfully by the VDE service.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>vdeCompletedFailure</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Terrestrial requests ending in a service failure.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>vdeCompletionResult</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>VDE service result code for a completed terrestrial request.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>vdeStaleIndication</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Indications that no longer match the gateway's active service state.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bearerHandoff</td>
+      <td>inet::MarineBearerEvent</td>
+      <td></td>
+      <td>
+<p>Borrowed event identifying the selected transport and the observation submitted.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bearerCompletion</td>
+      <td>inet::MarineBearerEvent</td>
+      <td></td>
+      <td>
+<p>Borrowed event pairing the terminal service result with the original observation.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Statistics</h3>
+<table class="statisticstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="title">Title</th>
+      <th class="source">Source</th>
+      <th class="record">Record</th>
+      <th class="unit">Unit</th>
+      <th class="interpolationmode">Interpolation Mode</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>queueLength</td>
+      <td></td>
+      <td>queueLength</td>
+      <td>vector</td>
+      <td></td>
+      <td>sample-hold</td>
+      <td>
+<p>Number of records waiting for service after a queue change.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>queueWait</td>
+      <td></td>
+      <td>queueWait</td>
+      <td>histogram, vector</td>
+      <td>s</td>
+      <td>none</td>
+      <td>
+<p>Time between admission and removal for submission.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Shares a paced observation queue between UDP and acknowledged terrestrial VDE. Set an
+// explicit egressIpv4Mtu. Adaptive selection and deadline ordering require
+// exactRecordSelection. In adaptive mode configure probability, delay and energy for
+// both bearers.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MarineMultiBearerGateway</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MarineObservationGateway</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">udpOldestFirstInterval</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">exactRecordSelection</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Select one queue record before scoring its bearers.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bearerSelectionMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;legacy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// legacy or adaptive
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bearerUtilityMetric</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;delay&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// delay or energy
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">feedbackSinks</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Space-separated observation sink paths for ideal feedback. Mutually exclusive with feedbackPort.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">diversifyCopies</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Prefer another feasible bearer for a second identical copy while awaiting confirmation.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">feedbackPort</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Accept UDP receipts from this port at destAddress on the gateway output socket. Zero disables transmitted feedback.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">feedbackTimeout</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">30</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Only receipts strictly before this elapsed time count as timely.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">feedbackWeight</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Weight of the newest observation in the exponential average.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">feedbackActivePower</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Optional cost per second waiting for confirmation. Zero preserves configured energy costs.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">feedbackCapacity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1024</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Maximum number of live observation identities, including duplicate guards.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bearerSwitchMargin</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Fractional utility improvement required to switch away from an eligible previous bearer.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bearerEnergyFloor</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">J</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">e</span><span style="color: #1a1a1a; font-style: italic; ">-</span><span style="color: #006400; ">9</span><span style="color: #1a1a1a; ">J</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Positive lower bound on the energy divisor in adaptive scoring.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">udpDeliveryProbability</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Estimated UDP delivery probability from 0 to 1 in adaptive mode. Leave at -1 otherwise.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">udpEstimatedDelay</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Predicted UDP delivery delay used for deadline checks and delay scoring.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">udpAttemptEnergy</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">J</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">J</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Estimated energy per UDP attempt for adaptive selection.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">terDeliveryProbability</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Estimated terrestrial VDE delivery probability from 0 to 1 in adaptive mode. Leave at -1 otherwise.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">terEstimatedDelay</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Predicted terrestrial VDE delivery delay used for deadline checks and delay scoring.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">terAttemptEnergy</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">J</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">J</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Estimated energy per terrestrial VDE attempt for adaptive selection.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">shoreStationId</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Address of the shore station receiving terrestrial VDE requests.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">vdeAvailability</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Space-separated start and end times for terrestrial service. Each end is exclusive.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">preferVde</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Give terrestrial VDE priority over UDP when both are eligible in legacy mode.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">MarineMultiBearerGateway</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">vdeSubmitted</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Observations submitted for acknowledged terrestrial VDE transfer.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">vdeCompletedSuccess</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Terrestrial requests completed successfully by the VDE service.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">vdeCompletedFailure</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Terrestrial requests ending in a service failure.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">vdeCompletionResult</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// VDE service result code for a completed terrestrial request.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">vdeStaleIndication</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Indications that no longer match the gateway's active service state.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">bearerHandoff</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">MarineBearerEvent</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Borrowed event identifying the selected transport and the observation submitted.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">bearerCompletion</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">MarineBearerEvent</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Borrowed event pairing the terminal service result with the original observation.
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">vdeSocketIn</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Binding results, completions and data from terrestrial VDE.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">vdeSocketOut</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Service requests to the terrestrial VDE MAC.
+</span><span style="color: #1a1a1a; font-style: italic; ">}
+</span></pre>
+File: <a href="src-ardora-applications-maritimevde-MarineMultiBearerGateway.ned.html">src/ardora/applications/maritimevde/MarineMultiBearerGateway.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

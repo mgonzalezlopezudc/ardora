@@ -1,0 +1,3549 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>Packages</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">Packages</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <h2 class="comptitle">Packages</h2>
+<span id="ardora_applications_ais"> </span>
+<h2 class="subtitle">ardora.applications.ais</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisBinaryBroadcastApp" href="ardora.applications.ais.AisBinaryBroadcastApp.html">AisBinaryBroadcastApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Sends one AIS <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 after the local socket binds and listens for binary
+broadcasts. Set sendTime below zero for a receive-only application. A local completion
+records the MAC outcome, not reception at another station.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisNmeaRecorder" href="ardora.applications.ais.AisNmeaRecorder.html">AisNmeaRecorder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Converts received AIS reports to NMEA AIVDM sentences and optionally records own
+transmissions as AIVDO. The sentenceEncoded signal is emitted for each fragment even
+when file output is disabled.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">AisReporting</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Builds AIS reports from vessel identity and current motion. The geographic coordinate
+system converts scene coordinates to AIS positions. The module also publishes decoded
+reports for local listeners such as <a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Tracks vessels using reports decoded at this station. Freshness follows the last
+usable position, even when a more recent report lacks coordinates. Static reports can
+extend retention without refreshing that position. Set staleAfter, expireAfter
+and retentionTime in nondecreasing order.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_ais_measurement"> </span>
+<h2 class="subtitle">ardora.applications.ais.measurement</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.measurement.AisMeasurementObserver" href="ardora.applications.ais.measurement.AisMeasurementObserver.html">AisMeasurementObserver</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Records borrowed AIS and radio signal data for offline experiment analysis.
+Place beside the AIS stations and use patterns matching their module names.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_aiscosimulation"> </span>
+<h2 class="subtitle">ardora.applications.aiscosimulation</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html">MaritimeCoSimulationCoordinator</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Exchanges vessel states and motion commands with an external controller over a
+loopback connection. Each vessel uses <a title="ardora.mobility.single.ExternalSegmentMobility" href="ardora.mobility.single.ExternalSegmentMobility.html">ExternalSegmentMobility</a> with the same initial
+duration as stepTicks. The controller deadline limits real elapsed time while
+simulation time is paused.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_aisnmealive"> </span>
+<h2 class="subtitle">ardora.applications.aisnmealive</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aisnmealive.AisNmeaUdpApp" href="ardora.applications.aisnmealive.AisNmeaUdpApp.html">AisNmeaUdpApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Sends one UDP datagram per NMEA sentence emitted by <a title="ardora.applications.ais.AisNmeaRecorder" href="ardora.applications.ais.AisNmeaRecorder.html">AisNmeaRecorder</a> to the IPv4
+loopback address. A multipart report spans several datagrams. Use RealTimeScheduler
+and nanosecond or finer simulation resolution.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_dtn"> </span>
+<h2 class="subtitle">ardora.applications.dtn</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleExampleEndpoint" href="ardora.applications.dtn.BundleExampleEndpoint.html">BundleExampleEndpoint</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Generates or consumes opaque synthetic records in the wired bundle example.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Accepts local bundle requests and delivers the modeled BPv7 subset to registered
+services. Admission is a local storage decision. A bundle can expire before a contact
+opens. Retired identities still consume duplicate history capacity after their bytes
+are released.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.BundleUdpCla" href="ardora.applications.dtn.BundleUdpCla.html">BundleUdpCla</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Sends one serialized bundle per UDP datagram during eligible contacts. Static routes
+map endpoints to peer indices. Scheduled routing instead uses the contact plan and
+canonical peer node identifiers. The bundle and UDP/IP headers must fit the peer path
+MTU.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_dtn_security"> </span>
+<h2 class="subtitle">ardora.applications.dtn.security</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.security.BundleSecurity" href="ardora.applications.dtn.security.BundleSecurity.html">BundleSecurity</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Single configured pair. Use dedicated, non-reused simulation keys.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_dtn_tcpcl"> </span>
+<h2 class="subtitle">ardora.applications.dtn.tcpcl</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.dtn.tcpcl.BundleTcpCla" href="ardora.applications.dtn.tcpcl.BundleTcpCla.html">BundleTcpCla</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Configured TCPCLv4 peer. An active session sends retained bundles in sequence.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_janus"> </span>
+<h2 class="subtitle">ardora.applications.janus</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.janus.JanusApplication" href="ardora.applications.janus.JanusApplication.html">JanusApplication</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Generates and receives logical baseline messages on the JANUS MAC.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_maritime"> </span>
+<h2 class="subtitle">ardora.applications.maritime</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.MarineBulkObservationSink" href="ardora.applications.maritime.MarineBulkObservationSink.html">MarineBulkObservationSink</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Use a dedicated UDP port for the bulk format.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.MarineBulkObservationSource" href="ardora.applications.maritime.MarineBulkObservationSource.html">MarineBulkObservationSource</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Sends one configured object as paced v1 observation segments.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.MarineFeedbackGateway" href="ardora.applications.maritime.MarineFeedbackGateway.html">MarineFeedbackGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Pace UDP observations with one outstanding record. Acknowledgments update
+the last confirmed generation time per source. Set a finite maxRecordAge.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.MarineObservationGateway" href="ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Queues validated UDP observations for paced forwarding. Availability is a sequence of
+nonoverlapping start and end times. Service can start at the opening instant but must
+precede closing. Records can expire while the queue waits for the next window.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.MarineObservationRecorder" href="ardora.applications.maritime.MarineObservationRecorder.html">MarineObservationRecorder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Records observation packet signals and independent totals for one final sink.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.MarineObservationSink" href="ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Counts unique observations and duplicate arrivals by source and sequence. A batch has
+one outer record identity and several sample identities. Item age is measured from the
+individual sample time.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.MarineObservationSource" href="ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Generates periodic UDP records or reads timestamped Celsius samples from a trace.
+Trace mode can suppress unchanged readings or batch samples. Configure both interface
+names to choose between acoustic and optical paths. Adaptive selection requires
+probability, delay and energy estimates for each path.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritime.MarineReceiptSender" href="ardora.applications.maritime.MarineReceiptSender.html">MarineReceiptSender</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Return a compact receipt over UDP for each nonconflicting observation
+accepted by the selected sinks on this host. The return link can be
+unavailable independently of the forward bearer.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_maritimedbr"> </span>
+<h2 class="subtitle">ardora.applications.maritimedbr</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimedbr.MarineDbrObservationAdapter" href="ardora.applications.maritimedbr.MarineDbrObservationAdapter.html">MarineDbrObservationAdapter</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Passes unique local DBR sink deliveries to a colocated observation gateway.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimedbr.MarineDbrObservationForwarder" href="ardora.applications.maritimedbr.MarineDbrObservationForwarder.html">MarineDbrObservationForwarder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Encodes the source payload as a maritime observation before DBR transmission.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_maritimedbrrecording"> </span>
+<h2 class="subtitle">ardora.applications.maritimedbrrecording</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimedbrrecording.ScheduledObservationRecorder" href="ardora.applications.maritimedbrrecording.ScheduledObservationRecorder.html">ScheduledObservationRecorder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Checks and records identities and bytes along the scheduled observation path.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_maritimedtn"> </span>
+<h2 class="subtitle">ardora.applications.maritimedtn</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimedtn.MarineDeliveryFeedback" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html">MarineDeliveryFeedback</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Experimental reverse notification over explicitly connected links.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimedtn.MarineDtnObservationSink" href="ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Registers an observation endpoint with the local bundle protocol agent.
+The sink checks the original observation age again at delivery. A record
+reaching its deadline is already expired, even if its bundle was accepted.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_maritimedtnvde"> </span>
+<h2 class="subtitle">ardora.applications.maritimedtnvde</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway" href="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Adds bundle submission to the UDP and terrestrial VDE gateway. A record must fit the
+bundle payload limit and have enough time left for a valid bundle lifetime. A handoff
+precedes the agent's admission result. Count delivery at the remote sink. Set a
+positive maxRecordAge and an explicit egressIpv4Mtu. Supports legacy preference,
+exactRecordSelection, and adaptive bearer selection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimedtnvde.MarineUnifiedMultiBearerGateway" href="ardora.applications.maritimedtnvde.MarineUnifiedMultiBearerGateway.html">MarineUnifiedMultiBearerGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Scores UDP, terrestrial VDE, allocated satellite VDE and local BPv7 admission
+for the same queued record. Connect a dedicated SAT service and the local
+bundle agent. In adaptive mode specify estimates for all four paths. A SAT
+acknowledgement or a bundle admission is distinct from final shore delivery.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_maritimejanus"> </span>
+<h2 class="subtitle">ardora.applications.maritimejanus</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimejanus.MarineJanusEventMapper" href="ardora.applications.maritimejanus.MarineJanusEventMapper.html">MarineJanusEventMapper</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Maps one validated JANUS baseline event to a locally timestamped observation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimejanus.MarineJanusUdpForwarder" href="ardora.applications.maritimejanus.MarineJanusUdpForwarder.html">MarineJanusUdpForwarder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Submits local JANUS observations to the gateway UDP ingress without buffering.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_maritimevde"> </span>
+<h2 class="subtitle">ardora.applications.maritimevde</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevde.MarineDeadlineObservationSink" href="ardora.applications.maritimevde.MarineDeadlineObservationSink.html">MarineDeadlineObservationSink</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Rechecks the original observation deadline at the final UDP destination.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevde.MarineMultiBearerGateway" href="ardora.applications.maritimevde.MarineMultiBearerGateway.html">MarineMultiBearerGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Shares a paced observation queue between UDP and acknowledged terrestrial VDE. Set an
+explicit egressIpv4Mtu. Adaptive selection and deadline ordering require
+exactRecordSelection. In adaptive mode configure probability, delay and energy for
+both bearers.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevde.MarineSatMultiBearerGateway" href="ardora.applications.maritimevde.MarineSatMultiBearerGateway.html">MarineSatMultiBearerGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Adds allocated satellite VDE as a fallback or a candidate in adaptive selection.
+Set a positive maxRecordAge and supply satellite contact windows. A handoff
+must fit the satellite record size limit, including the observation header.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevde.MarineVdeSatReceiver" href="ardora.applications.maritimevde.MarineVdeSatReceiver.html">MarineVdeSatReceiver</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Validates the allocated segment and forwards it over a modeled ground feed.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevde.MarineVdeSatSender" href="ardora.applications.maritimevde.MarineVdeSatSender.html">MarineVdeSatSender</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Sends one allocated uplink request per admitted observation identity.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevde.MarineVdeTerGateway" href="ardora.applications.maritimevde.MarineVdeTerGateway.html">MarineVdeTerGateway</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Owns the sole observation FIFO for the stationary ship's TER service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevde.MarineVdeTerReceiver" href="ardora.applications.maritimevde.MarineVdeTerReceiver.html">MarineVdeTerReceiver</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Receives acknowledged short data from the configured ship.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevde.MarineVdeUdpEgress" href="ardora.applications.maritimevde.MarineVdeUdpEgress.html">MarineVdeUdpEgress</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Sends received TER observation records to the independent UDP sink.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevde.MarineVdeUdpIngress" href="ardora.applications.maritimevde.MarineVdeUdpIngress.html">MarineVdeUdpIngress</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Transfers each received datagram to the collocated stationary TER gateway.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_maritimevderecording"> </span>
+<h2 class="subtitle">ardora.applications.maritimevderecording</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.maritimevderecording.MarineBearerRecorder" href="ardora.applications.maritimevderecording.MarineBearerRecorder.html">MarineBearerRecorder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Records observation identities and gateway service events for a single sink.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_ranging"> </span>
+<h2 class="subtitle">ardora.applications.ranging</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.AdaptiveAcousticAccess" href="ardora.applications.ranging.AdaptiveAcousticAccess.html">AdaptiveAcousticAccess</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Chooses a local interface from source sends and sink admissions in each epoch.
+The two endpoints supply ideal feedback through application signals.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.SyntheticRangeReplay" href="ardora.applications.ranging.SyntheticRangeReplay.html">SyntheticRangeReplay</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Replays a validated static laboratory trace. One signal supplies all
+observations at a timestamp, including explicitly unavailable readings.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_ranging_exchange"> </span>
+<h2 class="subtitle">ardora.applications.ranging.exchange</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator" href="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Static laboratory position from range measurements in one configured frame.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Static laboratory two-way timing with directly connected whole-frame radios.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">UnderwaterNavigationSensor</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Synthetic displacement, depth and acoustic measurements with configurable errors.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">UnderwaterPositionFusion</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Extended Kalman filter with bounded replay of delayed acoustic measurements.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">UnderwaterWaypointController</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Closed-loop waypoint guidance from fused navigation estimates.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_ranging_recording"> </span>
+<h2 class="subtitle">ardora.applications.ranging.recording</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.recording.RuntimeRoutingRecorder" href="ardora.applications.ranging.recording.RuntimeRoutingRecorder.html">RuntimeRoutingRecorder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Passive capture for the runtime ranging and DBR comparison.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_ranging_runtime"> </span>
+<h2 class="subtitle">ardora.applications.ranging.runtime</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.runtime.RuntimeDepthAdapter" href="ardora.applications.ranging.runtime.RuntimeDepthAdapter.html">RuntimeDepthAdapter</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Forwards a same-node estimated depth to a live DBR relay.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.runtime.RuntimePositionAdapter" href="ardora.applications.ranging.runtime.RuntimePositionAdapter.html">RuntimePositionAdapter</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Forwards a same-node estimated 3D position to a live VBF or HH-VBF relay.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_underwater"> </span>
+<h2 class="subtitle">ardora.applications.underwater</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwater.UnderwaterProbeApp" href="ardora.applications.underwater.UnderwaterProbeApp.html">UnderwaterProbeApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p><a class="externaltype" title="inet.node.wireless.Probe [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.node.wireless.Probe.html">Probe</a> optical, then optionally induction, then fall back to acoustic.
+destAddresses lists optical, acoustic and optionally induction in that order.
+Use an offer interval longer than the sum of the probe timeouts.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_underwatercooperation"> </span>
+<h2 class="subtitle">ardora.applications.underwatercooperation</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwatercooperation.CooperativeAvoidanceApp" href="ardora.applications.underwatercooperation.CooperativeAvoidanceApp.html">CooperativeAvoidanceApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Exchange timestamped pose and velocity over UDP. The designated yielding
+vehicle may hold and resume based on predicted separation from its peer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwatercooperation.CooperativeDockApp" href="ardora.applications.underwatercooperation.CooperativeDockApp.html">CooperativeDockApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>One stationary berth grants time-limited reservations to configured vehicles.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwatercooperation.CooperativeDockingVehicleApp" href="ardora.applications.underwatercooperation.CooperativeDockingVehicleApp.html">CooperativeDockingVehicleApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Requests a berth, approaches and aligns, charges after arrival confirmation,
+then leaves along the approach leg and releases the reservation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwatercooperation.CooperativeFleetFormationApp" href="ardora.applications.underwatercooperation.CooperativeFleetFormationApp.html">CooperativeFleetFormationApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Synchronized, non-Byzantine peers elect a leader by a roster majority.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwatercooperation.CooperativeFleetTaskApp" href="ardora.applications.underwatercooperation.CooperativeFleetTaskApp.html">CooperativeFleetTaskApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Honest peers share the same ordered roster, tasks, and epoch configuration.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwatercooperation.CooperativeObservationApp" href="ardora.applications.underwatercooperation.CooperativeObservationApp.html">CooperativeObservationApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Synchronized position beacons, static multilateration and target following.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwatercooperation.CooperativePositionProbe" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html">CooperativePositionProbe</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Sample vehicle trajectories and separation independently of the controllers.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwatercooperation.CooperativeTaskApp" href="ardora.applications.underwatercooperation.CooperativeTaskApp.html">CooperativeTaskApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Two synchronized peers exchange one immutable bid per round.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_underwaterrouting"> </span>
+<h2 class="subtitle">ardora.applications.underwaterrouting</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwaterrouting.UnderwaterDbr" href="ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Uses depth progress toward the surface to select and delay relays. Supply a static
+depth, a prepared depth trace or live estimates from <a title="ardora.applications.ranging.runtime.RuntimeDepthAdapter" href="ardora.applications.ranging.runtime.RuntimeDepthAdapter.html">RuntimeDepthAdapter</a>. A withdrawn
+live estimate cancels pending forwards.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwaterrouting.UnderwaterFlooding" href="ardora.applications.underwaterrouting.UnderwaterFlooding.html">UnderwaterFlooding</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Relays eligible underwater observations by broadcast without a depth or position test.
+Use the same hop budget and lifetime as the other forwarding policies for comparisons.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwaterrouting.UnderwaterForwarder" href="ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Forwards observations using one-hop acoustic UDP broadcasts. Configure each node as a
+source, relay or sink and use the same routing policy across peers. Use recordCount
+zero to disable generation. The routing range affects forwarding decisions, while the
+radio model determines reception.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwaterrouting.UnderwaterHhVbf" href="ardora.applications.underwaterrouting.UnderwaterHhVbf.html">UnderwaterHhVbf</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Recomputes the forwarding pipe from the previous hop toward the target. Each relay
+uses its configured position and the hop-by-hop redundancy radius to decide whether to
+forward.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwaterrouting.UnderwaterVbf" href="ardora.applications.underwaterrouting.UnderwaterVbf.html">UnderwaterVbf</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Restricts relays to a forwarding pipe around the source-to-target vector. Configure
+all positions in one Cartesian frame. Positions use metres and the pipe radius uses
+millimetres.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_applications_vdes"> </span>
+<h2 class="subtitle">ardora.applications.vdes</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.vdes.AsmTrafficApp" href="ardora.applications.vdes.AsmTrafficApp.html">AsmTrafficApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Sends one application-specific message through the ASM service after binding. Use a
+negative send time to receive only. Scheduled access and designated access depend on
+the opportunities configured at the MAC.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.vdes.VdeTrafficApp" href="ardora.applications.vdes.VdeTrafficApp.html">VdeTrafficApp</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Submits one VDE service request and records asynchronous results. Paging takes
+precedence over allocated transfer. Otherwise the application sends short data with
+the selected acknowledgement policy. Connect the socket to the service selected by
+satellite.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_acoustic"> </span>
+<h2 class="subtitle">ardora.examples.acoustic</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acoustic.AcousticAnalytical" href="ardora.examples.acoustic.AcousticAnalytical.html">AcousticAnalytical</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Two generic radios exercise the analytical acoustic medium directly.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_acousticchannels"> </span>
+<h2 class="subtitle">ardora.examples.acousticchannels</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acousticchannels.ImportedChannelReplay" href="ardora.examples.acousticchannels.ImportedChannelReplay.html">ImportedChannelReplay</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Replays imported acoustic paths between stationary radios. The third radio lets the
+scenario exercise another endpoint on the same medium.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_acousticenergy"> </span>
+<h2 class="subtitle">ardora.examples.acousticenergy</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acousticenergy.AcousticEnergy" href="ardora.examples.acousticenergy.AcousticEnergy.html">AcousticEnergy</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Two stationary acoustic hosts with synthetic electrical power consumption.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_acousticnetwork"> </span>
+<h2 class="subtitle">ardora.examples.acousticnetwork</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acousticnetwork.PointToPoint" href="ardora.examples.acousticnetwork.PointToPoint.html">PointToPoint</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Sends traffic from a sensor to a sink over a single acoustic link. Use this topology to
+isolate propagation and packet timing.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acousticnetwork.SharedChannel" href="ardora.examples.acousticnetwork.SharedChannel.html">SharedChannel</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places two transmitting sensors and a common sink on one acoustic medium so their
+transmissions can overlap at the receiver.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acousticnetwork.StaticRelay" href="ardora.examples.acousticnetwork.StaticRelay.html">StaticRelay</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Connects a sensor to a sink through a relay with a separate acoustic medium on each
+hop.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_ais"> </span>
+<h2 class="subtitle">ardora.examples.ais</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.ais.AisHarbor" href="ardora.examples.ais.AisHarbor.html">AisHarbor</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Combines a shore station and a configurable fleet on one AIS medium. The shared
+geographic coordinate system maps vessel motion to reported positions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.ais.AisNmeaHarbor" href="ardora.examples.ais.AisNmeaHarbor.html">AisNmeaHarbor</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds an NMEA recorder to the AIS harbor. Select the station to distinguish its own
+transmissions from the reports it receives.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.ais.ChartedAisHarbor" href="ardora.examples.ais.ChartedAisHarbor.html">ChartedAisHarbor</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds a chart view to the AIS harbor so the reported vessel motion can be inspected
+against the scene.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.ais.ImportedAisFleet" href="ardora.examples.ais.ImportedAisFleet.html">ImportedAisFleet</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Runs a fleet with externally prepared motion and an optional observer for comparing
+transmissions with reception at selected stations.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_aiscosimulation"> </span>
+<h2 class="subtitle">ardora.examples.aiscosimulation</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.AisClosedLoop" href="ardora.examples.aiscosimulation.AisClosedLoop.html">AisClosedLoop</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Drives vessel motion from an external controller and records AIS observations. An
+optional extra vessel provides a source of reports for the controlled station.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.MaritimeMotionTest" href="ardora.examples.aiscosimulation.MaritimeMotionTest.html">MaritimeMotionTest</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Exercises controller-driven mobility independently of radio traffic. Each controlled
+vessel contributes one mobility instance.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">ObservedExternalSegmentMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Counts motion updates at the boundaries of externally supplied segments.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_aisnmea"> </span>
+<h2 class="subtitle">ardora.examples.aisnmea</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aisnmea.AisNmeaLive" href="ardora.examples.aisnmea.AisNmeaLive.html">AisNmeaLive</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Exports reports from the simulated harbor as NMEA sentences over loopback UDP during a
+real-time run.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aisnmea.AisNmeaMultipart" href="ardora.examples.aisnmea.AisNmeaMultipart.html">AisNmeaMultipart</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Pairs NMEA export with AIS measurements so a multipart report can be matched to the
+sentences received over UDP.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_janus"> </span>
+<h2 class="subtitle">ardora.examples.janus</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.janus.JanusNetwork" href="ardora.examples.janus.JanusNetwork.html">JanusNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places a configurable set of JANUS nodes on one acoustic medium. Configure the node
+applications and positions to vary offered load and propagation delay.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_maritimegateway"> </span>
+<h2 class="subtitle">ardora.examples.maritimegateway</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.maritimegateway.AcousticToRadio" href="ardora.examples.maritimegateway.AcousticToRadio.html">AcousticToRadio</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>The buoy has separate acoustic and surface radio interfaces. The surface
+medium uses an idealized range model and is independent of the acoustic medium.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.maritimegateway.AcousticToWired" href="ardora.examples.maritimegateway.AcousticToWired.html">AcousticToWired</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>An underwater sensor sends observations to a buoy, which forwards them
+over Ethernet to shore using a separate UDP socket.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.maritimegateway.RecordedAcousticToWired" href="ardora.examples.maritimegateway.RecordedAcousticToWired.html">RecordedAcousticToWired</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds observation recording to the acoustic-to-Ethernet path. Compare gateway
+submissions with records received at the final sink.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_maritimegatewayvde"> </span>
+<h2 class="subtitle">ardora.examples.maritimegatewayvde</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.maritimegatewayvde.AcousticToVdeTer" href="ardora.examples.maritimegatewayvde.AcousticToVdeTer.html">AcousticToVdeTer</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Moves a sensor observation from the acoustic link through a buoy and a ship's
+terrestrial VDE service to a shore endpoint.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_mobility_maritime"> </span>
+<h2 class="subtitle">ardora.examples.mobility.maritime</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.mobility.maritime.MaritimeNetwork" href="ardora.examples.mobility.maritime.MaritimeNetwork.html">MaritimeNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Displays vessel tracks and stationary infrastructure on an offline maritime chart.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.mobility.maritime.SyntheticVesselMobility" href="ardora.examples.mobility.maritime.SyntheticVesselMobility.html">SyntheticVesselMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Records the three scene coordinates of a vessel following a GNSS track for comparison
+with the input trajectory.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_syntheticacousticranging"> </span>
+<h2 class="subtitle">ardora.examples.syntheticacousticranging</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.syntheticacousticranging.SyntheticRangeLab" href="ardora.examples.syntheticacousticranging.SyntheticRangeLab.html">SyntheticRangeLab</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Replays groups of range observations at their recorded times in a single coordinate
+frame.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_underwatermobility"> </span>
+<h2 class="subtitle">ardora.examples.underwatermobility</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.underwatermobility.UnderwaterNetwork" href="ardora.examples.underwatermobility.UnderwaterNetwork.html">UnderwaterNetwork</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Synthetic local scene with a fixed sensor, a surface buoy, and a survey
+track. The path is drawn offline so canvas redraws do not sample mobility.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_underwateroptical"> </span>
+<h2 class="subtitle">ardora.examples.underwateroptical</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.underwateroptical.OpticalSurvey" href="ardora.examples.underwateroptical.OpticalSurvey.html">OpticalSurvey</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Connects a surveyor and logger through water using an optical medium. Their separation
+and orientation determine whether the beam reaches the receiver.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_examples_vdes"> </span>
+<h2 class="subtitle">ardora.examples.vdes</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.vdes.VdesHarbor" href="ardora.examples.vdes.VdesHarbor.html">VdesHarbor</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places a VDES fleet and a shore station on one VHF medium. An optional AIS-only vessel
+lets the scenario include legacy channel use.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.vdes.VdesSatelliteHarbor" href="ardora.examples.vdes.VdesSatelliteHarbor.html">VdesSatelliteHarbor</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Combines a satellite and a vessel fleet in Earth-centered coordinates. Add a shore
+station to study simultaneous terrestrial and satellite service.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_linklayer_acoustic"> </span>
+<h2 class="subtitle">ardora.linklayer.acoustic</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acoustic.AcousticCsmaInterface" href="ardora.linklayer.acoustic.AcousticCsmaInterface.html">AcousticCsmaInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Acoustic interface using locally sensed CSMA with a bounded queue.
+The no-ACK profile uses an abstract frame and requires homogeneous peers.
+IPv4 and UDP checksums must be computed when serializing complete frames.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acoustic.AcousticInterface" href="ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Half-duplex acoustic IPv4 interface. The default MAC uses unslotted
+transmission without carrier sensing or acknowledgements. Use the same
+framing profile for all peers on a decodable acoustic channel.
+The default band and power are reference simulation parameters.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acoustic.AcousticSlottedAlohaInterface" href="ardora.linklayer.acoustic.AcousticSlottedAlohaInterface.html">AcousticSlottedAlohaInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Uses <a title="ardora.linklayer.acoustic.AcousticSlottedAlohaMac" href="ardora.linklayer.acoustic.AcousticSlottedAlohaMac.html">AcousticSlottedAlohaMac</a> with the acoustic radio and queue. Configure a common
+slot epoch and duration on all peers and leave room for the packet and guard interval.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acoustic.AcousticSlottedAlohaMac" href="ardora.linklayer.acoustic.AcousticSlottedAlohaMac.html">AcousticSlottedAlohaMac</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Unslotted <a class="externaltype" title="inet.linklayer.acking.AckingMac [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.linklayer.acking.AckingMac.html">AckingMac</a> framing with an ideal common epoch and slot decisions.
+All peers on the medium must use the same no-ACK framing profile.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acoustic.AcousticTdmaInterface" href="ardora.linklayer.acoustic.AcousticTdmaInterface.html">AcousticTdmaInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Uses <a title="ardora.linklayer.acoustic.AcousticTdmaMac" href="ardora.linklayer.acoustic.AcousticTdmaMac.html">AcousticTdmaMac</a> with a static slot assignment. Peers share the cycle size and
+epoch. Assign distinct slot indices to avoid scheduled overlap.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acoustic.AcousticTdmaMac" href="ardora.linklayer.acoustic.AcousticTdmaMac.html">AcousticTdmaMac</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Static ideal-clock TDMA using the no-ACK <a class="externaltype" title="inet.linklayer.acking.AckingMac [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.linklayer.acking.AckingMac.html">AckingMac</a> framing profile.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_linklayer_acousticfama"> </span>
+<h2 class="subtitle">ardora.linklayer.acousticfama</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acousticfama.AcousticFamaIdentityRadio" href="ardora.linklayer.acousticfama.AcousticFamaIdentityRadio.html">AcousticFamaIdentityRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Whole-frame acoustic radio that can report an independently valid FAMA DATA identity.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acousticfama.AcousticFamaInterface" href="ardora.linklayer.acousticfama.AcousticFamaInterface.html">AcousticFamaInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Unicast research interface. Configure static address resolution.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acousticfama.AcousticFamaMac" href="ardora.linklayer.acousticfama.AcousticFamaMac.html">AcousticFamaMac</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Ideal-clock reservation MAC for the private FAMA frame.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_linklayer_acoustictlohi"> </span>
+<h2 class="subtitle">ardora.linklayer.acoustictlohi</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acoustictlohi.AcousticToneAccessInterface" href="ardora.linklayer.acoustictlohi.AcousticToneAccessInterface.html">AcousticToneAccessInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Peers use an ideal common epoch and one 105 ms contention phase per data slot.
+Configure one-way delay in [10ms, 100ms] and verify symmetric tone detectability.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.acoustictlohi.AcousticToneAccessMac" href="ardora.linklayer.acoustictlohi.AcousticToneAccessMac.html">AcousticToneAccessMac</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Synchronized research access using a binary tone detector and bounded random backoff.
+The guard covers the 105 ms contention phase and at least 100 ms of propagation.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_linklayer_ais"> </span>
+<h2 class="subtitle">ardora.linklayer.ais</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">AisMac</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Schedules AIS position reports, reservations and binary broadcasts on two VHF
+channels. The profile selects scripted traffic, Class A, self-organizing or
+carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a>, or a shore station. Use the local reporting module for vessel
+data and the radio port for channel access.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_linklayer_janus"> </span>
+<h2 class="subtitle">ardora.linklayer.janus</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">JanusMac</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Half-duplex JANUS access with fixed or adaptive in-band background estimation.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_linklayer_optical"> </span>
+<h2 class="subtitle">ardora.linklayer.optical</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.optical.OpticalInterface" href="ardora.linklayer.optical.OpticalInterface.html">OpticalInterface</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Half-duplex interface for isolated line-of-sight optical packet experiments.
+The MAC uses neither acknowledgements nor carrier sensing.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_linklayer_vdes"> </span>
+<h2 class="subtitle">ardora.linklayer.vdes</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.VdesTransmissionCoordinator" href="ardora.linklayer.vdes.VdesTransmissionCoordinator.html">VdesTransmissionCoordinator</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Coordinates AIS, ASM and VDE transmitters on one station. A candidate check does not
+reserve airtime. The MAC claims the interval when transmission starts, and the
+coordinator retains it to check overlapping receptions.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_linklayer_vdes_asm"> </span>
+<h2 class="subtitle">ardora.linklayer.vdes.asm</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.asm.AsmMac" href="ardora.linklayer.vdes.asm.AsmMac.html">AsmMac</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Schedules application-specific messages on the enabled ASM channels. Shore stations
+can advertise fixed reservations. Other stations combine the observed reservations
+with local equipment commitments when choosing slots.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_linklayer_vdes_sat"> </span>
+<h2 class="subtitle">ardora.linklayer.vdes.sat</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Models satellite and vessel access to satellite VDE. The satellite advertises a
+channel plan that determines access opportunities for short data and allocated
+transfers. Configure the same UTC epoch at both ends. Shared operation needs
+compatible radio ports.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_linklayer_vdes_ter"> </span>
+<h2 class="subtitle">ardora.linklayer.vdes.ter</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.ter.VdeTerMac" href="ardora.linklayer.vdes.ter.VdeTerMac.html">VdeTerMac</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Runs the terrestrial VDE service at a ship or shore station. Shore bulletins define
+coverage, access limits and slot use. A ship needs an applicable bulletin permitting
+transmission. The fixture role accepts scripted traffic for isolated tests.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_mobility_single"> </span>
+<h2 class="subtitle">ardora.mobility.single</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.CooperativeWaypointMobility" href="ardora.mobility.single.CooperativeWaypointMobility.html">CooperativeWaypointMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Piecewise linear movement towards runtime waypoints, with a bounded speed.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.ExternalSegmentMobility" href="ardora.mobility.single.ExternalSegmentMobility.html">ExternalSegmentMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Piecewise linear scene motion with externally supplied segment boundaries.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.MarineTraceMobility" href="ardora.mobility.single.MarineTraceMobility.html">MarineTraceMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Starts a submerged track at its recorded depth and holds its final position.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.OceanCurrentMobility" href="ardora.mobility.single.OceanCurrentMobility.html">OceanCurrentMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>3D underwater mobility model combining commanded vehicle propulsion with a
+depth-stratified ocean current field (surface Ekman-like exponential shear,
+deep background flow, and optional tidal oscillation).</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.UnderwaterMissionMobility" href="ardora.mobility.single.UnderwaterMissionMobility.html">UnderwaterMissionMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Runs one prevalidated approach, sampling dwell and departure. The three
+legs use configured endpoints in the same local Cartesian frame.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.mobility.single.VesselTrackMobility" href="ardora.mobility.single.VesselTrackMobility.html">VesselTrackMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Turns the vessel icon along the projected track on an equirectangular chart.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_node_ais"> </span>
+<h2 class="subtitle">ardora.node.ais</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">AisShoreStation</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Models a stationary AIS shore station with a reporting module, MAC and two receive
+channels. Configure a unique MMSI and coordinate fixed slots across shore stations.
+The tracker and application are optional.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisStationBase" href="ardora.node.ais.AisStationBase.html">AisStationBase</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Shared two-channel wiring for ~<a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">AisVessel</a> and ~<a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">AisShoreStation</a>. The concrete
+station selects the MAC profile and mobility restrictions. The optional
+application is the sole client of the MAC service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">AisVessel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Models a vessel reporting its motion over AIS. Select Class A or a Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> access
+profile and configure the mobility submodule. Enable the tracker to retain reports
+received from other vessels.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_node_janus"> </span>
+<h2 class="subtitle">ardora.node.janus</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janus.JanusNode" href="ardora.node.janus.JanusNode.html">JanusNode</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Half-duplex JANUS node with an unbounded FIFO by default. A replacement radio
+must support JANUS framing, bandwidth-based timing and immediate mode changes.
+The application pushes packets without checking for backpressure.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_node_janusper"> </span>
+<h2 class="subtitle">ardora.node.janusper</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janusper.JanusPerNode" href="ardora.node.janusper.JanusPerNode.html">JanusPerNode</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Half-duplex baseline JANUS node for a dedicated <a title="ardora.physicallayer.wireless.acousticper.AcousticPerMedium" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a>.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_node_maritimejanus"> </span>
+<h2 class="subtitle">ardora.node.maritimejanus</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.maritimejanus.MarineJanusReceiver" href="ardora.node.maritimejanus.MarineJanusReceiver.html">MarineJanusReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>A stationary JANUS receiver with a dedicated application packet consumer.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_node_vdes"> </span>
+<h2 class="subtitle">ardora.node.vdes</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesSatellite" href="ardora.node.vdes.VdesSatellite.html">VdesSatellite</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Models a satellite with a VDE radio port and a satellite-role MAC. Use
+<a title="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html">VdesSatelliteRadioMedium</a> for visibility and path loss and align the UTC epoch with the
+vessels. An optional application can exchange data through the satellite service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesSatelliteTrajectory" href="ardora.node.vdes.VdesSatelliteTrajectory.html">VdesSatelliteTrajectory</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Interpolates satellite position between time-ordered samples in Earth-centered,
+Earth-fixed coordinates. Use the same Earth reference for the vessel positions and
+provide samples spanning the experiment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesShoreStation" href="ardora.node.vdes.VdesShoreStation.html">VdesShoreStation</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Specializes <a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">VdesVessel</a> for a stationary shore station. The shore profile selects shore
+behavior for AIS and ASM and for terrestrial VDE when enabled. Configure the bulletin
+on terMac.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">VdesVessel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+Enable each VDE service before adding its application. For each enabled application
+set the corresponding submodule typename. Use a common UTC epoch across all
+participating stations.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_acoustic"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.acoustic</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticBackgroundNoise" href="ardora.physicallayer.wireless.acoustic.AcousticBackgroundNoise.html">AcousticBackgroundNoise</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Isotropic background spectrum in an acoustic reference scenario.
+The analytical spectrum covers 1 to 50 kHz. Source power and absolute
+thresholds must use the same pressure-to-power reference convention.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule" href="ardora.physicallayer.wireless.acoustic.AcousticListenSchedule.html">AcousticListenSchedule</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Issues timed receive and sleep commands to a dedicated acoustic receiver.
+The radio owns switching delays and any interruption of reception.
+Use a radio initially in sleep mode without another mode controller.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticMultipathAnalogModel" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathAnalogModel.html">AcousticMultipathAnalogModel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Adds time-shifted ray powers without phase. Requires whole-packet reception,
+isotropic antennas and <a title="ardora.physicallayer.wireless.acoustic.AcousticPathLoss" href="ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html">AcousticPathLoss</a> without Doppler or obstacle loss.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathMeasurement.html">AcousticMultipathMeasurement</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Observe packet indications without changing reception decisions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticMultipathPropagation" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathPropagation.html">AcousticMultipathPropagation</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Constant sound speed, fixed endpoint poses, flat boundaries.
+The arrival encloses the direct ray and each nonzero reflected copy.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticMultipathRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticMultipathRadioMedium.html">AcousticMultipathRadioMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Keep all ray power and echo tails available to the interference calculation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticPathLoss" href="ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html">AcousticPathLoss</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Models spreading and Thorp absorption relative to a reference distance.
+The frequency should be above a few hundred <a class="externaltype" title="inet::Hz [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Hz.html">Hz</a>, the domain of the empirical
+absorption approximation. <a title="ardora.physicallayer.wireless.acoustic.AcousticSspPropagation" href="ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a> can select a single
+reflected path. The direct range remains an upper bound for filtering.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Dimensional medium for direct-path underwater acoustic links. Set the
+background noise spectral density and maximum signal duration for the scenario.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticSspPropagation" href="ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Depth-dependent underwater acoustic propagation model supporting constant,
+linear thermocline, and canonical Munk deep-ocean sound-speed profiles (SSP).
+Travel time along a 3D slant path is computed by integrating slowness 1/c(z)
+using 8-point Gauss-Legendre quadrature. With refract enabled the linear
+profile uses the exact direct circular ray inside one water column.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_acousticimport"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.acousticimport</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticimport.AcousticChannelData" href="ardora.physicallayer.wireless.acousticimport.AcousticChannelData.html">AcousticChannelData</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Loads effective path data and binds dataset endpoints to radios. Fixed paths and
+prepared mobile tracks use the same departure time for selecting delay and
+attenuation. Configure a separate directed link for each direction used by the
+experiment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticimport.ImportedAcousticMediumAnalogModel" href="ardora.physicallayer.wireless.acousticimport.ImportedAcousticMediumAnalogModel.html">ImportedAcousticMediumAnalogModel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Uses a bounded frequency grid for imported channel gain.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticimport.ImportedAcousticPathLoss" href="ardora.physicallayer.wireless.acousticimport.ImportedAcousticPathLoss.html">ImportedAcousticPathLoss</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Uses the effective power gain of the imported path selected at transmission departure.
+Pair it with <a title="ardora.physicallayer.wireless.acousticimport.ImportedAcousticPropagation" href="ardora.physicallayer.wireless.acousticimport.ImportedAcousticPropagation.html">ImportedAcousticPropagation</a> and the same <a title="ardora.physicallayer.wireless.acousticimport.AcousticChannelData" href="ardora.physicallayer.wireless.acousticimport.AcousticChannelData.html">AcousticChannelData</a> to keep
+attenuation and delay consistent.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticimport.ImportedAcousticPropagation" href="ardora.physicallayer.wireless.acousticimport.ImportedAcousticPropagation.html">ImportedAcousticPropagation</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Looks up the directed transmitter-to-receiver path at departure and attaches the
+selected snapshot to the arrival. The dataset must cover the departure time and
+contain bindings for both endpoints.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium" href="ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium.html">ImportedAcousticRadioMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Dimensional medium for a fixed set of radios. The dataset
+supplies both delay and environmental power gain at departure.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticimport.MobileAcousticMobility" href="ardora.physicallayer.wireless.acousticimport.MobileAcousticMobility.html">MobileAcousticMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Plays the validated line owned by a version 2 acoustic dataset.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_acousticimportper"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.acousticimportper</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium" href="ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium.html">ImportedAcousticPerMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Replays a v2 trajectory-bound channel with paired <a title="ardora.physicallayer.wireless.acousticper.AcousticPerRadio" href="ardora.physicallayer.wireless.acousticper.AcousticPerRadio.html">AcousticPerRadio</a> modules
+and synthetic PER profiles. The medium commits each eligible outcome at
+whole-frame completion.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_acousticmodemtiming"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.acousticmodemtiming</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio" href="ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio.html">FixedAcousticModemRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Passes service packets through the packet-level radio without a PHY header.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemReceiver" href="ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemReceiver.html">FixedAcousticModemReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Threshold receiver for headerless fixed-modem service units.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemTransmitter" href="ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemTransmitter.html">FixedAcousticModemTransmitter</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Gives the 256-bit service unit one aggregate 3.9 s transmission interval.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx" href="ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx.html">FixedModemTimingTx</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Transmits one 32-byte service unit in 3.9 s and refuses per-packet
+bitrate overrides.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_acousticper"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.acousticper</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticper.AcousticPerMedium" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Dedicated medium for paired, whole-signal acoustic PER radios.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticper.AcousticPerRadio" href="ardora.physicallayer.wireless.acousticper.AcousticPerRadio.html">AcousticPerRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Uses a matched transmitter and receiver for packet error rate (PER) experiments. Use a
+dedicated <a title="ardora.physicallayer.wireless.acousticper.AcousticPerMedium" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a> with compatible radios. The selected SNIR statistic and
+packet format must match the metadata accompanying the probability table.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticper.AcousticPerReceiver" href="ardora.physicallayer.wireless.acousticper.AcousticPerReceiver.html">AcousticPerReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Makes a whole-packet reception decision using an empirical packet error rate table.
+The frame, band and SNIR statistic must match the table metadata. The receiver
+interpolates in decibels and uses the nearest endpoint outside the sampled range.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticper.AcousticPerTransmitter" href="ardora.physicallayer.wireless.acousticper.AcousticPerTransmitter.html">AcousticPerTransmitter</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Attaches profile identity and payload size to acoustic transmissions so the receiver
+can check whether its packet error table applies. Use matching profile metadata on the
+paired radios.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_acousticthreshold"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.acousticthreshold</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticthreshold.AcousticAdaptiveTransmitter" href="ardora.physicallayer.wireless.acousticthreshold.AcousticAdaptiveTransmitter.html">AcousticAdaptiveTransmitter</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Two fixed settings and an ideal or packet-based feedback policy for a dedicated link.
+The inherited bitrate and analogModel.power define the robust setting.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticthreshold.AcousticFeedbackSource" href="ardora.physicallayer.wireless.acousticthreshold.AcousticFeedbackSource.html">AcousticFeedbackSource</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Generate one measured report per completed forward reception.
+Drop reports while the dedicated reverse transmitter is busy.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticthreshold.AcousticRateReceiver" href="ardora.physicallayer.wireless.acousticthreshold.AcousticRateReceiver.html">AcousticRateReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Fixed-bandwidth link abstraction. The required minimum SNIR scales
+linearly with bitrate relative to the reference setting.
+With parity enabled, one data or parity block may fall below threshold.
+The preamble and header must remain decodable.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticthreshold.AcousticReceiver" href="ardora.physicallayer.wireless.acousticthreshold.AcousticReceiver.html">AcousticReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Threshold reception for generic transmissions over a dimensional acoustic medium.
+The radio selects the receiver analog model, which supplies the listening band
+and sensitivity. Energy detection is independent of the decoding threshold.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_acoustictone"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.acoustictone</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustictone.AcousticToneObserver" href="ardora.physicallayer.wireless.acoustictone.AcousticToneObserver.html">AcousticToneObserver</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Observes a dedicated contention band and returns a binary result for each tone round.
+The data radio can mask measurements during local transmission. Connect the result to
+the tone access MAC.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustictone.AcousticTonePort" href="ardora.physicallayer.wireless.acoustictone.AcousticTonePort.html">AcousticTonePort</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>A dedicated tone radio and local round observer.
+Configure its band outside the data radio's listening band.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_ais"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.ais</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.ais.AisRadioMedium" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html">AisRadioMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Provides a shared scalar medium for AIS stations. The default cache duration covers a
+five-slot AIS transmission. Use a VDES medium when the network also models other VHF
+services.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.ais.AisRadioPort" href="ardora.physicallayer.wireless.ais.AisRadioPort.html">AisRadioPort</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects one transmitter and two listening radios to the AIS MAC. The MAC can tune the
+receivers as channel assignments change. Carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> uses the sensing
+configuration selected by <a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">AisVessel</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.ais.AisReceiver" href="ardora.physicallayer.wireless.ais.AisReceiver.html">AisReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Receives on the tuned AIS channel using either a threshold decision or the GMSK
+probability model. Energy detection is used for sensing and can differ from the
+sensitivity for decoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.ais.AisTransmitter" href="ardora.physicallayer.wireless.ais.AisTransmitter.html">AisTransmitter</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Derives airtime from the encoded VHF frame length at 9600 bits per second plus the
+ramp-up time. The MAC supplies the frequency band and transmit power for each frame.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.ais.AisTunableRadio" href="ardora.physicallayer.wireless.ais.AisTunableRadio.html">AisTunableRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Allows the AIS MAC to retune the listening channel at runtime. Use inside <a title="ardora.physicallayer.wireless.ais.AisRadioPort" href="ardora.physicallayer.wireless.ais.AisRadioPort.html">AisRadioPort</a>
+to keep radio tuning synchronized with access decisions.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_common_pathloss"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.common.pathloss</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.common.pathloss.LossyTwoRayInterference" href="ardora.physicallayer.wireless.common.pathloss.LossyTwoRayInterference.html">LossyTwoRayInterference</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Coherent direct and reflected paths above a flat Cartesian surface at z=0.
+The two rays use the direct-path spreading factor. Co-located and very
+short links have bounded gain. This model does not describe near-field coupling.
+Use an unrestricted radio medium since a distance-only range is unspecified.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.common.pathloss.SphericalEarthDiffractionPathLoss" href="ardora.physicallayer.wireless.common.pathloss.SphericalEarthDiffractionPathLoss.html">SphericalEarthDiffractionPathLoss</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Smooth spherical-Earth diffraction over a uniform surface, using ITU-R
+P.526-16 Annex 1 sections 3.2 and 3.1.1 at frequencies of at least 10 MHz.
+The first residue term limits accuracy as specified by equations (19)-(20).
+Requires positive antenna heights in a WGS84 ECEF scene and K &lt;= 1 when
+diffraction fields are evaluated. Use an unrestricted radio medium.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_induction"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.induction</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.induction.InductionPathLoss" href="ardora.physicallayer.wireless.induction.InductionPathLoss.html">InductionPathLoss</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Coaxial loops with a small pickup in the quasi-static field of the source.
+Transmit power is RMS current squared times drive resistance. The open-circuit
+voltage gives an ideal resistive load estimate. Use unity antenna gains.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_janus"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.janus</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.janus.JanusRadio" href="ardora.physicallayer.wireless.janus.JanusRadio.html">JanusRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Abstract radio for the original JANUS band and an unextended baseline packet.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.janus.JanusReceiver" href="ardora.physicallayer.wireless.janus.JanusReceiver.html">JanusReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Reuses generic reception decisions with a configurable minimum SNIR.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.janus.JanusTransmitter" href="ardora.physicallayer.wireless.janus.JanusTransmitter.html">JanusTransmitter</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Models the acoustic burst duration of a baseline JANUS message from the preamble and
+encoded data chip counts. Use the same bandwidth as the containing radio.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_janusper"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.janusper</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.janusper.JanusPerRadio" href="ardora.physicallayer.wireless.janusper.JanusPerRadio.html">JanusPerRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Baseline JANUS framing with whole-signal decisions on an <a title="ardora.physicallayer.wireless.acousticper.AcousticPerMedium" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.janusper.JanusPerReceiver" href="ardora.physicallayer.wireless.janusper.JanusPerReceiver.html">JanusPerReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Applies whole-packet error probabilities to the 64-bit JANUS baseline format. The
+profile supplies distinct preamble and data durations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.janusper.JanusPerTransmitter" href="ardora.physicallayer.wireless.janusper.JanusPerTransmitter.html">JanusPerTransmitter</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Combines JANUS chip timing with the profile identity required by <a title="ardora.physicallayer.wireless.janusper.JanusPerReceiver" href="ardora.physicallayer.wireless.janusper.JanusPerReceiver.html">JanusPerReceiver</a>. Use
+matching metadata for the frame size, frequency band and phase durations.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_optical"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.optical</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.optical.OpticalPathLoss" href="ardora.physicallayer.wireless.optical.OpticalPathLoss.html">OpticalPathLoss</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Uniform solid-angle emitter, planar receiver aperture and exponential water extinction.
+Configure both antennas with unity gain and leave obstacle loss disabled.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.optical.OpticalPropagation" href="ardora.physicallayer.wireless.optical.OpticalPropagation.html">OpticalPropagation</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Uses positions and orientations at departure and applies one delay to the whole frame.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.optical.OpticalTrackingMobility" href="ardora.physicallayer.wireless.optical.OpticalTrackingMobility.html">OpticalTrackingMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Co-located antenna with sampled, rate-limited pointing towards a single peer.
+The pointing direction is held until the next sample.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_opticalradio"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.opticalradio</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.opticalradio.OpticalRadio" href="ardora.physicallayer.wireless.opticalradio.OpticalRadio.html">OpticalRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Models a whole-packet optical link on <a title="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html">OpticalRadioMedium</a>. Use matching abstract
+channel labels at both ends. Orient the transmitter beam and receiver aperture with
+the mobility models.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html">OpticalRadioMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Combines constant-speed propagation through water and directional optical path loss.
+The default model omits background noise and obstacle loss. Use <a title="ardora.physicallayer.wireless.opticalradio.OpticalRadio" href="ardora.physicallayer.wireless.opticalradio.OpticalRadio.html">OpticalRadio</a> for the
+participating endpoints.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.opticalradio.OpticalReceiver" href="ardora.physicallayer.wireless.opticalradio.OpticalReceiver.html">OpticalReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Tests band compatibility and received optical power against the configured
+sensitivity. Beam orientation and water extinction affect the power delivered to the
+receiver.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_physicallayer_wireless_vdes"> </span>
+<h2 class="subtitle">ardora.physicallayer.wireless.vdes</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.AsmRadioPort" href="ardora.physicallayer.wireless.vdes.AsmRadioPort.html">AsmRadioPort</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects the ASM MAC to a transmitter and two receivers, one for each ASM channel.
+Both receivers share the station's mobility and signal detection settings.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdeSatellitePathLoss" href="ardora.physicallayer.wireless.vdes.VdeSatellitePathLoss.html">VdeSatellitePathLoss</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Applies a slant range limit and Earth visibility test to satellite links. A path
+through the WGS84 ellipsoid has zero gain. Use Earth-centered coordinates for the
+geometry.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdeSatRadioPort" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html">VdeSatRadioPort</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Selects uplink or downlink listening frequencies according to the station role.
+Enabling sharing adds a second receiver for the shared band. Connect both receive
+paths to <a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> when sharing is enabled.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdesBandNoise" href="ardora.physicallayer.wireless.vdes.VdesBandNoise.html">VdesBandNoise</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Scales the configured reference noise power to the width of the current listening
+band. This lets services with different channel widths use one background noise model.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio" href="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio.html">VdesCoSiteRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Checks the station's transmission history for overlap with a received frame. The
+coordinator uses the service identity and isolation policy to determine whether
+reception is impaired.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdesRadio" href="ardora.physicallayer.wireless.vdes.VdesRadio.html">VdesRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Pairs the VDES transmitter and receiver on a scalar radio. Use the service-specific
+radio port to select the channel, bandwidth and station connections.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdesRadioMedium" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html">VdesRadioMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Provides a shared VHF medium for AIS, ASM and VDE. It recognizes radios belonging to
+the same equipment so local transmission conflicts can be handled by the station
+coordinator.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdesReceiver" href="ardora.physicallayer.wireless.vdes.VdesReceiver.html">VdesReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Uses mean signal-to-noise-and-interference ratio for reception decisions. Link ID 19
+has an additional symbol quality check when interference is enabled. The received band
+is reported to the MAC.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html">VdesSatelliteRadioMedium</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Extends the shared VDES medium with satellite path loss. Use it when satellite and
+surface stations participate in the same VHF network.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdesTransmitter" href="ardora.physicallayer.wireless.vdes.VdesTransmitter.html">VdesTransmitter</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Maps the Link ID of a VDES frame to the modeled information block size, bandwidth and
+burst duration. Airtime includes training and ramp symbols.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdeTerRadioPort" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html">VdeTerRadioPort</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects a terrestrial VDE transmitter and four listening paths to the MAC. The
+receivers share the station coordinator so local transmissions can affect reception.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_power_consumer"> </span>
+<h2 class="subtitle">ardora.power.consumer</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.power.consumer.SignalEpEnergyConsumer" href="ardora.power.consumer.SignalEpEnergyConsumer.html">SignalEpEnergyConsumer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Integrates piecewise constant device loads with an EP energy source. <a class="externaltype" title="inet::physicallayer::Signal [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-physicallayer-Signal.html">Signal</a>
+samples are absolute power in watts, held until the next sample.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.power.consumer.SurveyPropulsionEnergyConsumer" href="ardora.power.consumer.SurveyPropulsionEnergyConsumer.html">SurveyPropulsionEnergyConsumer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Uses a prescribed survey power timeline or live underwater mission phases.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_acoustic"> </span>
+<h2 class="subtitle">ardora.showcases.acoustic</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acoustic.AcousticComparison" href="ardora.showcases.acoustic.AcousticComparison.html">AcousticComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Drives an acoustic radio pair directly to compare analytical propagation and reception
+settings without network routing.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_acousticchannels"> </span>
+<h2 class="subtitle">ardora.showcases.acousticchannels</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticchannels.AcousticChannelComparison" href="ardora.showcases.acousticchannels.AcousticChannelComparison.html">AcousticChannelComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Uses the fixed replay topology to compare the channel data selected by the showcase
+configurations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticchannels.AcousticFeedbackComparison" href="ardora.showcases.acousticchannels.AcousticFeedbackComparison.html">AcousticFeedbackComparison</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticchannels.MultipathComparison" href="ardora.showcases.acousticchannels.MultipathComparison.html">MultipathComparison</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticchannels.ScheduledListening" href="ardora.showcases.acousticchannels.ScheduledListening.html">ScheduledListening</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>The receiver has its own supply. No transmitter power is charged to it.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticchannels.SpatialNoiseComparison" href="ardora.showcases.acousticchannels.SpatialNoiseComparison.html">SpatialNoiseComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Receive the same packet at two stations equally far from the transmitter.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_acousticfama"> </span>
+<h2 class="subtitle">ardora.showcases.acousticfama</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticfama.AcousticAccessComparison" href="ardora.showcases.acousticfama.AcousticAccessComparison.html">AcousticAccessComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compares acoustic access policies with two sensors sending to one sink. The sink
+measures end-to-end delay for delivered packets.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticfama.MeasuredAcousticSink" href="ardora.showcases.acousticfama.MeasuredAcousticSink.html">MeasuredAcousticSink</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Records application message age at UDP reception, including queueing and medium access
+time.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_acousticmobilereplay"> </span>
+<h2 class="subtitle">ardora.showcases.acousticmobilereplay</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticmobilereplay.GeneratedChannelReplay" href="ardora.showcases.acousticmobilereplay.GeneratedChannelReplay.html">GeneratedChannelReplay</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Records offered packet sequence numbers alongside mobile replay results so missing
+deliveries can be identified.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticmobilereplay.MobileChannelReplay" href="ardora.showcases.acousticmobilereplay.MobileChannelReplay.html">MobileChannelReplay</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Replays the acoustic link between a moving surveyor and a logger using endpoint tracks
+and path snapshots from the same dataset.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_acousticmodems"> </span>
+<h2 class="subtitle">ardora.showcases.acousticmodems</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticmodems.ModemTimingSweep" href="ardora.showcases.acousticmodems.ModemTimingSweep.html">ModemTimingSweep</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Measures reception over a direct acoustic path while changing modem timing and link
+parameters.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_acousticnetwork"> </span>
+<h2 class="subtitle">ardora.showcases.acousticnetwork</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticnetwork.MeasuredAckingMac" href="ardora.showcases.acousticnetwork.MeasuredAckingMac.html">MeasuredAckingMac</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>The statistic measures age of the application payload at radio handoff.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticnetwork.MeasuredCsmaCaMac" href="ardora.showcases.acousticnetwork.MeasuredCsmaCaMac.html">MeasuredCsmaCaMac</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Records application payload age when a frame leaves the MAC for the radio.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_ais_phy"> </span>
+<h2 class="subtitle">ardora.showcases.ais.phy</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">AisPhyMonitor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>A shore receiver which listens on both AIS channels without scheduling transmissions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.phy.AisPhyShowcase" href="ardora.showcases.ais.phy.AisPhyShowcase.html">AisPhyShowcase</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Sends AIS frames toward a monitoring station. Enable the second transmitter to compare
+reception with and without overlapping traffic.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.phy.AisPhyVisualization" href="ardora.showcases.ais.phy.AisPhyVisualization.html">AisPhyVisualization</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Displays radio activity and report counts for the AIS reception experiment.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_ais_space"> </span>
+<h2 class="subtitle">ardora.showcases.ais.space</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.space.AisFootprint" href="ardora.showcases.ais.space.AisFootprint.html">AisFootprint</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compare the local and combined footprints for the same position reports.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.space.AisFootprintMonitor" href="ardora.showcases.ais.space.AisFootprintMonitor.html">AisFootprintMonitor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Listen on both AIS channels without scheduling any transmissions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.space.AisSatelliteMonitor" href="ardora.showcases.ais.space.AisSatelliteMonitor.html">AisSatelliteMonitor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>The marker enables WGS84 visibility checks in <a title="ardora.physicallayer.wireless.vdes.VdeSatellitePathLoss" href="ardora.physicallayer.wireless.vdes.VdeSatellitePathLoss.html">VdeSatellitePathLoss</a>.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_ais_trafficdensity"> </span>
+<h2 class="subtitle">ardora.showcases.ais.trafficdensity</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.trafficdensity.AisTrafficDensity" href="ardora.showcases.ais.trafficdensity.AisTrafficDensity.html">AisTrafficDensity</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Varies the number of reporting vessels sharing two AIS channels. Enable detailed
+measurements to relate receiver observations to individual transmissions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.trafficdensity.AisTrafficDensityView" href="ardora.showcases.ais.trafficdensity.AisTrafficDensityView.html">AisTrafficDensityView</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds a canvas scene to the traffic density experiment for visual inspection of the
+fleet.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.trafficdensity.TrafficShore" href="ardora.showcases.ais.trafficdensity.TrafficShore.html">TrafficShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Allows the receiving antenna position to differ from the position reported by the shore
+station.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.trafficdensity.TrafficVessel" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html">TrafficVessel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Allows a vessel's antenna to follow a separate trajectory from the mobility used to
+generate AIS reports.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_ais_vesselmobility"> </span>
+<h2 class="subtitle">ardora.showcases.ais.vesselmobility</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase" href="ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase.html">AisVesselMobilityShowcase</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Displays vessel motion together with AIS information available at the selected
+receiver. Tooltips help compare current motion with the last received report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.vesselmobility.ChartedAisVesselMobilityShowcase" href="ardora.showcases.ais.vesselmobility.ChartedAisVesselMobilityShowcase.html">ChartedAisVesselMobilityShowcase</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds a geographic chart to the vessel motion and reporting display.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_ais_vesseltracking"> </span>
+<h2 class="subtitle">ardora.showcases.ais.vesseltracking</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase" href="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase.html">AisVesselTrackingShowcase</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Uses scheduled scenario events to exercise tracking as the receiver's observations of
+the fleet change over time.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_dtncollection"> </span>
+<h2 class="subtitle">ardora.showcases.dtncollection</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.dtncollection.DtnCollection" href="ardora.showcases.dtncollection.DtnCollection.html">DtnCollection</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Forwards records from a sensor through a bundle relay to a receiver. Contacts on
+successive hops can occur at different times.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.dtncollection.DtnCollectionApp" href="ardora.showcases.dtncollection.DtnCollectionApp.html">DtnCollectionApp</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects a local bundle endpoint to a protocol agent and a UDP convergence layer. The
+endpoint role selects production, consumption or relay-only operation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.dtncollection.InterruptedCollection" href="ardora.showcases.dtncollection.InterruptedCollection.html">InterruptedCollection</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Interrupt just the relay's bundle agent after the collection contact.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_janus_battery"> </span>
+<h2 class="subtitle">ardora.showcases.janus.battery</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.janus.battery.JanusBattery" href="ardora.showcases.janus.battery.JanusBattery.html">JanusBattery</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>The detector and decoder share one dedicated battery. The transmitting
+station has its own supply and the receiver radio represents the detector.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritime_canvas_underwater"> </span>
+<h2 class="subtitle">ardora.showcases.maritime.canvas.underwater</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritime.canvas.underwater.AcousticSurvey" href="ardora.showcases.maritime.canvas.underwater.AcousticSurvey.html">AcousticSurvey</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritime_canvas_vdes"> </span>
+<h2 class="subtitle">ardora.showcases.maritime.canvas.vdes</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritime.canvas.vdes.CoastalTraffic" href="ardora.showcases.maritime.canvas.vdes.CoastalTraffic.html">CoastalTraffic</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritime_osg_underwater"> </span>
+<h2 class="subtitle">ardora.showcases.maritime.osg.underwater</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritime.osg.underwater.OceanSurvey" href="ardora.showcases.maritime.osg.underwater.OceanSurvey.html">OceanSurvey</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritime_osg_vdes"> </span>
+<h2 class="subtitle">ardora.showcases.maritime.osg.vdes</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritime.osg.vdes.VdesRoadstead" href="ardora.showcases.maritime.osg.vdes.VdesRoadstead.html">VdesRoadstead</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Observe the existing harbor radios without adding any traffic to the channel.
+Disable the scene for a matched run with the same nodes and applications.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimecapstone"> </span>
+<h2 class="subtitle">ardora.showcases.maritimecapstone</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneDtnBuoy" href="ardora.showcases.maritimecapstone.CapstoneDtnBuoy.html">CapstoneDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneDtnShore" href="ardora.showcases.maritimecapstone.CapstoneDtnShore.html">CapstoneDtnShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneLocalizedRelay" href="ardora.showcases.maritimecapstone.CapstoneLocalizedRelay.html">CapstoneLocalizedRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneRangingAnchor" href="ardora.showcases.maritimecapstone.CapstoneRangingAnchor.html">CapstoneRangingAnchor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.MaritimeCapstoneContention" href="ardora.showcases.maritimecapstone.MaritimeCapstoneContention.html">MaritimeCapstoneContention</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.MaritimeCapstoneLocalizedVbf" href="ardora.showcases.maritimecapstone.MaritimeCapstoneLocalizedVbf.html">MaritimeCapstoneLocalizedVbf</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.MaritimeCapstoneMultiHop" href="ardora.showcases.maritimecapstone.MaritimeCapstoneMultiHop.html">MaritimeCapstoneMultiHop</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.MaritimeCapstoneNetwork" href="ardora.showcases.maritimecapstone.MaritimeCapstoneNetwork.html">MaritimeCapstoneNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.SmartOceanObservatory" href="ardora.showcases.maritimecapstone.SmartOceanObservatory.html">SmartOceanObservatory</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>The buoy gateway is attached to ship[0]'s VDE-SAT service. The sensor,
+vehicle and buoy transducers use a local Cartesian frame. The VDE radios
+use their own Earth-fixed coordinates, coupled only by the service gates.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimecapstone_access"> </span>
+<h2 class="subtitle">ardora.showcases.maritimecapstone.access</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.access.AdaptiveAccess" href="ardora.showcases.maritimecapstone.access.AdaptiveAccess.html">AdaptiveAccess</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimecapstone_delivery"> </span>
+<h2 class="subtitle">ardora.showcases.maritimecapstone.delivery</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.delivery.FeedbackObservatory" href="ardora.showcases.maritimecapstone.delivery.FeedbackObservatory.html">FeedbackObservatory</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Service links explicitly model reverse-path propagation. They do not model
+contention, radio reception, or battery consumption.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.delivery.RestartObservatory" href="ardora.showcases.maritimecapstone.delivery.RestartObservatory.html">RestartObservatory</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Interrupt the bundle agent independently of the UDP convergence layer.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimecooperation"> </span>
+<h2 class="subtitle">ardora.showcases.maritimecooperation</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeFleetFormation" href="ardora.showcases.maritimecooperation.CooperativeFleetFormation.html">CooperativeFleetFormation</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeFleetTasks" href="ardora.showcases.maritimecooperation.CooperativeFleetTasks.html">CooperativeFleetTasks</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeFormation" href="ardora.showcases.maritimecooperation.CooperativeFormation.html">CooperativeFormation</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeLocalization" href="ardora.showcases.maritimecooperation.CooperativeLocalization.html">CooperativeLocalization</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeSharedDock" href="ardora.showcases.maritimecooperation.CooperativeSharedDock.html">CooperativeSharedDock</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecooperation.CooperativeVehicles" href="ardora.showcases.maritimecooperation.CooperativeVehicles.html">CooperativeVehicles</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimegateway"> </span>
+<h2 class="subtitle">ardora.showcases.maritimegateway</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegateway.ChartedGateway" href="ardora.showcases.maritimegateway.ChartedGateway.html">ChartedGateway</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Displays an acoustic collection scene with a buoy forwarding observations to shore over
+Ethernet.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegateway.ChartedSurveyMobility" href="ardora.showcases.maritimegateway.ChartedSurveyMobility.html">ChartedSurveyMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Replays the survey track in the chart's scene coordinates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegateway.SurveyCollection" href="ardora.showcases.maritimegateway.SurveyCollection.html">SurveyCollection</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places a sensor and survey host on the same acoustic medium to study collection along a
+survey trajectory.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimegatewayjanus"> </span>
+<h2 class="subtitle">ardora.showcases.maritimegatewayjanus</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayjanus.JanusObservationGateway" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html">JanusObservationGateway</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Converts a received JANUS event into an observation for forwarding through the buoy to
+the shore sink.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimegatewayvde"> </span>
+<h2 class="subtitle">ardora.showcases.maritimegatewayvde</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway" href="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway.html">RecordedVdeTerGateway</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds an observation recorder to the terrestrial VDE gateway path for correlating source
+and sink records.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.VdeTerGateway" href="ardora.showcases.maritimegatewayvde.VdeTerGateway.html">VdeTerGateway</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Uses the acoustic-to-terrestrial VDE topology to study forwarding through a ship and a
+shore station.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimegatewayvde_adaptive"> </span>
+<h2 class="subtitle">ardora.showcases.maritimegatewayvde.adaptive</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveGroundBridge" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveGroundBridge.html">AdaptiveGroundBridge</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Accepts satellite deliveries over the ground connection and passes them to the local
+forwarding application.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation.html">AdaptiveObservation</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compares acoustic and optical ingress with UDP, terrestrial VDE and satellite VDE
+delivery to shore. The satellite path includes a two-second ground link after radio
+delivery.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite.html">AdaptiveSatellite</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Passes observations delivered by the satellite service to the modeled ground
+connection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSurfaceGateway" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSurfaceGateway.html">AdaptiveSurfaceGateway</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Exposes the gateway application's terrestrial and satellite service gates for
+connection to the vessel's two VDE MACs.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveVessel" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveVessel.html">AdaptiveVessel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects the external gateway application to terrestrial and satellite VDE services on
+the same vessel.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimegatewayvde_unified"> </span>
+<h2 class="subtitle">ardora.showcases.maritimegatewayvde.unified</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.unified.UnifiedObservation" href="ardora.showcases.maritimegatewayvde.unified.UnifiedObservation.html">UnifiedObservation</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds a scheduled BPv7 path to the adaptive observation comparison.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.unified.UnifiedShore" href="ardora.showcases.maritimegatewayvde.unified.UnifiedShore.html">UnifiedShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Direct UDP and bundle deliveries use separate observation sinks on this host.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.unified.UnifiedSurfaceGateway" href="ardora.showcases.maritimegatewayvde.unified.UnifiedSurfaceGateway.html">UnifiedSurfaceGateway</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>The same gateway queue can submit to either VDE MAC, UDP or the local bundle agent.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_maritimeswarm"> </span>
+<h2 class="subtitle">ardora.showcases.maritimeswarm</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.CollectionMobility" href="ardora.showcases.maritimeswarm.CollectionMobility.html">CollectionMobility</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>The paired experiment follows two straight tracks at constant depth.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.CooperativeCollection" href="ardora.showcases.maritimeswarm.CooperativeCollection.html">CooperativeCollection</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Reuse the scheduled acoustic collection path with a second station and AUV.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.MaritimeSwarmNetwork" href="ardora.showcases.maritimeswarm.MaritimeSwarmNetwork.html">MaritimeSwarmNetwork</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.SwarmDtnBuoy" href="ardora.showcases.maritimeswarm.SwarmDtnBuoy.html">SwarmDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.SwarmDtnShore" href="ardora.showcases.maritimeswarm.SwarmDtnShore.html">SwarmDtnShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_scheduledobservation"> </span>
+<h2 class="subtitle">ardora.showcases.scheduledobservation</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledBundleRelay" href="ardora.showcases.scheduledobservation.ScheduledBundleRelay.html">ScheduledBundleRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Stores received bundles for forwarding over a later contact.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledBundleShore" href="ardora.showcases.scheduledobservation.ScheduledBundleShore.html">ScheduledBundleShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Registers the shore observation sink with the local bundle agent for final delivery.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledObservation" href="ardora.showcases.scheduledobservation.ScheduledObservation.html">ScheduledObservation</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Traces a sensor record through underwater forwarding, a surface gateway and scheduled
+bundle contacts to shore. A separate medium carries the relay's ranging exchanges.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledRangingAnchor" href="ardora.showcases.scheduledobservation.ScheduledRangingAnchor.html">ScheduledRangingAnchor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Provides a fixed reference for the relay's acoustic ranging exchange on the dedicated
+ranging medium.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledRangingRelay" href="ardora.showcases.scheduledobservation.ScheduledRangingRelay.html">ScheduledRangingRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Combines a routing relay with a ranging endpoint and estimator. Enable live depth to
+feed the local solution into depth-based forwarding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledSurfaceHost" href="ardora.showcases.scheduledobservation.ScheduledSurfaceHost.html">ScheduledSurfaceHost</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects local underwater delivery to an observation gateway with a bundle agent and
+terrestrial VDE service gates.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_underwatermobility"> </span>
+<h2 class="subtitle">ardora.showcases.underwatermobility</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwatermobility.SurveyMission" href="ardora.showcases.underwatermobility.SurveyMission.html">SurveyMission</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Replays a survey vehicle's BonnMotion track without a communication stack so the
+trajectory can be inspected independently.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_underwatermobility_livepropulsion"> </span>
+<h2 class="subtitle">ardora.showcases.underwatermobility.livepropulsion</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey" href="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey.html">LivePropulsionSurvey</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Drives propulsion power from mission phase changes. Compare a completed sample with a
+dwell timeout to see how the departure path changes energy use.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwatermobility.livepropulsion.UnderwaterSampleCompletionTimer" href="ardora.showcases.underwatermobility.livepropulsion.UnderwaterSampleCompletionTimer.html">UnderwaterSampleCompletionTimer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Answers a sampling request after a configured delay so the mission can leave the
+sampling waypoint early.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_underwateroptical"> </span>
+<h2 class="subtitle">ardora.showcases.underwateroptical</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwateroptical.OpticalAcousticSurvey" href="ardora.showcases.underwateroptical.OpticalAcousticSurvey.html">OpticalAcousticSurvey</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds an acoustic path to the optical survey so the source can select between two
+underwater interfaces.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwateroptical.ThreeBearerSurvey" href="ardora.showcases.underwateroptical.ThreeBearerSurvey.html">ThreeBearerSurvey</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_underwaterranging"> </span>
+<h2 class="subtitle">ardora.showcases.underwaterranging</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.AcousticFusionStudy" href="ardora.showcases.underwaterranging.AcousticFusionStudy.html">AcousticFusionStudy</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.FusionVehicle" href="ardora.showcases.underwaterranging.FusionVehicle.html">FusionVehicle</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.RuntimeRangingAnchor" href="ardora.showcases.underwaterranging.RuntimeRangingAnchor.html">RuntimeRangingAnchor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Replies to the relay's measurement requests using the configured anchor identity and
+clock.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.RuntimeRangingRelay" href="ardora.showcases.underwaterranging.RuntimeRangingRelay.html">RuntimeRangingRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Estimates its position from acoustic exchanges and can supply the resulting depth to
+the local routing application.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.RuntimeRouting" href="ardora.showcases.underwaterranging.RuntimeRouting.html">RuntimeRouting</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compares depth-based forwarding with and without live range estimates. Separate
+acoustic media carry observations and ranging traffic.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_underwaterrouting"> </span>
+<h2 class="subtitle">ardora.showcases.underwaterrouting</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterrouting.MeasuredUnderwaterForwarder" href="ardora.showcases.underwaterrouting.MeasuredUnderwaterForwarder.html">MeasuredUnderwaterForwarder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Records cumulative application submissions and deliveries for the underwater routing
+comparison.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison" href="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison.html">UnderwaterRoutingComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places two potential relays between a source and sink on a common acoustic medium to
+compare relay selection and duplicate suppression.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_vdes"> </span>
+<h2 class="subtitle">ardora.showcases.vdes</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.VdesCoastalShowcase" href="ardora.showcases.vdes.VdesCoastalShowcase.html">VdesCoastalShowcase</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Uses the VDES harbor to compare coastal channel access, application-specific messages
+and terrestrial data transfers.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.VdesSatelliteShowcase" href="ardora.showcases.vdes.VdesSatelliteShowcase.html">VdesSatelliteShowcase</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Uses the satellite harbor to study satellite delivery and shared access with
+terrestrial VDE.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_vdes_aiscoexistence"> </span>
+<h2 class="subtitle">ardora.showcases.vdes.aiscoexistence</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.aiscoexistence.VdesAisReception" href="ardora.showcases.vdes.aiscoexistence.VdesAisReception.html">VdesAisReception</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Record AIS receptions at a vessel while it uses the other VDES services.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_vdes_constellation"> </span>
+<h2 class="subtitle">ardora.showcases.vdes.constellation</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationGateway" href="ardora.showcases.vdes.constellation.ConstellationGateway.html">ConstellationGateway</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationGroundIngress" href="ardora.showcases.vdes.constellation.ConstellationGroundIngress.html">ConstellationGroundIngress</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationGroundRelay" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html">ConstellationGroundRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Ground station hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and UDP CLA that buffers
+satellite-downlinked observations for scheduled delivery to shore.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationSatellite" href="ardora.showcases.vdes.constellation.ConstellationSatellite.html">ConstellationSatellite</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Satellite forwarding validated observations to a ground DTN relay.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationShore" href="ardora.showcases.vdes.constellation.ConstellationShore.html">ConstellationShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Coastal shore host hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and <a title="ardora.applications.maritimedtn.MarineDtnObservationSink" href="ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationVessel" href="ardora.showcases.vdes.constellation.ConstellationVessel.html">ConstellationVessel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.VdesConstellationDtn" href="ardora.showcases.vdes.constellation.VdesConstellationDtn.html">VdesConstellationDtn</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Two-satellite LEO VDE-SAT constellation demonstrating pass handover (sat[0] -&gt; sat[1]),
+multi-satellite 3D VDE-SAT arcs in <a title="ardora.visualizer.osg.scene.VdesOsgVisualizer" href="ardora.visualizer.osg.scene.VdesOsgVisualizer.html">VdesOsgVisualizer</a>, and BPv7 DTN store-and-forward
+delivery to shore.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_showcases_visualizer_canvas_maritime"> </span>
+<h2 class="subtitle">ardora.showcases.visualizer.canvas.maritime</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.visualizer.canvas.maritime.MaritimeSurvey" href="ardora.showcases.visualizer.canvas.maritime.MaritimeSurvey.html">MaritimeSurvey</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.visualizer.canvas.maritime.SurveyContact" href="ardora.showcases.visualizer.canvas.maritime.SurveyContact.html">SurveyContact</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_showcases_wireless_maritimepropagation"> </span>
+<h2 class="subtitle">ardora.showcases.wireless.maritimepropagation</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.wireless.maritimepropagation.MaritimeLinkRadio" href="ardora.showcases.wireless.maritimepropagation.MaritimeLinkRadio.html">MaritimeLinkRadio</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Records minimum desired signal power at the end of each reception for comparing
+propagation models.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.wireless.maritimepropagation.MaritimePropagation" href="ardora.showcases.wireless.maritimepropagation.MaritimePropagation.html">MaritimePropagation</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compares surface propagation models on a direct link between independently positioned
+antennas. The geographic coordinate system supplies the Earth reference.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_tutorials_maritime"> </span>
+<h2 class="subtitle">ardora.tutorials.maritime</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.Step1AcousticLink" href="ardora.tutorials.maritime.Step1AcousticLink.html">Step1AcousticLink</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Step 1: A single seabed sensor transmitting UDP datagrams over an
+analytical underwater acoustic channel to a surface buoy.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.Step2GatewayToShore" href="ardora.tutorials.maritime.Step2GatewayToShore.html">Step2GatewayToShore</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Step 2: Add a coastal shore station over Ethernet and introduce the
+structured <a title="ardora.applications.maritime.MarineObservationSource" href="ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> -&gt; <a title="ardora.applications.maritime.MarineObservationGateway" href="ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> -&gt;
+<a title="ardora.applications.maritime.MarineObservationSink" href="ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a> application pipeline.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.Step3HybridOpticalAcoustic" href="ardora.tutorials.maritime.Step3HybridOpticalAcoustic.html">Step3HybridOpticalAcoustic</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Step 3: Add a short-range blue-green <a title="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html">OpticalRadioMedium</a> alongside the
+acoustic channel for adaptive dual-interface selection and grounded
+radio energy accounting.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.Step4DtnScheduledDelivery" href="ardora.tutorials.maritime.Step4DtnScheduledDelivery.html">Step4DtnScheduledDelivery</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Step 4: Replace the simple buoy and shore hosts with DTN-capable nodes
+that store observations as BPv7 bundles until the next shore contact.
+The sensor still uses adaptive optical/acoustic ingress.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.Step5Osg3dVisualization" href="ardora.tutorials.maritime.Step5Osg3dVisualization.html">Step5Osg3dVisualization</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Step 5: Attach <a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a> with acoustic wavefronts, directional
+blue-green optical beam cones, and amber DTN transfer arcs.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.TutorialDtnBuoy" href="ardora.tutorials.maritime.TutorialDtnBuoy.html">TutorialDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Surface gateway host pairing <a title="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway" href="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> with a local
+BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and UDP convergence layer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.TutorialDtnShore" href="ardora.tutorials.maritime.TutorialDtnShore.html">TutorialDtnShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Coastal shore host hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a>, UDP convergence
+layer, and <a title="ardora.applications.maritimedtn.MarineDtnObservationSink" href="ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a> alongside an ordinary UDP sink.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_validation_acoustic"> </span>
+<h2 class="subtitle">ardora.validation.acoustic</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.validation.acoustic.AcousticPerValidation" href="ardora.validation.acoustic.AcousticPerValidation.html">AcousticPerValidation</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<span id="ardora_visualizer_base"> </span>
+<h2 class="subtitle">ardora.visualizer.base</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.base.MaritimeVisualizerBase" href="ardora.visualizer.base.MaritimeVisualizerBase.html">MaritimeVisualizerBase</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Tracks mobility notifications in a rectangular volume below surfaceZ.
+The first matching <a class="externaltype" title="inet.mobility.contract.IMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.contract.IMobility.html">IMobility</a> module path filter selects the contact role.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_visualizer_canvas_ais"> </span>
+<h2 class="subtitle">ardora.visualizer.canvas.ais</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.ais.AisVesselTooltipVisualizer" href="ardora.visualizer.canvas.ais.AisVesselTooltipVisualizer.html">AisVesselTooltipVisualizer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Shows each vessel's current motion beside its last position report at a receiver.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_visualizer_canvas_scene"> </span>
+<h2 class="subtitle">ardora.visualizer.canvas.scene</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">MaritimeCanvasVisualizer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Orthographic water column on a dedicated 1100 x 740 canvas. The three
+axes are scaled independently. Positions outside the volume are hidden.
+Filters match <a class="externaltype" title="inet.mobility.contract.IMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.contract.IMobility.html">IMobility</a> module paths in the subject subtree, in the order
+below. Tracks follow mobilityStateChanged notifications.</p>
+</td>
+   </tr>
+</table>
+<span id="ardora_visualizer_osg_scene"> </span>
+<h2 class="subtitle">ardora.visualizer.osg.scene</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.MaritimeOsgVisualizer" href="ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>A trackball scene with animated water and an illustrative seabed.
+The eye offset is relative to the survey center or the followed contact.
+With startWithOverview, the initial view uses the volume dimensions
+and approaches the configured offset only when following a contact.
+Use one scene owner per OSG canvas.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.osg.scene.VdesOsgVisualizer" href="ardora.visualizer.osg.scene.VdesOsgVisualizer.html">VdesOsgVisualizer</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Renders the ship and shore stations of <a title="ardora.showcases.maritime.osg.vdes.VdesRoadstead" href="ardora.showcases.maritime.osg.vdes.VdesRoadstead.html">VdesRoadstead</a>. A pulsing ring marks
+a transmission. A directed arc with a midpoint arrowhead marks a completed
+radio reception; VDE-TER data arcs arch higher and brighter than control
+arcs, overheard unicast VDE-TER receptions are dimmed, and corrupted
+receptions are shown in coral-red. Endpoints track moving contacts and
+effects persist for a short display interval in simulation time.</p>
+</td>
+   </tr>
+</table>
+<span id="ned"> </span>
+<h2 class="subtitle">ned</h2>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ned.DatarateChannel" href="ned.DatarateChannel.html">DatarateChannel</a></td>
+      <td><i>channel</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ned.DelayChannel" href="ned.DelayChannel.html">DelayChannel</a></td>
+      <td><i>channel</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ned.IBidirectionalChannel" href="ned.IBidirectionalChannel.html">IBidirectionalChannel</a></td>
+      <td><i>module&nbsp;interface</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ned.IdealChannel" href="ned.IdealChannel.html">IdealChannel</a></td>
+      <td><i>channel</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ned.IUnidirectionalChannel" href="ned.IUnidirectionalChannel.html">IUnidirectionalChannel</a></td>
+      <td><i>module&nbsp;interface</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

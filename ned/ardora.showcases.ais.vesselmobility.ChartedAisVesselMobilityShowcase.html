@@ -1,0 +1,1523 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>ChartedAisVesselMobilityShowcase</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">ChartedAisVesselMobilityShowcase</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_ais_vesselmobility">ardora.showcases.ais.vesselmobility</a></p>
+<h2 class="comptitle" style="float: left;">ChartedAisVesselMobilityShowcase</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+
+<p>Adds a geographic chart to the vessel motion and reporting display.</p>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase" href="ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase.html">AisVesselMobilityShowcase</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Displays vessel motion together with AIS information available at the selected
+receiver. Tooltips help compare current motion with the last received report.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>fleetSize</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Number of vessels in the simulated fleet.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=840,460,#3e7891</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.ais.AisRadioMedium" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{stateStr}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td>string</td>
+      <td>"UP"</td>
+      <td>
+<p>TODO @signal, @statistic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.vesselName</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Name carried in the vessel's static reports.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.callSign</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.destination</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Voyage destination text carried in the voyage report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.shipType</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Encoded AIS ship and cargo type.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.navigationStatus</td>
+      <td>int</td>
+      <td>15</td>
+      <td>
+<p>Encoded AIS navigational status. Code 15 denotes undefined status.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.rateOfTurn</td>
+      <td>int</td>
+      <td>-128</td>
+      <td>
+<p>Encoded Annex 7 rate of turn, -128 means unavailable.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.dimensions</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Packed Annex 7 reference point, Figure 38.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.positionFixingDevice</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>AIS code for the positioning device. Zero indicates an unspecified device.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.manufacturerId</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Packed 42-bit manufacturer identifier from Annex 7 Table 78.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.reportingModule</td>
+      <td>string</td>
+      <td>"^.reporting"</td>
+      <td>
+<p>Path to the local AIS reporting module.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.staleAfter</td>
+      <td>double</td>
+      <td>30s</td>
+      <td>
+<p>Age of the last valid position at which the tracker marks it stale.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.expireAfter</td>
+      <td>double</td>
+      <td>180s</td>
+      <td>
+<p>Position age at which prediction stops and freshness becomes expired.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.retentionTime</td>
+      <td>double</td>
+      <td>1800s</td>
+      <td>
+<p>Remove vessel history after this long without a dynamic or static report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.predictionMode</td>
+      <td>string</td>
+      <td>"none"</td>
+      <td>
+<p>Optionally extrapolate the last valid fix using reported speed and course.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.predictionHorizon</td>
+      <td>double</td>
+      <td>60s</td>
+      <td>
+<p>Maximum time to extrapolate from the last fix, subject to expiry.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.profile</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Station access profile controlling report scheduling and channel use.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.reportingModule</td>
+      <td>string</td>
+      <td>"^.reporting"</td>
+      <td>
+<p>Path to the local AIS reporting module.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.radioPortModule</td>
+      <td>string</td>
+      <td>"^.radio"</td>
+      <td>
+<p>Scripted stations resolve listening radios through this port's receiveOut gates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.transmissionCoordinatorModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional path to the coordinator. Empty selects standalone AIS operation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.directUtc</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> profile.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.receiveBinaryBroadcasts</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> CS.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.preferReservedBroadcastAccess</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 when eligible.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.initialPhase</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Simulation time corresponding to initialSlot without direct UTC synchronization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.initialSlot</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local slot index at initialPhase before synchronization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreSlot</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>First fixed synchronization slot in the frame.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreReservations</td>
+      <td>xml</td>
+      <td>xml("<reservations/>")</td>
+      <td>
+<p>Additional channel, slot, count, increment and lifetime blocks.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreCommands</td>
+      <td>xml</td>
+      <td>xml("<commands/>")</td>
+      <td>
+<p>Command time, channel and logical AIS payload.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{stateStr}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td>string</td>
+      <td>"UP"</td>
+      <td>
+<p>TODO @signal, @statistic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.vesselName</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Name carried in the vessel's static reports.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.callSign</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.destination</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Voyage destination text carried in the voyage report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.shipType</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Encoded AIS ship and cargo type.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.navigationStatus</td>
+      <td>int</td>
+      <td>15</td>
+      <td>
+<p>Encoded AIS navigational status. Code 15 denotes undefined status.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.rateOfTurn</td>
+      <td>int</td>
+      <td>-128</td>
+      <td>
+<p>Encoded Annex 7 rate of turn, -128 means unavailable.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.dimensions</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Packed Annex 7 reference point, Figure 38.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.positionFixingDevice</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>AIS code for the positioning device. Zero indicates an unspecified device.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.manufacturerId</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Packed 42-bit manufacturer identifier from Annex 7 Table 78.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.reportingModule</td>
+      <td>string</td>
+      <td>"^.reporting"</td>
+      <td>
+<p>Path to the local AIS reporting module.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.staleAfter</td>
+      <td>double</td>
+      <td>30s</td>
+      <td>
+<p>Age of the last valid position at which the tracker marks it stale.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.expireAfter</td>
+      <td>double</td>
+      <td>180s</td>
+      <td>
+<p>Position age at which prediction stops and freshness becomes expired.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.retentionTime</td>
+      <td>double</td>
+      <td>1800s</td>
+      <td>
+<p>Remove vessel history after this long without a dynamic or static report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.predictionMode</td>
+      <td>string</td>
+      <td>"none"</td>
+      <td>
+<p>Optionally extrapolate the last valid fix using reported speed and course.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.predictionHorizon</td>
+      <td>double</td>
+      <td>60s</td>
+      <td>
+<p>Maximum time to extrapolate from the last fix, subject to expiry.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.profile</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Station access profile controlling report scheduling and channel use.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.reportingModule</td>
+      <td>string</td>
+      <td>"^.reporting"</td>
+      <td>
+<p>Path to the local AIS reporting module.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.radioPortModule</td>
+      <td>string</td>
+      <td>"^.radio"</td>
+      <td>
+<p>Scripted stations resolve listening radios through this port's receiveOut gates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.transmissionCoordinatorModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional path to the coordinator. Empty selects standalone AIS operation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.directUtc</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> profile.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.receiveBinaryBroadcasts</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> CS.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.preferReservedBroadcastAccess</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 when eligible.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.initialPhase</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Simulation time corresponding to initialSlot without direct UTC synchronization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.initialSlot</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local slot index at initialPhase before synchronization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreSlot</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>First fixed synchronization slot in the frame.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreReservations</td>
+      <td>xml</td>
+      <td>xml("<reservations/>")</td>
+      <td>
+<p>Additional channel, slot, count, increment and lifetime blocks.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreCommands</td>
+      <td>xml</td>
+      <td>xml("<commands/>")</td>
+      <td>
+<p>Command time, channel and logical AIS payload.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.tags</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Tag added to each visualization for disambiguation in the runtime environment</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.physicalEnvironmentModule</td>
+      <td>string</td>
+      <td>"physicalEnvironment"</td>
+      <td>
+<p>The physical environment module, refers to a top-level submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.networkNodeVisualizerModule</td>
+      <td>string</td>
+      <td>"^.networkNodeVisualizer"</td>
+      <td>
+<p>The network node visualizer, refers to a sibling submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.axisLength</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Length of x, y, and z axes, no axis by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.animationSpeed</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Always active animation speed independent of any visualization, the value must be in the range (0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMinX</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of x coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMinY</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of y coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMinZ</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of z coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMaxX</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of x coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMaxY</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of y coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMaxZ</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of z coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.zIndex</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Determines the drawing order of figures relative to other visualizers</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.viewAngle</td>
+      <td>string</td>
+      <td>"x right y down z out"</td>
+      <td>
+<p>View angle is either</p>
+  <ul><li>a valid combination of the words: x, y, z, left/right, up/down, in/out or</li>
+  <li>one of isometric, isometricN (where 0 &lt;= N &lt; 48)</li>
+  <li>3 rotation angles and leftHanded/rightHanded</li></ul>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.viewScale</td>
+      <td>string</td>
+      <td>"0.38 0.38"</td>
+      <td>
+<p>The 2D scale is applied after the view projection</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.viewTranslation</td>
+      <td>string</td>
+      <td>"40 75"</td>
+      <td>
+<p>The 2D translation is applied after the view projection</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.descriptionFigure</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>If not empty, it should be the name of a text figure; it will display the active configuration's description</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.tags</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Tag added to each visualization for disambiguation in the runtime environment</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.networkNodeVisualizerModule</td>
+      <td>string</td>
+      <td>"^.networkNodeVisualizer"</td>
+      <td>
+<p>The network node visualizer module, refers to a sibling submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.displayMobility</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Display mobility, enabled by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.animationSpeed</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Animation speed while objects are moving around, value must be in the range (0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.moduleFilter</td>
+      <td>string</td>
+      <td>"**.mobility"</td>
+      <td>
+<p>Which mobilities are considered, matches all mobilities by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.displayPositions</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Display a circle indicating the current position, disabled by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.positionCircleRadius</td>
+      <td>double</td>
+      <td>4</td>
+      <td>
+<p>Radius of the circle</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.positionCircleLineWidth</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Line width of the circle</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.positionCircleLineColor</td>
+      <td>string</td>
+      <td>"dark"</td>
+      <td>
+<p>Position circle line color is a list of colors or a color group name (e.g. dark, light), a set of dark colors by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.positionCircleFillColor</td>
+      <td>string</td>
+      <td>"dark"</td>
+      <td>
+<p>Position circle fill color is a list of colors or a color group name (e.g. dark, light), a set of dark colors by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.displayOrientations</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Display a 3D cone indicating the current orientation, disabled by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.orientationPieRadius</td>
+      <td>double</td>
+      <td>32</td>
+      <td>
+<p>On-screen radius of the orientation cone, in pixels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.orientationPieSize</td>
+      <td>double</td>
+      <td>0.2</td>
+      <td>
+<p>Full opening angle of the orientation cone as a fraction of a full circle (the half-angle is pi*orientationPieSize radians); must be in the open interval (0, 0.5)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.orientationPieOpacity</td>
+      <td>double</td>
+      <td>0.25</td>
+      <td>
+<p>Opacity of the orientation cone</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.orientationLineColor</td>
+      <td>string</td>
+      <td>"black"</td>
+      <td>
+<p>Orientation line color, black by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.orientationLineStyle</td>
+      <td>string</td>
+      <td>"solid"</td>
+      <td>
+<p>Orientation line style (solid, dashed, dotted)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.orientationLineWidth</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Orientation line width</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.orientationFillColorUp</td>
+      <td>string</td>
+      <td>"blue"</td>
+      <td>
+<p>Fill color of the orientation base disc when the cone points up (toward the viewer); empty means the disc is not filled</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.orientationFillColorDown</td>
+      <td>string</td>
+      <td>"red"</td>
+      <td>
+<p>Fill color of the orientation base disc when the cone points down (away from the viewer); empty means the disc is not filled</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.displayVelocities</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Display an arrow indicating the current velocity, disabled by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.velocityArrowScale</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Velocity scaling factor to pixels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.velocityLineColor</td>
+      <td>string</td>
+      <td>"black"</td>
+      <td>
+<p>Velocity line color, black by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.velocityLineStyle</td>
+      <td>string</td>
+      <td>"solid"</td>
+      <td>
+<p>Velocity line style (solid, dashed, dotted)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.velocityLineWidth</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Velocity line width</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.velocityProjection</td>
+      <td>string</td>
+      <td>"projected"</td>
+      <td>
+<p>How the velocity arrow is projected on an equirectangular map: "projected" applies the full equirectangular distortion; "trueLength" uses the map heading (sheared direction) at true length; "isometric" preserves true heading and length. No effect without a geographic/equirectangular projection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.orientationProjection</td>
+      <td>string</td>
+      <td>"projected"</td>
+      <td>
+<p>How the orientation cone is projected on an equirectangular map: "projected" shears the base disc per the equirectangular distortion; "isometric" preserves true heading and length (the base disc stays circular); "trueLength" uses the map heading at true length. No effect without a geographic/equirectangular projection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.displayMovementTrails</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Display a line along the recent path of mobilities, disabled by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.movementTrailLineColor</td>
+      <td>string</td>
+      <td>"dark"</td>
+      <td>
+<p>Movement trail line color is a list of colors or a color group name (e.g. dark, light), a set of dark colors by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.movementTrailLineStyle</td>
+      <td>string</td>
+      <td>"solid"</td>
+      <td>
+<p>Movement trail line style (solid, dashed, dotted)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.movementTrailLineWidth</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Movement trail line width</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.trailLength</td>
+      <td>int</td>
+      <td>100</td>
+      <td>
+<p>Number of sections in the trail</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.movementTrailSegmentHideThreshold</td>
+      <td>double</td>
+      <td>inf</td>
+      <td>
+<p>Trail segments longer than this many pixels (e.g. a node wrapping across the map on an equirectangular projection) are treated as discontinuities and hidden, so the trail shows as disjoint pieces; the default (positive infinity) hides nothing</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.mobility.MobilityCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.mobility.MobilityCanvasVisualizer.html">mobilityVisualizer</a>.zIndex</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Determines the drawing order of figures relative to other visualizers</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.ais.AisVesselTooltipVisualizer" href="ardora.visualizer.canvas.ais.AisVesselTooltipVisualizer.html">vesselTooltipVisualizer</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.visualizer.canvas.ais.AisVesselTooltipVisualizer" href="ardora.visualizer.canvas.ais.AisVesselTooltipVisualizer.html">vesselTooltipVisualizer</a>.trackerModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional tracker supplying position freshness and prediction.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.ISceneVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.ISceneVisualizer.html">sceneVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.ISceneVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.ISceneVisualizer.html">sceneVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IPhysicalEnvironmentVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IPhysicalEnvironmentVisualizer.html">physicalEnvironmentVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IPhysicalEnvironmentVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IPhysicalEnvironmentVisualizer.html">physicalEnvironmentVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.INetworkNodeVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.INetworkNodeVisualizer.html">networkNodeVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.INetworkNodeVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.INetworkNodeVisualizer.html">networkNodeVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.INetworkConnectionVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.INetworkConnectionVisualizer.html">networkConnectionVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.INetworkConnectionVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.INetworkConnectionVisualizer.html">networkConnectionVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IMobilityVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IMobilityVisualizer.html">mobilityVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IMobilityVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IMobilityVisualizer.html">mobilityVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IStatisticVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IStatisticVisualizer.html">statisticVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IStatisticVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IStatisticVisualizer.html">statisticVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IInfoVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IInfoVisualizer.html">infoVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IInfoVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IInfoVisualizer.html">infoVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IEnergyStorageVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IEnergyStorageVisualizer.html">energyStorageVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IEnergyStorageVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IEnergyStorageVisualizer.html">energyStorageVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IMediumVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IMediumVisualizer.html">mediumVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IMediumVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IMediumVisualizer.html">mediumVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.ITracingObstacleLossVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.ITracingObstacleLossVisualizer.html">obstacleLossVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.ITracingObstacleLossVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.ITracingObstacleLossVisualizer.html">obstacleLossVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IPacketDropVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IPacketDropVisualizer.html">packetDropVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IPacketDropVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IPacketDropVisualizer.html">packetDropVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IPacketFlowVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IPacketFlowVisualizer.html">packetFlowVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IPacketFlowVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IPacketFlowVisualizer.html">packetFlowVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IQueueVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IQueueVisualizer.html">queueVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IQueueVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IQueueVisualizer.html">queueVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGateScheduleVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGateScheduleVisualizer.html">gateScheduleVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGateScheduleVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGateScheduleVisualizer.html">gateScheduleVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IRadioVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IRadioVisualizer.html">radioVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IRadioVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IRadioVisualizer.html">radioVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IPhysicalLinkVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IPhysicalLinkVisualizer.html">physicalLinkVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IPhysicalLinkVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IPhysicalLinkVisualizer.html">physicalLinkVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IInterfaceTableVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IInterfaceTableVisualizer.html">interfaceTableVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IInterfaceTableVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IInterfaceTableVisualizer.html">interfaceTableVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IDataLinkVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IDataLinkVisualizer.html">dataLinkVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IDataLinkVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IDataLinkVisualizer.html">dataLinkVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.ILinkBreakVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.ILinkBreakVisualizer.html">linkBreakVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.ILinkBreakVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.ILinkBreakVisualizer.html">linkBreakVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IIeee80211Visualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IIeee80211Visualizer.html">ieee80211Visualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IIeee80211Visualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IIeee80211Visualizer.html">ieee80211Visualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.INetworkRouteVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.INetworkRouteVisualizer.html">networkRouteVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.INetworkRouteVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.INetworkRouteVisualizer.html">networkRouteVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IRoutingTableVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IRoutingTableVisualizer.html">routingTableVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IRoutingTableVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IRoutingTableVisualizer.html">routingTableVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.ITransportRouteVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.ITransportRouteVisualizer.html">transportRouteVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.ITransportRouteVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.ITransportRouteVisualizer.html">transportRouteVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.ITransportConnectionVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.ITransportConnectionVisualizer.html">transportConnectionVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.ITransportConnectionVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.ITransportConnectionVisualizer.html">transportConnectionVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IFailureProtectionConfigurationVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IFailureProtectionConfigurationVisualizer.html">failureProtectionConfigurationVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IFailureProtectionConfigurationVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IFailureProtectionConfigurationVisualizer.html">failureProtectionConfigurationVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IStreamRedundancyConfigurationVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IStreamRedundancyConfigurationVisualizer.html">streamRedundancyConfigurationVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IStreamRedundancyConfigurationVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IStreamRedundancyConfigurationVisualizer.html">streamRedundancyConfigurationVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoMapVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoMapVisualizer.html">geoMapVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoMapVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoMapVisualizer.html">geoMapVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoSkyViewVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoSkyViewVisualizer.html">geoSkyViewVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoSkyViewVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoSkyViewVisualizer.html">geoSkyViewVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.mapVisualizer</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Adds a geographic chart to the vessel motion and reporting display.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ChartedAisVesselMobilityShowcase</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisVesselMobilityShowcase</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">mapCredit</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">label</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;Chart &copy; OpenSeaMap (CC BY-SA 2.0) &middot; Map data &copy; OpenStreetMap contributors (ODbL, openstreetmap.org/copyright)&quot;</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">nw</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">halo</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">zIndex</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">visualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">IntegratedCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+                </span><span style="color: #1a1a1a; ">sceneVisualizer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">mobilityVisualizer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=2050,300&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+}
+</span></pre>
+File: <a href="showcases-ais-vesselmobility-ChartedAisVesselMobilityShowcase.ned.html">showcases/ais/vesselmobility/ChartedAisVesselMobilityShowcase.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

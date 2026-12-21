@@ -1,0 +1,661 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>VdeTerMac</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">VdeTerMac</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_linklayer_vdes_ter">ardora.linklayer.vdes.ter</a></p>
+<h2 class="comptitle" style="float: left;">VdeTerMac</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #ff000040;">
+    <span class="mdl-chip__text">simple module</span>
+</span><div style="clear: both;"/>
+
+<p>Runs the terrestrial VDE service at a ship or shore station. Shore bulletins define
+coverage, access limits and slot use. A ship needs an applicable bulletin permitting
+transmission. The fixture role accepts scripted traffic for isolated tests.</p>
+<h3 class="subtitle">Used in compound modules</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneDtnBuoy" href="ardora.showcases.maritimecapstone.CapstoneDtnBuoy.html">CapstoneDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationGateway" href="ardora.showcases.vdes.constellation.ConstellationGateway.html">ConstellationGateway</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationGroundRelay" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html">ConstellationGroundRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Ground station hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and UDP CLA that buffers
+satellite-downlinked observations for scheduled delivery to shore.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledSurfaceHost" href="ardora.showcases.scheduledobservation.ScheduledSurfaceHost.html">ScheduledSurfaceHost</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects local underwater delivery to an observation gateway with a bundle agent and
+terrestrial VDE service gates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.SwarmDtnBuoy" href="ardora.showcases.maritimeswarm.SwarmDtnBuoy.html">SwarmDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.TutorialDtnBuoy" href="ardora.tutorials.maritime.TutorialDtnBuoy.html">TutorialDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Surface gateway host pairing <a title="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway" href="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> with a local
+BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and UDP convergence layer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">VdesVessel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+Enable each VDE service before adding its application. For each enabled application
+set the corresponding submodule typename. Use a common UTC epoch across all
+participating stations.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.SimpleModule.html">SimpleModule</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Base module for all INET simple modules.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>role</td>
+      <td>string</td>
+      <td>"fixture"</td>
+      <td>
+<p>Select scripted test operation, vessel access or shore control.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>utcEpochSeconds</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Unix seconds at simulation time zero. Use a common value across stations.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>stationId</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local station identifier used in VDE exchanges.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>reportingModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Path to the local IAisMotionProvider, normally <a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">AisReporting</a>.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>transmissionCoordinatorModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Path to the station coordinator that arbitrates shared radio equipment.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>radioPortModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Path to the service's transmitter and receiver assembly.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>maximumArrivalMargin</td>
+      <td>double</td>
+      <td>1ms</td>
+      <td>
+<p>Allowance for propagation and reception timing beyond a scheduled transmission.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>protectBbsc</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Protect bulletin board signaling reception during channel access.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinLeg</td>
+      <td>string</td>
+      <td>"lower"</td>
+      <td>
+<p>Frequency band on which the shore controller advertises the bulletin.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinIntervalFrames</td>
+      <td>int</td>
+      <td>25</td>
+      <td>
+<p>Number of terrestrial frames between bulletin broadcasts, at least two.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinFrameOffset</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Frame offset within the broadcast period. Use -1 to leave the phase unconstrained.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinFirstPosition</td>
+      <td>int</td>
+      <td>2</td>
+      <td>
+<p>First bulletin slot position within the TDMA channel, from 0 to 2.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>firstAscPosition</td>
+      <td>int</td>
+      <td>3</td>
+      <td>
+<p>First permitted announcement slot position, from 3 to 14.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>lastAscPosition</td>
+      <td>int</td>
+      <td>14</td>
+      <td>
+<p>Last permitted announcement slot position, inclusive.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>controllerId</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Controller identity advertised by this shore station.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinVersion</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Version identifying the advertised terrestrial channel plan.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinStartSeconds</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>UTC seconds since 2000-01-01. Use -1 for the current modeled UTC second.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinLifetimeMinutes</td>
+      <td>int</td>
+      <td>5</td>
+      <td>
+<p>Duration of bulletin validity in minutes from its start time.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinRacInterval</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Lower-band random access interval in groups of six slots. Zero selects the default.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinShortDataLimit</td>
+      <td>int</td>
+      <td>8</td>
+      <td>
+<p>Advertised lower-band short data quota, from 0 to 127.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinMobileTransmit</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Allow mobile transmissions on the lower band.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>duplex</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Advertise separate lower and upper band resources.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>sharingSimplex</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select the simplex layout supporting shared channel use.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>monitorForSatelliteSharing</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Track terrestrial occupancy for satellite access decisions.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>adaptiveMode</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Enable link quality feedback for data mode selection.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinUpperRacInterval</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Upper-band random access interval in groups of six slots. Zero selects the default.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinUpperShortDataLimit</td>
+      <td>int</td>
+      <td>8</td>
+      <td>
+<p>Advertised upper-band short data quota, from 0 to 127.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinUpperMobileTransmit</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Allow mobile transmissions on the upper band.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinWest</td>
+      <td>int</td>
+      <td>-108000</td>
+      <td>
+<p>Western longitude limit in units of 1/600 degree, east positive.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinEast</td>
+      <td>int</td>
+      <td>108000</td>
+      <td>
+<p>Eastern longitude limit in units of 1/600 degree, east positive.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinSouth</td>
+      <td>int</td>
+      <td>-54000</td>
+      <td>
+<p>Southern latitude limit in units of 1/600 degree, north positive.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinNorth</td>
+      <td>int</td>
+      <td>54000</td>
+      <td>
+<p>Northern latitude limit in units of 1/600 degree, north positive.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinPriority</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Priority field for selecting among overlapping bulletins, from 0 to 3.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>allocationDelay</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Frames from a grant to activation of the assigned resources, from 1 to 255.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>uplinkLanes</td>
+      <td>int</td>
+      <td>5</td>
+      <td>
+<p>Number of terrestrial TDMA lanes available for uplink assignment.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>firstAllocationLane</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>First uplink lane considered by the shore allocator, numbered from one.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>reuseFreeDataForRac</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Permit random access in eligible unoccupied data slots.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>transmitPower</td>
+      <td>double</td>
+      <td>12.5W</td>
+      <td>
+<p>RF power requested for outgoing frames.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>vdes::ter::VdeTerMac</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=maritime/tdma_mac</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>appIn</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Local application binding and transmission requests.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>appOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Return service results and incoming application data.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>scriptedIn</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Inject transmissions from a scenario driver.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>radioIn [ ]</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Ship and shore stations connect lower and upper data radios at 0 and 1, followed by bulletin radios.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>radioOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Packets submitted for radio transmission.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>decodedOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Decoded terrestrial messages for external observation.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>relayOutcome</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>VDE service result code for a relayed segment.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Runs the terrestrial VDE service at a ship or shore station. Shore bulletins define
+// coverage, access limits and slot use. A ship needs an applicable bulletin permitting
+// transmission. The fixture role accepts scripted traffic for isolated tests.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">VdeTerMac</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SimpleModule</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">role</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@enum</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;fixture&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;ship&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;shore&quot;</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;fixture&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Select scripted test operation, vessel access or shore control.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">utcEpochSeconds</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Unix seconds at simulation time zero. Use a common value across stations.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">stationId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Local station identifier used in VDE exchanges.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reportingModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the local IAisMotionProvider, normally AisReporting.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmissionCoordinatorModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the station coordinator that arbitrates shared radio equipment.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioPortModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the service's transmitter and receiver assembly.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maximumArrivalMargin</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Allowance for propagation and reception timing beyond a scheduled transmission.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">protectBbsc</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Protect bulletin board signaling reception during channel access.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinLeg</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@enum</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;lower&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;upper&quot;</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;lower&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frequency band on which the shore controller advertises the bulletin.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinIntervalFrames</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Number of terrestrial frames between bulletin broadcasts, at least two.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinFrameOffset</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frame offset within the broadcast period. Use -1 to leave the phase unconstrained.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinFirstPosition</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// First bulletin slot position within the TDMA channel, from 0 to 2.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">firstAscPosition</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// First permitted announcement slot position, from 3 to 14.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lastAscPosition</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">14</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Last permitted announcement slot position, inclusive.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">controllerId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Controller identity advertised by this shore station.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinVersion</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Version identifying the advertised terrestrial channel plan.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinStartSeconds</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// UTC seconds since 2000-01-01. Use -1 for the current modeled UTC second.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinLifetimeMinutes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Duration of bulletin validity in minutes from its start time.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinRacInterval</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Lower-band random access interval in groups of six slots. Zero selects the default.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinShortDataLimit</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Advertised lower-band short data quota, from 0 to 127.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinMobileTransmit</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Allow mobile transmissions on the lower band.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">duplex</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Advertise separate lower and upper band resources.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sharingSimplex</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Select the simplex layout supporting shared channel use.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">monitorForSatelliteSharing</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Track terrestrial occupancy for satellite access decisions.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">adaptiveMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Enable link quality feedback for data mode selection.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinUpperRacInterval</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Upper-band random access interval in groups of six slots. Zero selects the default.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinUpperShortDataLimit</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Advertised upper-band short data quota, from 0 to 127.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinUpperMobileTransmit</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Allow mobile transmissions on the upper band.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinWest</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">108000</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Western longitude limit in units of 1/600 degree, east positive.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinEast</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">108000</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Eastern longitude limit in units of 1/600 degree, east positive.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinSouth</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">54000</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Southern latitude limit in units of 1/600 degree, north positive.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinNorth</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">54000</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Northern latitude limit in units of 1/600 degree, north positive.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinPriority</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Priority field for selecting among overlapping bulletins, from 0 to 3.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">allocationDelay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frames from a grant to activation of the assigned resources, from 1 to 255.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">uplinkLanes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Number of terrestrial TDMA lanes available for uplink assignment.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">firstAllocationLane</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// First uplink lane considered by the shore allocator, numbered from one.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reuseFreeDataForRac</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Permit random access in eligible unoccupied data slots.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmitPower</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">) </span><span style="color: #1a1a1a; font-weight: bold; ">@mutable</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">12</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// RF power requested for outgoing frames.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">relayOutcome</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// VDE service result code for a relayed segment.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">vdes</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">ter</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">VdeTerMac</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/tdma_mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">appIn</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Local application binding and transmission requests.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">appOut</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Return service results and incoming application data.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">scriptedIn</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Inject transmissions from a scenario driver.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">[]; </span><span style="color: #a9a9a9; font-style: italic; ">// Ship and shore stations connect lower and upper data radios at 0 and 1, followed by bulletin radios.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Packets submitted for radio transmission.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">decodedOut</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Decoded terrestrial messages for external observation.
+</span><span style="color: #1a1a1a; font-style: italic; ">}
+</span></pre>
+File: <a href="src-ardora-linklayer-vdes-ter-VdeTerMac.ned.html">src/ardora/linklayer/vdes/ter/VdeTerMac.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

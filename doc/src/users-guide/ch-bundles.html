@@ -1,0 +1,697 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="Marine observations and gateways" href="ch-observations.html"><link rel="prev" title="Underwater acoustic communication and JANUS" href="ch-janus.html">
+        <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
+
+    <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Delay-tolerant bundle delivery - ARDORA documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  --color-brand-primary: #005c88;
+  --color-brand-content: #006a85;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #52dbef;
+  --color-brand-content: #74dfee;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #52dbef;
+  --color-brand-content: #74dfee;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../../../index.html"><div class="brand">ARDORA documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="../../../_static/ARDORA-wordmark-bioluminescence.svg" alt="Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Build and run on Linux</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a><input aria-label="Toggle navigation of Tutorial" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Maritime AIS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Delay-tolerant bundle delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/radio.html">AIS and VDES on a shared radio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/navigation.html">Underwater navigation and packet forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/fleet.html">An autonomous fleet recovers after lost bids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/energy.html">An energy-aware survey mission</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/observatory.html">A seabed observatory reports to shore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/visualizer/canvas/maritime/doc/index.html">Canvas visualization</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/ais/index.html">AIS and vessel tracking</a><input aria-label="Toggle navigation of AIS and vessel tracking" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/chart/doc/index.html">From Geographic Fixes to a Maritime Scenario</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesselmobility/doc/index.html">Vessel Mobility and AIS Position Reports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html">Maritime Propagation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/phy/doc/index.html">AIS Reception and Overlapping Bursts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/space/doc/index.html">Satellite and coastal AIS reception</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/access/doc/index.html">How Ships Reserve Radio Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/multislot/doc/index.html">When One AIS Slot Is Too Small</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/control/doc/index.html">Controlling AIS Traffic from Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/trafficdensity/doc/index.html">AIS Traffic Density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html">AIS Vessel Tracking and Maritime Coverage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/nmea/doc/index.html">Connecting a Simulated AIS Receiver to a Chart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/cosimulation/doc/index.html">When a Received AIS Report Changes a Vessel’s Course</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Offloading Application Data from AIS to ASM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">From Shore-Controlled VDE to Autonomous Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">Adapting Terrestrial VDE to Channel Quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/satellite/doc/index.html">Satellite Discovery, Paging and Data Transfer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html">Multi-Satellite LEO Constellation and Pass Handover</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/sharing/doc/index.html">Sharing Terrestrial and Satellite VDE Resources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/integrated/doc/index.html">Four Radio Services in One Harbor</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">Underwater Mobility and Bathymetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acoustic/doc/index.html">Analytical Acoustic Links</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/reception/doc/index.html">From Signal Quality to Packet Delivery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmodems/doc/index.html">Fixed Acoustic Modem Timing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticenergy/doc/index.html">What Does One Acoustic Report Cost?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticchannels/doc/index.html">Imported Acoustic Channel Snapshots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html">From an Ocean Profile to a Simulated Channel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Mobile Acoustic Channel Replay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Optical and Acoustic Transfer on the Same Survey</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticnetwork/doc/index.html">Acoustic ALOHA and CSMA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html">Scheduling an Underwater Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticfama/doc/index.html">Acoustic ALOHA and Slotted FAMA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html">Underwater Forwarding at a Coastal Observatory</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html">When Does a Ranging Fix Change Forwarding?</a><input aria-label="Toggle navigation of When Does a Ranging Fix Change Forwarding?" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/fusion.html">Fusing motion, depth and acoustic ranges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/adaptive-ranging.html">When should an AUV request another range?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/waypoint-navigation.html">Deciding when a waypoint is reached</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/anchor-selection.html">Which anchor should answer next?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/index.html">Cooperative underwater vehicles</a><input aria-label="Toggle navigation of Cooperative underwater vehicles" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/task-allocation.html">Two vehicles, one preferred task</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/avoidance.html">When should a crossing vehicle yield?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/observations.html">From acoustic observations to target tracking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/formation-docking.html">Following a leader and confirming a berth</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/energy-shared-dock.html">Can the vehicle afford to return?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/fleet-autonomy.html">Fleet allocation and leader recovery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/adaptive-reliable-dock.html">How long should a vehicle charge?</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/janus/index.html">JANUS signaling</a><input aria-label="Toggle navigation of JANUS signaling" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/propagation.html">Measuring Acoustic Propagation Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/contention.html">Carrier Sensing and Simultaneous Transmissions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/mobility.html">Tracking Acoustic Delay Along a Moving Sensor’s Route</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/scheduling.html">An announced JANUS repeat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/wake.html">Decoder duty cycling and a private two-byte exchange</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/dtn.html">Delay-tolerant networking</a><input aria-label="Toggle navigation of Delay-tolerant networking" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/doc/index.html">Disconnected Bundle Collection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html">Transferring Bundles Across Intermittent TCP Connections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/protection/doc/index.html">Protecting Data Across Maritime Relays</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/gateways.html">Maritime gateways and integration</a><input aria-label="Toggle navigation of Maritime gateways and integration" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/doc/index.html">Charted Underwater Monitoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayimport/doc/index.html">Fixed-Endpoint Acoustic Channel at an Observation Gateway</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayjanus/doc/index.html">JANUS Observations to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/doc/index.html">Observation Forwarding over VDE-TER</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html">When Every Reading Arrives but Some Arrive Late</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/scheduledobservation/doc/index.html">From an Underwater Sensor to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/adaptive/doc/index.html">Choosing a Path to Shore</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html">End-to-end maritime capstone</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritimeswarm/doc/index.html">AUV data-mule swarm, currents and SSP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-underwater/doc/index.html">Ocean survey in OpenSceneGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-vdes/doc/index.html">Three ships at North Light</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop and migrate</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-maritime.html">Developer guide</a><input aria-label="Toggle navigation of Developer guide" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-radio.html">AIS and VDES applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-underwater.html">Underwater radios, motion and forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-visualization.html">Rendering a maritime survey</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-delivery.html">Observation identity, queues and bundle transport</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Using ARDORA with upstream INET</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/index.html">Migration notes</a><input aria-label="Toggle navigation of Migration notes" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-receiver-inputs.html">AIS follows receiver connections for tuning and sensing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-shore-station.html">Rename the AIS shore station type</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/asm-receiver-inputs.html">ASM identifies listening radios through MAC connections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/dtn-primary-payload-integrity.html">Bundle security providers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/fixed-acoustic-modem-timing.html">Receivers for fixed acoustic modem timing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/maritime-observation-queue.html">Update subclasses of MarineObservationGateway</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/maritimedbr-gateway-selection.html">Select the gateway for depth-based observation forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/vdes-shore-station.html">Rename the VDES shore station type</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/vdes-ter-receiver-inputs.html">Terrestrial VDES data receiver connections</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">Model and C++ references</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../../../_sources/doc/src/users-guide/ch-bundles.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="delay-tolerant-bundle-delivery">
+<span id="ug-cha-bundles"></span><h1>Delay-tolerant bundle delivery<a class="headerlink" href="#delay-tolerant-bundle-delivery" title="Link to this heading">¶</a></h1>
+<p>Imagine a seabed mooring that can upload readings to a passing survey vessel at
+<span class="math notranslate nohighlight">\(t = 5\text{ s}\)</span>, while the vessel will not enter coastal radio range
+until <span class="math notranslate nohighlight">\(t = 25\text{ s}\)</span>. At no single moment in time does a complete
+end-to-end path exist between sensor and shore. Conventional IP routing—which
+assumes contemporaneous end-to-end connectivity and drops packets when no
+next-hop link is up—cannot bridge this gap.</p>
+<p><strong>Delay-Tolerant Networking (DTN)</strong> and the <strong>Bundle Protocol Version 7 (BPv7,
+RFC 9171)</strong> use <strong>store-carry-forward</strong> delivery. Each bundle carries a
+destination endpoint ID (EID), a creation timestamp and a lifetime.
+<code class="docutils literal notranslate"><span class="pre">BundleProtocolAgent</span></code> retains admitted data in <code class="docutils literal notranslate"><span class="pre">BundleStore</span></code> while waiting
+for a suitable contact. A bundle can expire before that contact opens.
+<code class="docutils literal notranslate"><span class="pre">BundleUdpCla</span></code> schedules a UDP submission. Local submission alone cannot
+confirm that the next agent received the bundle or that the destination
+accepted its contents.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../_images/contacts.svg"><img alt="A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact." src="../../../_images/contacts.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Store-carry-forward delivery across two disjoint contact windows. Crucially,
+a bundle’s lifetime clock starts ticking at the <em>source</em> upon creation—a new
+UDP or TCP transfer at the relay never resets its expiry deadline.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<section id="create-a-store-and-forward-path">
+<h2>Create a store-and-forward path<a class="headerlink" href="#create-a-store-and-forward-path" title="Link to this heading">¶</a></h2>
+<p>Enable <code class="docutils literal notranslate"><span class="pre">BundleProtocolResearch</span></code> and <code class="docutils literal notranslate"><span class="pre">DtnCollectionShowcase</span></code>, then run
+<code class="docutils literal notranslate"><span class="pre">Delivered</span></code> and <code class="docutils literal notranslate"><span class="pre">Expired</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/dtncollection</span></code>. Both scenarios
+connect a sensor, a relay, and a shore sink over wired PPP links with <strong>IPv4
+forwarding deliberately disabled at the relay</strong>—so the only way data can reach
+shore is through the Bundle Protocol agents. Compare the agents’ delivered
+counts, expired records, and retained storage bytes at each node.</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.sensor.app[0].peers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"relay%ppp0 9020 93"</span>
+<span class="na">*.sensor.app[0].routes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"dtn://sink/app 0"</span>
+<span class="na">*.sensor.app[0].contacts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"0 5 10"</span>
+</pre></div>
+</div>
+<p>Each line plays a distinct architectural role:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">routes</span></code> maps the final application destination EID (<code class="docutils literal notranslate"><span class="pre">dtn://sink/app</span></code>) to
+local peer index <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">peers</span></code> binds peer index <code class="docutils literal notranslate"><span class="pre">0</span></code> to a concrete convergence-layer endpoint:
+the relay’s <code class="docutils literal notranslate"><span class="pre">ppp0</span></code> address, UDP port <code class="docutils literal notranslate"><span class="pre">9020</span></code>, and a 93-byte IPv4 payload
+budget.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">contacts</span></code> opens a transmission window to peer <code class="docutils literal notranslate"><span class="pre">0</span></code> from <code class="docutils literal notranslate"><span class="pre">5</span> <span class="pre">s</span></code> to
+<code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">s</span></code>.</p></li>
+</ul>
+<p>In this scenario, a 59-byte encoded bundle plus 28 bytes of UDP (8 B) and IPv4
+(20 B) headers totals 87 bytes, fitting cleanly within the 93-byte IP budget
+(remember to add PPP framing overhead separately when computing wire
+serialization time).</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">Expired</span></code>, the source creates a bundle at <code class="docutils literal notranslate"><span class="pre">1.000</span> <span class="pre">s</span></code> with a lifetime of
+<code class="docutils literal notranslate"><span class="pre">15,000</span> <span class="pre">ms</span></code>. Because age is checked in whole milliseconds, the bundle’s age
+equals its lifetime at <code class="docutils literal notranslate"><span class="pre">16.000</span> <span class="pre">s</span></code> and it first expires at <code class="docutils literal notranslate"><span class="pre">16.001</span> <span class="pre">s</span></code>—well
+before the relay’s second contact opens at <code class="docutils literal notranslate"><span class="pre">25</span> <span class="pre">s</span></code>. Notice that if both the
+source and the relay retain copies, the <em>same</em> logical bundle can expire in
+multiple stores; always count distinct application identities at the sink when
+measuring delivery ratio.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../../../_images/qtenv-dtncollection.png"><img alt="Qtenv canvas of the dtncollection showcase showing sensor, relay, and sink connected across contact-gated links." src="../../../_images/qtenv-dtncollection.png" style="width: 72%;" />
+</a>
+<figcaption>
+<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">Delivered</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/dtncollection</span></code> opened in Qtenv. Although the
+physical PPP links stay attached throughout the run, the bundle agents only
+submit datagrams during configured contact windows.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="choose-a-forwarding-policy">
+<h2>Choose a forwarding policy<a class="headerlink" href="#choose-a-forwarding-policy" title="Link to this heading">¶</a></h2>
+<p>How should a bundle agent decide whether to spend a scarce contact window?
+<code class="docutils literal notranslate"><span class="pre">showcases/dtncollection</span></code> compares four classic DTN forwarding policies on
+identical workloads—first when the second contact arrives on time, and then
+with the <code class="docutils literal notranslate"><span class="pre">Late</span></code> suffix when the second contact opens <em>after</em> bundle expiry:</p>
+<ul class="simple">
+<li><p><strong>Static forwarding (``CollectionStatic``):</strong> Follows a fixed next-hop table
+without checking whether downstream contacts will open before expiry.</p></li>
+<li><p><strong>Blind / Epidemic replication (``CollectionBlind``):</strong> Replicates bundles
+onto every available outgoing contact, maximizing delivery chances in
+unpredictable networks at the cost of heavy channel and buffer overhead.</p></li>
+<li><p><strong>Spray-and-Wait (``CollectionSpray``):</strong> Attaches a finite replication
+budget (here four credits and two attempts), bounding network load without
+needing a schedule of future contacts.</p></li>
+<li><p><strong>Scheduled / Contact-Plan forwarding (``CollectionScheduled``):</strong> Evaluates
+a directed graph of known future contacts (in the spirit of Contact Graph
+Routing) and checks whether an end-to-end path can deliver the bundle
+<em>before</em> its expiry timestamp.</p></li>
+</ul>
+<p>When comparing policies, inspect <strong>source submitted bytes</strong> even in runs where
+zero bundles reach shore: in <code class="docutils literal notranslate"><span class="pre">CollectionScheduledLate</span></code>, the source sees from
+the contact plan that the relay’s late contact misses the deadline and avoids
+wasting the first transmission altogether! Keep in mind that each agent plans
+locally and cannot reserve capacity on another node, so multiple senders can
+still contend for the same attractive contact.</p>
+</section>
+<section id="scheduled-bundle-forwarding-with-a-contact-plan">
+<h2>Scheduled bundle forwarding with a contact plan<a class="headerlink" href="#scheduled-bundle-forwarding-with-a-contact-plan" title="Link to this heading">¶</a></h2>
+<p>To enable scheduled routing on <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleUdpCla.html">BundleUdpCla</a>, keep your IPv4 <code class="docutils literal notranslate"><span class="pre">peers</span></code>
+triples, clear static <code class="docutils literal notranslate"><span class="pre">routes</span></code> and <code class="docutils literal notranslate"><span class="pre">contacts</span></code>, and map each peer index in
+the same order to a canonical DTN node ID via <code class="docutils literal notranslate"><span class="pre">scheduledPeerNodes</span></code>:</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.sensor.app[0].peers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"relay%ppp0 9020 256"</span>
+<span class="na">**.app[0].routes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span>
+<span class="na">**.app[0].contacts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span>
+<span class="na">**.app[0].cla.scheduledRouting</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<span class="na">**.app[0].cla.contactPlanFile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"contacts.csv"</span>
+<span class="na">*.sensor.app[0].cla.scheduledPeerNodes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"dtn://relay/"</span>
+</pre></div>
+</div>
+<p>Every node uses its own ordered <code class="docutils literal notranslate"><span class="pre">scheduledPeerNodes</span></code> mapping while reading
+the same contact-plan CSV relative to the run directory. The first two rows of
+<code class="docutils literal notranslate"><span class="pre">showcases/dtncollection/contacts.csv</span></code> look like:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>contact_id,from_node,to_node,open_s,close_s,rate_bps,owlt_s
+collect,dtn://sensor/,dtn://relay/,5,10,1000000,0.001
+</pre></div>
+</div>
+<p>Follow these modeling rules when authoring contact plans:</p>
+<ul class="simple">
+<li><p>Give every row a unique <code class="docutils literal notranslate"><span class="pre">contact_id</span></code> and ensure transmission windows from
+the same sender do not overlap.</p></li>
+<li><p>Express <code class="docutils literal notranslate"><span class="pre">open_s</span></code>, <code class="docutils literal notranslate"><span class="pre">close_s</span></code>, and one-way light/sound time <code class="docutils literal notranslate"><span class="pre">owlt_s</span></code> in
+exact simulation seconds.</p></li>
+<li><p>The scheduler budgets logical service time over the encoded bundle plus 28
+bytes of UDP/IPv4 headers. A transfer may finish right at <code class="docutils literal notranslate"><span class="pre">close_s</span></code>, but
+predicted arrival at the destination must strictly precede bundle expiry.</p></li>
+<li><p>Each downstream agent recomputes its route upon receipt, and attempts at most
+one local handoff per retained bundle identity (even after downstream loss).</p></li>
+<li><p>Scheduled routing currently requires synchronized clocks and unprotected,
+unfragmented bundles without mutable forwarding extensions, with TCPCL,
+replication, static deletion, and residence limits disabled.</p></li>
+</ul>
+</section>
+<section id="bound-storage-fragmentation-and-status-reports">
+<h2>Bound storage, fragmentation, and status reports<a class="headerlink" href="#bound-storage-fragmentation-and-status-reports" title="Link to this heading">¶</a></h2>
+<p><a class="reference external" href="../../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> enforces storage caps along two independent axes:
+<code class="docutils literal notranslate"><span class="pre">maxRecords</span></code> (bundle count) and <code class="docutils literal notranslate"><span class="pre">maxStoredBytes</span></code> (total memory). A burst of
+tiny sensor readings can exhaust <code class="docutils literal notranslate"><span class="pre">maxRecords</span></code> long before filling
+<code class="docutils literal notranslate"><span class="pre">maxStoredBytes</span></code>. Duplicate-suppression history is bounded separately by
+<code class="docutils literal notranslate"><span class="pre">maxTombstones</span></code>. A local <strong>residence limit</strong> caps how long a bundle may sit
+at a specific relay without altering the global bundle lifetime seen
+downstream.</p>
+<p>For static UDP forwarding, <code class="docutils literal notranslate"><span class="pre">deleteOnNoKnownRoute</span></code> and
+<code class="docutils literal notranslate"><span class="pre">deleteOnNoTimelyContact</span></code> let you distinguish a missing next hop from a
+contact that opens too late. Optional BPv7 <strong>status reports</strong> (reception,
+forwarding, delivery, and deletion) must be both enabled as agent capabilities
+and requested by the bundle producer—and remember that a generated status
+report is itself a bundle that requires a return route home.</p>
+<p>When links have small MTUs, enable <strong>bundle fragmentation</strong> via
+<code class="docutils literal notranslate"><span class="pre">fragmentPayloadBytes</span></code> at the sender and size <code class="docutils literal notranslate"><span class="pre">maxReassemblyBytes</span></code> at the
+destination to hold the full original application data unit (ADU). Always
+budget separately for each encoded fragment on the wire and the reassembled ADU
+at the receiver. Fragment forwarding, refragmentation, Hop Count, and Previous
+Node blocks carry profile-specific options—start from a verified whole-bundle
+setup and toggle one feature at a time.</p>
+</section>
+<section id="reliable-convergence-over-tcp-tcpclv4">
+<h2>Reliable convergence over TCP (TCPCLv4)<a class="headerlink" href="#reliable-convergence-over-tcp-tcpclv4" title="Link to this heading">¶</a></h2>
+<p>When an intermittent maritime link supports TCP (for example, a vessel docking
+at a pier or a high-rate surface backhaul), enable <code class="docutils literal notranslate"><span class="pre">BundleTcpcl</span></code> to exchange
+bundles via <a class="reference external" href="../../../ned/ardora.applications.dtn.tcpcl.BundleTcpCla.html">BundleTcpCla</a> using <strong>TCPCLv4 (RFC 9174)</strong>. Two negotiated
+limits govern every session:</p>
+<ul class="simple">
+<li><p><strong>Segment MRU (segment limit):</strong> Maximum bytes carried in a single TCPCL
+<code class="docutils literal notranslate"><span class="pre">XFER_SEGMENT</span></code> message. A 59-byte bundle crossing a 19-byte segment limit
+splits into four segments (<span class="math notranslate nohighlight">\(\lceil 59 / 19 \rceil = 4\)</span>).</p></li>
+<li><p><strong>Transfer MRU (transfer limit):</strong> Maximum total bundle size a peer will
+accept. A 58-byte transfer limit causes the peer to refuse a 59-byte bundle
+before transfer even begins.</p></li>
+</ul>
+<p>From the INET root (with OMNeT++ build tools and a release library), run
+<code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">showcases/dtncollection/run_contacts.sh</span> <span class="pre">tcpcl</span></code> and inspect the printed
+temporary directory: compare cases <code class="docutils literal notranslate"><span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">1</span></code> for segmentation, case <code class="docutils literal notranslate"><span class="pre">5</span></code>
+for transfer refusal, and cases <code class="docutils literal notranslate"><span class="pre">14</span></code> and <code class="docutils literal notranslate"><span class="pre">15</span></code> for reassembly. See the
+<a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html"><span class="doc">TCPCL walkthrough</span></a> for
+session idle timeouts and keepalive tuning.</p>
+</section>
+<section id="select-the-right-scope-of-security-tls-vs-bpsec">
+<h2>Select the right scope of security: TLS vs. BPSec<a class="headerlink" href="#select-the-right-scope-of-security-tls-vs-bpsec" title="Link to this heading">¶</a></h2>
+<p>In a multi-hop DTN, encrypting a link is <em>not</em> the same as protecting the
+bundle end to end:</p>
+<ul class="simple">
+<li><p><strong>``BundleTcpclTls`` (hop-by-hop transport security):</strong> Establishes a
+mutually authenticated TLS session between adjacent TCPCL peers. The relay
+terminates the incoming TLS session, stores the bundle locally, and opens a
+separate TLS session on the outgoing hop.</p></li>
+<li><p><strong>``BundleSecurity`` (end-to-end BPSec, RFC 9172):</strong> Protects specific blocks
+inside the bundle itself across untrusted relays. A <strong>Block Integrity Block
+(BIB)</strong> cryptographically authenticates target blocks (such as the immutable
+primary block and payload), while a <strong>Block Confidentiality Block (BCB)</strong>
+encrypts payload bytes so intermediate relays cannot read them. Source and
+destination must share a compatible security profile.</p></li>
+</ul>
+<figure class="align-default" id="id3">
+<a class="reference internal image-reference" href="../../../_images/dtn-security-boundaries.svg"><img alt="Architecture diagram contrasting hop-by-hop TCPCLv4+TLS sessions with end-to-end BPSec BIB/BCB protection while a relay updates the mutable Hop Count block." src="../../../_images/dtn-security-boundaries.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Hop-by-hop TLS versus end-to-end BPSec. While TLS secures each individual
+contact link, BPSec protects the primary and payload blocks across storage
+at intermediate relays—even as the relay legitimately mutates the Hop Count
+extension block.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>Run <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">showcases/dtncollection/run_contacts.sh</span> <span class="pre">waypoint</span></code> to explore a subtle
+real-world edge case in CBOR-encoded bundles: the relay validly increments the
+mutable <strong>Hop Count</strong> block while leaving the BIB/BCB-protected primary and
+payload blocks untouched—yet incrementing a CBOR integer from <code class="docutils literal notranslate"><span class="pre">23</span></code> to <code class="docutils literal notranslate"><span class="pre">24</span></code>
+adds <strong>one extra encoded byte</strong>, which can cause a tight outgoing size limit to
+reject a bundle that fit on ingress!</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>How many bundles can a contact carry?</p>
+<p>For a single static UDP contact, the first eligible bundle can leave at
+opening. The closing instant is excluded. With a backlog ready at opening
+and no previous pacing restriction, the upper bound on submissions is
+<span class="math notranslate nohighlight">\(\lceil (t_{\rm close}-t_{\rm open})/p \rceil\)</span>, where <span class="math notranslate nohighlight">\(p\)</span>
+is the interval set by <code class="docutils literal notranslate"><span class="pre">pacingSeconds</span></code>. At one-second spacing, a contact
+from 10 to 12 s allows submissions at 10 and 11 s. Extending it to
+12.1 s adds a third opportunity at 12 s.</p>
+<p>Check observation freshness separately. A record created at contact closure
+has already aged by the revisit gap when the next contact opens.
+<code class="docutils literal notranslate"><span class="pre">MarineDtnObservationSink</span></code> rejects it if its age at arrival reaches
+<code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>. Allow time for queueing and delivery as well as the gap.
+Bundle lifetime can also limit delivery. Explore both bounds in Section 4 of
+the <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a>.</p>
+</div>
+<p>Review the <a class="reference internal" href="../../../showcases/dtncollection/protection/doc/index.html"><span class="doc">waypoint protection
+cases</span></a> before combining
+security and fragmentation features, and always remember that a successful
+transport session alone does not prove end-to-end application delivery.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="ch-observations.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Marine observations and gateways</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="ch-janus.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Underwater acoustic communication and JANUS</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Delay-tolerant bundle delivery</a><ul>
+<li><a class="reference internal" href="#create-a-store-and-forward-path">Create a store-and-forward path</a></li>
+<li><a class="reference internal" href="#choose-a-forwarding-policy">Choose a forwarding policy</a></li>
+<li><a class="reference internal" href="#scheduled-bundle-forwarding-with-a-contact-plan">Scheduled bundle forwarding with a contact plan</a></li>
+<li><a class="reference internal" href="#bound-storage-fragmentation-and-status-reports">Bound storage, fragmentation, and status reports</a></li>
+<li><a class="reference internal" href="#reliable-convergence-over-tcp-tcpclv4">Reliable convergence over TCP (TCPCLv4)</a></li>
+<li><a class="reference internal" href="#select-the-right-scope-of-security-tls-vs-bpsec">Select the right scope of security: TLS vs. BPSec</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    </body>
+</html>

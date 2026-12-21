@@ -1,0 +1,773 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>FusionVehicle</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">FusionVehicle</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_underwaterranging">ardora.showcases.underwaterranging</a></p>
+<h2 class="comptitle" style="float: left;">FusionVehicle</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<h3 class="subtitle">Used in</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.AcousticFusionStudy" href="ardora.showcases.underwaterranging.AcousticFusionStudy.html">AcousticFusionStudy</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>enableWaypointController</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>networkNode</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=maritime/auv</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.clockModule</td>
+      <td>string</td>
+      <td>"^.clock"</td>
+      <td>
+<p>Path to the local clock used to time the exchange.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.requesterId</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Identifier carried by the endpoint requesting a range.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.responderId</td>
+      <td>int</td>
+      <td>2</td>
+      <td>
+<p>Identifier of the responding endpoint for a single-anchor exchange.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.frameId</td>
+      <td>string</td>
+      <td>"tank"</td>
+      <td>
+<p>Coordinate frame shared by the range producer and estimator.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.referenceId</td>
+      <td>string</td>
+      <td>"reference"</td>
+      <td>
+<p>Anchor label used to associate a range with a known position.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.initiatorClockRate</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Initiator clock seconds per simulation second.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.responderClockRate</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Responder clock seconds per simulation second.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.calibrateResponderRate</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Estimate the remote rate from two round trips to the same stationary anchor.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.allowRequestedTurnaround</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Allow the private calibration request to specify a responder-clock delay.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.calibrationTurnaroundShort</td>
+      <td>double</td>
+      <td>0.06s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.calibrationTurnaroundLong</td>
+      <td>double</td>
+      <td>0.2s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.soundSpeed</td>
+      <td>double</td>
+      <td>1500mps</td>
+      <td>
+<p>Propagation speed used to convert elapsed travel time to distance.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.responseTimeout</td>
+      <td>double</td>
+      <td>0.7s</td>
+      <td>
+<p>Maximum wait for a response before the measurement fails.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.turnaround</td>
+      <td>double</td>
+      <td>0.06s</td>
+      <td>
+<p>Responder processing interval between request reception and reply.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.anchorList</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>LF-separated responderId,referenceId,clockRate</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.acquisitionStartTime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Time of the first measurement in sequential mode.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.interAnchorInterval</td>
+      <td>double</td>
+      <td>10ms</td>
+      <td>
+<p>Spacing between successive anchor acquisitions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.uncertaintyModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional same-node source of positionUncertainty; enables adaptive sequential acquisition.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.relaxedAnchorInterval</td>
+      <td>double</td>
+      <td>2s</td>
+      <td>
+<p>Longer spacing while estimated position uncertainty is low.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.uncertaintyLowThreshold</td>
+      <td>double</td>
+      <td>0.55m</td>
+      <td>
+<p>Enter relaxed acquisition at or below this root covariance trace.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.uncertaintyHighThreshold</td>
+      <td>double</td>
+      <td>0.85m</td>
+      <td>
+<p>Return to fast acquisition at or above this root covariance trace.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.uncertaintyMaxAge</td>
+      <td>double</td>
+      <td>0.75s</td>
+      <td>
+<p>Use fast acquisition when uncertainty feedback expires.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.recordRequests</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Record submitted acoustic requests and responder <a class="externaltype" title="inet.linklayer.ieee80211.mac.contract.IDs [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.linklayer.ieee80211.mac.contract.IDs.html">IDs</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.anchorSelectionModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional same-node position estimate source for information-based anchor selection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.anchorScoreMaxAge</td>
+      <td>double</td>
+      <td>0.75s</td>
+      <td>
+<p>Maximum age of position covariance feedback.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.anchorRevisitInterval</td>
+      <td>double</td>
+      <td>12s</td>
+      <td>
+<p>Prioritize an eligible anchor that has not been attempted for this interval.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.anchorFailureBackoff</td>
+      <td>double</td>
+      <td>anchorSelectionModule != "" ? 5s : 0s</td>
+      <td>
+<p>Defer an anchor after a transmitted request expires; zero disables deferral.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.SyntheticRangingEndpoint" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">endpoint</a>.estimatorModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>optional same-node estimator</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.mobilityModule</td>
+      <td>string</td>
+      <td>"^.mobility"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.endpointModule</td>
+      <td>string</td>
+      <td>"^.endpoint"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.interval</td>
+      <td>double</td>
+      <td>0.25s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.velocityNoiseStd</td>
+      <td>double</td>
+      <td>0.12mps</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.velocityBiasX</td>
+      <td>double</td>
+      <td>0mps</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.velocityBiasY</td>
+      <td>double</td>
+      <td>0mps</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.velocityBiasZ</td>
+      <td>double</td>
+      <td>0mps</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.surfaceZ</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.depthNoiseStd</td>
+      <td>double</td>
+      <td>0.3m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.depthBias</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.rangeNoiseStd</td>
+      <td>double</td>
+      <td>0.3m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.rangeBias</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.outlierAnchor</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.outlierStart</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.outlierEnd</td>
+      <td>double</td>
+      <td>0s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterNavigationSensor" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">sensor</a>.outlierOffset</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.sensorModule</td>
+      <td>string</td>
+      <td>"^.sensor"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.frameId</td>
+      <td>string</td>
+      <td>"tank"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.anchorPositions</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>LF-separated referenceId,x,y,z in metres.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.useMotion</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.useDepth</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.useRanges</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.estimateRangeBias</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.initialX</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.initialY</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.initialZ</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.initialPositionStd</td>
+      <td>double</td>
+      <td>2m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.initialVelocityBiasStd</td>
+      <td>double</td>
+      <td>0.3mps</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.initialRangeBiasStd</td>
+      <td>double</td>
+      <td>1m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.velocityNoiseStd</td>
+      <td>double</td>
+      <td>0.12mps</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.depthNoiseStd</td>
+      <td>double</td>
+      <td>0.3m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.rangeNoiseStd</td>
+      <td>double</td>
+      <td>0.3m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.velocityBiasWalkStd</td>
+      <td>double</td>
+      <td>0.005</td>
+      <td>
+<p>(<a class="externaltype" title="inet::m [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-m.html">m</a>/s)/sqrt(s)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.rangeBiasWalkStd</td>
+      <td>double</td>
+      <td>0.005</td>
+      <td>
+<p><a class="externaltype" title="inet::m [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-m.html">m</a>/sqrt(s)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.unmodeledMotionStd</td>
+      <td>double</td>
+      <td>0.8</td>
+      <td>
+<p><a class="externaltype" title="inet::m [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-m.html">m</a>/sqrt(s), when motion measurements are unavailable.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.surfaceZ</td>
+      <td>double</td>
+      <td>0m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.maxPlatformSpeed</td>
+      <td>double</td>
+      <td>1.5mps</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.innovationGate</td>
+      <td>double</td>
+      <td>16</td>
+      <td>
+<p>Squared normalized innovation; zero disables gating.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.maxRangeAge</td>
+      <td>double</td>
+      <td>4s</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterPositionFusion" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">fusion</a>.maxHistorySamples</td>
+      <td>int</td>
+      <td>512</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.mobilityModule</td>
+      <td>string</td>
+      <td>"^.mobility"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.fusionModule</td>
+      <td>string</td>
+      <td>"^.fusion"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.frameId</td>
+      <td>string</td>
+      <td>"tank"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.waypoints</td>
+      <td>object</td>
+      <td></td>
+      <td>
+<p>Flat array of Cartesian x, y, z waypoint triples in metres.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.useUncertainty</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Gate motion and add a position uncertainty margin to waypoint acceptance.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.holdThreshold</td>
+      <td>double</td>
+      <td>0.85m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.resumeThreshold</td>
+      <td>double</td>
+      <td>0.55m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.arrivalTolerance</td>
+      <td>double</td>
+      <td>1.1m</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.arrivalUncertaintyMultiplier</td>
+      <td>double</td>
+      <td>1.5</td>
+      <td>
+<p>Multiplier of root covariance trace for arrival decisions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.maxCommandDistance</td>
+      <td>double</td>
+      <td>1m</td>
+      <td>
+<p>Upper bound on an individual relative movement command.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ranging.exchange.UnderwaterWaypointController" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html">controller</a>.maxEstimateAge</td>
+      <td>double</td>
+      <td>0.75s</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">FusionVehicle</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableWaypointController</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;MarineTraceMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">clock</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SettableClock</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        }
+        </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SyntheticRangingEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">initiator</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">acquisitionMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;sequential&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">timestampAtMidpoint</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+        }
+        </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">UnderwaterNavigationSensor</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">fusion</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">UnderwaterPositionFusion</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">controller</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">UnderwaterWaypointController</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableWaypointController</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">radioIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span></pre>
+File: <a href="showcases-underwaterranging-AcousticFusionStudy.ned.html">showcases/underwaterranging/AcousticFusionStudy.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

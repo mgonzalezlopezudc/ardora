@@ -1,0 +1,28 @@
+var structinet_1_1vdes_1_1sat_1_1VdeSatDataSession =
+[
+    [ "Fragment", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession_1_1Fragment.html", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession_1_1Fragment" ],
+    [ "Row", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession_1_1Row.html", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession_1_1Row" ],
+    [ "Key", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a72894449504d00a95cb8a39e3cc23f45", null ],
+    [ "downlink", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#ac0a9d01e1f214c52622ae8a64e95313c", null ],
+    [ "id", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a88b28fd0bc91d491ee38f989f7900c4d", null ],
+    [ "ship", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#ab639edebad93002a13f45e43703d7816", null ],
+    [ "delivered", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a9254146217c064a17aac2a1fb95e3314", null ],
+    [ "downlinkMode", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a2cde8f8c5b2c88acfe0f76e3892c3099", null ],
+    [ "endpoints", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a273ef1aedfde104e3947ea679bb4a251", null ],
+    [ "estimatedBytes", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a274f0cc611bcd86a29c9a8f789c463ed", null ],
+    [ "finalBroadcastEnd", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a997857ce1c5201144db478835a2a9019", null ],
+    [ "fragments", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#ad44af084a02c4da1daceb7f82b909319", null ],
+    [ "key", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a0b5bb9569a492add99d93853390f91f4", null ],
+    [ "lastFragment", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a8712c5f6e41ffbc15e99a45271e11f4d", null ],
+    [ "missedAcks", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a075cd1adcb3e55841fbe409338e627ad", null ],
+    [ "pageDeadline", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#ad733cf30a470761735bf227b2bfb946d", null ],
+    [ "pagedSubframe", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a6c890d69da8fdf3aab2b9080a2140381", null ],
+    [ "pagesSent", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#af1c9a0f0a08a3ff84417f8783c377029", null ],
+    [ "positionsSinceAck", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#ad36f691993be6ac7ce7f519c50403fa7", null ],
+    [ "receivedFragments", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#ab8d53ebf16a58a88d141600d494c814b", null ],
+    [ "request", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#aa2c42608065ba251dbdd47c6a3399340", null ],
+    [ "retireAt", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#aadfe6efd304d59491961241d172146fe", null ],
+    [ "retired", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a32127dd5cf862196069138926b14dd33", null ],
+    [ "retries", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a0b9f07abbdcacee1fb2d6a835993a81b", null ],
+    [ "rows", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a79bfb14f023e491496c00d97a1b9029a", null ]
+];

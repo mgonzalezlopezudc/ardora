@@ -1,0 +1,1285 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>AisPhyVisualization</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">AisPhyVisualization</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_ais_phy">ardora.showcases.ais.phy</a></p>
+<h2 class="comptitle" style="float: left;">AisPhyVisualization</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+
+<p>Displays radio activity and report counts for the AIS reception experiment.</p>
+<h3 class="subtitle">Used in</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.phy.AisPhyShowcase" href="ardora.showcases.ais.phy.AisPhyShowcase.html">AisPhyShowcase</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Sends AIS frames toward a monitoring station. Enable the second transmitter to compare
+reception with and without overlapping traffic.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=block/app</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.tags</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Tag added to each visualization for disambiguation in the runtime environment</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.physicalEnvironmentModule</td>
+      <td>string</td>
+      <td>"physicalEnvironment"</td>
+      <td>
+<p>The physical environment module, refers to a top-level submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.networkNodeVisualizerModule</td>
+      <td>string</td>
+      <td>"^.networkNodeVisualizer"</td>
+      <td>
+<p>The network node visualizer, refers to a sibling submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.axisLength</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Length of x, y, and z axes, no axis by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.animationSpeed</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Always active animation speed independent of any visualization, the value must be in the range (0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMinX</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of x coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMinY</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of y coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMinZ</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Lower bound of z coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMaxX</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of x coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMaxY</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of y coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.sceneMaxZ</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Upper bound of z coordinates in the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.zIndex</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Determines the drawing order of figures relative to other visualizers</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.viewAngle</td>
+      <td>string</td>
+      <td>"x right y down z out"</td>
+      <td>
+<p>View angle is either</p>
+  <ul><li>a valid combination of the words: x, y, z, left/right, up/down, in/out or</li>
+  <li>one of isometric, isometricN (where 0 &lt;= N &lt; 48)</li>
+  <li>3 rotation angles and leftHanded/rightHanded</li></ul>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.viewScale</td>
+      <td>string</td>
+      <td>"0.165 0.165"</td>
+      <td>
+<p>The 2D scale is applied after the view projection</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.SceneCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html">sceneVisualizer</a>.viewTranslation</td>
+      <td>string</td>
+      <td>"307 117"</td>
+      <td>
+<p>The 2D translation is applied after the view projection</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer.html">networkNodeVisualizer</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer.html">networkNodeVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer.html">networkNodeVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer.html">networkNodeVisualizer</a>.tags</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Tag added to each visualization for disambiguation in the runtime environment</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer.html">networkNodeVisualizer</a>.nodeFilter</td>
+      <td>string</td>
+      <td>"*"</td>
+      <td>
+<p>Determines which network nodes are displayed. All nodes are displayed by default.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer.html">networkNodeVisualizer</a>.annotationSpacing</td>
+      <td>double</td>
+      <td>4</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer.html">networkNodeVisualizer</a>.placementPenalty</td>
+      <td>double</td>
+      <td>10</td>
+      <td>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer.html">networkNodeVisualizer</a>.zIndex</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Determines the drawing order of figures relative to other visualizers</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.tags</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Tag added to each visualization for disambiguation in the runtime environment</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.networkNodeVisualizerModule</td>
+      <td>string</td>
+      <td>"^.networkNodeVisualizer"</td>
+      <td>
+<p>The network node visualizer module, refers to a sibling submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.nodeFilter</td>
+      <td>string</td>
+      <td>"*"</td>
+      <td>
+<p>Which nodes are considered, matches all nodes by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.interfaceFilter</td>
+      <td>string</td>
+      <td>"*"</td>
+      <td>
+<p>Which interfaces are considered, matches all interfaces by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.packetFilter</td>
+      <td>object</td>
+      <td>"*"</td>
+      <td>
+<p>Which packets are considered, matches all packets by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalPropagationAnimationSpeed</td>
+      <td>double</td>
+      <td>nan</td>
+      <td>
+<p>Animation speed while the very beginning or end of a signal is propagating on the medium, value must be in the range (0, +inf) or NaN, the latter means automatic setting</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalPropagationAnimationTime</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p><a class="externaltype" title="inet::physicallayer::Signal [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-physicallayer-Signal.html">Signal</a> propagation animation duration when signalPropagationAnimationSpeed is unspecified</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalPropagationAdditionalTime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Additional simulation time to animate signal propagation after leaving the last receiver</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalTransmissionAnimationSpeed</td>
+      <td>double</td>
+      <td>nan</td>
+      <td>
+<p>Animation speed while a signal is being transmitted on the medium, value must be in the range (0, +inf) or NaN, the latter means automatic setting</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalTransmissionAnimationTime</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p><a class="externaltype" title="inet::physicallayer::Signal [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-physicallayer-Signal.html">Signal</a> transmission animation duration when signalTransmissionAnimationSpeed is unspecified</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalAnimationSpeedChangeTimeMode</td>
+      <td>string</td>
+      <td>"realTime"</td>
+      <td>
+<p>Specifies the time mode for animation speed changes between propagation and transmission animation</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalAnimationSpeedChangeTime</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>Animation speed changes smoothly from propagationAnimationSpeed to transmissionAnimationSpeed in the specified real time</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalDepartureImage</td>
+      <td>string</td>
+      <td>"misc/signal_departure.png"</td>
+      <td>
+<p>Image for ongoing signal departures</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalDeparturePlacementHint</td>
+      <td>string</td>
+      <td>"topCenter"</td>
+      <td>
+<p>Annotation placement hint, space-separated list of any, top, bottom, left, right, topLeft, topCenter, topRight, etc.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalDeparturePlacementPriority</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Determines the order of annotation positioning</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalArrivalImage</td>
+      <td>string</td>
+      <td>"misc/signal_arrival.png"</td>
+      <td>
+<p>Image for ongoing signal arrivals</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalArrivalPlacementHint</td>
+      <td>string</td>
+      <td>"topCenter"</td>
+      <td>
+<p>Annotation placement hint, space-separated list of any, top, bottom, left, right, topLeft, topCenter, topRight, etc.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalArrivalPlacementPriority</td>
+      <td>double</td>
+      <td>-1</td>
+      <td>
+<p>Determines the order of annotation positioning</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.displayCommunicationRanges</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Display communication ranges as circles around radios, enabled by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.communicationRangeLineColor</td>
+      <td>string</td>
+      <td>"blue"</td>
+      <td>
+<p>Communication range circle line color, blue by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.communicationRangeLineStyle</td>
+      <td>string</td>
+      <td>"solid"</td>
+      <td>
+<p>Communication range circle line style, solid by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.communicationRangeLineWidth</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Communication range circle line width, 1 by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.displayInterferenceRanges</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Display interference ranges as circles around radios, disabled by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.interferenceRangeLineColor</td>
+      <td>string</td>
+      <td>"gray"</td>
+      <td>
+<p>Interference range circle color, gray by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.interferenceRangeLineStyle</td>
+      <td>string</td>
+      <td>"solid"</td>
+      <td>
+<p>Interference range circle line style, solid by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.interferenceRangeLineWidth</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Interference range circle line width, 1 by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.autoPowerAxis</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>parameters shared between power density maps, spectrums, and spectrograms</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalMinPower</td>
+      <td>double</td>
+      <td>inf dBmW</td>
+      <td>
+<p>Minimum signal power if the axis is not automatic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalMaxPower</td>
+      <td>double</td>
+      <td>0 dBmW</td>
+      <td>
+<p>Maximum signal power if the axis is not automatic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalMinPowerDensity</td>
+      <td>double</td>
+      <td>inf dBmWpMHz</td>
+      <td>
+<p>Minimum signal power density if the axis is not automatic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalMaxPowerDensity</td>
+      <td>double</td>
+      <td>-inf dBmWpMHz</td>
+      <td>
+<p>Maximum signal power density if the axis is not automatic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.autoTimeAxis</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables automatic time axis configuration</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalMinTime</td>
+      <td>double</td>
+      <td>0 s</td>
+      <td>
+<p>Relative to the current simulation time</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalMaxTime</td>
+      <td>double</td>
+      <td>0 s</td>
+      <td>
+<p>Relative to the current simulation time</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.autoFrequencyAxis</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables automatic frequency axis configuration</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalMinFrequency</td>
+      <td>double</td>
+      <td>inf Hz</td>
+      <td>
+<p>Minimum signal frequency if the axis is not automatic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalMaxFrequency</td>
+      <td>double</td>
+      <td>-inf Hz</td>
+      <td>
+<p>Maximum signal frequency if the axis is not automatic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.displayMainPowerDensityMap</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>parameters for the main power density map</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.mainPowerDensityMapPixmapDensity</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Pixmap relative resolution</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.mainPowerDensityMapMinX</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Minimum X coordinate</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.mainPowerDensityMapMaxX</td>
+      <td>double</td>
+      <td>nan</td>
+      <td>
+<p>Maximum X coordinate, compound module size by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.mainPowerDensityMapMinY</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Minimum Y coordinate</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.mainPowerDensityMapMaxY</td>
+      <td>double</td>
+      <td>nan</td>
+      <td>
+<p>Maximum Y coordinate, compound module size by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.mainPowerDensityMapZ</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Z coordinate</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.mainPowerDensityMapFigureXTickCount</td>
+      <td>int</td>
+      <td>3</td>
+      <td>
+<p>Number of ticks along the X-axis</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.mainPowerDensityMapFigureYTickCount</td>
+      <td>int</td>
+      <td>3</td>
+      <td>
+<p>Number of ticks along the Y-axis</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.displayPowerDensityMaps</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>parameters for power density maps</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapMode</td>
+      <td>string</td>
+      <td>"auto"</td>
+      <td>
+<p>Total means total transmission medium, signal means transmitted or received signal, auto means total or signal and noise if transmission or reception is in progress</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapPixelMode</td>
+      <td>string</td>
+      <td>"mean"</td>
+      <td>
+<p>Specifies the method used to determine the color of each pixel, the sample method is the least accurate but the fastest (sample &lt; partition &lt; mean)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapApproximationSize</td>
+      <td>int</td>
+      <td>10</td>
+      <td>
+<p>Medium power density function approximation along the X and Y axes</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapCenterFrequency</td>
+      <td>double</td>
+      <td>nan Hz</td>
+      <td>
+<p>Center frequency of medium power density sampling or integration</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapBandwidth</td>
+      <td>double</td>
+      <td>0 Hz</td>
+      <td>
+<p>Bandwidth of medium power density integration, 0 means sampling, inf means total integrated power</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapFigureWidth</td>
+      <td>double</td>
+      <td>200</td>
+      <td>
+<p>Plot figure width in pixels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapFigureHeight</td>
+      <td>double</td>
+      <td>120</td>
+      <td>
+<p>Plot figure height in pixels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapPixmapWidth</td>
+      <td>double</td>
+      <td>powerDensityMapFigureWidth</td>
+      <td>
+<p>Pixmap resolution width</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapPixmapHeight</td>
+      <td>double</td>
+      <td>powerDensityMapFigureHeight</td>
+      <td>
+<p>Pixmap resolution height</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapZ</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Z coordinate</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapFigureXTickCount</td>
+      <td>int</td>
+      <td>3</td>
+      <td>
+<p>Number of ticks along the X-axis</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.powerDensityMapFigureYTickCount</td>
+      <td>int</td>
+      <td>3</td>
+      <td>
+<p>Number of ticks along the Y-axis</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.displaySpectrums</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>parameters for spectrum figures</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrumMode</td>
+      <td>string</td>
+      <td>"auto"</td>
+      <td>
+<p>Total means total transmission medium, signal means transmitted or received signal, auto means total or signal and noise if transmission or reception is in progress</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrumFigureWidth</td>
+      <td>double</td>
+      <td>200</td>
+      <td>
+<p>Plot figure width in pixels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrumFigureHeight</td>
+      <td>double</td>
+      <td>120</td>
+      <td>
+<p>Plot figure height in pixels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrumFigureXTickCount</td>
+      <td>int</td>
+      <td>3</td>
+      <td>
+<p>Number of ticks along the X-axis</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrumFigureYTickCount</td>
+      <td>int</td>
+      <td>5</td>
+      <td>
+<p>Number of ticks along the Y-axis</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrumFigureInterpolationSize</td>
+      <td>double</td>
+      <td>5</td>
+      <td>
+<p>Power spectrum density interpolation distance along the frequency axis</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrumPlacementHint</td>
+      <td>string</td>
+      <td>"bottomCenter"</td>
+      <td>
+<p>Annotation placement hint, space-separated list of any, top, bottom, left, right, topLeft, topCenter, topRight, etc.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrumPlacementPriority</td>
+      <td>double</td>
+      <td>-1</td>
+      <td>
+<p>Determines the order of annotation positioning</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.displaySpectrograms</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>parameters for the spectrogram figures</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrogramMode</td>
+      <td>string</td>
+      <td>"auto"</td>
+      <td>
+<p>Total means total transmission medium, signal means transmitted or received signal, auto means total or signal and noise if transmission or reception is in progress</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrogramPixelMode</td>
+      <td>string</td>
+      <td>"mean"</td>
+      <td>
+<p>Specifies the method used to determine the color of each pixel, sample method is the least accurate but the fastest (sample &lt; partition &lt; mean)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrogramFigureWidth</td>
+      <td>double</td>
+      <td>200</td>
+      <td>
+<p>Plot figure width in pixels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrogramFigureHeight</td>
+      <td>double</td>
+      <td>120</td>
+      <td>
+<p>Plot figure height in pixels</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrogramPixmapWidth</td>
+      <td>double</td>
+      <td>spectrogramFigureWidth</td>
+      <td>
+<p>Pixmap resolution width</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrogramPixmapHeight</td>
+      <td>double</td>
+      <td>spectrogramFigureHeight</td>
+      <td>
+<p>Pixmap resolution height</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrogramFigureXTickCount</td>
+      <td>int</td>
+      <td>3</td>
+      <td>
+<p>Number of ticks along the X-axis</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrogramFigureYTickCount</td>
+      <td>int</td>
+      <td>5</td>
+      <td>
+<p>Number of ticks along the Y-axis</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrogramPlacementHint</td>
+      <td>string</td>
+      <td>"bottomCenter"</td>
+      <td>
+<p>Annotation placement hint, space-separated list of any, top, bottom, left, right, topLeft, topCenter, topRight, etc.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.spectrogramPlacementPriority</td>
+      <td>double</td>
+      <td>-1</td>
+      <td>
+<p>Determines the order of annotation positioning</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.zIndex</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Determines the drawing order of figures relative to other visualizers</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalShape</td>
+      <td>string</td>
+      <td>"ring"</td>
+      <td>
+<p>Shape for displaying signals</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalOpacity</td>
+      <td>double</td>
+      <td>0.5</td>
+      <td>
+<p><a class="externaltype" title="inet::physicallayer::Signal [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-physicallayer-Signal.html">Signal</a> opacity, value must be in the range [0, 1]</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalRingCount</td>
+      <td>int</td>
+      <td>20</td>
+      <td>
+<p>Number of stationary rings around the transmitter, value must be in the range [0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalRingSize</td>
+      <td>double</td>
+      <td>50m</td>
+      <td>
+<p>Width of stationary rings, value must be in the range (0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalFadingDistance</td>
+      <td>double</td>
+      <td>50m</td>
+      <td>
+<p>Distance parameter for exponential opacity decreasing, value must be in the range (0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalFadingFactor</td>
+      <td>double</td>
+      <td>1.2</td>
+      <td>
+<p>Factor parameter for exponential opacity decreasing, value must be in the range (1, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalWaveCount</td>
+      <td>int</td>
+      <td>20</td>
+      <td>
+<p>Number of moving circles representing waves around the transmitter, value must be in the range [0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalWaveLength</td>
+      <td>double</td>
+      <td>50m</td>
+      <td>
+<p>Distance between moving circles representing waves, value must be in the range (0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalWaveWidth</td>
+      <td>double</td>
+      <td>10m</td>
+      <td>
+<p>Width of moving circles representing waves, value must be in the range (0, +inf)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.signalWaveFadingAnimationSpeedFactor</td>
+      <td>double</td>
+      <td>1</td>
+      <td>
+<p>Value must be in the range [0, 1]</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html">mediumVisualizer</a>.displayCommunicationHeat</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>When enabled the radio medium displays recent successful receptions as a heat map overlay</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.visualizationTargetModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines where the visualization should appear in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.Module.html">Module</a> path relative to the visualizer which determines what part of the simulation model the visualizer displays in the user interface, parent module by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.tags</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Tag added to each visualization for disambiguation in the runtime environment</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.networkNodeVisualizerModule</td>
+      <td>string</td>
+      <td>"^.networkNodeVisualizer"</td>
+      <td>
+<p>The network node visualizer module, refers to a sibling submodule by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.statisticName</td>
+      <td>string</td>
+      <td>signalName</td>
+      <td>
+<p>Statistic name to get the value, signal name by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.statisticUnit</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Statistic unit, undefined by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.unit</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Display the value in one of the specified units, statistic unit by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.font</td>
+      <td>string</td>
+      <td>"<default>"</td>
+      <td>
+<p>Statistic value font, automatic by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.textColor</td>
+      <td>string</td>
+      <td>"black"</td>
+      <td>
+<p>Statistic value font color, black by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.backgroundColor</td>
+      <td>string</td>
+      <td>"white"</td>
+      <td>
+<p>Statistic value background color, white by default</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.opacity</td>
+      <td>double</td>
+      <td>1.0</td>
+      <td>
+<p>Opacity of the visualization</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.placementPriority</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Determines the order of annotation positioning</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.zIndex</td>
+      <td>double</td>
+      <td>10</td>
+      <td>
+<p>Determines the drawing order of figures relative to other visualizers</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.propertyName</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional property name of a figure template along the module path of the visualizer</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.common.StatisticCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html">reportCountVisualizer</a>.propertyIndex</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional property index of a figure template along the module path of the visualizer</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Displays radio activity and report counts for the AIS reception experiment.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisPhyVisualization</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        *.</span><span style="color: #1a1a1a; ">visualizationSubjectModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        *.</span><span style="color: #1a1a1a; ">visualizationTargetModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=block/app&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">sceneVisualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SceneCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+                </span><span style="color: #1a1a1a; ">descriptionFigure</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;description&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">viewScale</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;0.165 0.165&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; ">viewTranslation</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;307 117&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=80,60&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">networkNodeVisualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">NetworkNodeCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=240,60&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">mediumVisualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MediumCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+                </span><span style="color: #1a1a1a; ">mediumModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.radioMedium&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">displaySignalDepartures</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">displaySignals</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">displaySignalArrivals</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">signalColor</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;#8ae0fc&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=80,140&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">reportCountVisualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StatisticCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+                </span><span style="color: #1a1a1a; ">displayStatistics</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">signalName</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;reportReceived&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">sourceFilter</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;**.monitor.reporting&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">statisticExpression</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;count&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">format</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;Decoded reports (%v)&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; ">placementHint</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;bottom&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=240,140&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+}
+
+</span></pre>
+File: <a href="showcases-ais-phy-AisPhyShowcase.ned.html">showcases/ais/phy/AisPhyShowcase.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

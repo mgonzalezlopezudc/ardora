@@ -1,0 +1,442 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>MaritimeMotionTest</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">MaritimeMotionTest</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_examples_aiscosimulation">ardora.examples.aiscosimulation</a></p>
+<h2 class="comptitle" style="float: left;">MaritimeMotionTest</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+
+<p>Exercises controller-driven mobility independently of radio traffic. Each controlled
+vessel contributes one mobility instance.</p>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>fleetSize</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Number of vessels in the simulated fleet.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneLatitude</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Latitude coordinate of the scene origin</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneLongitude</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Longitude coordinate of the scene origin</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneAltitude</td>
+      <td>double</td>
+      <td>0m</td>
+      <td>
+<p>Altitude coordinate of the scene origin</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneHeading</td>
+      <td>double</td>
+      <td>90deg</td>
+      <td>
+<p>Geographic heading of the scene (0deg means X axis points north, 90deg means X axis points east)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneElevation</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td>
+<p>Geographic elevation of the scene (0deg means X axis is horizontal, positive rotates X axis towards the sky)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneBank</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td>
+<p>Bank of the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"p: {position}\nv: {velocity}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.subjectModule</td>
+      <td>string</td>
+      <td>"^"</td>
+      <td>
+<p>The module path that determines the subject module, the motion of which this mobility model describes. The default value is the parent module</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.coordinateSystemModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>The module path of the geographic coordinate system module; optional, empty disables geographic conversion (and the {geo_position} directive)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.updateDisplayString</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enables continuous update of the subject module's position by modifying its display string</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.constraintAreaMinX</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum x position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.constraintAreaMinY</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum y position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.constraintAreaMinZ</td>
+      <td>double</td>
+      <td>-inf m</td>
+      <td>
+<p>The minimum z position of the constraint area. It is unconstrained by default (negative infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.constraintAreaMaxX</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum x position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.constraintAreaMaxY</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum y position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.constraintAreaMaxZ</td>
+      <td>double</td>
+      <td>inf m</td>
+      <td>
+<p>The maximum z position of the constraint area. It is unconstrained by default (positive infinity)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.updateInterval</td>
+      <td>double</td>
+      <td>0.1s</td>
+      <td>
+<p>The simulation time interval used to regularly signal mobility state changes and update the display</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.initialX</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Initial scene x coordinate.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.initialY</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Initial scene y coordinate.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.initialZ</td>
+      <td>double</td>
+      <td>nan m</td>
+      <td>
+<p>Initial scene z coordinate.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.initialVelocityX</td>
+      <td>double</td>
+      <td>nan mps</td>
+      <td>
+<p>Velocity along the scene x axis during the first segment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.initialVelocityY</td>
+      <td>double</td>
+      <td>nan mps</td>
+      <td>
+<p>Velocity along the scene y axis during the first segment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.initialYaw</td>
+      <td>double</td>
+      <td>nan deg</td>
+      <td>
+<p>Initial body orientation about the vertical axis in degrees.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.initialDurationTicks</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Length of the first segment in simulation ticks.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html">mobility</a>.maxSpeed</td>
+      <td>double</td>
+      <td>nan mps</td>
+      <td>
+<p>Upper bound on the speed of each externally supplied segment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html">coordinator</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html">coordinator</a>.coordinateSystemModule</td>
+      <td>string</td>
+      <td>"^.geographicCoordinateSystem"</td>
+      <td>
+<p>Path to the geographic coordinate system used for scene conversion.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html">coordinator</a>.mobilityModules</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Space-separated vesselId=modulePath pairs for the controlled vessels.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html">coordinator</a>.peerPort</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>TCP port of the external controller on the loopback interface.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html">coordinator</a>.stepTicks</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Simulation ticks in one controller step. Match each vessel's initialDurationTicks.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html">coordinator</a>.steps</td>
+      <td>int</td>
+      <td>-1</td>
+      <td>
+<p>Number of motion steps to exchange with the controller.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html">coordinator</a>.deadline</td>
+      <td>double</td>
+      <td>5s</td>
+      <td>
+<p>Wall-clock timeout for communication with the external controller.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html">coordinator</a>.forwardAisReports</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Include received AIS reports in the state sent to the controller.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Exercises controller-driven mobility independently of radio traffic. Each controlled
+// vessel contributes one mobility instance.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MaritimeMotionTest</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Number of vessels in the simulated fleet.
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">geographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Wgs84AnchoredGeographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">ObservedExternalSegmentMobility</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MaritimeCoSimulationCoordinator</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+File: <a href="examples-aiscosimulation-MaritimeMotionTest.ned.html">examples/aiscosimulation/MaritimeMotionTest.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

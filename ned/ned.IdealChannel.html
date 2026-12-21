@@ -1,0 +1,552 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>IdealChannel</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">IdealChannel</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ned">ned</a></p>
+<h2 class="comptitle" style="float: left;">IdealChannel</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #ffca0080;">
+    <span class="mdl-chip__text">channel</span>
+</span><div style="clear: both;"/>
+<p>(no description)</p>
+<h3 class="subtitle">Used in compound modules</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustictone.AcousticTonePort" href="ardora.physicallayer.wireless.acoustictone.AcousticTonePort.html">AcousticTonePort</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>A dedicated tone radio and local round observer.
+Configure its band outside the data radio's listening band.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveGroundBridge" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveGroundBridge.html">AdaptiveGroundBridge</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Accepts satellite deliveries over the ground connection and passes them to the local
+forwarding application.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite.html">AdaptiveSatellite</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Passes observations delivered by the satellite service to the modeled ground
+connection.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSurfaceGateway" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSurfaceGateway.html">AdaptiveSurfaceGateway</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Exposes the gateway application's terrestrial and satellite service gates for
+connection to the vessel's two VDE MACs.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveVessel" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveVessel.html">AdaptiveVessel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects the external gateway application to terrestrial and satellite VDE services on
+the same vessel.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.space.AisFootprintMonitor" href="ardora.showcases.ais.space.AisFootprintMonitor.html">AisFootprintMonitor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Listen on both AIS channels without scheduling any transmissions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.ais.phy.AisPhyMonitor" href="ardora.showcases.ais.phy.AisPhyMonitor.html">AisPhyMonitor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>A shore receiver which listens on both AIS channels without scheduling transmissions.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.ais.AisRadioPort" href="ardora.physicallayer.wireless.ais.AisRadioPort.html">AisRadioPort</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects one transmitter and two listening radios to the AIS MAC. The MAC can tune the
+receivers as channel assignments change. Carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> uses the sensing
+configuration selected by <a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">AisVessel</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisStationBase" href="ardora.node.ais.AisStationBase.html">AisStationBase</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Shared two-channel wiring for ~<a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">AisVessel</a> and ~<a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">AisShoreStation</a>. The concrete
+station selects the MAC profile and mobility restrictions. The optional
+application is the sole client of the MAC service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.AsmRadioPort" href="ardora.physicallayer.wireless.vdes.AsmRadioPort.html">AsmRadioPort</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects the ASM MAC to a transmitter and two receivers, one for each ASM channel.
+Both receivers share the station's mobility and signal detection settings.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneDtnBuoy" href="ardora.showcases.maritimecapstone.CapstoneDtnBuoy.html">CapstoneDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneDtnShore" href="ardora.showcases.maritimecapstone.CapstoneDtnShore.html">CapstoneDtnShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneLocalizedRelay" href="ardora.showcases.maritimecapstone.CapstoneLocalizedRelay.html">CapstoneLocalizedRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimecapstone.CapstoneRangingAnchor" href="ardora.showcases.maritimecapstone.CapstoneRangingAnchor.html">CapstoneRangingAnchor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationGateway" href="ardora.showcases.vdes.constellation.ConstellationGateway.html">ConstellationGateway</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationGroundIngress" href="ardora.showcases.vdes.constellation.ConstellationGroundIngress.html">ConstellationGroundIngress</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationGroundRelay" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html">ConstellationGroundRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Ground station hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and UDP CLA that buffers
+satellite-downlinked observations for scheduled delivery to shore.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationSatellite" href="ardora.showcases.vdes.constellation.ConstellationSatellite.html">ConstellationSatellite</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Satellite forwarding validated observations to a ground DTN relay.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationShore" href="ardora.showcases.vdes.constellation.ConstellationShore.html">ConstellationShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Coastal shore host hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and <a title="ardora.applications.maritimedtn.MarineDtnObservationSink" href="ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a>.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.ConstellationVessel" href="ardora.showcases.vdes.constellation.ConstellationVessel.html">ConstellationVessel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.dtncollection.DtnCollectionApp" href="ardora.showcases.dtncollection.DtnCollectionApp.html">DtnCollectionApp</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects a local bundle endpoint to a protocol agent and a UDP convergence layer. The
+endpoint role selects production, consumption or relay-only operation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx" href="ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx.html">FixedModemTimingTx</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Transmits one 32-byte service unit in 3.9 s and refuses per-packet
+bitrate overrides.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.FusionVehicle" href="ardora.showcases.underwaterranging.FusionVehicle.html">FusionVehicle</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janus.JanusNode" href="ardora.node.janus.JanusNode.html">JanusNode</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Half-duplex JANUS node with an unbounded FIFO by default. A replacement radio
+must support JANUS framing, bandwidth-based timing and immediate mode changes.
+The application pushes packets without checking for backpressure.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.maritimejanus.MarineJanusReceiver" href="ardora.node.maritimejanus.MarineJanusReceiver.html">MarineJanusReceiver</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>A stationary JANUS receiver with a dedicated application packet consumer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.RuntimeRangingAnchor" href="ardora.showcases.underwaterranging.RuntimeRangingAnchor.html">RuntimeRangingAnchor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Replies to the relay's measurement requests using the configured anchor identity and
+clock.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterranging.RuntimeRangingRelay" href="ardora.showcases.underwaterranging.RuntimeRangingRelay.html">RuntimeRangingRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Estimates its position from acoustic exchanges and can supply the resulting depth to
+the local routing application.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledBundleRelay" href="ardora.showcases.scheduledobservation.ScheduledBundleRelay.html">ScheduledBundleRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Stores received bundles for forwarding over a later contact.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledBundleShore" href="ardora.showcases.scheduledobservation.ScheduledBundleShore.html">ScheduledBundleShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Registers the shore observation sink with the local bundle agent for final delivery.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledRangingAnchor" href="ardora.showcases.scheduledobservation.ScheduledRangingAnchor.html">ScheduledRangingAnchor</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Provides a fixed reference for the relay's acoustic ranging exchange on the dedicated
+ranging medium.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledRangingRelay" href="ardora.showcases.scheduledobservation.ScheduledRangingRelay.html">ScheduledRangingRelay</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Combines a routing relay with a ranging endpoint and estimator. Enable live depth to
+feed the local solution into depth-based forwarding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.scheduledobservation.ScheduledSurfaceHost" href="ardora.showcases.scheduledobservation.ScheduledSurfaceHost.html">ScheduledSurfaceHost</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects local underwater delivery to an observation gateway with a bundle agent and
+terrestrial VDE service gates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.SwarmDtnBuoy" href="ardora.showcases.maritimeswarm.SwarmDtnBuoy.html">SwarmDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimeswarm.SwarmDtnShore" href="ardora.showcases.maritimeswarm.SwarmDtnShore.html">SwarmDtnShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.TutorialDtnBuoy" href="ardora.tutorials.maritime.TutorialDtnBuoy.html">TutorialDtnBuoy</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Surface gateway host pairing <a title="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway" href="ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> with a local
+BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> and UDP convergence layer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.tutorials.maritime.TutorialDtnShore" href="ardora.tutorials.maritime.TutorialDtnShore.html">TutorialDtnShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Coastal shore host hosting a BPv7 <a title="ardora.applications.dtn.BundleProtocolAgent" href="ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a>, UDP convergence
+layer, and <a title="ardora.applications.maritimedtn.MarineDtnObservationSink" href="ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a> alongside an ordinary UDP sink.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.unified.UnifiedShore" href="ardora.showcases.maritimegatewayvde.unified.UnifiedShore.html">UnifiedShore</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Direct UDP and bundle deliveries use separate observation sinks on this host.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.unified.UnifiedSurfaceGateway" href="ardora.showcases.maritimegatewayvde.unified.UnifiedSurfaceGateway.html">UnifiedSurfaceGateway</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>The same gateway queue can submit to either VDE MAC, UDP or the local bundle agent.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdeSatRadioPort" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html">VdeSatRadioPort</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Selects uplink or downlink listening frequencies according to the station role.
+Enabling sharing adds a second receiver for the shared band. Connect both receive
+paths to <a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> when sharing is enabled.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesSatellite" href="ardora.node.vdes.VdesSatellite.html">VdesSatellite</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Models a satellite with a VDE radio port and a satellite-role MAC. Use
+<a title="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html">VdesSatelliteRadioMedium</a> for visibility and path loss and align the UTC epoch with the
+vessels. An optional application can exchange data through the satellite service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesVessel" href="ardora.node.vdes.VdesVessel.html">VdesVessel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+Enable each VDE service before adding its application. For each enabled application
+set the corresponding submodule typename. Use a common UTC epoch across all
+participating stations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.vdes.VdeTerRadioPort" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html">VdeTerRadioPort</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Connects a terrestrial VDE transmitter and four listening paths to the MAC. The
+receivers share the station coordinator so local transmissions can affect reception.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Used in</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acoustic.AcousticAnalytical" href="ardora.examples.acoustic.AcousticAnalytical.html">AcousticAnalytical</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Two generic radios exercise the analytical acoustic medium directly.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acoustic.AcousticComparison" href="ardora.showcases.acoustic.AcousticComparison.html">AcousticComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Drives an acoustic radio pair directly to compare analytical propagation and reception
+settings without network routing.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticchannels.AcousticFeedbackComparison" href="ardora.showcases.acousticchannels.AcousticFeedbackComparison.html">AcousticFeedbackComparison</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.validation.acoustic.AcousticPerValidation" href="ardora.validation.acoustic.AcousticPerValidation.html">AcousticPerValidation</a></td>
+      <td><i>network</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation.html">AdaptiveObservation</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compares acoustic and optical ingress with UDP, terrestrial VDE and satellite VDE
+delivery to shore. The satellite path includes a two-second ground link after radio
+delivery.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aisnmea.AisNmeaLive" href="ardora.examples.aisnmea.AisNmeaLive.html">AisNmeaLive</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Exports reports from the simulated harbor as NMEA sentences over loopback UDP during a
+real-time run.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.aisnmea.AisNmeaMultipart" href="ardora.examples.aisnmea.AisNmeaMultipart.html">AisNmeaMultipart</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Pairs NMEA export with AIS measurements so a multipart report can be matched to the
+sentences received over UDP.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.examples.acousticchannels.ImportedChannelReplay" href="ardora.examples.acousticchannels.ImportedChannelReplay.html">ImportedChannelReplay</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Replays imported acoustic paths between stationary radios. The third radio lets the
+scenario exercise another endpoint on the same medium.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.wireless.maritimepropagation.MaritimePropagation" href="ardora.showcases.wireless.maritimepropagation.MaritimePropagation.html">MaritimePropagation</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Compares surface propagation models on a direct link between independently positioned
+antennas. The geographic coordinate system supplies the Earth reference.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticmodems.ModemTimingSweep" href="ardora.showcases.acousticmodems.ModemTimingSweep.html">ModemTimingSweep</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Measures reception over a direct acoustic path while changing modem timing and link
+parameters.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.acousticchannels.SpatialNoiseComparison" href="ardora.showcases.acousticchannels.SpatialNoiseComparison.html">SpatialNoiseComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Receive the same packet at two stations equally far from the transmitter.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.maritimegatewayvde.unified.UnifiedObservation" href="ardora.showcases.maritimegatewayvde.unified.UnifiedObservation.html">UnifiedObservation</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Adds a scheduled BPv7 path to the adaptive observation comparison.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.VdesConstellationDtn" href="ardora.showcases.vdes.constellation.VdesConstellationDtn.html">VdesConstellationDtn</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Two-satellite LEO VDE-SAT constellation demonstrating pass handover (sat[0] -&gt; sat[1]),
+multi-satellite 3D VDE-SAT arcs in <a title="ardora.visualizer.osg.scene.VdesOsgVisualizer" href="ardora.visualizer.osg.scene.VdesOsgVisualizer.html">VdesOsgVisualizer</a>, and BPv7 DTN store-and-forward
+delivery to shore.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>cIdealChannel</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #8b0000; font-weight: bold; ">channel</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IdealChannel</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">cIdealChannel</span><span style="color: #1a1a1a; font-style: italic; ">);
+}
+
+</span></pre>
+File: Built-in type
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

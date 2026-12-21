@@ -1,0 +1,395 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>ConstellationSatellite</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">ConstellationSatellite</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_vdes_constellation">ardora.showcases.vdes.constellation</a></p>
+<h2 class="comptitle" style="float: left;">ConstellationSatellite</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #00ff0040;">
+    <span class="mdl-chip__text">compound module</span>
+</span><div style="clear: both;"/>
+
+<p>Satellite forwarding validated observations to a ground DTN relay.</p>
+<h3 class="subtitle">Used in</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.vdes.constellation.VdesConstellationDtn" href="ardora.showcases.vdes.constellation.VdesConstellationDtn.html">VdesConstellationDtn</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Two-satellite LEO VDE-SAT constellation demonstrating pass handover (sat[0] -&gt; sat[1]),
+multi-satellite 3D VDE-SAT arcs in <a title="ardora.visualizer.osg.scene.VdesOsgVisualizer" href="ardora.visualizer.osg.scene.VdesOsgVisualizer.html">VdesOsgVisualizer</a>, and BPv7 DTN store-and-forward
+delivery to shore.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.vdes.VdesSatellite" href="ardora.node.vdes.VdesSatellite.html">VdesSatellite</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Models a satellite with a VDE radio port and a satellite-role MAC. Use
+<a title="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html">VdesSatelliteRadioMedium</a> for visibility and path loss and align the UTC epoch with the
+vessels. An optional application can exchange data through the satellite service.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>radioMediumModule</td>
+      <td>string</td>
+      <td>"^.^.^.radioMedium"</td>
+      <td>
+<p>Path to the shared medium as resolved by the radio.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>utcEpochSeconds</td>
+      <td>int</td>
+      <td>946684800</td>
+      <td>
+<p>Unix seconds at simulation time zero. Use a common value across stations.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>enableBulletin</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Enable satellite bulletin transmission.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>enableSharing</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Enable use of the additional shared satellite channels.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>hasSatApp</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Add the satellite application specified by satApp.typename.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>observationMode</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>networkNode</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>vdesSatellite</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=540,470;i=maritime/satellite</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>satIn</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Scripted input to the satellite MAC.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>satOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Raw output from the satellite MAC.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>groundOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Validated observations sent to the ground DTN ingress.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{stateStr}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td>string</td>
+      <td>"UP"</td>
+      <td>
+<p>TODO @signal, @statistic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.preferSharedUplink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Prefer a shared uplink when the equipment permits access.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.preferSharedDownlink</td>
+      <td>bool</td>
+      <td>enableSharing</td>
+      <td>
+<p>Prefer a shared downlink when available.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.satelliteId</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Identifier of the satellite associated with the channel plan.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.stationId</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Local station identifier used in VDE exchanges.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.primaryNetworkId</td>
+      <td>int</td>
+      <td>1</td>
+      <td>
+<p>Primary network identity used for satellite access.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.roamingNetworkId</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Additional network identity used when roaming.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.maximumUplinkKilobytes</td>
+      <td>int</td>
+      <td>64</td>
+      <td>
+<p>Uplink data allowance expressed in kilobytes.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.transmissionCoordinatorModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Path to the station coordinator that arbitrates shared radio equipment.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.bulletins</td>
+      <td>xml</td>
+      <td>xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'/></bulletins>")</td>
+      <td>
+<p>XML schedule of bulletin versions, validity intervals and advertisement times.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.accessControls</td>
+      <td>xml</td>
+      <td>xml("<controls/>")</td>
+      <td>
+<p>XML schedule of satellite access control changes.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.vdes.sat.VdeSatMac" href="ardora.linklayer.vdes.sat.VdeSatMac.html">satMac</a>.transmitPower</td>
+      <td>double</td>
+      <td>12.5W</td>
+      <td>
+<p>RF power requested for outgoing frames.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Satellite forwarding validated observations to a ground DTN relay.
+</span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ConstellationSatellite</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">VdesSatellite</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">observationMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">groundOut</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Validated observations sent to the ground DTN ingress.
+</span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">satApp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">groundOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">groundOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">observationMode</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span></pre>
+File: <a href="showcases-vdes-constellation-VdesConstellationDtn.ned.html">showcases/vdes/constellation/VdesConstellationDtn.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

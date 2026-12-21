@@ -1,0 +1,38 @@
+var classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp =
+[
+    [ "DockMessage", "structinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp_1_1DockMessage.html", "structinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp_1_1DockMessage" ],
+    [ "MessageType", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491", [
+      [ "REQUEST", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a23932beb24756fe89891c1e6f2b2a541", null ],
+      [ "GRANT", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a1b498a7868a993a7d497c27fbae68efa", null ],
+      [ "ARRIVAL", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a0008e299c19cfdc5c8b1ca1bbece4184", null ],
+      [ "CONFIRMATION", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491aa6150570ca406cb2bf73f2171cc16ee5", null ],
+      [ "RELEASE", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a1841ac6ef475d268fa0018cb5c221c1f", null ],
+      [ "CANCEL", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a58bef4bdeeb4b9e299c1a45c508d4d6f", null ],
+      [ "QUEUED", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a2a1f09f166e9fbbd4ec93a0a7b958dff", null ],
+      [ "GRANT_ACK", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a8ec5baeda9b78f576443954059c1a16d", null ],
+      [ "RELEASE_ACK", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491a6eba2ebc126afaa20feed6cdcf7b0140", null ],
+      [ "CANCEL_ACK", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab55636df0f6362161bdf0923d9728491ab75a008074d7cf79966ae50796b78d43", null ]
+    ] ],
+    [ "~DockingPeerApp", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a1285a26c77c9b1dd1e63ff87297d602e", null ],
+    [ "handleMessageWhenUp", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a9a8a362cdd371fe77bdde63a77ddcc27", null ],
+    [ "initialize", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a3cae0606123ef1d413443bbb237fe21f", null ],
+    [ "leaseExpired", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a800b88087a4847b2fc7200b481b54537", null ],
+    [ "processPacket", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a2cfe632a62475fe276aaef6b12595d9c", null ],
+    [ "receiveDockMessage", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a0c85d72d9da787014f4b29f20c1c3dd3", null ],
+    [ "scheduleRetry", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ad1910916af601578c4a968c46f6fa102", null ],
+    [ "sendDockMessage", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ab390083feec8f2cf11a2383fa2ac1bae", null ],
+    [ "sendReliable", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a926875bcf675da5bc52b7bf9d8c30755", null ],
+    [ "stopControl", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#aaf2362d1a824a0cfbc3f25d13591504c", null ],
+    [ "stopRetry", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ae5f428e0e7f3c57ac59b035e0fc94d53", null ],
+    [ "leaseTimer", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a0c2f984fbbf5a359de7425e889e842f6", null ],
+    [ "maxRetries", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a737362ffaee9888a74e78ea48ed0a620", null ],
+    [ "receivedKindSignal", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#af00ccadc74f38a94618b0868594a3bf7", null ],
+    [ "reliableDocking", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#ac43d0cf5b2fb0647e0eb7068dfd0bc92", null ],
+    [ "retryCount", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a82b738a0c47660585472c68fd284c3b0", null ],
+    [ "retryInterval", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a5613449cb60ba2ee0bbe4aa2d2af251f", null ],
+    [ "retryMessage", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a3f0ff77881d606318b3bf7ca9105677c", null ],
+    [ "retrySignal", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a8937783cdf51efc86059922ab7b1f02c", null ],
+    [ "retryTimer", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a1441e1a9079031afaa58bb7d5e80f36e", null ],
+    [ "sentKindSignal", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a0508ed45676959b3a430ecd369aa7e9a", null ],
+    [ "stateSignal", "classinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp.html#a0513d4c3ca7df94437a34fae187a234b", null ]
+];

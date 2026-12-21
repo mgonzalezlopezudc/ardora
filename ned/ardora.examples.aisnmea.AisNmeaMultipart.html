@@ -1,0 +1,876 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>AisNmeaMultipart</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">AisNmeaMultipart</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_examples_aisnmea">ardora.examples.aisnmea</a></p>
+<h2 class="comptitle" style="float: left;">AisNmeaMultipart</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+
+<p>Pairs NMEA export with AIS measurements so a multipart report can be matched to the
+sentences received over UDP.</p>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneLatitude</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Latitude coordinate of the scene origin</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneLongitude</td>
+      <td>double</td>
+      <td></td>
+      <td>
+<p>Longitude coordinate of the scene origin</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneAltitude</td>
+      <td>double</td>
+      <td>0m</td>
+      <td>
+<p>Altitude coordinate of the scene origin</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneHeading</td>
+      <td>double</td>
+      <td>90deg</td>
+      <td>
+<p>Geographic heading of the scene (0deg means X axis points north, 90deg means X axis points east)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneElevation</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td>
+<p>Geographic elevation of the scene (0deg means X axis is horizontal, positive rotates X axis towards the sky)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html">geographicCoordinateSystem</a>.sceneBank</td>
+      <td>double</td>
+      <td>0deg</td>
+      <td>
+<p>Bank of the scene</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.ais.AisRadioMedium" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{stateStr}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td>string</td>
+      <td>"UP"</td>
+      <td>
+<p>TODO @signal, @statistic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.vesselName</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Name carried in the vessel's static reports.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.callSign</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.destination</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Voyage destination text carried in the voyage report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.shipType</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Encoded AIS ship and cargo type.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.navigationStatus</td>
+      <td>int</td>
+      <td>15</td>
+      <td>
+<p>Encoded AIS navigational status. Code 15 denotes undefined status.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.rateOfTurn</td>
+      <td>int</td>
+      <td>-128</td>
+      <td>
+<p>Encoded Annex 7 rate of turn, -128 means unavailable.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.dimensions</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Packed Annex 7 reference point, Figure 38.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.positionFixingDevice</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>AIS code for the positioning device. Zero indicates an unspecified device.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.manufacturerId</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Packed 42-bit manufacturer identifier from Annex 7 Table 78.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.reportingModule</td>
+      <td>string</td>
+      <td>"^.reporting"</td>
+      <td>
+<p>Path to the local AIS reporting module.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.staleAfter</td>
+      <td>double</td>
+      <td>30s</td>
+      <td>
+<p>Age of the last valid position at which the tracker marks it stale.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.expireAfter</td>
+      <td>double</td>
+      <td>180s</td>
+      <td>
+<p>Position age at which prediction stops and freshness becomes expired.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.retentionTime</td>
+      <td>double</td>
+      <td>1800s</td>
+      <td>
+<p>Remove vessel history after this long without a dynamic or static report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.predictionMode</td>
+      <td>string</td>
+      <td>"none"</td>
+      <td>
+<p>Optionally extrapolate the last valid fix using reported speed and course.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.predictionHorizon</td>
+      <td>double</td>
+      <td>60s</td>
+      <td>
+<p>Maximum time to extrapolate from the last fix, subject to expiry.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.profile</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Station access profile controlling report scheduling and channel use.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.reportingModule</td>
+      <td>string</td>
+      <td>"^.reporting"</td>
+      <td>
+<p>Path to the local AIS reporting module.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.radioPortModule</td>
+      <td>string</td>
+      <td>"^.radio"</td>
+      <td>
+<p>Scripted stations resolve listening radios through this port's receiveOut gates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.transmissionCoordinatorModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional path to the coordinator. Empty selects standalone AIS operation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.directUtc</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> profile.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.receiveBinaryBroadcasts</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> CS.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.preferReservedBroadcastAccess</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 when eligible.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.initialPhase</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Simulation time corresponding to initialSlot without direct UTC synchronization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.initialSlot</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local slot index at initialPhase before synchronization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreSlot</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>First fixed synchronization slot in the frame.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreReservations</td>
+      <td>xml</td>
+      <td>xml("<reservations/>")</td>
+      <td>
+<p>Additional channel, slot, count, increment and lifetime blocks.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisShoreStation" href="ardora.node.ais.AisShoreStation.html">shore</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreCommands</td>
+      <td>xml</td>
+      <td>xml("<commands/>")</td>
+      <td>
+<p>Command time, channel and logical AIS payload.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"{stateStr}"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td>string</td>
+      <td>"UP"</td>
+      <td>
+<p>TODO @signal, @statistic</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.vesselName</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Name carried in the vessel's static reports.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.callSign</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.destination</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Voyage destination text carried in the voyage report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.shipType</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Encoded AIS ship and cargo type.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.navigationStatus</td>
+      <td>int</td>
+      <td>15</td>
+      <td>
+<p>Encoded AIS navigational status. Code 15 denotes undefined status.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.rateOfTurn</td>
+      <td>int</td>
+      <td>-128</td>
+      <td>
+<p>Encoded Annex 7 rate of turn, -128 means unavailable.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.dimensions</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Packed Annex 7 reference point, Figure 38.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.positionFixingDevice</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>AIS code for the positioning device. Zero indicates an unspecified device.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisReporting" href="ardora.applications.ais.AisReporting.html">reporting</a>.manufacturerId</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Packed 42-bit manufacturer identifier from Annex 7 Table 78.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.reportingModule</td>
+      <td>string</td>
+      <td>"^.reporting"</td>
+      <td>
+<p>Path to the local AIS reporting module.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.staleAfter</td>
+      <td>double</td>
+      <td>30s</td>
+      <td>
+<p>Age of the last valid position at which the tracker marks it stale.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.expireAfter</td>
+      <td>double</td>
+      <td>180s</td>
+      <td>
+<p>Position age at which prediction stops and freshness becomes expired.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.retentionTime</td>
+      <td>double</td>
+      <td>1800s</td>
+      <td>
+<p>Remove vessel history after this long without a dynamic or static report.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.predictionMode</td>
+      <td>string</td>
+      <td>"none"</td>
+      <td>
+<p>Optionally extrapolate the last valid fix using reported speed and course.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.applications.ais.AisVesselTracker" href="ardora.applications.ais.AisVesselTracker.html">tracker</a>.predictionHorizon</td>
+      <td>double</td>
+      <td>60s</td>
+      <td>
+<p>Maximum time to extrapolate from the last fix, subject to expiry.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.profile</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Station access profile controlling report scheduling and channel use.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.reportingModule</td>
+      <td>string</td>
+      <td>"^.reporting"</td>
+      <td>
+<p>Path to the local AIS reporting module.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.radioPortModule</td>
+      <td>string</td>
+      <td>"^.radio"</td>
+      <td>
+<p>Scripted stations resolve listening radios through this port's receiveOut gates.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.transmissionCoordinatorModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional path to the coordinator. Empty selects standalone AIS operation.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.directUtc</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> profile.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.receiveBinaryBroadcasts</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> CS.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.preferReservedBroadcastAccess</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 when eligible.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.initialPhase</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Simulation time corresponding to initialSlot without direct UTC synchronization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.initialSlot</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local slot index at initialPhase before synchronization.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreSlot</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>First fixed synchronization slot in the frame.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreReservations</td>
+      <td>xml</td>
+      <td>xml("<reservations/>")</td>
+      <td>
+<p>Additional channel, slot, count, increment and lifetime blocks.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">ship</a>.<a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.shoreCommands</td>
+      <td>xml</td>
+      <td>xml("<commands/>")</td>
+      <td>
+<p>Command time, channel and logical AIS payload.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisNmeaRecorder" href="ardora.applications.ais.AisNmeaRecorder.html">recorder</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.AisNmeaRecorder" href="ardora.applications.ais.AisNmeaRecorder.html">recorder</a>.outputFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Optional binary output file for the NMEA sentences. Empty keeps signal output only.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.measurement.AisMeasurementObserver" href="ardora.applications.ais.measurement.AisMeasurementObserver.html">measurement</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.measurement.AisMeasurementObserver" href="ardora.applications.ais.measurement.AisMeasurementObserver.html">measurement</a>.outputFile</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Destination file for the recorded observations.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.measurement.AisMeasurementObserver" href="ardora.applications.ais.measurement.AisMeasurementObserver.html">measurement</a>.sources</td>
+      <td>string</td>
+      <td>"*"</td>
+      <td>
+<p>Station name patterns to include in the measurement output.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.measurement.AisMeasurementObserver" href="ardora.applications.ais.measurement.AisMeasurementObserver.html">measurement</a>.receivers</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Match expression over sibling station names, e.g. "shore OR ship[100]".</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.measurement.AisMeasurementObserver" href="ardora.applications.ais.measurement.AisMeasurementObserver.html">measurement</a>.includeVdes</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Also observe the AIS subsystem of VDES stations with a separate aisMac.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.measurement.AisMeasurementObserver" href="ardora.applications.ais.measurement.AisMeasurementObserver.html">measurement</a>.recordArrivals</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Include radio arrival events as well as decoded traffic.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.measurement.AisMeasurementObserver" href="ardora.applications.ais.measurement.AisMeasurementObserver.html">measurement</a>.trackerSampleInterval</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Zero disables sampling.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.ais.measurement.AisMeasurementObserver" href="ardora.applications.ais.measurement.AisMeasurementObserver.html">measurement</a>.trackingSources</td>
+      <td>string</td>
+      <td>"ship[*]"</td>
+      <td>
+<p>Patterns selecting stations whose tracking observations are recorded.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aisnmealive.AisNmeaUdpApp" href="ardora.applications.aisnmealive.AisNmeaUdpApp.html">app</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aisnmealive.AisNmeaUdpApp" href="ardora.applications.aisnmealive.AisNmeaUdpApp.html">app</a>.localPort</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local UDP port to bind.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aisnmealive.AisNmeaUdpApp" href="ardora.applications.aisnmealive.AisNmeaUdpApp.html">app</a>.destinationPort</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>UDP port of the loopback sentence consumer.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.aisnmealive.AisNmeaUdpApp" href="ardora.applications.aisnmealive.AisNmeaUdpApp.html">app</a>.stopTime</td>
+      <td>double</td>
+      <td>0s</td>
+      <td>
+<p>Exclusive end of sentence export. Must precede the simulation time limit.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.emulation.transportlayer.udp.ExtLowerUdp [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.emulation.transportlayer.udp.ExtLowerUdp.html">udp</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.emulation.transportlayer.udp.ExtLowerUdp [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.emulation.transportlayer.udp.ExtLowerUdp.html">udp</a>.namespace</td>
+      <td>string</td>
+      <td>""</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.emulation.transportlayer.udp.ExtLowerUdp [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.emulation.transportlayer.udp.ExtLowerUdp.html">udp</a>.packetNameFormat</td>
+      <td>string</td>
+      <td>"Ext-%p-%t-%n"</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Pairs NMEA export with AIS measurements so a multipart report can be matched to the
+// sentences received over UDP.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisNmeaMultipart</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">geographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Wgs84AnchoredGeographicCoordinateSystem</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisRadioMedium</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisShoreStation</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1234500</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">ship</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">AisVessel</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001001</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">recorder</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisNmeaRecorder</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">stationModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.ship[0]&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">recordOwnReports</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">;
+        }
+        </span><span style="color: #1a1a1a; ">measurement</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisMeasurementObserver</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">app</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisNmeaUdpApp</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; ">recorderModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.recorder&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+        }
+        </span><span style="color: #1a1a1a; ">udp</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ExtLowerUdp</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">app</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">udp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">appIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">udp</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">appOut</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">app</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+</span></pre>
+File: <a href="examples-aisnmea-AisNmeaMultipart.ned.html">examples/aisnmea/AisNmeaMultipart.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

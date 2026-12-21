@@ -1,0 +1,655 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>MeasuredUnderwaterForwarder</title>
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">MeasuredUnderwaterForwarder</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_underwaterrouting">ardora.showcases.underwaterrouting</a></p>
+<h2 class="comptitle" style="float: left;">MeasuredUnderwaterForwarder</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #ff000040;">
+    <span class="mdl-chip__text">simple module</span>
+</span><div style="clear: both;"/>
+
+<p>Records cumulative application submissions and deliveries for the underwater routing
+comparison.</p>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.applications.underwaterrouting.UnderwaterForwarder" href="ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a></td>
+      <td><i>simple&nbsp;module</i></td>
+      <td>
+<p>Forwards observations using one-hop acoustic UDP broadcasts. Configure each node as a
+source, relay or sink and use the same routing policy across peers. Use recordCount
+zero to disable generation. The routing range affects forwarding decisions, while the
+radio model determines reception.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>interfaceTableModule</td>
+      <td>string</td>
+      <td>"^.interfaceTable"</td>
+      <td>
+<p>Path to the node's interface table for outgoing interface selection.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>acousticInterface</td>
+      <td>string</td>
+      <td>"wlan0"</td>
+      <td>
+<p>Name of the local interface used for one-hop acoustic broadcast.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>port</td>
+      <td>int</td>
+      <td>5555</td>
+      <td>
+<p>UDP port shared by neighboring acoustic forwarders.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>originId</td>
+      <td>int</td>
+      <td></td>
+      <td>
+<p>Identifier combined with a sequence number to distinguish source records.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>depth</td>
+      <td>double</td>
+      <td>0m</td>
+      <td>
+<p>Static depth below the surface for depth-based routing.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>dbrEstimateFrame</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Frame of the prepared local depth trace; empty selects static depth.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>dbrEstimateTrace</td>
+      <td>xml</td>
+      <td>xml("<depthTrace/>")</td>
+      <td>
+<p>Prepared depth updates and withdrawals for a DBR relay.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>useLiveDepth</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select typed live estimates instead of static or replay depth.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>depthAdapterModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Same-node producer of live depth estimates.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>useLivePosition</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select typed live 3D position estimates instead of static VBF coordinates.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfEstimateFrame</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Frame of live 3D position estimates for a VBF or HH-VBF relay.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>positionAdapterModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Same-node producer of live 3D position estimates.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>estimateInitialError</td>
+      <td>double</td>
+      <td>0m</td>
+      <td>
+<p>Modelled error at delivery of a live estimate; not a calibrated uncertainty.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>estimateErrorGrowth</td>
+      <td>double</td>
+      <td>0mps</td>
+      <td>
+<p>Growth of the modelled error with time since delivery.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>estimateErrorLimit</td>
+      <td>double</td>
+      <td>-1m</td>
+      <td>
+<p>Values in [-1 <a class="externaltype" title="inet::m [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-m.html">m</a>, 0 <a class="externaltype" title="inet::m [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-m.html">m</a>) disable the modelled error limit.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>noFixCapacity</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Maximum received records held while a live estimate is unusable; zero disables holding.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>algorithm</td>
+      <td>string</td>
+      <td>"flooding"</td>
+      <td>
+<p>Select flooding, depth-based routing, or one of the two vector-based forwarding policies.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>dbrRangeMm</td>
+      <td>int</td>
+      <td>150000</td>
+      <td>
+<p>Assumed forwarding range in millimetres for depth-based holding time.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>dbrDeltaMm</td>
+      <td>int</td>
+      <td>30000</td>
+      <td>
+<p>Depth difference scale in millimetres used to separate relay holding times.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>dbrSoundSpeed</td>
+      <td>double</td>
+      <td>1500mps</td>
+      <td>
+<p>Sound speed assumed by the depth-based forwarding timer.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfX</td>
+      <td>double</td>
+      <td>0m</td>
+      <td>
+<p>Local x coordinate in the forwarding frame.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfY</td>
+      <td>double</td>
+      <td>0m</td>
+      <td>
+<p>Local y coordinate in the forwarding frame.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfZ</td>
+      <td>double</td>
+      <td>0m</td>
+      <td>
+<p>Local z coordinate in the forwarding frame.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfTargetX</td>
+      <td>double</td>
+      <td>0m</td>
+      <td>
+<p>Target x coordinate in the forwarding frame.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfTargetY</td>
+      <td>double</td>
+      <td>0m</td>
+      <td>
+<p>Target y coordinate in the forwarding frame.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfTargetZ</td>
+      <td>double</td>
+      <td>0m</td>
+      <td>
+<p>Target z coordinate in the forwarding frame.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfPipeRadiusMm</td>
+      <td>int</td>
+      <td>10000</td>
+      <td>
+<p>Maximum radial distance from the forwarding vector in millimetres.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfRangeMm</td>
+      <td>int</td>
+      <td>50000</td>
+      <td>
+<p>Assumed vector-based forwarding range in millimetres.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfSoundSpeed</td>
+      <td>double</td>
+      <td>1500mps</td>
+      <td>
+<p>Sound speed used to compensate the vector-based forwarding delay.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfDelayFactor</td>
+      <td>double</td>
+      <td>0.5s</td>
+      <td>
+<p>Time scale for delaying less favorable forwarding candidates.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>vbfThreshold</td>
+      <td>double</td>
+      <td>0.3</td>
+      <td>
+<p>Desirability threshold used in vector-based suppression.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>hhVbfRedundancyRadiusMm</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Neighborhood radius in millimetres for hop-by-hop redundancy checks.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>relay</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Allow this node to rebroadcast eligible observations.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>sink</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Accept received observations for local delivery.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>initialHopBudget</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p><a class="externaltype" title="inet.protocolelement.forwarding.Forwarding [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.protocolelement.forwarding.Forwarding.html">Forwarding</a> budget placed in each newly originated record.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>payload</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Literal bytes to put in each generated record.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>recordCount</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Number of records generated by the periodic source.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>startTime</td>
+      <td>double</td>
+      <td>1s</td>
+      <td>
+<p>Simulation time for the first submission.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>sendInterval</td>
+      <td>double</td>
+      <td>5s</td>
+      <td>
+<p>Time between successive application submissions.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>maxAge</td>
+      <td>double</td>
+      <td>30s</td>
+      <td>
+<p>Discard records that reach their lifetime before forwarding or delivery.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>jitterNs</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Configured random forwarding jitter in nanoseconds.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>jitterRng</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Local random number stream used for forwarding jitter.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>maxPayloadBytes</td>
+      <td>int</td>
+      <td>204B</td>
+      <td>
+<p>Maximum payload bytes inside the private forwarding record.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>pendingCapacity</td>
+      <td>int</td>
+      <td>128</td>
+      <td>
+<p>Maximum records awaiting a forwarding decision.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>historyCapacity</td>
+      <td>int</td>
+      <td>1024</td>
+      <td>
+<p>Maximum identities retained for duplicate detection.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>sinkCapacity</td>
+      <td>int</td>
+      <td>1024</td>
+      <td>
+<p>Capacity of the sink's record history.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>stopOperationTimeout</td>
+      <td>double</td>
+      <td>2s</td>
+      <td>
+<p>Maximum wait for a graceful application stop.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>class</td>
+      <td>UnderwaterForwarder</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>i=maritime/underwater_routing</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>lifecycleSupport</td>
+      <td></td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Gates</h3>
+<table class="gatestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Direction</th>
+      <th class="gatesize">Size</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>socketIn</td>
+      <td>input</td>
+      <td></td>
+      <td>
+<p>Incoming UDP data and service indications.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>socketOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Data and control requests to the UDP service.</p>
+</td>
+   </tr>
+   <tr class="inherited">
+      <td>observationOut</td>
+      <td>output</td>
+      <td></td>
+      <td>
+<p>Unique, validated local sink delivery.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>packetSent</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td>
+<p><a class="externaltype" title="inet::Packet [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Packet.html">Packet</a> submitted locally, before confirmation of delivery at the destination.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>packetReceived</td>
+      <td>inet::Packet</td>
+      <td></td>
+      <td>
+<p><a class="externaltype" title="inet::Packet [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Packet.html">Packet</a> observed at the receiving application or gateway.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Statistics</h3>
+<table class="statisticstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="title">Title</th>
+      <th class="source">Source</th>
+      <th class="record">Record</th>
+      <th class="unit">Unit</th>
+      <th class="interpolationmode">Interpolation Mode</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>submission</td>
+      <td></td>
+      <td>count(packetSent)</td>
+      <td>vector</td>
+      <td></td>
+      <td>none</td>
+      <td>
+<p>Cumulative packets sent by the forwarding application.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>delivery</td>
+      <td></td>
+      <td>count(packetReceived)</td>
+      <td>vector</td>
+      <td></td>
+      <td>none</td>
+      <td>
+<p>Cumulative packets delivered to the receiving application.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// Records cumulative application submissions and deliveries for the underwater routing
+// comparison.
+//
+</span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">MeasuredUnderwaterForwarder</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">UnderwaterForwarder</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">submission</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">packetSent</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">interpolationmode</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">none</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Cumulative packets sent by the forwarding application.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">delivery</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">count</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">packetReceived</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">interpolationmode</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">none</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Cumulative packets delivered to the receiving application.
+</span><span style="color: #1a1a1a; font-style: italic; ">}
+
+</span></pre>
+File: <a href="showcases-underwaterrouting-UnderwaterRoutingComparison.ned.html">showcases/underwaterrouting/UnderwaterRoutingComparison.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

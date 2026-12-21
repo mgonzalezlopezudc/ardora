@@ -1,0 +1,28 @@
+var classinet_1_1physicallayer_1_1AcousticChannelData =
+[
+    [ "FrequencySample", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1FrequencySample.html", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1FrequencySample" ],
+    [ "Snapshot", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1Snapshot.html", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1Snapshot" ],
+    [ "Track", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1Track.html", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1Track" ],
+    [ "LoadLimits", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1LoadLimits.html", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1LoadLimits" ],
+    [ "Dataset", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1Dataset.html", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1Dataset" ],
+    [ "SnapshotSelection", "classinet_1_1physicallayer_1_1AcousticChannelData.html#ae08fe1245aa05a7a1c358b1a7845075f", null ],
+    [ "~AcousticChannelData", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a0f084a5d54150b2b4e9a6f136be57f6e", null ],
+    [ "ensureDatasetLoaded", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a53e980d5ba93a73f0d60e155d2cda9d3", null ],
+    [ "getDataset", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a7651658a5396c86cdbbf56a761abe7de", null ],
+    [ "getEndpoint", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a10093ecf518474ec48f7571071fc5df0", null ],
+    [ "handleMessage", "classinet_1_1physicallayer_1_1AcousticChannelData.html#aad24fa595c95da69d26061678798e6c8", null ],
+    [ "initialize", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a2eb4d351a759e5c38bbf35de3aca7d74", null ],
+    [ "lookup", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a14e3c15ba85ec767108ff9dee8a24d0e", null ],
+    [ "numInitStages", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a4fe964f6f43dc6a20fc01a1645ddd47a", null ],
+    [ "receiveSignal", "classinet_1_1physicallayer_1_1AcousticChannelData.html#ae9577384b7d10c71d5e9ab3725420905", null ],
+    [ "requireMobileTrack", "classinet_1_1physicallayer_1_1AcousticChannelData.html#ad3da71770939699f16266fde923adfd5", null ],
+    [ "selectSnapshot", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a35f6abbed4ee994447f1bce4db77a7ab", null ],
+    [ "validateDepartureGeometry", "classinet_1_1physicallayer_1_1AcousticChannelData.html#aead968418e75d3335e3f80ef0204acb1", null ],
+    [ "validateLookup", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a04e92a7d3d69375211eeec473b2d8c1d", null ],
+    [ "validateRadios", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a7acf2d45f84484b6e3b4e19aedd00fb9", null ],
+    [ "boundRadios", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a888b954c53d14582522df0e4e3598e91", null ],
+    [ "dataset", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a04c580919c58a2121fd5de0afbb192a3", null ],
+    [ "datasetLoaded", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a4a30335cf49e9a42af155ee78d0f4882", null ],
+    [ "endpointByMobility", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a4cc44b557f9e89f2bb386063f0785533", null ],
+    [ "medium", "classinet_1_1physicallayer_1_1AcousticChannelData.html#a25f7e0a7a52b633fd83a079289b16fe0", null ]
+];

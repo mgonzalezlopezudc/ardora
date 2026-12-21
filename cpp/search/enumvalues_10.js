@@ -1,0 +1,11 @@
+var searchData=
+[
+  ['sat_0',['SAT',['../classinet_1_1physicallayer_1_1IVdesOwnTransmissionState.html#a25ad853a1d7e70a709012dd8a6419338a684e1388a91900480c702ac5b8f6b4d8',1,'inet::physicallayer::IVdesOwnTransmissionState::SAT'],['../group__maritime__observations.html#gga8af7cf6fff96be977dceb6464a398f46a684e1388a91900480c702ac5b8f6b4d8',1,'inet::marineobservation::SAT']]],
+  ['sensor_1',['SENSOR',['../classinet_1_1visualizer_1_1MaritimeVisualizerBase.html#a09df731a297737bce87f18f574e11a71a890c1137a2d538761616a238a31d8b95',1,'inet::visualizer::MaritimeVisualizerBase']]],
+  ['sharing_5fsimplex_2',['SHARING_SIMPLEX',['../group__maritime__ter.html#ggab8a1c9e5d57a904d0a6a74ad12efce96aaa266a7509e910d2b673e22e209c7dce',1,'inet::vdes::ter']]],
+  ['stale_3',['STALE',['../classinet_1_1ais_1_1AisVesselTracker.html#ad64d61fb467ac3152ed40b364cf67372a4d855a061b3066dc14a3b12ed26b5456',1,'inet::ais::AisVesselTracker']]],
+  ['static_5fannouncement_4',['STATIC_ANNOUNCEMENT',['../classinet_1_1ais_1_1AisMac.html#a7802deb70af8742f4e44804d7b8417a1a7baf71f2dcc5e77a5c8493065a258b9c',1,'inet::ais::AisMac']]],
+  ['submit_5',['SUBMIT',['../classinet_1_1MarineMultiBearerGateway.html#aba8d73378399d341e7e6e76555761096a82b1fbd43ae27918a37b212a4f60a9ad',1,'inet::MarineMultiBearerGateway']]],
+  ['submitted_6',['SUBMITTED',['../classinet_1_1MarineObservationGateway.html#ac1f74e9ded7104f01b3624efdab15771aa2e323f17f9146d88fbafa1f46e3802b',1,'inet::MarineObservationGateway']]],
+  ['surface_7',['SURFACE',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a32dc97e2811c0a7c68471141d2f33892a3513fa1d151ed2fe37341d8e2d86dd8c',1,'inet::physicallayer::AcousticSspPropagation']]]
+];

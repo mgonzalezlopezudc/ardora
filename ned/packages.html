@@ -79,7 +79,7 @@
       <td><a title="ardora.applications.ais.AisBinaryBroadcastApp" href="ardora.applications.ais.AisBinaryBroadcastApp.html">AisBinaryBroadcastApp</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>Sends one AIS <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 after the local socket binds and listens for binary
+<p>Sends one AIS <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 after the local socket binds and listens for binary
 broadcasts. Set sendTime below zero for a receive-only application. A local completion
 records the MAC outcome, not reception at another station.</p>
 </td>
@@ -656,7 +656,7 @@ observations at a timestamp, including explicitly unavailable readings.</p>
       <td><a title="ardora.applications.underwater.UnderwaterProbeApp" href="ardora.applications.underwater.UnderwaterProbeApp.html">UnderwaterProbeApp</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p><a class="externaltype" title="inet.node.wireless.Probe [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.node.wireless.Probe.html">Probe</a> optical, then optionally induction, then fall back to acoustic.
+<p><a class="externaltype" title="inet.node.wireless.Probe [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.wireless.Probe.html">Probe</a> optical, then optionally induction, then fall back to acoustic.
 destAddresses lists optical, acoustic and optionally induction in that order.
 Use an offer interval longer than the sum of the probe timeouts.</p>
 </td>
@@ -1197,7 +1197,7 @@ slot epoch and duration on all peers and leave room for the packet and guard int
       <td><a title="ardora.linklayer.acoustic.AcousticSlottedAlohaMac" href="ardora.linklayer.acoustic.AcousticSlottedAlohaMac.html">AcousticSlottedAlohaMac</a></td>
       <td><i>compound&nbsp;module</i></td>
       <td>
-<p>Unslotted <a class="externaltype" title="inet.linklayer.acking.AckingMac [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.linklayer.acking.AckingMac.html">AckingMac</a> framing with an ideal common epoch and slot decisions.
+<p>Unslotted <a class="externaltype" title="inet.linklayer.acking.AckingMac [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.linklayer.acking.AckingMac.html">AckingMac</a> framing with an ideal common epoch and slot decisions.
 All peers on the medium must use the same no-ACK framing profile.</p>
 </td>
    </tr>
@@ -1213,7 +1213,7 @@ epoch. Assign distinct slot indices to avoid scheduled overlap.</p>
       <td><a title="ardora.linklayer.acoustic.AcousticTdmaMac" href="ardora.linklayer.acoustic.AcousticTdmaMac.html">AcousticTdmaMac</a></td>
       <td><i>compound&nbsp;module</i></td>
       <td>
-<p>Static ideal-clock TDMA using the no-ACK <a class="externaltype" title="inet.linklayer.acking.AckingMac [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.linklayer.acking.AckingMac.html">AckingMac</a> framing profile.</p>
+<p>Static ideal-clock TDMA using the no-ACK <a class="externaltype" title="inet.linklayer.acking.AckingMac [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.linklayer.acking.AckingMac.html">AckingMac</a> framing profile.</p>
 </td>
    </tr>
 </table>
@@ -1286,7 +1286,7 @@ The guard covers the 105 ms contention phase and at least 100 ms of propagation.
       <td>
 <p>Schedules AIS position reports, reservations and binary broadcasts on two VHF
 channels. The profile selects scripted traffic, Class A, self-organizing or
-carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a>, or a shore station. Use the local reporting module for vessel
+carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a>, or a shore station. Use the local reporting module for vessel
 data and the radio port for channel access.</p>
 </td>
    </tr>
@@ -1481,7 +1481,7 @@ application is the sole client of the MAC service.</p>
       <td><a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">AisVessel</a></td>
       <td><i>compound&nbsp;module</i></td>
       <td>
-<p>Models a vessel reporting its motion over AIS. Select Class A or a Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> access
+<p>Models a vessel reporting its motion over AIS. Select Class A or a Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> access
 profile and configure the mobility submodule. Enable the tracker to retain reports
 received from other vessels.</p>
 </td>
@@ -1644,7 +1644,7 @@ The arrival encloses the direct ray and each nonzero reflected copy.</p>
       <td><i>compound&nbsp;module</i></td>
       <td>
 <p>Models spreading and Thorp absorption relative to a reference distance.
-The frequency should be above a few hundred <a class="externaltype" title="inet::Hz [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Hz.html">Hz</a>, the domain of the empirical
+The frequency should be above a few hundred <a class="externaltype" title="inet::Hz [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Hz.html">Hz</a>, the domain of the empirical
 absorption approximation. <a title="ardora.physicallayer.wireless.acoustic.AcousticSspPropagation" href="ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a> can select a single
 reflected path. The direct range remains an upper bound for filtering.</p>
 </td>
@@ -1919,7 +1919,7 @@ services.</p>
       <td><i>compound&nbsp;module</i></td>
       <td>
 <p>Connects one transmitter and two listening radios to the AIS MAC. The MAC can tune the
-receivers as channel assignments change. Carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> uses the sensing
+receivers as channel assignments change. Carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> uses the sensing
 configuration selected by <a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">AisVessel</a>.</p>
 </td>
    </tr>
@@ -1930,6 +1930,13 @@ configuration selected by <a title="ardora.node.ais.AisVessel" href="ardora.node
 <p>Receives on the tuned AIS channel using either a threshold decision or the GMSK
 probability model. Energy detection is used for sensing and can differ from the
 sensitivity for decoding.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.ais.AisScalarMediumAnalogModel" href="ardora.physicallayer.wireless.ais.AisScalarMediumAnalogModel.html">AisScalarMediumAnalogModel</a></td>
+      <td><i>compound&nbsp;module</i></td>
+      <td>
+<p>Restores exact silence between bursts when the AIS medium has no background noise.</p>
 </td>
    </tr>
    <tr>
@@ -2242,7 +2249,7 @@ receivers share the station coordinator so local transmissions can affect recept
       <td><a title="ardora.power.consumer.SignalEpEnergyConsumer" href="ardora.power.consumer.SignalEpEnergyConsumer.html">SignalEpEnergyConsumer</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
-<p>Integrates piecewise constant device loads with an EP energy source. <a class="externaltype" title="inet::physicallayer::Signal [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-physicallayer-Signal.html">Signal</a>
+<p>Integrates piecewise constant device loads with an EP energy source. <a class="externaltype" title="inet::physicallayer::Signal [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--physicallayer--Signal.html">Signal</a>
 samples are absolute power in watts, held until the next sample.</p>
 </td>
    </tr>
@@ -3402,7 +3409,7 @@ layer, and <a title="ardora.applications.maritimedtn.MarineDtnObservationSink" h
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Tracks mobility notifications in a rectangular volume below surfaceZ.
-The first matching <a class="externaltype" title="inet.mobility.contract.IMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.contract.IMobility.html">IMobility</a> module path filter selects the contact role.</p>
+The first matching <a class="externaltype" title="inet.mobility.contract.IMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html">IMobility</a> module path filter selects the contact role.</p>
 </td>
    </tr>
 </table>
@@ -3436,7 +3443,7 @@ The first matching <a class="externaltype" title="inet.mobility.contract.IMobili
       <td>
 <p>Orthographic water column on a dedicated 1100 x 740 canvas. The three
 axes are scaled independently. Positions outside the volume are hidden.
-Filters match <a class="externaltype" title="inet.mobility.contract.IMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.contract.IMobility.html">IMobility</a> module paths in the subject subtree, in the order
+Filters match <a class="externaltype" title="inet.mobility.contract.IMobility [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html">IMobility</a> module paths in the subject subtree, in the order
 below. Tracks follow mobilityStateChanged notifications.</p>
 </td>
    </tr>

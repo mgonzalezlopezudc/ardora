@@ -1,5 +1,6 @@
 var NAVTREEINDEX2 =
 {
+"classFieldsChunkSerializer.html":[2,0,15],
 "classFreeSpacePathLoss.html":[2,0,16],
 "classFunctionBase.html":[2,0,17],
 "classGenericRadio.html":[2,0,18],
@@ -25,12 +26,13 @@ var NAVTREEINDEX2 =
 "classRadio.html":[2,0,38],
 "classRadioMedium.html":[2,0,39],
 "classReceptionDecision.html":[2,0,40],
-"classSimpleModule.html":[2,0,41],
-"classSocketBase.html":[2,0,42],
-"classTransmissionBase.html":[2,0,43],
-"classTransmitterBase.html":[2,0,44],
-"classUdpBasicApp.html":[2,0,45],
-"classVisualizerBase.html":[2,0,46],
+"classScalarMediumAnalogModel.html":[2,0,41],
+"classSimpleModule.html":[2,0,42],
+"classSocketBase.html":[2,0,43],
+"classTransmissionBase.html":[2,0,44],
+"classTransmitterBase.html":[2,0,45],
+"classUdpBasicApp.html":[2,0,46],
+"classVisualizerBase.html":[2,0,47],
 "classcListener.html":[2,0,7],
 "classcMessage.html":[2,0,8],
 "classcObject.html":[2,0,9],
@@ -247,7 +249,5 @@ var NAVTREEINDEX2 =
 "classinet_1_1CooperativeAvoidanceApp.html#ad7e14df473395b7c7417db3efd40a6d2":[2,0,0,64,6],
 "classinet_1_1CooperativeAvoidanceApp.html#ae0dc6d140cc958c01529630d46a98ce6":[1,0,0,71,4],
 "classinet_1_1CooperativeAvoidanceApp.html#ae0dc6d140cc958c01529630d46a98ce6":[2,0,0,64,4],
-"classinet_1_1CooperativeAvoidanceApp.html#ae5cdfc528d8d3ed73f89a417d7824f7a":[1,0,0,71,16],
-"classinet_1_1CooperativeAvoidanceApp.html#ae5cdfc528d8d3ed73f89a417d7824f7a":[2,0,0,64,16],
-"classinet_1_1CooperativeAvoidanceApp.html#af3a9ffc01f2565c6f65da516f7a18fb1":[1,0,0,71,20]
+"classinet_1_1CooperativeAvoidanceApp.html#ae5cdfc528d8d3ed73f89a417d7824f7a":[1,0,0,71,16]
 };

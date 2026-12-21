@@ -16,7 +16,7 @@ communication state supplied by the MAC. The station can use a separate
 antenna mobility provider for propagation. Substituting antenna motion for
 navigation motion would silently change the reported position.
 
-``AisMac`` plans reports and maintains a local ``AisSlotMap``. The receiving
+:ned:`AisMac` plans reports and maintains a local ``AisSlotMap``. The receiving
 station has its own map populated from what it can hear. A new scheduling
 policy should be exercised with two transmitters that have different views of
 the same receiving station. A shared, omniscient slot table would remove
@@ -32,8 +32,8 @@ bits. A reservation must cover the emitted frame.
 Inspect a chain in Qtenv
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-Expand ``AisRadioPort``. The transmitting radio uses ``AisTransmitter``. The
-two listening chains normally use ``AisTunableRadio`` with ``AisReceiver``.
+Expand :ned:`AisRadioPort`. The transmitting radio uses :ned:`AisTransmitter`. The
+two listening chains normally use :ned:`AisTunableRadio` with :ned:`AisReceiver`.
 Follow the center frequency of the chain that actually decoded the frame.
 Retuning the other chain later should have no effect on a stored reception.
 ``AisSocket::processMessage()`` obtains the frequency from the received
@@ -89,15 +89,15 @@ receiver's later 121.749171 s decode. For regression coverage see
 Observe a receiver without changing it
 --------------------------------------
 
-``AisReporting`` emits ``reportReceived`` before deleting the received
-packet. A listener such as ``AisVesselTracker`` can update its own state
+:ned:`AisReporting` emits ``reportReceived`` before deleting the received
+packet. A listener such as :ned:`AisVesselTracker` can update its own state
 synchronously. Separate the last report time from the last usable position.
 An unavailable position in a new report cannot refresh the old position's
 validity. For an observer that needs a persistent record, copy the decoded
 values while the signal is being delivered.
 
-``AisNmeaRecorder`` converts selected station events to NMEA sentences.
-``AisNmeaUdpApp`` exports them through the live UDP example. Preserve
+:ned:`AisNmeaRecorder` converts selected station events to NMEA sentences.
+:ned:`AisNmeaUdpApp` exports them through the live UDP example. Preserve
 sentence order and line endings when splitting a multipart report. In
 ``emulation/transportlayer/udp/ExtLowerUdp.cc`` the socket ID map owns socket
 objects. The file-descriptor lookup and scheduler callback refer to them. On
@@ -107,7 +107,7 @@ radio loss from export shutdown.
 
 For closed-loop motion, ``MaritimeCoSimulationCoordinator::receiveSignal()``
 collects decoded reports. ``exchange()`` passes observations and state to the
-controller at a barrier. ``ExternalSegmentMobility`` advances the accepted
+controller at a barrier. :ned:`ExternalSegmentMobility` advances the accepted
 segment between barriers. Preserve the ordering of reports at a boundary and
 validate each endpoint before applying new motion. Compare a recorded run and
 its replay with the same barrier interval.
@@ -149,22 +149,22 @@ listen to control traffic even if it has no application data to offer.
    * - Application
      - MAC and port
      - Decision to inspect
-   * - ``AsmTrafficApp``
-     - ``AsmMac`` and ``AsmRadioPort``
+   * - :ned:`AsmTrafficApp`
+     - :ned:`AsmMac` and :ned:`AsmRadioPort`
      - Does a decoded reservation exclude a candidate?
-   * - ``VdeTrafficApp`` on the terrestrial service
-     - ``VdeTerMac`` and ``VdeTerRadioPort``
+   * - :ned:`VdeTrafficApp` on the terrestrial service
+     - :ned:`VdeTerMac` and :ned:`VdeTerRadioPort`
      - Is the bulletin still valid at the intended transmission?
-   * - ``VdeTrafficApp`` on the satellite service
-     - ``VdeSatMac`` and ``VdeSatRadioPort``
+   * - :ned:`VdeTrafficApp` on the satellite service
+     - :ned:`VdeSatMac` and :ned:`VdeSatRadioPort`
      - Is the assigned uplink available on this vessel?
 
-``VdesRadio`` pairs ``VdesTransmitter`` and ``VdesReceiver``. Inspect
-``VdesCoSiteRadio`` for local equipment restrictions and ``VdesBandNoise``
+:ned:`VdesRadio` pairs :ned:`VdesTransmitter` and :ned:`VdesReceiver`. Inspect
+:ned:`VdesCoSiteRadio` for local equipment restrictions and :ned:`VdesBandNoise`
 for noise integrated over the listening band. Changing the bandwidth changes
 the integrated background even with a fixed spectral density. On satellite
-paths check the prescribed ``VdesSatelliteTrajectory`` and the visibility and
-range calculation in ``VdeSatellitePathLoss`` before changing the decoder.
+paths check the prescribed :ned:`VdesSatelliteTrajectory` and the visibility and
+range calculation in :ned:`VdeSatellitePathLoss` before changing the decoder.
 
 For a scheduling change start with ``M20922VdesTerSatelliteSharing.test`` in
 ``tests/protocol/vdes``. In the shared-channel showcase, record the satellite

@@ -60,7 +60,7 @@ in half-duplex mode: each listens before transmitting to verify an idle
 channel, and neither can receive while its own transducer is active.
 
 Open ``examples/janus/JanusNetwork.ned`` to inspect the node architecture. Each
-``JanusNode`` composes an application, a medium access control module (MAC), a
+:ned:`JanusNode` composes an application, a medium access control module (MAC), a
 radio, and a mobility module. The application supplies the payload, the MAC
 monitors channel energy and decides when to release the frame, the radio shapes
 the 1.1 s acoustic signal, and the acoustic medium computes arrival times and

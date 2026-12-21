@@ -77,7 +77,7 @@ to invert the recorded minimum SNIR directly into an observed power gain.
 
 ``ImportedReplay`` inherits the endpoint layout from the time-indexed base
 configuration and points the medium to the synthetic snapshot dataset. The
-analytical control runs the exact same network over ``AcousticRadioMedium``,
+analytical control runs the exact same network over :ned:`AcousticRadioMedium`,
 computing geometric spreading, frequency-dependent Thorp absorption, and
 distance-based delay directly. In the imported run, the table already
 encapsulates the total effective gain; applying a second spreading loss on top

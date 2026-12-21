@@ -1,5 +1,7 @@
 var NAVTREEINDEX9 =
 {
+"classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaHeaderSerializer.html#a9e3dc0e4c8951cd30964fa9551e2ec45":[0,0,3,3,0],
+"classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaHeaderSerializer.html#abd09e2f59b2953cbb7e4a99baffb3077":[0,0,3,3,1],
 "classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaTrailerSerializer.html":[0,0,3,4],
 "classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaTrailerSerializer.html#a0b3588c4b2efb1a850d80a20e4843771":[0,0,3,4,1],
 "classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaTrailerSerializer.html#a6836debf92e013bbf18d167589931233":[0,0,3,4,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX9 =
 "classinet_1_1janus_1_1JanusApplication.html#aec3e6ffb940746bca22819effe26b4ba":[0,0,4,0,13],
 "classinet_1_1janus_1_1JanusApplication.html#aed6f2a6e3bdd6483adf6e7b19d96a246":[0,0,4,0,16],
 "classinet_1_1janus_1_1JanusBackgroundEstimator.html":[0,0,4,1],
-"classinet_1_1janus_1_1JanusBackgroundEstimator.html#a58e61c1bbf0349b9d481fa3d8737cffa":[0,0,4,1,2],
-"classinet_1_1janus_1_1JanusBackgroundEstimator.html#a6ab3ee842455079ebd38e19a2d536ee2":[0,0,4,1,3],
-"classinet_1_1janus_1_1JanusBackgroundEstimator.html#a9f41d36243f3379e7c5e6d125b6fa82f":[0,0,4,1,4]
+"classinet_1_1janus_1_1JanusBackgroundEstimator.html#a58e61c1bbf0349b9d481fa3d8737cffa":[0,0,4,1,2]
 };

@@ -1,5 +1,7 @@
 var NAVTREEINDEX10 =
 {
+"classinet_1_1janus_1_1JanusBackgroundEstimator.html#a6ab3ee842455079ebd38e19a2d536ee2":[0,0,4,1,3],
+"classinet_1_1janus_1_1JanusBackgroundEstimator.html#a9f41d36243f3379e7c5e6d125b6fa82f":[0,0,4,1,4],
 "classinet_1_1janus_1_1JanusBackgroundEstimator.html#af0ea18210bc94259dee286edb3d56cc1":[0,0,4,1,0],
 "classinet_1_1janus_1_1JanusBackgroundEstimator.html#af19acdb4b8f7e5c54ade1caaee1529cd":[0,0,4,1,1],
 "classinet_1_1janus_1_1JanusHeaderSerializer.html":[0,0,4,2],
@@ -247,7 +249,5 @@ var NAVTREEINDEX10 =
 "classinet_1_1physicallayer_1_1AcousticRateReceiver.html#a6da60934c448748eb2b814384def38e6":[0,0,3,30,0],
 "classinet_1_1physicallayer_1_1AcousticRateReceiver.html#a711e0011ade8bd54a39e3ddd70f51740":[0,0,3,30,2],
 "classinet_1_1physicallayer_1_1AcousticRateReceiver.html#af379dd74b45ec39f6eed5aa68dad8739":[0,0,3,30,3],
-"classinet_1_1physicallayer_1_1AcousticRateReceiver.html#afbe2e1eb03bd71c634497952e39921a5":[0,0,3,30,1],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html":[1,0,0,1,17],
-"classinet_1_1physicallayer_1_1AcousticSspPropagation.html":[2,0,0,1,14]
+"classinet_1_1physicallayer_1_1AcousticRateReceiver.html#afbe2e1eb03bd71c634497952e39921a5":[0,0,3,30,1]
 };

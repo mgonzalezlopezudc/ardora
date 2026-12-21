@@ -427,6 +427,9 @@ var hierarchy =
     [ "inet::dtn::BundleContactRouting::Route", "structinet_1_1dtn_1_1BundleContactRouting_1_1Route.html", null ],
     [ "inet::vdes::sat::VdeSatDataSession::Row", "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession_1_1Row.html", null ],
     [ "inet::MarineObservationSource::Sample", "structinet_1_1MarineObservationSource_1_1Sample.html", null ],
+    [ "ScalarMediumAnalogModel", "classScalarMediumAnalogModel.html", [
+      [ "inet::physicallayer::AisScalarMediumAnalogModel", "classinet_1_1physicallayer_1_1AisScalarMediumAnalogModel.html", null ]
+    ] ],
     [ "inet::dtn::BundleProtocolAgent::ScheduledSnapshot", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html", null ],
     [ "inet::ExternalSegmentMobility::Segment", "structinet_1_1ExternalSegmentMobility_1_1Segment.html", null ],
     [ "inet::MarineMultiBearerGateway::ServiceDecision", "structinet_1_1MarineMultiBearerGateway_1_1ServiceDecision.html", null ],

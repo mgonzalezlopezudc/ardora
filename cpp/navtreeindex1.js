@@ -1,5 +1,6 @@
 var NAVTREEINDEX1 =
 {
+"JanusTransmitter_8h_source.html":[3,0,0,4,0,9,4],
 "LossyTwoRayInterference_8cc.html":[3,0,0,4,0,7,0,0],
 "LossyTwoRayInterference_8h.html":[3,0,0,4,0,7,0,1],
 "LossyTwoRayInterference_8h_source.html":[3,0,0,4,0,7,0,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX1 =
 "classConstantSpeedPropagation.html":[2,0,10],
 "classCooperativePeerApp.html":[2,0,11],
 "classDimensionalMediumAnalogModel.html":[2,0,13],
-"classDockingPeerApp.html":[2,0,14],
-"classFieldsChunkSerializer.html":[2,0,15]
+"classDockingPeerApp.html":[2,0,14]
 };

@@ -74,7 +74,7 @@
 
 <p>Schedules AIS position reports, reservations and binary broadcasts on two VHF
 channels. The profile selects scripted traffic, Class A, self-organizing or
-carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a>, or a shore station. Use the local reporting module for vessel
+carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a>, or a shore station. Use the local reporting module for vessel
 data and the radio port for channel access.</p>
 <img src="ardora.linklayer.ais.AisMac-type.png" width="92" height="40" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" href="ardora.linklayer.ais.AisMac.html" title="" alt="" coords="0,35,92,75">
@@ -85,7 +85,7 @@ Unresolved types are missing from the diagram.</p>
 <img src="ardora.linklayer.ais.AisMac-inheritance.png" width="125" height="114" usemap="#ardora.linklayer.ais.AisMac-inheritance"/>
 <map id="ardora.linklayer.ais.AisMac-inheritance" name="ardora.linklayer.ais.AisMac-inheritance">
 <area shape="rect" id="node1" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="27,81,99,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
 </map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
@@ -136,7 +136,7 @@ participating stations.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.SimpleModule.html">SimpleModule</a></td>
+      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.SimpleModule.html">SimpleModule</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Base module for all INET simple modules.</p>
@@ -196,7 +196,7 @@ participating stations.</p>
       <td>bool</td>
       <td>true</td>
       <td>
-<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> profile.</p>
+<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> profile.</p>
 </td>
    </tr>
    <tr class="local">
@@ -204,7 +204,7 @@ participating stations.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> CS.</p>
+<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> CS.</p>
 </td>
    </tr>
    <tr class="local">
@@ -212,7 +212,7 @@ participating stations.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 when eligible.</p>
+<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 when eligible.</p>
 </td>
    </tr>
    <tr class="local">
@@ -319,7 +319,7 @@ participating stations.</p>
       <td>input</td>
       <td>2</td>
       <td>
-<p>Paths from tunable AIS radios A and <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a>, respectively. Scripted stations also accept injected frames.</p>
+<p>Paths from tunable AIS radios A and <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a>, respectively. Scripted stations also accept injected frames.</p>
 </td>
    </tr>
    <tr class="local">
@@ -381,7 +381,7 @@ participating stations.</p>
    </tr>
    <tr class="local">
       <td>candidateSetEvaluated</td>
-      <td>object</td>
+      <td>inet::ais::AisMac::CandidateSetObservation</td>
       <td></td>
       <td>
 <p>Borrowed snapshot of eligible slots, reuse priorities and the optional selection.</p>
@@ -448,7 +448,7 @@ participating stations.</p>
       <td>long</td>
       <td></td>
       <td>
-<p>Frequency in hertz used as channel <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> in the occupancy measurement.</p>
+<p>Frequency in hertz used as channel <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> in the occupancy measurement.</p>
 </td>
    </tr>
    <tr class="local">
@@ -564,7 +564,7 @@ participating stations.</p>
       <td>Hz</td>
       <td></td>
       <td>
-<p>Frequency in hertz used as channel <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> in the occupancy measurement.</p>
+<p>Frequency in hertz used as channel <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> in the occupancy measurement.</p>
 </td>
    </tr>
    <tr class="local">
@@ -652,7 +652,7 @@ participating stations.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">aisBaseStationObserved</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// MMSI of a base station identified from a received report.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">frameRejected</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Incoming frame rejected by the AIS MAC.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">carrierBusy</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Candidate period rejected because carrier sensing found activity.
-</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">candidateSetEvaluated</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #00008b; font-weight: bold; ">object</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Borrowed snapshot of eligible slots, reuse priorities and the optional selection.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">candidateSetEvaluated</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">inet</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">ais</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">AisMac</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">CandidateSetObservation</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Borrowed snapshot of eligible slots, reuse priorities and the optional selection.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">candidateCount</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Number of candidates at the current slot selection step.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">evaluatedFrequency</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Center frequency in hertz of the channel under evaluation.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">selectedFrequency</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Center frequency in hertz of the chosen channel.

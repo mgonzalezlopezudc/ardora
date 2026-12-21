@@ -92,7 +92,7 @@ maps that bundle to a specific UDP peer.
    :width: 580px
    :alt: Qtenv view of the DtnCollection network showing sensor, relay, receiver, and configurator connected by wired PPP links.
 
-   The ``DtnCollection`` topology in Qtenv. Both wired PPP links remain in
+   The :ned:`DtnCollection` topology in Qtenv. Both wired PPP links remain in
    place throughout the simulation while the contact windows control when the
    bundle agents may submit traffic.
 

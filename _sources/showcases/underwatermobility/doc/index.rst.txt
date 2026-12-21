@@ -57,7 +57,7 @@ Three Tracks That Separate the Coordinates
 
 Before introducing acoustic traffic, verify where each vehicle actually sits in
 3D space. These mobility runs intentionally omit application traffic: the fixed
-sensor, surface buoy, and vehicle are hosts in ``UnderwaterNetwork``. The blue
+sensor, surface buoy, and vehicle are hosts in :ned:`UnderwaterNetwork`. The blue
 bathymetric chart is a static background image and the orange trace is simply
 the horizontal projection of one prepared survey route; the mobility module
 continues supplying exact 3D coordinates even when running headlessly without

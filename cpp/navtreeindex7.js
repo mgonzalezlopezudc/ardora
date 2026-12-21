@@ -1,5 +1,7 @@
 var NAVTREEINDEX7 =
 {
+"classinet_1_1MarineVdeTerGateway.html#adb54c5b972452c1d5c6e226f82476b65":[0,0,6,31,4],
+"classinet_1_1MarineVdeTerReceiver.html":[0,0,6,32],
 "classinet_1_1MarineVdeTerReceiver.html#a35511b03c65b5a70bbfc9b52c8886e90":[0,0,6,32,3],
 "classinet_1_1MarineVdeTerReceiver.html#a525acfd5b7d08da86e50f5e202d77021":[0,0,6,32,6],
 "classinet_1_1MarineVdeTerReceiver.html#a6dbacbf96af7a466b1da5fc31237b3ff":[0,0,6,32,7],
@@ -247,7 +249,5 @@ var NAVTREEINDEX7 =
 "classinet_1_1UnderwaterObservationIndication.html#a4e80398c0411f934a881d1d116aa553c":[0,0,5,8,6],
 "classinet_1_1UnderwaterObservationIndication.html#a5d8a54221d44512be7bb7b6408b5f194":[0,0,5,8,1],
 "classinet_1_1UnderwaterObservationIndication.html#a8dbe9c640a7f749ef395a7aa6a92180a":[0,0,5,8,2],
-"classinet_1_1UnderwaterObservationIndication.html#ab6b47dc6d7bc4d4e6fd44c643554efdb":[0,0,5,8,0],
-"classinet_1_1UnderwaterObservationIndication.html#acfc72c286cab44a7ef8b11877366b3a6":[0,0,5,8,3],
-"classinet_1_1UnderwaterObservationIndication.html#ad0eea7248bfa49570fcf35d1a55bb7d7":[0,0,5,8,5]
+"classinet_1_1UnderwaterObservationIndication.html#ab6b47dc6d7bc4d4e6fd44c643554efdb":[0,0,5,8,0]
 };

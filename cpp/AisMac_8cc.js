@@ -5,6 +5,7 @@ var AisMac_8cc =
     [ "inet::ais::anonymous_namespace{AisMac.cc}::distanceNm", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#aa0ef901ba95dc687cc0dbc11ee17fddb", null ],
     [ "inet::ais::anonymous_namespace{AisMac.cc}::frameSlot", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a1bfc980eaae7aa7307fec91ff79f153e", null ],
     [ "inet::ais::anonymous_namespace{AisMac.cc}::hasPosition", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a081252114d4b676e23fc2efad513e98a", null ],
+    [ "inet::ais::Register_Abstract_Class", "namespaceinet_1_1ais.html#af74d86084ba3f9fd900dbf88149bd009", null ],
     [ "inet::ais::anonymous_namespace{AisMac.cc}::AIS_ACCESS_PRIORITY", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#abdc0644360d35e3baf0eb7ee93ef3f0e", null ],
     [ "inet::ais::anonymous_namespace{AisMac.cc}::baseStationObservedSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a6d40997ca50e469bcb2ad1c0d5b49d3d", null ],
     [ "inet::ais::anonymous_namespace{AisMac.cc}::candidateCountSignal", "namespaceinet_1_1ais_1_1anonymous__namespace_02AisMac_8cc_03.html#a2329c559db92bbf313b12a4869eadda3", null ],

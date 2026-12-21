@@ -117,7 +117,7 @@ Underwater Channels & Physical Layer
      - Physics / Fidelity
      - Best For
      - Trade-Offs
-   * - ``AcousticPathLoss`` + ``AcousticBackgroundNoise``
+   * - :ned:`AcousticPathLoss` + :ned:`AcousticBackgroundNoise`
      - Analytical Thorp absorption, geometric spreading (:math:`k`), and Wenz ambient noise (1–50 kHz).
      - Fast parameter sweeps, protocol design, teaching, and unit tests.
      - Ignores sound-speed profiles (SSP), seabed reflections, and multipath fading.
@@ -125,7 +125,7 @@ Underwater Channels & Physical Layer
      - Offline ray-traced arrivals (eigenrays, delay spread, bathymetry) replayed from external datasets.
      - Site-specific oceanography, shadow zones, and high-fidelity PHY validation.
      - Requires pre-computed BELLHOP tables for the scenario geometry.
-   * - ``OpticalPathLoss`` (``OpticalInterface``)
+   * - :ned:`OpticalPathLoss` (:ned:`OpticalInterface`)
      - 3D directional cone geometry (``beamHalfAngle``, ``fieldOfViewHalfAngle``) + Beer-Lambert exponential extinction.
      - High-rate short-range AUV-to-dock or sensor-to-buoy offloading (5–50 m).
      - Requires line-of-sight alignment and degrades rapidly in turbid coastal water.
@@ -141,19 +141,19 @@ Underwater MAC Protocols
      - Channel Access Mechanism
      - Best For
      - Watch Out For
-   * - ``AckingMac`` (default in ``AcousticInterface``)
+   * - `AckingMac <https://inet.omnetpp.org/docs/4.7/api/types/inet.linklayer.acking.AckingMac.html>`__ (default in :ned:`AcousticInterface`)
      - Unscheduled transmit-immediately (no contention resolution).
      - Point-to-point links, PHY/routing isolation, and tutorials.
      - No collision avoidance when multiple transmitters share a channel.
-   * - ``AcousticSlottedAlohaMac``
+   * - :ned:`AcousticSlottedAlohaMac`
      - Time-slotted random access with backoff.
      - Lightly loaded sensor fields and simple multi-node baselines.
      - Throughput saturates quickly under hidden terminals and long propagation delays.
-   * - ``AcousticToneAccessMac`` (T-Lohi)
+   * - :ned:`AcousticToneAccessMac` (T-Lohi)
      - Tone-based contention rounds with orthogonal frequency pilot contender counting.
      - Contested underwater channels and U8 broadcast/multicast routing.
      - Adds contention-round overhead proportional to max propagation delay.
-   * - ``AcousticFamaMac`` (Slotted FAMA)
+   * - :ned:`AcousticFamaMac` (Slotted FAMA)
      - Slotted RTS/CTS floor acquisition with broadcast support.
      - Moderate-to-heavy traffic with hidden terminals and multi-hop U8 forwarding.
      - Slot length scales with propagation delay; inefficient for tiny payloads.
@@ -169,19 +169,19 @@ Underwater Multi-Hop Routing (U8)
      - Forwarding Criterion
      - Required Node Knowledge
      - Strengths / Limits
-   * - ``UnderwaterFlooding``
+   * - :ned:`UnderwaterFlooding`
      - Duplicate-suppressed broadcast flood.
      - None.
      - Highest delivery baseline; highest redundant transmissions and energy cost.
-   * - ``UnderwaterDbr`` (DBR)
+   * - :ned:`UnderwaterDbr` (DBR)
      - Depth progress toward the surface (holding time inversely proportional to depth gain).
      - Own depth (:math:`z`) only — no 3D localization needed.
      - Simple and resilient for bottom-to-surface collection; cannot route horizontally.
-   * - ``UnderwaterVbf`` (VBF)
+   * - :ned:`UnderwaterVbf` (VBF)
      - Virtual routing pipe from source to sink using a desirableness factor.
-     - 3D node position (ground truth or live ``RuntimePositionAdapter`` estimate).
+     - 3D node position (ground truth or live :ned:`RuntimePositionAdapter` estimate).
      - Energy-efficient in dense 3D networks; sensitive to sparse voids near the pipe.
-   * - ``UnderwaterHhVbf`` (HH-VBF)
+   * - :ned:`UnderwaterHhVbf` (HH-VBF)
      - Hop-by-hop virtual pipe re-anchored at each forwarder.
      - 3D node position (ground truth or live estimate).
      - Recovers from voids better than VBF; slightly higher per-hop overhead.
@@ -200,19 +200,19 @@ Surface & Shore Backhaul Bearers
    * - Wired Ethernet / Direct UDP
      - Local / cabled shore link, < 10 ms.
      - Cabled observatories and baseline gateway testing.
-     - ``MarineObservationGateway``, ``EthernetLink``
+     - :ned:`MarineObservationGateway`, `EthernetLink <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html>`__
    * - Coastal VDE-TER (VHF)
      - 10–50 km coastal line-of-sight, ~100 ms–1 s.
      - Near-shore buoys, vessels, and AIS/ASM offloading.
-     - ``VdesVessel``, ``VdeTerMac``, ``MarineMultiBearerGateway``
+     - :ned:`VdesVessel`, :ned:`VdeTerMac`, :ned:`MarineMultiBearerGateway`
    * - LEO VDE-SAT Constellation
      - Global ocean coverage, intermittent multi-satellite passes.
      - Open-ocean buoys and vessels beyond VHF horizon.
-     - ``VdeSatMac``, ``VdesOsgVisualizer``
+     - :ned:`VdeSatMac`, :ned:`VdesOsgVisualizer`
    * - BPv7 DTN Store-and-Forward
      - Arbitrary disruption windows (seconds to hours).
      - Surviving intermittent contacts with local storage and optional BPSec.
-     - ``BundleProtocolAgent``, ``BundleUdpCla``, ``BundleTcpCla``, ``MarineDtnMultiBearerGateway``
+     - :ned:`BundleProtocolAgent`, :ned:`BundleUdpCla`, :ned:`BundleTcpCla`, :ned:`MarineDtnMultiBearerGateway`
 
 ---
 
@@ -287,19 +287,19 @@ Units & Coordinate Conventions
   optical propagation delays, and TDMA/VDES slot boundaries remain exact without
   rounding drift.
 - **Depth & local 3D coordinates (ENU / depth-down):** In INET's local Cartesian
-  frame used by underwater scenarios and ``MaritimeOsgVisualizer``, the sea
+  frame used by underwater scenarios and :ned:`MaritimeOsgVisualizer`, the sea
   surface sits at :math:`z = 0\text{ m}` (or ``surfaceZ``) and submerged nodes
   have **negative** :math:`z` coordinates (e.g., :math:`z = -15\text{ m}` is
   15 m deep).
-- **Global coordinates (WGS84 / ECEF):** ``VdesOsgVisualizer`` and LEO
-  ``VdeSatMac`` constellation scenarios map geographic latitude/longitude and
+- **Global coordinates (WGS84 / ECEF):** :ned:`VdesOsgVisualizer` and LEO
+  :ned:`VdeSatMac` constellation scenarios map geographic latitude/longitude and
   orbital altitude onto Earth-centered coordinates for accurate elevation-angle
   and pass-handover geometry.
 - **Power vs. spectral density (``dBm`` vs. ``dBmWpMHz``):** Narrowband
   receiver sensitivity and TX power are specified in ``dBm`` or ``W``
   (e.g., ``defaultSensitivity = -130dBm``), while wideband noise spectral
   density uses power per unit frequency (``WpHz`` / ``dBmWpMHz``). In
-  ``AcousticBackgroundNoise``, Stojanovic/Wenz ambient noise levels in
+  :ned:`AcousticBackgroundNoise`, Stojanovic/Wenz ambient noise levels in
   dB re 1 µPa²/Hz are converted to ``WpHz`` via the seawater acoustic impedance
   reference :math:`P_{\text{ref}} = 10^{-12} / (1025 \times 1500)\text{ W/Hz}`.
 - **Optical extinction coefficient (``per_m``):** Beer-Lambert attenuation

@@ -63,7 +63,7 @@ channel state experienced by a signal departing at time :math:`t`. A simulation
 can appear to succeed while producing misleading results if the mobility module
 follows one track while the channel table was generated for another.
 
-The ``MobileChannelReplay`` network pairs a surveyor and a logger, each equipped
+The :ned:`MobileChannelReplay` network pairs a surveyor and a logger, each equipped
 with an acoustic interface. A UDP application sends a 16-byte observation at 1,
 6, and 11 s. Both nodes operate 10 m below the water surface in a local frame
 where east and south are positive horizontally and height increases upward.
@@ -76,9 +76,9 @@ coordinate alone never proves that the acoustic link geometry has changed.
 
 In ``Imported``, the radio medium owns the channel dataset and maps endpoint
 ``a`` to the surveyor radio and endpoint ``b`` to the logger radio. Each
-``MobileAcousticMobility`` instance reads its own trajectory directly from that
+:ned:`MobileAcousticMobility` instance reads its own trajectory directly from that
 same dataset, guaranteeing lockstep alignment. The ``Analytical`` control uses
-``BonnMotionMobility`` to replay the identical positions while computing
+`BonnMotionMobility <https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.single.BonnMotionMobility.html>`__ to replay the identical positions while computing
 direct-path propagation analytically. Always verify the endpoint identifier
 mapping before interpreting power measurements.
 

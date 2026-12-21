@@ -38,7 +38,7 @@ own configuration. No estimate, assignment or battery carries over.
 1. Can the vehicle correct accumulated drift?
 ---------------------------------------------
 
-In ``AcousticFusionStudy``, a vehicle follows a 40 s trace starting at
+In :ned:`AcousticFusionStudy`, a vehicle follows a 40 s trace starting at
 (5, 5, −12) m. Its filter starts at (5.7, 4.3, −11) m. The recorded
 motion has a synthetic velocity bias. The filter has no control over the
 route in this exercise.
@@ -89,7 +89,7 @@ three seeds. To isolate the contribution of depth, compare
 2. Does earlier completion mean better sampling?
 ------------------------------------------------
 
-In ``AcousticFusionStudy``, start again at (5, 5, −12) m with the same
+In :ned:`AcousticFusionStudy`, start again at (5, 5, −12) m with the same
 filter offset. This time the controller moves the vehicle through four
 waypoints, ending at the starting point. Both policies use fused estimates.
 
@@ -137,7 +137,7 @@ to see how uncertainty affects motion when ranges disappear.
 3. Can the fleet recover from missing bids?
 -------------------------------------------
 
-In ``CooperativeFleetTasks``, three vehicles start at x = 0 m, with
+In :ned:`CooperativeFleetTasks`, three vehicles start at x = 0 m, with
 y = 0, 2 and 4 m at 10 m depth. Each knows its own simulated position
 and broadcasts costs for three tasks. Each needs all cost rows to commit.
 
@@ -179,12 +179,12 @@ vehicle reached its site. Explore partial reception in the
 
 In ``FleetTaskRecovery``, Cmdenv may warn that the fixed
 ``backgroundNoise.power`` setting had no effect. This configuration
-uses ``AcousticBackgroundNoise`` with a time-dependent noise scale.
+uses :ned:`AcousticBackgroundNoise` with a time-dependent noise scale.
 
 4. Is there enough energy to return?
 -------------------------------------
 
-In ``CooperativeVehicles``, the vehicle starts at (0, 4, −10) m with
+In :ned:`CooperativeVehicles`, the vehicle starts at (0, 4, −10) m with
 30 J in a 100 J battery. It must visit (20, 4, −10) m and return.
 A station at (10, 0, −10) m can supply 8 W for 6 s.
 

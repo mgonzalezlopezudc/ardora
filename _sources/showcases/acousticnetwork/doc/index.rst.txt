@@ -73,7 +73,7 @@ miss this phase-locked repetition.
 The two-source experiment
 -------------------------
 
-The ``SharedChannel`` network consists of two UDP sources, a single sink, and
+The :ned:`SharedChannel` network consists of two UDP sources, a single sink, and
 one shared acoustic medium. Although the source icons are offset slightly in the
 NED display for visual clarity, both mobility modules place the sensors at the
 exact same physical coordinates, 150 m from the receiver. Equalizing both path
@@ -85,7 +85,7 @@ solely by being closer to the sink.
    :width: 90%
    :alt: Qtenv view of the SharedChannel network showing collocated sensorA and sensorB at upper left, sink at top center, radioMedium, and configurator.
 
-   Qtenv view of the ``SharedChannel`` topology. ``sensorA`` and ``sensorB``
+   Qtenv view of the :ned:`SharedChannel` topology. ``sensorA`` and ``sensorB``
    sit on the seabed 150 m from the surface buoy ``sink``, sharing a single
    ``radioMedium``.
 
@@ -123,7 +123,7 @@ UDP frames in flight alongside their protocol entries in the bottom packet log:
    back-to-back frames (``UdpBasicAppData-4`` through ``UdpBasicAppData-6``,
    events ``#128`` to ``#177``) from ``sensorA`` (``10.0.0.1``) and ``sensorB``
    (``10.0.0.2``) addressed to ``sink`` (``10.0.0.3:5000``). Because
-   ``AcousticRadioMedium`` is a shared broadcast medium, each transmission
+   :ned:`AcousticRadioMedium` is a shared broadcast medium, each transmission
    generates two reception rows—one at ``sink`` and one overheard by the peer
    sensor, driving CSMA deferral.
 

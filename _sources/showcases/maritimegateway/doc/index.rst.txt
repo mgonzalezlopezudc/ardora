@@ -77,7 +77,7 @@ Because both sources transmit identical payload bytes, every measurement is
 uniquely identified by its *(source ID, sequence number)* pair—sequence 0 from
 source 42 and sequence 0 from source 43 are independent observations.
 
-At the buoy, ``MarineObservationGateway`` terminates the incoming underwater
+At the buoy, :ned:`MarineObservationGateway` terminates the incoming underwater
 UDP transfer, validates the observation, and admits it into a FIFO queue when
 both entry and byte budgets permit. A separate outbound socket later submits
 queued records on the shore subnet. Terminating and re-originating UDP at the
@@ -135,7 +135,7 @@ observation crossing the charted bay from ``survey`` to ``buoy``:
    ``2.000 s`` transmits ``(WirelessSignal)observation`` from ``survey``
    (``10.1.0.1:1000``) across ``acousticMedium``; both ``buoy`` and the fixed
    ``sensor`` receive the physical signal, while only ``buoy`` delivers it up
-   to ``MarineObservationGateway``.
+   to :ned:`MarineObservationGateway`.
 
 Inspecting ``observation`` in Qtenv reveals the 23-byte Version 1 marine
 observation header carried inside the UDP payload—including ``sourceId``

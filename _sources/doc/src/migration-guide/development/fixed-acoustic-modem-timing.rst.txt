@@ -1,9 +1,9 @@
 Receivers for fixed acoustic modem timing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-``FixedModemTimingTx`` now sends the service packet directly in one
-3.9 s interval. Replace any ``GenericRadio`` used to receive these
-packets with ``FixedAcousticModemRadio``. Import the type from
+:ned:`FixedModemTimingTx` now sends the service packet directly in one
+3.9 s interval. Replace any `GenericRadio <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__ used to receive these
+packets with :ned:`FixedAcousticModemRadio`. Import the type from
 ``inet.physicallayer.wireless.acousticmodemtiming`` and enable the
 ``AcousticModemTiming`` feature.
 
@@ -14,5 +14,5 @@ settings on the replacement radio. Set its receiver analog model
 to the link centre frequency and a 4 kHz listening bandwidth, and
 carry over the threshold and sensitivity of the previous receiver.
 
-Continue using ``GenericRadio`` for ordinary generic PHY links.
+Continue using `GenericRadio <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__ for ordinary generic PHY links.
 Both radio types can share the same acoustic medium.

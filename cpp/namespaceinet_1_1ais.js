@@ -105,6 +105,7 @@ var namespaceinet_1_1ais =
     [ "Define_Module", "namespaceinet_1_1ais.html#a110748de95c610a1c33d50e498964e67", null ],
     [ "encodeAisFrame", "group__maritime__ais.html#gae2143881d59a367f2bc09f64faec5dc1", null ],
     [ "fitsAisSlots", "group__maritime__ais.html#ga4f7eca9787a24287e156b83c129c99cd", null ],
+    [ "Register_Abstract_Class", "namespaceinet_1_1ais.html#af74d86084ba3f9fd900dbf88149bd009", null ],
     [ "Register_Class", "namespaceinet_1_1ais.html#a8f5957d2c2ce303cd2beb29ff5c7ce33", null ],
     [ "Register_Serializer", "namespaceinet_1_1ais.html#a50f7e4b6f11a9a249111b18b305a0d2e", null ],
     [ "Register_Serializer", "namespaceinet_1_1ais.html#a1c8e749ad7b27d6a24c08e05b5fd4680", null ],

@@ -91,7 +91,7 @@ Startup and battery
 
 Run ``python3 battery/check.py --mode release`` from ``showcases/janus``.
 The decoder now draws power from a dedicated energy store through
-``SignalEpEnergyConsumer``. Startup occupies part of the awake interval.
+:ned:`SignalEpEnergyConsumer`. Startup occupies part of the awake interval.
 A second detection extends an active interval without restarting the decoder.
 
 .. list-table:: Receiver outcomes over 12 seconds

@@ -183,10 +183,10 @@ that overlay forwarding decisions operate independently of IPv4 routing tables.
 Compare the dense, sparse, and void topologies in
 ``showcases/underwaterrouting`` across four built-in forwarding modules:
 
-* **:ned:`UnderwaterFlooding`:** Forwards the first copy of each unseen packet
+* :ned:`UnderwaterFlooding`: Forwards the first copy of each unseen packet
   after a small random jitter. Simple and resilient, so always measure total
   relay transmissions alongside distinct deliveries to see its broadcast cost.
-* **:ned:`UnderwaterDbr` (Depth-Based Routing):** Requires only a node's depth
+* :ned:`UnderwaterDbr` (Depth-Based Routing): Requires only a node's depth
   (no full 3D localization). Each receiving relay computes its upward depth
   progress :math:`\Delta d = d_{\text{prev}} - d_{\text{self}}`. For example,
   a packet sent from 200 m depth achieves :math:`\Delta d = 100\text{ m}` of
@@ -194,13 +194,13 @@ Compare the dense, sparse, and void topologies in
   :math:`\Delta d` schedule shorter holding timers; when the shallowest relay
   transmits first, deeper candidates overhear the copy and suppress their own
   pending transmissions.
-* **:ned:`UnderwaterVbf` (Vector-Based Forwarding):** Constructs a single
+* :ned:`UnderwaterVbf` (Vector-Based Forwarding): Constructs a single
   virtual routing cylinder ("pipe") directly from the source to the sink. Only
   relays inside the pipe radius participate. Compare ``VbfPipeEdgeEstimate``
   with ``VbfOutsidePipeEstimate`` to see how a small localization error can
   push a relay logically outside the pipe even while its physical radio hears
   every packet clearly.
-* **:ned:`UnderwaterHhVbf` (Hop-by-Hop VBF):** Re-centers the virtual pipe
+* :ned:`UnderwaterHhVbf` (Hop-by-Hop VBF): Re-centers the virtual pipe
   from each *previous forwarder* toward the target at every hop, navigating
   around sparse voids that defeat a fixed source-to-sink pipe. Configure local
   and target positions in meters; note that radius and range parameters ending
@@ -324,7 +324,7 @@ Mobile AUV Ranging & Live 3D HH-VBF Forwarding
 For 3D vector routing (VBF and HH-VBF) on a **moving** AUV, sequential
 multi-anchor acoustic ranging spans several seconds during which the vehicle
 drifts meters between anchor replies. Enable ``timestampAtMidpoint = true`` on
-``SyntheticRangingEndpoint`` together with ``motionCompensation = true`` and
+:ned:`SyntheticRangingEndpoint` together with ``motionCompensation = true`` and
 ``deadReckoningFusion = true`` on :ned:`RuntimeRangePositionEstimator`, then
 wire the estimator to :ned:`UnderwaterForwarder` (``useLivePosition = true``)
 through :ned:`RuntimePositionAdapter`.

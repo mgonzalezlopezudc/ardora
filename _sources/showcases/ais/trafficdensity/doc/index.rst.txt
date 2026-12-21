@@ -188,7 +188,7 @@ View the configurations in Qtenv
 --------------------------------
 
 To inspect the same simulations graphically, override the network type to
-``AisTrafficDensityView``. Because the separated layout compresses the scene Y
+:ned:`AisTrafficDensityView`. Because the separated layout compresses the scene Y
 axis to fit both groups on screen, several vessel rows project onto the same
 pixels—use the topology plot above for exact station counts. Press Ctrl+L to
 hide module labels and disable next-event markers in Qtenv preferences so the

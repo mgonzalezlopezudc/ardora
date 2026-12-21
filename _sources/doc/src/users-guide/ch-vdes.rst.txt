@@ -176,7 +176,7 @@ Satellite VDE (VDE-SAT)
 
 For beyond-horizon maritime coverage, deploy :ned:`VdesSatellite` and
 :ned:`VdesSatelliteRadioMedium` together with
-INET’s ``Wgs84EcefGeographicCoordinateSystem``. Both station coordinates and
+INET’s `Wgs84EcefGeographicCoordinateSystem <https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html>`__. Both station coordinates and
 prescribed orbital trajectory samples are expressed in Earth-centered,
 Earth-fixed (ECEF) meters. A satellite link is physically feasible only when
 two geometric conditions hold simultaneously:
@@ -225,18 +225,18 @@ Multi-satellite LEO constellations and pass handovers
 
 In a multi-satellite LEO constellation, each :ned:`VdesSatellite` advertises a
 bulletin tagged with a distinct ``satelliteId``. When an active pass ends and
-its bulletin expires, each vessel's ``VdeSatMac`` adopts the next rising
+its bulletin expires, each vessel's :ned:`VdeSatMac` adopts the next rising
 satellite's bulletin, emitting ``satelliteHandover`` and recording
 ``activeSatelliteId:vector`` and ``satelliteHandovers:last``.
 
 .. tip:: Building Custom LEO Pass Schedules
 
    See :doc:`VDE-SAT LEO Constellation Pass Handover </showcases/vdes/constellation/doc/index>`
-   for a runnable two-satellite handover with 3D ``VdesOsgVisualizer`` sky arcs
+   for a runnable two-satellite handover with 3D :ned:`VdesOsgVisualizer` sky arcs
    and a BPv7 DTN ground relay. Use ``showcases/vdes/constellation/generate_leo_pass.py``
    (or Section 4 of the :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`)
    to compute circular-orbit Keplerian ECEF trajectories and matching
-   ``VdeSatMac`` / ``BundleUdpCla`` contact schedules from altitude,
+   :ned:`VdeSatMac` / :ned:`BundleUdpCla` contact schedules from altitude,
    inclination, satellite count, and minimum elevation angle.
 
 Enable ``VdesShowcases`` to explore the :doc:`VDES showcases

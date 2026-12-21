@@ -1,5 +1,7 @@
 var NAVTREEINDEX6 =
 {
+"classinet_1_1MarineMultiBearerGateway.html#ae8b6bc400fb979b1dc61e5f41d72eeec":[0,0,6,25,31],
+"classinet_1_1MarineMultiBearerGateway.html#aeb0391107db808d2001eef47e6683539":[0,0,6,25,13],
 "classinet_1_1MarineMultiBearerGateway.html#aecd0b0ce2da36b85b6ca89e933694c26":[0,0,6,25,10],
 "classinet_1_1MarineMultiBearerGateway.html#aef9c8ce213718ae69aaae7eae1553de3":[0,0,6,25,9],
 "classinet_1_1MarineMultiBearerGateway.html#af2b61a368b7bc59189de8fa96197a505":[0,0,6,25,27],
@@ -247,7 +249,5 @@ var NAVTREEINDEX6 =
 "classinet_1_1MarineVdeTerGateway.html#a7b50106fa85de82e568c17980ffa657a":[0,0,6,31,6],
 "classinet_1_1MarineVdeTerGateway.html#a7fb1de93f6a415d4bfc5024a37d5e781":[0,0,6,31,5],
 "classinet_1_1MarineVdeTerGateway.html#a8514e72bbbb5512a99ab381058d220c9":[0,0,6,31,3],
-"classinet_1_1MarineVdeTerGateway.html#ab61421b554ccf8c31061e4dc523ca4a0":[0,0,6,31,8],
-"classinet_1_1MarineVdeTerGateway.html#adb54c5b972452c1d5c6e226f82476b65":[0,0,6,31,4],
-"classinet_1_1MarineVdeTerReceiver.html":[0,0,6,32]
+"classinet_1_1MarineVdeTerGateway.html#ab61421b554ccf8c31061e4dc523ca4a0":[0,0,6,31,8]
 };

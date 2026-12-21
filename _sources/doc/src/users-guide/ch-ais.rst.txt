@@ -143,7 +143,7 @@ send **Message 8 binary broadcasts** through an ``AisSocket``:
   setting ``mac.receiveBinaryBroadcasts = true``.
 
 To attach a binary broadcast producer to an existing station, set
-``hasApp = true``, choose ``AisBinaryBroadcastApp`` for ``app.typename``, and
+``hasApp = true``, choose :ned:`AisBinaryBroadcastApp` for ``app.typename``, and
 configure a ``sendTime`` after the 60 s network-entry interval along with an
 ``applicationData`` payload string. In ``examples/ais``:
 

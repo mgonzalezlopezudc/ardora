@@ -53,7 +53,7 @@ table's domain cannot lower the error probability in this control.
 Running Three Controlled Trials
 -------------------------------
 
-Enable ``AcousticPerValidation`` along with its dependencies and run the three
+Use the :doc:`validation runner </doc/src/researchers-guide/validation>` or run the three
 synthetic profiles from ``tests/validation/acoustic``. Each configuration sends
 40-bit payloads every half second across a 150 m link at 400 bit/s; the profile
 metadata specifies a 136-bit physical frame evaluated using the mean SNIR over

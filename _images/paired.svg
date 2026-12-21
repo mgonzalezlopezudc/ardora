@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="284" viewBox="0 0 800 284" role="img" aria-labelledby="title desc">
+  <title id="title">Delivery gain from carrier sensing, in percentage points</title>
+  <desc id="desc">The five paired differences are 50, 0, 0, 50 and 50 points. The mean is 30 with an approximate 95% interval from minus 4 to 64.</desc>
+  <rect width="800" height="284" fill="#f3f8fc" rx="10"/>
+  <g fill="#18374b" font-family="sans-serif" font-size="16" text-anchor="middle">
+    <g font-weight="bold" font-size="18">
+      <text x="400" y="30">Delivery gain over ALOHA (percentage points)</text>
+      <text x="205" y="67">Individual pairs</text>
+      <text x="599" y="67">Mean and 95% interval</text>
+    </g>
+    <path d="M398 50V260 M62 102H365 M62 157H365 M62 212H365 M445 212H749" stroke="#9eb5c6" fill="none"/>
+    <path d="M483 90V212" stroke="#637889" stroke-dasharray="5 4"/>
+    <text x="36" y="108">50</text><text x="36" y="163">25</text><text x="36" y="218">0</text>
+    <g fill="#007668">
+      <circle cx="90" cy="102" r="8"/><circle cx="152" cy="212" r="8"/><circle cx="214" cy="212" r="8"/>
+      <circle cx="276" cy="102" r="8"/><circle cx="338" cy="102" r="8"/>
+    </g>
+    <g transform="translate(0 239)">
+      <text x="90">0</text><text x="152">1</text><text x="214">2</text><text x="276">3</text><text x="338">4</text>
+      <text x="483">0</text><text x="559">20</text><text x="635">40</text><text x="711">60</text>
+    </g>
+    <text x="214" y="264">Seed</text>
+    <path d="M468 135V165 M468 150H726 M726 135V165" stroke="#155998" fill="none" stroke-width="4"/>
+    <circle cx="597" cy="150" r="9" fill="#155998"/>
+    <text x="461" y="119">−4</text><text x="597" y="119" font-weight="bold">30</text><text x="726" y="119">64</text>
+  </g>
+</svg>

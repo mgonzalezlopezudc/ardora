@@ -37,7 +37,7 @@ time remaining before expiration.
    :width: 580px
    :alt: Qtenv view of the AdaptiveObservation network showing acousticMedium, radioMedium, opticalMedium, geographicCoordinateSystem, recorder, configurator, groundBridge, terBridge, and shore.
 
-   The ``AdaptiveObservation`` network in Qtenv, illustrating the three
+   The :ned:`AdaptiveObservation` network in Qtenv, illustrating the three
    coexisting wireless media (``acousticMedium``, ``opticalMedium``, and
    ``radioMedium``), the terrestrial and satellite shore bridges, and the wired
    link to ``shore``.

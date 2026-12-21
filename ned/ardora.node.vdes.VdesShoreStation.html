@@ -76,7 +76,7 @@
 behavior for AIS and ASM and for terrestrial VDE when enabled. Configure the bulletin
 on terMac.</p>
 <img src="ardora.node.vdes.VdesShoreStation-type.png" width="801" height="429" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html" title="status : NodeStatus
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html" title="status : NodeStatus
 [from inet] ↗
 
 Keeps track of the status of the network node (up, down, etc.) for other modules, and also displays...
@@ -93,7 +93,7 @@ Source:
 status: NodeStatus {
     @display(&quot;p=100,80;is=s&quot;);
 }" coords="55,87,96,136">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.power.contract.IEnergyStorage.html" title="energyStorage : like IEnergyStorage
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.contract.IEnergyStorage.html" title="energyStorage : like IEnergyStorage
 
 IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
 
@@ -108,7 +108,7 @@ Source:
 energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot; {
     @display(&quot;p=100,240;is=s&quot;);
 }" coords="25,205,125,254">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
 
 StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
 
@@ -188,7 +188,7 @@ Source:
 tracker: AisVesselTracker if enableTracker {
     @display(&quot;p=260,135&quot;);
 }" coords="169,117,219,186">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="aisApp : like IApp
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" title="aisApp : like IApp
 
 IApp [from inet] ↗: Generic application interface.
 
@@ -203,7 +203,7 @@ Source:
 aisApp: &lt;default(&quot;&quot;)&gt; like IApp if hasAisApp {
     @display(&quot;p=390,95&quot;);
 }" coords="266,90,313,155">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="asmApp : like IApp
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" title="asmApp : like IApp
 
 IApp [from inet] ↗: Generic application interface.
 
@@ -218,7 +218,7 @@ Source:
 asmApp: &lt;default(&quot;&quot;)&gt; like IApp if hasAsmApp {
     @display(&quot;p=580,95&quot;);
 }" coords="402,90,458,155">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="terApp : like IApp
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" title="terApp : like IApp
 
 IApp [from inet] ↗: Generic application interface.
 
@@ -233,7 +233,7 @@ Source:
 terApp: &lt;default(&quot;&quot;)&gt; like IApp if enableTer && hasTerApp {
     @display(&quot;p=770,95&quot;);
 }" coords="547,90,594,155">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="satApp : like IApp
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" title="satApp : like IApp
 
 IApp [from inet] ↗: Generic application interface.
 
@@ -667,7 +667,7 @@ participating stations.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
       <td>string</td>
       <td>"{stateStr}"</td>
       <td>
@@ -675,7 +675,7 @@ participating stations.</p>
 </td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
       <td>string</td>
       <td>"UP"</td>
       <td>
@@ -743,7 +743,7 @@ participating stations.</p>
       <td>string</td>
       <td>""</td>
       <td>
-<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
+<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
 </td>
    </tr>
    <tr>
@@ -895,7 +895,7 @@ participating stations.</p>
       <td>bool</td>
       <td>true</td>
       <td>
-<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> profile.</p>
+<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> profile.</p>
 </td>
    </tr>
    <tr>
@@ -903,7 +903,7 @@ participating stations.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> CS.</p>
+<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> CS.</p>
 </td>
    </tr>
    <tr>
@@ -911,7 +911,7 @@ participating stations.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-Message.html">Message</a> 8 when eligible.</p>
+<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 when eligible.</p>
 </td>
    </tr>
    <tr>

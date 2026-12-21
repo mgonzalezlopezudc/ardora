@@ -17,10 +17,10 @@ approximate it over the band. Its ``approximateAttenuation()`` hook receives
 the path loss object and attenuation function. An imported channel can use
 its own gain curve to integrate each cell.
 
-In ``acousticimport``, ``AcousticChannelData`` reads the dataset and binds
+In ``acousticimport``, :ned:`AcousticChannelData` reads the dataset and binds
 endpoint IDs to radios. Trace a packet through
-``ImportedAcousticPropagation``, ``ImportedAcousticPathLoss`` and
-``ImportedAcousticMediumAnalogModel``. Use the same ordered pair and
+:ned:`ImportedAcousticPropagation`, :ned:`ImportedAcousticPathLoss` and
+:ned:`ImportedAcousticMediumAnalogModel`. Use the same ordered pair and
 departure snapshot for delay and gain. For a packet leaving just before a
 snapshot change, a lookup made at arrival could combine two different channel
 states.
@@ -33,11 +33,11 @@ with identical gains can hide transposed endpoint IDs. Start with
 ``AcousticChannelBinding_1.test`` and ``AcousticMobileBinding_1.test`` in
 ``tests/module``.
 
-The analytical noise module ``AcousticBackgroundNoise`` accepts shipping
+The analytical noise module :ned:`AcousticBackgroundNoise` accepts shipping
 activity and wind speed. Its spectrum covers 1 to 50 kHz. Keep absolute power
-conventions consistent with ``AcousticReceiver``. In
-``ImportedAcousticRadioMedium``, ``mobileReplay`` selects moving endpoints.
-``MobileAcousticMobility`` obtains its trajectory from the validated endpoint
+conventions consistent with :ned:`AcousticReceiver`. In
+:ned:`ImportedAcousticRadioMedium`, ``mobileReplay`` selects moving endpoints.
+:ned:`MobileAcousticMobility` obtains its trajectory from the validated endpoint
 ID. The optional ``interpolateSnapshots`` setting applies only inside
 qualified mobile intervals. Test a boundary and a gap in addition to an
 interior point.
@@ -47,7 +47,7 @@ Commit a stochastic decision once
 
 An observer might query a signal repeatedly while it is in flight. A random
 draw in a query makes the outcome depend on who is watching. The paired
-``AcousticPerMedium`` and ``AcousticPerReceiver`` prevent that dependency.
+:ned:`AcousticPerMedium` and :ned:`AcousticPerReceiver` prevent that dependency.
 
 1. The medium authorizes the whole-signal decision for the receiving
    radio and transmission. Its public getters require an existing
@@ -67,18 +67,18 @@ Check draw count and the reservation consequence alongside delivery. A JANUS
 message that is lost can change later access even after the interfering
 signal has ended.
 
-For a new profile begin at ``AcousticPerRadio``. Its
-``AcousticPerTransmitter`` and receiver must agree on the service length and
-timing before the error table is meaningful. For JANUS, ``JanusApplication``
-feeds the MAC. The ordinary ``JanusTransmitter`` and ``JanusReceiver``
-implement baseline framing and reception. ``JanusPerRadio`` pairs
-``JanusPerTransmitter`` and ``JanusPerReceiver`` to keep the phased signal
+For a new profile begin at :ned:`AcousticPerRadio`. Its
+:ned:`AcousticPerTransmitter` and receiver must agree on the service length and
+timing before the error table is meaningful. For JANUS, :ned:`JanusApplication`
+feeds the MAC. The ordinary :ned:`JanusTransmitter` and :ned:`JanusReceiver`
+implement baseline framing and reception. :ned:`JanusPerRadio` pairs
+:ned:`JanusPerTransmitter` and :ned:`JanusPerReceiver` to keep the phased signal
 and one whole-frame error decision together.
 
 Respect the frame boundary
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A duration change in ``FixedAcousticModemTransmitter`` must agree with the
+A duration change in :ned:`FixedAcousticModemTransmitter` must agree with the
 paired receiver, the medium duration bound and the energy consumer's active
 interval. For the optical model, ``OpticalPathLoss::computeLinkGain()`` uses
 transmitter and arrival geometry. Inspect the modeled axes when testing beam
@@ -86,12 +86,12 @@ and field-of-view limits. Exercise the aligned case, then rotate just the
 receiver. ``OpticalGeometryComposition_1.test`` and
 ``OpticalUdpInterface_1.test`` check different layers of that path.
 
-``FixedModemTimingTx`` filters the service unit before
-``FixedAcousticModemRadio``. Its ``FixedAcousticModemReceiver`` and
+:ned:`FixedModemTimingTx` filters the service unit before
+:ned:`FixedAcousticModemRadio`. Its :ned:`FixedAcousticModemReceiver` and
 transmitter do not add a generic PHY header. On optical links
-``OpticalRadioMedium`` uses ``OpticalPropagation`` for transit time. A change
+:ned:`OpticalRadioMedium` uses :ned:`OpticalPropagation` for transit time. A change
 to beam geometry belongs in the gain calculation. A change to the power
-decision belongs in ``OpticalReceiver``.
+decision belongs in :ned:`OpticalReceiver`.
 
 Extend channel access
 ---------------------
@@ -109,15 +109,15 @@ even when no data packet is decoded. Compare idle power with and without the
 tone radio before attributing an energy difference to fewer data
 transmissions.
 
-Trace ``AcousticSlottedAlohaMac`` and ``AcousticTdmaMac`` with the same
-packet readiness times to isolate slot selection. ``AcousticFamaMac`` needs
+Trace :ned:`AcousticSlottedAlohaMac` and :ned:`AcousticTdmaMac` with the same
+packet readiness times to isolate slot selection. :ned:`AcousticFamaMac` needs
 the identity of a DATA transmission to associate it with the reservation.
-``AcousticFamaIdentityRadio`` can expose that identity separately from
-whole-frame success. ``AcousticToneAccessMac`` instead uses the dedicated
-``AcousticTonePort``. Its ``AcousticToneObserver`` observes a contention
+:ned:`AcousticFamaIdentityRadio` can expose that identity separately from
+whole-frame success. :ned:`AcousticToneAccessMac` instead uses the dedicated
+:ned:`AcousticTonePort`. Its :ned:`AcousticToneObserver` observes a contention
 round on a band separate from the data channel.
 
-In ``JanusMac``, follow ``acquirePacket()`` into ``startOrdinaryAccess()``
+In :ned:`JanusMac`, follow ``acquirePacket()`` into ``startOrdinaryAccess()``
 and ``completeObservation()``. A pending single repeat has its own timer.
 Check both a matching follow-up and a missing one. Emergency eligibility
 depends on the FIFO head. Searching farther down the queue would change the
@@ -136,7 +136,7 @@ Publish a position estimate
 
 The ranging components use a local producer and explicit module paths. In
 ``applications/ranging/exchange``, the sequential
-``SyntheticRangingEndpoint`` advances on response or timeout and passes a
+:ned:`SyntheticRangingEndpoint` advances on response or timeout and passes a
 committed ``SyntheticRangeObservationGroup`` to
 ``RuntimeRangePositionEstimator::acceptObservationGroup()``. Keep the
 initiator's reference IDs and coordinate frame consistent with the survey. An
@@ -151,7 +151,7 @@ millimeters and calls ``updateLiveDepth()``. An unusable result leads to
 ``withdrawLiveDepth()``. Keeping this in an adapter allows static depth and
 prepared traces to use the same forwarder.
 
-``UnderwaterForwarder`` keeps the chosen depth and estimate expiry with a
+:ned:`UnderwaterForwarder` keeps the chosen depth and estimate expiry with a
 pending DBR transmission. ``scheduleNext()`` considers that expiry alongside
 the holding timer. ``expire()`` removes an invalidated candidate even if
 another fix is now available. A withdrawal also clears pending work. Check
@@ -159,8 +159,8 @@ another fix is now available. A withdrawal also clears pending work. Check
 ``tests/protocol/underwaterrouting/LiveDbrDepth.test``, then compare the
 three runs in :doc:`/doc/src/users-guide/ch-underwater`.
 
-Use ``SyntheticRangeReplay`` for a prepared input without a live exchange.
-For the live comparison, ``RuntimeRoutingRecorder`` records the estimate and
+Use :ned:`SyntheticRangeReplay` for a prepared input without a live exchange.
+For the live comparison, :ned:`RuntimeRoutingRecorder` records the estimate and
 forwarding path. Align events on simulation time before attributing a missing
 transmission to a failed range.
 
@@ -283,15 +283,15 @@ See the :doc:`navigation studies </showcases/underwaterranging/doc/index>` and
 Respond to a sampling request
 -----------------------------
 
-``UnderwaterMissionMobility`` enters its dwell phase and emits
+:ned:`UnderwaterMissionMobility` enters its dwell phase and emits
 ``sampleRequested`` with a local request ID. The example
-``UnderwaterSampleCompletionTimer`` schedules a reply. A matching
+:ned:`UnderwaterSampleCompletionTimer` schedules a reply. A matching
 ``UnderwaterSampleCompletion`` at ``sampleCompletedIn`` during the dwell
 selects the completed leg. The existing phase timer performs the transition.
 A late reply cannot alter a departure already in progress.
 
 Subscribe to ``underwaterMissionPhaseChanged`` for phase-based loads, as
-``SurveyPropulsionEnergyConsumer`` does. Check the integral of each power
+:ned:`SurveyPropulsionEnergyConsumer` does. Check the integral of each power
 interval, including the final parked state. For a prepared three-dimensional
 BonnMotion track, verify the very first position and velocity before
 inspecting later mobility notifications. The initial Z coordinate determines

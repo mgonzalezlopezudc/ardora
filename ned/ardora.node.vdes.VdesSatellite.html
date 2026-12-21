@@ -76,7 +76,7 @@
 <a title="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html">VdesSatelliteRadioMedium</a> for visibility and path loss and align the UTC epoch with the
 vessels. An optional application can exchange data through the satellite service.</p>
 <img src="ardora.node.vdes.VdesSatellite-type.png" width="544" height="516" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html" title="status : NodeStatus
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html" title="status : NodeStatus
 [from inet] ↗
 
 Keeps track of the status of the network node (up, down, etc.) for other modules, and also displays...
@@ -93,7 +93,7 @@ Source:
 status: NodeStatus {
     @display(&quot;p=100,80;is=s&quot;);
 }" coords="82,108,123,157">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
 
 StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
 
@@ -112,7 +112,7 @@ Source:
 mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
     @display(&quot;p=100,160;is=s&quot;);
 }" coords="74,188,130,237">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="satApp : like IApp
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" title="satApp : like IApp
 
 IApp [from inet] ↗: Generic application interface.
 
@@ -179,16 +179,16 @@ satRadio: VdeSatRadioPort {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.node.vdes.VdesSatellite-usage.png" width="709" height="190" usemap="#ardora.node.vdes.VdesSatellite-usage"/>
+<img src="ardora.node.vdes.VdesSatellite-usage.png" width="708" height="190" usemap="#ardora.node.vdes.VdesSatellite-usage"/>
 <map id="ardora.node.vdes.VdesSatellite-usage" name="ardora.node.vdes.VdesSatellite-usage">
-<area shape="rect" id="node1" href="ardora.node.vdes.VdesSatellite.html" target="_parent" title="Compound Module VdesSatellite" alt="" coords="306,81,413,109"/>
-<area shape="rect" id="node2" href="ardora.linklayer.vdes.sat.VdeSatMac.html" target="_parent" title="Simple Module VdeSatMac" alt="" coords="6,157,100,185"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="124,157,203,185"/>
-<area shape="rect" id="node4" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html" target="_parent" title="Compound Module VdeSatRadioPort" alt="" coords="226,157,357,185"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html" target="_parent" title="Simple Module NodeStatus [from inet] ↗" alt="" coords="381,157,477,185"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="501,157,573,185"/>
-<area shape="rect" id="node7" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="597,157,703,185"/>
-<area shape="rect" id="node8" href="ardora.examples.vdes.VdesSatelliteHarbor.html" target="_parent" title="Network VdesSatelliteHarbor" alt="" coords="284,6,435,33"/>
+<area shape="rect" id="node1" href="ardora.node.vdes.VdesSatellite.html" target="_parent" title="Compound Module VdesSatellite" alt="" coords="292,81,399,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html" target="_parent" title="Simple Module NodeStatus [from inet] ↗" alt="" coords="6,157,102,185"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="126,157,232,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="256,157,328,185"/>
+<area shape="rect" id="node5" href="ardora.linklayer.vdes.sat.VdeSatMac.html" target="_parent" title="Simple Module VdeSatMac" alt="" coords="352,157,446,185"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html" target="_parent" title="Compound Module VdeSatRadioPort" alt="" coords="470,157,600,185"/>
+<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="624,157,702,185"/>
+<area shape="rect" id="node8" href="ardora.examples.vdes.VdesSatelliteHarbor.html" target="_parent" title="Network VdesSatelliteHarbor" alt="" coords="270,6,421,33"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -344,7 +344,7 @@ connection.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
       <td>string</td>
       <td>"{stateStr}"</td>
       <td>
@@ -352,7 +352,7 @@ connection.</p>
 </td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
       <td>string</td>
       <td>"UP"</td>
       <td>

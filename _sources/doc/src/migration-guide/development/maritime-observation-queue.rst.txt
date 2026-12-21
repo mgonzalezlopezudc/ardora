@@ -1,8 +1,8 @@
 Update subclasses of MarineObservationGateway
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The gateway now owns the queue and byte count privately. Existing NED
-configurations need no changes. Rebuild C++ subclasses and update any
+:ned:`MarineObservationGateway` now owns the queue and byte count privately.
+Existing NED configurations need no changes. Rebuild C++ subclasses and update any
 direct access to the former protected members.
 
 * Read records through ``getQueuedRecords()`` and their combined serialized

@@ -47,7 +47,7 @@ surface.
    :width: 580px
    :alt: Qtenv view of ScheduledObservation showing source, relay, shore, anchor[2], acousticMedium, rangingMedium, recorder, configurator, and the scenario manager.
 
-   The ``ScheduledObservation`` topology in Qtenv. Separate
+   The :ned:`ScheduledObservation` topology in Qtenv. Separate
    ``acousticMedium`` and ``rangingMedium`` modules decouple observation
    traffic from localization ranging, while the scenario manager schedules the
    anchor outage.
@@ -80,8 +80,8 @@ Changing Packet Format at the Surface
 
 In this network, the node named ``sink`` serves a dual role: it is the sink of
 the underwater DBR network and the origin of the shoreward DTN bundle transfer.
-Expanding ``sink`` in Qtenv reveals ``MarineDbrObservationAdapter`` handing
-each decoded underwater identity to ``MarineDtnMultiBearerGateway`` on the same
+Expanding ``sink`` in Qtenv reveals :ned:`MarineDbrObservationAdapter` handing
+each decoded underwater identity to :ned:`MarineDtnMultiBearerGateway` on the same
 host, which queues the observation before offering it to the local bundle
 agent.
 

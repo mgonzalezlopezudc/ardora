@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>JanusNetwork</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,71 @@
 
 <p>Places a configurable set of JANUS nodes on one acoustic medium. Configure the node
 applications and positions to vary offered load and propagation delay.</p>
+<img src="ardora.examples.janus.JanusNetwork-type.png" width="684" height="466" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=80,60&quot;);
+}" alt="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=80,60&quot;);
+}" coords="36,78,129,147">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IIntegratedVisualizer.html" title="visualizer : like IIntegratedVisualizer
+
+IIntegratedVisualizer [from inet] ↗: Interface allows configuring different ~IIntegratedVisualizer submodules from INI files.
+
+Source:
+visualizer: &lt;default(firstAvailableOrEmpty(&quot;IntegratedCanvasVisualizer&quot;))&gt; like IIntegratedVisualizer if typename != &quot;&quot; {
+    @display(&quot;p=200,60&quot;);
+}" alt="visualizer : like IIntegratedVisualizer
+
+IIntegratedVisualizer [from inet] ↗: Interface allows configuring different ~IIntegratedVisualizer submodules from INI files.
+
+Source:
+visualizer: &lt;default(firstAvailableOrEmpty(&quot;IntegratedCanvasVisualizer&quot;))&gt; like IIntegratedVisualizer if typename != &quot;&quot; {
+    @display(&quot;p=200,60&quot;);
+}" coords="170,80,234,145">
+<area shape="rect" href="ardora.node.janus.JanusNode.html" title="node[numNodes] : JanusNode
+
+Half-duplex JANUS node with an unbounded FIFO by default.
+
+Source:
+node[numNodes]: JanusNode {
+    @display(&quot;i=maritime/sensor&quot;);
+}" alt="node[numNodes] : JanusNode
+
+Half-duplex JANUS node with an unbounded FIFO by default.
+
+Source:
+node[numNodes]: JanusNode {
+    @display(&quot;i=maritime/sensor&quot;);
+}" coords="256,243,377,308">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.janus.JanusNetwork-usage.png" width="473" height="114" usemap="#ardora.examples.janus.JanusNetwork-usage"/>
+<map id="ardora.examples.janus.JanusNetwork-usage" name="ardora.examples.janus.JanusNetwork-usage">
+<area shape="rect" id="node1" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="143,6,254,33"/>
+<area shape="rect" id="node2" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="6,81,96,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IIntegratedVisualizer.html" target="_parent" title="Module Interface IIntegratedVisualizer [from inet] ↗" alt="" coords="121,81,277,109"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="301,81,467,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.janus.JanusNetwork-inheritance.png" width="122" height="114" usemap="#ardora.examples.janus.JanusNetwork-inheritance"/>
+<map id="ardora.examples.janus.JanusNetwork-inheritance" name="ardora.examples.janus.JanusNetwork-inheritance">
+<area shape="rect" id="node1" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="6,6,117,33"/>
+<area shape="rect" id="node2" href="ardora.showcases.janus.battery.JanusBattery.html" target="_parent" title="Network JanusBattery" alt="" coords="9,81,113,109"/>
+</map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
    <tr>

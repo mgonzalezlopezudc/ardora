@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>RuntimeRouting</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,171 @@
 
 <p>Compares depth-based forwarding with and without live range estimates. Separate
 acoustic media carry observations and ranging traffic.</p>
+<img src="ardora.showcases.underwaterranging.RuntimeRouting-type.png" width="644" height="426" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=65,36;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=65,36;is=s&quot;);
+}" coords="24,64,110,113">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=485,36;is=s&quot;);
+}" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=485,36;is=s&quot;);
+}" coords="431,61,544,116">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="rangingMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+rangingMedium: AcousticRadioMedium {
+    @display(&quot;p=575,36;is=s&quot;);
+}" alt="rangingMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+rangingMedium: AcousticRadioMedium {
+    @display(&quot;p=575,36;is=s&quot;);
+}" coords="522,61,633,116">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.scenario.ScenarioManager.html" title="scenarioManager : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenarioManager: ScenarioManager {
+    @display(&quot;p=160,36;is=s&quot;);
+}" alt="scenarioManager : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenarioManager: ScenarioManager {
+    @display(&quot;p=160,36;is=s&quot;);
+}" coords="103,64,222,113">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="source : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+source: StandardHost {
+    @display(&quot;p=320,330;i=maritime/sensor&quot;);
+}" alt="source : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+source: StandardHost {
+    @display(&quot;p=320,330;i=maritime/sensor&quot;);
+}" coords="299,348,345,417">
+<area shape="rect" href="ardora.showcases.underwaterranging.RuntimeRangingRelay.html" title="relay : RuntimeRangingRelay
+
+Estimates its position from acoustic exchanges and can supply the resulting depth to the local...
+
+Source:
+relay: RuntimeRangingRelay {
+    @display(&quot;p=320,205;i=maritime/relay&quot;);
+}" alt="relay : RuntimeRangingRelay
+
+Estimates its position from acoustic exchanges and can supply the resulting depth to the local...
+
+Source:
+relay: RuntimeRangingRelay {
+    @display(&quot;p=320,205;i=maritime/relay&quot;);
+}" coords="303,223,346,292">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sink : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sink: StandardHost {
+    @display(&quot;p=320,74;i=maritime/buoy&quot;);
+}" alt="sink : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sink: StandardHost {
+    @display(&quot;p=320,74;i=maritime/buoy&quot;);
+}" coords="308,92,338,161">
+<area shape="rect" href="ardora.showcases.underwaterranging.RuntimeRangingAnchor.html" title="anchor[4] : RuntimeRangingAnchor
+
+Replies to the relay's measurement requests using the configured anchor identity and clock.
+
+Source:
+anchor[4]: RuntimeRangingAnchor {
+    @display(&quot;p=150,145,m,2,340,130;i=maritime/anchor&quot;);
+}" alt="anchor[4] : RuntimeRangingAnchor
+
+Replies to the relay's measurement requests using the configured anchor identity and clock.
+
+Source:
+anchor[4]: RuntimeRangingAnchor {
+    @display(&quot;p=150,145,m,2,340,130;i=maritime/anchor&quot;);
+}" coords="119,163,185,232">
+<area shape="rect" href="ardora.applications.ranging.recording.RuntimeRoutingRecorder.html" title="recorder : RuntimeRoutingRecorder
+
+Passive capture for the runtime ranging and DBR comparison.
+
+Source:
+recorder: RuntimeRoutingRecorder if recordCapture {
+    sourceModule = &quot;^.source.app[0]&quot;;
+    relayModule = &quot;^.relay.app[0]&quot;;
+    sinkModule = &quot;^.sink.app[0]&quot;;
+    estimatorModule = &quot;^.relay.estimator&quot;;
+    rangingRadioModules = &quot;^.relay.rangingRadio ^.anchor[0].radio ^.anchor[1].radio ^.anchor[2..." alt="recorder : RuntimeRoutingRecorder
+
+Passive capture for the runtime ranging and DBR comparison.
+
+Source:
+recorder: RuntimeRoutingRecorder if recordCapture {
+    sourceModule = &quot;^.source.app[0]&quot;;
+    relayModule = &quot;^.relay.app[0]&quot;;
+    sinkModule = &quot;^.sink.app[0]&quot;;
+    estimatorModule = &quot;^.relay.estimator&quot;;
+    rangingRadioModules = &quot;^.relay.rangingRadio ^.anchor[0].radio ^.anchor[1].radio ^.anchor[2..." coords="548,360,607,415">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.underwaterranging.RuntimeRouting-usage.png" width="1276" height="114" usemap="#ardora.showcases.underwaterranging.RuntimeRouting-usage"/>
+<map id="ardora.showcases.underwaterranging.RuntimeRouting-usage" name="ardora.showcases.underwaterranging.RuntimeRouting-usage">
+<area shape="rect" id="node1" href="ardora.showcases.underwaterranging.RuntimeRouting.html" target="_parent" title="Network RuntimeRouting" alt="" coords="530,6,656,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="6,81,140,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="165,81,349,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="373,81,482,109"/>
+<area shape="rect" id="node5" href="ardora.showcases.underwaterranging.RuntimeRangingAnchor.html" target="_parent" title="Compound Module RuntimeRangingAnchor" alt="" coords="506,81,680,109"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="704,81,871,109"/>
+<area shape="rect" id="node7" href="ardora.showcases.underwaterranging.RuntimeRangingRelay.html" target="_parent" title="Compound Module RuntimeRangingRelay" alt="" coords="895,81,1061,109"/>
+<area shape="rect" id="node8" href="ardora.applications.ranging.recording.RuntimeRoutingRecorder.html" target="_parent" title="Simple Module RuntimeRoutingRecorder" alt="" coords="1086,81,1270,109"/>
+</map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>

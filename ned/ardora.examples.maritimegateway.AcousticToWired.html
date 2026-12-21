@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AcousticToWired</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,102 @@
 
 <p>An underwater sensor sends observations to a buoy, which forwards them
 over Ethernet to shore using a separate UDP socket.</p>
+<img src="ardora.examples.maritimegateway.AcousticToWired-type.png" width="471" height="344" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator;" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator;" coords="165,212,251,273">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium;" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium;" coords="-24,52,89,117">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;i=maritime/sensor&quot;);
+}" alt="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;i=maritime/sensor&quot;);
+}" coords="294,269,340,334">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;i=maritime/buoy&quot;);
+}" alt="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;i=maritime/buoy&quot;);
+}" coords="399,244,433,309">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;i=maritime/shore&quot;);
+}" alt="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;i=maritime/shore&quot;);
+}" coords="427,214,469,279">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.maritimegateway.AcousticToWired-usage.png" width="646" height="114" usemap="#ardora.examples.maritimegateway.AcousticToWired-usage"/>
+<map id="ardora.examples.maritimegateway.AcousticToWired-usage" name="ardora.examples.maritimegateway.AcousticToWired-usage">
+<area shape="rect" id="node1" href="ardora.examples.maritimegateway.AcousticToWired.html" target="_parent" title="Network AcousticToWired" alt="" coords="270,6,398,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="214,81,323,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="347,81,451,109"/>
+<area shape="rect" id="node5" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="475,81,641,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.maritimegateway.AcousticToWired-inheritance.png" width="200" height="114" usemap="#ardora.examples.maritimegateway.AcousticToWired-inheritance"/>
+<map id="ardora.examples.maritimegateway.AcousticToWired-inheritance" name="ardora.examples.maritimegateway.AcousticToWired-inheritance">
+<area shape="rect" id="node1" href="ardora.examples.maritimegateway.AcousticToWired.html" target="_parent" title="Network AcousticToWired" alt="" coords="36,6,164,33"/>
+<area shape="rect" id="node2" href="ardora.examples.maritimegateway.RecordedAcousticToWired.html" target="_parent" title="Network RecordedAcousticToWired" alt="" coords="6,81,195,109"/>
+</map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
    <tr>

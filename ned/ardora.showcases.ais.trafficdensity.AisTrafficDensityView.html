@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisTrafficDensityView</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,132 @@
 
 <p>Adds a canvas scene to the traffic density experiment for visual inspection of the
 fleet.</p>
+<img src="ardora.showcases.ais.trafficdensity.AisTrafficDensityView-type.png" width="734" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
+
+Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
+
+Source:
+geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    @display(&quot;p=60,35&quot;);
+}" alt="geographicCoordinateSystem : like IGeographicCoordinateSystem
+
+Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
+
+Source:
+geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    @display(&quot;p=60,35&quot;);
+}" coords="-56,45,147,110">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    @display(&quot;p=180,35&quot;);
+}" alt="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    @display(&quot;p=180,35&quot;);
+}" coords="87,43,180,112">
+<area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficShore.html" title="shore : TrafficShore
+
+Allows the receiving antenna position to differ from the position reported by the shore station.
+
+Source:
+shore: TrafficShore {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation&quot;);
+}" alt="shore : TrafficShore
+
+Allows the receiving antenna position to differ from the position reported by the shore station.
+
+Source:
+shore: TrafficShore {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation&quot;);
+}" coords="319,285,358,350">
+<area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" title="ship[fleetSize] : TrafficVessel
+
+Allows a vessel's antenna to follow a separate trajectory from the mobility used to generate AIS...
+
+Source:
+ship[fleetSize]: TrafficVessel {
+    parameters:
+        mmsi = 244001001 + index;
+}" alt="ship[fleetSize] : TrafficVessel
+
+Allows a vessel's antenna to follow a separate trajectory from the mobility used to generate AIS...
+
+Source:
+ship[fleetSize]: TrafficVessel {
+    parameters:
+        mmsi = 244001001 + index;
+}" coords="129,126,225,154">
+<area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver if detailed {
+    @display(&quot;p=300,35&quot;);
+}" alt="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver if detailed {
+    @display(&quot;p=300,35&quot;);
+}" coords="173,43,269,112">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" title="sceneVisualizer : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+sceneVisualizer: SceneCanvasVisualizer {
+    parameters:
+        viewScale = default(&quot;0.7 0.7&quot;);
+        viewTranslation = &quot;55 100&quot;;
+        @display(&quot;p=800,35&quot;);
+}" alt="sceneVisualizer : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+sceneVisualizer: SceneCanvasVisualizer {
+    parameters:
+        viewScale = default(&quot;0.7 0.7&quot;);
+        viewTranslation = &quot;55 100&quot;;
+        @display(&quot;p=800,35&quot;);
+}" coords="534,45,639,110">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.trafficdensity.AisTrafficDensityView-usage.png" width="183" height="114" usemap="#ardora.showcases.ais.trafficdensity.AisTrafficDensityView-usage"/>
+<map id="ardora.showcases.ais.trafficdensity.AisTrafficDensityView-usage" name="ardora.showcases.ais.trafficdensity.AisTrafficDensityView-usage">
+<area shape="rect" id="node1" href="ardora.showcases.ais.trafficdensity.AisTrafficDensityView.html" target="_parent" title="Network AisTrafficDensityView" alt="" coords="11,6,173,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" target="_parent" title="Simple Module SceneCanvasVisualizer [from inet] ↗" alt="" coords="6,81,178,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.trafficdensity.AisTrafficDensityView-inheritance.png" width="173" height="114" usemap="#ardora.showcases.ais.trafficdensity.AisTrafficDensityView-inheritance"/>
+<map id="ardora.showcases.ais.trafficdensity.AisTrafficDensityView-inheritance" name="ardora.showcases.ais.trafficdensity.AisTrafficDensityView-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.ais.trafficdensity.AisTrafficDensityView.html" target="_parent" title="Network AisTrafficDensityView" alt="" coords="6,81,168,109"/>
+<area shape="rect" id="node2" href="ardora.showcases.ais.trafficdensity.AisTrafficDensity.html" target="_parent" title="Network AisTrafficDensity" alt="" coords="22,6,152,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

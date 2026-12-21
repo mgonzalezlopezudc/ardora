@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/linklayer/janus/JanusMac.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -111,7 +114,7 @@ $(function(){initNavTree('JanusMac_8h_source.html','',''); });
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet_1_1janus.html">inet::janus</a> {</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span></div>
 <div class="foldopen" id="foldopen00026" data-start="{" data-end="};">
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html">   26</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1janus_1_1JanusMac.html">JanusMac</a> : <span class="keyword">public</span> SimpleModule, <span class="keyword">public</span> queueing::IActivePacketSink, <span class="keyword">public</span> cListener</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html">   26</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1janus_1_1JanusMac.html">JanusMac</a> : <span class="keyword">public</span> <a class="code hl_class" href="classSimpleModule.html">SimpleModule</a>, <span class="keyword">public</span> queueing::IActivePacketSink, <span class="keyword">public</span> <a class="code hl_class" href="classcListener.html">cListener</a></div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>{</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>  <span class="keyword">public</span>:</div>
 <div class="foldopen" id="foldopen00029" data-start="{" data-end="};">
@@ -144,10 +147,10 @@ $(function(){initNavTree('JanusMac_8h_source.html','',''); });
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#aad1f66ff47a04b11bd1f77970d33c5f5">   51</a></span>    queueing::PassivePacketSourceRef <a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#aad1f66ff47a04b11bd1f77970d33c5f5">provider</a>;</div>
 <div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#af97cbb3db4a2c4762ae829101002b988">   52</a></span>    physicallayer::IRadio *<a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#af97cbb3db4a2c4762ae829101002b988">radio</a> = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#abb9abdf9ebd5025c65ea7dbabb3c3296">   53</a></span>    cMessage *<a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#abb9abdf9ebd5025c65ea7dbabb3c3296">observationTimer</a> = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#a081c81fd3e84be6d2d983222cc90b77f">   54</a></span>    cMessage *<a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#a081c81fd3e84be6d2d983222cc90b77f">repeatTimer</a> = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#a6e50d07e868779d13a64a0611f51e5da">   55</a></span>    cMessage *<a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#a6e50d07e868779d13a64a0611f51e5da">falseWakeTimer</a> = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#aec746895d228d3d5602513530a44cf10">   56</a></span>    cMessage *<a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#aec746895d228d3d5602513530a44cf10">decoderTimer</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#abb9abdf9ebd5025c65ea7dbabb3c3296">   53</a></span>    <a class="code hl_class" href="classcMessage.html">cMessage</a> *<a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#abb9abdf9ebd5025c65ea7dbabb3c3296">observationTimer</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#a081c81fd3e84be6d2d983222cc90b77f">   54</a></span>    <a class="code hl_class" href="classcMessage.html">cMessage</a> *<a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#a081c81fd3e84be6d2d983222cc90b77f">repeatTimer</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#a6e50d07e868779d13a64a0611f51e5da">   55</a></span>    <a class="code hl_class" href="classcMessage.html">cMessage</a> *<a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#a6e50d07e868779d13a64a0611f51e5da">falseWakeTimer</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#aec746895d228d3d5602513530a44cf10">   56</a></span>    <a class="code hl_class" href="classcMessage.html">cMessage</a> *<a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#aec746895d228d3d5602513530a44cf10">decoderTimer</a> = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#aaf7d808500bf5230dbb00fda1cad03b7">   57</a></span>    power::IEpEnergyStorage *<a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#aaf7d808500bf5230dbb00fda1cad03b7">decoderBattery</a> = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#a76074dcd97ab221968ca7cf55cdb51e4">   58</a></span>    simtime_t <a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#a76074dcd97ab221968ca7cf55cdb51e4">decoderReady</a>;</div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#aadf375ad5685d42e21e64baab0169bfe">   59</a></span>    simtime_t <a class="code hl_variable" href="classinet_1_1janus_1_1JanusMac.html#aadf375ad5685d42e21e64baab0169bfe">startupTime</a>;</div>
@@ -186,10 +189,10 @@ $(function(){initNavTree('JanusMac_8h_source.html','',''); });
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusMac.html#aa66d6d1606e0c7b5393c7d7f41bba529">   93</a></span>    <span class="keyword">virtual</span> <span class="keywordtype">int</span> <a class="code hl_function" href="classinet_1_1janus_1_1JanusMac.html#aa66d6d1606e0c7b5393c7d7f41bba529">numInitStages</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> NUM_INIT_STAGES; }</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> initialize(<span class="keywordtype">int</span> stage) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleMessage(cMessage *message) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleMessage(<a class="code hl_class" href="classcMessage.html">cMessage</a> *message) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> finish() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t signal, intval_t value, cObject *details) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t signal, <a class="code hl_class" href="classcObject.html">cObject</a> *value, <a class="code hl_class" href="classcObject.html">cObject</a> *details) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t signal, intval_t value, <a class="code hl_class" href="classcObject.html">cObject</a> *details) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    <span class="keywordtype">void</span> acquirePacket();</div>
 <div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <span class="keywordtype">void</span> startOrdinaryAccess();</div>
@@ -223,6 +226,10 @@ $(function(){initNavTree('JanusMac_8h_source.html','',''); });
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aJanusBackgroundEstimator_8h_html"><div class="ttname"><a href="JanusBackgroundEstimator_8h.html">JanusBackgroundEstimator.h</a></div></div>
+<div class="ttc" id="aclassSimpleModule_html"><div class="ttname"><a href="classSimpleModule.html">SimpleModule</a></div></div>
+<div class="ttc" id="aclasscListener_html"><div class="ttname"><a href="classcListener.html">cListener</a></div></div>
+<div class="ttc" id="aclasscMessage_html"><div class="ttname"><a href="classcMessage.html">cMessage</a></div></div>
+<div class="ttc" id="aclasscObject_html"><div class="ttname"><a href="classcObject.html">cObject</a></div></div>
 <div class="ttc" id="aclassinet_1_1janus_1_1JanusBackgroundEstimator_html"><div class="ttname"><a href="classinet_1_1janus_1_1JanusBackgroundEstimator.html">inet::janus::JanusBackgroundEstimator</a></div><div class="ttdef"><b>Definition</b> JanusBackgroundEstimator.h:20</div></div>
 <div class="ttc" id="aclassinet_1_1janus_1_1JanusMac_html"><div class="ttname"><a href="classinet_1_1janus_1_1JanusMac.html">inet::janus::JanusMac</a></div><div class="ttdef"><b>Definition</b> JanusMac.h:27</div></div>
 <div class="ttc" id="aclassinet_1_1janus_1_1JanusMac_html_a081c81fd3e84be6d2d983222cc90b77f"><div class="ttname"><a href="classinet_1_1janus_1_1JanusMac.html#a081c81fd3e84be6d2d983222cc90b77f">inet::janus::JanusMac::repeatTimer</a></div><div class="ttdeci">cMessage * repeatTimer</div><div class="ttdef"><b>Definition</b> JanusMac.h:54</div></div>

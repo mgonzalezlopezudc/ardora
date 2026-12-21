@@ -5,7 +5,7 @@ Extending maritime models
 
 .. image:: ../../../images/maritime/svg/ARDORA-emblem.svg
    :align: right
-   :width: 88px
+   :width: 128px
    :alt: ARDORA
 
 Begin with one event whose meaning your change must preserve. If an

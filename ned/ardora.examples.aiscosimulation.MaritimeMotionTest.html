@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>MaritimeMotionTest</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,53 @@
 
 <p>Exercises controller-driven mobility independently of radio traffic. Each controlled
 vessel contributes one mobility instance.</p>
+<img src="ardora.examples.aiscosimulation.MaritimeMotionTest-type.png" width="412" height="335" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem;" alt="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem;" coords="107,212,310,273">
+<area shape="rect" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html" title="mobility[fleetSize] : ObservedExternalSegmentMobility
+
+Counts motion updates at the boundaries of externally supplied segments.
+
+Source:
+mobility[fleetSize]: ObservedExternalSegmentMobility;" alt="mobility[fleetSize] : ObservedExternalSegmentMobility
+
+Counts motion updates at the boundaries of externally supplied segments.
+
+Source:
+mobility[fleetSize]: ObservedExternalSegmentMobility;" coords="-29,54,94,115">
+<area shape="rect" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html" title="coordinator : MaritimeCoSimulationCoordinator
+
+Exchanges vessel states and motion commands with an external controller over a loopback connection.
+
+Source:
+coordinator: MaritimeCoSimulationCoordinator;" alt="coordinator : MaritimeCoSimulationCoordinator
+
+Exchanges vessel states and motion commands with an external controller over a loopback connection.
+
+Source:
+coordinator: MaritimeCoSimulationCoordinator;" coords="329,258,410,323">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.aiscosimulation.MaritimeMotionTest-usage.png" width="870" height="114" usemap="#ardora.examples.aiscosimulation.MaritimeMotionTest-usage"/>
+<map id="ardora.examples.aiscosimulation.MaritimeMotionTest-usage" name="ardora.examples.aiscosimulation.MaritimeMotionTest-usage">
+<area shape="rect" id="node1" href="ardora.examples.aiscosimulation.MaritimeMotionTest.html" target="_parent" title="Network MaritimeMotionTest" alt="" coords="357,6,508,33"/>
+<area shape="rect" id="node2" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html" target="_parent" title="Simple Module MaritimeCoSimulationCoordinator" alt="" coords="6,81,249,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="272,81,593,109"/>
+<area shape="rect" id="node4" href="ardora.examples.aiscosimulation.ObservedExternalSegmentMobility.html" target="_parent" title="Simple Module ObservedExternalSegmentMobility" alt="" coords="616,81,865,109"/>
+</map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>

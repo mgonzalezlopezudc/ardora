@@ -1,0 +1,13 @@
+#projectlogo img {
+    width: clamp(5rem, 11vw, 8rem);
+    height: auto;
+    margin: .5rem 1rem;
+    background: white;
+    border-radius: .5rem;
+}
+
+/* The menu bar also provides the tree's links on narrow screens. */
+@media (max-width: 760px) {
+    #side-nav { display: none; }
+    #doc-content { margin-left: 0 !important; }
+}

@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: inet::vdes::ter::VdeSocket Class Reference</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -96,9 +99,13 @@ $(function(){initNavTree('classinet_1_1vdes_1_1ter_1_1VdeSocket.html','','classi
 <div class="dynheader">
 Inheritance diagram for inet::vdes::ter::VdeSocket:</div>
 <div class="dyncontent">
- <div class="center">
-  <img src="classinet_1_1vdes_1_1ter_1_1VdeSocket.png" alt=""/>
- </div></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1vdes_1_1ter_1_1VdeSocket__inherit__graph.svg" width="199" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
+<div class="dynheader">
+Collaboration diagram for inet::vdes::ter::VdeSocket:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1vdes_1_1ter_1_1VdeSocket__coll__graph.svg" width="199" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
@@ -117,7 +124,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a89221f59bf36b72f80e3bbb9b080bacd" id="r_a89221f59bf36b72f80e3bbb9b080bacd"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89221f59bf36b72f80e3bbb9b080bacd">send</a> (Packet *packet) override</td></tr>
 <tr class="memitem:a1624bb1aa8875c47ab7f6b64a7c45d4a" id="r_a1624bb1aa8875c47ab7f6b64a7c45d4a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1624bb1aa8875c47ab7f6b64a7c45d4a">close</a> () override</td></tr>
 <tr class="memitem:a38c0406f7fa5808983f13dfcc8b82bbc" id="r_a38c0406f7fa5808983f13dfcc8b82bbc"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38c0406f7fa5808983f13dfcc8b82bbc">destroy</a> () override</td></tr>
-<tr class="memitem:a5da825672c3f76505e80092e5bf58841" id="r_a5da825672c3f76505e80092e5bf58841"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5da825672c3f76505e80092e5bf58841">processMessage</a> (cMessage *message) override</td></tr>
+<tr class="memitem:a5da825672c3f76505e80092e5bf58841" id="r_a5da825672c3f76505e80092e5bf58841"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5da825672c3f76505e80092e5bf58841">processMessage</a> (<a class="el" href="classcMessage.html">cMessage</a> *message) override</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Provides asynchronous access to terrestrial and satellite VDE. Select the service before binding. Once bound, match the request IDs from typed submissions to <a class="el" href="classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html#abc86106d5d18bd6a0cfba3ac6a286f93">Callback::sendCompleted()</a>. Expiry is an absolute simulation time, with zero disabling the request deadline. </p>
@@ -252,7 +259,7 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void inet::vdes::ter::VdeSocket::processMessage </td>
           <td>(</td>
-          <td class="paramtype">cMessage *</td>          <td class="paramname"><span class="paramname"><em>message</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="classcMessage.html">cMessage</a> *</td>          <td class="paramname"><span class="paramname"><em>message</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>

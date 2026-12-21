@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>DtnCollection</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,94 @@
 
 <p>Forwards records from a sensor through a bundle relay to a receiver. Contacts on
 successive hops can occur at different times.</p>
+<img src="ardora.showcases.dtncollection.DtnCollection-type.png" width="644" height="364" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=575,56;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=575,56;is=s&quot;);
+}" coords="534,102,620,151">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;p=110,175;i=maritime/sensor&quot;);
+}" alt="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;p=110,175;i=maritime/sensor&quot;);
+}" coords="89,211,135,280">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="relay : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+relay: StandardHost {
+    @display(&quot;p=315,175;i=maritime/asv&quot;);
+}" alt="relay : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+relay: StandardHost {
+    @display(&quot;p=315,175;i=maritime/asv&quot;);
+}" coords="295,222,343,269">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="receiver : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+receiver: StandardHost {
+    @display(&quot;p=535,175;i=maritime/shore&quot;);
+}" alt="receiver : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+receiver: StandardHost {
+    @display(&quot;p=535,175;i=maritime/shore&quot;);
+}" coords="510,211,564,280">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.dtncollection.DtnCollection-usage.png" width="424" height="114" usemap="#ardora.showcases.dtncollection.DtnCollection-usage"/>
+<map id="ardora.showcases.dtncollection.DtnCollection-usage" name="ardora.showcases.dtncollection.DtnCollection-usage">
+<area shape="rect" id="node1" href="ardora.showcases.dtncollection.DtnCollection.html" target="_parent" title="Network DtnCollection" alt="" coords="214,6,323,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="214,81,323,109"/>
+<area shape="rect" id="node4" href="#source" target="_parent" title="Channel Wire" alt="" coords="347,81,419,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.dtncollection.DtnCollection-inheritance.png" width="169" height="114" usemap="#ardora.showcases.dtncollection.DtnCollection-inheritance"/>
+<map id="ardora.showcases.dtncollection.DtnCollection-inheritance" name="ardora.showcases.dtncollection.DtnCollection-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.dtncollection.DtnCollection.html" target="_parent" title="Network DtnCollection" alt="" coords="30,6,139,33"/>
+<area shape="rect" id="node2" href="ardora.showcases.dtncollection.InterruptedCollection.html" target="_parent" title="Network InterruptedCollection" alt="" coords="6,81,164,109"/>
+</map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
    <tr>
@@ -1846,7 +1939,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
    </tr>
 </table>
 <h3 class="subtitle">Source code</h3>
-<pre class="src">
+<pre class="src" id="source">
 <span style="color: #a9a9a9; font-style: italic; ">// Forwards records from a sensor through a bundle relay to a receiver. Contacts on
 // successive hops can occur at different times.
 //

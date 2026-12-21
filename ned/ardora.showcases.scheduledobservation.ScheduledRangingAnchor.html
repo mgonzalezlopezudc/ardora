@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>ScheduledRangingAnchor</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,79 @@
 
 <p>Provides a fixed reference for the relay's acoustic ranging exchange on the dedicated
 ranging medium.</p>
+<img src="ardora.showcases.scheduledobservation.ScheduledRangingAnchor-type.png" width="509" height="301" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+mobility: StationaryMobility;" alt="mobility : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+mobility: StationaryMobility;" coords="180,212,236,273">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.clock.model.SettableClock.html" title="clock : SettableClock
+[from inet] ↗
+
+This module represents a settable (step-able) clock with adjustable oscillator compensation.
+
+Source:
+clock: SettableClock;" alt="clock : SettableClock
+[from inet] ↗
+
+This module represents a settable (step-able) clock with adjustable oscillator compensation.
+
+Source:
+clock: SettableClock;" coords="12,54,52,115">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.generic.GenericRadio.html" title="radio : GenericRadio
+[from inet] ↗
+
+This radio is part of the generic radio architecture.
+
+Source:
+radio: GenericRadio {
+    antenna.mobilityModule = &quot;^.^.mobility&quot;;
+}" alt="radio : GenericRadio
+[from inet] ↗
+
+This radio is part of the generic radio architecture.
+
+Source:
+radio: GenericRadio {
+    antenna.mobilityModule = &quot;^.^.mobility&quot;;
+}" coords="457,228,497,289">
+<area shape="rect" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" title="endpoint : SyntheticRangingEndpoint
+
+Static laboratory two-way timing with directly connected whole-frame radios.
+
+Source:
+endpoint: SyntheticRangingEndpoint {
+    responderId = parent.anchorId;
+}" alt="endpoint : SyntheticRangingEndpoint
+
+Static laboratory two-way timing with directly connected whole-frame radios.
+
+Source:
+endpoint: SyntheticRangingEndpoint {
+    responderId = parent.anchorId;
+}" coords="419,193,481,258">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.scheduledobservation.ScheduledRangingAnchor-usage.png" width="767" height="190" usemap="#ardora.showcases.scheduledobservation.ScheduledRangingAnchor-usage"/>
+<map id="ardora.showcases.scheduledobservation.ScheduledRangingAnchor-usage" name="ardora.showcases.scheduledobservation.ScheduledRangingAnchor-usage">
+<area shape="rect" id="node1" href="ardora.showcases.scheduledobservation.ScheduledRangingAnchor.html" target="_parent" title="Compound Module ScheduledRangingAnchor" alt="" coords="318,81,504,109"/>
+<area shape="rect" id="node2" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" target="_parent" title="Simple Module SyntheticRangingEndpoint" alt="" coords="6,157,198,185"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.clock.model.SettableClock.html" target="_parent" title="Compound Module SettableClock [from inet] ↗" alt="" coords="222,157,333,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="357,157,465,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="490,157,631,185"/>
+<area shape="rect" id="node6" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="655,157,762,185"/>
+<area shape="rect" id="node7" href="ardora.showcases.scheduledobservation.ScheduledObservation.html" target="_parent" title="Network ScheduledObservation" alt="" coords="327,6,495,33"/>
+</map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
    <tr>

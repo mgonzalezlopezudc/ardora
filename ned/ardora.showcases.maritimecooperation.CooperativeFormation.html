@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>CooperativeFormation</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -67,6 +72,104 @@
     <span class="mdl-chip__text">network</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
+<img src="ardora.showcases.maritimecooperation.CooperativeFormation-type.png" width="564" height="366" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=60,40;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=60,40;is=s&quot;);
+}" coords="19,68,105,117">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=490,40;is=s&quot;);
+}" alt="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=490,40;is=s&quot;);
+}" coords="446,65,539,120">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="leader : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+leader: StandardHost {
+    @display(&quot;p=400,160;i=maritime/auv&quot;);
+}" alt="leader : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+leader: StandardHost {
+    @display(&quot;p=400,160;i=maritime/auv&quot;);
+}" coords="375,190,433,235">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="follower[2] : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+follower[2]: StandardHost {
+    @display(&quot;p=200,100,c,110;i=maritime/auv&quot;);
+}" alt="follower[2] : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+follower[2]: StandardHost {
+    @display(&quot;p=200,100,c,110;i=maritime/auv&quot;);
+}" coords="165,130,240,175">
+<area shape="rect" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" title="probe[2] : CooperativePositionProbe
+
+Sample vehicle trajectories and separation independently of the controllers.
+
+Source:
+probe[2]: CooperativePositionProbe {
+    firstMobility = &quot;^.leader.mobility&quot;;
+    secondMobility = &quot;^.follower[&quot; + string(index) + &quot;].mobility&quot;;
+    @display(&quot;p=200,50,r,2,100&quot;);
+}" alt="probe[2] : CooperativePositionProbe
+
+Sample vehicle trajectories and separation independently of the controllers.
+
+Source:
+probe[2]: CooperativePositionProbe {
+    firstMobility = &quot;^.leader.mobility&quot;;
+    secondMobility = &quot;^.follower[&quot; + string(index) + &quot;].mobility&quot;;
+    @display(&quot;p=200,50,r,2,100&quot;);
+}" coords="173,68,232,137">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimecooperation.CooperativeFormation-usage.png" width="732" height="114" usemap="#ardora.showcases.maritimecooperation.CooperativeFormation-usage"/>
+<map id="ardora.showcases.maritimecooperation.CooperativeFormation-usage" name="ardora.showcases.maritimecooperation.CooperativeFormation-usage">
+<area shape="rect" id="node1" href="ardora.showcases.maritimecooperation.CooperativeFormation.html" target="_parent" title="Network CooperativeFormation" alt="" coords="272,6,438,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="214,81,323,109"/>
+<area shape="rect" id="node4" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" target="_parent" title="Simple Module CooperativePositionProbe" alt="" coords="347,81,536,109"/>
+<area shape="rect" id="node5" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="560,81,726,109"/>
+</map>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
    <tr>

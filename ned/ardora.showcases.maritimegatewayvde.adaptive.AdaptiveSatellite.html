@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AdaptiveSatellite</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,125 @@
 
 <p>Passes observations delivered by the satellite service to the modeled ground
 connection.</p>
+<img src="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite-type.png" width="544" height="516" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html" title="status : NodeStatus
+[from inet] ↗
+
+Keeps track of the status of the network node (up, down, etc.) for other modules, and also displays...
+
+Source:
+status: NodeStatus {
+    @display(&quot;p=100,80;is=s&quot;);
+}" alt="status : NodeStatus
+[from inet] ↗
+
+Keeps track of the status of the network node (up, down, etc.) for other modules, and also displays...
+
+Source:
+status: NodeStatus {
+    @display(&quot;p=100,80;is=s&quot;);
+}" coords="82,108,123,157">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=100,160;is=s&quot;);
+}" alt="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=100,160;is=s&quot;);
+}" coords="74,188,130,237">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="satApp : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+satApp: &lt;default(&quot;&quot;)&gt; like IApp if hasSatApp {
+    @display(&quot;p=360,85&quot;);
+}" alt="satApp : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+satApp: &lt;default(&quot;&quot;)&gt; like IApp if hasSatApp {
+    @display(&quot;p=360,85&quot;);
+}" coords="339,105,386,170">
+<area shape="rect" href="ardora.linklayer.vdes.sat.VdeSatMac.html" title="satMac : VdeSatMac
+
+Models satellite and vessel access to satellite VDE.
+
+Source:
+satMac: VdeSatMac {
+    satellite = true;
+    enableBulletin = parent.enableBulletin;
+    enableSharing = parent.enableSharing;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    radioPortModule = &quot;^.satRadio&quot;;
+    @display(&quot;p=360,235&quot;);
+}" alt="satMac : VdeSatMac
+
+Models satellite and vessel access to satellite VDE.
+
+Source:
+satMac: VdeSatMac {
+    satellite = true;
+    enableBulletin = parent.enableBulletin;
+    enableSharing = parent.enableSharing;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    radioPortModule = &quot;^.satRadio&quot;;
+    @display(&quot;p=360,235&quot;);
+}" coords="338,253,388,322">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html" title="satRadio : VdeSatRadioPort
+
+Selects uplink or downlink listening frequencies according to the station role.
+
+Source:
+satRadio: VdeSatRadioPort {
+    satellite = true;
+    enableSharing = parent.enableSharing;
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = parent.radioMediumModule;
+    @display(&quot;p=360,385&quot;);
+}" alt="satRadio : VdeSatRadioPort
+
+Selects uplink or downlink listening frequencies according to the station role.
+
+Source:
+satRadio: VdeSatRadioPort {
+    satellite = true;
+    enableSharing = parent.enableSharing;
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = parent.radioMediumModule;
+    @display(&quot;p=360,385&quot;);
+}" coords="333,405,392,470">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite-usage.png" width="339" height="190" usemap="#ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite-usage"/>
+<map id="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite-usage" name="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite-usage">
+<area shape="rect" id="node1" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite.html" target="_parent" title="Compound Module AdaptiveSatellite" alt="" coords="106,81,239,109"/>
+<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="120,157,226,185"/>
+<area shape="rect" id="node3" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation.html" target="_parent" title="Network AdaptiveObservation" alt="" coords="6,6,164,33"/>
+<area shape="rect" id="node4" href="ardora.showcases.maritimegatewayvde.unified.UnifiedObservation.html" target="_parent" title="Network UnifiedObservation" alt="" coords="188,6,334,33"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite-inheritance.png" width="144" height="114" usemap="#ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite-inheritance"/>
+<map id="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite-inheritance" name="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite.html" target="_parent" title="Compound Module AdaptiveSatellite" alt="" coords="6,81,139,109"/>
+<area shape="rect" id="node2" href="ardora.node.vdes.VdesSatellite.html" target="_parent" title="Compound Module VdesSatellite" alt="" coords="19,6,126,33"/>
+</map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
    <tr>

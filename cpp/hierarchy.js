@@ -1,6 +1,6 @@
 var hierarchy =
 [
-    [ "AckingMac", null, [
+    [ "AckingMac", "classAckingMac.html", [
       [ "inet::AcousticSlottedAlohaMac", "classinet_1_1AcousticSlottedAlohaMac.html", [
         [ "inet::AcousticToneAccessMac", "classinet_1_1AcousticToneAccessMac.html", null ]
       ] ],
@@ -18,7 +18,7 @@ var hierarchy =
     [ "inet::ais::AisSlotMap", "classinet_1_1ais_1_1AisSlotMap.html", null ],
     [ "inet::ais::AisStationMotion", "structinet_1_1ais_1_1AisStationMotion.html", null ],
     [ "inet::ais::AisSlotMap::Allocation", "structinet_1_1ais_1_1AisSlotMap_1_1Allocation.html", null ],
-    [ "ApplicationBase", null, [
+    [ "ApplicationBase", "classApplicationBase.html", [
       [ "inet::MarineDbrObservationAdapter", "classinet_1_1MarineDbrObservationAdapter.html", null ],
       [ "inet::MarineObservationGateway", "classinet_1_1MarineObservationGateway.html", [
         [ "inet::MarineFeedbackGateway", "classinet_1_1MarineFeedbackGateway.html", null ],
@@ -62,7 +62,7 @@ var hierarchy =
       [ "inet::vdes::asm_::AsmTrafficApp", "classinet_1_1vdes_1_1asm___1_1AsmTrafficApp.html", null ],
       [ "inet::vdes::ter::VdeTrafficApp", "classinet_1_1vdes_1_1ter_1_1VdeTrafficApp.html", null ]
     ] ],
-    [ "Arrival", null, [
+    [ "Arrival", "classArrival.html", [
       [ "inet::physicallayer::ImportedAcousticArrival", "classinet_1_1physicallayer_1_1ImportedAcousticArrival.html", null ],
       [ "inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}::MultipathArrival", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival.html", null ]
     ] ],
@@ -70,15 +70,15 @@ var hierarchy =
     [ "inet::MarineObservationSource::Bearer", "structinet_1_1MarineObservationSource_1_1Bearer.html", null ],
     [ "inet::marineobservation::BearerEstimate", "structinet_1_1marineobservation_1_1BearerEstimate.html", null ],
     [ "inet::marineobservation::BearerSelectionConfig", "structinet_1_1marineobservation_1_1BearerSelectionConfig.html", null ],
-    [ "BitsChunk", null, [
+    [ "BitsChunk", "classBitsChunk.html", [
       [ "inet::ais::AisVhfFrame", "classinet_1_1ais_1_1AisVhfFrame.html", null ]
     ] ],
-    [ "BitsChunkSerializer", null, [
+    [ "BitsChunkSerializer", "classBitsChunkSerializer.html", [
       [ "inet::ais::anonymous_namespace{AisFrameCodec.cc}::AisVhfFrameSerializer", "classinet_1_1ais_1_1anonymous__namespace_02AisFrameCodec_8cc_03_1_1AisVhfFrameSerializer.html", null ]
     ] ],
     [ "inet::vdes::sat::VdeSatMac::Board", "structinet_1_1vdes_1_1sat_1_1VdeSatMac_1_1Board.html", null ],
     [ "inet::vdes::ter::VdeTerMac::Board", "structinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1Board.html", null ],
-    [ "BonnMotionMobility", null, [
+    [ "BonnMotionMobility", "classBonnMotionMobility.html", [
       [ "inet::MarineTraceMobility", "classinet_1_1MarineTraceMobility.html", [
         [ "inet::physicallayer::MobileAcousticMobility", "classinet_1_1physicallayer_1_1MobileAcousticMobility.html", null ]
       ] ]
@@ -110,7 +110,7 @@ var hierarchy =
       [ "inet::MarineVdeTerReceiver", "classinet_1_1MarineVdeTerReceiver.html", null ],
       [ "inet::vdes::ter::VdeTrafficApp", "classinet_1_1vdes_1_1ter_1_1VdeTrafficApp.html", null ]
     ] ],
-    [ "cListener", null, [
+    [ "cListener", "classcListener.html", [
       [ "inet::AdaptiveAcousticAccess", "classinet_1_1AdaptiveAcousticAccess.html", null ],
       [ "inet::AisNmeaUdpApp", "classinet_1_1AisNmeaUdpApp.html", null ],
       [ "inet::MarineBearerRecorder", "classinet_1_1MarineBearerRecorder.html", null ],
@@ -146,10 +146,10 @@ var hierarchy =
         [ "inet::visualizer::MaritimeOsgVisualizer", "classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html", null ]
       ] ]
     ] ],
-    [ "cMessage", null, [
+    [ "cMessage", "classcMessage.html", [
       [ "inet::UnderwaterObservationIndication", "classinet_1_1UnderwaterObservationIndication.html", null ]
     ] ],
-    [ "cObject", null, [
+    [ "cObject", "classcObject.html", [
       [ "inet::FusedPositionEstimate", "classinet_1_1FusedPositionEstimate.html", null ],
       [ "inet::MarineBearerEvent", "classinet_1_1MarineBearerEvent.html", null ],
       [ "inet::NavigationSample", "structinet_1_1NavigationSample.html", null ],
@@ -158,17 +158,17 @@ var hierarchy =
       [ "inet::dtn::BundleScheduledSubmission", "classinet_1_1dtn_1_1BundleScheduledSubmission.html", null ],
       [ "inet::vdes::VdesTransmissionCoordinator::Conflict", "structinet_1_1vdes_1_1VdesTransmissionCoordinator_1_1Conflict.html", null ]
     ] ],
-    [ "ConstantSpeedPropagation", null, [
+    [ "ConstantSpeedPropagation", "classConstantSpeedPropagation.html", [
       [ "inet::physicallayer::OpticalPropagation", "classinet_1_1physicallayer_1_1OpticalPropagation.html", null ]
     ] ],
     [ "inet::dtn::BundleContactRouting::Contact", "structinet_1_1dtn_1_1BundleContactRouting_1_1Contact.html", null ],
     [ "inet::visualizer::MaritimeCanvasVisualizer::Contact", "structinet_1_1visualizer_1_1MaritimeCanvasVisualizer_1_1Contact.html", null ],
     [ "inet::visualizer::MaritimeOsgVisualizer::Contact", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1Contact.html", null ],
-    [ "CooperativePeerApp", null, [
+    [ "CooperativePeerApp", "classCooperativePeerApp.html", [
       [ "inet::CooperativeAvoidanceApp", "classinet_1_1CooperativeAvoidanceApp.html", null ],
       [ "inet::CooperativeTaskApp", "classinet_1_1CooperativeTaskApp.html", null ]
     ] ],
-    [ "cSimpleModule", null, [
+    [ "cSimpleModule", "classcSimpleModule.html", [
       [ "inet::CooperativePositionProbe", "classinet_1_1CooperativePositionProbe.html", null ],
       [ "inet::MarineBearerRecorder", "classinet_1_1MarineBearerRecorder.html", null ],
       [ "inet::MarineDeliveryFeedback", "classinet_1_1MarineDeliveryFeedback.html", null ],
@@ -187,11 +187,11 @@ var hierarchy =
       [ "inet::physicallayer::AcousticToneObserver", "classinet_1_1physicallayer_1_1AcousticToneObserver.html", null ]
     ] ],
     [ "inet::physicallayer::AcousticChannelData::Dataset", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1Dataset.html", null ],
-    [ "DimensionalMediumAnalogModel", null, [
+    [ "DimensionalMediumAnalogModel", "classDimensionalMediumAnalogModel.html", [
       [ "inet::physicallayer::AcousticMultipathAnalogModel", "classinet_1_1physicallayer_1_1AcousticMultipathAnalogModel.html", null ],
       [ "inet::physicallayer::ImportedAcousticMediumAnalogModel", "classinet_1_1physicallayer_1_1ImportedAcousticMediumAnalogModel.html", null ]
     ] ],
-    [ "DockingPeerApp", null, [
+    [ "DockingPeerApp", "classDockingPeerApp.html", [
       [ "inet::CooperativeDockApp", "classinet_1_1CooperativeDockApp.html", null ],
       [ "inet::CooperativeDockingVehicleApp", "classinet_1_1CooperativeDockingVehicleApp.html", null ]
     ] ],
@@ -202,7 +202,7 @@ var hierarchy =
     [ "inet::visualizer::MaritimeCanvasVisualizer::Exchange", "structinet_1_1visualizer_1_1MaritimeCanvasVisualizer_1_1Exchange.html", null ],
     [ "inet::dtn::BundleStore::ExpiredReportSubject", "structinet_1_1dtn_1_1BundleStore_1_1ExpiredReportSubject.html", null ],
     [ "inet::physicallayer::anonymous_namespace{AcousticAdaptiveTransmitter.cc}::Feedback", "structinet_1_1physicallayer_1_1anonymous__namespace_02AcousticAdaptiveTransmitter_8cc_03_1_1Feedback.html", null ],
-    [ "FieldsChunkSerializer", null, [
+    [ "FieldsChunkSerializer", "classFieldsChunkSerializer.html", [
       [ "inet::MarineObservationHeaderSerializer", "classinet_1_1MarineObservationHeaderSerializer.html", null ],
       [ "inet::UnderwaterRoutingHeaderSerializer", "classinet_1_1UnderwaterRoutingHeaderSerializer.html", null ],
       [ "inet::ais::AisMessageSerializer", "classinet_1_1ais_1_1AisMessageSerializer.html", null ],
@@ -225,22 +225,22 @@ var hierarchy =
     [ "inet::vdes::ter::VdeTerTransmitSession::Fragment", "structinet_1_1vdes_1_1ter_1_1VdeTerTransmitSession_1_1Fragment.html", null ],
     [ "inet::vdes::ter::VdeTerReceiveSession::Frame", "structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Frame.html", null ],
     [ "inet::vdes::ter::VdeTerTransmitSession::Frame", "structinet_1_1vdes_1_1ter_1_1VdeTerTransmitSession_1_1Frame.html", null ],
-    [ "FreeSpacePathLoss", null, [
+    [ "FreeSpacePathLoss", "classFreeSpacePathLoss.html", [
       [ "inet::physicallayer::VdeSatellitePathLoss", "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html", null ]
     ] ],
     [ "inet::physicallayer::AcousticChannelData::FrequencySample", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1FrequencySample.html", null ],
-    [ "FunctionBase", null, [
+    [ "FunctionBase", "classFunctionBase.html", [
       [ "inet::physicallayer::anonymous_namespace{ImportedAcousticMediumAnalogModel.cc}::BoundedAttenuationFunction", "classinet_1_1physicallayer_1_1anonymous__namespace_02ImportedAcousticMediumAnalogModel_8cc_03_1_1BoundedAttenuationFunction.html", null ]
     ] ],
     [ "inet::anonymous_namespace{UnderwaterSensorFusion.cc}::FusionState", "structinet_1_1anonymous__namespace_02UnderwaterSensorFusion_8cc_03_1_1FusionState.html", null ],
-    [ "GenericRadio", null, [
+    [ "GenericRadio", "classGenericRadio.html", [
       [ "inet::physicallayer::AcousticFamaIdentityRadio", "classinet_1_1physicallayer_1_1AcousticFamaIdentityRadio.html", null ],
       [ "inet::physicallayer::AcousticPerRadio", "classinet_1_1physicallayer_1_1AcousticPerRadio.html", [
         [ "inet::physicallayer::JanusPerRadio", "classinet_1_1physicallayer_1_1JanusPerRadio.html", null ]
       ] ],
       [ "inet::physicallayer::OpticalRadio", "classinet_1_1physicallayer_1_1OpticalRadio.html", null ]
     ] ],
-    [ "GenericReceiver", null, [
+    [ "GenericReceiver", "classGenericReceiver.html", [
       [ "inet::physicallayer::AcousticPerReceiver", "classinet_1_1physicallayer_1_1AcousticPerReceiver.html", [
         [ "inet::physicallayer::JanusPerReceiver", "classinet_1_1physicallayer_1_1JanusPerReceiver.html", null ]
       ] ],
@@ -250,17 +250,17 @@ var hierarchy =
       [ "inet::physicallayer::OpticalReceiver", "classinet_1_1physicallayer_1_1OpticalReceiver.html", null ],
       [ "inet::physicallayer::VdesReceiver", "classinet_1_1physicallayer_1_1VdesReceiver.html", null ]
     ] ],
-    [ "GenericTransmission", null, [
+    [ "GenericTransmission", "classGenericTransmission.html", [
       [ "inet::physicallayer::AcousticPerTransmission", "classinet_1_1physicallayer_1_1AcousticPerTransmission.html", null ],
       [ "inet::physicallayer::anonymous_namespace{AcousticAdaptiveTransmitter.cc}::AcousticModeTransmission", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticAdaptiveTransmitter_8cc_03_1_1AcousticModeTransmission.html", null ]
     ] ],
-    [ "GenericTransmitter", null, [
+    [ "GenericTransmitter", "classGenericTransmitter.html", [
       [ "inet::physicallayer::AcousticAdaptiveTransmitter", "classinet_1_1physicallayer_1_1AcousticAdaptiveTransmitter.html", null ],
       [ "inet::physicallayer::AcousticPerTransmitter", "classinet_1_1physicallayer_1_1AcousticPerTransmitter.html", null ]
     ] ],
     [ "inet::physicallayer::OpticalPathLoss::Geometry", "classinet_1_1physicallayer_1_1OpticalPathLoss_1_1Geometry.html", null ],
     [ "inet::physicallayer::AisReceiver::GmskProbability", "structinet_1_1physicallayer_1_1AisReceiver_1_1GmskProbability.html", null ],
-    [ "GnssTrackMobility", null, [
+    [ "GnssTrackMobility", "classGnssTrackMobility.html", [
       [ "inet::VesselTrackMobility", "classinet_1_1VesselTrackMobility.html", null ]
     ] ],
     [ "inet::AcousticFamaMac::Grant", "structinet_1_1AcousticFamaMac_1_1Grant.html", null ],
@@ -278,7 +278,7 @@ var hierarchy =
     [ "inet::ais::IAisTransmissionCoordinator", "classinet_1_1ais_1_1IAisTransmissionCoordinator.html", [
       [ "inet::vdes::VdesTransmissionCoordinator", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html", null ]
     ] ],
-    [ "IBackgroundNoise", null, [
+    [ "IBackgroundNoise", "classIBackgroundNoise.html", [
       [ "inet::physicallayer::AcousticBackgroundNoise", "classinet_1_1physicallayer_1_1AcousticBackgroundNoise.html", null ]
     ] ],
     [ "inet::dtn::IBundleSecurity", "classinet_1_1dtn_1_1IBundleSecurity.html", [
@@ -300,7 +300,7 @@ var hierarchy =
       [ "inet::dtn::BundleUdpCla", "classinet_1_1dtn_1_1BundleUdpCla.html", null ],
       [ "inet::maritimejanus::MarineJanusUdpForwarder", "classinet_1_1maritimejanus_1_1MarineJanusUdpForwarder.html", null ]
     ] ],
-    [ "IEpEnergyConsumer", null, [
+    [ "IEpEnergyConsumer", "classIEpEnergyConsumer.html", [
       [ "inet::power::SignalEpEnergyConsumer", "classinet_1_1power_1_1SignalEpEnergyConsumer.html", null ],
       [ "inet::power::SurveyPropulsionEnergyConsumer", "classinet_1_1power_1_1SurveyPropulsionEnergyConsumer.html", null ]
     ] ],
@@ -310,15 +310,15 @@ var hierarchy =
     [ "power::IEpEnergyGenerator", null, [
       [ "inet::CooperativeDockingVehicleApp", "classinet_1_1CooperativeDockingVehicleApp.html", null ]
     ] ],
-    [ "ILifecycle", null, [
+    [ "ILifecycle", "classILifecycle.html", [
       [ "inet::UnderwaterMissionMobility", "classinet_1_1UnderwaterMissionMobility.html", null ]
     ] ],
-    [ "IPathLoss", null, [
+    [ "IPathLoss", "classIPathLoss.html", [
       [ "inet::physicallayer::LossyTwoRayInterference", "classinet_1_1physicallayer_1_1LossyTwoRayInterference.html", null ],
       [ "inet::physicallayer::SphericalEarthDiffractionPathLoss", "classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html", null ]
     ] ],
     [ "inet::dtn::anonymous_namespace{BundleEncoding.cc}::IpnEndpoint", "structinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1IpnEndpoint.html", null ],
-    [ "IReceptionPathLoss", null, [
+    [ "IReceptionPathLoss", "classIReceptionPathLoss.html", [
       [ "inet::physicallayer::ImportedAcousticPathLoss::ReceptionPathLoss", "classinet_1_1physicallayer_1_1ImportedAcousticPathLoss_1_1ReceptionPathLoss.html", null ],
       [ "inet::physicallayer::LossyTwoRayInterference::ReceptionPathLoss", "classinet_1_1physicallayer_1_1LossyTwoRayInterference_1_1ReceptionPathLoss.html", null ],
       [ "inet::physicallayer::OpticalPathLoss::ReceptionPathLoss", "classinet_1_1physicallayer_1_1OpticalPathLoss_1_1ReceptionPathLoss.html", null ],
@@ -326,7 +326,7 @@ var hierarchy =
       [ "inet::physicallayer::anonymous_namespace{AcousticPathLoss.cc}::AcousticReceptionPathLoss", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03_1_1AcousticReceptionPathLoss.html", null ],
       [ "inet::physicallayer::anonymous_namespace{VdeSatellitePathLoss.cc}::BlockedSatellitePath", "classinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03_1_1BlockedSatellitePath.html", null ]
     ] ],
-    [ "IsotropicScalarBackgroundNoise", null, [
+    [ "IsotropicScalarBackgroundNoise", "classIsotropicScalarBackgroundNoise.html", [
       [ "inet::physicallayer::VdesBandNoise", "classinet_1_1physicallayer_1_1VdesBandNoise.html", null ]
     ] ],
     [ "inet::MarineObservationBatch::Item", "structinet_1_1MarineObservationBatch_1_1Item.html", null ],
@@ -338,7 +338,7 @@ var hierarchy =
     [ "inet::physicallayer::aisgmsk::Knot", "structinet_1_1physicallayer_1_1aisgmsk_1_1Knot.html", null ],
     [ "inet::physicallayer::AcousticChannelData::LoadLimits", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1LoadLimits.html", null ],
     [ "inet::vdes::ter::anonymous_namespace{VdeTerBulletin.cc}::LogicalChannel", "structinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerBulletin_8cc_03_1_1LogicalChannel.html", null ],
-    [ "MacProtocolBase", null, [
+    [ "MacProtocolBase", "classMacProtocolBase.html", [
       [ "inet::AcousticFamaMac", "classinet_1_1AcousticFamaMac.html", null ]
     ] ],
     [ "inet::maritimevde::MarineBearerReadiness", "structinet_1_1maritimevde_1_1MarineBearerReadiness.html", null ],
@@ -346,17 +346,17 @@ var hierarchy =
     [ "inet::MarineObservationBatch", "classinet_1_1MarineObservationBatch.html", null ],
     [ "inet::MarineObservationCodec", "classinet_1_1MarineObservationCodec.html", null ],
     [ "inet::RuntimeRangePositionEstimator::MobileObservation", "structinet_1_1RuntimeRangePositionEstimator_1_1MobileObservation.html", null ],
-    [ "MobilityBase", null, [
+    [ "MobilityBase", "classMobilityBase.html", [
       [ "inet::CooperativeWaypointMobility", "classinet_1_1CooperativeWaypointMobility.html", null ],
       [ "inet::UnderwaterMissionMobility", "classinet_1_1UnderwaterMissionMobility.html", null ],
       [ "inet::physicallayer::OpticalTrackingMobility", "classinet_1_1physicallayer_1_1OpticalTrackingMobility.html", null ]
     ] ],
-    [ "Module", null, [
+    [ "Module", "classModule.html", [
       [ "inet::physicallayer::AcousticBackgroundNoise", "classinet_1_1physicallayer_1_1AcousticBackgroundNoise.html", null ],
       [ "inet::physicallayer::LossyTwoRayInterference", "classinet_1_1physicallayer_1_1LossyTwoRayInterference.html", null ],
       [ "inet::physicallayer::SphericalEarthDiffractionPathLoss", "classinet_1_1physicallayer_1_1SphericalEarthDiffractionPathLoss.html", null ]
     ] ],
-    [ "MovingMobilityBase", null, [
+    [ "MovingMobilityBase", "classMovingMobilityBase.html", [
       [ "inet::ExternalSegmentMobility", "classinet_1_1ExternalSegmentMobility.html", null ],
       [ "inet::OceanCurrentMobility", "classinet_1_1OceanCurrentMobility.html", null ],
       [ "inet::vdes::sat::VdesSatelliteTrajectory", "classinet_1_1vdes_1_1sat_1_1VdesSatelliteTrajectory.html", null ]
@@ -365,14 +365,14 @@ var hierarchy =
     [ "inet::CooperativeObservationApp::Observation", "structinet_1_1CooperativeObservationApp_1_1Observation.html", null ],
     [ "inet::SyntheticRangeObservationGroup::Observation", "structinet_1_1SyntheticRangeObservationGroup_1_1Observation.html", null ],
     [ "inet::janus::JanusMac::OccupiedInterval", "structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval.html", null ],
-    [ "OperationalBase", null, [
+    [ "OperationalBase", "classOperationalBase.html", [
       [ "inet::ais::AisMac", "classinet_1_1ais_1_1AisMac.html", null ],
       [ "inet::vdes::asm_::AsmMac", "classinet_1_1vdes_1_1asm___1_1AsmMac.html", null ],
       [ "inet::vdes::sat::VdeSatMac", "classinet_1_1vdes_1_1sat_1_1VdeSatMac.html", null ],
       [ "inet::vdes::ter::VdeTerMac", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html", null ]
     ] ],
     [ "inet::visualizer::MaritimeOsgVisualizer::OpticalBeam", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1OpticalBeam.html", null ],
-    [ "PathLossBase", null, [
+    [ "PathLossBase", "classPathLossBase.html", [
       [ "inet::physicallayer::AcousticPathLoss", "classinet_1_1physicallayer_1_1AcousticPathLoss.html", null ],
       [ "inet::physicallayer::ImportedAcousticPathLoss", "classinet_1_1physicallayer_1_1ImportedAcousticPathLoss.html", null ],
       [ "inet::physicallayer::InductionPathLoss", "classinet_1_1physicallayer_1_1InductionPathLoss.html", null ],
@@ -382,12 +382,12 @@ var hierarchy =
     [ "inet::CooperativeAvoidanceApp::Pose", "structinet_1_1CooperativeAvoidanceApp_1_1Pose.html", null ],
     [ "inet::vdes::ter::VdeTerTransmitSession::Position", "structinet_1_1vdes_1_1ter_1_1VdeTerTransmitSession_1_1Position.html", null ],
     [ "inet::dtn::BundleDecodeResult::PreviousNodeBlock", "structinet_1_1dtn_1_1BundleDecodeResult_1_1PreviousNodeBlock.html", null ],
-    [ "PropagationBase", null, [
+    [ "PropagationBase", "classPropagationBase.html", [
       [ "inet::physicallayer::AcousticMultipathPropagation", "classinet_1_1physicallayer_1_1AcousticMultipathPropagation.html", null ],
       [ "inet::physicallayer::AcousticSspPropagation", "classinet_1_1physicallayer_1_1AcousticSspPropagation.html", null ],
       [ "inet::physicallayer::ImportedAcousticPropagation", "classinet_1_1physicallayer_1_1ImportedAcousticPropagation.html", null ]
     ] ],
-    [ "ProtocolDissector", null, [
+    [ "ProtocolDissector", "classProtocolDissector.html", [
       [ "inet::AcousticFamaProtocolDissector", "classinet_1_1AcousticFamaProtocolDissector.html", null ],
       [ "inet::ais::AisProtocolDissector", "classinet_1_1ais_1_1AisProtocolDissector.html", null ],
       [ "inet::janus::JanusProtocolDissector", "classinet_1_1janus_1_1JanusProtocolDissector.html", null ],
@@ -395,7 +395,7 @@ var hierarchy =
       [ "inet::vdes::sat::VdeSatProtocolDissector", "classinet_1_1vdes_1_1sat_1_1VdeSatProtocolDissector.html", null ],
       [ "inet::vdes::ter::VdeTerProtocolDissector", "classinet_1_1vdes_1_1ter_1_1VdeTerProtocolDissector.html", null ]
     ] ],
-    [ "ProtocolPrinter", null, [
+    [ "ProtocolPrinter", "classProtocolPrinter.html", [
       [ "inet::AcousticFamaProtocolPrinter", "classinet_1_1AcousticFamaProtocolPrinter.html", null ],
       [ "inet::ais::AisProtocolPrinter", "classinet_1_1ais_1_1AisProtocolPrinter.html", null ],
       [ "inet::janus::JanusProtocolPrinter", "classinet_1_1janus_1_1JanusProtocolPrinter.html", null ],
@@ -404,12 +404,12 @@ var hierarchy =
       [ "inet::vdes::ter::VdeTerProtocolPrinter", "classinet_1_1vdes_1_1ter_1_1VdeTerProtocolPrinter.html", null ]
     ] ],
     [ "inet::MarineObservationGateway::QueuedRecord", "structinet_1_1MarineObservationGateway_1_1QueuedRecord.html", null ],
-    [ "Radio", null, [
+    [ "Radio", "classRadio.html", [
       [ "inet::physicallayer::AisTunableRadio", "classinet_1_1physicallayer_1_1AisTunableRadio.html", [
         [ "inet::physicallayer::VdesCoSiteRadio", "classinet_1_1physicallayer_1_1VdesCoSiteRadio.html", null ]
       ] ]
     ] ],
-    [ "RadioMedium", null, [
+    [ "RadioMedium", "classRadioMedium.html", [
       [ "inet::physicallayer::AcousticPerMedium", "classinet_1_1physicallayer_1_1AcousticPerMedium.html", null ],
       [ "inet::physicallayer::OpticalRadioMedium", "classinet_1_1physicallayer_1_1OpticalRadioMedium.html", null ],
       [ "inet::physicallayer::VdesRadioMedium", "classinet_1_1physicallayer_1_1VdesRadioMedium.html", null ]
@@ -417,7 +417,7 @@ var hierarchy =
     [ "inet::visualizer::MaritimeOsgVisualizer::RangingFix", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1RangingFix.html", null ],
     [ "inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}::Ray", "structinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1Ray.html", null ],
     [ "inet::AcousticFamaMac::ReceivedData", "structinet_1_1AcousticFamaMac_1_1ReceivedData.html", null ],
-    [ "ReceptionDecision", null, [
+    [ "ReceptionDecision", "classReceptionDecision.html", [
       [ "inet::physicallayer::AcousticPerDecision", "classinet_1_1physicallayer_1_1AcousticPerDecision.html", null ]
     ] ],
     [ "inet::visualizer::MaritimeOsgVisualizer::ReceptionHalo", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1ReceptionHalo.html", null ],
@@ -430,7 +430,7 @@ var hierarchy =
     [ "inet::dtn::BundleProtocolAgent::ScheduledSnapshot", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html", null ],
     [ "inet::ExternalSegmentMobility::Segment", "structinet_1_1ExternalSegmentMobility_1_1Segment.html", null ],
     [ "inet::MarineMultiBearerGateway::ServiceDecision", "structinet_1_1MarineMultiBearerGateway_1_1ServiceDecision.html", null ],
-    [ "SimpleModule", null, [
+    [ "SimpleModule", "classSimpleModule.html", [
       [ "inet::AdaptiveAcousticAccess", "classinet_1_1AdaptiveAcousticAccess.html", null ],
       [ "inet::AisNmeaUdpApp", "classinet_1_1AisNmeaUdpApp.html", null ],
       [ "inet::MaritimeCoSimulationCoordinator", "classinet_1_1MaritimeCoSimulationCoordinator.html", null ],
@@ -450,7 +450,7 @@ var hierarchy =
     ] ],
     [ "inet::janus::JanusMac::SingleRepeat", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html", null ],
     [ "inet::physicallayer::AcousticChannelData::Snapshot", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1Snapshot.html", null ],
-    [ "SocketBase", null, [
+    [ "SocketBase", "classSocketBase.html", [
       [ "inet::ais::AisSocket", "classinet_1_1ais_1_1AisSocket.html", null ],
       [ "inet::vdes::asm_::AsmSocket", "classinet_1_1vdes_1_1asm___1_1AsmSocket.html", null ],
       [ "inet::vdes::ter::VdeSocket", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html", null ]
@@ -460,11 +460,11 @@ var hierarchy =
     [ "inet::physicallayer::ImportedAcousticPropagation::TimeBounds", "structinet_1_1physicallayer_1_1ImportedAcousticPropagation_1_1TimeBounds.html", null ],
     [ "inet::physicallayer::AcousticChannelData::Track", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1Track.html", null ],
     [ "inet::visualizer::MaritimeVisualizerBase::Track", "structinet_1_1visualizer_1_1MaritimeVisualizerBase_1_1Track.html", null ],
-    [ "TransmissionBase", null, [
+    [ "TransmissionBase", "classTransmissionBase.html", [
       [ "inet::physicallayer::FixedAcousticModemTransmission", "classinet_1_1physicallayer_1_1FixedAcousticModemTransmission.html", null ]
     ] ],
     [ "inet::vdes::VdesTransmissionCoordinator::TransmissionInterval", "structinet_1_1vdes_1_1VdesTransmissionCoordinator_1_1TransmissionInterval.html", null ],
-    [ "TransmitterBase", null, [
+    [ "TransmitterBase", "classTransmitterBase.html", [
       [ "inet::physicallayer::AisTransmitter", "classinet_1_1physicallayer_1_1AisTransmitter.html", null ],
       [ "inet::physicallayer::FixedAcousticModemTransmitter", "classinet_1_1physicallayer_1_1FixedAcousticModemTransmitter.html", null ],
       [ "inet::physicallayer::JanusTransmitter", "classinet_1_1physicallayer_1_1JanusTransmitter.html", [
@@ -472,7 +472,7 @@ var hierarchy =
       ] ],
       [ "inet::physicallayer::VdesTransmitter", "classinet_1_1physicallayer_1_1VdesTransmitter.html", null ]
     ] ],
-    [ "UdpBasicApp", null, [
+    [ "UdpBasicApp", "classUdpBasicApp.html", [
       [ "inet::CooperativeFleetFormationApp", "classinet_1_1CooperativeFleetFormationApp.html", null ],
       [ "inet::CooperativeFleetTaskApp", "classinet_1_1CooperativeFleetTaskApp.html", null ],
       [ "inet::CooperativeObservationApp", "classinet_1_1CooperativeObservationApp.html", null ],
@@ -502,7 +502,7 @@ var hierarchy =
     [ "inet::vdes::ter::VdeTerUnsignedSegment", "structinet_1_1vdes_1_1ter_1_1VdeTerUnsignedSegment.html", null ],
     [ "inet::ais::AisVesselTracker::Vessel", "structinet_1_1ais_1_1AisVesselTracker_1_1Vessel.html", null ],
     [ "inet::MaritimeCoSimulationCoordinator::Vessel", "structinet_1_1MaritimeCoSimulationCoordinator_1_1Vessel.html", null ],
-    [ "VisualizerBase", null, [
+    [ "VisualizerBase", "classVisualizerBase.html", [
       [ "inet::visualizer::MaritimeVisualizerBase", "classinet_1_1visualizer_1_1MaritimeVisualizerBase.html", null ]
     ] ],
     [ "inet::visualizer::MaritimeOsgVisualizer::Wave", "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1Wave.html", null ]

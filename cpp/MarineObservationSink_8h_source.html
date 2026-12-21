@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/applications/maritime/MarineObservationSink.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -106,7 +109,7 @@ $(function(){initNavTree('MarineObservationSink_8h_source.html','',''); });
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet.html">inet</a> {</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span></div>
 <div class="foldopen" id="foldopen00021" data-start="{" data-end="};">
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="classinet_1_1MarineObservationSink.html">   21</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1MarineObservationSink.html">MarineObservationSink</a> : <span class="keyword">public</span> ApplicationBase, <span class="keyword">public</span> UdpSocket::ICallback</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="classinet_1_1MarineObservationSink.html">   21</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1MarineObservationSink.html">MarineObservationSink</a> : <span class="keyword">public</span> <a class="code hl_class" href="classApplicationBase.html">ApplicationBase</a>, <span class="keyword">public</span> UdpSocket::ICallback</div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>{</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>  <span class="keyword">protected</span>:</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="classinet_1_1MarineObservationSink.html#aa85e2e72ad0fad44dd54195ca76c7eff">   24</a></span>    UdpSocket <a class="code hl_variable" href="classinet_1_1MarineObservationSink.html#aa85e2e72ad0fad44dd54195ca76c7eff">socket</a>;</div>
@@ -145,7 +148,7 @@ $(function(){initNavTree('MarineObservationSink_8h_source.html','',''); });
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="classinet_1_1MarineObservationSink.html#a0b5d8b8eae0cca3f624a8c9e7fc95247">   56</a></span>    <span class="keyword">virtual</span> <span class="keywordtype">int</span> <a class="code hl_function" href="classinet_1_1MarineObservationSink.html#a0b5d8b8eae0cca3f624a8c9e7fc95247">numInitStages</a>()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> NUM_INIT_STAGES; }</div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> initialize(<span class="keywordtype">int</span> stage) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleMessageWhenUp(cMessage *message) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleMessageWhenUp(<a class="code hl_class" href="classcMessage.html">cMessage</a> *message) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleStartOperation(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleStopOperation(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleCrashOperation(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
@@ -163,6 +166,8 @@ $(function(){initNavTree('MarineObservationSink_8h_source.html','',''); });
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aMarineObservationBatch_8h_html"><div class="ttname"><a href="MarineObservationBatch_8h.html">MarineObservationBatch.h</a></div></div>
+<div class="ttc" id="aclassApplicationBase_html"><div class="ttname"><a href="classApplicationBase.html">ApplicationBase</a></div></div>
+<div class="ttc" id="aclasscMessage_html"><div class="ttname"><a href="classcMessage.html">cMessage</a></div></div>
 <div class="ttc" id="aclassinet_1_1MarineObservationSink_html"><div class="ttname"><a href="classinet_1_1MarineObservationSink.html">inet::MarineObservationSink</a></div><div class="ttdef"><b>Definition</b> MarineObservationSink.h:22</div></div>
 <div class="ttc" id="aclassinet_1_1MarineObservationSink_html_a0b5d8b8eae0cca3f624a8c9e7fc95247"><div class="ttname"><a href="classinet_1_1MarineObservationSink.html#a0b5d8b8eae0cca3f624a8c9e7fc95247">inet::MarineObservationSink::numInitStages</a></div><div class="ttdeci">virtual int numInitStages() const override</div><div class="ttdef"><b>Definition</b> MarineObservationSink.h:56</div></div>
 <div class="ttc" id="aclassinet_1_1MarineObservationSink_html_a1c2550d44da4db84374d44c403345c2a"><div class="ttname"><a href="classinet_1_1MarineObservationSink.html#a1c2550d44da4db84374d44c403345c2a">inet::MarineObservationSink::acceptBatch</a></div><div class="ttdeci">bool acceptBatch(const MarineObservationHeader &amp;header, const Ptr&lt; const BytesChunk &gt; &amp;bytes, simtime_t creationTime, std::vector&lt; MarineObservationBatch::Item &gt; &amp;acceptedItems)</div><div class="ttdef"><b>Definition</b> MarineObservationSink.cc:177</div></div>

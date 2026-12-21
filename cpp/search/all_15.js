@@ -162,9 +162,10 @@ var searchData=
   ['vesseltrackmobility_159',['VesselTrackMobility',['../classinet_1_1VesselTrackMobility.html',1,'inet']]],
   ['vesseltrackmobility_2ecc_160',['VesselTrackMobility.cc',['../VesselTrackMobility_8cc.html',1,'']]],
   ['vhf_20data_20exchange_20system_20vdes_161',['VHF Data Exchange System (VDES)',['../group__maritime__vdes.html',1,'']]],
-  ['votephase_162',['votePhase',['../classinet_1_1CooperativeFleetFormationApp.html#a406daa362fe9233cc0021a82440e7bd3',1,'inet::CooperativeFleetFormationApp']]],
-  ['votereceivedsignal_163',['voteReceivedSignal',['../classinet_1_1CooperativeFleetFormationApp.html#a2304b171e4d391ccfbfa985bba48bd28',1,'inet::CooperativeFleetFormationApp']]],
-  ['votes_164',['votes',['../classinet_1_1CooperativeFleetFormationApp.html#a7c9e5069aea02c04bc659d4349a53bd8',1,'inet::CooperativeFleetFormationApp']]],
-  ['votesentsignal_165',['voteSentSignal',['../classinet_1_1CooperativeFleetFormationApp.html#af3b5a4a8d9db7185af77ff9b81597ee1',1,'inet::CooperativeFleetFormationApp']]],
-  ['votetimer_166',['voteTimer',['../classinet_1_1CooperativeFleetFormationApp.html#a7a6251cbe31a6dd88c24e6fab1fb26e2',1,'inet::CooperativeFleetFormationApp']]]
+  ['visualizerbase_162',['VisualizerBase',['../classVisualizerBase.html',1,'']]],
+  ['votephase_163',['votePhase',['../classinet_1_1CooperativeFleetFormationApp.html#a406daa362fe9233cc0021a82440e7bd3',1,'inet::CooperativeFleetFormationApp']]],
+  ['votereceivedsignal_164',['voteReceivedSignal',['../classinet_1_1CooperativeFleetFormationApp.html#a2304b171e4d391ccfbfa985bba48bd28',1,'inet::CooperativeFleetFormationApp']]],
+  ['votes_165',['votes',['../classinet_1_1CooperativeFleetFormationApp.html#a7c9e5069aea02c04bc659d4349a53bd8',1,'inet::CooperativeFleetFormationApp']]],
+  ['votesentsignal_166',['voteSentSignal',['../classinet_1_1CooperativeFleetFormationApp.html#af3b5a4a8d9db7185af77ff9b81597ee1',1,'inet::CooperativeFleetFormationApp']]],
+  ['votetimer_167',['voteTimer',['../classinet_1_1CooperativeFleetFormationApp.html#a7a6251cbe31a6dd88c24e6fab1fb26e2',1,'inet::CooperativeFleetFormationApp']]]
 ];

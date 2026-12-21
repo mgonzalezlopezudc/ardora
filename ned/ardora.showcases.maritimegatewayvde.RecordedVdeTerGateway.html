@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>RecordedVdeTerGateway</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,217 @@
 
 <p>Adds an observation recorder to the terrestrial VDE gateway path for correlating source
 and sink records.</p>
+<img src="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway-type.png" width="664" height="356" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+    sceneLatitude = 52deg;
+    sceneLongitude = 4.5deg;
+    @display(&quot;p=115,44;is=s&quot;);
+}" alt="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+    sceneLatitude = 52deg;
+    sceneLongitude = 4.5deg;
+    @display(&quot;p=115,44;is=s&quot;);
+}" coords="16,72,219,121">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=275,44;is=s&quot;);
+}" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=275,44;is=s&quot;);
+}" coords="221,69,334,124">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" title="radioMedium : VdesRadioMedium
+
+Provides a shared VHF medium for AIS, ASM and VDE.
+
+Source:
+radioMedium: VdesRadioMedium {
+    @display(&quot;p=415,44;is=s&quot;);
+}" alt="radioMedium : VdesRadioMedium
+
+Provides a shared VHF medium for AIS, ASM and VDE.
+
+Source:
+radioMedium: VdesRadioMedium {
+    @display(&quot;p=415,44;is=s&quot;);
+}" coords="371,69,464,124">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=555,44;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=555,44;is=s&quot;);
+}" coords="514,72,600,121">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;p=105,260;i=maritime/sensor&quot;);
+}" alt="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;p=105,260;i=maritime/sensor&quot;);
+}" coords="84,278,130,347">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;p=205,175;i=maritime/buoy&quot;);
+}" alt="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;p=205,175;i=maritime/buoy&quot;);
+}" coords="190,193,224,262">
+<area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship: VdesVessel {
+    mmsi = 244001001;
+    utcEpochSeconds = 946684800;
+    enableTer = true;
+    hasTerApp = true;
+    @display(&quot;p=295,122;i=maritime/cargo&quot;);
+}" alt="ship : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship: VdesVessel {
+    mmsi = 244001001;
+    utcEpochSeconds = 946684800;
+    enableTer = true;
+    hasTerApp = true;
+    @display(&quot;p=295,122;i=maritime/cargo&quot;);
+}" coords="270,155,328,195">
+<area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="baseStation : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+baseStation: VdesShoreStation {
+    mmsi = 244000001;
+    utcEpochSeconds = 946684800;
+    enableTer = true;
+    hasTerApp = true;
+    @display(&quot;p=420,185;i=maritime/coaststation&quot;);
+}" alt="baseStation : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+baseStation: VdesShoreStation {
+    mmsi = 244000001;
+    utcEpochSeconds = 946684800;
+    enableTer = true;
+    hasTerApp = true;
+    @display(&quot;p=420,185;i=maritime/coaststation&quot;);
+}" coords="382,203,462,272">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="shoreBridge : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shoreBridge: StandardHost {
+    @display(&quot;p=505,185;i=maritime/bridge&quot;);
+}" alt="shoreBridge : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shoreBridge: StandardHost {
+    @display(&quot;p=505,185;i=maritime/bridge&quot;);
+}" coords="465,209,550,266">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;p=600,185;i=maritime/shore&quot;);
+}" alt="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;p=600,185;i=maritime/shore&quot;);
+}" coords="581,203,627,272">
+<area shape="rect" href="ardora.applications.maritime.MarineObservationRecorder.html" title="recorder : MarineObservationRecorder
+
+Records observation packet signals and independent totals for one final sink.
+
+Source:
+recorder: MarineObservationRecorder;" alt="recorder : MarineObservationRecorder
+
+Records observation packet signals and independent totals for one final sink.
+
+Source:
+recorder: MarineObservationRecorder;" coords="292,242,351,307">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway-usage.png" width="214" height="114" usemap="#ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway-usage"/>
+<map id="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway-usage" name="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway-usage">
+<area shape="rect" id="node1" href="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway.html" target="_parent" title="Network RecordedVdeTerGateway" alt="" coords="15,6,199,33"/>
+<area shape="rect" id="node2" href="ardora.applications.maritime.MarineObservationRecorder.html" target="_parent" title="Simple Module MarineObservationRecorder" alt="" coords="6,81,209,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway-inheritance.png" width="195" height="114" usemap="#ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway-inheritance"/>
+<map id="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway-inheritance" name="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.maritimegatewayvde.RecordedVdeTerGateway.html" target="_parent" title="Network RecordedVdeTerGateway" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node2" href="ardora.showcases.maritimegatewayvde.VdeTerGateway.html" target="_parent" title="Network VdeTerGateway" alt="" coords="36,6,159,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

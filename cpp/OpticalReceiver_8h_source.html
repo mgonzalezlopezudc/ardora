@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/physicallayer/wireless/opticalradio/OpticalReceiver.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -101,7 +104,7 @@ $(function(){initNavTree('OpticalReceiver_8h_source.html','',''); });
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet_1_1physicallayer.html">inet::physicallayer</a> {</div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span></div>
 <div class="foldopen" id="foldopen00016" data-start="{" data-end="};">
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1OpticalReceiver.html">   16</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1physicallayer_1_1OpticalReceiver.html">OpticalReceiver</a> : <span class="keyword">public</span> GenericReceiver</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1OpticalReceiver.html">   16</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1physicallayer_1_1OpticalReceiver.html">OpticalReceiver</a> : <span class="keyword">public</span> <a class="code hl_class" href="classGenericReceiver.html">GenericReceiver</a></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>{</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>  <span class="keyword">public</span>:</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keyword">static</span> W <a class="code hl_function" href="classinet_1_1physicallayer_1_1OpticalReceiver.html#af714a60dc46ee323d9d7c188a893fe51">getReceivedPower</a>(<span class="keyword">const</span> IReception *reception);</div>
@@ -126,6 +129,7 @@ $(function(){initNavTree('OpticalReceiver_8h_source.html','',''); });
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>} <span class="comment">// namespace inet::physicallayer</span></div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
 <div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassGenericReceiver_html"><div class="ttname"><a href="classGenericReceiver.html">GenericReceiver</a></div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1OpticalReceiver_html"><div class="ttname"><a href="classinet_1_1physicallayer_1_1OpticalReceiver.html">inet::physicallayer::OpticalReceiver</a></div><div class="ttdef"><b>Definition</b> OpticalReceiver.h:17</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1OpticalReceiver_html_a92da79d0f61fa6b4e728d4b26eb39b70"><div class="ttname"><a href="classinet_1_1physicallayer_1_1OpticalReceiver.html#a92da79d0f61fa6b4e728d4b26eb39b70">inet::physicallayer::OpticalReceiver::matchesBand</a></div><div class="ttdeci">bool matchesBand(const IListening *listening, const IReception *reception) const</div><div class="ttdef"><b>Definition</b> OpticalReceiver.cc:32</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1OpticalReceiver_html_a94a53296b67784e49449504a3ffcf439"><div class="ttname"><a href="classinet_1_1physicallayer_1_1OpticalReceiver.html#a94a53296b67784e49449504a3ffcf439">inet::physicallayer::OpticalReceiver::canDecode</a></div><div class="ttdeci">bool canDecode(W receivedPower) const</div><div class="ttdef"><b>Definition</b> OpticalReceiver.cc:39</div></div>

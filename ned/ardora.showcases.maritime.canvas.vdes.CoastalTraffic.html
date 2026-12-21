@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>CoastalTraffic</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -67,6 +72,138 @@
     <span class="mdl-chip__text">network</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
+<img src="ardora.showcases.maritime.canvas.vdes.CoastalTraffic-type.png" width="743" height="543" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+    sceneLatitude = 52deg;
+    sceneLongitude = 4.5deg;
+    @display(&quot;p=335,35&quot;);
+}" alt="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+    sceneLatitude = 52deg;
+    sceneLongitude = 4.5deg;
+    @display(&quot;p=335,35&quot;);
+}" coords="126,43,329,108">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" title="radioMedium : VdesRadioMedium
+
+Provides a shared VHF medium for AIS, ASM and VDE.
+
+Source:
+radioMedium: VdesRadioMedium {
+    @display(&quot;p=150,35&quot;);
+}" alt="radioMedium : VdesRadioMedium
+
+Provides a shared VHF medium for AIS, ASM and VDE.
+
+Source:
+radioMedium: VdesRadioMedium {
+    @display(&quot;p=150,35&quot;);
+}" coords="56,41,149,110">
+<area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+shore: VdesShoreStation {
+    mmsi = 244000001;
+    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
+}" alt="shore : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+shore: VdesShoreStation {
+    mmsi = 244000001;
+    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
+}" coords="144,112,183,181">
+<area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship[fleetSize] : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship[fleetSize]: VdesVessel {
+    mmsi = 244001001 + index;
+    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
+}" alt="ship[fleetSize] : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship[fleetSize]: VdesVessel {
+    mmsi = 244001001 + index;
+    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
+}" coords="155,231,251,271">
+<area shape="rect" href="ardora.node.ais.AisVessel.html" title="legacy : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+legacy: AisVessel if hasLegacyVessel {
+    mmsi = 244001900;
+    @display(&quot;p=195,345;i=maritime/fishing&quot;);
+}" alt="legacy : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+legacy: AisVessel if hasLegacyVessel {
+    mmsi = 244001900;
+    @display(&quot;p=195,345;i=maritime/fishing&quot;);
+}" coords="106,261,164,306">
+<area shape="rect" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html" title="visualizer : MaritimeCanvasVisualizer
+
+Orthographic water column on a dedicated 1100 x 740 canvas.
+
+Source:
+visualizer: MaritimeCanvasVisualizer {
+    title = default(&quot;North Light&quot;);
+    surfaceView = default(true);
+    azimuth = default(0deg);
+    vesselFilter = default(&quot;**.ship[*].mobility&quot;);
+    sensorFilter = default(&quot;**.shore.mobility&quot;);
+    minX = default(-300m);
+    minY = default(-240m);
+    ex..." alt="visualizer : MaritimeCanvasVisualizer
+
+Orthographic water column on a dedicated 1100 x 740 canvas.
+
+Source:
+visualizer: MaritimeCanvasVisualizer {
+    title = default(&quot;North Light&quot;);
+    surfaceView = default(true);
+    azimuth = default(0deg);
+    vesselFilter = default(&quot;**.ship[*].mobility&quot;);
+    sensorFilter = default(&quot;**.shore.mobility&quot;);
+    minX = default(-300m);
+    minY = default(-240m);
+    ex..." coords="312,41,376,110">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritime.canvas.vdes.CoastalTraffic-usage.png" width="203" height="114" usemap="#ardora.showcases.maritime.canvas.vdes.CoastalTraffic-usage"/>
+<map id="ardora.showcases.maritime.canvas.vdes.CoastalTraffic-usage" name="ardora.showcases.maritime.canvas.vdes.CoastalTraffic-usage">
+<area shape="rect" id="node1" href="ardora.showcases.maritime.canvas.vdes.CoastalTraffic.html" target="_parent" title="Network CoastalTraffic" alt="" coords="47,6,156,33"/>
+<area shape="rect" id="node2" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html" target="_parent" title="Simple Module MaritimeCanvasVisualizer" alt="" coords="6,81,198,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritime.canvas.vdes.CoastalTraffic-inheritance.png" width="120" height="114" usemap="#ardora.showcases.maritime.canvas.vdes.CoastalTraffic-inheritance"/>
+<map id="ardora.showcases.maritime.canvas.vdes.CoastalTraffic-inheritance" name="ardora.showcases.maritime.canvas.vdes.CoastalTraffic-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.maritime.canvas.vdes.CoastalTraffic.html" target="_parent" title="Network CoastalTraffic" alt="" coords="6,81,115,109"/>
+<area shape="rect" id="node2" href="ardora.examples.vdes.VdesHarbor.html" target="_parent" title="Network VdesHarbor" alt="" coords="12,6,109,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisRadioPort</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -70,6 +75,70 @@
 <p>Connects one transmitter and two listening radios to the AIS MAC. The MAC can tune the
 receivers as channel assignments change. Carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet-B.html">B</a> uses the sensing
 configuration selected by <a title="ardora.node.ais.AisVessel" href="ardora.node.ais.AisVessel.html">AisVessel</a>.</p>
+<img src="ardora.physicallayer.wireless.ais.AisRadioPort-type.png" width="444" height="286" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html" title="transmitter : Radio
+[from inet] ↗
+
+The radio model describes the physical device that is capable of transmitting and receiving signals...
+
+Source:
+transmitter: Radio {
+    parameters:
+        @statistic[rfTransmissions](source=transmissionStarted; record=count?); // Transmissions started by the AIS radio, including frames that no peer decodes.
+        initialRadioMode = &quot;transmitter&quot;;
+        transmitter.typename = &quot;AisTransmitter&quot;;
+       ..." alt="transmitter : Radio
+[from inet] ↗
+
+The radio model describes the physical device that is capable of transmitting and receiving signals...
+
+Source:
+transmitter: Radio {
+    parameters:
+        @statistic[rfTransmissions](source=transmissionStarted; record=count?); // Transmissions started by the AIS radio, including frames that no peer decodes.
+        initialRadioMode = &quot;transmitter&quot;;
+        transmitter.typename = &quot;AisTransmitter&quot;;
+       ..." coords="74,140,151,205">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.IRadio.html" title="receiver[2] : like IRadio
+
+IRadio [from inet] ↗: Module interface for radio modules.
+
+Source:
+receiver[2]: &lt;receiverRadioType&gt; like IRadio {
+    parameters:
+        initialRadioMode = &quot;receiver&quot;;
+        allowConcurrentReceptions = true;
+        receiver.typename = default(&quot;AisReceiver&quot;);
+        transmitter.typename = &quot;GenericTransmitter&quot;;
+        transmitter.bitrate = 9600bps;
+        r..." alt="receiver[2] : like IRadio
+
+IRadio [from inet] ↗: Module interface for radio modules.
+
+Source:
+receiver[2]: &lt;receiverRadioType&gt; like IRadio {
+    parameters:
+        initialRadioMode = &quot;receiver&quot;;
+        allowConcurrentReceptions = true;
+        receiver.typename = default(&quot;AisReceiver&quot;);
+        transmitter.typename = &quot;GenericTransmitter&quot;;
+        transmitter.bitrate = 9600bps;
+        r..." coords="226,140,298,205">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.physicallayer.wireless.ais.AisRadioPort-usage.png" width="563" height="190" usemap="#ardora.physicallayer.wireless.ais.AisRadioPort-usage"/>
+<map id="ardora.physicallayer.wireless.ais.AisRadioPort-usage" name="ardora.physicallayer.wireless.ais.AisRadioPort-usage">
+<area shape="rect" id="node1" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="255,81,359,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.IRadio.html" target="_parent" title="Module Interface IRadio [from inet] ↗" alt="" coords="175,157,247,185"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html" target="_parent" title="Compound Module Radio [from inet] ↗" alt="" coords="271,157,343,185"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="367,157,473,185"/>
+<area shape="rect" id="node5" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="6,6,155,33"/>
+<area shape="rect" id="node6" href="ardora.showcases.ais.phy.AisPhyMonitor.html" target="_parent" title="Compound Module AisPhyMonitor" alt="" coords="179,6,294,33"/>
+<area shape="rect" id="node7" href="ardora.node.ais.AisStationBase.html" target="_parent" title="Compound Module AisStationBase" alt="" coords="318,6,437,33"/>
+<area shape="rect" id="node8" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="462,6,557,33"/>
+</map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
    <tr>

@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisFootprint</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -68,6 +73,141 @@
 </span><div style="clear: both;"/>
 
 <p>Compare the local and combined footprints for the same position reports.</p>
+<img src="ardora.showcases.ais.space.AisFootprint-type.png" width="574" height="386" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
+
+Wgs84EcefGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
+
+IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
+
+Source:
+geographicCoordinateSystem: &lt;default(&quot;Wgs84EcefGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    @display(&quot;p=60,45;is=s&quot;);
+}" alt="geographicCoordinateSystem : like IGeographicCoordinateSystem
+
+Wgs84EcefGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
+
+IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
+
+Source:
+geographicCoordinateSystem: &lt;default(&quot;Wgs84EcefGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    @display(&quot;p=60,45;is=s&quot;);
+}" coords="-39,73,164,122">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.environment.common.PhysicalEnvironment.html" title="physicalEnvironment : like IPhysicalEnvironment
+
+PhysicalEnvironment [from inet] ↗: The propagation of communication signals, the movement of communicating agents, or battery...
+
+IPhysicalEnvironment [from inet] ↗: Module interface for physical environment models that contain physical objects affecting signal...
+
+Source:
+physicalEnvironment: &lt;default(&quot;PhysicalEnvironment&quot;)&gt; like IPhysicalEnvironment if hasHeadland {
+    @display(&quot;p=175,45;is=s&quot;);
+}" alt="physicalEnvironment : like IPhysicalEnvironment
+
+PhysicalEnvironment [from inet] ↗: The propagation of communication signals, the movement of communicating agents, or battery...
+
+IPhysicalEnvironment [from inet] ↗: Module interface for physical environment models that contain physical objects affecting signal...
+
+Source:
+physicalEnvironment: &lt;default(&quot;PhysicalEnvironment&quot;)&gt; like IPhysicalEnvironment if hasHeadland {
+    @display(&quot;p=175,45;is=s&quot;);
+}" coords="106,74,249,121">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    @display(&quot;p=410,45;is=s&quot;);
+}" alt="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    @display(&quot;p=410,45;is=s&quot;);
+}" coords="366,70,459,125">
+<area shape="rect" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" title="satellite : AisSatelliteMonitor
+
+The marker enables WGS84 visibility checks in VdeSatellitePathLoss.
+
+Source:
+satellite: AisSatelliteMonitor if hasSatellite {
+    mmsi = 244000003;
+    @display(&quot;p=285,100&quot;);
+}" alt="satellite : AisSatelliteMonitor
+
+The marker enables WGS84 visibility checks in VdeSatellitePathLoss.
+
+Source:
+satellite: AisSatelliteMonitor if hasSatellite {
+    mmsi = 244000003;
+    @display(&quot;p=285,100&quot;);
+}" coords="261,128,314,177">
+<area shape="rect" href="ardora.showcases.ais.space.AisFootprintMonitor.html" title="coast[2] : AisFootprintMonitor
+
+Listen on both AIS channels without scheduling any transmissions.
+
+Source:
+coast[2]: AisFootprintMonitor {
+    mmsi = 244000001 + index;
+    @display(&quot;p=120,180,row,330&quot;);
+}" alt="coast[2] : AisFootprintMonitor
+
+Listen on both AIS channels without scheduling any transmissions.
+
+Source:
+coast[2]: AisFootprintMonitor {
+    mmsi = 244000001 + index;
+    @display(&quot;p=120,180,row,330&quot;);
+}" coords="95,198,149,267">
+<area shape="rect" href="ardora.node.ais.AisVessel.html" title="ship[shipCount] : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+ship[shipCount]: AisVessel {
+    mmsi = 244001001 + index;
+    @display(&quot;p=145,270,row,280;i=maritime/cargo&quot;);
+}" alt="ship[shipCount] : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+ship[shipCount]: AisVessel {
+    mmsi = 244001001 + index;
+    @display(&quot;p=145,270,row,280;i=maritime/cargo&quot;);
+}" coords="93,303,202,343">
+<area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver {
+    @display(&quot;p=520,45;is=s&quot;);
+}" alt="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver {
+    @display(&quot;p=520,45;is=s&quot;);
+}" coords="474,70,570,125">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.space.AisFootprint-usage.png" width="1238" height="114" usemap="#ardora.showcases.ais.space.AisFootprint-usage"/>
+<map id="ardora.showcases.ais.space.AisFootprint-usage" name="ardora.showcases.ais.space.AisFootprint-usage">
+<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprint.html" target="_parent" title="Network AisFootprint" alt="" coords="568,6,668,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="6,81,225,109"/>
+<area shape="rect" id="node3" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="250,81,333,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.environment.contract.IPhysicalEnvironment.html" target="_parent" title="Module Interface IPhysicalEnvironment [from inet] ↗" alt="" coords="357,81,519,109"/>
+<area shape="rect" id="node5" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="543,81,693,109"/>
+<area shape="rect" id="node6" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" target="_parent" title="Compound Module AisSatelliteMonitor" alt="" coords="717,81,863,109"/>
+<area shape="rect" id="node7" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="887,81,1077,109"/>
+<area shape="rect" id="node8" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="1102,81,1233,109"/>
+</map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>

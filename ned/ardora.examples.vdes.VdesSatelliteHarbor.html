@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>VdesSatelliteHarbor</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,135 @@
 
 <p>Combines a satellite and a vessel fleet in Earth-centered coordinates. Add a shore
 station to study simultaneous terrestrial and satellite service.</p>
+<img src="ardora.examples.vdes.VdesSatelliteHarbor-type.png" width="722" height="385" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
+
+Source:
+geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;" alt="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
+
+Source:
+geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;" coords="242,212,445,273">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.scenario.ScenarioManager.html" title="scenarioManager : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenarioManager: ScenarioManager;" alt="scenarioManager : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenarioManager: ScenarioManager;" coords="108,54,227,115">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html" title="radioMedium : VdesSatelliteRadioMedium
+
+Extends the shared VDES medium with satellite path loss.
+
+Source:
+radioMedium: VdesSatelliteRadioMedium;" alt="radioMedium : VdesSatelliteRadioMedium
+
+Extends the shared VDES medium with satellite path loss.
+
+Source:
+radioMedium: VdesSatelliteRadioMedium;" coords="459,258,552,323">
+<area shape="rect" href="ardora.node.vdes.VdesSatellite.html" title="satellite : VdesSatellite
+
+Models a satellite with a VDE radio port and a satellite-role MAC.
+
+Source:
+satellite: VdesSatellite {
+    utcEpochSeconds = parent.utcEpochSeconds;
+    mobility.typename = default(&quot;VdesSatelliteTrajectory&quot;);
+    mobility.trajectory = default(xml(&quot;&lt;trajectory&gt;&lt;sample time='0' x='6978137' y='0' z='0'/&gt;&lt;sample time='240' x='6978137' y='20000' z='0'/&gt;&lt;/trajectory&gt;&quot;));
+    @..." alt="satellite : VdesSatellite
+
+Models a satellite with a VDE radio port and a satellite-role MAC.
+
+Source:
+satellite: VdesSatellite {
+    utcEpochSeconds = parent.utcEpochSeconds;
+    mobility.typename = default(&quot;VdesSatelliteTrajectory&quot;);
+    mobility.trajectory = default(xml(&quot;&lt;trajectory&gt;&lt;sample time='0' x='6978137' y='0' z='0'/&gt;&lt;sample time='240' x='6978137' y='20000' z='0'/&gt;&lt;/trajectory&gt;&quot;));
+    @..." coords="667,171,720,216">
+<area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+shore: VdesShoreStation if hasShore {
+    mmsi = 244000001;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    enableTer = true;
+    mobility.initialX = 6378137m;
+    mobility.initialY = 500m;
+    @display(&quot;i=maritime/coaststation&quot;);
+}" alt="shore : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+shore: VdesShoreStation if hasShore {
+    mmsi = 244000001;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    enableTer = true;
+    mobility.initialX = 6378137m;
+    mobility.initialY = 500m;
+    @display(&quot;i=maritime/coaststation&quot;);
+}" coords="369,308,408,373">
+<area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship[fleetSize] : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship[fleetSize]: VdesVessel {
+    mmsi = 244001001 + index;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    enableSat = true;
+    mobility.initialX = 6378137m;
+    mobility.initialY = index * 120m;
+    @display(&quot;i=maritime/cargo&quot;);
+}" alt="ship[fleetSize] : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship[fleetSize]: VdesVessel {
+    mmsi = 244001001 + index;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    enableSat = true;
+    mobility.initialX = 6378137m;
+    mobility.initialY = index * 120m;
+    @display(&quot;i=maritime/cargo&quot;);
+}" coords="-16,69,80,105">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.vdes.VdesSatelliteHarbor-usage.png" width="1090" height="114" usemap="#ardora.examples.vdes.VdesSatelliteHarbor-usage"/>
+<map id="ardora.examples.vdes.VdesSatelliteHarbor-usage" name="ardora.examples.vdes.VdesSatelliteHarbor-usage">
+<area shape="rect" id="node1" href="ardora.examples.vdes.VdesSatelliteHarbor.html" target="_parent" title="Network VdesSatelliteHarbor" alt="" coords="360,6,511,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="6,81,140,109"/>
+<area shape="rect" id="node3" href="ardora.node.vdes.VdesShoreStation.html" target="_parent" title="Compound Module VdesShoreStation" alt="" coords="165,81,301,109"/>
+<area shape="rect" id="node4" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="325,81,420,109"/>
+<area shape="rect" id="node5" href="ardora.node.vdes.VdesSatellite.html" target="_parent" title="Compound Module VdesSatellite" alt="" coords="444,81,552,109"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html" target="_parent" title="Compound Module VdesSatelliteRadioMedium" alt="" coords="575,81,773,109"/>
+<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84EcefGeographicCoordinateSystem [from inet] ↗" alt="" coords="797,81,1084,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.vdes.VdesSatelliteHarbor-inheritance.png" width="183" height="114" usemap="#ardora.examples.vdes.VdesSatelliteHarbor-inheritance"/>
+<map id="ardora.examples.vdes.VdesSatelliteHarbor-inheritance" name="ardora.examples.vdes.VdesSatelliteHarbor-inheritance">
+<area shape="rect" id="node1" href="ardora.examples.vdes.VdesSatelliteHarbor.html" target="_parent" title="Network VdesSatelliteHarbor" alt="" coords="16,6,167,33"/>
+<area shape="rect" id="node2" href="ardora.showcases.vdes.VdesSatelliteShowcase.html" target="_parent" title="Network VdesSatelliteShowcase" alt="" coords="6,81,178,109"/>
+</map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
    <tr>

@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AdaptiveObservation</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -70,6 +75,274 @@
 <p>Compares acoustic and optical ingress with UDP, terrestrial VDE and satellite VDE
 delivery to shore. The satellite path includes a two-second ground link after radio
 delivery.</p>
+<img src="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation-type.png" width="744" height="486" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
+
+Source:
+geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
+    @display(&quot;p=112,66;is=s&quot;);
+}" alt="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
+
+Source:
+geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
+    @display(&quot;p=112,66;is=s&quot;);
+}" coords="13,94,216,143">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html" title="radioMedium : VdesSatelliteRadioMedium
+
+Extends the shared VDES medium with satellite path loss.
+
+Source:
+radioMedium: VdesSatelliteRadioMedium {
+    @display(&quot;p=272,66;is=s&quot;);
+}" alt="radioMedium : VdesSatelliteRadioMedium
+
+Extends the shared VDES medium with satellite path loss.
+
+Source:
+radioMedium: VdesSatelliteRadioMedium {
+    @display(&quot;p=272,66;is=s&quot;);
+}" coords="228,91,321,146">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=82,182;is=s&quot;);
+}" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=82,182;is=s&quot;);
+}" coords="28,207,141,262">
+<area shape="rect" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" title="opticalMedium : OpticalRadioMedium
+
+Combines constant-speed propagation through water and directional optical path loss.
+
+Source:
+opticalMedium: OpticalRadioMedium {
+    @display(&quot;p=182,182;is=s&quot;);
+}" alt="opticalMedium : OpticalRadioMedium
+
+Combines constant-speed propagation through water and directional optical path loss.
+
+Source:
+opticalMedium: OpticalRadioMedium {
+    @display(&quot;p=182,182;is=s&quot;);
+}" coords="133,207,236,262">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=688,402;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=688,402;is=s&quot;);
+}" coords="647,430,733,479">
+<area shape="rect" href="ardora.applications.maritimevderecording.MarineBearerRecorder.html" title="recorder : MarineBearerRecorder
+
+Records observation identities and gateway service events for a single sink.
+
+Source:
+recorder: MarineBearerRecorder if recordCapture {
+    @display(&quot;p=570,402;is=s&quot;);
+}" alt="recorder : MarineBearerRecorder
+
+Records observation identities and gateway service events for a single sink.
+
+Source:
+recorder: MarineBearerRecorder if recordCapture {
+    @display(&quot;p=570,402;is=s&quot;);
+}" coords="543,427,602,482">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="source : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+source: StandardHost {
+    @display(&quot;p=105,360;i=maritime/sensor&quot;);
+}" alt="source : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+source: StandardHost {
+    @display(&quot;p=105,360;i=maritime/sensor&quot;);
+}" coords="84,378,130,447">
+<area shape="rect" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSurfaceGateway.html" title="gateway : AdaptiveSurfaceGateway
+
+Exposes the gateway application's terrestrial and satellite service gates for connection to the...
+
+Source:
+gateway: AdaptiveSurfaceGateway {
+    @display(&quot;p=280,335;i=maritime/buoy&quot;);
+}" alt="gateway : AdaptiveSurfaceGateway
+
+Exposes the gateway application's terrestrial and satellite service gates for connection to the...
+
+Source:
+gateway: AdaptiveSurfaceGateway {
+    @display(&quot;p=280,335;i=maritime/buoy&quot;);
+}" coords="254,353,311,422">
+<area shape="rect" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveVessel.html" title="vessel : AdaptiveVessel
+
+Connects the external gateway application to terrestrial and satellite VDE services on the same...
+
+Source:
+vessel: AdaptiveVessel {
+    mmsi = 244001001;
+    enableTer = true;
+    enableSat = true;
+    aisProfile = &quot;scripted&quot;;
+    mobility.initialX = 6378137m;
+    @display(&quot;p=280,222;i=maritime/cargo&quot;);
+}" alt="vessel : AdaptiveVessel
+
+Connects the external gateway application to terrestrial and satellite VDE services on the same...
+
+Source:
+vessel: AdaptiveVessel {
+    mmsi = 244001001;
+    enableTer = true;
+    enableSat = true;
+    aisProfile = &quot;scripted&quot;;
+    mobility.initialX = 6378137m;
+    @display(&quot;p=280,222;i=maritime/cargo&quot;);
+}" coords="255,255,313,295">
+<area shape="rect" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite.html" title="satellite : AdaptiveSatellite
+
+Passes observations delivered by the satellite service to the modeled ground connection.
+
+Source:
+satellite: AdaptiveSatellite {
+    hasSatApp = true;
+    mobility.initialX = 6978137m;
+    @display(&quot;p=435,72;i=maritime/satellite&quot;);
+}" alt="satellite : AdaptiveSatellite
+
+Passes observations delivered by the satellite service to the modeled ground connection.
+
+Source:
+satellite: AdaptiveSatellite {
+    hasSatApp = true;
+    mobility.initialX = 6978137m;
+    @display(&quot;p=435,72;i=maritime/satellite&quot;);
+}" coords="411,100,464,149">
+<area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="baseStation : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+baseStation: VdesShoreStation {
+    mmsi = 244000001;
+    enableTer = true;
+    hasTerApp = true;
+    mobility.initialX = 6378137m;
+    mobility.initialY = 200m;
+    @display(&quot;p=515,215;i=maritime/coaststation&quot;);
+}" alt="baseStation : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+baseStation: VdesShoreStation {
+    mmsi = 244000001;
+    enableTer = true;
+    hasTerApp = true;
+    mobility.initialX = 6378137m;
+    mobility.initialY = 200m;
+    @display(&quot;p=515,215;i=maritime/coaststation&quot;);
+}" coords="477,233,557,302">
+<area shape="rect" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveGroundBridge.html" title="groundBridge : AdaptiveGroundBridge
+
+Accepts satellite deliveries over the ground connection and passes them to the local forwarding...
+
+Source:
+groundBridge: AdaptiveGroundBridge {
+    @display(&quot;p=635,72;i=maritime/ground_station&quot;);
+}" alt="groundBridge : AdaptiveGroundBridge
+
+Accepts satellite deliveries over the ground connection and passes them to the local forwarding...
+
+Source:
+groundBridge: AdaptiveGroundBridge {
+    @display(&quot;p=635,72;i=maritime/ground_station&quot;);
+}" coords="589,90,686,159">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="terBridge : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+terBridge: StandardHost {
+    @display(&quot;p=635,215;i=maritime/bridge&quot;);
+}" alt="terBridge : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+terBridge: StandardHost {
+    @display(&quot;p=635,215;i=maritime/bridge&quot;);
+}" coords="605,239,670,296">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;p=635,335;i=maritime/shore&quot;);
+}" alt="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;p=635,335;i=maritime/shore&quot;);
+}" coords="616,353,662,422">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation-usage.png" width="2685" height="114" usemap="#ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation-usage"/>
+<map id="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation-usage" name="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation-usage">
+<area shape="rect" id="node1" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation.html" target="_parent" title="Network AdaptiveObservation" alt="" coords="1279,6,1437,33"/>
+<area shape="rect" id="node2" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveVessel.html" target="_parent" title="Compound Module AdaptiveVessel" alt="" coords="6,81,127,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="151,81,254,109"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html" target="_parent" title="Compound Module VdesSatelliteRadioMedium" alt="" coords="278,81,476,109"/>
+<area shape="rect" id="node5" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" target="_parent" title="Compound Module OpticalRadioMedium" alt="" coords="500,81,657,109"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="680,81,847,109"/>
+<area shape="rect" id="node7" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveGroundBridge.html" target="_parent" title="Compound Module AdaptiveGroundBridge" alt="" coords="871,81,1040,109"/>
+<area shape="rect" id="node8" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSurfaceGateway.html" target="_parent" title="Compound Module AdaptiveSurfaceGateway" alt="" coords="1064,81,1250,109"/>
+<area shape="rect" id="node9" href="ardora.applications.maritimevderecording.MarineBearerRecorder.html" target="_parent" title="Simple Module MarineBearerRecorder" alt="" coords="1275,81,1442,109"/>
+<area shape="rect" id="node10" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="1466,81,1573,109"/>
+<area shape="rect" id="node11" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveSatellite.html" target="_parent" title="Compound Module AdaptiveSatellite" alt="" coords="1597,81,1730,109"/>
+<area shape="rect" id="node12" href="ardora.node.vdes.VdesShoreStation.html" target="_parent" title="Compound Module VdesShoreStation" alt="" coords="1754,81,1890,109"/>
+<area shape="rect" id="node13" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="1914,81,2098,109"/>
+<area shape="rect" id="node14" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="2122,81,2232,109"/>
+<area shape="rect" id="node15" href="ned.DelayChannel.html" target="_parent" title="Channel DelayChannel" alt="" coords="2255,81,2368,109"/>
+<area shape="rect" id="node16" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84EcefGeographicCoordinateSystem [from inet] ↗" alt="" coords="2392,81,2679,109"/>
+</map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>

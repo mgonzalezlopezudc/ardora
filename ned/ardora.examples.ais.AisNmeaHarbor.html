@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisNmeaHarbor</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,134 @@
 
 <p>Adds an NMEA recorder to the AIS harbor. Select the station to distinguish its own
 transmissions from the reports it receives.</p>
+<img src="ardora.examples.ais.AisNmeaHarbor-type.png" width="800" height="470" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
+
+Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
+
+Source:
+geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    parameters:
+        @display(&quot;p=400,30&quot;);
+}" alt="geographicCoordinateSystem : like IGeographicCoordinateSystem
+
+Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
+
+Source:
+geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    parameters:
+        @display(&quot;p=400,30&quot;);
+}" coords="254,46,457,111">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    parameters:
+        @display(&quot;p=150,30&quot;);
+}" alt="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    parameters:
+        @display(&quot;p=150,30&quot;);
+}" coords="88,44,181,113">
+<area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="shore : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+shore: AisShoreStation {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation&quot;);
+}" alt="shore : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+shore: AisShoreStation {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation&quot;);
+}" coords="350,246,389,311">
+<area shape="rect" href="ardora.node.ais.AisVessel.html" title="ship[fleetSize] : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+ship[fleetSize]: AisVessel {
+    parameters:
+        mmsi = 244001001 + index;
+        @display(&quot;i=maritime/cargo&quot;);
+}" alt="ship[fleetSize] : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+ship[fleetSize]: AisVessel {
+    parameters:
+        mmsi = 244001001 + index;
+        @display(&quot;i=maritime/cargo&quot;);
+}" coords="172,90,268,126">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" title="sceneVisualizer : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+sceneVisualizer: SceneCanvasVisualizer {
+    parameters:
+        viewScale = default(&quot;0.25 0.25&quot;);
+        viewTranslation = default(&quot;450 115&quot;);
+        @display(&quot;p=680,30&quot;);
+}" alt="sceneVisualizer : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+sceneVisualizer: SceneCanvasVisualizer {
+    parameters:
+        viewScale = default(&quot;0.25 0.25&quot;);
+        viewTranslation = default(&quot;450 115&quot;);
+        @display(&quot;p=680,30&quot;);
+}" coords="551,46,656,111">
+<area shape="rect" href="ardora.applications.ais.AisNmeaRecorder.html" title="recorder : AisNmeaRecorder
+
+Converts received AIS reports to NMEA AIVDM sentences and optionally records own transmissions as...
+
+Source:
+recorder: AisNmeaRecorder;" alt="recorder : AisNmeaRecorder
+
+Converts received AIS reports to NMEA AIVDM sentences and optionally records own transmissions as...
+
+Source:
+recorder: AisNmeaRecorder;" coords="503,300,562,365">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.ais.AisNmeaHarbor-usage.png" width="149" height="114" usemap="#ardora.examples.ais.AisNmeaHarbor-usage"/>
+<map id="ardora.examples.ais.AisNmeaHarbor-usage" name="ardora.examples.ais.AisNmeaHarbor-usage">
+<area shape="rect" id="node1" href="ardora.examples.ais.AisNmeaHarbor.html" target="_parent" title="Network AisNmeaHarbor" alt="" coords="13,6,137,33"/>
+<area shape="rect" id="node2" href="ardora.applications.ais.AisNmeaRecorder.html" target="_parent" title="Simple Module AisNmeaRecorder" alt="" coords="6,81,144,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.ais.AisNmeaHarbor-inheritance.png" width="135" height="114" usemap="#ardora.examples.ais.AisNmeaHarbor-inheritance"/>
+<map id="ardora.examples.ais.AisNmeaHarbor-inheritance" name="ardora.examples.ais.AisNmeaHarbor-inheritance">
+<area shape="rect" id="node1" href="ardora.examples.ais.AisNmeaHarbor.html" target="_parent" title="Network AisNmeaHarbor" alt="" coords="6,81,130,109"/>
+<area shape="rect" id="node2" href="ardora.examples.ais.AisHarbor.html" target="_parent" title="Network AisHarbor" alt="" coords="25,6,110,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

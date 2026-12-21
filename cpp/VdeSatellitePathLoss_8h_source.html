@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/physicallayer/wireless/vdes/VdeSatellitePathLoss.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -101,7 +104,7 @@ $(function(){initNavTree('VdeSatellitePathLoss_8h_source.html','',''); });
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet_1_1physicallayer.html">inet::physicallayer</a> {</div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span></div>
 <div class="foldopen" id="foldopen00015" data-start="{" data-end="};">
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html">   15</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html">VdeSatellitePathLoss</a> : <span class="keyword">public</span> FreeSpacePathLoss</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html">   15</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html">VdeSatellitePathLoss</a> : <span class="keyword">public</span> <a class="code hl_class" href="classFreeSpacePathLoss.html">FreeSpacePathLoss</a></div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>{</div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  <span class="keyword">public</span>:</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#a87e0f92fdcdfbcd7e27647fd791e01e3">   18</a></span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">double</span> <a class="code hl_variable" href="classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#a87e0f92fdcdfbcd7e27647fd791e01e3">MAXIMUM_SLANT_RANGE</a> = 3000000;</div>
@@ -115,6 +118,7 @@ $(function(){initNavTree('VdeSatellitePathLoss_8h_source.html','',''); });
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>} <span class="comment">// namespace inet::physicallayer</span></div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassFreeSpacePathLoss_html"><div class="ttname"><a href="classFreeSpacePathLoss.html">FreeSpacePathLoss</a></div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1VdeSatellitePathLoss_html"><div class="ttname"><a href="classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html">inet::physicallayer::VdeSatellitePathLoss</a></div><div class="ttdef"><b>Definition</b> VdeSatellitePathLoss.h:16</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1VdeSatellitePathLoss_html_a87e0f92fdcdfbcd7e27647fd791e01e3"><div class="ttname"><a href="classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#a87e0f92fdcdfbcd7e27647fd791e01e3">inet::physicallayer::VdeSatellitePathLoss::MAXIMUM_SLANT_RANGE</a></div><div class="ttdeci">static constexpr double MAXIMUM_SLANT_RANGE</div><div class="ttdef"><b>Definition</b> VdeSatellitePathLoss.h:18</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1VdeSatellitePathLoss_html_a931dc837712be5a66c7c0d68578cbec7"><div class="ttname"><a href="classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#a931dc837712be5a66c7c0d68578cbec7">inet::physicallayer::VdeSatellitePathLoss::computeReceptionPathLoss</a></div><div class="ttdeci">virtual Ptr&lt; const IReceptionPathLoss &gt; computeReceptionPathLoss(const IRadio *receiver, const ITransmission *transmission, const IArrival *arrival) const override</div><div class="ttdef"><b>Definition</b> VdeSatellitePathLoss.cc:57</div></div>

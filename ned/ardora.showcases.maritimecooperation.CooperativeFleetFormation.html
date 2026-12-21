@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>CooperativeFleetFormation</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -67,6 +72,87 @@
     <span class="mdl-chip__text">network</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
+<img src="ardora.showcases.maritimecooperation.CooperativeFleetFormation-type.png" width="589" height="381" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator;" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator;" coords="165,212,251,273">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium;" alt="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium;" coords="-14,52,79,117">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="node[3] : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+node[3]: StandardHost;" alt="node[3] : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+node[3]: StandardHost;" coords="343,260,396,321">
+<area shape="rect" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" title="probe[3] : CooperativePositionProbe
+
+Sample vehicle trajectories and separation independently of the controllers.
+
+Source:
+probe[3]: CooperativePositionProbe {
+    firstMobility = index == 2 ? &quot;^.node[1].mobility&quot; : &quot;^.node[0].mobility&quot;;
+    secondMobility = index == 0 ? &quot;^.node[1].mobility&quot; : &quot;^.node[2].mobility&quot;;
+}" alt="probe[3] : CooperativePositionProbe
+
+Sample vehicle trajectories and separation independently of the controllers.
+
+Source:
+probe[3]: CooperativePositionProbe {
+    firstMobility = index == 2 ? &quot;^.node[1].mobility&quot; : &quot;^.node[0].mobility&quot;;
+    secondMobility = index == 0 ? &quot;^.node[1].mobility&quot; : &quot;^.node[2].mobility&quot;;
+}" coords="528,161,587,226">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.scenario.ScenarioManager.html" title="scenario : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenario: ScenarioManager if lifecycleScenario;" alt="scenario : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenario: ScenarioManager if lifecycleScenario;" coords="223,310,281,371">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimecooperation.CooperativeFleetFormation-usage.png" width="891" height="114" usemap="#ardora.showcases.maritimecooperation.CooperativeFleetFormation-usage"/>
+<map id="ardora.showcases.maritimecooperation.CooperativeFleetFormation-usage" name="ardora.showcases.maritimecooperation.CooperativeFleetFormation-usage">
+<area shape="rect" id="node1" href="ardora.showcases.maritimecooperation.CooperativeFleetFormation.html" target="_parent" title="Network CooperativeFleetFormation" alt="" coords="328,6,527,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="6,81,140,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="165,81,349,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="373,81,482,109"/>
+<area shape="rect" id="node5" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" target="_parent" title="Simple Module CooperativePositionProbe" alt="" coords="506,81,695,109"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="719,81,885,109"/>
+</map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>

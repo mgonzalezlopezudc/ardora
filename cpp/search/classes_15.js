@@ -40,5 +40,6 @@ var searchData=
   ['vdeterunsignedsegment_37',['VdeTerUnsignedSegment',['../structinet_1_1vdes_1_1ter_1_1VdeTerUnsignedSegment.html',1,'inet::vdes::ter']]],
   ['vdetrafficapp_38',['VdeTrafficApp',['../classinet_1_1vdes_1_1ter_1_1VdeTrafficApp.html',1,'inet::vdes::ter']]],
   ['vessel_39',['Vessel',['../structinet_1_1ais_1_1AisVesselTracker_1_1Vessel.html',1,'inet::ais::AisVesselTracker::Vessel'],['../structinet_1_1MaritimeCoSimulationCoordinator_1_1Vessel.html',1,'inet::MaritimeCoSimulationCoordinator::Vessel']]],
-  ['vesseltrackmobility_40',['VesselTrackMobility',['../classinet_1_1VesselTrackMobility.html',1,'inet']]]
+  ['vesseltrackmobility_40',['VesselTrackMobility',['../classinet_1_1VesselTrackMobility.html',1,'inet']]],
+  ['visualizerbase_41',['VisualizerBase',['../classVisualizerBase.html',1,'']]]
 ];

@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>JanusObservationGateway</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,117 @@
 
 <p>Converts a received JANUS event into an observation for forwarding through the buoy to
 the shore sink.</p>
+<img src="ardora.showcases.maritimegatewayjanus.JanusObservationGateway-type.png" width="544" height="346" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=465,38;is=s&quot;);
+}" alt="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=465,38;is=s&quot;);
+}" coords="421,63,514,118">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=75,38;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=75,38;is=s&quot;);
+}" coords="34,66,120,115">
+<area shape="rect" href="ardora.node.janus.JanusNode.html" title="sensor : JanusNode
+
+Half-duplex JANUS node with an unbounded FIFO by default.
+
+Source:
+sensor: JanusNode {
+    @display(&quot;p=115,245;i=maritime/sensor&quot;);
+}" alt="sensor : JanusNode
+
+Half-duplex JANUS node with an unbounded FIFO by default.
+
+Source:
+sensor: JanusNode {
+    @display(&quot;p=115,245;i=maritime/sensor&quot;);
+}" coords="94,263,140,332">
+<area shape="rect" href="ardora.node.maritimejanus.MarineJanusReceiver.html" title="receiver : MarineJanusReceiver
+
+A stationary JANUS receiver with a dedicated application packet consumer.
+
+Source:
+receiver: MarineJanusReceiver {
+    @display(&quot;p=175,145;i=maritime/relay&quot;);
+}" alt="receiver : MarineJanusReceiver
+
+A stationary JANUS receiver with a dedicated application packet consumer.
+
+Source:
+receiver: MarineJanusReceiver {
+    @display(&quot;p=175,145;i=maritime/relay&quot;);
+}" coords="150,163,204,232">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;p=270,115;i=maritime/buoy&quot;);
+}" alt="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;p=270,115;i=maritime/buoy&quot;);
+}" coords="255,133,289,202">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;p=450,150;i=maritime/shore&quot;);
+}" alt="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;p=450,150;i=maritime/shore&quot;);
+}" coords="431,168,477,237">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimegatewayjanus.JanusObservationGateway-usage.png" width="943" height="114" usemap="#ardora.showcases.maritimegatewayjanus.JanusObservationGateway-usage"/>
+<map id="ardora.showcases.maritimegatewayjanus.JanusObservationGateway-usage" name="ardora.showcases.maritimegatewayjanus.JanusObservationGateway-usage">
+<area shape="rect" id="node1" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html" target="_parent" title="Network JanusObservationGateway" alt="" coords="351,6,545,33"/>
+<area shape="rect" id="node2" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="6,81,96,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="120,81,304,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="328,81,437,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="462,81,565,109"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="589,81,755,109"/>
+<area shape="rect" id="node7" href="ardora.node.maritimejanus.MarineJanusReceiver.html" target="_parent" title="Compound Module MarineJanusReceiver" alt="" coords="780,81,938,109"/>
+</map>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
    <tr>

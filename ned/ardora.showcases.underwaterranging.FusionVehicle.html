@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>FusionVehicle</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -67,6 +72,121 @@
     <span class="mdl-chip__text">compound module</span>
 </span><div style="clear: both;"/>
 <p>(no description)</p>
+<img src="ardora.showcases.underwaterranging.FusionVehicle-type.png" width="642" height="412" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.mobility.single.MarineTraceMobility.html" title="mobility : like IMobility
+
+MarineTraceMobility: Starts a submerged track at its recorded depth and holds its final position.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;MarineTraceMobility&quot;)&gt; like IMobility;" alt="mobility : like IMobility
+
+MarineTraceMobility: Starts a submerged track at its recorded depth and holds its final position.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;MarineTraceMobility&quot;)&gt; like IMobility;" coords="298,201,354,262">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.clock.model.SettableClock.html" title="clock : SettableClock
+[from inet] ↗
+
+This module represents a settable (step-able) clock with adjustable oscillator compensation.
+
+Source:
+clock: SettableClock;" alt="clock : SettableClock
+[from inet] ↗
+
+This module represents a settable (step-able) clock with adjustable oscillator compensation.
+
+Source:
+clock: SettableClock;" coords="147,54,187,115">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.generic.GenericRadio.html" title="radio : GenericRadio
+[from inet] ↗
+
+This radio is part of the generic radio architecture.
+
+Source:
+radio: GenericRadio {
+    antenna.mobilityModule = &quot;^.^.mobility&quot;;
+}" alt="radio : GenericRadio
+[from inet] ↗
+
+This radio is part of the generic radio architecture.
+
+Source:
+radio: GenericRadio {
+    antenna.mobilityModule = &quot;^.^.mobility&quot;;
+}" coords="592,228,632,289">
+<area shape="rect" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" title="endpoint : SyntheticRangingEndpoint
+
+Static laboratory two-way timing with directly connected whole-frame radios.
+
+Source:
+endpoint: SyntheticRangingEndpoint {
+    initiator = true;
+    acquisitionMode = &quot;sequential&quot;;
+    timestampAtMidpoint = true;
+}" alt="endpoint : SyntheticRangingEndpoint
+
+Static laboratory two-way timing with directly connected whole-frame radios.
+
+Source:
+endpoint: SyntheticRangingEndpoint {
+    initiator = true;
+    acquisitionMode = &quot;sequential&quot;;
+    timestampAtMidpoint = true;
+}" coords="555,193,617,258">
+<area shape="rect" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html" title="sensor : UnderwaterNavigationSensor
+
+Synthetic displacement, depth and acoustic measurements with configurable errors.
+
+Source:
+sensor: UnderwaterNavigationSensor;" alt="sensor : UnderwaterNavigationSensor
+
+Synthetic displacement, depth and acoustic measurements with configurable errors.
+
+Source:
+sensor: UnderwaterNavigationSensor;" coords="357,335,403,400">
+<area shape="rect" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html" title="fusion : UnderwaterPositionFusion
+
+Extended Kalman filter with bounded replay of delayed acoustic measurements.
+
+Source:
+fusion: UnderwaterPositionFusion;" alt="fusion : UnderwaterPositionFusion
+
+Extended Kalman filter with bounded replay of delayed acoustic measurements.
+
+Source:
+fusion: UnderwaterPositionFusion;" coords="10,54,54,119">
+<area shape="rect" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html" title="controller : UnderwaterWaypointController
+
+Closed-loop waypoint guidance from fused navigation estimates.
+
+Source:
+controller: UnderwaterWaypointController if enableWaypointController;" alt="controller : UnderwaterWaypointController
+
+Closed-loop waypoint guidance from fused navigation estimates.
+
+Source:
+controller: UnderwaterWaypointController if enableWaypointController;" coords="387,240,454,305">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.underwaterranging.FusionVehicle-usage.png" width="1402" height="190" usemap="#ardora.showcases.underwaterranging.FusionVehicle-usage"/>
+<map id="ardora.showcases.underwaterranging.FusionVehicle-usage" name="ardora.showcases.underwaterranging.FusionVehicle-usage">
+<area shape="rect" id="node1" href="ardora.showcases.underwaterranging.FusionVehicle.html" target="_parent" title="Compound Module FusionVehicle" alt="" coords="631,81,741,109"/>
+<area shape="rect" id="node2" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" target="_parent" title="Simple Module SyntheticRangingEndpoint" alt="" coords="6,157,198,185"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.clock.model.SettableClock.html" target="_parent" title="Compound Module SettableClock [from inet] ↗" alt="" coords="222,157,333,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="357,157,436,185"/>
+<area shape="rect" id="node5" href="ardora.applications.ranging.exchange.UnderwaterWaypointController.html" target="_parent" title="Simple Module UnderwaterWaypointController" alt="" coords="460,157,682,185"/>
+<area shape="rect" id="node6" href="ardora.applications.ranging.exchange.UnderwaterPositionFusion.html" target="_parent" title="Simple Module UnderwaterPositionFusion" alt="" coords="706,157,897,185"/>
+<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="921,157,1029,185"/>
+<area shape="rect" id="node8" href="ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html" target="_parent" title="Simple Module UnderwaterNavigationSensor" alt="" coords="1053,157,1265,185"/>
+<area shape="rect" id="node9" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="1290,157,1396,185"/>
+<area shape="rect" id="node10" href="ardora.showcases.underwaterranging.AcousticFusionStudy.html" target="_parent" title="Network AcousticFusionStudy" alt="" coords="608,6,763,33"/>
+</map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
    <tr>

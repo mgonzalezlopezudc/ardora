@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: inet::MarineBearerRecorder Class Reference</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -94,9 +97,13 @@ $(function(){initNavTree('classinet_1_1MarineBearerRecorder.html','','classinet_
 <div class="dynheader">
 Inheritance diagram for inet::MarineBearerRecorder:</div>
 <div class="dyncontent">
- <div class="center">
-  <img src="classinet_1_1MarineBearerRecorder.png" alt=""/>
- </div></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1MarineBearerRecorder__inherit__graph.svg" width="238" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
+<div class="dynheader">
+Collaboration diagram for inet::MarineBearerRecorder:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1MarineBearerRecorder__coll__graph.svg" width="238" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -107,8 +114,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:abe625d376f87183b6b399f79cf5f4c5e" id="r_abe625d376f87183b6b399f79cf5f4c5e"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe625d376f87183b6b399f79cf5f4c5e">numInitStages</a> () const override</td></tr>
 <tr class="memitem:a1693a74e1c5fc58f2626120a6aae25d1" id="r_a1693a74e1c5fc58f2626120a6aae25d1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1693a74e1c5fc58f2626120a6aae25d1">initialize</a> (int stage) override</td></tr>
 <tr class="memitem:ada096aa1b452f1ad41f899eb7db3fd30" id="r_ada096aa1b452f1ad41f899eb7db3fd30"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada096aa1b452f1ad41f899eb7db3fd30">finish</a> () override</td></tr>
-<tr class="memitem:a0922eac8e197a4938d357448a24d57b0" id="r_a0922eac8e197a4938d357448a24d57b0"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0922eac8e197a4938d357448a24d57b0">receiveSignal</a> (cComponent *component, simsignal_t signal, cObject *value, cObject *details) override</td></tr>
-<tr class="memitem:ad801af38159b03b8e0921f8883c1297c" id="r_ad801af38159b03b8e0921f8883c1297c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad801af38159b03b8e0921f8883c1297c">receiveSignal</a> (cComponent *component, simsignal_t signal, intval_t value, cObject *details) override</td></tr>
+<tr class="memitem:a0922eac8e197a4938d357448a24d57b0" id="r_a0922eac8e197a4938d357448a24d57b0"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0922eac8e197a4938d357448a24d57b0">receiveSignal</a> (cComponent *component, simsignal_t signal, <a class="el" href="classcObject.html">cObject</a> *value, <a class="el" href="classcObject.html">cObject</a> *details) override</td></tr>
+<tr class="memitem:ad801af38159b03b8e0921f8883c1297c" id="r_ad801af38159b03b8e0921f8883c1297c"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad801af38159b03b8e0921f8883c1297c">receiveSignal</a> (cComponent *component, simsignal_t signal, intval_t value, <a class="el" href="classcObject.html">cObject</a> *details) override</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Correlates gateway service events with observation identities observed at one sink. </p>
@@ -236,12 +243,12 @@ Protected Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">cObject *</td>          <td class="paramname"><span class="paramname"><em>value</em></span>, </td>
+          <td class="paramtype"><a class="el" href="classcObject.html">cObject</a> *</td>          <td class="paramname"><span class="paramname"><em>value</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">cObject *</td>          <td class="paramname"><span class="paramname"><em>details</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="classcObject.html">cObject</a> *</td>          <td class="paramname"><span class="paramname"><em>details</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -280,7 +287,7 @@ Protected Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">cObject *</td>          <td class="paramname"><span class="paramname"><em>details</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="classcObject.html">cObject</a> *</td>          <td class="paramname"><span class="paramname"><em>details</em></span>&#160;)</td>
         </tr>
       </table>
   </td>

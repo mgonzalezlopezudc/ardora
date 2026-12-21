@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>JanusNode</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -70,6 +75,126 @@
 <p>Half-duplex JANUS node with an unbounded FIFO by default. A replacement radio
 must support JANUS framing, bandwidth-based timing and immediate mode changes.
 The application pushes packets without checking for backpressure.</p>
+<img src="ardora.node.janus.JanusNode-type.png" width="544" height="516" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=95,100;is=s&quot;);
+}" alt="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=95,100;is=s&quot;);
+}" coords="69,128,125,177">
+<area shape="rect" href="ardora.applications.janus.JanusApplication.html" title="app : JanusApplication
+
+Generates and receives logical baseline messages on the JANUS MAC.
+
+Source:
+app: JanusApplication {
+    @display(&quot;p=355,85&quot;);
+}" alt="app : JanusApplication
+
+Generates and receives logical baseline messages on the JANUS MAC.
+
+Source:
+app: JanusApplication {
+    @display(&quot;p=355,85&quot;);
+}" coords="335,103,383,172">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.queueing.queue.PacketQueue.html" title="queue : like IPacketQueue
+
+PacketQueue [from inet] ↗: Implements a configurable packet queue, which is suitable for use in MAC protocols, traffic...
+
+IPacketQueue [from inet] ↗: Interface for packet queue modules.
+
+Source:
+queue: &lt;default(&quot;PacketQueue&quot;)&gt; like IPacketQueue {
+    parameters:
+        @display(&quot;p=275,235;q=l2queue&quot;);
+}" alt="queue : like IPacketQueue
+
+PacketQueue [from inet] ↗: Implements a configurable packet queue, which is suitable for use in MAC protocols, traffic...
+
+IPacketQueue [from inet] ↗: Interface for packet queue modules.
+
+Source:
+queue: &lt;default(&quot;PacketQueue&quot;)&gt; like IPacketQueue {
+    parameters:
+        @display(&quot;p=275,235;q=l2queue&quot;);
+}" coords="256,255,306,320">
+<area shape="rect" href="ardora.linklayer.janus.JanusMac.html" title="mac : JanusMac
+
+Half-duplex JANUS access with fixed or adaptive in-band background estimation.
+
+Source:
+mac: JanusMac {
+    @display(&quot;p=415,235&quot;);
+}" alt="mac : JanusMac
+
+Half-duplex JANUS access with fixed or adaptive in-band background estimation.
+
+Source:
+mac: JanusMac {
+    @display(&quot;p=415,235&quot;);
+}" coords="395,253,443,322">
+<area shape="rect" href="ardora.physicallayer.wireless.janus.JanusRadio.html" title="radio : like IRadio
+
+JanusRadio: Abstract radio for the original JANUS band and an unextended baseline packet.
+
+IRadio [from inet] ↗: Module interface for radio modules.
+
+Source:
+radio: &lt;default(&quot;JanusRadio&quot;)&gt; like IRadio {
+    parameters:
+        radioMediumModule = parent.radioMediumModule;
+        antenna.mobilityModule = &quot;^.^.mobility&quot;;
+        @display(&quot;p=415,385&quot;);
+}" alt="radio : like IRadio
+
+JanusRadio: Abstract radio for the original JANUS band and an unextended baseline packet.
+
+IRadio [from inet] ↗: Module interface for radio modules.
+
+Source:
+radio: &lt;default(&quot;JanusRadio&quot;)&gt; like IRadio {
+    parameters:
+        radioMediumModule = parent.radioMediumModule;
+        antenna.mobilityModule = &quot;^.^.mobility&quot;;
+        @display(&quot;p=415,385&quot;);
+}" coords="397,405,441,470">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.node.janus.JanusNode-usage.png" width="709" height="190" usemap="#ardora.node.janus.JanusNode-usage"/>
+<map id="ardora.node.janus.JanusNode-usage" name="ardora.node.janus.JanusNode-usage">
+<area shape="rect" id="node1" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="336,81,426,109"/>
+<area shape="rect" id="node2" href="ardora.applications.janus.JanusApplication.html" target="_parent" title="Simple Module JanusApplication" alt="" coords="6,157,135,185"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.queueing.contract.IPacketQueue.html" target="_parent" title="Module Interface IPacketQueue [from inet] ↗" alt="" coords="160,157,269,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="292,157,371,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.IRadio.html" target="_parent" title="Module Interface IRadio [from inet] ↗" alt="" coords="394,157,466,185"/>
+<area shape="rect" id="node6" href="ardora.linklayer.janus.JanusMac.html" target="_parent" title="Simple Module JanusMac" alt="" coords="490,157,573,185"/>
+<area shape="rect" id="node7" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="597,157,703,185"/>
+<area shape="rect" id="node8" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="237,6,349,33"/>
+<area shape="rect" id="node9" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html" target="_parent" title="Network JanusObservationGateway" alt="" coords="372,6,566,33"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.node.janus.JanusNode-inheritance.png" width="122" height="114" usemap="#ardora.node.janus.JanusNode-inheritance"/>
+<map id="ardora.node.janus.JanusNode-inheritance" name="ardora.node.janus.JanusNode-inheritance">
+<area shape="rect" id="node1" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="16,6,106,33"/>
+<area shape="rect" id="node2" href="ardora.node.janusper.JanusPerNode.html" target="_parent" title="Compound Module JanusPerNode" alt="" coords="6,81,117,109"/>
+</map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
    <tr>

@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/mobility/single/CooperativeWaypointMobility.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -101,7 +104,7 @@ $(function(){initNavTree('CooperativeWaypointMobility_8h_source.html','',''); })
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet.html">inet</a> {</div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span></div>
 <div class="foldopen" id="foldopen00013" data-start="{" data-end="};">
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="classinet_1_1CooperativeWaypointMobility.html">   13</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1CooperativeWaypointMobility.html">CooperativeWaypointMobility</a> : <span class="keyword">public</span> MobilityBase</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="classinet_1_1CooperativeWaypointMobility.html">   13</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1CooperativeWaypointMobility.html">CooperativeWaypointMobility</a> : <span class="keyword">public</span> <a class="code hl_class" href="classMobilityBase.html">MobilityBase</a></div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>{</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>  <span class="keyword">protected</span>:</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="classinet_1_1CooperativeWaypointMobility.html#ac651057d6d2d84b856f723cb39d5562f">   16</a></span>    Coord <a class="code hl_variable" href="classinet_1_1CooperativeWaypointMobility.html#ac651057d6d2d84b856f723cb39d5562f">startPosition</a>;</div>
@@ -111,12 +114,12 @@ $(function(){initNavTree('CooperativeWaypointMobility_8h_source.html','',''); })
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="classinet_1_1CooperativeWaypointMobility.html#aeb4de128d934584b44011e7784b736c3">   20</a></span>    simtime_t <a class="code hl_variable" href="classinet_1_1CooperativeWaypointMobility.html#aeb4de128d934584b44011e7784b736c3">legStart</a>;</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="classinet_1_1CooperativeWaypointMobility.html#a05c4921ae9940253e0400374c75e31b5">   21</a></span>    simtime_t <a class="code hl_variable" href="classinet_1_1CooperativeWaypointMobility.html#a05c4921ae9940253e0400374c75e31b5">legEnd</a>;</div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="classinet_1_1CooperativeWaypointMobility.html#a4acc0d37625e995ed84151b9c4be3578">   22</a></span>    <span class="keywordtype">double</span> <a class="code hl_variable" href="classinet_1_1CooperativeWaypointMobility.html#a4acc0d37625e995ed84151b9c4be3578">speed</a> = 0;</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="classinet_1_1CooperativeWaypointMobility.html#a05168fd3c2c56c113375deab1d05d30c">   23</a></span>    cMessage *<a class="code hl_variable" href="classinet_1_1CooperativeWaypointMobility.html#a05168fd3c2c56c113375deab1d05d30c">arrivalTimer</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="classinet_1_1CooperativeWaypointMobility.html#a05168fd3c2c56c113375deab1d05d30c">   23</a></span>    <a class="code hl_class" href="classcMessage.html">cMessage</a> *<a class="code hl_variable" href="classinet_1_1CooperativeWaypointMobility.html#a05168fd3c2c56c113375deab1d05d30c">arrivalTimer</a> = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="classinet_1_1CooperativeWaypointMobility.html#a391057e49680ced57deee0c5646ac7be">   24</a></span>    simsignal_t <a class="code hl_variable" href="classinet_1_1CooperativeWaypointMobility.html#a391057e49680ced57deee0c5646ac7be">reachedSignal</a> = SIMSIGNAL_NULL;</div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1CooperativeWaypointMobility.html#a6177a946423ec7d3110216750f0d0a8f">initialize</a>(<span class="keywordtype">int</span> stage) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1CooperativeWaypointMobility.html#aa7e1cf5ce5c755e021729578770cf2f5">initializePosition</a>() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1CooperativeWaypointMobility.html#ac93421369e14619352b2cd22a50482a9">handleSelfMessage</a>(cMessage *msg) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1CooperativeWaypointMobility.html#ac93421369e14619352b2cd22a50482a9">handleSelfMessage</a>(<a class="code hl_class" href="classcMessage.html">cMessage</a> *msg) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    Coord <a class="code hl_function" href="classinet_1_1CooperativeWaypointMobility.html#a00eebe1415ee3519a30ddb2feb48e5ba">positionAt</a>(simtime_t time) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1CooperativeWaypointMobility.html#aef426aa2eb240bd24e1a2c3452176819">validatePosition</a>(<span class="keyword">const</span> Coord&amp; position) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1CooperativeWaypointMobility.html#a495bbbcd6096b92ebe6c7368806003a2">stopAtCurrentPosition</a>();</div>
@@ -139,6 +142,8 @@ $(function(){initNavTree('CooperativeWaypointMobility_8h_source.html','',''); })
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>} <span class="comment">// namespace inet</span></div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassMobilityBase_html"><div class="ttname"><a href="classMobilityBase.html">MobilityBase</a></div></div>
+<div class="ttc" id="aclasscMessage_html"><div class="ttname"><a href="classcMessage.html">cMessage</a></div></div>
 <div class="ttc" id="aclassinet_1_1CooperativeWaypointMobility_html"><div class="ttname"><a href="classinet_1_1CooperativeWaypointMobility.html">inet::CooperativeWaypointMobility</a></div><div class="ttdef"><b>Definition</b> CooperativeWaypointMobility.h:14</div></div>
 <div class="ttc" id="aclassinet_1_1CooperativeWaypointMobility_html_a00eebe1415ee3519a30ddb2feb48e5ba"><div class="ttname"><a href="classinet_1_1CooperativeWaypointMobility.html#a00eebe1415ee3519a30ddb2feb48e5ba">inet::CooperativeWaypointMobility::positionAt</a></div><div class="ttdeci">Coord positionAt(simtime_t time) const</div><div class="ttdef"><b>Definition</b> CooperativeWaypointMobility.cc:43</div></div>
 <div class="ttc" id="aclassinet_1_1CooperativeWaypointMobility_html_a014d03d9f53aec0433c2d78b6ff63ee5"><div class="ttname"><a href="classinet_1_1CooperativeWaypointMobility.html#a014d03d9f53aec0433c2d78b6ff63ee5">inet::CooperativeWaypointMobility::sampledPosition</a></div><div class="ttdeci">Coord sampledPosition</div><div class="ttdef"><b>Definition</b> CooperativeWaypointMobility.h:18</div></div>

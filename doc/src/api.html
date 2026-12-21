@@ -12,6 +12,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/ardora.css?v=ee2acfd8" />
     
     
 
@@ -180,7 +181,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -378,7 +379,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -396,12 +397,18 @@ implementation by protocol and layer.</p></li>
 <li><p><a class="reference external" href="../../cpp/annotated.html">C++ class list</a> includes the classes in
 ARDORA’s source tree. They retain the <code class="docutils literal notranslate"><span class="pre">inet</span></code> namespace.</p></li>
 </ul>
-<p>For example, open <a class="reference external" href="../../ned/ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a> to see which observations update
-a vessel track. Follow the
-<a class="reference external" href="../../cpp/classinet_1_1ais_1_1AisVesselTracker.html">tracker implementation</a>
-to inspect how the tracker handles a report. The
-<a class="reference internal" href="../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">tracking showcase</span></a> compares
-the resulting estimate with the vessel’s simulated position.</p>
+<section id="trace-a-vessel-report">
+<h2>Trace a vessel report<a class="headerlink" href="#trace-a-vessel-report" title="Link to this heading">¶</a></h2>
+<p>Open <a class="reference external" href="../../ned/ardora.node.ais.AisVessel.html">AisVessel</a> and select <strong>tracker</strong> in the module diagram.
+The <a class="reference external" href="../../ned/ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a> page lists the parameters that determine when
+a position becomes stale or expires.</p>
+<p>In the <a class="reference external" href="../../cpp/classinet_1_1ais_1_1AisVesselTracker.html">C++ tracker reference</a>,
+the inheritance diagram shows the two base classes, <code class="docutils literal notranslate"><span class="pre">ApplicationBase</span></code>
+and <code class="docutils literal notranslate"><span class="pre">cListener</span></code>. The collaboration diagram shows where the tracker stores
+its per-vessel observations. Use the
+<a class="reference internal" href="../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">tracking showcase</span></a> to compare
+the tracker’s estimate with the vessel’s simulated position.</p>
+</section>
 </section>
 
         </article>
@@ -439,8 +446,27 @@ the resulting estimate with the vessel’s simulated position.</p>
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Model and C++ references</a><ul>
+<li><a class="reference internal" href="#trace-a-vessel-report">Trace a vessel report</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>

@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>VdesSatelliteShowcase</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,122 @@
 
 <p>Uses the satellite harbor to study satellite delivery and shared access with
 terrestrial VDE.</p>
+<img src="ardora.showcases.vdes.VdesSatelliteShowcase-type.png" width="644" height="386" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
+
+Source:
+geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;" alt="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
+
+Source:
+geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;" coords="201,215,404,276">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.scenario.ScenarioManager.html" title="scenarioManager : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenarioManager: ScenarioManager;" alt="scenarioManager : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenarioManager: ScenarioManager;" coords="91,54,210,115">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html" title="radioMedium : VdesSatelliteRadioMedium
+
+Extends the shared VDES medium with satellite path loss.
+
+Source:
+radioMedium: VdesSatelliteRadioMedium;" alt="radioMedium : VdesSatelliteRadioMedium
+
+Extends the shared VDES medium with satellite path loss.
+
+Source:
+radioMedium: VdesSatelliteRadioMedium;" coords="401,271,494,336">
+<area shape="rect" href="ardora.node.vdes.VdesSatellite.html" title="satellite : VdesSatellite
+
+Models a satellite with a VDE radio port and a satellite-role MAC.
+
+Source:
+satellite: VdesSatellite {
+    utcEpochSeconds = parent.utcEpochSeconds;
+    mobility.typename = default(&quot;VdesSatelliteTrajectory&quot;);
+    mobility.trajectory = default(xml(&quot;&lt;trajectory&gt;&lt;sample time='0' x='6978137' y='0' z='0'/&gt;&lt;sample time='240' x='6978137' y='20000' z='0'/&gt;&lt;/trajectory&gt;&quot;));
+    @..." alt="satellite : VdesSatellite
+
+Models a satellite with a VDE radio port and a satellite-role MAC.
+
+Source:
+satellite: VdesSatellite {
+    utcEpochSeconds = parent.utcEpochSeconds;
+    mobility.typename = default(&quot;VdesSatelliteTrajectory&quot;);
+    mobility.trajectory = default(xml(&quot;&lt;trajectory&gt;&lt;sample time='0' x='6978137' y='0' z='0'/&gt;&lt;sample time='240' x='6978137' y='20000' z='0'/&gt;&lt;/trajectory&gt;&quot;));
+    @..." coords="586,179,639,224">
+<area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+shore: VdesShoreStation if hasShore {
+    mmsi = 244000001;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    enableTer = true;
+    mobility.initialX = 6378137m;
+    mobility.initialY = 500m;
+    @display(&quot;i=maritime/coaststation&quot;);
+}" alt="shore : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+shore: VdesShoreStation if hasShore {
+    mmsi = 244000001;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    enableTer = true;
+    mobility.initialX = 6378137m;
+    mobility.initialY = 500m;
+    @display(&quot;i=maritime/coaststation&quot;);
+}" coords="328,332,367,397">
+<area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship[fleetSize] : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship[fleetSize]: VdesVessel {
+    mmsi = 244001001 + index;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    enableSat = true;
+    mobility.initialX = 6378137m;
+    mobility.initialY = index * 120m;
+    @display(&quot;i=maritime/cargo&quot;);
+}" alt="ship[fleetSize] : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship[fleetSize]: VdesVessel {
+    mmsi = 244001001 + index;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    enableSat = true;
+    mobility.initialX = 6378137m;
+    mobility.initialY = index * 120m;
+    @display(&quot;i=maritime/cargo&quot;);
+}" coords="-16,69,80,105">
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.vdes.VdesSatelliteShowcase-inheritance.png" width="183" height="114" usemap="#ardora.showcases.vdes.VdesSatelliteShowcase-inheritance"/>
+<map id="ardora.showcases.vdes.VdesSatelliteShowcase-inheritance" name="ardora.showcases.vdes.VdesSatelliteShowcase-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.vdes.VdesSatelliteShowcase.html" target="_parent" title="Network VdesSatelliteShowcase" alt="" coords="6,81,178,109"/>
+<area shape="rect" id="node2" href="ardora.examples.vdes.VdesSatelliteHarbor.html" target="_parent" title="Network VdesSatelliteHarbor" alt="" coords="16,6,167,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

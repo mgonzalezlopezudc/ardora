@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AcousticAccessComparison</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,101 @@
 
 <p>Compares acoustic access policies with two sensors sending to one sink. The sink
 measures end-to-end delay for delivered packets.</p>
+<img src="ardora.showcases.acousticfama.AcousticAccessComparison-type.png" width="624" height="406" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=75,44;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=75,44;is=s&quot;);
+}" coords="34,72,120,121">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=545,44;is=s&quot;);
+}" alt="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=545,44;is=s&quot;);
+}" coords="501,69,594,124">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sensorA : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensorA: StandardHost {
+    @display(&quot;p=130,290;i=maritime/sensor&quot;);
+}" alt="sensorA : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensorA: StandardHost {
+    @display(&quot;p=130,290;i=maritime/sensor&quot;);
+}" coords="105,308,160,377">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sensorB : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensorB: StandardHost {
+    @display(&quot;p=490,290;i=maritime/sensor&quot;);
+}" alt="sensorB : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensorB: StandardHost {
+    @display(&quot;p=490,290;i=maritime/sensor&quot;);
+}" coords="464,308,520,377">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sink : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sink: StandardHost {
+    @display(&quot;p=310,88;i=maritime/buoy&quot;);
+}" alt="sink : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sink: StandardHost {
+    @display(&quot;p=310,88;i=maritime/buoy&quot;);
+}" coords="298,106,328,175">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.acousticfama.AcousticAccessComparison-usage.png" width="518" height="114" usemap="#ardora.showcases.acousticfama.AcousticAccessComparison-usage"/>
+<map id="ardora.showcases.acousticfama.AcousticAccessComparison-usage" name="ardora.showcases.acousticfama.AcousticAccessComparison-usage">
+<area shape="rect" id="node1" href="ardora.showcases.acousticfama.AcousticAccessComparison.html" target="_parent" title="Network AcousticAccessComparison" alt="" coords="169,6,368,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="214,81,323,109"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="347,81,513,109"/>
+</map>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
    <tr>

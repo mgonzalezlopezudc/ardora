@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>TrafficVessel</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,175 @@
 
 <p>Allows a vessel's antenna to follow a separate trajectory from the mobility used to
 generate AIS reports.</p>
+<img src="ardora.showcases.ais.trafficdensity.TrafficVessel-type.png" width="654" height="516" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html" title="status : NodeStatus
+[from inet] ↗
+
+Keeps track of the status of the network node (up, down, etc.) for other modules, and also displays...
+
+Source:
+status: NodeStatus {
+    @display(&quot;p=100,80;is=s&quot;);
+}" alt="status : NodeStatus
+[from inet] ↗
+
+Keeps track of the status of the network node (up, down, etc.) for other modules, and also displays...
+
+Source:
+status: NodeStatus {
+    @display(&quot;p=100,80;is=s&quot;);
+}" coords="82,108,123,157">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=100,160;is=s&quot;);
+}" alt="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=100,160;is=s&quot;);
+}" coords="74,188,130,237">
+<area shape="rect" href="ardora.applications.ais.AisReporting.html" title="reporting : AisReporting
+
+Builds AIS reports from vessel identity and current motion.
+
+Source:
+reporting: AisReporting {
+    parameters:
+        mobilityModule = &quot;^.mobility&quot;;
+        geographicCoordinateSystemModule = parent.geographicCoordinateSystemModule;
+        mmsi = parent.mmsi;
+        utcEpoch = parent.utcEpoch;
+        @display(&quot;p=280,85&quot;);
+}" alt="reporting : AisReporting
+
+Builds AIS reports from vessel identity and current motion.
+
+Source:
+reporting: AisReporting {
+    parameters:
+        mobilityModule = &quot;^.mobility&quot;;
+        geographicCoordinateSystemModule = parent.geographicCoordinateSystemModule;
+        mmsi = parent.mmsi;
+        utcEpoch = parent.utcEpoch;
+        @display(&quot;p=280,85&quot;);
+}" coords="250,103,315,172">
+<area shape="rect" href="ardora.applications.ais.AisVesselTracker.html" title="tracker : AisVesselTracker
+
+Tracks vessels using reports decoded at this station.
+
+Source:
+tracker: AisVesselTracker if enableTracker {
+    @display(&quot;p=415,85&quot;);
+}" alt="tracker : AisVesselTracker
+
+Tracks vessels using reports decoded at this station.
+
+Source:
+tracker: AisVesselTracker if enableTracker {
+    @display(&quot;p=415,85&quot;);
+}" coords="393,103,443,172">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="app : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+app: &lt;default(&quot;&quot;)&gt; like IApp if hasApp {
+    @display(&quot;p=550,85&quot;);
+}" alt="app : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+app: &lt;default(&quot;&quot;)&gt; like IApp if hasApp {
+    @display(&quot;p=550,85&quot;);
+}" coords="532,105,576,170">
+<area shape="rect" href="ardora.linklayer.ais.AisMac.html" title="mac : AisMac
+
+Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
+
+Source:
+mac: AisMac {
+    parameters:
+        utcEpoch = parent.utcEpoch;
+        @display(&quot;p=415,235&quot;);
+}" alt="mac : AisMac
+
+Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
+
+Source:
+mac: AisMac {
+    parameters:
+        utcEpoch = parent.utcEpoch;
+        @display(&quot;p=415,235&quot;);
+}" coords="395,253,443,322">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
+
+Connects one transmitter and two listening radios to the AIS MAC.
+
+Source:
+radio: AisRadioPort {
+    parameters:
+        mobilityModule = default(&quot;^.^.^.mobility&quot;);
+        radioMediumModule = parent.radioMediumModule;
+        @display(&quot;p=415,385&quot;);
+}" alt="radio : AisRadioPort
+
+Connects one transmitter and two listening radios to the AIS MAC.
+
+Source:
+radio: AisRadioPort {
+    parameters:
+        mobilityModule = default(&quot;^.^.^.mobility&quot;);
+        radioMediumModule = parent.radioMediumModule;
+        @display(&quot;p=415,385&quot;);
+}" coords="397,405,441,470">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="antennaMobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+antennaMobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility if independentAntenna {
+    @display(&quot;p=100,240;is=s&quot;);
+}" alt="antennaMobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+antennaMobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility if independentAntenna {
+    @display(&quot;p=100,240;is=s&quot;);
+}" coords="47,268,158,317">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.trafficdensity.TrafficVessel-usage.png" width="141" height="190" usemap="#ardora.showcases.ais.trafficdensity.TrafficVessel-usage"/>
+<map id="ardora.showcases.ais.trafficdensity.TrafficVessel-usage" name="ardora.showcases.ais.trafficdensity.TrafficVessel-usage">
+<area shape="rect" id="node1" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" target="_parent" title="Compound Module TrafficVessel" alt="" coords="20,81,122,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="32,157,110,185"/>
+<area shape="rect" id="node3" href="ardora.showcases.ais.trafficdensity.AisTrafficDensity.html" target="_parent" title="Network AisTrafficDensity" alt="" coords="6,6,136,33"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.trafficdensity.TrafficVessel-inheritance.png" width="113" height="114" usemap="#ardora.showcases.ais.trafficdensity.TrafficVessel-inheritance"/>
+<map id="ardora.showcases.ais.trafficdensity.TrafficVessel-inheritance" name="ardora.showcases.ais.trafficdensity.TrafficVessel-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" target="_parent" title="Compound Module TrafficVessel" alt="" coords="6,81,108,109"/>
+<area shape="rect" id="node2" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="15,6,98,33"/>
+</map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
    <tr>

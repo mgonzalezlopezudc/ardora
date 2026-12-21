@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisVesselTrackingShowcase</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,122 @@
 
 <p>Uses scheduled scenario events to exercise tracking as the receiver's observations of
 the fleet change over time.</p>
+<img src="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-type.png" width="644" height="384" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
+
+Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
+
+Source:
+geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    @display(&quot;p=60,35&quot;);
+}" alt="geographicCoordinateSystem : like IGeographicCoordinateSystem
+
+Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
+
+Source:
+geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    @display(&quot;p=60,35&quot;);
+}" coords="-39,55,164,120">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    @display(&quot;p=180,35&quot;);
+}" alt="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    @display(&quot;p=180,35&quot;);
+}" coords="136,53,229,122">
+<area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficShore.html" title="shore : TrafficShore
+
+Allows the receiving antenna position to differ from the position reported by the shore station.
+
+Source:
+shore: TrafficShore {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation&quot;);
+}" alt="shore : TrafficShore
+
+Allows the receiving antenna position to differ from the position reported by the shore station.
+
+Source:
+shore: TrafficShore {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation&quot;);
+}" coords="401,255,440,320">
+<area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" title="ship[fleetSize] : TrafficVessel
+
+Allows a vessel's antenna to follow a separate trajectory from the mobility used to generate AIS...
+
+Source:
+ship[fleetSize]: TrafficVessel {
+    parameters:
+        mmsi = 244001001 + index;
+}" alt="ship[fleetSize] : TrafficVessel
+
+Allows a vessel's antenna to follow a separate trajectory from the mobility used to generate AIS...
+
+Source:
+ship[fleetSize]: TrafficVessel {
+    parameters:
+        mmsi = 244001001 + index;
+}" coords="194,157,290,185">
+<area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver if detailed {
+    @display(&quot;p=300,35&quot;);
+}" alt="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver if detailed {
+    @display(&quot;p=300,35&quot;);
+}" coords="254,53,350,122">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.scenario.ScenarioManager.html" title="scenarioManager : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenarioManager: ScenarioManager;" alt="scenarioManager : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenarioManager: ScenarioManager;" coords="523,312,642,373">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-usage.png" width="213" height="114" usemap="#ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-usage"/>
+<map id="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-usage" name="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-usage">
+<area shape="rect" id="node1" href="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase.html" target="_parent" title="Network AisVesselTrackingShowcase" alt="" coords="6,6,208,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="40,81,174,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-inheritance.png" width="213" height="114" usemap="#ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-inheritance"/>
+<map id="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-inheritance" name="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase.html" target="_parent" title="Network AisVesselTrackingShowcase" alt="" coords="6,81,208,109"/>
+<area shape="rect" id="node2" href="ardora.showcases.ais.trafficdensity.AisTrafficDensity.html" target="_parent" title="Network AisTrafficDensity" alt="" coords="42,6,172,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

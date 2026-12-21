@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>ImportedAcousticPerMedium</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -70,6 +75,189 @@
 <p>Replays a v2 trajectory-bound channel with paired <a title="ardora.physicallayer.wireless.acousticper.AcousticPerRadio" href="ardora.physicallayer.wireless.acousticper.AcousticPerRadio.html">AcousticPerRadio</a> modules
 and synthetic PER profiles. The medium commits each eligible outcome at
 whole-frame completion.</p>
+<img src="ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium-type.png" width="618" height="463" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.propagation.ConstantSpeedPropagation.html" title="propagation : like IPropagation
+
+ConstantSpeedPropagation [from inet] ↗: This propagation model computes the propagation time to be proportional to the traveled distance,...
+
+IPropagation [from inet] ↗: The propagation model describes how a radio signal propagates through space over time.
+
+Source:
+propagation: &lt;default(&quot;ConstantSpeedPropagation&quot;)&gt; like IPropagation {
+    parameters:
+        @display(&quot;p=100,100&quot;);
+}" alt="propagation : like IPropagation
+
+ConstantSpeedPropagation [from inet] ↗: This propagation model computes the propagation time to be proportional to the traveled distance,...
+
+IPropagation [from inet] ↗: The propagation model describes how a radio signal propagates through space over time.
+
+Source:
+propagation: &lt;default(&quot;ConstantSpeedPropagation&quot;)&gt; like IPropagation {
+    parameters:
+        @display(&quot;p=100,100&quot;);
+}" coords="60,120,145,185">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.IMediumAnalogModel.html" title="analogModel : like IMediumAnalogModel
+
+IMediumAnalogModel [from inet] ↗: The analog model describes how the analog representation of the transmissions is turned into the...
+
+Source:
+analogModel: &lt;default(signalAnalogRepresentation == &quot;unitDisk&quot; ? &quot;UnitDiskMediumAnalogModel&quot; : signalAnalogRepresentation == &quot;scalar&quot; ? &quot;ScalarMediumAnalogModel&quot; : signalAnalogRepresentation == &quot;dimensional&quot; ? &quot;DimensionalMediumAnalogModel&quot; : &quot;&quot;)&gt; like IMediumAnalogModel {
+    parameters:
+       ..." alt="analogModel : like IMediumAnalogModel
+
+IMediumAnalogModel [from inet] ↗: The analog model describes how the analog representation of the transmissions is turned into the...
+
+Source:
+analogModel: &lt;default(signalAnalogRepresentation == &quot;unitDisk&quot; ? &quot;UnitDiskMediumAnalogModel&quot; : signalAnalogRepresentation == &quot;scalar&quot; ? &quot;ScalarMediumAnalogModel&quot; : signalAnalogRepresentation == &quot;dimensional&quot; ? &quot;DimensionalMediumAnalogModel&quot; : &quot;&quot;)&gt; like IMediumAnalogModel {
+    parameters:
+       ..." coords="57,220,147,285">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.IBackgroundNoise.html" title="backgroundNoise : like IBackgroundNoise
+
+IBackgroundNoise [from inet] ↗: The background noise model describes the thermal noise, the cosmic background noise, and other...
+
+Source:
+backgroundNoise: &lt;default(signalAnalogRepresentation == &quot;scalar&quot; ? &quot;IsotropicScalarBackgroundNoise&quot; : signalAnalogRepresentation == &quot;dimensional&quot; ? &quot;IsotropicDimensionalBackgroundNoise&quot; : &quot;&quot;)&gt; like IBackgroundNoise if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=100,300&quot;);
+}" alt="backgroundNoise : like IBackgroundNoise
+
+IBackgroundNoise [from inet] ↗: The background noise model describes the thermal noise, the cosmic background noise, and other...
+
+Source:
+backgroundNoise: &lt;default(signalAnalogRepresentation == &quot;scalar&quot; ? &quot;IsotropicScalarBackgroundNoise&quot; : signalAnalogRepresentation == &quot;dimensional&quot; ? &quot;IsotropicDimensionalBackgroundNoise&quot; : &quot;&quot;)&gt; like IBackgroundNoise if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=100,300&quot;);
+}" coords="41,320,163,385">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.pathloss.FreeSpacePathLoss.html" title="pathLoss : like IPathLoss
+
+FreeSpacePathLoss [from inet] ↗: Implements the free space path loss model, which models signal attenuation over distance according...
+
+IPathLoss [from inet] ↗: The path loss model describes the reduction of power as the signal propagates through space.
+
+Source:
+pathLoss: &lt;default(&quot;FreeSpacePathLoss&quot;)&gt; like IPathLoss {
+    parameters:
+        @display(&quot;p=300,100&quot;);
+}" alt="pathLoss : like IPathLoss
+
+FreeSpacePathLoss [from inet] ↗: Implements the free space path loss model, which models signal attenuation over distance according...
+
+IPathLoss [from inet] ↗: The path loss model describes the reduction of power as the signal propagates through space.
+
+Source:
+pathLoss: &lt;default(&quot;FreeSpacePathLoss&quot;)&gt; like IPathLoss {
+    parameters:
+        @display(&quot;p=300,100&quot;);
+}" coords="271,120,333,185">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.IObstacleLoss.html" title="obstacleLoss : like IObstacleLoss
+
+IObstacleLoss [from inet] ↗: The obstacle loss model describes the reduction of power as the signal passes through physical...
+
+Source:
+obstacleLoss: &lt;default(&quot;&quot;)&gt; like IObstacleLoss if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=300,200&quot;);
+}" alt="obstacleLoss : like IObstacleLoss
+
+IObstacleLoss [from inet] ↗: The obstacle loss model describes the reduction of power as the signal passes through physical...
+
+Source:
+obstacleLoss: &lt;default(&quot;&quot;)&gt; like IObstacleLoss if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=300,200&quot;);
+}" coords="258,220,346,285">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.medium.MediumLimitCache.html" title="mediumLimitCache : like IMediumLimitCache
+
+MediumLimitCache [from inet] ↗: Caches various limits and constraints of the radio medium to optimize performance.
+
+IMediumLimitCache [from inet] ↗: Module interface for caching various limits and constraints of the radio medium to optimize...
+
+Source:
+mediumLimitCache: &lt;default(&quot;MediumLimitCache&quot;)&gt; like IMediumLimitCache {
+    parameters:
+        @display(&quot;p=500,100&quot;);
+}" alt="mediumLimitCache : like IMediumLimitCache
+
+MediumLimitCache [from inet] ↗: Caches various limits and constraints of the radio medium to optimize performance.
+
+IMediumLimitCache [from inet] ↗: Module interface for caching various limits and constraints of the radio medium to optimize...
+
+Source:
+mediumLimitCache: &lt;default(&quot;MediumLimitCache&quot;)&gt; like IMediumLimitCache {
+    parameters:
+        @display(&quot;p=500,100&quot;);
+}" coords="435,120,569,185">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.communicationcache.VectorCommunicationCache.html" title="communicationCache : like ICommunicationCache
+
+VectorCommunicationCache [from inet] ↗: This communication cache model stores radio, transmission and reception related intermediate...
+
+ICommunicationCache [from inet] ↗: Module interface for communication caches that store and manage radio and transmission data in...
+
+Source:
+communicationCache: &lt;default(&quot;VectorCommunicationCache&quot;)&gt; like ICommunicationCache {
+    parameters:
+        @display(&quot;p=500,300&quot;);
+}" alt="communicationCache : like ICommunicationCache
+
+VectorCommunicationCache [from inet] ↗: This communication cache model stores radio, transmission and reception related intermediate...
+
+ICommunicationCache [from inet] ↗: Module interface for communication caches that store and manage radio and transmission data in...
+
+Source:
+communicationCache: &lt;default(&quot;VectorCommunicationCache&quot;)&gt; like ICommunicationCache {
+    parameters:
+        @display(&quot;p=500,300&quot;);
+}" coords="428,320,577,385">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html" title="neighborCache : like INeighborCache
+
+INeighborCache [from inet] ↗: The neighbor cache model computes the affected set of receivers on the medium for a given...
+
+Source:
+neighborCache: &lt;default(&quot;&quot;)&gt; like INeighborCache if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=500,200&quot;);
+}" alt="neighborCache : like INeighborCache
+
+INeighborCache [from inet] ↗: The neighbor cache model computes the affected set of receivers on the medium for a given...
+
+Source:
+neighborCache: &lt;default(&quot;&quot;)&gt; like INeighborCache if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=500,200&quot;);
+}" coords="450,220,554,285">
+<area shape="rect" href="ardora.physicallayer.wireless.acousticimport.AcousticChannelData.html" title="channelData : AcousticChannelData
+
+Loads effective path data and binds dataset endpoints to radios.
+
+Source:
+channelData: AcousticChannelData {
+    parameters:
+        datasetDirectory = parent.datasetDirectory;
+        endpointBindings = parent.endpointBindings;
+        preloadMobileTracks = parent.mobileReplay;
+        mobileReplayEnabled = parent.mobileReplay;
+        interpolateSnapshots = parent.in..." alt="channelData : AcousticChannelData
+
+Loads effective path data and binds dataset endpoints to radios.
+
+Source:
+channelData: AcousticChannelData {
+    parameters:
+        datasetDirectory = parent.datasetDirectory;
+        endpointBindings = parent.endpointBindings;
+        preloadMobileTracks = parent.mobileReplay;
+        mobileReplayEnabled = parent.mobileReplay;
+        interpolateSnapshots = parent.in..." coords="259,218,345,287">
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium-inheritance.png" width="236" height="114" usemap="#ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium-inheritance"/>
+<map id="ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium-inheritance" name="ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium-inheritance">
+<area shape="rect" id="node1" href="ardora.physicallayer.wireless.acousticimportper.ImportedAcousticPerMedium.html" target="_parent" title="Compound Module ImportedAcousticPerMedium" alt="" coords="14,81,223,109"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium.html" target="_parent" title="Compound Module ImportedAcousticRadioMedium" alt="" coords="6,6,231,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

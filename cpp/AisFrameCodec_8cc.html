@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/linklayer/ais/AisFrameCodec.cc File Reference</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -95,6 +98,11 @@ $(function(){initNavTree('AisFrameCodec_8cc.html','',''); });
 <code>#include &quot;inet/common/packet/chunk/BytesChunk.h&quot;</code><br />
 <code>#include &quot;inet/common/packet/serializer/BitsChunkSerializer.h&quot;</code><br />
 <code>#include &quot;inet/common/packet/serializer/ChunkSerializerRegistry.h&quot;</code><br />
+</div><div class="textblock"><div class="dynheader">
+Include dependency graph for AisFrameCodec.cc:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="AisFrameCodec_8cc__incl.svg" width="1028" height="351"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
@@ -114,7 +122,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ab35efef8b8130bdbfd65a56818f29355" id="r_ab35efef8b8130bdbfd65a56818f29355"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1ais_1_1anonymous__namespace_02AisFrameCodec_8cc_03.html#ab35efef8b8130bdbfd65a56818f29355">inet::ais::anonymous_namespace{AisFrameCodec.cc}::validFlag</a> (const std::vector&lt; bool &gt; &amp;bits, size_t offset)</td></tr>
 <tr class="memitem:a8f5957d2c2ce303cd2beb29ff5c7ce33" id="r_a8f5957d2c2ce303cd2beb29ff5c7ce33"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1ais.html#a8f5957d2c2ce303cd2beb29ff5c7ce33">inet::ais::Register_Class</a> (<a class="el" href="classinet_1_1ais_1_1AisVhfFrame.html">AisVhfFrame</a>)</td></tr>
 <tr class="memitem:a73a8cfee02cdb99eb3ccf033fba25299" id="r_a73a8cfee02cdb99eb3ccf033fba25299"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1ais.html#a73a8cfee02cdb99eb3ccf033fba25299">inet::ais::Register_Serializer</a> (<a class="el" href="classinet_1_1ais_1_1AisVhfFrame.html">AisVhfFrame</a>, AisVhfFrameSerializer)</td></tr>
-<tr class="memitem:gae2143881d59a367f2bc09f64faec5dc1" id="r_gae2143881d59a367f2bc09f64faec5dc1"><td class="memItemLeft" align="right" valign="top">Ptr&lt; BitsChunk &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__ais.html#gae2143881d59a367f2bc09f64faec5dc1">inet::ais::encodeAisFrame</a> (const Ptr&lt; const AisMessage &gt; &amp;message)</td></tr>
+<tr class="memitem:gae2143881d59a367f2bc09f64faec5dc1" id="r_gae2143881d59a367f2bc09f64faec5dc1"><td class="memItemLeft" align="right" valign="top">Ptr&lt; <a class="el" href="classBitsChunk.html">BitsChunk</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__ais.html#gae2143881d59a367f2bc09f64faec5dc1">inet::ais::encodeAisFrame</a> (const Ptr&lt; const AisMessage &gt; &amp;message)</td></tr>
 <tr class="memitem:gae3c2917bda7e6db2151bd7c38b432068" id="r_gae3c2917bda7e6db2151bd7c38b432068"><td class="memItemLeft" align="right" valign="top">Ptr&lt; const AisMessage &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__ais.html#gae3c2917bda7e6db2151bd7c38b432068">inet::ais::decodeAisFrame</a> (const Packet &amp;frame)</td></tr>
 <tr class="memitem:ga4f7eca9787a24287e156b83c129c99cd" id="r_ga4f7eca9787a24287e156b83c129c99cd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__ais.html#ga4f7eca9787a24287e156b83c129c99cd">inet::ais::fitsAisSlots</a> (b encodedLength, int slots, bool carrierSense)</td></tr>
 </table>

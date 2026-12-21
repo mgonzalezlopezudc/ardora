@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>DtnCollectionApp</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,96 @@
 
 <p>Connects a local bundle endpoint to a protocol agent and a UDP convergence layer. The
 endpoint role selects production, consumption or relay-only operation.</p>
+<img src="ardora.showcases.dtncollection.DtnCollectionApp-type.png" width="464" height="346" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.applications.dtn.BundleProtocolAgent.html" title="agent : BundleProtocolAgent
+
+Accepts local bundle requests and delivers the modeled BPv7 subset to registered services.
+
+Source:
+agent: BundleProtocolAgent {
+    sourceEid = parent.sourceEid;
+    epochOffsetMs = 1000;
+    producerIds = &quot;sample&quot;;
+    localServiceEids = parent.serviceEid;
+    udpClaModule = &quot;^.cla&quot;;
+    @display(&quot;p=260,150&quot;);
+}" alt="agent : BundleProtocolAgent
+
+Accepts local bundle requests and delivers the modeled BPv7 subset to registered services.
+
+Source:
+agent: BundleProtocolAgent {
+    sourceEid = parent.sourceEid;
+    epochOffsetMs = 1000;
+    producerIds = &quot;sample&quot;;
+    localServiceEids = parent.serviceEid;
+    udpClaModule = &quot;^.cla&quot;;
+    @display(&quot;p=260,150&quot;);
+}" coords="240,168,288,237">
+<area shape="rect" href="ardora.applications.dtn.BundleUdpCla.html" title="cla : BundleUdpCla
+
+Sends one serialized bundle per UDP datagram during eligible contacts.
+
+Source:
+cla: BundleUdpCla {
+    agentModule = &quot;^.agent&quot;;
+    peers = parent.peers;
+    routes = parent.routes;
+    contacts = parent.contacts;
+    localPort = parent.localPort;
+    @display(&quot;p=390,150&quot;);
+}" alt="cla : BundleUdpCla
+
+Sends one serialized bundle per UDP datagram during eligible contacts.
+
+Source:
+cla: BundleUdpCla {
+    agentModule = &quot;^.agent&quot;;
+    peers = parent.peers;
+    routes = parent.routes;
+    contacts = parent.contacts;
+    localPort = parent.localPort;
+    @display(&quot;p=390,150&quot;);
+}" coords="370,168,418,237">
+<area shape="rect" href="ardora.applications.dtn.BundleExampleEndpoint.html" title="endpoint : BundleExampleEndpoint
+
+Generates or consumes opaque synthetic records in the wired bundle example.
+
+Source:
+endpoint: BundleExampleEndpoint {
+    role = parent.role;
+    lifetimeMs = parent.lifetimeMs;
+    @display(&quot;p=120,150&quot;);
+}" alt="endpoint : BundleExampleEndpoint
+
+Generates or consumes opaque synthetic records in the wired bundle example.
+
+Source:
+endpoint: BundleExampleEndpoint {
+    role = parent.role;
+    lifetimeMs = parent.lifetimeMs;
+    @display(&quot;p=120,150&quot;);
+}" coords="91,168,153,237">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.dtncollection.DtnCollectionApp-usage.png" width="641" height="114" usemap="#ardora.showcases.dtncollection.DtnCollectionApp-usage"/>
+<map id="ardora.showcases.dtncollection.DtnCollectionApp-usage" name="ardora.showcases.dtncollection.DtnCollectionApp-usage">
+<area shape="rect" id="node1" href="ardora.showcases.dtncollection.DtnCollectionApp.html" target="_parent" title="Compound Module DtnCollectionApp" alt="" coords="244,6,378,33"/>
+<area shape="rect" id="node2" href="ardora.applications.dtn.BundleProtocolAgent.html" target="_parent" title="Simple Module BundleProtocolAgent" alt="" coords="6,81,163,109"/>
+<area shape="rect" id="node3" href="ardora.applications.dtn.BundleUdpCla.html" target="_parent" title="Simple Module BundleUdpCla" alt="" coords="188,81,301,109"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="324,81,431,109"/>
+<area shape="rect" id="node5" href="ardora.applications.dtn.BundleExampleEndpoint.html" target="_parent" title="Simple Module BundleExampleEndpoint" alt="" coords="455,81,636,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.dtncollection.DtnCollectionApp-inheritance.png" width="145" height="114" usemap="#ardora.showcases.dtncollection.DtnCollectionApp-inheritance"/>
+<map id="ardora.showcases.dtncollection.DtnCollectionApp-inheritance" name="ardora.showcases.dtncollection.DtnCollectionApp-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.dtncollection.DtnCollectionApp.html" target="_parent" title="Compound Module DtnCollectionApp" alt="" coords="6,81,140,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="37,6,109,33"/>
+</map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>

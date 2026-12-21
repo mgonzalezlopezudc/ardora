@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>Step4DtnScheduledDelivery</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -70,6 +75,124 @@
 <p>Step 4: Replace the simple buoy and shore hosts with DTN-capable nodes
 that store observations as BPv7 bundles until the next shore contact.
 The sensor still uses adaptive optical/acoustic ingress.</p>
+<img src="ardora.tutorials.maritime.Step4DtnScheduledDelivery-type.png" width="604" height="366" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=70,44;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=70,44;is=s&quot;);
+}" coords="29,72,115,121">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=185,44;is=s&quot;);
+}" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=185,44;is=s&quot;);
+}" coords="131,69,244,124">
+<area shape="rect" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" title="opticalMedium : OpticalRadioMedium
+
+Combines constant-speed propagation through water and directional optical path loss.
+
+Source:
+opticalMedium: OpticalRadioMedium {
+    @display(&quot;p=310,44;is=s&quot;);
+}" alt="opticalMedium : OpticalRadioMedium
+
+Combines constant-speed propagation through water and directional optical path loss.
+
+Source:
+opticalMedium: OpticalRadioMedium {
+    @display(&quot;p=310,44;is=s&quot;);
+}" coords="261,69,364,124">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;p=140,245;i=maritime/sensor&quot;);
+}" alt="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;p=140,245;i=maritime/sensor&quot;);
+}" coords="119,263,165,332">
+<area shape="rect" href="ardora.tutorials.maritime.TutorialDtnBuoy.html" title="buoy : TutorialDtnBuoy
+
+Surface gateway host pairing MarineDtnMultiBearerGateway with a local BPv7 BundleProtocolAgent and...
+
+Source:
+buoy: TutorialDtnBuoy {
+    @display(&quot;p=320,104;i=maritime/buoy&quot;);
+}" alt="buoy : TutorialDtnBuoy
+
+Surface gateway host pairing MarineDtnMultiBearerGateway with a local BPv7 BundleProtocolAgent and...
+
+Source:
+buoy: TutorialDtnBuoy {
+    @display(&quot;p=320,104;i=maritime/buoy&quot;);
+}" coords="305,122,339,191">
+<area shape="rect" href="ardora.tutorials.maritime.TutorialDtnShore.html" title="shore : TutorialDtnShore
+
+Coastal shore host hosting a BPv7 BundleProtocolAgent, UDP convergence layer, and...
+
+Source:
+shore: TutorialDtnShore {
+    @display(&quot;p=510,88;i=maritime/shore&quot;);
+}" alt="shore : TutorialDtnShore
+
+Coastal shore host hosting a BPv7 BundleProtocolAgent, UDP convergence layer, and...
+
+Source:
+shore: TutorialDtnShore {
+    @display(&quot;p=510,88;i=maritime/shore&quot;);
+}" coords="491,106,537,175">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.tutorials.maritime.Step4DtnScheduledDelivery-usage.png" width="1131" height="114" usemap="#ardora.tutorials.maritime.Step4DtnScheduledDelivery-usage"/>
+<map id="ardora.tutorials.maritime.Step4DtnScheduledDelivery-usage" name="ardora.tutorials.maritime.Step4DtnScheduledDelivery-usage">
+<area shape="rect" id="node1" href="ardora.tutorials.maritime.Step4DtnScheduledDelivery.html" target="_parent" title="Network Step4DtnScheduledDelivery" alt="" coords="471,6,674,33"/>
+<area shape="rect" id="node2" href="ardora.tutorials.maritime.TutorialDtnBuoy.html" target="_parent" title="Compound Module TutorialDtnBuoy" alt="" coords="6,81,131,109"/>
+<area shape="rect" id="node3" href="ardora.tutorials.maritime.TutorialDtnShore.html" target="_parent" title="Compound Module TutorialDtnShore" alt="" coords="156,81,285,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="309,81,494,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="518,81,627,109"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/neddoc/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="651,81,755,109"/>
+<area shape="rect" id="node7" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" target="_parent" title="Compound Module OpticalRadioMedium" alt="" coords="779,81,936,109"/>
+<area shape="rect" id="node8" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="960,81,1126,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.tutorials.maritime.Step4DtnScheduledDelivery-inheritance.png" width="214" height="114" usemap="#ardora.tutorials.maritime.Step4DtnScheduledDelivery-inheritance"/>
+<map id="ardora.tutorials.maritime.Step4DtnScheduledDelivery-inheritance" name="ardora.tutorials.maritime.Step4DtnScheduledDelivery-inheritance">
+<area shape="rect" id="node1" href="ardora.tutorials.maritime.Step4DtnScheduledDelivery.html" target="_parent" title="Network Step4DtnScheduledDelivery" alt="" coords="6,6,209,33"/>
+<area shape="rect" id="node2" href="ardora.tutorials.maritime.Step5Osg3dVisualization.html" target="_parent" title="Network Step5Osg3dVisualization" alt="" coords="16,81,199,109"/>
+</map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
    <tr>

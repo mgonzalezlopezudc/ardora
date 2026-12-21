@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/linklayer/acoustic/AcousticTdmaMac.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -101,7 +104,7 @@ $(function(){initNavTree('AcousticTdmaMac_8h_source.html','',''); });
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet.html">inet</a> {</div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span></div>
 <div class="foldopen" id="foldopen00016" data-start="{" data-end="};">
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticTdmaMac.html">   16</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1AcousticTdmaMac.html">AcousticTdmaMac</a> : <span class="keyword">public</span> AckingMac</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticTdmaMac.html">   16</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1AcousticTdmaMac.html">AcousticTdmaMac</a> : <span class="keyword">public</span> <a class="code hl_class" href="classAckingMac.html">AckingMac</a></div>
 <div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>{</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>  <span class="keyword">protected</span>:</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticTdmaMac.html#ac3e9de2b0ab376d688df8a514c4276fa">   19</a></span>    simtime_t <a class="code hl_variable" href="classinet_1_1AcousticTdmaMac.html#ac3e9de2b0ab376d688df8a514c4276fa">epoch</a>;</div>
@@ -114,12 +117,12 @@ $(function(){initNavTree('AcousticTdmaMac_8h_source.html','',''); });
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticTdmaMac.html#aba7a26c88c4702d11bad871a6c22a8a6">   26</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classinet_1_1AcousticTdmaMac.html#aba7a26c88c4702d11bad871a6c22a8a6">acquiring</a> = <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticTdmaMac.html#a877844068ebb89c46e3022cb9297eb68">   27</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classinet_1_1AcousticTdmaMac.html#a877844068ebb89c46e3022cb9297eb68">transmitting</a> = <span class="keyword">false</span>;</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticTdmaMac.html#a173644a86a43abadae578f5df11b7810">   28</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classinet_1_1AcousticTdmaMac.html#a173644a86a43abadae578f5df11b7810">stopping</a> = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticTdmaMac.html#a5c13a1d28f7677895e7309494585d193">   29</a></span>    cMessage *<a class="code hl_variable" href="classinet_1_1AcousticTdmaMac.html#a5c13a1d28f7677895e7309494585d193">accessTimer</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticTdmaMac.html#a5c13a1d28f7677895e7309494585d193">   29</a></span>    <a class="code hl_class" href="classcMessage.html">cMessage</a> *<a class="code hl_variable" href="classinet_1_1AcousticTdmaMac.html#a5c13a1d28f7677895e7309494585d193">accessTimer</a> = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1AcousticTdmaMac.html#aebe127edf457291a3b65ec31c2eb5e1f">initialize</a>(<span class="keywordtype">int</span> stage) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1AcousticTdmaMac.html#a11678fb1423aa873ffb36b85465f6fd1">handleUpperPacket</a>(Packet *packet) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1AcousticTdmaMac.html#aaef97fab24bdced547238438a2a6d48a">handleSelfMessage</a>(cMessage *message) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1AcousticTdmaMac.html#abeedb5a8b6479bed3cb5383957309783">receiveSignal</a>(cComponent *source, simsignal_t signalID, intval_t value, cObject *details) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1AcousticTdmaMac.html#aaef97fab24bdced547238438a2a6d48a">handleSelfMessage</a>(<a class="code hl_class" href="classcMessage.html">cMessage</a> *message) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1AcousticTdmaMac.html#abeedb5a8b6479bed3cb5383957309783">receiveSignal</a>(cComponent *source, simsignal_t signalID, intval_t value, <a class="code hl_class" href="classcObject.html">cObject</a> *details) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1AcousticTdmaMac.html#a70e79b0dcd489c246602f1ae60f7b3ef">handleCanPullPacketChanged</a>(<span class="keyword">const</span> cGate *gate) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1AcousticTdmaMac.html#a4cd2cd4559cb7bf07860065770a62874">handleStartOperation</a>(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1AcousticTdmaMac.html#a1ff2d4fcc7513e1d3b68679b73b5ab65">handleStopOperation</a>(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
@@ -134,6 +137,9 @@ $(function(){initNavTree('AcousticTdmaMac_8h_source.html','',''); });
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>} <span class="comment">// namespace inet</span></div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassAckingMac_html"><div class="ttname"><a href="classAckingMac.html">AckingMac</a></div></div>
+<div class="ttc" id="aclasscMessage_html"><div class="ttname"><a href="classcMessage.html">cMessage</a></div></div>
+<div class="ttc" id="aclasscObject_html"><div class="ttname"><a href="classcObject.html">cObject</a></div></div>
 <div class="ttc" id="aclassinet_1_1AcousticTdmaMac_html"><div class="ttname"><a href="classinet_1_1AcousticTdmaMac.html">inet::AcousticTdmaMac</a></div><div class="ttdef"><b>Definition</b> AcousticTdmaMac.h:17</div></div>
 <div class="ttc" id="aclassinet_1_1AcousticTdmaMac_html_a04610a25829060223330afd1c436179f"><div class="ttname"><a href="classinet_1_1AcousticTdmaMac.html#a04610a25829060223330afd1c436179f">inet::AcousticTdmaMac::handleCrashOperation</a></div><div class="ttdeci">virtual void handleCrashOperation(LifecycleOperation *operation) override</div><div class="ttdef"><b>Definition</b> AcousticTdmaMac.cc:161</div></div>
 <div class="ttc" id="aclassinet_1_1AcousticTdmaMac_html_a05b70d77f8836503990588ccfd29bc30"><div class="ttname"><a href="classinet_1_1AcousticTdmaMac.html#a05b70d77f8836503990588ccfd29bc30">inet::AcousticTdmaMac::scheduleAccess</a></div><div class="ttdeci">virtual void scheduleAccess()</div><div class="ttdef"><b>Definition</b> AcousticTdmaMac.cc:71</div></div>

@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/physicallayer/wireless/acousticper/AcousticPerTransmitter.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -103,7 +106,7 @@ $(function(){initNavTree('AcousticPerTransmitter_8h_source.html','',''); });
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet_1_1physicallayer.html">inet::physicallayer</a> {</div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
 <div class="foldopen" id="foldopen00017" data-start="{" data-end="};">
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AcousticPerTransmitter.html">   17</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1physicallayer_1_1AcousticPerTransmitter.html">AcousticPerTransmitter</a> : <span class="keyword">public</span> GenericTransmitter</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AcousticPerTransmitter.html">   17</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1physicallayer_1_1AcousticPerTransmitter.html">AcousticPerTransmitter</a> : <span class="keyword">public</span> <a class="code hl_class" href="classGenericTransmitter.html">GenericTransmitter</a></div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>{</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>  <span class="keyword">private</span>:</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    std::unique_ptr&lt;AcousticPerProfile&gt; profile;</div>
@@ -120,6 +123,7 @@ $(function(){initNavTree('AcousticPerTransmitter_8h_source.html','',''); });
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aAcousticPerProfile_8h_html"><div class="ttname"><a href="AcousticPerProfile_8h.html">AcousticPerProfile.h</a></div></div>
+<div class="ttc" id="aclassGenericTransmitter_html"><div class="ttname"><a href="classGenericTransmitter.html">GenericTransmitter</a></div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AcousticPerTransmitter_html"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AcousticPerTransmitter.html">inet::physicallayer::AcousticPerTransmitter</a></div><div class="ttdef"><b>Definition</b> AcousticPerTransmitter.h:18</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AcousticPerTransmitter_html_a04d7020ffd43513d7bbc7ac841468352"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AcousticPerTransmitter.html#a04d7020ffd43513d7bbc7ac841468352">inet::physicallayer::AcousticPerTransmitter::initialize</a></div><div class="ttdeci">virtual void initialize(int stage) override</div><div class="ttdef"><b>Definition</b> AcousticPerTransmitter.cc:22</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AcousticPerTransmitter_html_a2ccb7f3307846feb07c463693b719ed3"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AcousticPerTransmitter.html#a2ccb7f3307846feb07c463693b719ed3">inet::physicallayer::AcousticPerTransmitter::createTransmission</a></div><div class="ttdeci">virtual const ITransmission * createTransmission(const IRadio *radio, const Packet *packet, simtime_t startTime) const override</div><div class="ttdef"><b>Definition</b> AcousticPerTransmitter.cc:35</div></div>

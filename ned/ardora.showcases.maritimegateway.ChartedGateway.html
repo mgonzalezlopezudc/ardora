@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>ChartedGateway</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,140 @@
 
 <p>Displays an acoustic collection scene with a buoy forwarding observations to shore over
 Ethernet.</p>
+<img src="ardora.showcases.maritimegateway.ChartedGateway-type.png" width="439" height="346" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=365,35&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=365,35&quot;);
+}" coords="324,55,410,120">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : like IRadioMedium
+
+AcousticRadioMedium: Dimensional medium for direct-path underwater acoustic links.
+
+IRadioMedium [from inet] ↗: The medium model describes the shared physical medium where communication takes place.
+
+Source:
+acousticMedium: &lt;default(&quot;AcousticRadioMedium&quot;)&gt; like IRadioMedium {
+    @display(&quot;p=365,110&quot;);
+}" alt="acousticMedium : like IRadioMedium
+
+AcousticRadioMedium: Dimensional medium for direct-path underwater acoustic links.
+
+IRadioMedium [from inet] ↗: The medium model describes the shared physical medium where communication takes place.
+
+Source:
+acousticMedium: &lt;default(&quot;AcousticRadioMedium&quot;)&gt; like IRadioMedium {
+    @display(&quot;p=365,110&quot;);
+}" coords="311,134,424,192">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="survey : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+survey: StandardHost {
+    @display(&quot;p=50,50;i=maritime/auv;t=Survey start,n&quot;);
+}" alt="survey : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+survey: StandardHost {
+    @display(&quot;p=50,50;i=maritime/auv;t=Survey start,n&quot;);
+}" coords="12,63,92,125">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;p=250,250;i=maritime/sensor&quot;);
+}" alt="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;p=250,250;i=maritime/sensor&quot;);
+}" coords="229,268,275,337">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;p=150,150;i=maritime/buoy&quot;);
+}" alt="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;p=150,150;i=maritime/buoy&quot;);
+}" coords="135,168,169,237">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="vessel : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+vessel: StandardHost {
+    @display(&quot;p=100,200;i=maritime/research_vessel&quot;);
+}" alt="vessel : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+vessel: StandardHost {
+    @display(&quot;p=100,200;i=maritime/research_vessel&quot;);
+}" coords="76,231,132,274">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;p=290,100;i=maritime/shore&quot;);
+}" alt="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;p=290,100;i=maritime/shore&quot;);
+}" coords="271,118,317,187">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimegateway.ChartedGateway-usage.png" width="595" height="114" usemap="#ardora.showcases.maritimegateway.ChartedGateway-usage"/>
+<map id="ardora.showcases.maritimegateway.ChartedGateway-usage" name="ardora.showcases.maritimegateway.ChartedGateway-usage">
+<area shape="rect" id="node1" href="ardora.showcases.maritimegateway.ChartedGateway.html" target="_parent" title="Network ChartedGateway" alt="" coords="257,6,387,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.IRadioMedium.html" target="_parent" title="Module Interface IRadioMedium [from inet] ↗" alt="" coords="6,81,121,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="144,81,329,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="353,81,462,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="486,81,590,109"/>
+</map>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
    <tr>

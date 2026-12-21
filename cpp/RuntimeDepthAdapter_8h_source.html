@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/applications/ranging/runtime/RuntimeDepthAdapter.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -113,7 +116,7 @@ $(function(){initNavTree('RuntimeDepthAdapter_8h_source.html','',''); });
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1RuntimeDepthAdapter.html#a9ec03b48608abf013e044acc614deca2">synchronize</a>() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1RuntimeDepthAdapter.html#a92220efbc72314e1a6525bb1fc7dd75c">withdrawEstimate</a>() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1RuntimeDepthAdapter.html#af35126dcd7f706ed942c72f69ce6665a">initialize</a>(<span class="keywordtype">int</span> stage) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1RuntimeDepthAdapter.html#a5d7bad026e9e7f73963585b00fb590dc">handleMessageWhenUp</a>(cMessage *message) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1RuntimeDepthAdapter.html#a5d7bad026e9e7f73963585b00fb590dc">handleMessageWhenUp</a>(<a class="code hl_class" href="classcMessage.html">cMessage</a> *message) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>  <span class="keyword">public</span>:</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keyword">static</span> std::optional&lt;uint32_t&gt; <a class="code hl_function" href="classinet_1_1RuntimeDepthAdapter.html#a6c55b929d1cb404820eaddf7264d6cdc">convertDepth</a>(<span class="keywordtype">double</span> surfaceZ, <span class="keywordtype">double</span> estimateZ);</div>
@@ -123,6 +126,7 @@ $(function(){initNavTree('RuntimeDepthAdapter_8h_source.html','',''); });
 <div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>} <span class="comment">// namespace inet</span></div>
 <div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aRuntimeEstimateAdapterBase_8h_html"><div class="ttname"><a href="RuntimeEstimateAdapterBase_8h.html">RuntimeEstimateAdapterBase.h</a></div></div>
+<div class="ttc" id="aclasscMessage_html"><div class="ttname"><a href="classcMessage.html">cMessage</a></div></div>
 <div class="ttc" id="aclassinet_1_1RuntimeDepthAdapter_html"><div class="ttname"><a href="classinet_1_1RuntimeDepthAdapter.html">inet::RuntimeDepthAdapter</a></div><div class="ttdef"><b>Definition</b> RuntimeDepthAdapter.h:19</div></div>
 <div class="ttc" id="aclassinet_1_1RuntimeDepthAdapter_html_a5d7bad026e9e7f73963585b00fb590dc"><div class="ttname"><a href="classinet_1_1RuntimeDepthAdapter.html#a5d7bad026e9e7f73963585b00fb590dc">inet::RuntimeDepthAdapter::handleMessageWhenUp</a></div><div class="ttdeci">virtual void handleMessageWhenUp(cMessage *message) override</div><div class="ttdef"><b>Definition</b> RuntimeDepthAdapter.cc:73</div></div>
 <div class="ttc" id="aclassinet_1_1RuntimeDepthAdapter_html_a6c55b929d1cb404820eaddf7264d6cdc"><div class="ttname"><a href="classinet_1_1RuntimeDepthAdapter.html#a6c55b929d1cb404820eaddf7264d6cdc">inet::RuntimeDepthAdapter::convertDepth</a></div><div class="ttdeci">static std::optional&lt; uint32_t &gt; convertDepth(double surfaceZ, double estimateZ)</div><div class="ttdef"><b>Definition</b> RuntimeDepthAdapter.cc:38</div></div>

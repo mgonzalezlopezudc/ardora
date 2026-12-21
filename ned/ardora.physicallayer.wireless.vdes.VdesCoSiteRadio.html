@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>VdesCoSiteRadio</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -70,6 +75,88 @@
 <p>Checks the station's transmission history for overlap with a received frame. The
 coordinator uses the service identity and isolation policy to determine whether
 reception is impaired.</p>
+<img src="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio-type.png" width="204" height="563" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.antenna.IsotropicAntenna.html" title="antenna : like IAntenna
+
+IsotropicAntenna [from inet] ↗: This antenna model describes the theoretical point source which radiates the same intensity of...
+
+IAntenna [from inet] ↗: The antenna model describes the physical device (a part of the radio) which converts electric...
+
+Source:
+antenna: &lt;default(&quot;IsotropicAntenna&quot;)&gt; like IAntenna {
+    parameters:
+        @display(&quot;p=100,100&quot;);
+}" alt="antenna : like IAntenna
+
+IsotropicAntenna [from inet] ↗: This antenna model describes the theoretical point source which radiates the same intensity of...
+
+IAntenna [from inet] ↗: The antenna model describes the physical device (a part of the radio) which converts electric...
+
+Source:
+antenna: &lt;default(&quot;IsotropicAntenna&quot;)&gt; like IAntenna {
+    parameters:
+        @display(&quot;p=100,100&quot;);
+}" coords="74,120,130,185">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter.html" title="transmitter : like ITransmitter
+
+ITransmitter [from inet] ↗: The transmitter model models the physical process which converts packets into electrical signals.
+
+Source:
+transmitter: &lt;&gt; like ITransmitter {
+    parameters:
+        @display(&quot;p=100,200&quot;);
+}" alt="transmitter : like ITransmitter
+
+ITransmitter [from inet] ↗: The transmitter model models the physical process which converts packets into electrical signals.
+
+Source:
+transmitter: &lt;&gt; like ITransmitter {
+    parameters:
+        @display(&quot;p=100,200&quot;);
+}" coords="64,220,141,285">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.IReceiver.html" title="receiver : like IReceiver
+
+IReceiver [from inet] ↗: The receiver model describes the physical process that converts electric signals into packets.
+
+Source:
+receiver: &lt;&gt; like IReceiver {
+    parameters:
+        @display(&quot;p=100,300&quot;);
+}" alt="receiver : like IReceiver
+
+IReceiver [from inet] ↗: The receiver model describes the physical process that converts electric signals into packets.
+
+Source:
+receiver: &lt;&gt; like IReceiver {
+    parameters:
+        @display(&quot;p=100,300&quot;);
+}" coords="75,320,129,385">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.power.contract.IEnergyConsumer.html" title="energyConsumer : like IEnergyConsumer
+
+IEnergyConsumer [from inet] ↗: The energy consumer models describe the energy consumption process of devices over time.
+
+Source:
+energyConsumer: &lt;default(&quot;&quot;)&gt; like IEnergyConsumer if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=100,400&quot;);
+}" alt="energyConsumer : like IEnergyConsumer
+
+IEnergyConsumer [from inet] ↗: The energy consumer models describe the energy consumption process of devices over time.
+
+Source:
+energyConsumer: &lt;default(&quot;&quot;)&gt; like IEnergyConsumer if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=100,400&quot;);
+}" coords="43,420,161,485">
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio-inheritance.png" width="143" height="114" usemap="#ardora.physicallayer.wireless.vdes.VdesCoSiteRadio-inheritance"/>
+<map id="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio-inheritance" name="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio-inheritance">
+<area shape="rect" id="node1" href="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio.html" target="_parent" title="Compound Module VdesCoSiteRadio" alt="" coords="6,81,138,109"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.ais.AisTunableRadio.html" target="_parent" title="Compound Module AisTunableRadio" alt="" coords="8,6,136,33"/>
+</map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
    <tr>

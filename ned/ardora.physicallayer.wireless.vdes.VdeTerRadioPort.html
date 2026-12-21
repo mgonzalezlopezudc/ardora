@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>VdeTerRadioPort</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,63 @@
 
 <p>Connects a terrestrial VDE transmitter and four listening paths to the MAC. The
 receivers share the station coordinator so local transmissions can affect reception.</p>
+<img src="ardora.physicallayer.wireless.vdes.VdeTerRadioPort-type.png" width="664" height="286" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesRadio.html" title="transmitter : VdesRadio
+
+Pairs the VDES transmitter and receiver on a scalar radio.
+
+Source:
+transmitter: VdesRadio {
+    initialRadioMode = &quot;transmitter&quot;;
+    receiver.analogModel.defaultCenterFrequency = 157.200MHz;
+    receiver.analogModel.defaultBandwidth = 25kHz;
+    @display(&quot;p=100,120;i=block/wtx&quot;);
+}" alt="transmitter : VdesRadio
+
+Pairs the VDES transmitter and receiver on a scalar radio.
+
+Source:
+transmitter: VdesRadio {
+    initialRadioMode = &quot;transmitter&quot;;
+    receiver.analogModel.defaultCenterFrequency = 157.200MHz;
+    receiver.analogModel.defaultBandwidth = 25kHz;
+    @display(&quot;p=100,120;i=block/wtx&quot;);
+}" coords="64,140,141,205">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio.html" title="receiver[4] : VdesCoSiteRadio
+
+Checks the station's transmission history for overlap with a received frame.
+
+Source:
+receiver[4]: VdesCoSiteRadio {
+    initialRadioMode = index == 3 ? &quot;sleep&quot; : &quot;receiver&quot;;
+    transmissionCoordinatorModule = parent.transmissionCoordinatorModule;
+    vdesService = 2;
+    transmitter.typename = &quot;VdesTransmitter&quot;;
+    receiver.typename = &quot;VdesReceiver&quot;;
+    receiver.analogModel.de..." alt="receiver[4] : VdesCoSiteRadio
+
+Checks the station's transmission history for overlap with a received frame.
+
+Source:
+receiver[4]: VdesCoSiteRadio {
+    initialRadioMode = index == 3 ? &quot;sleep&quot; : &quot;receiver&quot;;
+    transmissionCoordinatorModule = parent.transmissionCoordinatorModule;
+    vdesService = 2;
+    transmitter.typename = &quot;VdesTransmitter&quot;;
+    receiver.typename = &quot;VdesReceiver&quot;;
+    receiver.analogModel.de..." coords="196,140,268,205">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage.png" width="389" height="190" usemap="#ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage"/>
+<map id="ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage" name="ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage">
+<area shape="rect" id="node1" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html" target="_parent" title="Compound Module VdeTerRadioPort" alt="" coords="109,81,238,109"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.vdes.VdesRadio.html" target="_parent" title="Compound Module VdesRadio" alt="" coords="6,157,96,185"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="120,157,227,185"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio.html" target="_parent" title="Compound Module VdesCoSiteRadio" alt="" coords="251,157,384,185"/>
+<area shape="rect" id="node5" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="126,6,221,33"/>
+</map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
    <tr>

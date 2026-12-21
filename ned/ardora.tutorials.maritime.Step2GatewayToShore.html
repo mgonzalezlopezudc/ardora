@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>Step2GatewayToShore</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -70,6 +75,109 @@
 <p>Step 2: Add a coastal shore station over Ethernet and introduce the
 structured <a title="ardora.applications.maritime.MarineObservationSource" href="ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> -&gt; <a title="ardora.applications.maritime.MarineObservationGateway" href="ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> -&gt;
 <a title="ardora.applications.maritime.MarineObservationSink" href="ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a> application pipeline.</p>
+<img src="ardora.tutorials.maritime.Step2GatewayToShore-type.png" width="524" height="346" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=70,44;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=70,44;is=s&quot;);
+}" coords="29,72,115,121">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=200,44;is=s&quot;);
+}" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=200,44;is=s&quot;);
+}" coords="146,69,259,124">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;p=160,235;i=maritime/sensor&quot;);
+}" alt="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;p=160,235;i=maritime/sensor&quot;);
+}" coords="139,253,185,322">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;p=340,96;i=maritime/buoy&quot;);
+}" alt="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;p=340,96;i=maritime/buoy&quot;);
+}" coords="325,114,359,183">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;p=460,80;i=maritime/shore&quot;);
+}" alt="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;p=460,80;i=maritime/shore&quot;);
+}" coords="441,98,487,167">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.tutorials.maritime.Step2GatewayToShore-usage.png" width="248" height="114" usemap="#ardora.tutorials.maritime.Step2GatewayToShore-usage"/>
+<map id="ardora.tutorials.maritime.Step2GatewayToShore-usage" name="ardora.tutorials.maritime.Step2GatewayToShore-usage">
+<area shape="rect" id="node1" href="ardora.tutorials.maritime.Step2GatewayToShore.html" target="_parent" title="Network Step2GatewayToShore" alt="" coords="42,6,209,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="6,81,115,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="139,81,243,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.tutorials.maritime.Step2GatewayToShore-inheritance.png" width="213" height="190" usemap="#ardora.tutorials.maritime.Step2GatewayToShore-inheritance"/>
+<map id="ardora.tutorials.maritime.Step2GatewayToShore-inheritance" name="ardora.tutorials.maritime.Step2GatewayToShore-inheritance">
+<area shape="rect" id="node1" href="ardora.tutorials.maritime.Step2GatewayToShore.html" target="_parent" title="Network Step2GatewayToShore" alt="" coords="23,81,190,109"/>
+<area shape="rect" id="node3" href="ardora.tutorials.maritime.Step3HybridOpticalAcoustic.html" target="_parent" title="Network Step3HybridOpticalAcoustic" alt="" coords="6,157,208,185"/>
+<area shape="rect" id="node2" href="ardora.tutorials.maritime.Step1AcousticLink.html" target="_parent" title="Network Step1AcousticLink" alt="" coords="37,6,177,33"/>
+</map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
    <tr>

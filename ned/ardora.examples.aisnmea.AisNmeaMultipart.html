@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisNmeaMultipart</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,138 @@
 
 <p>Pairs NMEA export with AIS measurements so a multipart report can be matched to the
 sentences received over UDP.</p>
+<img src="ardora.examples.aisnmea.AisNmeaMultipart-type.png" width="722" height="387" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem;" alt="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem;" coords="233,228,436,289">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium;" alt="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium;" coords="121,52,214,117">
+<area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="shore : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+shore: AisShoreStation {
+    mmsi = 1234500;
+    @display(&quot;i=maritime/coaststation&quot;);
+}" alt="shore : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+shore: AisShoreStation {
+    mmsi = 1234500;
+    @display(&quot;i=maritime/coaststation&quot;);
+}" coords="486,258,525,323">
+<area shape="rect" href="ardora.node.ais.AisVessel.html" title="ship[3] : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+ship[3]: AisVessel {
+    mmsi = 244001001 + index;
+    @display(&quot;i=maritime/cargo&quot;);
+}" alt="ship[3] : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+ship[3]: AisVessel {
+    mmsi = 244001001 + index;
+    @display(&quot;i=maritime/cargo&quot;);
+}" coords="666,176,720,212">
+<area shape="rect" href="ardora.applications.ais.AisNmeaRecorder.html" title="recorder : AisNmeaRecorder
+
+Converts received AIS reports to NMEA AIVDM sentences and optionally records own transmissions as...
+
+Source:
+recorder: AisNmeaRecorder {
+    stationModule = &quot;^.ship[0]&quot;;
+    recordOwnReports = false;
+}" alt="recorder : AisNmeaRecorder
+
+Converts received AIS reports to NMEA AIVDM sentences and optionally records own transmissions as...
+
+Source:
+recorder: AisNmeaRecorder {
+    stationModule = &quot;^.ship[0]&quot;;
+    recordOwnReports = false;
+}" coords="360,312,419,377">
+<area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver;" alt="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver;" coords="-16,54,80,119">
+<area shape="rect" href="ardora.applications.aisnmealive.AisNmeaUdpApp.html" title="app : AisNmeaUdpApp
+
+Sends one UDP datagram per NMEA sentence emitted by AisNmeaRecorder to the IPv4 loopback address.
+
+Source:
+app: AisNmeaUdpApp {
+    recorderModule = &quot;^.recorder&quot;;
+}" alt="app : AisNmeaUdpApp
+
+Sends one UDP datagram per NMEA sentence emitted by AisNmeaRecorder to the IPv4 loopback address.
+
+Source:
+app: AisNmeaUdpApp {
+    recorderModule = &quot;^.recorder&quot;;
+}" coords="173,179,217,244">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.emulation.transportlayer.udp.ExtLowerUdp.html" title="udp : ExtLowerUdp
+[from inet] ↗
+
+Provides UDP protocol services suitable for emulation.
+
+Source:
+udp: ExtLowerUdp;" alt="udp : ExtLowerUdp
+[from inet] ↗
+
+Provides UDP protocol services suitable for emulation.
+
+Source:
+udp: ExtLowerUdp;" coords="190,220,230,281">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.aisnmea.AisNmeaMultipart-usage.png" width="1537" height="114" usemap="#ardora.examples.aisnmea.AisNmeaMultipart-usage"/>
+<map id="ardora.examples.aisnmea.AisNmeaMultipart-usage" name="ardora.examples.aisnmea.AisNmeaMultipart-usage">
+<area shape="rect" id="node1" href="ardora.examples.aisnmea.AisNmeaMultipart.html" target="_parent" title="Network AisNmeaMultipart" alt="" coords="552,6,692,33"/>
+<area shape="rect" id="node2" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="6,81,89,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.emulation.transportlayer.udp.ExtLowerUdp.html" target="_parent" title="Simple Module ExtLowerUdp [from inet] ↗" alt="" coords="114,81,221,109"/>
+<area shape="rect" id="node4" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="245,81,369,109"/>
+<area shape="rect" id="node5" href="ardora.applications.ais.AisNmeaRecorder.html" target="_parent" title="Simple Module AisNmeaRecorder" alt="" coords="394,81,532,109"/>
+<area shape="rect" id="node6" href="ardora.applications.aisnmealive.AisNmeaUdpApp.html" target="_parent" title="Simple Module AisNmeaUdpApp" alt="" coords="556,81,688,109"/>
+<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="711,81,1031,109"/>
+<area shape="rect" id="node8" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="1056,81,1246,109"/>
+<area shape="rect" id="node9" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="1270,81,1376,109"/>
+<area shape="rect" id="node10" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="1400,81,1532,109"/>
+</map>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
    <tr>

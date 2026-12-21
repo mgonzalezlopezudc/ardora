@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>RecordedAcousticToWired</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,110 @@
 
 <p>Adds observation recording to the acoustic-to-Ethernet path. Compare gateway
 submissions with records received at the final sink.</p>
+<img src="ardora.examples.maritimegateway.RecordedAcousticToWired-type.png" width="607" height="344" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator;" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator;" coords="300,212,386,273">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium;" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium;" coords="111,52,224,117">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;i=maritime/sensor&quot;);
+}" alt="sensor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+sensor: StandardHost {
+    @display(&quot;i=maritime/sensor&quot;);
+}" coords="430,269,476,334">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;i=maritime/buoy&quot;);
+}" alt="buoy : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+buoy: StandardHost {
+    @display(&quot;i=maritime/buoy&quot;);
+}" coords="535,244,569,309">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;i=maritime/shore&quot;);
+}" alt="shore : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+shore: StandardHost {
+    @display(&quot;i=maritime/shore&quot;);
+}" coords="562,214,604,279">
+<area shape="rect" href="ardora.applications.maritime.MarineObservationRecorder.html" title="recorder : MarineObservationRecorder
+
+Records observation packet signals and independent totals for one final sink.
+
+Source:
+recorder: MarineObservationRecorder;" alt="recorder : MarineObservationRecorder
+
+Records observation packet signals and independent totals for one final sink.
+
+Source:
+recorder: MarineObservationRecorder;" coords="3,54,62,119">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.maritimegateway.RecordedAcousticToWired-usage.png" width="214" height="114" usemap="#ardora.examples.maritimegateway.RecordedAcousticToWired-usage"/>
+<map id="ardora.examples.maritimegateway.RecordedAcousticToWired-usage" name="ardora.examples.maritimegateway.RecordedAcousticToWired-usage">
+<area shape="rect" id="node1" href="ardora.examples.maritimegateway.RecordedAcousticToWired.html" target="_parent" title="Network RecordedAcousticToWired" alt="" coords="13,6,202,33"/>
+<area shape="rect" id="node2" href="ardora.applications.maritime.MarineObservationRecorder.html" target="_parent" title="Simple Module MarineObservationRecorder" alt="" coords="6,81,209,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.maritimegateway.RecordedAcousticToWired-inheritance.png" width="200" height="114" usemap="#ardora.examples.maritimegateway.RecordedAcousticToWired-inheritance"/>
+<map id="ardora.examples.maritimegateway.RecordedAcousticToWired-inheritance" name="ardora.examples.maritimegateway.RecordedAcousticToWired-inheritance">
+<area shape="rect" id="node1" href="ardora.examples.maritimegateway.RecordedAcousticToWired.html" target="_parent" title="Network RecordedAcousticToWired" alt="" coords="6,81,195,109"/>
+<area shape="rect" id="node2" href="ardora.examples.maritimegateway.AcousticToWired.html" target="_parent" title="Network AcousticToWired" alt="" coords="36,6,164,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

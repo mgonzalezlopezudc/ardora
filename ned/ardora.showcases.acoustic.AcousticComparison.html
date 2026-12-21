@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AcousticComparison</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,146 @@
 
 <p>Drives an acoustic radio pair directly to compare analytical propagation and reception
 settings without network routing.</p>
+<img src="ardora.showcases.acoustic.AcousticComparison-type.png" width="564" height="346" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=280,34;is=s&quot;);
+}" alt="radioMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+radioMedium: AcousticRadioMedium {
+    @display(&quot;p=280,34;is=s&quot;);
+}" coords="236,59,329,114">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="sourcePosition : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+sourcePosition: StationaryMobility {
+    updateDisplayString = false;
+    @display(&quot;p=165,258;is=s&quot;);
+}" alt="sourcePosition : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+sourcePosition: StationaryMobility {
+    updateDisplayString = false;
+    @display(&quot;p=165,258;is=s&quot;);
+}" coords="116,286,218,335">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="receiverPosition : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+receiverPosition: StationaryMobility {
+    updateDisplayString = false;
+    @display(&quot;p=395,258;is=s&quot;);
+}" alt="receiverPosition : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+receiverPosition: StationaryMobility {
+    updateDisplayString = false;
+    @display(&quot;p=395,258;is=s&quot;);
+}" coords="342,286,452,335">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.generic.GenericRadio.html" title="source : GenericRadio
+[from inet] ↗
+
+This radio is part of the generic radio architecture.
+
+Source:
+source: GenericRadio {
+    antenna.mobilityModule = &quot;^.^.sourcePosition&quot;;
+    @display(&quot;p=165,180;i=maritime/sensor&quot;);
+}" alt="source : GenericRadio
+[from inet] ↗
+
+This radio is part of the generic radio architecture.
+
+Source:
+source: GenericRadio {
+    antenna.mobilityModule = &quot;^.^.sourcePosition&quot;;
+    @display(&quot;p=165,180;i=maritime/sensor&quot;);
+}" coords="144,198,190,267">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.generic.GenericRadio.html" title="receiver : GenericRadio
+[from inet] ↗
+
+This radio is part of the generic radio architecture.
+
+Source:
+receiver: GenericRadio {
+    antenna.mobilityModule = &quot;^.^.receiverPosition&quot;;
+    @display(&quot;p=395,120;i=maritime/buoy&quot;);
+}" alt="receiver : GenericRadio
+[from inet] ↗
+
+This radio is part of the generic radio architecture.
+
+Source:
+receiver: GenericRadio {
+    antenna.mobilityModule = &quot;^.^.receiverPosition&quot;;
+    @display(&quot;p=395,120;i=maritime/buoy&quot;);
+}" coords="370,138,424,207">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.queueing.source.ActivePacketSource.html" title="generator : ActivePacketSource
+[from inet] ↗
+
+An active packet source which pushes packets into the connected module.
+
+Source:
+generator: ActivePacketSource {
+    @display(&quot;p=68,180;is=s&quot;);
+}" alt="generator : ActivePacketSource
+[from inet] ↗
+
+An active packet source which pushes packets into the connected module.
+
+Source:
+generator: ActivePacketSource {
+    @display(&quot;p=68,180;is=s&quot;);
+}" coords="36,208,104,257">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.queueing.sink.PassivePacketSink.html" title="sink : PassivePacketSink
+[from inet] ↗
+
+A passive packet sink which is pushed with packets by the connected packet producer.
+
+Source:
+sink: PassivePacketSink {
+    @display(&quot;p=492,120;is=s&quot;);
+}" alt="sink : PassivePacketSink
+[from inet] ↗
+
+A passive packet sink which is pushed with packets by the connected packet producer.
+
+Source:
+sink: PassivePacketSink {
+    @display(&quot;p=492,120;is=s&quot;);
+}" coords="480,148,510,197">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.acoustic.AcousticComparison-usage.png" width="944" height="114" usemap="#ardora.showcases.acoustic.AcousticComparison-usage"/>
+<map id="ardora.showcases.acoustic.AcousticComparison-usage" name="ardora.showcases.acoustic.AcousticComparison-usage">
+<area shape="rect" id="node1" href="ardora.showcases.acoustic.AcousticComparison.html" target="_parent" title="Network AcousticComparison" alt="" coords="420,6,574,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.queueing.source.ActivePacketSource.html" target="_parent" title="Simple Module ActivePacketSource [from inet] ↗" alt="" coords="6,81,154,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="178,81,344,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="368,81,477,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="501,81,642,109"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/neddoc/inet.queueing.sink.PassivePacketSink.html" target="_parent" title="Simple Module PassivePacketSink [from inet] ↗" alt="" coords="667,81,807,109"/>
+<area shape="rect" id="node7" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="832,81,938,109"/>
+</map>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
    <tr>

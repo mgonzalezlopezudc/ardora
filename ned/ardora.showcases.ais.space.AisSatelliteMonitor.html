@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisSatelliteMonitor</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -68,6 +73,92 @@
 </span><div style="clear: both;"/>
 
 <p>The marker enables WGS84 visibility checks in <a title="ardora.physicallayer.wireless.vdes.VdeSatellitePathLoss" href="ardora.physicallayer.wireless.vdes.VdeSatellitePathLoss.html">VdeSatellitePathLoss</a>.</p>
+<img src="ardora.showcases.ais.space.AisSatelliteMonitor-type.png" width="504" height="496" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=100,100;is=s&quot;);
+}" alt="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=100,100;is=s&quot;);
+}" coords="74,128,130,177">
+<area shape="rect" href="ardora.applications.ais.AisReporting.html" title="reporting : AisReporting
+
+Builds AIS reports from vessel identity and current motion.
+
+Source:
+reporting: AisReporting {
+    mmsi = parent.mmsi;
+    mobilityModule = &quot;^.mobility&quot;;
+    geographicCoordinateSystemModule = &quot;&quot;;
+    @display(&quot;p=320,85&quot;);
+}" alt="reporting : AisReporting
+
+Builds AIS reports from vessel identity and current motion.
+
+Source:
+reporting: AisReporting {
+    mmsi = parent.mmsi;
+    mobilityModule = &quot;^.mobility&quot;;
+    geographicCoordinateSystemModule = &quot;&quot;;
+    @display(&quot;p=320,85&quot;);
+}" coords="290,103,355,172">
+<area shape="rect" href="ardora.linklayer.ais.AisMac.html" title="mac : AisMac
+
+Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
+
+Source:
+mac: AisMac {
+    profile = &quot;scripted&quot;;
+    @display(&quot;p=320,225&quot;);
+}" alt="mac : AisMac
+
+Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
+
+Source:
+mac: AisMac {
+    profile = &quot;scripted&quot;;
+    @display(&quot;p=320,225&quot;);
+}" coords="300,243,348,312">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
+
+Connects one transmitter and two listening radios to the AIS MAC.
+
+Source:
+radio: AisRadioPort {
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = &quot;^.^.^.radioMedium&quot;;
+    @display(&quot;p=320,365&quot;);
+}" alt="radio : AisRadioPort
+
+Connects one transmitter and two listening radios to the AIS MAC.
+
+Source:
+radio: AisRadioPort {
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = &quot;^.^.^.radioMedium&quot;;
+    @display(&quot;p=320,365&quot;);
+}" coords="302,385,346,450">
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.space.AisSatelliteMonitor-inheritance.png" width="160" height="114" usemap="#ardora.showcases.ais.space.AisSatelliteMonitor-inheritance"/>
+<map id="ardora.showcases.ais.space.AisSatelliteMonitor-inheritance" name="ardora.showcases.ais.space.AisSatelliteMonitor-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" target="_parent" title="Compound Module AisSatelliteMonitor" alt="" coords="8,81,153,109"/>
+<area shape="rect" id="node2" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="6,6,155,33"/>
+</map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
    <tr>

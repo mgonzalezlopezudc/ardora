@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisPhyShowcase</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,126 @@
 
 <p>Sends AIS frames toward a monitoring station. Enable the second transmitter to compare
 reception with and without overlapping traffic.</p>
+<img src="ardora.showcases.ais.phy.AisPhyShowcase-type.png" width="604" height="293" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+    parameters:
+        sceneLatitude = 52deg;
+        sceneLongitude = 4.5deg;
+        @display(&quot;p=300,215;is=vs&quot;);
+}" alt="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+    parameters:
+        sceneLatitude = 52deg;
+        sceneLongitude = 4.5deg;
+        @display(&quot;p=300,215;is=vs&quot;);
+}" coords="201,247,404,288">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    parameters:
+        @display(&quot;p=107,215;is=vs&quot;);
+}" alt="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    parameters:
+        @display(&quot;p=107,215;is=vs&quot;);
+}" coords="63,245,156,290">
+<area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="source : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+source: AisShoreStation {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation,#8ae0fc,35&quot;);
+}" alt="source : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+source: AisShoreStation {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation,#8ae0fc,35&quot;);
+}" coords="253,139,299,204">
+<area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="interferer : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+interferer: AisShoreStation if hasInterferer {
+    parameters:
+        mmsi = 1234501;
+        @display(&quot;i=maritime/coaststation,#ffb362,35&quot;);
+}" alt="interferer : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+interferer: AisShoreStation if hasInterferer {
+    parameters:
+        mmsi = 1234501;
+        @display(&quot;i=maritime/coaststation,#ffb362,35&quot;);
+}" coords="118,60,183,125">
+<area shape="rect" href="ardora.showcases.ais.phy.AisPhyMonitor.html" title="monitor : AisPhyMonitor
+
+A shore receiver which listens on both AIS channels without scheduling transmissions.
+
+Source:
+monitor: AisPhyMonitor;" alt="monitor : AisPhyMonitor
+
+A shore receiver which listens on both AIS channels without scheduling transmissions.
+
+Source:
+monitor: AisPhyMonitor;" coords="370,179,426,244">
+<area shape="rect" href="ardora.showcases.ais.phy.AisPhyVisualization.html" title="visualizer : AisPhyVisualization
+
+Displays radio activity and report counts for the AIS reception experiment.
+
+Source:
+visualizer: AisPhyVisualization {
+    parameters:
+        @display(&quot;p=505,215;i=block/app;is=vs&quot;);
+}" alt="visualizer : AisPhyVisualization
+
+Displays radio activity and report counts for the AIS reception experiment.
+
+Source:
+visualizer: AisPhyVisualization {
+    parameters:
+        @display(&quot;p=505,215;i=block/app;is=vs&quot;);
+}" coords="475,247,539,288">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.phy.AisPhyShowcase-usage.png" width="947" height="114" usemap="#ardora.showcases.ais.phy.AisPhyShowcase-usage"/>
+<map id="ardora.showcases.ais.phy.AisPhyShowcase-usage" name="ardora.showcases.ais.phy.AisPhyShowcase-usage">
+<area shape="rect" id="node1" href="ardora.showcases.ais.phy.AisPhyShowcase.html" target="_parent" title="Network AisPhyShowcase" alt="" coords="388,6,518,33"/>
+<area shape="rect" id="node2" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="6,81,130,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.ais.phy.AisPhyMonitor.html" target="_parent" title="Compound Module AisPhyMonitor" alt="" coords="154,81,269,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="293,81,613,109"/>
+<area shape="rect" id="node5" href="ardora.showcases.ais.phy.AisPhyVisualization.html" target="_parent" title="Compound Module AisPhyVisualization" alt="" coords="637,81,786,109"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="810,81,941,109"/>
+</map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>

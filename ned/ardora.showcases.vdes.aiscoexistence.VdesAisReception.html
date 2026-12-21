@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>VdesAisReception</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -68,6 +73,150 @@
 </span><div style="clear: both;"/>
 
 <p>Record AIS receptions at a vessel while it uses the other VDES services.</p>
+<img src="ardora.showcases.vdes.aiscoexistence.VdesAisReception-type.png" width="800" height="461" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+    sceneLatitude = 52deg;
+    sceneLongitude = 4.5deg;
+    @display(&quot;p=335,35&quot;);
+}" alt="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+    sceneLatitude = 52deg;
+    sceneLongitude = 4.5deg;
+    @display(&quot;p=335,35&quot;);
+}" coords="191,50,394,115">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" title="radioMedium : VdesRadioMedium
+
+Provides a shared VHF medium for AIS, ASM and VDE.
+
+Source:
+radioMedium: VdesRadioMedium {
+    @display(&quot;p=150,35&quot;);
+}" alt="radioMedium : VdesRadioMedium
+
+Provides a shared VHF medium for AIS, ASM and VDE.
+
+Source:
+radioMedium: VdesRadioMedium {
+    @display(&quot;p=150,35&quot;);
+}" coords="85,48,178,117">
+<area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+shore: VdesShoreStation {
+    mmsi = 244000001;
+    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
+}" alt="shore : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+shore: VdesShoreStation {
+    mmsi = 244000001;
+    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
+}" coords="190,139,229,208">
+<area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship[fleetSize] : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship[fleetSize]: VdesVessel {
+    mmsi = 244001001 + index;
+    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
+}" alt="ship[fleetSize] : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship[fleetSize]: VdesVessel {
+    mmsi = 244001001 + index;
+    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
+}" coords="213,288,309,328">
+<area shape="rect" href="ardora.node.ais.AisVessel.html" title="legacy : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+legacy: AisVessel if hasLegacyVessel {
+    mmsi = 244001900;
+    @display(&quot;p=195,345;i=maritime/fishing&quot;);
+}" alt="legacy : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+legacy: AisVessel if hasLegacyVessel {
+    mmsi = 244001900;
+    @display(&quot;p=195,345;i=maritime/fishing&quot;);
+}" coords="143,328,201,373">
+<area shape="rect" href="ardora.node.ais.AisVessel.html" title="hidden : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+hidden: AisVessel if hiddenPair {
+    mmsi = 244001901;
+    @display(&quot;p=520,235;i=maritime/cargo&quot;);
+}" alt="hidden : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+hidden: AisVessel if hiddenPair {
+    mmsi = 244001901;
+    @display(&quot;p=520,235;i=maritime/cargo&quot;);
+}" coords="425,236,483,276">
+<area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver {
+    includeVdes = true;
+    receivers = &quot;ship[0]&quot;;
+    trackingSources = &quot;legacy&quot;;
+    @display(&quot;p=485,35;is=s&quot;);
+}" alt="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver {
+    includeVdes = true;
+    receivers = &quot;ship[0]&quot;;
+    trackingSources = &quot;legacy&quot;;
+    @display(&quot;p=485,35;is=s&quot;);
+}" coords="373,55,469,110">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.vdes.aiscoexistence.VdesAisReception-usage.png" width="309" height="114" usemap="#ardora.showcases.vdes.aiscoexistence.VdesAisReception-usage"/>
+<map id="ardora.showcases.vdes.aiscoexistence.VdesAisReception-usage" name="ardora.showcases.vdes.aiscoexistence.VdesAisReception-usage">
+<area shape="rect" id="node1" href="ardora.showcases.vdes.aiscoexistence.VdesAisReception.html" target="_parent" title="Network VdesAisReception" alt="" coords="58,6,196,33"/>
+<area shape="rect" id="node2" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="6,81,89,109"/>
+<area shape="rect" id="node3" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="113,81,304,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.vdes.aiscoexistence.VdesAisReception-inheritance.png" width="149" height="114" usemap="#ardora.showcases.vdes.aiscoexistence.VdesAisReception-inheritance"/>
+<map id="ardora.showcases.vdes.aiscoexistence.VdesAisReception-inheritance" name="ardora.showcases.vdes.aiscoexistence.VdesAisReception-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.vdes.aiscoexistence.VdesAisReception.html" target="_parent" title="Network VdesAisReception" alt="" coords="6,81,144,109"/>
+<area shape="rect" id="node2" href="ardora.examples.vdes.VdesHarbor.html" target="_parent" title="Network VdesHarbor" alt="" coords="26,6,123,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

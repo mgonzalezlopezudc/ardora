@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>VdesVessel</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -71,6 +76,404 @@
 Enable each VDE service before adding its application. For each enabled application
 set the corresponding submodule typename. Use a common UTC epoch across all
 participating stations.</p>
+<img src="ardora.node.vdes.VdesVessel-type.png" width="801" height="429" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html" title="status : NodeStatus
+[from inet] ↗
+
+Keeps track of the status of the network node (up, down, etc.) for other modules, and also displays...
+
+Source:
+status: NodeStatus {
+    @display(&quot;p=100,80;is=s&quot;);
+}" alt="status : NodeStatus
+[from inet] ↗
+
+Keeps track of the status of the network node (up, down, etc.) for other modules, and also displays...
+
+Source:
+status: NodeStatus {
+    @display(&quot;p=100,80;is=s&quot;);
+}" coords="55,87,96,136">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.power.contract.IEnergyStorage.html" title="energyStorage : like IEnergyStorage
+
+IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
+
+Source:
+energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot; {
+    @display(&quot;p=100,240;is=s&quot;);
+}" alt="energyStorage : like IEnergyStorage
+
+IEnergyStorage [from inet] ↗: The energy storage models describe devices that absorb energy produced by generators, and provide...
+
+Source:
+energyStorage: &lt;default(&quot;&quot;)&gt; like IEnergyStorage if typename != &quot;&quot; {
+    @display(&quot;p=100,240;is=s&quot;);
+}" coords="25,205,125,254">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=100,160;is=s&quot;);
+}" alt="mobility : like IMobility
+
+StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
+
+IMobility [from inet] ↗: The module interface for mobility models.
+
+Source:
+mobility: &lt;default(&quot;StationaryMobility&quot;)&gt; like IMobility {
+    @display(&quot;p=100,160;is=s&quot;);
+}" coords="47,146,103,195">
+<area shape="rect" href="ardora.linklayer.vdes.VdesTransmissionCoordinator.html" title="coordinator : VdesTransmissionCoordinator
+
+Coordinates AIS, ASM and VDE transmitters on one station.
+
+Source:
+coordinator: VdesTransmissionCoordinator {
+    asmMacModule = default(&quot;^.asmMac&quot;);
+    terMacModule = parent.enableTer ? &quot;^.terMac&quot; : &quot;&quot;;
+    satMacModule = parent.enableSat ? &quot;^.satMac&quot; : &quot;&quot;;
+    historyRetention = default(parent.enableSat ? 2400ms : 134ms);
+    @display(&quot;p=100,340;is=s&quot;);
+}" alt="coordinator : VdesTransmissionCoordinator
+
+Coordinates AIS, ASM and VDE transmitters on one station.
+
+Source:
+coordinator: VdesTransmissionCoordinator {
+    asmMacModule = default(&quot;^.asmMac&quot;);
+    terMacModule = parent.enableTer ? &quot;^.terMac&quot; : &quot;&quot;;
+    satMacModule = parent.enableSat ? &quot;^.satMac&quot; : &quot;&quot;;
+    historyRetention = default(parent.enableSat ? 2400ms : 134ms);
+    @display(&quot;p=100,340;is=s&quot;);
+}" coords="35,275,116,330">
+<area shape="rect" href="ardora.applications.ais.AisReporting.html" title="reporting : AisReporting
+
+Builds AIS reports from vessel identity and current motion.
+
+Source:
+reporting: AisReporting {
+    mobilityModule = &quot;^.mobility&quot;;
+    geographicCoordinateSystemModule = parent.geographicCoordinateSystemModule;
+    mmsi = parent.mmsi;
+    utcEpoch = parent.utcEpochSeconds * 1s;
+    @display(&quot;p=260,65&quot;);
+}" alt="reporting : AisReporting
+
+Builds AIS reports from vessel identity and current motion.
+
+Source:
+reporting: AisReporting {
+    mobilityModule = &quot;^.mobility&quot;;
+    geographicCoordinateSystemModule = parent.geographicCoordinateSystemModule;
+    mmsi = parent.mmsi;
+    utcEpoch = parent.utcEpochSeconds * 1s;
+    @display(&quot;p=260,65&quot;);
+}" coords="161,65,226,134">
+<area shape="rect" href="ardora.applications.ais.AisVesselTracker.html" title="tracker : AisVesselTracker
+
+Tracks vessels using reports decoded at this station.
+
+Source:
+tracker: AisVesselTracker if enableTracker {
+    @display(&quot;p=260,135&quot;);
+}" alt="tracker : AisVesselTracker
+
+Tracks vessels using reports decoded at this station.
+
+Source:
+tracker: AisVesselTracker if enableTracker {
+    @display(&quot;p=260,135&quot;);
+}" coords="169,117,219,186">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="aisApp : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+aisApp: &lt;default(&quot;&quot;)&gt; like IApp if hasAisApp {
+    @display(&quot;p=390,95&quot;);
+}" alt="aisApp : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+aisApp: &lt;default(&quot;&quot;)&gt; like IApp if hasAisApp {
+    @display(&quot;p=390,95&quot;);
+}" coords="266,90,313,155">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="asmApp : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+asmApp: &lt;default(&quot;&quot;)&gt; like IApp if hasAsmApp {
+    @display(&quot;p=580,95&quot;);
+}" alt="asmApp : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+asmApp: &lt;default(&quot;&quot;)&gt; like IApp if hasAsmApp {
+    @display(&quot;p=580,95&quot;);
+}" coords="402,90,458,155">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="terApp : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+terApp: &lt;default(&quot;&quot;)&gt; like IApp if enableTer && hasTerApp {
+    @display(&quot;p=770,95&quot;);
+}" alt="terApp : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+terApp: &lt;default(&quot;&quot;)&gt; like IApp if enableTer && hasTerApp {
+    @display(&quot;p=770,95&quot;);
+}" coords="547,90,594,155">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" title="satApp : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+satApp: &lt;default(&quot;&quot;)&gt; like IApp if enableSat && hasSatApp {
+    @display(&quot;p=960,95&quot;);
+}" alt="satApp : like IApp
+
+IApp [from inet] ↗: Generic application interface.
+
+Source:
+satApp: &lt;default(&quot;&quot;)&gt; like IApp if enableSat && hasSatApp {
+    @display(&quot;p=960,95&quot;);
+}" coords="687,90,734,155">
+<area shape="rect" href="ardora.linklayer.ais.AisMac.html" title="aisMac : AisMac
+
+Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
+
+Source:
+aisMac: AisMac {
+    profile = parent.aisProfile;
+    utcEpoch = parent.utcEpochSeconds * 1s;
+    transmissionCoordinatorModule = default(&quot;^.coordinator&quot;);
+    @display(&quot;p=390,260&quot;);
+}" alt="aisMac : AisMac
+
+Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
+
+Source:
+aisMac: AisMac {
+    profile = parent.aisProfile;
+    utcEpoch = parent.utcEpochSeconds * 1s;
+    transmissionCoordinatorModule = default(&quot;^.coordinator&quot;);
+    @display(&quot;p=390,260&quot;);
+}" coords="266,209,315,278">
+<area shape="rect" href="ardora.linklayer.vdes.asm.AsmMac.html" title="asmMac : AsmMac
+
+Schedules application-specific messages on the enabled ASM channels.
+
+Source:
+asmMac: AsmMac {
+    sourceId = parent.mmsi;
+    shore = parent.aisProfile == &quot;shore&quot;;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    radioPortModule = &quot;^.asmRadio&quot;;
+    reportingModule = default(&quot;^.reporting&quot;);
+    transmissionCoordinatorModule = &quot;^.coordinator&quot;;
+    @display(&quot;p=580,260&quot;);
+}" alt="asmMac : AsmMac
+
+Schedules application-specific messages on the enabled ASM channels.
+
+Source:
+asmMac: AsmMac {
+    sourceId = parent.mmsi;
+    shore = parent.aisProfile == &quot;shore&quot;;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    radioPortModule = &quot;^.asmRadio&quot;;
+    reportingModule = default(&quot;^.reporting&quot;);
+    transmissionCoordinatorModule = &quot;^.coordinator&quot;;
+    @display(&quot;p=580,260&quot;);
+}" coords="402,209,459,278">
+<area shape="rect" href="ardora.linklayer.vdes.ter.VdeTerMac.html" title="terMac : VdeTerMac
+
+Runs the terrestrial VDE service at a ship or shore station.
+
+Source:
+terMac: VdeTerMac if enableTer {
+    parameters:
+        role = parent.aisProfile == &quot;shore&quot; ? &quot;shore&quot; : &quot;ship&quot;;
+        stationId = parent.mmsi;
+        utcEpochSeconds = parent.utcEpochSeconds;
+        reportingModule = default(&quot;^.reporting&quot;);
+        transmissionCoordinatorModule = &quot;^.coordina..." alt="terMac : VdeTerMac
+
+Runs the terrestrial VDE service at a ship or shore station.
+
+Source:
+terMac: VdeTerMac if enableTer {
+    parameters:
+        role = parent.aisProfile == &quot;shore&quot; ? &quot;shore&quot; : &quot;ship&quot;;
+        stationId = parent.mmsi;
+        utcEpochSeconds = parent.utcEpochSeconds;
+        reportingModule = default(&quot;^.reporting&quot;);
+        transmissionCoordinatorModule = &quot;^.coordina..." coords="547,209,596,278">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
+
+Connects one transmitter and two listening radios to the AIS MAC.
+
+Source:
+radio: AisRadioPort {
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = parent.radioMediumModule;
+    receptionModel = parent.aisReceptionModel;
+    receiverRadioType = &quot;VdesCoSiteRadio&quot;;
+    receiver[*].transmissionCoordinatorModule = &quot;^.^.coordinator&quot;;
+    receiver[*].vdesService =..." alt="radio : AisRadioPort
+
+Connects one transmitter and two listening radios to the AIS MAC.
+
+Source:
+radio: AisRadioPort {
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = parent.radioMediumModule;
+    receptionModel = parent.aisReceptionModel;
+    receiverRadioType = &quot;VdesCoSiteRadio&quot;;
+    receiver[*].transmissionCoordinatorModule = &quot;^.^.coordinator&quot;;
+    receiver[*].vdesService =..." coords="265,333,313,398">
+<area shape="rect" href="ardora.linklayer.vdes.sat.VdeSatMac.html" title="satMac : VdeSatMac
+
+Models satellite and vessel access to satellite VDE.
+
+Source:
+satMac: VdeSatMac if enableSat {
+    utcEpochSeconds = parent.utcEpochSeconds;
+    stationId = parent.mmsi;
+    radioPortModule = &quot;^.satRadio&quot;;
+    transmissionCoordinatorModule = &quot;^.coordinator&quot;;
+    enableSharing = parent.enableSatSharing;
+    @display(&quot;p=960,260&quot;);
+}" alt="satMac : VdeSatMac
+
+Models satellite and vessel access to satellite VDE.
+
+Source:
+satMac: VdeSatMac if enableSat {
+    utcEpochSeconds = parent.utcEpochSeconds;
+    stationId = parent.mmsi;
+    radioPortModule = &quot;^.satRadio&quot;;
+    transmissionCoordinatorModule = &quot;^.coordinator&quot;;
+    enableSharing = parent.enableSatSharing;
+    @display(&quot;p=960,260&quot;);
+}" coords="686,209,736,278">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html" title="satRadio : VdeSatRadioPort
+
+Selects uplink or downlink listening frequencies according to the station role.
+
+Source:
+satRadio: VdeSatRadioPort if enableSat {
+    satellite = false;
+    enableSharing = parent.enableSatSharing;
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = parent.radioMediumModule;
+    receiverRadioType = &quot;VdesCoSiteRadio&quot;;
+    receiver.transmissionCoordinatorModule = &quot;^.^.coordi..." alt="satRadio : VdeSatRadioPort
+
+Selects uplink or downlink listening frequencies according to the station role.
+
+Source:
+satRadio: VdeSatRadioPort if enableSat {
+    satellite = false;
+    enableSharing = parent.enableSatSharing;
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = parent.radioMediumModule;
+    receiverRadioType = &quot;VdesCoSiteRadio&quot;;
+    receiver.transmissionCoordinatorModule = &quot;^.^.coordi..." coords="681,333,740,398">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.AsmRadioPort.html" title="asmRadio : AsmRadioPort
+
+Connects the ASM MAC to a transmitter and two receivers, one for each ASM channel.
+
+Source:
+asmRadio: AsmRadioPort {
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = parent.radioMediumModule;
+    receiverRadioType = &quot;VdesCoSiteRadio&quot;;
+    receiver[*].transmissionCoordinatorModule = &quot;^.^.coordinator&quot;;
+    receiver[*].vdesService = 1;
+    @display(&quot;p=580,425&quot;);
+}" alt="asmRadio : AsmRadioPort
+
+Connects the ASM MAC to a transmitter and two receivers, one for each ASM channel.
+
+Source:
+asmRadio: AsmRadioPort {
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = parent.radioMediumModule;
+    receiverRadioType = &quot;VdesCoSiteRadio&quot;;
+    receiver[*].transmissionCoordinatorModule = &quot;^.^.coordinator&quot;;
+    receiver[*].vdesService = 1;
+    @display(&quot;p=580,425&quot;);
+}" coords="396,333,464,398">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html" title="terRadio : VdeTerRadioPort
+
+Connects a terrestrial VDE transmitter and four listening paths to the MAC.
+
+Source:
+terRadio: VdeTerRadioPort if enableTer {
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = parent.radioMediumModule;
+    transmissionCoordinatorModule = &quot;^.^.coordinator&quot;;
+    @display(&quot;p=770,425&quot;);
+}" alt="terRadio : VdeTerRadioPort
+
+Connects a terrestrial VDE transmitter and four listening paths to the MAC.
+
+Source:
+terRadio: VdeTerRadioPort if enableTer {
+    mobilityModule = &quot;^.^.^.mobility&quot;;
+    radioMediumModule = parent.radioMediumModule;
+    transmissionCoordinatorModule = &quot;^.^.coordinator&quot;;
+    @display(&quot;p=770,425&quot;);
+}" coords="541,333,599,398">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.node.vdes.VdesVessel-usage.png" width="2109" height="190" usemap="#ardora.node.vdes.VdesVessel-usage"/>
+<map id="ardora.node.vdes.VdesVessel-usage" name="ardora.node.vdes.VdesVessel-usage">
+<area shape="rect" id="node1" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="1004,81,1099,109"/>
+<area shape="rect" id="node2" href="ardora.linklayer.vdes.sat.VdeSatMac.html" target="_parent" title="Simple Module VdeSatMac" alt="" coords="6,157,100,185"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html" target="_parent" title="Compound Module VdeTerRadioPort" alt="" coords="125,157,253,185"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html" target="_parent" title="Compound Module VdeSatRadioPort" alt="" coords="277,157,407,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.common.lifecycle.NodeStatus.html" target="_parent" title="Simple Module NodeStatus [from inet] ↗" alt="" coords="431,157,528,185"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.vdes.AsmRadioPort.html" target="_parent" title="Compound Module AsmRadioPort" alt="" coords="552,157,665,185"/>
+<area shape="rect" id="node7" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="690,157,762,185"/>
+<area shape="rect" id="node8" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="786,157,893,185"/>
+<area shape="rect" id="node9" href="ardora.linklayer.vdes.ter.VdeTerMac.html" target="_parent" title="Simple Module VdeTerMac" alt="" coords="917,157,1010,185"/>
+<area shape="rect" id="node10" href="ardora.linklayer.vdes.VdesTransmissionCoordinator.html" target="_parent" title="Simple Module VdesTransmissionCoordinator" alt="" coords="1034,157,1248,185"/>
+<area shape="rect" id="node11" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="1273,157,1377,185"/>
+<area shape="rect" id="node12" href="ardora.applications.ais.AisVesselTracker.html" target="_parent" title="Simple Module AisVesselTracker" alt="" coords="1401,157,1531,185"/>
+<area shape="rect" id="node13" href="ardora.linklayer.vdes.asm.AsmMac.html" target="_parent" title="Simple Module AsmMac" alt="" coords="1555,157,1633,185"/>
+<area shape="rect" id="node14" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="1657,157,1761,185"/>
+<area shape="rect" id="node15" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="1786,157,1864,185"/>
+<area shape="rect" id="node16" href="https://inet.omnetpp.org/docs/neddoc/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="1887,157,1959,185"/>
+<area shape="rect" id="node17" href="https://inet.omnetpp.org/docs/neddoc/inet.power.contract.IEnergyStorage.html" target="_parent" title="Module Interface IEnergyStorage [from inet] ↗" alt="" coords="1983,157,2104,185"/>
+<area shape="rect" id="node18" href="ardora.examples.maritimegatewayvde.AcousticToVdeTer.html" target="_parent" title="Network AcousticToVdeTer" alt="" coords="844,6,979,33"/>
+<area shape="rect" id="node19" href="ardora.examples.vdes.VdesHarbor.html" target="_parent" title="Network VdesHarbor" alt="" coords="1003,6,1100,33"/>
+<area shape="rect" id="node20" href="ardora.examples.vdes.VdesSatelliteHarbor.html" target="_parent" title="Network VdesSatelliteHarbor" alt="" coords="1124,6,1275,33"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.node.vdes.VdesVessel-inheritance.png" width="466" height="114" usemap="#ardora.node.vdes.VdesVessel-inheritance"/>
+<map id="ardora.node.vdes.VdesVessel-inheritance" name="ardora.node.vdes.VdesVessel-inheritance">
+<area shape="rect" id="node1" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="179,6,274,33"/>
+<area shape="rect" id="node2" href="ardora.showcases.maritimegatewayvde.adaptive.AdaptiveVessel.html" target="_parent" title="Compound Module AdaptiveVessel" alt="" coords="6,81,127,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.vdes.constellation.ConstellationVessel.html" target="_parent" title="Compound Module ConstellationVessel" alt="" coords="152,81,301,109"/>
+<area shape="rect" id="node4" href="ardora.node.vdes.VdesShoreStation.html" target="_parent" title="Compound Module VdesShoreStation" alt="" coords="325,81,461,109"/>
+</map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
    <tr>

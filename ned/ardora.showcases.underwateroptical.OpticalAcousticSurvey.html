@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>OpticalAcousticSurvey</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,106 @@
 
 <p>Adds an acoustic path to the optical survey so the source can select between two
 underwater interfaces.</p>
+<img src="ardora.showcases.underwateroptical.OpticalAcousticSurvey-type.png" width="584" height="366" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=75,30;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=75,30;is=s&quot;);
+}" coords="34,58,120,107">
+<area shape="rect" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" title="radioMedium : OpticalRadioMedium
+
+Combines constant-speed propagation through water and directional optical path loss.
+
+Source:
+radioMedium: OpticalRadioMedium {
+    @display(&quot;p=395,30;is=s&quot;);
+}" alt="radioMedium : OpticalRadioMedium
+
+Combines constant-speed propagation through water and directional optical path loss.
+
+Source:
+radioMedium: OpticalRadioMedium {
+    @display(&quot;p=395,30;is=s&quot;);
+}" coords="351,55,444,110">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="surveyor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+surveyor: StandardHost {
+    @display(&quot;p=155,132;i=maritime/auv&quot;);
+}" alt="surveyor : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+surveyor: StandardHost {
+    @display(&quot;p=155,132;i=maritime/auv&quot;);
+}" coords="128,162,188,207">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="logger : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+logger: StandardHost {
+    @display(&quot;p=385,232;i=maritime/sensor&quot;);
+}" alt="logger : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+logger: StandardHost {
+    @display(&quot;p=385,232;i=maritime/sensor&quot;);
+}" coords="365,250,410,319">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=505,30;is=s&quot;);
+}" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=505,30;is=s&quot;);
+}" coords="451,55,564,110">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.underwateroptical.OpticalAcousticSurvey-usage.png" width="178" height="114" usemap="#ardora.showcases.underwateroptical.OpticalAcousticSurvey-usage"/>
+<map id="ardora.showcases.underwateroptical.OpticalAcousticSurvey-usage" name="ardora.showcases.underwateroptical.OpticalAcousticSurvey-usage">
+<area shape="rect" id="node1" href="ardora.showcases.underwateroptical.OpticalAcousticSurvey.html" target="_parent" title="Network OpticalAcousticSurvey" alt="" coords="6,6,173,33"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.underwateroptical.OpticalAcousticSurvey-inheritance.png" width="178" height="190" usemap="#ardora.showcases.underwateroptical.OpticalAcousticSurvey-inheritance"/>
+<map id="ardora.showcases.underwateroptical.OpticalAcousticSurvey-inheritance" name="ardora.showcases.underwateroptical.OpticalAcousticSurvey-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.underwateroptical.OpticalAcousticSurvey.html" target="_parent" title="Network OpticalAcousticSurvey" alt="" coords="6,81,173,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.underwateroptical.ThreeBearerSurvey.html" target="_parent" title="Network ThreeBearerSurvey" alt="" coords="16,157,162,185"/>
+<area shape="rect" id="node2" href="ardora.examples.underwateroptical.OpticalSurvey.html" target="_parent" title="Network OpticalSurvey" alt="" coords="33,6,145,33"/>
+</map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
    <tr>

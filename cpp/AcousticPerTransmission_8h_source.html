@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/physicallayer/wireless/acousticper/AcousticPerTransmission.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -103,7 +106,7 @@ $(function(){initNavTree('AcousticPerTransmission_8h_source.html','',''); });
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet_1_1physicallayer.html">inet::physicallayer</a> {</div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
 <div class="foldopen" id="foldopen00018" data-start="{" data-end="};">
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html">   18</a></span><span class="keyword">class </span>INET_API <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#af3e3872bf3d7326e563f85bdd01da0ee">AcousticPerTransmission</a> : <span class="keyword">public</span> GenericTransmission</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html">   18</a></span><span class="keyword">class </span>INET_API <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#af3e3872bf3d7326e563f85bdd01da0ee">AcousticPerTransmission</a> : <span class="keyword">public</span> <a class="code hl_class" href="classGenericTransmission.html">GenericTransmission</a></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>{</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>  <span class="keyword">private</span>:</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="keyword">const</span> std::string profileId;</div>
@@ -113,7 +116,7 @@ $(function(){initNavTree('AcousticPerTransmission_8h_source.html','',''); });
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>    <span class="keyword">template</span>&lt;<span class="keyword">typename</span>... Args&gt;</div>
 <div class="foldopen" id="foldopen00026" data-start="{" data-end="}">
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#af3e3872bf3d7326e563f85bdd01da0ee">   26</a></span>    <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#af3e3872bf3d7326e563f85bdd01da0ee">AcousticPerTransmission</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *profile, b length, Args&amp;&amp;... args) :</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        GenericTransmission(std::forward&lt;Args&gt;(args)...), profileId(profile), payloadLength(length) {}</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        <a class="code hl_class" href="classGenericTransmission.html">GenericTransmission</a>(std::forward&lt;Args&gt;(args)...), profileId(profile), payloadLength(length) {}</div>
 </div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#adf47a54947ae8ac1066ed022cb1ca33b">   28</a></span>    <span class="keyword">const</span> std::string&amp; <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#adf47a54947ae8ac1066ed022cb1ca33b">getProfileId</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> profileId; }</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#ae9e5db8872ba84bb9a70b9213b905d50">   29</a></span>    b <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#ae9e5db8872ba84bb9a70b9213b905d50">getPayloadLength</a>()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> payloadLength; }</div>
@@ -123,6 +126,7 @@ $(function(){initNavTree('AcousticPerTransmission_8h_source.html','',''); });
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>} <span class="comment">// namespace inet::physicallayer</span></div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassGenericTransmission_html"><div class="ttname"><a href="classGenericTransmission.html">GenericTransmission</a></div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AcousticPerTransmission_html_adf47a54947ae8ac1066ed022cb1ca33b"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#adf47a54947ae8ac1066ed022cb1ca33b">inet::physicallayer::AcousticPerTransmission::getProfileId</a></div><div class="ttdeci">const std::string &amp; getProfileId() const</div><div class="ttdef"><b>Definition</b> AcousticPerTransmission.h:28</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AcousticPerTransmission_html_ae9e5db8872ba84bb9a70b9213b905d50"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#ae9e5db8872ba84bb9a70b9213b905d50">inet::physicallayer::AcousticPerTransmission::getPayloadLength</a></div><div class="ttdeci">b getPayloadLength() const</div><div class="ttdef"><b>Definition</b> AcousticPerTransmission.h:29</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AcousticPerTransmission_html_af3e3872bf3d7326e563f85bdd01da0ee"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AcousticPerTransmission.html#af3e3872bf3d7326e563f85bdd01da0ee">inet::physicallayer::AcousticPerTransmission::AcousticPerTransmission</a></div><div class="ttdeci">AcousticPerTransmission(const char *profile, b length, Args &amp;&amp;... args)</div><div class="ttdef"><b>Definition</b> AcousticPerTransmission.h:26</div></div>

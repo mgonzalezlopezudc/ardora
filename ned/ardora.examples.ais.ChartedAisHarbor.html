@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>ChartedAisHarbor</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,144 @@
 
 <p>Adds a chart view to the AIS harbor so the reported vessel motion can be inspected
 against the scene.</p>
+<img src="ardora.examples.ais.ChartedAisHarbor-type.png" width="800" height="470" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
+
+Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
+
+Source:
+geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    parameters:
+        @display(&quot;p=400,30&quot;);
+}" alt="geographicCoordinateSystem : like IGeographicCoordinateSystem
+
+Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+IGeographicCoordinateSystem [from inet] ↗: Interface for geographic coordinate systems.
+
+Source:
+geographicCoordinateSystem: &lt;default(&quot;Wgs84AnchoredGeographicCoordinateSystem&quot;)&gt; like IGeographicCoordinateSystem {
+    parameters:
+        @display(&quot;p=400,30&quot;);
+}" coords="254,46,457,111">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    parameters:
+        @display(&quot;p=150,30&quot;);
+}" alt="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium {
+    parameters:
+        @display(&quot;p=150,30&quot;);
+}" coords="88,44,181,113">
+<area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="shore : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+shore: AisShoreStation {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation&quot;);
+}" alt="shore : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+shore: AisShoreStation {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation&quot;);
+}" coords="350,246,389,311">
+<area shape="rect" href="ardora.node.ais.AisVessel.html" title="ship[fleetSize] : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+ship[fleetSize]: AisVessel {
+    parameters:
+        mmsi = 244001001 + index;
+        @display(&quot;i=maritime/cargo&quot;);
+}" alt="ship[fleetSize] : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+ship[fleetSize]: AisVessel {
+    parameters:
+        mmsi = 244001001 + index;
+        @display(&quot;i=maritime/cargo&quot;);
+}" coords="172,90,268,126">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" title="sceneVisualizer : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+sceneVisualizer: SceneCanvasVisualizer {
+    parameters:
+        viewScale = default(&quot;0.25 0.25&quot;);
+        viewTranslation = default(&quot;450 115&quot;);
+        @display(&quot;p=680,30&quot;);
+}" alt="sceneVisualizer : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+sceneVisualizer: SceneCanvasVisualizer {
+    parameters:
+        viewScale = default(&quot;0.25 0.25&quot;);
+        viewTranslation = default(&quot;450 115&quot;);
+        @display(&quot;p=680,30&quot;);
+}" coords="551,46,656,111">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html" title="visualizer : IntegratedCanvasVisualizer
+[from inet] ↗
+
+Integrates all canvas visualizers into a single module.
+
+Source:
+visualizer: IntegratedCanvasVisualizer {
+    parameters:
+        sceneVisualizer.typename = &quot;&quot;;
+        @display(&quot;p=2050,300&quot;);
+}" alt="visualizer : IntegratedCanvasVisualizer
+[from inet] ↗
+
+Integrates all canvas visualizers into a single module.
+
+Source:
+visualizer: IntegratedCanvasVisualizer {
+    parameters:
+        sceneVisualizer.typename = &quot;&quot;;
+        @display(&quot;p=2050,300&quot;);
+}" coords="1784,285,1848,350">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.ais.ChartedAisHarbor-usage.png" width="211" height="114" usemap="#ardora.examples.ais.ChartedAisHarbor-usage"/>
+<map id="ardora.examples.ais.ChartedAisHarbor-usage" name="ardora.examples.ais.ChartedAisHarbor-usage">
+<area shape="rect" id="node1" href="ardora.examples.ais.ChartedAisHarbor.html" target="_parent" title="Network ChartedAisHarbor" alt="" coords="38,6,174,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html" target="_parent" title="Compound Module IntegratedCanvasVisualizer [from inet] ↗" alt="" coords="6,81,206,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.ais.ChartedAisHarbor-inheritance.png" width="147" height="114" usemap="#ardora.examples.ais.ChartedAisHarbor-inheritance"/>
+<map id="ardora.examples.ais.ChartedAisHarbor-inheritance" name="ardora.examples.ais.ChartedAisHarbor-inheritance">
+<area shape="rect" id="node1" href="ardora.examples.ais.ChartedAisHarbor.html" target="_parent" title="Network ChartedAisHarbor" alt="" coords="6,81,142,109"/>
+<area shape="rect" id="node2" href="ardora.examples.ais.AisHarbor.html" target="_parent" title="Network AisHarbor" alt="" coords="31,6,116,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>
@@ -1138,12 +1281,6 @@ geographic coordinate system maps vessel motion to reported positions.</p>
       <td></td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.mapVisualizer</td>
-      <td>string</td>
-      <td></td>
-      <td></td>
-   </tr>
-   <tr>
       <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.visualizationTargetModule</td>
       <td>string</td>
       <td></td>
@@ -1151,6 +1288,12 @@ geographic coordinate system maps vessel motion to reported positions.</p>
    </tr>
    <tr>
       <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.mapVisualizer</td>
       <td>string</td>
       <td></td>
       <td></td>

@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/linklayer/janus/JanusHeaderSerializer.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -108,7 +111,7 @@ $(function(){initNavTree('JanusHeaderSerializer_8h_source.html','',''); });
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>INET_API Ptr&lt;const JanusHeader&gt; <a class="code hl_function" href="group__maritime__janus.html#gaf5b4d323b070a2b7b0ffb69d8e74a62e">decodeJanusHeader</a>(<span class="keyword">const</span> Packet&amp; packet);</div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span></div>
 <div class="foldopen" id="foldopen00033" data-start="{" data-end="};">
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusHeaderSerializer.html">   33</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1janus_1_1JanusHeaderSerializer.html">JanusHeaderSerializer</a> : <span class="keyword">public</span> FieldsChunkSerializer</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="classinet_1_1janus_1_1JanusHeaderSerializer.html">   33</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1janus_1_1JanusHeaderSerializer.html">JanusHeaderSerializer</a> : <span class="keyword">public</span> <a class="code hl_class" href="classFieldsChunkSerializer.html">FieldsChunkSerializer</a></div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>{</div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  <span class="keyword">protected</span>:</div>
 <div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1janus_1_1JanusHeaderSerializer.html#a18092f7ac8158c73cd2d00097ce02a9e">serializeFields</a>(MemoryOutputStream&amp; stream, <span class="keyword">const</span> Ptr&lt;const Chunk&gt;&amp; chunk) <span class="keyword">const override</span>;</div>
@@ -119,6 +122,7 @@ $(function(){initNavTree('JanusHeaderSerializer_8h_source.html','',''); });
 <div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>} <span class="comment">// namespace inet::janus</span></div>
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassFieldsChunkSerializer_html"><div class="ttname"><a href="classFieldsChunkSerializer.html">FieldsChunkSerializer</a></div></div>
 <div class="ttc" id="aclassinet_1_1janus_1_1JanusHeaderSerializer_html"><div class="ttname"><a href="classinet_1_1janus_1_1JanusHeaderSerializer.html">inet::janus::JanusHeaderSerializer</a></div><div class="ttdef"><b>Definition</b> JanusHeaderSerializer.h:34</div></div>
 <div class="ttc" id="aclassinet_1_1janus_1_1JanusHeaderSerializer_html_a0d4358b0cb4cd9c634e76d7678a9e7a3"><div class="ttname"><a href="classinet_1_1janus_1_1JanusHeaderSerializer.html#a0d4358b0cb4cd9c634e76d7678a9e7a3">inet::janus::JanusHeaderSerializer::deserializeFields</a></div><div class="ttdeci">virtual const Ptr&lt; Chunk &gt; deserializeFields(MemoryInputStream &amp;stream, const std::type_info &amp;typeInfo) const override</div><div class="ttdef"><b>Definition</b> JanusHeaderSerializer.cc:58</div></div>
 <div class="ttc" id="aclassinet_1_1janus_1_1JanusHeaderSerializer_html_a18092f7ac8158c73cd2d00097ce02a9e"><div class="ttname"><a href="classinet_1_1janus_1_1JanusHeaderSerializer.html#a18092f7ac8158c73cd2d00097ce02a9e">inet::janus::JanusHeaderSerializer::serializeFields</a></div><div class="ttdeci">virtual void serializeFields(MemoryOutputStream &amp;stream, const Ptr&lt; const Chunk &gt; &amp;chunk) const override</div><div class="ttdef"><b>Definition</b> JanusHeaderSerializer.cc:52</div></div>

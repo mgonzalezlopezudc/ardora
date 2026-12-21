@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisPhyMonitor</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -68,6 +73,101 @@
 </span><div style="clear: both;"/>
 
 <p>A shore receiver which listens on both AIS channels without scheduling transmissions.</p>
+<img src="ardora.showcases.ais.phy.AisPhyMonitor-type.png" width="504" height="496" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" title="mobility : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+mobility: StationaryMobility {
+    @display(&quot;p=100,100;is=s&quot;);
+}" alt="mobility : StationaryMobility
+[from inet] ↗
+
+Mobility module for stationary nodes.
+
+Source:
+mobility: StationaryMobility {
+    @display(&quot;p=100,100;is=s&quot;);
+}" coords="74,128,130,177">
+<area shape="rect" href="ardora.applications.ais.AisReporting.html" title="reporting : AisReporting
+
+Builds AIS reports from vessel identity and current motion.
+
+Source:
+reporting: AisReporting {
+    parameters:
+        mmsi = 1234502;
+        mobilityModule = &quot;^.mobility&quot;;
+        geographicCoordinateSystemModule = &quot;&quot;;
+        @display(&quot;p=320,85&quot;);
+}" alt="reporting : AisReporting
+
+Builds AIS reports from vessel identity and current motion.
+
+Source:
+reporting: AisReporting {
+    parameters:
+        mmsi = 1234502;
+        mobilityModule = &quot;^.mobility&quot;;
+        geographicCoordinateSystemModule = &quot;&quot;;
+        @display(&quot;p=320,85&quot;);
+}" coords="290,103,355,172">
+<area shape="rect" href="ardora.linklayer.ais.AisMac.html" title="mac : AisMac
+
+Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
+
+Source:
+mac: AisMac {
+    parameters:
+        profile = &quot;scripted&quot;;
+        @display(&quot;p=320,225&quot;);
+}" alt="mac : AisMac
+
+Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
+
+Source:
+mac: AisMac {
+    parameters:
+        profile = &quot;scripted&quot;;
+        @display(&quot;p=320,225&quot;);
+}" coords="300,243,348,312">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
+
+Connects one transmitter and two listening radios to the AIS MAC.
+
+Source:
+radio: AisRadioPort {
+    parameters:
+        mobilityModule = &quot;^.^.^.mobility&quot;;
+        radioMediumModule = &quot;^.^.^.radioMedium&quot;;
+        @display(&quot;p=320,365&quot;);
+}" alt="radio : AisRadioPort
+
+Connects one transmitter and two listening radios to the AIS MAC.
+
+Source:
+radio: AisRadioPort {
+    parameters:
+        mobilityModule = &quot;^.^.^.mobility&quot;;
+        radioMediumModule = &quot;^.^.^.radioMedium&quot;;
+        @display(&quot;p=320,365&quot;);
+}" coords="302,385,346,450">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.phy.AisPhyMonitor-usage.png" width="635" height="190" usemap="#ardora.showcases.ais.phy.AisPhyMonitor-usage"/>
+<map id="ardora.showcases.ais.phy.AisPhyMonitor-usage" name="ardora.showcases.ais.phy.AisPhyMonitor-usage">
+<area shape="rect" id="node1" href="ardora.showcases.ais.phy.AisPhyMonitor.html" target="_parent" title="Compound Module AisPhyMonitor" alt="" coords="275,81,390,109"/>
+<area shape="rect" id="node2" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="6,157,110,185"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="134,157,238,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="262,157,403,185"/>
+<area shape="rect" id="node5" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="427,157,499,185"/>
+<area shape="rect" id="node6" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="523,157,630,185"/>
+<area shape="rect" id="node7" href="ardora.showcases.ais.phy.AisPhyShowcase.html" target="_parent" title="Network AisPhyShowcase" alt="" coords="267,6,398,33"/>
+</map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
    <tr>

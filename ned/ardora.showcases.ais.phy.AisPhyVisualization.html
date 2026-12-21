@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisPhyVisualization</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -68,6 +73,120 @@
 </span><div style="clear: both;"/>
 
 <p>Displays radio activity and report counts for the AIS reception experiment.</p>
+<img src="ardora.showcases.ais.phy.AisPhyVisualization-type.png" width="342" height="263" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" title="sceneVisualizer : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+sceneVisualizer: SceneCanvasVisualizer {
+    parameters:
+        descriptionFigure = &quot;description&quot;;
+        viewScale = default(&quot;0.165 0.165&quot;);
+        viewTranslation = default(&quot;307 117&quot;);
+        @display(&quot;p=80,60&quot;);
+}" alt="sceneVisualizer : SceneCanvasVisualizer
+[from inet] ↗
+
+Visualizes the scene on a 2D canvas.
+
+Source:
+sceneVisualizer: SceneCanvasVisualizer {
+    parameters:
+        descriptionFigure = &quot;description&quot;;
+        viewScale = default(&quot;0.165 0.165&quot;);
+        viewTranslation = default(&quot;307 117&quot;);
+        @display(&quot;p=80,60&quot;);
+}" coords="30,80,135,145">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer.html" title="networkNodeVisualizer : NetworkNodeCanvasVisualizer
+[from inet] ↗
+
+Visualizes multiple network nodes on a 2D canvas.
+
+Source:
+networkNodeVisualizer: NetworkNodeCanvasVisualizer {
+    parameters:
+        @display(&quot;p=240,60&quot;);
+}" alt="networkNodeVisualizer : NetworkNodeCanvasVisualizer
+[from inet] ↗
+
+Visualizes multiple network nodes on a 2D canvas.
+
+Source:
+networkNodeVisualizer: NetworkNodeCanvasVisualizer {
+    parameters:
+        @display(&quot;p=240,60&quot;);
+}" coords="162,80,322,145">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html" title="mediumVisualizer : MediumCanvasVisualizer
+[from inet] ↗
+
+Visualizes a medium on a 2D canvas.
+
+Source:
+mediumVisualizer: MediumCanvasVisualizer {
+    parameters:
+        mediumModule = &quot;^.^.radioMedium&quot;;
+        displaySignalDepartures = true;
+        displaySignals = true;
+        displaySignalArrivals = true;
+        signalColor = &quot;#8ae0fc&quot;;
+        @display(&quot;p=80,140&quot;);
+}" alt="mediumVisualizer : MediumCanvasVisualizer
+[from inet] ↗
+
+Visualizes a medium on a 2D canvas.
+
+Source:
+mediumVisualizer: MediumCanvasVisualizer {
+    parameters:
+        mediumModule = &quot;^.^.radioMedium&quot;;
+        displaySignalDepartures = true;
+        displaySignals = true;
+        displaySignalArrivals = true;
+        signalColor = &quot;#8ae0fc&quot;;
+        @display(&quot;p=80,140&quot;);
+}" coords="20,160,144,225">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html" title="reportCountVisualizer : StatisticCanvasVisualizer
+[from inet] ↗
+
+Visualizes statistics on a 2D canvas.
+
+Source:
+reportCountVisualizer: StatisticCanvasVisualizer {
+    parameters:
+        displayStatistics = true;
+        signalName = &quot;reportReceived&quot;;
+        sourceFilter = &quot;**.monitor.reporting&quot;;
+        statisticExpression = &quot;count&quot;;
+        format = &quot;Decoded reports (%v)&quot;;
+        placementHint = &quot;botto..." alt="reportCountVisualizer : StatisticCanvasVisualizer
+[from inet] ↗
+
+Visualizes statistics on a 2D canvas.
+
+Source:
+reportCountVisualizer: StatisticCanvasVisualizer {
+    parameters:
+        displayStatistics = true;
+        signalName = &quot;reportReceived&quot;;
+        sourceFilter = &quot;**.monitor.reporting&quot;;
+        statisticExpression = &quot;count&quot;;
+        format = &quot;Decoded reports (%v)&quot;;
+        placementHint = &quot;botto..." coords="167,160,317,225">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.ais.phy.AisPhyVisualization-usage.png" width="851" height="190" usemap="#ardora.showcases.ais.phy.AisPhyVisualization-usage"/>
+<map id="ardora.showcases.ais.phy.AisPhyVisualization-usage" name="ardora.showcases.ais.phy.AisPhyVisualization-usage">
+<area shape="rect" id="node1" href="ardora.showcases.ais.phy.AisPhyVisualization.html" target="_parent" title="Compound Module AisPhyVisualization" alt="" coords="326,81,476,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" target="_parent" title="Simple Module SceneCanvasVisualizer [from inet] ↗" alt="" coords="6,157,178,185"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.physicallayer.MediumCanvasVisualizer.html" target="_parent" title="Simple Module MediumCanvasVisualizer [from inet] ↗" alt="" coords="203,157,389,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.common.StatisticCanvasVisualizer.html" target="_parent" title="Simple Module StatisticCanvasVisualizer [from inet] ↗" alt="" coords="413,157,600,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.visualizer.canvas.scene.NetworkNodeCanvasVisualizer.html" target="_parent" title="Simple Module NetworkNodeCanvasVisualizer [from inet] ↗" alt="" coords="623,157,846,185"/>
+<area shape="rect" id="node6" href="ardora.showcases.ais.phy.AisPhyShowcase.html" target="_parent" title="Network AisPhyShowcase" alt="" coords="336,6,466,33"/>
+</map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
    <tr>

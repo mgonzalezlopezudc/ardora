@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>SmartOceanObservatory</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -70,6 +75,254 @@
 <p>The buoy gateway is attached to ship[0]'s VDE-SAT service. The sensor,
 vehicle and buoy transducers use a local Cartesian frame. The VDE radios
 use their own Earth-fixed coordinates, coupled only by the service gates.</p>
+<img src="ardora.showcases.maritimecapstone.SmartOceanObservatory-type.png" width="704" height="406" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
+
+Source:
+geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
+    @display(&quot;p=80,50;is=s&quot;);
+}" alt="geographicCoordinateSystem : Wgs84EcefGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system in which the scene coordinate frame coincides...
+
+Source:
+geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
+    @display(&quot;p=80,50;is=s&quot;);
+}" coords="-19,78,184,127">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html" title="radioMedium : VdesSatelliteRadioMedium
+
+Extends the shared VDES medium with satellite path loss.
+
+Source:
+radioMedium: VdesSatelliteRadioMedium {
+    @display(&quot;p=200,50;is=s&quot;);
+}" alt="radioMedium : VdesSatelliteRadioMedium
+
+Extends the shared VDES medium with satellite path loss.
+
+Source:
+radioMedium: VdesSatelliteRadioMedium {
+    @display(&quot;p=200,50;is=s&quot;);
+}" coords="156,75,249,130">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=600,300;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=600,300;is=s&quot;);
+}" coords="559,328,645,377">
+<area shape="rect" href="ardora.visualizer.osg.scene.VdesOsgVisualizer.html" title="visualizer : VdesOsgVisualizer
+
+Renders the ship and shore stations of VdesRoadstead.
+
+Source:
+visualizer: VdesOsgVisualizer if enable3d {
+    @display(&quot;p=320,50;is=s&quot;);
+}" alt="visualizer : VdesOsgVisualizer
+
+Renders the ship and shore stations of VdesRoadstead.
+
+Source:
+visualizer: VdesOsgVisualizer if enable3d {
+    @display(&quot;p=320,50;is=s&quot;);
+}" coords="290,75,354,130">
+<area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationSatellite.html" title="sat[numSatellites] : ConstellationSatellite
+
+Satellite forwarding validated observations to a ground DTN relay.
+
+Source:
+sat[numSatellites]: ConstellationSatellite {
+    observationMode = parent.observationMode && (index == 0 || (index == 1 && parent.twoPassDelivery));
+    utcEpochSeconds = parent.utcEpochSeconds;
+    hasSatApp = true;
+    mobility.typename = &quot;VdesSatelliteTrajectory&quot;;
+    @display(&quot;p=380,60,r,140;..." alt="sat[numSatellites] : ConstellationSatellite
+
+Satellite forwarding validated observations to a ground DTN relay.
+
+Source:
+sat[numSatellites]: ConstellationSatellite {
+    observationMode = parent.observationMode && (index == 0 || (index == 1 && parent.twoPassDelivery));
+    utcEpochSeconds = parent.utcEpochSeconds;
+    hasSatApp = true;
+    mobility.typename = &quot;VdesSatelliteTrajectory&quot;;
+    @display(&quot;p=380,60,r,140;..." coords="321,88,444,137">
+<area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationVessel.html" title="ship[2] : ConstellationVessel
+
+Source:
+ship[2]: ConstellationVessel {
+    mmsi = 244001001 + index;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    enableSat = true;
+    externalSat = parent.observationMode && index == 0;
+    hasSatApp = !externalSat;
+    aisProfile = &quot;scripted&quot;;
+    mobility.initialX = 6378137m;
+    mobility.initia..." alt="ship[2] : ConstellationVessel
+
+Source:
+ship[2]: ConstellationVessel {
+    mmsi = 244001001 + index;
+    utcEpochSeconds = parent.utcEpochSeconds;
+    enableSat = true;
+    externalSat = parent.observationMode && index == 0;
+    hasSatApp = !externalSat;
+    aisProfile = &quot;scripted&quot;;
+    mobility.initialX = 6378137m;
+    mobility.initia..." coords="155,253,213,293">
+<area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html" title="groundRelay : ConstellationGroundRelay
+
+Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satellite-downlinked...
+
+Source:
+groundRelay: ConstellationGroundRelay {
+    @display(&quot;p=480,220;i=maritime/ground_station&quot;);
+}" alt="groundRelay : ConstellationGroundRelay
+
+Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satellite-downlinked...
+
+Source:
+groundRelay: ConstellationGroundRelay {
+    @display(&quot;p=480,220;i=maritime/ground_station&quot;);
+}" coords="439,238,526,307">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="source : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+source: StandardHost if observationMode;" alt="source : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+source: StandardHost if observationMode;" coords="200,181,246,242">
+<area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGateway.html" title="gateway : ConstellationGateway
+
+Source:
+gateway: ConstellationGateway if observationMode;" alt="gateway : ConstellationGateway
+
+Source:
+gateway: ConstellationGateway if observationMode;" coords="229,212,286,273">
+<area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundIngress.html" title="groundIngress : ConstellationGroundIngress
+
+Source:
+groundIngress: ConstellationGroundIngress if observationMode;" alt="groundIngress : ConstellationGroundIngress
+
+Source:
+groundIngress: ConstellationGroundIngress if observationMode;" coords="325,166,427,227">
+<area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationShore.html" title="shore : ConstellationShore
+
+Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
+
+Source:
+shore: ConstellationShore {
+    @display(&quot;p=620,220;i=maritime/dtn_server&quot;);
+}" alt="shore : ConstellationShore
+
+Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
+
+Source:
+shore: ConstellationShore {
+    @display(&quot;p=620,220;i=maritime/dtn_server&quot;);
+}" coords="600,238,648,307">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium;" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium;" coords="577,140,690,205">
+<area shape="rect" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" title="opticalMedium : OpticalRadioMedium
+
+Combines constant-speed propagation through water and directional optical path loss.
+
+Source:
+opticalMedium: OpticalRadioMedium;" alt="opticalMedium : OpticalRadioMedium
+
+Combines constant-speed propagation through water and directional optical path loss.
+
+Source:
+opticalMedium: OpticalRadioMedium;" coords="313,302,416,367">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="auv : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+auv: StandardHost {
+    @display(&quot;p=120,310;i=maritime/auv&quot;);
+}" alt="auv : StandardHost
+[from inet] ↗
+
+A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+Source:
+auv: StandardHost {
+    @display(&quot;p=120,310;i=maritime/auv&quot;);
+}" coords="95,340,153,385">
+<area shape="rect" href="ardora.applications.maritime.MarineObservationRecorder.html" title="recorder : MarineObservationRecorder
+
+Records observation packet signals and independent totals for one final sink.
+
+Source:
+recorder: MarineObservationRecorder if capture {
+    sourceModules = &quot;^.source.app[0] ^.auv.app[0]&quot;;
+    sinkModule = &quot;^.shore.app[1]&quot;;
+    relayModules = &quot;^.gateway.app[0] ^.sat[0].satApp ^.groundIngress.app[1] ^.groundRelay.app[1]&quot;;
+}" alt="recorder : MarineObservationRecorder
+
+Records observation packet signals and independent totals for one final sink.
+
+Source:
+recorder: MarineObservationRecorder if capture {
+    sourceModules = &quot;^.source.app[0] ^.auv.app[0]&quot;;
+    sinkModule = &quot;^.shore.app[1]&quot;;
+    relayModules = &quot;^.gateway.app[0] ^.sat[0].satApp ^.groundIngress.app[1] ^.groundRelay.app[1]&quot;;
+}" coords="3,52,62,117">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimecapstone.SmartOceanObservatory-usage.png" width="846" height="114" usemap="#ardora.showcases.maritimecapstone.SmartOceanObservatory-usage"/>
+<map id="ardora.showcases.maritimecapstone.SmartOceanObservatory-usage" name="ardora.showcases.maritimecapstone.SmartOceanObservatory-usage">
+<area shape="rect" id="node1" href="ardora.showcases.maritimecapstone.SmartOceanObservatory.html" target="_parent" title="Network SmartOceanObservatory" alt="" coords="327,6,509,33"/>
+<area shape="rect" id="node2" href="ardora.applications.maritime.MarineObservationRecorder.html" target="_parent" title="Simple Module MarineObservationRecorder" alt="" coords="6,81,209,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="233,81,342,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/neddoc/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="366,81,470,109"/>
+<area shape="rect" id="node5" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" target="_parent" title="Compound Module OpticalRadioMedium" alt="" coords="494,81,651,109"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="675,81,841,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.maritimecapstone.SmartOceanObservatory-inheritance.png" width="495" height="190" usemap="#ardora.showcases.maritimecapstone.SmartOceanObservatory-inheritance"/>
+<map id="ardora.showcases.maritimecapstone.SmartOceanObservatory-inheritance" name="ardora.showcases.maritimecapstone.SmartOceanObservatory-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.maritimecapstone.SmartOceanObservatory.html" target="_parent" title="Network SmartOceanObservatory" alt="" coords="145,81,326,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.maritimecapstone.access.AdaptiveAccess.html" target="_parent" title="Network AdaptiveAccess" alt="" coords="6,157,130,185"/>
+<area shape="rect" id="node4" href="ardora.showcases.maritimecapstone.delivery.FeedbackObservatory.html" target="_parent" title="Network FeedbackObservatory" alt="" coords="154,157,317,185"/>
+<area shape="rect" id="node5" href="ardora.showcases.maritimecapstone.delivery.RestartObservatory.html" target="_parent" title="Network RestartObservatory" alt="" coords="342,157,490,185"/>
+<area shape="rect" id="node2" href="ardora.showcases.vdes.constellation.VdesConstellationDtn.html" target="_parent" title="Network VdesConstellationDtn" alt="" coords="155,6,317,33"/>
+</map>
 <h3 class="subtitle">Known subclasses</h3>
 <table class="typestable">
    <tr>

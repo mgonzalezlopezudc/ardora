@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/linklayer/acousticfama/AcousticFamaMac.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -107,7 +110,7 @@ $(function(){initNavTree('AcousticFamaMac_8h_source.html','',''); });
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet.html">inet</a> {</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span></div>
 <div class="foldopen" id="foldopen00022" data-start="{" data-end="};">
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticFamaMac.html">   22</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1AcousticFamaMac.html">AcousticFamaMac</a> : <span class="keyword">public</span> MacProtocolBase, <span class="keyword">public</span> queueing::IActivePacketSink</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticFamaMac.html">   22</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1AcousticFamaMac.html">AcousticFamaMac</a> : <span class="keyword">public</span> <a class="code hl_class" href="classMacProtocolBase.html">MacProtocolBase</a>, <span class="keyword">public</span> queueing::IActivePacketSink</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>{</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>  <span class="keyword">protected</span>:</div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticFamaMac.html#ab73fae1abd4d66718faa9b37b9171f82a83175f1a797ff4633d00e17a3c60094f">   25</a></span>    <span class="keyword">enum class</span> <a class="code hl_enumeration" href="classinet_1_1AcousticFamaMac.html#ab73fae1abd4d66718faa9b37b9171f82">SenderPhase</a> { IDLE, RTS_PENDING, WAIT_CTS, DATA_SCHEDULED, DATA_PENDING, WAIT_ACK, DATA_MISSED, BROADCAST_PENDING };</div>
@@ -133,7 +136,7 @@ $(function(){initNavTree('AcousticFamaMac_8h_source.html','',''); });
 </div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticFamaMac.html#abb349da754ebb3dcbeb6d9078878e619">   43</a></span>    physicallayer::IRadio *<a class="code hl_variable" href="classinet_1_1AcousticFamaMac.html#abb349da754ebb3dcbeb6d9078878e619">radio</a> = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticFamaMac.html#ac50aad5091407f03c230b335431f7f80">   44</a></span>    cMessage *<a class="code hl_variable" href="classinet_1_1AcousticFamaMac.html#ac50aad5091407f03c230b335431f7f80">serviceTimer</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticFamaMac.html#ac50aad5091407f03c230b335431f7f80">   44</a></span>    <a class="code hl_class" href="classcMessage.html">cMessage</a> *<a class="code hl_variable" href="classinet_1_1AcousticFamaMac.html#ac50aad5091407f03c230b335431f7f80">serviceTimer</a> = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticFamaMac.html#aaac14f5ef5c8458ae3ec66fa8b3691ce">   45</a></span>    MacAddress <a class="code hl_variable" href="classinet_1_1AcousticFamaMac.html#aaac14f5ef5c8458ae3ec66fa8b3691ce">address</a>;</div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticFamaMac.html#a9b31c024636cd39de95183908b823cc3">   46</a></span>    <span class="keywordtype">int</span> <a class="code hl_variable" href="classinet_1_1AcousticFamaMac.html#a9b31c024636cd39de95183908b823cc3">mtu</a> = 0;</div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="classinet_1_1AcousticFamaMac.html#a5a34862b04bb402f496c894c9b294504">   47</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_variable" href="classinet_1_1AcousticFamaMac.html#a5a34862b04bb402f496c894c9b294504">maxHistory</a> = 0;</div>
@@ -178,12 +181,12 @@ $(function(){initNavTree('AcousticFamaMac_8h_source.html','',''); });
 <div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> configureNetworkInterface() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleUpperPacket(Packet *packet) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleLowerPacket(Packet *packet) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleSelfMessage(cMessage *message) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleSelfMessage(<a class="code hl_class" href="classcMessage.html">cMessage</a> *message) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleStartOperation(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleStopOperation(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> handleCrashOperation(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t <span class="keywordtype">id</span>, intval_t value, cObject *details) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t <span class="keywordtype">id</span>, cObject *<span class="keywordtype">object</span>, cObject *details) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t <span class="keywordtype">id</span>, intval_t value, <a class="code hl_class" href="classcObject.html">cObject</a> *details) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t <span class="keywordtype">id</span>, <a class="code hl_class" href="classcObject.html">cObject</a> *<span class="keywordtype">object</span>, <a class="code hl_class" href="classcObject.html">cObject</a> *details) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span> </div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    simtime_t slotTime(int64_t index) <span class="keyword">const</span>;</div>
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    int64_t ceilSlot(simtime_t time) <span class="keyword">const</span>;</div>
@@ -214,6 +217,9 @@ $(function(){initNavTree('AcousticFamaMac_8h_source.html','',''); });
 <div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> </div>
 <div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aAcousticFamaFrameCodec_8h_html"><div class="ttname"><a href="AcousticFamaFrameCodec_8h.html">AcousticFamaFrameCodec.h</a></div></div>
+<div class="ttc" id="aclassMacProtocolBase_html"><div class="ttname"><a href="classMacProtocolBase.html">MacProtocolBase</a></div></div>
+<div class="ttc" id="aclasscMessage_html"><div class="ttname"><a href="classcMessage.html">cMessage</a></div></div>
+<div class="ttc" id="aclasscObject_html"><div class="ttname"><a href="classcObject.html">cObject</a></div></div>
 <div class="ttc" id="aclassinet_1_1AcousticFamaMac_html"><div class="ttname"><a href="classinet_1_1AcousticFamaMac.html">inet::AcousticFamaMac</a></div><div class="ttdef"><b>Definition</b> AcousticFamaMac.h:23</div></div>
 <div class="ttc" id="aclassinet_1_1AcousticFamaMac_html_a02b4c375c36f78649f18aa48799d6a5e"><div class="ttname"><a href="classinet_1_1AcousticFamaMac.html#a02b4c375c36f78649f18aa48799d6a5e">inet::AcousticFamaMac::pendingEtherType</a></div><div class="ttdeci">uint16_t pendingEtherType</div><div class="ttdef"><b>Definition</b> AcousticFamaMac.h:77</div></div>
 <div class="ttc" id="aclassinet_1_1AcousticFamaMac_html_a032bac4c43354a3cf91bb543f4c7df02"><div class="ttname"><a href="classinet_1_1AcousticFamaMac.html#a032bac4c43354a3cf91bb543f4c7df02">inet::AcousticFamaMac::pendingExpiry</a></div><div class="ttdeci">simtime_t pendingExpiry</div><div class="ttdef"><b>Definition</b> AcousticFamaMac.h:80</div></div>

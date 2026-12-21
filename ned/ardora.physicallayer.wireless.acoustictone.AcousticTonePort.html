@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AcousticTonePort</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,69 @@
 
 <p>A dedicated tone radio and local round observer.
 Configure its band outside the data radio's listening band.</p>
+<img src="ardora.physicallayer.wireless.acoustictone.AcousticTonePort-type.png" width="324" height="346" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustictone.AcousticToneObserver.html" title="observer : AcousticToneObserver
+
+Observes a dedicated contention band and returns a binary result for each tone round.
+
+Source:
+observer: AcousticToneObserver {
+    radioModule = &quot;^.radio&quot;;
+    dataRadioModule = parent.dataRadioModule;
+    resultModule = parent.resultModule;
+    pilotCount = parent.pilotCount;
+    localPilotIndex = parent.localPilotIndex;
+    pilotBaseFrequency = parent.pilotBaseFrequency;
+    pilotSpacin..." alt="observer : AcousticToneObserver
+
+Observes a dedicated contention band and returns a binary result for each tone round.
+
+Source:
+observer: AcousticToneObserver {
+    radioModule = &quot;^.radio&quot;;
+    dataRadioModule = parent.dataRadioModule;
+    resultModule = parent.resultModule;
+    pilotCount = parent.pilotCount;
+    localPilotIndex = parent.localPilotIndex;
+    pilotBaseFrequency = parent.pilotBaseFrequency;
+    pilotSpacin..." coords="132,108,192,177">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.generic.GenericRadio.html" title="radio : GenericRadio
+[from inet] ↗
+
+This radio is part of the generic radio architecture.
+
+Source:
+radio: GenericRadio {
+    antenna.mobilityModule = parent.mobilityModule;
+    radioMediumModule = parent.radioMediumModule;
+    energySourceModule = parent.energySourceModule;
+    signalAnalogRepresentation = &quot;dimensional&quot;;
+    initialRadioMode = &quot;transceiver&quot;;
+    receiver.typename = &quot;AcousticRe..." alt="radio : GenericRadio
+[from inet] ↗
+
+This radio is part of the generic radio architecture.
+
+Source:
+radio: GenericRadio {
+    antenna.mobilityModule = parent.mobilityModule;
+    radioMediumModule = parent.radioMediumModule;
+    energySourceModule = parent.energySourceModule;
+    signalAnalogRepresentation = &quot;dimensional&quot;;
+    initialRadioMode = &quot;transceiver&quot;;
+    receiver.typename = &quot;AcousticRe..." coords="138,230,186,295">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.physicallayer.wireless.acoustictone.AcousticTonePort-usage.png" width="440" height="190" usemap="#ardora.physicallayer.wireless.acoustictone.AcousticTonePort-usage"/>
+<map id="ardora.physicallayer.wireless.acoustictone.AcousticTonePort-usage" name="ardora.physicallayer.wireless.acoustictone.AcousticTonePort-usage">
+<area shape="rect" id="node1" href="ardora.physicallayer.wireless.acoustictone.AcousticTonePort.html" target="_parent" title="Compound Module AcousticTonePort" alt="" coords="155,81,287,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="6,157,114,185"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustictone.AcousticToneObserver.html" target="_parent" title="Simple Module AcousticToneObserver" alt="" coords="138,157,304,185"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="328,157,434,185"/>
+<area shape="rect" id="node5" href="ardora.linklayer.acoustictlohi.AcousticToneAccessInterface.html" target="_parent" title="Compound Module AcousticToneAccessInterface" alt="" coords="116,6,326,33"/>
+</map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
    <tr>

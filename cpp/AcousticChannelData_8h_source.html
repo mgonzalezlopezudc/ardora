@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -115,7 +118,7 @@ $(function(){initNavTree('AcousticChannelData_8h_source.html','',''); });
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="keyword">class </span>ITransmission;</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span></div>
 <div class="foldopen" id="foldopen00032" data-start="{" data-end="};">
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AcousticChannelData.html">   32</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1physicallayer_1_1AcousticChannelData.html">AcousticChannelData</a> : <span class="keyword">public</span> cSimpleModule, <span class="keyword">public</span> cListener</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AcousticChannelData.html">   32</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1physicallayer_1_1AcousticChannelData.html">AcousticChannelData</a> : <span class="keyword">public</span> <a class="code hl_class" href="classcSimpleModule.html">cSimpleModule</a>, <span class="keyword">public</span> <a class="code hl_class" href="classcListener.html">cListener</a></div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>{</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>  <span class="keyword">public</span>:</div>
 <div class="foldopen" id="foldopen00036" data-start="{" data-end="};">
@@ -195,8 +198,8 @@ $(function(){initNavTree('AcousticChannelData_8h_source.html','',''); });
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>  <span class="keyword">protected</span>:</div>
 <div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <span class="keyword">virtual</span> <span class="keywordtype">int</span> <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticChannelData.html#a4fe964f6f43dc6a20fc01a1645ddd47a">numInitStages</a>() <span class="keyword">const override</span>;</div>
 <div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticChannelData.html#a2eb4d351a759e5c38bbf35de3aca7d74">initialize</a>(<span class="keywordtype">int</span> stage) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticChannelData.html#aad24fa595c95da69d26061678798e6c8">handleMessage</a>(cMessage *message) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticChannelData.html#ae9577384b7d10c71d5e9ab3725420905">receiveSignal</a>(cComponent *source, simsignal_t signalID, cObject *value, cObject *details) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticChannelData.html#aad24fa595c95da69d26061678798e6c8">handleMessage</a>(<a class="code hl_class" href="classcMessage.html">cMessage</a> *message) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticChannelData.html#ae9577384b7d10c71d5e9ab3725420905">receiveSignal</a>(cComponent *source, simsignal_t signalID, <a class="code hl_class" href="classcObject.html">cObject</a> *value, <a class="code hl_class" href="classcObject.html">cObject</a> *details) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span> </div>
 <div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>  <span class="keyword">public</span>:</div>
 <div class="line"><a id="l00122" name="l00122"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AcousticChannelData.html#a0f084a5d54150b2b4e9a6f136be57f6e">  122</a></span>    <span class="keyword">virtual</span> <a class="code hl_function" href="classinet_1_1physicallayer_1_1AcousticChannelData.html#a0f084a5d54150b2b4e9a6f136be57f6e">~AcousticChannelData</a>() { unsubscribeAll(); }</div>
@@ -217,6 +220,10 @@ $(function(){initNavTree('AcousticChannelData_8h_source.html','',''); });
 <div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>} <span class="comment">// namespace inet</span></div>
 <div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span> </div>
 <div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclasscListener_html"><div class="ttname"><a href="classcListener.html">cListener</a></div></div>
+<div class="ttc" id="aclasscMessage_html"><div class="ttname"><a href="classcMessage.html">cMessage</a></div></div>
+<div class="ttc" id="aclasscObject_html"><div class="ttname"><a href="classcObject.html">cObject</a></div></div>
+<div class="ttc" id="aclasscSimpleModule_html"><div class="ttname"><a href="classcSimpleModule.html">cSimpleModule</a></div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AcousticChannelData_html"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AcousticChannelData.html">inet::physicallayer::AcousticChannelData</a></div><div class="ttdef"><b>Definition</b> AcousticChannelData.h:33</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AcousticChannelData_html_a04c580919c58a2121fd5de0afbb192a3"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AcousticChannelData.html#a04c580919c58a2121fd5de0afbb192a3">inet::physicallayer::AcousticChannelData::dataset</a></div><div class="ttdeci">Dataset dataset</div><div class="ttdef"><b>Definition</b> AcousticChannelData.h:106</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AcousticChannelData_html_a04e92a7d3d69375211eeec473b2d8c1d"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AcousticChannelData.html#a04e92a7d3d69375211eeec473b2d8c1d">inet::physicallayer::AcousticChannelData::validateLookup</a></div><div class="ttdeci">void validateLookup(const ITransmission *transmission, const std::string &amp;tx, const std::string &amp;rx) const</div><div class="ttdef"><b>Definition</b> AcousticChannelData.cc:732</div></div>

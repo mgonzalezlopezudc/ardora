@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AcousticTdmaInterface</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,130 @@
 
 <p>Uses <a title="ardora.linklayer.acoustic.AcousticTdmaMac" href="ardora.linklayer.acoustic.AcousticTdmaMac.html">AcousticTdmaMac</a> with a static slot assignment. Peers share the cycle size and
 epoch. Assign distinct slot indices to avoid scheduled overlap.</p>
+<img src="ardora.linklayer.acoustic.AcousticTdmaInterface-type.png" width="328" height="463" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.packet.recorder.PcapRecorder.html" title="pcapRecorder[numPcapRecorders] : PcapRecorder
+[from inet] ↗
+
+Records PCAP traces of frames sent/received by other modules within the same host.
+
+Source:
+pcapRecorder[numPcapRecorders]: PcapRecorder {
+    parameters:
+        moduleNamePatterns = &quot;.^&quot;;
+        @display(&quot;p=100,100;is=s&quot;);
+}" alt="pcapRecorder[numPcapRecorders] : PcapRecorder
+[from inet] ↗
+
+Records PCAP traces of frames sent/received by other modules within the same host.
+
+Source:
+pcapRecorder[numPcapRecorders]: PcapRecorder {
+    parameters:
+        moduleNamePatterns = &quot;.^&quot;;
+        @display(&quot;p=100,100;is=s&quot;);
+}" coords="-17,128,222,177">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.clock.contract.IClock.html" title="clock : like IClock
+
+IClock [from inet] ↗: Interface for clock models.
+
+Source:
+clock: &lt;default(&quot;&quot;)&gt; like IClock if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=100,200;is=s&quot;);
+}" alt="clock : like IClock
+
+IClock [from inet] ↗: Interface for clock models.
+
+Source:
+clock: &lt;default(&quot;&quot;)&gt; like IClock if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=100,200;is=s&quot;);
+}" coords="85,228,120,277">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.linklayer.common.OmittedIeee8021dQosClassifier.html" title="classifier : like IIeee8021dQosClassifier
+
+OmittedIeee8021dQosClassifier [from inet] ↗: Implements the given module interface and can be used as an omitted optional module that removes...
+
+IIeee8021dQosClassifier [from inet] ↗: Interface for 802.1d QoS classifiers.
+
+Source:
+classifier: &lt;default(&quot;OmittedIeee8021dQosClassifier&quot;)&gt; like IIeee8021dQosClassifier {
+    parameters:
+        @display(&quot;p=200,100&quot;);
+}" alt="classifier : like IIeee8021dQosClassifier
+
+OmittedIeee8021dQosClassifier [from inet] ↗: Implements the given module interface and can be used as an omitted optional module that removes...
+
+IIeee8021dQosClassifier [from inet] ↗: Interface for 802.1d QoS classifiers.
+
+Source:
+classifier: &lt;default(&quot;OmittedIeee8021dQosClassifier&quot;)&gt; like IIeee8021dQosClassifier {
+    parameters:
+        @display(&quot;p=200,100&quot;);
+}" coords="172,120,232,185">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.queueing.queue.OmittedPacketQueue.html" title="queue : like IPacketQueue
+
+OmittedPacketQueue [from inet] ↗: Implements the given module interface and can be used as an optional module that removes itself...
+
+IPacketQueue [from inet] ↗: Interface for packet queue modules.
+
+Source:
+queue: &lt;default(&quot;OmittedPacketQueue&quot;)&gt; like IPacketQueue {
+    parameters:
+        @display(&quot;p=200,200;q=l2queue&quot;);
+}" alt="queue : like IPacketQueue
+
+OmittedPacketQueue [from inet] ↗: Implements the given module interface and can be used as an optional module that removes itself...
+
+IPacketQueue [from inet] ↗: Interface for packet queue modules.
+
+Source:
+queue: &lt;default(&quot;OmittedPacketQueue&quot;)&gt; like IPacketQueue {
+    parameters:
+        @display(&quot;p=200,200;q=l2queue&quot;);
+}" coords="181,220,231,285">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.linklayer.contract.IMacProtocol.html" title="mac : like IMacProtocol
+
+IMacProtocol [from inet] ↗: This interface provides an abstraction for different MAC protocols.
+
+Source:
+mac: &lt;&gt; like IMacProtocol {
+    parameters:
+        @display(&quot;p=300,200&quot;);
+}" alt="mac : like IMacProtocol
+
+IMacProtocol [from inet] ↗: This interface provides an abstraction for different MAC protocols.
+
+Source:
+mac: &lt;&gt; like IMacProtocol {
+    parameters:
+        @display(&quot;p=300,200&quot;);
+}" coords="282,220,326,285">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.physicallayer.wireless.common.contract.packetlevel.IRadio.html" title="radio : like IRadio
+
+IRadio [from inet] ↗: Module interface for radio modules.
+
+Source:
+radio: &lt;default(&quot;&quot;)&gt; like IRadio if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=300,300&quot;);
+}" alt="radio : like IRadio
+
+IRadio [from inet] ↗: Module interface for radio modules.
+
+Source:
+radio: &lt;default(&quot;&quot;)&gt; like IRadio if typename != &quot;&quot; {
+    parameters:
+        @display(&quot;p=300,300&quot;);
+}" coords="282,320,326,385">
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.linklayer.acoustic.AcousticTdmaInterface-inheritance.png" width="182" height="114" usemap="#ardora.linklayer.acoustic.AcousticTdmaInterface-inheritance"/>
+<map id="ardora.linklayer.acoustic.AcousticTdmaInterface-inheritance" name="ardora.linklayer.acoustic.AcousticTdmaInterface-inheritance">
+<area shape="rect" id="node1" href="ardora.linklayer.acoustic.AcousticTdmaInterface.html" target="_parent" title="Compound Module AcousticTdmaInterface" alt="" coords="6,81,177,109"/>
+<area shape="rect" id="node2" href="ardora.linklayer.acoustic.AcousticInterface.html" target="_parent" title="Compound Module AcousticInterface" alt="" coords="24,6,158,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

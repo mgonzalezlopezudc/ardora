@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/physicallayer/wireless/ais/AisReceiver.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -103,7 +106,7 @@ $(function(){initNavTree('AisReceiver_8h_source.html','',''); });
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet_1_1physicallayer.html">inet::physicallayer</a> {</div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span></div>
 <div class="foldopen" id="foldopen00018" data-start="{" data-end="};">
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AisReceiver.html">   18</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1physicallayer_1_1AisReceiver.html">AisReceiver</a> : <span class="keyword">public</span> GenericReceiver</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="classinet_1_1physicallayer_1_1AisReceiver.html">   18</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1physicallayer_1_1AisReceiver.html">AisReceiver</a> : <span class="keyword">public</span> <a class="code hl_class" href="classGenericReceiver.html">GenericReceiver</a></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>{</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>  <span class="keyword">private</span>:</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    Hz frequency = Hz(NaN);</div>
@@ -137,6 +140,7 @@ $(function(){initNavTree('AisReceiver_8h_source.html','',''); });
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>} <span class="comment">// namespace inet::physicallayer</span></div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span> </div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassGenericReceiver_html"><div class="ttname"><a href="classGenericReceiver.html">GenericReceiver</a></div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AisReceiver_html"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AisReceiver.html">inet::physicallayer::AisReceiver</a></div><div class="ttdef"><b>Definition</b> AisReceiver.h:19</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AisReceiver_html_a021e16e951bc49ffc094c95cd4275a6d"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AisReceiver.html#a021e16e951bc49ffc094c95cd4275a6d">inet::physicallayer::AisReceiver::initialize</a></div><div class="ttdeci">virtual void initialize(int stage) override</div><div class="ttdef"><b>Definition</b> AisReceiver.cc:44</div></div>
 <div class="ttc" id="aclassinet_1_1physicallayer_1_1AisReceiver_html_a048ecdb07dab88f3f466c77ee69a4f3e"><div class="ttname"><a href="classinet_1_1physicallayer_1_1AisReceiver.html#a048ecdb07dab88f3f466c77ee69a4f3e">inet::physicallayer::AisReceiver::computeIsReceptionSuccessful</a></div><div class="ttdeci">virtual bool computeIsReceptionSuccessful(const IListening *listening, const IReception *reception, IRadioSignal::SignalPart part, const IInterference *interference, const ISnir *snir) const override</div><div class="ttdef"><b>Definition</b> AisReceiver.cc:145</div></div>

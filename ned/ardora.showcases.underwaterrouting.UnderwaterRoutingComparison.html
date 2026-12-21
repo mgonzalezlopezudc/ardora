@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>UnderwaterRoutingComparison</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,144 @@
 
 <p>Places two potential relays between a source and sink on a common acoustic medium to
 compare relay selection and duplicate suppression.</p>
+<img src="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison-type.png" width="624" height="446" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=75,38;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=75,38;is=s&quot;);
+}" coords="34,66,120,115">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=545,38;is=s&quot;);
+}" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=545,38;is=s&quot;);
+}" coords="491,63,604,118">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.ipv4.RoutingTableRecorder.html" title="recorder : RoutingTableRecorder
+[from inet] ↗
+
+Records changes in the routing tables (~Ipv4RoutingTable) and interface tables (~InterfaceTable) of...
+
+Source:
+recorder: RoutingTableRecorder if recordRoutes {
+    @display(&quot;p=460,38;is=s&quot;);
+}" alt="recorder : RoutingTableRecorder
+[from inet] ↗
+
+Records changes in the routing tables (~Ipv4RoutingTable) and interface tables (~InterfaceTable) of...
+
+Source:
+recorder: RoutingTableRecorder if recordRoutes {
+    @display(&quot;p=460,38;is=s&quot;);
+}" coords="433,66,492,115">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="source : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+source: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=310,338;i=maritime/sensor&quot;);
+}" alt="source : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+source: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=310,338;i=maritime/sensor&quot;);
+}" coords="289,356,335,425">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="relayA : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+relayA: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=195,195;i=maritime/relay&quot;);
+}" alt="relayA : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+relayA: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=195,195;i=maritime/relay&quot;);
+}" coords="176,213,221,282">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="relayB : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+relayB: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=425,235;i=maritime/relay&quot;);
+}" alt="relayB : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+relayB: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=425,235;i=maritime/relay&quot;);
+}" coords="406,253,451,322">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.node.inet.StandardHost.html" title="sink : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+sink: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=310,76;i=maritime/buoy&quot;);
+}" alt="sink : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+sink: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=310,76;i=maritime/buoy&quot;);
+}" coords="298,94,328,163">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison-usage.png" width="711" height="114" usemap="#ardora.showcases.underwaterrouting.UnderwaterRoutingComparison-usage"/>
+<map id="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison-usage" name="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison-usage">
+<area shape="rect" id="node1" href="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison.html" target="_parent" title="Network UnderwaterRoutingComparison" alt="" coords="240,6,465,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.node.contract.INetworkNode.html" target="_parent" title="Module Interface INetworkNode [from inet] ↗" alt="" coords="214,81,328,109"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="352,81,518,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.networklayer.ipv4.RoutingTableRecorder.html" target="_parent" title="Simple Module RoutingTableRecorder [from inet] ↗" alt="" coords="543,81,706,109"/>
+</map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>

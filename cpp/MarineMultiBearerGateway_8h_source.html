@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/applications/maritimevde/MarineMultiBearerGateway.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -106,7 +109,7 @@ $(function(){initNavTree('MarineMultiBearerGateway_8h_source.html','',''); });
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespaceinet.html">inet</a> {</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span></div>
 <div class="foldopen" id="foldopen00021" data-start="{" data-end="};">
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="classinet_1_1MarineMultiBearerGateway.html">   21</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1MarineMultiBearerGateway.html">MarineMultiBearerGateway</a> : <span class="keyword">public</span> <a class="code hl_class" href="classinet_1_1MarineObservationGateway.html">MarineObservationGateway</a>, <span class="keyword">public</span> <a class="code hl_class" href="classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html">vdes::ter::VdeSocket::Callback</a>, <span class="keyword">public</span> cListener</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="classinet_1_1MarineMultiBearerGateway.html">   21</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1MarineMultiBearerGateway.html">MarineMultiBearerGateway</a> : <span class="keyword">public</span> <a class="code hl_class" href="classinet_1_1MarineObservationGateway.html">MarineObservationGateway</a>, <span class="keyword">public</span> <a class="code hl_class" href="classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html">vdes::ter::VdeSocket::Callback</a>, <span class="keyword">public</span> <a class="code hl_class" href="classcListener.html">cListener</a></div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>{</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>  <span class="keyword">private</span>:</div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keyword">struct </span>Attempt {</div>
@@ -117,7 +120,7 @@ $(function(){initNavTree('MarineMultiBearerGateway_8h_source.html','',''); });
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>        Ptr&lt;const BytesChunk&gt; wire;</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>    };</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    std::map&lt;std::pair&lt;uint32_t, uint64_t&gt;, Attempt&gt; attempts;</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    cMessage *feedbackTimer = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <a class="code hl_class" href="classcMessage.html">cMessage</a> *feedbackTimer = <span class="keyword">nullptr</span>;</div>
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    std::vector&lt;cModule *&gt; feedbackSinks;</div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    int64_t timelyReceipts = 0;</div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    int64_t confirmationTimeouts = 0;</div>
@@ -129,7 +132,7 @@ $(function(){initNavTree('MarineMultiBearerGateway_8h_source.html','',''); });
 <div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="keywordtype">void</span> updateEstimate(Attempt&amp; attempt, <span class="keywordtype">bool</span> success);</div>
 <div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    <span class="keywordtype">void</span> expireFeedback();</div>
 <div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    <span class="keywordtype">void</span> resetFeedback();</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    <span class="keywordtype">void</span> receiveSignal(cComponent *source, simsignal_t signal, <a class="code hl_class" href="classcObject.html">cObject</a> *value, <a class="code hl_class" href="classcObject.html">cObject</a> *details) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
 <div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="comment">// One socket and bounded duplicate history per gateway offering SAT.</span></div>
 <div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="comment">// The gateway remains the sole owner of its paced observation queue.</span></div>
@@ -169,7 +172,7 @@ $(function(){initNavTree('MarineMultiBearerGateway_8h_source.html','',''); });
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>        <span class="keywordtype">void</span> bind();</div>
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        <span class="keywordtype">void</span> closeWhenBound();</div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        <span class="keywordtype">void</span> crash();</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        <span class="keywordtype">void</span> processMessage(cMessage *message, <span class="keywordtype">bool</span> up);</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        <span class="keywordtype">void</span> processMessage(<a class="code hl_class" href="classcMessage.html">cMessage</a> *message, <span class="keywordtype">bool</span> up);</div>
 <div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#abcb0051e9bc8b458078a49e924a36ab7">finish</a>();</div>
 <div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        <span class="keywordtype">bool</span> isClosed()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> satBinding == SatBinding::CLOSED; }</div>
 <div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        <span class="keywordtype">bool</span> fits(<span class="keywordtype">int</span> bytes)<span class="keyword"> const </span>{ <span class="keywordflow">return</span> bytes &lt;= satRecordLimit; }</div>
@@ -239,8 +242,8 @@ $(function(){initNavTree('MarineMultiBearerGateway_8h_source.html','',''); });
 <div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#accb6fc31488489c44ff1172bf6d50b60">handleStartOperation</a>(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#a1194e542ca50c2f1310bd95febcd387d">handleStopOperation</a>(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#aeb0391107db808d2001eef47e6683539">handleCrashOperation</a>(LifecycleOperation *operation) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#a425f60a25448bba81ef3a3601b466a63">handleMessageWhenUp</a>(cMessage *message) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#a50c343260452fca99982440285367a35">handleMessageWhenDown</a>(cMessage *message) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#a425f60a25448bba81ef3a3601b466a63">handleMessageWhenUp</a>(<a class="code hl_class" href="classcMessage.html">cMessage</a> *message) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#a50c343260452fca99982440285367a35">handleMessageWhenDown</a>(<a class="code hl_class" href="classcMessage.html">cMessage</a> *message) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#a48d3dc65b5d37f3bf784c0680b266b84">socketBound</a>(vdes::ter::VdeServiceResult result) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#a04af85cee76975a676071ac3c38156d5">socketClosed</a>() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00156" name="l00156"></a><span class="lineno"><a class="line" href="classinet_1_1MarineMultiBearerGateway.html#a9f6cf7480b6a2b56e2f6457d97236931">  156</a></span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classinet_1_1MarineMultiBearerGateway.html#a9f6cf7480b6a2b56e2f6457d97236931">shortDataReceived</a>(<span class="keyword">const</span> vdes::ter::VdeTerShortData&amp;)<span class="keyword"> override </span>{}</div>
@@ -259,6 +262,9 @@ $(function(){initNavTree('MarineMultiBearerGateway_8h_source.html','',''); });
 <div class="ttc" id="aMarineBearerSelection_8h_html"><div class="ttname"><a href="MarineBearerSelection_8h.html">MarineBearerSelection.h</a></div></div>
 <div class="ttc" id="aMarineObservationGateway_8h_html"><div class="ttname"><a href="MarineObservationGateway_8h.html">MarineObservationGateway.h</a></div></div>
 <div class="ttc" id="aVdeSocket_8h_html"><div class="ttname"><a href="VdeSocket_8h.html">VdeSocket.h</a></div></div>
+<div class="ttc" id="aclasscListener_html"><div class="ttname"><a href="classcListener.html">cListener</a></div></div>
+<div class="ttc" id="aclasscMessage_html"><div class="ttname"><a href="classcMessage.html">cMessage</a></div></div>
+<div class="ttc" id="aclasscObject_html"><div class="ttname"><a href="classcObject.html">cObject</a></div></div>
 <div class="ttc" id="aclassinet_1_1MarineMultiBearerGateway_html"><div class="ttname"><a href="classinet_1_1MarineMultiBearerGateway.html">inet::MarineMultiBearerGateway</a></div><div class="ttdef"><b>Definition</b> MarineMultiBearerGateway.h:22</div></div>
 <div class="ttc" id="aclassinet_1_1MarineMultiBearerGateway_html_a04af85cee76975a676071ac3c38156d5"><div class="ttname"><a href="classinet_1_1MarineMultiBearerGateway.html#a04af85cee76975a676071ac3c38156d5">inet::MarineMultiBearerGateway::socketClosed</a></div><div class="ttdeci">virtual void socketClosed() override</div><div class="ttdef"><b>Definition</b> MarineMultiBearerGateway.cc:522</div></div>
 <div class="ttc" id="aclassinet_1_1MarineMultiBearerGateway_html_a1194e542ca50c2f1310bd95febcd387d"><div class="ttname"><a href="classinet_1_1MarineMultiBearerGateway.html#a1194e542ca50c2f1310bd95febcd387d">inet::MarineMultiBearerGateway::handleStopOperation</a></div><div class="ttdeci">virtual void handleStopOperation(LifecycleOperation *operation) override</div><div class="ttdef"><b>Definition</b> MarineMultiBearerGateway.cc:427</div></div>

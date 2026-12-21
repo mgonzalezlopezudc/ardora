@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>AisClosedLoop</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,124 @@
 
 <p>Drives vessel motion from an external controller and records AIS observations. An
 optional extra vessel provides a source of reports for the controlled station.</p>
+<img src="ardora.examples.aiscosimulation.AisClosedLoop-type.png" width="722" height="399" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem;" alt="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem;" coords="221,199,424,260">
+<area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" title="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium;" alt="radioMedium : AisRadioMedium
+
+Provides a shared scalar medium for AIS stations.
+
+Source:
+radioMedium: AisRadioMedium;" coords="121,52,214,117">
+<area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="shore : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+shore: AisShoreStation {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation&quot;);
+}" alt="shore : AisShoreStation
+
+Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
+
+Source:
+shore: AisShoreStation {
+    parameters:
+        mmsi = 1234500;
+        @display(&quot;i=maritime/coaststation&quot;);
+}" coords="495,259,534,324">
+<area shape="rect" href="ardora.node.ais.AisVessel.html" title="ship[2] : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+ship[2]: AisVessel {
+    parameters:
+        mmsi = 244001001 + index;
+        @display(&quot;i=maritime/cargo&quot;);
+}" alt="ship[2] : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+ship[2]: AisVessel {
+    parameters:
+        mmsi = 244001001 + index;
+        @display(&quot;i=maritime/cargo&quot;);
+}" coords="666,176,720,212">
+<area shape="rect" href="ardora.node.ais.AisVessel.html" title="source : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+source: AisVessel if hasSource {
+    parameters:
+        mmsi = 244001003;
+        @display(&quot;i=maritime/fishing&quot;);
+}" alt="source : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+source: AisVessel if hasSource {
+    parameters:
+        mmsi = 244001003;
+        @display(&quot;i=maritime/fishing&quot;);
+}" coords="353,348,407,389">
+<area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver;" alt="measurement : AisMeasurementObserver
+
+Records borrowed AIS and radio signal data for offline experiment analysis.
+
+Source:
+measurement: AisMeasurementObserver;" coords="-16,54,80,119">
+<area shape="rect" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html" title="coordinator : MaritimeCoSimulationCoordinator
+
+Exchanges vessel states and motion commands with an external controller over a loopback connection.
+
+Source:
+coordinator: MaritimeCoSimulationCoordinator;" alt="coordinator : MaritimeCoSimulationCoordinator
+
+Exchanges vessel states and motion commands with an external controller over a loopback connection.
+
+Source:
+coordinator: MaritimeCoSimulationCoordinator;" coords="375,239,456,304">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.examples.aiscosimulation.AisClosedLoop-usage.png" width="1225" height="114" usemap="#ardora.examples.aiscosimulation.AisClosedLoop-usage"/>
+<map id="ardora.examples.aiscosimulation.AisClosedLoop-usage" name="ardora.examples.aiscosimulation.AisClosedLoop-usage">
+<area shape="rect" id="node1" href="ardora.examples.aiscosimulation.AisClosedLoop.html" target="_parent" title="Network AisClosedLoop" alt="" coords="477,6,593,33"/>
+<area shape="rect" id="node2" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="6,81,89,109"/>
+<area shape="rect" id="node3" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="113,81,237,109"/>
+<area shape="rect" id="node4" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html" target="_parent" title="Simple Module MaritimeCoSimulationCoordinator" alt="" coords="262,81,505,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="528,81,849,109"/>
+<area shape="rect" id="node6" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="873,81,1064,109"/>
+<area shape="rect" id="node7" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="1088,81,1220,109"/>
+</map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>

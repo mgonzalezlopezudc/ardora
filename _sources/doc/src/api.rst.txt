@@ -12,9 +12,16 @@ event.
 * `C++ class list <../../cpp/annotated.html>`_ includes the classes in
   ARDORA's source tree. They retain the ``inet`` namespace.
 
-For example, open :ned:`AisVesselTracker` to see which observations update
-a vessel track. Follow the
-`tracker implementation <../../cpp/classinet_1_1ais_1_1AisVesselTracker.html>`_
-to inspect how the tracker handles a report. The
-:doc:`tracking showcase </showcases/ais/vesseltracking/doc/index>` compares
-the resulting estimate with the vessel's simulated position.
+Trace a vessel report
+----------------------
+
+Open :ned:`AisVessel` and select **tracker** in the module diagram.
+The :ned:`AisVesselTracker` page lists the parameters that determine when
+a position becomes stale or expires.
+
+In the `C++ tracker reference <../../cpp/classinet_1_1ais_1_1AisVesselTracker.html>`_,
+the inheritance diagram shows the two base classes, ``ApplicationBase``
+and ``cListener``. The collaboration diagram shows where the tracker stores
+its per-vessel observations. Use the
+:doc:`tracking showcase </showcases/ais/vesseltracking/doc/index>` to compare
+the tracker's estimate with the vessel's simulated position.

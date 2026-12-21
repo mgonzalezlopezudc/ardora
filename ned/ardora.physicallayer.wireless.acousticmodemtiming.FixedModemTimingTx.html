@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>FixedModemTimingTx</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,61 @@
 
 <p>Transmits one 32-byte service unit in 3.9 s and refuses per-packet
 bitrate overrides.</p>
+<img src="ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx-type.png" width="324" height="326" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.queueing.filter.ContentBasedFilter.html" title="serviceLength : ContentBasedFilter
+[from inet] ↗
+
+Filters packets that match the configured filter criteria.
+
+Source:
+serviceLength: ContentBasedFilter {
+    packetFilter = expr(dataLength == 256b && !has(SignalBitrateReq));
+    @display(&quot;p=160,90;i=block/filter&quot;);
+}" alt="serviceLength : ContentBasedFilter
+[from inet] ↗
+
+Filters packets that match the configured filter criteria.
+
+Source:
+serviceLength: ContentBasedFilter {
+    packetFilter = expr(dataLength == 256b && !has(SignalBitrateReq));
+    @display(&quot;p=160,90;i=block/filter&quot;);
+}" coords="115,110,210,175">
+<area shape="rect" href="ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio.html" title="radio : FixedAcousticModemRadio
+
+Passes service packets through the packet-level radio without a PHY header.
+
+Source:
+radio: FixedAcousticModemRadio {
+    initialRadioMode = &quot;transmitter&quot;;
+    antenna.mobilityModule = parent.mobilityModule;
+    transmitter.analogModel.centerFrequency = parent.centerFrequency;
+    transmitter.analogModel.bandwidth = 4kHz;
+    transmitter.analogModel.power = parent.power;
+    rece..." alt="radio : FixedAcousticModemRadio
+
+Passes service packets through the packet-level radio without a PHY header.
+
+Source:
+radio: FixedAcousticModemRadio {
+    initialRadioMode = &quot;transmitter&quot;;
+    antenna.mobilityModule = parent.mobilityModule;
+    transmitter.analogModel.centerFrequency = parent.centerFrequency;
+    transmitter.analogModel.bandwidth = 4kHz;
+    transmitter.analogModel.power = parent.power;
+    rece..." coords="136,218,188,287">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx-usage.png" width="507" height="190" usemap="#ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx-usage"/>
+<map id="ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx-usage" name="ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx-usage">
+<area shape="rect" id="node1" href="ardora.physicallayer.wireless.acousticmodemtiming.FixedModemTimingTx.html" target="_parent" title="Compound Module FixedModemTimingTx" alt="" coords="190,81,356,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/neddoc/inet.queueing.filter.ContentBasedFilter.html" target="_parent" title="Simple Module ContentBasedFilter [from inet] ↗" alt="" coords="6,157,151,185"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio.html" target="_parent" title="Compound Module FixedAcousticModemRadio" alt="" coords="175,157,371,185"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="396,157,502,185"/>
+<area shape="rect" id="node5" href="ardora.showcases.acousticmodems.ModemTimingSweep.html" target="_parent" title="Network ModemTimingSweep" alt="" coords="194,6,352,33"/>
+</map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
    <tr>

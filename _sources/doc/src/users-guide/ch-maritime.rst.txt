@@ -5,7 +5,7 @@ Maritime networks
 
 .. image:: ../../../images/maritime/svg/ARDORA-emblem.svg
    :align: right
-   :width: 88px
+   :width: 128px
    :alt: ARDORA
 
 Maritime and underwater networking spans environments that behave nothing like

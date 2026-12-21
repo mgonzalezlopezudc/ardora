@@ -6,6 +6,7 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ARDORA: ardora/linklayer/vdes/ter/VdeSocket.h Source File</title>
+<link rel="icon" href="ARDORA-emblem.svg" type="image/x-icon" />
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -18,6 +19,7 @@
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="cpp.css" rel="stylesheet" type="text/css"/>
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -25,6 +27,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="ARDORA-emblem.svg"/></td>
   <td id="projectalign">
    <div id="projectname">ARDORA
    </div>
@@ -113,7 +116,7 @@ $(function(){initNavTree('VdeSocket_8h_source.html','',''); });
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">class </span>VdeTerSegmentData;</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span></div>
 <div class="foldopen" id="foldopen00029" data-start="{" data-end="};">
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1ter_1_1VdeSocket.html">   29</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1vdes_1_1ter_1_1VdeSocket.html">VdeSocket</a> : <span class="keyword">public</span> SocketBase</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="classinet_1_1vdes_1_1ter_1_1VdeSocket.html">   29</a></span><span class="keyword">class </span>INET_API <a class="code hl_class" href="classinet_1_1vdes_1_1ter_1_1VdeSocket.html">VdeSocket</a> : <span class="keyword">public</span> <a class="code hl_class" href="classSocketBase.html">SocketBase</a></div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>{</div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>  <span class="keyword">public</span>:</div>
 <div class="foldopen" id="foldopen00033" data-start="{" data-end="};">
@@ -153,13 +156,15 @@ $(function(){initNavTree('VdeSocket_8h_source.html','',''); });
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> send(Packet *packet) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> close() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> destroy() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> processMessage(cMessage *message) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <span class="keyword">virtual</span> <span class="keywordtype">void</span> processMessage(<a class="code hl_class" href="classcMessage.html">cMessage</a> *message) <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>};</div>
 </div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span> </div>
 <div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>} <span class="comment">// namespace inet::vdes::ter</span></div>
 <div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span> </div>
 <div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span><span class="preprocessor">#endif</span></div>
+<div class="ttc" id="aclassSocketBase_html"><div class="ttname"><a href="classSocketBase.html">SocketBase</a></div></div>
+<div class="ttc" id="aclasscMessage_html"><div class="ttname"><a href="classcMessage.html">cMessage</a></div></div>
 <div class="ttc" id="aclassinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback_html"><div class="ttname"><a href="classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html">inet::vdes::ter::VdeSocket::Callback</a></div><div class="ttdef"><b>Definition</b> VdeSocket.h:34</div></div>
 <div class="ttc" id="aclassinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback_html_a06890eaddc0babadc1fb47b9ee558176"><div class="ttname"><a href="classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html#a06890eaddc0babadc1fb47b9ee558176">inet::vdes::ter::VdeSocket::Callback::~Callback</a></div><div class="ttdeci">virtual ~Callback()=default</div></div>
 <div class="ttc" id="aclassinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback_html_a28d3295127766d8da7637c8f5b34e8e7"><div class="ttname"><a href="classinet_1_1vdes_1_1ter_1_1VdeSocket_1_1Callback.html#a28d3295127766d8da7637c8f5b34e8e7">inet::vdes::ter::VdeSocket::Callback::socketClosed</a></div><div class="ttdeci">virtual void socketClosed()=0</div></div>

@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>VdesCoastalShowcase</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,103 @@
 
 <p>Uses the VDES harbor to compare coastal channel access, application-specific messages
 and terrestrial data transfers.</p>
+<img src="ardora.showcases.vdes.VdesCoastalShowcase-type.png" width="709" height="394" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+    sceneLatitude = 52deg;
+    sceneLongitude = 4.5deg;
+    @display(&quot;p=335,35&quot;);
+}" alt="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
+[from inet] ↗
+
+Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
+
+Source:
+geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+    sceneLatitude = 52deg;
+    sceneLongitude = 4.5deg;
+    @display(&quot;p=335,35&quot;);
+}" coords="236,55,439,120">
+<area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" title="radioMedium : VdesRadioMedium
+
+Provides a shared VHF medium for AIS, ASM and VDE.
+
+Source:
+radioMedium: VdesRadioMedium {
+    @display(&quot;p=150,35&quot;);
+}" alt="radioMedium : VdesRadioMedium
+
+Provides a shared VHF medium for AIS, ASM and VDE.
+
+Source:
+radioMedium: VdesRadioMedium {
+    @display(&quot;p=150,35&quot;);
+}" coords="106,53,199,122">
+<area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+shore: VdesShoreStation {
+    mmsi = 244000001;
+    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
+}" alt="shore : VdesShoreStation
+
+Specializes VdesVessel for a stationary shore station.
+
+Source:
+shore: VdesShoreStation {
+    mmsi = 244000001;
+    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
+}" coords="223,158,262,227">
+<area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship[fleetSize] : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship[fleetSize]: VdesVessel {
+    mmsi = 244001001 + index;
+    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
+}" alt="ship[fleetSize] : VdesVessel
+
+Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
+
+Source:
+ship[fleetSize]: VdesVessel {
+    mmsi = 244001001 + index;
+    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
+}" coords="254,328,350,368">
+<area shape="rect" href="ardora.node.ais.AisVessel.html" title="legacy : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+legacy: AisVessel if hasLegacyVessel {
+    mmsi = 244001900;
+    @display(&quot;p=195,345;i=maritime/fishing&quot;);
+}" alt="legacy : AisVessel
+
+Models a vessel reporting its motion over AIS.
+
+Source:
+legacy: AisVessel if hasLegacyVessel {
+    mmsi = 244001900;
+    @display(&quot;p=195,345;i=maritime/fishing&quot;);
+}" coords="170,375,228,420">
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.vdes.VdesCoastalShowcase-inheritance.png" width="178" height="114" usemap="#ardora.showcases.vdes.VdesCoastalShowcase-inheritance"/>
+<map id="ardora.showcases.vdes.VdesCoastalShowcase-inheritance" name="ardora.showcases.vdes.VdesCoastalShowcase-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.vdes.VdesCoastalShowcase.html" target="_parent" title="Network VdesCoastalShowcase" alt="" coords="6,81,173,109"/>
+<area shape="rect" id="node2" href="ardora.examples.vdes.VdesHarbor.html" target="_parent" title="Network VdesHarbor" alt="" coords="41,6,138,33"/>
+</map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
    <tr>

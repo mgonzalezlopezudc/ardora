@@ -14,11 +14,16 @@
 <script type="text/javascript" src="navtreedata.js"></script>
 <script type="text/javascript" src="navtree.js"></script>
 <title>LivePropulsionSurvey</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
 </head>
 <body>
 
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
   <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
     <nav id="side-nav" class="mdl-navigation">
       <div id="nav-tree">
         <div id="nav-tree-contents">
@@ -69,6 +74,103 @@
 
 <p>Drives propulsion power from mission phase changes. Compare a completed sample with a
 dwell timeout to see how the departure path changes energy use.</p>
+<img src="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey-type.png" width="364" height="266" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" href="ardora.power.consumer.SurveyPropulsionEnergyConsumer.html" title="propulsion : SurveyPropulsionEnergyConsumer
+
+Uses a prescribed survey power timeline or live underwater mission phases.
+
+Source:
+propulsion: SurveyPropulsionEnergyConsumer {
+    missionModule = &quot;^.survey&quot;;
+    movingPower = 4W;
+    dwellPower = 1W;
+    @display(&quot;p=205,48;is=s&quot;);
+}" alt="propulsion : SurveyPropulsionEnergyConsumer
+
+Uses a prescribed survey power timeline or live underwater mission phases.
+
+Source:
+propulsion: SurveyPropulsionEnergyConsumer {
+    missionModule = &quot;^.survey&quot;;
+    movingPower = 4W;
+    dwellPower = 1W;
+    @display(&quot;p=205,48;is=s&quot;);
+}" coords="170,73,245,128">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/neddoc/inet.power.storage.SimpleEpEnergyStorage.html" title="energyStorage : SimpleEpEnergyStorage
+[from inet] ↗
+
+This energy storage model maintains a residual energy capacity by integrating the difference...
+
+Source:
+energyStorage: SimpleEpEnergyStorage {
+    nominalCapacity = 500J;
+    @display(&quot;p=295,48;is=s&quot;);
+}" alt="energyStorage : SimpleEpEnergyStorage
+[from inet] ↗
+
+This energy storage model maintains a residual energy capacity by integrating the difference...
+
+Source:
+energyStorage: SimpleEpEnergyStorage {
+    nominalCapacity = 500J;
+    @display(&quot;p=295,48;is=s&quot;);
+}" coords="247,76,347,125">
+<area shape="rect" href="ardora.mobility.single.UnderwaterMissionMobility.html" title="survey : UnderwaterMissionMobility
+
+Runs one prevalidated approach, sampling dwell and departure.
+
+Source:
+survey: UnderwaterMissionMobility {
+    subjectModule = &quot;.&quot;;
+    constraintAreaMinZ = -100m;
+    constraintAreaMaxZ = 0m;
+    startPosition = [50, 50, -10];
+    samplePosition = [70, 50, -10];
+    completedPosition = [70, 60, -10];
+    timedOutPosition = [70, 40, -10];
+    approachDuration = 10s;..." alt="survey : UnderwaterMissionMobility
+
+Runs one prevalidated approach, sampling dwell and departure.
+
+Source:
+survey: UnderwaterMissionMobility {
+    subjectModule = &quot;.&quot;;
+    constraintAreaMinZ = -100m;
+    constraintAreaMaxZ = 0m;
+    startPosition = [50, 50, -10];
+    samplePosition = [70, 50, -10];
+    completedPosition = [70, 60, -10];
+    timedOutPosition = [70, 40, -10];
+    approachDuration = 10s;..." coords="25,80,83,125">
+<area shape="rect" href="ardora.showcases.underwatermobility.livepropulsion.UnderwaterSampleCompletionTimer.html" title="sampler : UnderwaterSampleCompletionTimer
+
+Answers a sampling request after a configured delay so the mission can leave the sampling waypoint...
+
+Source:
+sampler: UnderwaterSampleCompletionTimer if completeEarly {
+    completionDelay = 2s;
+    @display(&quot;p=185,108&quot;);
+}" alt="sampler : UnderwaterSampleCompletionTimer
+
+Answers a sampling request after a configured delay so the mission can leave the sampling waypoint...
+
+Source:
+sampler: UnderwaterSampleCompletionTimer if completeEarly {
+    completionDelay = 2s;
+    @display(&quot;p=185,108&quot;);
+}" coords="159,128,215,193">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey-usage.png" width="966" height="114" usemap="#ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey-usage"/>
+<map id="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey-usage" name="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey-usage">
+<area shape="rect" id="node1" href="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey.html" target="_parent" title="Network LivePropulsionSurvey" alt="" coords="390,6,552,33"/>
+<area shape="rect" id="node2" href="ardora.power.consumer.SurveyPropulsionEnergyConsumer.html" target="_parent" title="Simple Module SurveyPropulsionEnergyConsumer" alt="" coords="6,81,251,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/neddoc/inet.power.storage.SimpleEpEnergyStorage.html" target="_parent" title="Simple Module SimpleEpEnergyStorage [from inet] ↗" alt="" coords="276,81,453,109"/>
+<area shape="rect" id="node4" href="ardora.mobility.single.UnderwaterMissionMobility.html" target="_parent" title="Simple Module UnderwaterMissionMobility" alt="" coords="477,81,678,109"/>
+<area shape="rect" id="node5" href="ardora.showcases.underwatermobility.livepropulsion.UnderwaterSampleCompletionTimer.html" target="_parent" title="Simple Module UnderwaterSampleCompletionTimer" alt="" coords="701,81,961,109"/>
+</map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
    <tr>

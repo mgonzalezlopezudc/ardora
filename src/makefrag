@@ -1,0 +1,7 @@
+.DEFAULT_GOAL := all
+# Only the palette integration uses Qt and the OMNeT++ 6.5 Qtenv headers.
+ifeq ($(WITH_QTENV),yes)
+$O/ardora/visualizer/canvas/scene/MaritimePalette.o: COPTS += -DARDORA_WITH_QTENV -DQT_NO_KEYWORDS -isystem "$(OMNETPP_SRC_DIR)" $(QT_CFLAGS)
+LIBS += -loppqtenv$D $(QT_LIBS)
+endif
+$O/ardora/visualizer/canvas/scene/MaritimePalette.o: makefrag $(CONFIGFILE)

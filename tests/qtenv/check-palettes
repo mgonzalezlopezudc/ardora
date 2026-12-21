@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LGPL-3.0-or-later
+# Run after building release with Qtenv. Isolate global and local .qtenvrc files.
+set -eu
+root=$(cd "$(dirname "$0")/../.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/run"
+cd "$work/run"
+ln -s "$root/examples/underwatermobility/data" data
+export HOME="$work" QT_QPA_PLATFORM=offscreen
+omnetpp=$(dirname "$(opp_configfilepath)")
+"${CXX:-c++}" -std=c++17 -fPIC -shared -DQT_NO_KEYWORDS \
+    -I"$omnetpp/include" -isystem "$omnetpp/src" "$root/tests/qtenv/PaletteProbe.cc" \
+    -o libprobe.so $(pkg-config --cflags --libs Qt6Widgets)
+
+check_palette() {
+    timeout --kill-after=5 45 "$root/bin/ardora" --release -l "$PWD/probe" -u Qtenv \
+        -f "$root/$1/omnetpp.ini" -c "$2" -r 0 >run.log 2>&1 &&
+        grep -q 'Palette check passed' run.log || { cat run.log; exit 1; }
+    echo "$1 $2 passed"
+}
+check_palette examples/maritimegatewayvde General
+check_palette showcases/vdes AsmOffloading
+check_palette showcases/vdes SatelliteTransfer
+check_palette examples/underwatermobility General

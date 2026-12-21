@@ -124,6 +124,29 @@ what vehicles can agree on after exchanging packets, start with
 :doc:`maritime learning map </tutorials/maritime/doc/learning-map>`
 compares the underlying channel and networking models.
 
+.. tip::
+
+   In Qtenv, open :menuselection:`View --> ARDORA palette` after the network
+   loads. The selection takes effect immediately and Qtenv remembers it for
+   later runs. Try ``examples/maritimegatewayvde`` to see the shore, sky,
+   waterline and underwater gradient together.
+
+   **Ría Atlantic** (the default) and **Nautical Chart** use 80% depth
+   contrast. **Mar de Ardora** and **Twilight Horizon** use 100%. All four
+   preserve the underwater hue as the water darkens with depth. Overhead
+   and horizon views share one sea surface color. The shading illustrates
+   depth and has no effect on propagation.
+
+   The menu applies to the top-level 2D diagrams in the examples, showcases
+   and tutorials. Image charts, the dedicated maritime canvas renderer and
+   3D scenes keep their own artwork.
+
+   Module names and queue counts automatically switch between dark and
+   white text as their labels move across the background. Qtenv uses the
+   color under the center of each label, so a buoy near the surface and a
+   sensor in deep water can have different text colors. Changing the palette
+   also updates the scene captions.
+
 Choose a row and open its directory from the ARDORA root. Replace
 ``NAME`` in ``ardora --release -u Qtenv -c NAME -r 0`` with the configuration
 in that row. Switch to ``Cmdenv`` for batch runs. Check the iteration

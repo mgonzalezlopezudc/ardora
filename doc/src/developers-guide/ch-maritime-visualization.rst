@@ -38,8 +38,8 @@ to three different changes.
 From mobility notification to rendered contact
 -----------------------------------------------
 
-At ``INITSTAGE_LOCAL``, ``VisualizerBase`` resolves the subject and
-target. In a GUI run, ``MaritimeVisualizerBase`` subscribes to
+At ``INITSTAGE_LOCAL``, `VisualizerBase <https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.base.VisualizerBase.html>`__ resolves the subject and
+target. In a GUI run, :ned:`MaritimeVisualizerBase` subscribes to
 ``IMobility::mobilityStateChangedSignal`` and ``PRE_MODEL_CHANGE``
 on the subject. The OSG subclass checks that the target canvas has
 no scene and adds a transform named ``Survey`` under the simulation
@@ -49,7 +49,7 @@ Trace the first notification from ``OceanSurvey.vehicle[0].mobility``
 in ``showcases/maritime-osg-underwater``.
 
 1. The OSG signal handler delegates mobility events to the base.
-   ``receiveSignal()`` checks the source for ``IMobility``, selects
+   ``receiveSignal()`` checks the source for `IMobility <https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html>`__, selects
    the first matching role and keys a ``Track`` by the source component
    ID. The display name can change without changing this key.
 2. The handler reads ``getCurrentPosition()`` once. Polling mobility
@@ -136,7 +136,7 @@ The two runnable directories are ``showcases/maritime-osg-underwater``
 and ``showcases/maritime-osg-vdes``. NED package components must be
 identifiers. The network declarations therefore live under
 ``showcases/maritime/osg/underwater`` and ``showcases/maritime/osg/vdes``.
-``VdesRoadstead`` extends ``VdesHarbor`` and adds a conditional observer.
+:ned:`VdesRoadstead` extends :ned:`VdesHarbor` and adds a conditional observer.
 The **Reference** configuration omits that observer.
 
 In ``visualizer/osg/scene/VdesOsgVisualizer.cc``, ``buildModel()``
@@ -200,7 +200,7 @@ the subject subscriptions and its animation speed request.
 Extending the 3D Scene with Opt-In Overlays
 -------------------------------------------
 
-``MaritimeOsgVisualizer`` supports four independent opt-in 3D overlays—acoustic
+:ned:`MaritimeOsgVisualizer` supports four independent opt-in 3D overlays—acoustic
 wavefronts (``radioMediumModule``), directional blue-green optical beam cones
 (``opticalMediumModule``), BPv7 storage beacons and transfer arcs
 (``displayDtnTransfers``), and live 3D ranging fix markers with estimated-to-true
@@ -217,7 +217,7 @@ identities in the trace to establish which transmission arrived.
    :width: 100%
    :align: center
 
-   Observer-only signal-to-OSG-scene-graph pipeline in ``MaritimeOsgVisualizer``.
+   Observer-only signal-to-OSG-scene-graph pipeline in :ned:`MaritimeOsgVisualizer`.
    Every subscription and scene-graph allocation is gated on ``hasGUI()`` so
    simulation timing, packet delivery, and energy scalars remain strictly
    invariant.

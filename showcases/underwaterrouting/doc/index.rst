@@ -88,7 +88,7 @@ Following a broadcast through the network
 
 Begin with the dense layout in ``UnderwaterRoutingComparison.ned``. Automatic
 static and default IP routes are intentionally disabled in the common
-configuration; instead, every node runs ``MeasuredUnderwaterForwarder``, which
+configuration; instead, every node runs :ned:`MeasuredUnderwaterForwarder`, which
 implements the forwarding decision directly at the application layer so that
 relay selection remains transparent and independent of IP route discovery.
 
@@ -97,7 +97,7 @@ relay selection remains transparent and independent of IP route discovery.
    :width: 90%
    :alt: Qtenv depth cross-section of UnderwaterRoutingComparison showing seabed source, mid-water relays relayA and relayB, and surface buoy sink sharing acousticMedium.
 
-   Qtenv view of ``UnderwaterRoutingComparison`` showing the seabed ``source``,
+   Qtenv view of :ned:`UnderwaterRoutingComparison` showing the seabed ``source``,
    mid-water relays ``relayA`` and ``relayB``, and surface buoy ``sink``
    sharing ``acousticMedium``.
 

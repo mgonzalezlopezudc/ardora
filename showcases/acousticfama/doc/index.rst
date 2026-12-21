@@ -75,7 +75,7 @@ competitor indirectly through the sink's CTS reply.
    :width: 90%
    :alt: Qtenv view of the AcousticAccessComparison network showing sensorA on the left, sink in the center, and sensorB on the right, with configurator and radioMedium below.
 
-   Qtenv view of the ``AcousticAccessComparison`` network. Placing ``sink``
+   Qtenv view of the :ned:`AcousticAccessComparison` network. Placing ``sink``
    between ``sensorA`` and ``sensorB`` makes both sensor-to-sink paths equal
    while doubling the inter-sensor distance that separates the two contenders.
 

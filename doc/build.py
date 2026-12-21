@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out/docs"
 INET = Path(os.environ.get("INET_ROOT", ROOT.parent / "inet")).resolve()
+INET_NEDDOC = "https://inet.omnetpp.org/docs/4.7/api/types"
 
 
 def build_ned(work):
@@ -23,7 +24,7 @@ def build_ned(work):
     (inet / "images").symlink_to(INET / "images", target_is_directory=True)
     subprocess.run([
         os.environ.get("OPP_NEDDOC", "opp_neddoc"), "--verbose",
-        "-r", inet, "-l", "inet=https://inet.omnetpp.org/docs/neddoc",
+        "-r", inet, "-l", f"inet={INET_NEDDOC}",
         # OMNeT++ 6.5's SVG exporter cannot draw dashed canvas figures.
         "--network-diagrams", "--usage-diagrams", "--inheritance-diagrams", "--raster-images",
         "-o", work, ROOT,
@@ -54,6 +55,9 @@ def style_ned(generated):
             html = html.replace(" mdl-layout--fixed-header", "")
         html = html.replace("</head>", head + "</head>", 1)
         html = html.replace('<nav id="side-nav"', home + '<nav id="side-nav"', 1)
+        # INET 4.7's Sphinx reference uses a different filename for MSG types.
+        html = re.sub(rf'{re.escape(INET_NEDDOC)}/(inet-[\w-]+)\.html',
+                      lambda match: f"{INET_NEDDOC}/msg-{match[1].replace('-', '--')}.html", html)
         # Usage maps link inner types to nonexistent pages. Their definitions
         # are in the enclosing network's source listing (e.g. channel Wire).
         for name in re.findall(rf'href="{re.escape(page.stem)}\.(\w+)\.html"', html):
@@ -80,6 +84,10 @@ def build_manual(source, check=False):
     compatibility = compatibility.replace("README.md#build-and-run-on-linux", "install.md")
     compatibility = compatibility.replace('href="README.md"', 'href="index.html"')
     compatibility = compatibility.replace('src="images/maritime/svg/', 'src="_static/')
+    # Keep GitHub-facing links usable in the checkout and resolve local NED
+    # pages when building the standalone manual.
+    compatibility = re.sub(r"\[(\w+)\]\(https://mgonzalezlopezudc\.github\.io/ardora/ned/ardora\.[\w.]+\.\1\.html\)",
+                           r"{ned}`\1`", compatibility)
     (source / "COMPATIBILITY.md").write_text(compatibility)
     builder = "dummy" if check else "html"
     output = source.parent / "check" if check else OUT

@@ -138,11 +138,11 @@ vectors of length 4 m, forming a well-conditioned non-coplanar 3D geometry.
    :width: 100%
    :alt: Architecture diagram of RuntimeRouting showing four noncoplanar anchors on a dedicated rangingMedium feeding endpoint, estimator, and adapter into UnderwaterDbr on the relay, which forwards packets from source to sink over a separate acousticMedium.
 
-   Dual-medium architecture of ``RuntimeRouting`` in
+   Dual-medium architecture of :ned:`RuntimeRouting` in
    ``showcases/underwaterranging``. Four noncoplanar anchors on the dedicated
    ``rangingMedium`` supply sequential two-way ranges to the relay's
    ``endpoint`` and ``estimator``; ``adapter`` feeds live depth into
-   ``UnderwaterDbr``, gating forwarding over the separate data
+   :ned:`UnderwaterDbr`, gating forwarding over the separate data
    ``acousticMedium``.
 
 The position estimator retains observations up to five seconds old, so its

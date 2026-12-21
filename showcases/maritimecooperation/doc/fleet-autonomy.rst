@@ -54,7 +54,7 @@ The subshell prints the results directory and leaves you at the root.
            -r 0 --result-dir="$results"
    )
 
-In this run, ``AcousticBackgroundNoise`` uses a time-dependent noise
+In this run, :ned:`AcousticBackgroundNoise` uses a time-dependent noise
 scale. Cmdenv reports the inherited fixed ``backgroundNoise.power``
 setting as unused.
 

@@ -65,8 +65,8 @@ Counting the Bytes on the Channel
 ---------------------------------
 
 Open ``examples/acousticenergy/omnetpp.ini`` to inspect the protocol stack. The
-sensor runs ``UdpBasicApp`` and the buoy runs ``UdpSink``, each attached to an
-``AcousticInterface``. ``GlobalArp`` resolves addresses statically so that the
+sensor runs `UdpBasicApp <https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.udpapp.UdpBasicApp.html>`__ and the buoy runs `UdpSink <https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.udpapp.UdpSink.html>`__, each attached to an
+:ned:`AcousticInterface`. `GlobalArp <https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.arp.ipv4.GlobalArp.html>`__ resolves addresses statically so that the
 first observation leaves immediately without an extra control exchange. Both
 nodes remain stationary and all application traffic flows toward the buoy.
 
@@ -120,8 +120,8 @@ delivery counts and energy totals against the state durations and regenerate the
 figure.
 
 When inspecting scalars, select the two ``energyStorage`` modules and the buoy's
-application. ``StateBasedEpEnergyConsumer`` adjusts power draw whenever the
-radio changes state, while ``SimpleEpEnergyStorage`` integrates the cumulative
+application. `StateBasedEpEnergyConsumer <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html>`__ adjusts power draw whenever the
+radio changes state, while `SimpleEpEnergyStorage <https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html>`__ integrates the cumulative
 demand. Note that the recorded time average, :math:`\bar{P} = E / T`, weights
 each power level by its exact duration; multiplying it by 5 s properly accounts
 for the idle tail after the final packet, whereas taking an unweighted average

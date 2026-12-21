@@ -91,9 +91,9 @@ This showcase deliberately strips away channel access, retransmissions, and
 queueing so that the physical-layer link budget stands alone.
 
 Open ``AcousticComparison.ned`` to inspect the topology. An active packet source
-feeds a transmitting ``GenericRadio``, while a second radio feeds a passive
+feeds a transmitting `GenericRadio <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__, while a second radio feeds a passive
 sink. Two stationary mobility modules fix the antenna positions, and
-``AcousticRadioMedium`` models the intervening water. The source emits a single
+:ned:`AcousticRadioMedium` models the intervening water. The source emits a single
 14-bit abstract packet—small enough to keep attention squarely on signal physics
 rather than protocol framing.
 

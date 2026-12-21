@@ -85,8 +85,8 @@ models a fundamentally different physical-layer contract than variable-length
 packet transmission.
 
 Open ``ModemTimingSweep.ned`` in ``showcases/acousticmodems`` to see the setup.
-The traffic source feeds ``FixedModemTimingTx``, and on the receiving side a
-``FixedAcousticModemRadio`` passes decoded frames through a validity filter
+The traffic source feeds :ned:`FixedModemTimingTx`, and on the receiving side a
+:ned:`FixedAcousticModemRadio` passes decoded frames through a validity filter
 before reaching the sink. Service attempts are counted at the sender while
 deliveries are counted after the filter, so each single-attempt seed contributes
 a clean binary outcome (0 or 1) to the empirical delivery fraction.

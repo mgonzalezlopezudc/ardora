@@ -75,7 +75,7 @@ expression selects the logger address belonging to the chosen interface.
    :width: 480px
    :alt: Qtenv view of the OpticalAcousticSurvey network showing surveyor, logger, configurator, radioMedium, and acousticMedium.
 
-   The ``OpticalAcousticSurvey`` network in Qtenv. The dual-interface
+   The :ned:`OpticalAcousticSurvey` network in Qtenv. The dual-interface
    ``surveyor`` and ``logger`` nodes sit 10 m apart near the top-left corner,
    sharing the scene with ``configurator``, the optical ``radioMedium``, and
    ``acousticMedium``.
@@ -173,8 +173,8 @@ emitted by ``surveyor`` toward ``logger`` across the optical link:
    Live Qtenv view of ``OpticalBearer`` at ``20 s``. The bottom packet log
    lists ``water-quality-sample-0`` through ``water-quality-sample-6`` (events
    ``#19`` to ``#163``, ``10.0.0.1:1025 -> 10.0.0.2:5000``) every 3 s. Inspect
-   any row's encapsulation stack to verify whether ``OpticalInterface`` or
-   ``AcousticInterface`` carried the UDP datagram.
+   any row's encapsulation stack to verify whether :ned:`OpticalInterface` or
+   :ned:`AcousticInterface` carried the UDP datagram.
 
 The :download:`README <../README.md>` explains how contact-window goodput is
 calculated.

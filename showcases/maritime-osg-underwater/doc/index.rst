@@ -200,11 +200,11 @@ wavefronts are rendered, see :doc:`the renderer walkthrough
 Optical Beam Cones and DTN Storage Overlays
 -------------------------------------------
 
-``MaritimeOsgVisualizer`` also supports two opt-in 3D overlays for hybrid
+:ned:`MaritimeOsgVisualizer` also supports two opt-in 3D overlays for hybrid
 seabed-to-shore networks while keeping simulation outcomes strictly invariant:
 
 - **Directional optical beam cones:** Set ``opticalMediumModule`` to an
-  ``OpticalRadioMedium`` (with optional ``opticalBeamHalfAngle``,
+  :ned:`OpticalRadioMedium` (with optional ``opticalBeamHalfAngle``,
   ``opticalBeamLength``, and ``opticalBeamPersistence``) to render translucent
   blue-green beam cones oriented along each optical transmission.
 - **DTN storage beacons and transfer arcs:** Set ``displayDtnTransfers = true``

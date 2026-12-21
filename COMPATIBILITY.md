@@ -36,8 +36,8 @@ are selectable with `opp_featuretool` in the INET checkout.
 | Area | Behavior with upstream INET |
 |---|---|
 | Imported acoustic spectra | ARDORA overrides reception power to integrate channel samples within ten frequency cells. Center-frequency mode delegates to INET. |
-| Underwater tracks | `MarineTraceMobility` extends INET's BonnMotion reader. It initializes depth and segment velocity before the first notification and stops at the last waypoint. |
-| Chart icons | `VesselTrackMobility` extends GNSS playback with optional heading rotation on equirectangular charts. This option is local to vessel tracks. |
+| Underwater tracks | [MarineTraceMobility](https://mgonzalezlopezudc.github.io/ardora/ned/ardora.mobility.single.MarineTraceMobility.html) extends INET's BonnMotion reader. It initializes depth and segment velocity before the first notification and stops at the last waypoint. |
+| Chart icons | [VesselTrackMobility](https://mgonzalezlopezudc.github.io/ardora/ned/ardora.mobility.single.VesselTrackMobility.html) extends GNSS playback with optional heading rotation on equirectangular charts. This option is local to vessel tracks. |
 | Scalar noise | The default AIS medium restores zero power when all in-band interferers have ended and background noise is disabled. Other media and configurations with background noise retain upstream scalar arithmetic. The fork used a broader rounding correction. |
 | Error handling | Radio teardown after interrupted initialization and external UDP socket cleanup follow upstream behavior. The fork's cleanup fixes are absent. |
 | Qtenv inspection | The fork's conversions for inspecting arrival and listening fields through interface pointers are absent. Inspecting those objects may fail. |

@@ -11,23 +11,23 @@ collect the sensor's records.
    :align: center
 
    Seabed-to-shore scenario combining depth-stratified ocean currents
-   (``OceanCurrentMobility``), sound-speed profiles (``AcousticSspPropagation``),
+   (:ned:`OceanCurrentMobility`), sound-speed profiles (:ned:`AcousticSspPropagation`),
    hybrid optical/acoustic offloading, and BPv7 delivery.
 
-1. **Depth-Dependent Sound-Speed Profiles (``AcousticSspPropagation``):**
+1. **Depth-Dependent Sound-Speed Profiles** (:ned:`AcousticSspPropagation`):
    Replaces constant 1500 m/s propagation with 8-point Gauss-Legendre slowness
    integration along 3D slant paths for both a downward-refracting **linear
    thermocline** (``DataMuleThermocline``) and the canonical deep-ocean **Munk
    SOFAR profile** (``DataMuleMunk``).
-2. **Depth-Stratified Ocean Current Drift (``OceanCurrentMobility``):**
+2. **Depth-Stratified Ocean Current Drift** (:ned:`OceanCurrentMobility`):
    Drives the cruising AUV data mule (``dataMule``) by combining commanded
    propulsion (1.6 m/s) with an exponentially decaying surface current
    (``surfaceCurrentX = 0.4 m/s``, ``surfaceCurrentY = -0.15 m/s``,
    ``currentDecayDepth = 40 m``) and deep background flow.
 3. **Optical Transmission, BPv7 DTN Forwarding & 3D OSG View:**
    Pairs an adaptive hybrid optical/acoustic seabed sensor (``sensor``) and the
-   drifting AUV data mule with a unified ``MarineDtnMultiBearerGateway`` buoy
-   and ``MaritimeOsgVisualizer`` (``DataMule3d``).
+   drifting AUV data mule with a unified :ned:`MarineDtnMultiBearerGateway` buoy
+   and :ned:`MaritimeOsgVisualizer` (``DataMule3d``).
 
 .. video:: maritimeswarm-packets.mp4
    :width: 100%

@@ -152,7 +152,7 @@ Choose a channel model in INET
 
 INET supports three progressive levels of acoustic channel fidelity:
 
-**Analytical path (:ned:`AcousticPathLoss`).** Combines geometric spreading
+**Analytical path** (:ned:`AcousticPathLoss`). Combines geometric spreading
 with Thorp absorption along the direct line-of-sight path. For example, with
 ``referenceDistance = 1m`` and ``spreadingFactor = 1.5``, increasing range from
 10 m to 100 m adds :math:`1.5 \times 10\log_{10}(10) = 15\text{ dB}` of
@@ -272,7 +272,7 @@ offset by 5 m sideways falls completely outside the cone—no amount of extra
 transmit power can rescue a missed alignment. Once both orientations align,
 verify receiver aperture area, extinction coefficient, and sensitivity.
 
-In INET, ``OpticalPathLoss`` models the direct beam, ``OpticalRadio`` adds
+In INET, :ned:`OpticalPathLoss` models the direct beam, :ned:`OpticalRadio` adds
 packet transmission and reception, and ``OpticalNetworking`` provides
 :ned:`OpticalInterface`. Start with ``Survey`` in
 ``examples/underwateroptical`` (feature ``OpticalNetworkingExamples``), or
@@ -294,17 +294,17 @@ Depth-dependent sound speed, ocean currents, and Doppler
 Beyond constant :math:`1500\text{ m/s}` propagation, INET provides three opt-in
 environmental refinements for mobile underwater missions:
 
-- **Sound-speed profiles (:ned:`AcousticSspPropagation`):** Set
+- **Sound-speed profiles** (:ned:`AcousticSspPropagation`): Set
   ``*.acousticMedium.propagation.typename = "AcousticSspPropagation"`` and
   select ``profile = "linear"`` (thermocline gradient ``soundSpeedGradient``)
   or ``profile = "munk"`` (canonical deep-ocean SOFAR channel with minimum
   sound speed at ``munkAxisDepth = 1300m``). Slant-path travel time is computed
   via 8-point Gauss-Legendre slowness integration :math:`\int ds / c(z(s))`.
-- **Depth-stratified ocean currents (:ned:`OceanCurrentMobility`):** Combines
+- **Depth-stratified ocean currents** (:ned:`OceanCurrentMobility`): Combines
   commanded AUV propulsion with an exponentially decaying surface current
   (``surfaceCurrentX/Y``, ``currentDecayDepth``), deep background flow, and
   optional semidiurnal tidal oscillation.
-- **Acoustic Doppler SNR penalty (:ned:`AcousticPathLoss`):** Enable
+- **Acoustic Doppler SNR penalty** (:ned:`AcousticPathLoss`): Enable
   ``enableDopplerPenalty = true`` (default ``false``) to apply a Lorentzian
   carrier-offset attenuation :math:`1 / (1 + (\Delta f / B_{\text{coh}})^2)`
   driven by the relative radial velocity between transmitter and receiver
@@ -326,10 +326,10 @@ or run the :doc:`AUV Data-Mule Swarm showcase </showcases/maritimeswarm/doc/inde
 
 .. tip:: Rule of Thumb — Choosing Acoustic vs. Optical Bearers
 
-   Use **blue-green optics** (``OpticalInterface``) whenever an AUV or sensor
+   Use **blue-green optics** (:ned:`OpticalInterface`) whenever an AUV or sensor
    can close to within 5–30 m in clear water (:math:`c \le 0.15\text{ m}^{-1}`)
    with aligned beams—it delivers megabit rates at less than half the sensor
-   energy per observation. Fall back to **acoustics** (``AcousticInterface``)
+   energy per observation. Fall back to **acoustics** (:ned:`AcousticInterface`)
    for omnidirectional coverage, turbid coastal water, or ranges beyond ~50 m,
    and always bind optical and acoustic interfaces to *separate* radio media.
 

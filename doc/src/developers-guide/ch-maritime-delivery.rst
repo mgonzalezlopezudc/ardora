@@ -55,13 +55,13 @@ Connect a new input
 
 Two existing adapters illustrate different ownership rules.
 
-* ``MarineJanusEventMapper`` creates a new observation upon validated
-  reception, using the current time. ``MarineJanusUdpForwarder`` sends
+* :ned:`MarineJanusEventMapper` creates a new observation upon validated
+  reception, using the current time. :ned:`MarineJanusUdpForwarder` sends
   it to the local observation gateway. This is the first point at which
   that observation identity exists.
-* ``MarineDbrObservationForwarder`` serializes an existing observation
+* :ned:`MarineDbrObservationForwarder` serializes an existing observation
   into the forwarding payload. The DBR sink sends a local
-  ``UnderwaterObservationIndication`` to ``MarineDbrObservationAdapter``.
+  ``UnderwaterObservationIndication`` to :ned:`MarineDbrObservationAdapter`.
   The adapter verifies source, sequence, creation time and expiry against
   the outer indication. The original observation must survive unchanged.
 
@@ -75,28 +75,28 @@ present. Never delete or retain the borrowed packet pointer.
 Locate the forwarding queue
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In the standalone terrestrial example ``MarineVdeUdpIngress`` passes the
-datagram to the colocated ``MarineVdeTerGateway``. That gateway owns the
-queue. ``MarineVdeTerReceiver`` at the coast passes the record to
-``MarineVdeUdpEgress``. If the last UDP port is wrong the radio exchange can
+In the standalone terrestrial example :ned:`MarineVdeUdpIngress` passes the
+datagram to the colocated :ned:`MarineVdeTerGateway`. That gateway owns the
+queue. :ned:`MarineVdeTerReceiver` at the coast passes the record to
+:ned:`MarineVdeUdpEgress`. If the last UDP port is wrong the radio exchange can
 still succeed. Keep the final destination's receive signal in the test.
 
-For the allocated satellite adapter, ``MarineVdeSatSender`` initiates an
-uplink and ``MarineVdeSatReceiver`` checks the received segment before using
+For the allocated satellite adapter, :ned:`MarineVdeSatSender` initiates an
+uplink and :ned:`MarineVdeSatReceiver` checks the received segment before using
 the ground feed. The adaptive gateway has its own satellite request owner.
 Installing a second sender to observe that request would change the
 experiment. Use the handoff signal instead.
 
-In the JANUS case, ``MarineJanusReceiver`` contains the dedicated consumer.
-In a simple UDP comparison, ``MarineObservationRecorder`` listens to the
+In the JANUS case, :ned:`MarineJanusReceiver` contains the dedicated consumer.
+In a simple UDP comparison, :ned:`MarineObservationRecorder` listens to the
 source modules and one final sink. For the scheduled DBR experiment,
-``ScheduledObservationRecorder`` compares the identities and bytes across
+:ned:`ScheduledObservationRecorder` compares the identities and bytes across
 both networks.
 
 Preview a service decision before removing a record
 ---------------------------------------------------
 
-The base ``MarineObservationGateway`` maintains queued bytes, count limits,
+The base :ned:`MarineObservationGateway` maintains queued bytes, count limits,
 expiry and pacing. Its service timer also needs to wake when a record expires
 while every link is closed.
 ``MarineMultiBearerGateway::previewExactService()`` evaluates one selected
@@ -134,8 +134,8 @@ completion recover the observation key from the pending entry. The recorder
 in ``applications/maritimevderecording`` shows how to combine handoff,
 completion and sink events.
 
-``MarineBearerRecorder`` correlates the records at the two selection points.
-``MarineDeadlineObservationSink`` checks the original deadline again after
+:ned:`MarineBearerRecorder` correlates the records at the two selection points.
+:ned:`MarineDeadlineObservationSink` checks the original deadline again after
 the last UDP transfer. This final check detects an overoptimistic delay
 estimate even when the chosen bearer reported success.
 
@@ -163,7 +163,7 @@ For 87 bytes at 1 Mbit/s the service interval is 696 µs. A physical PPP frame
 includes additional bytes. Keep the planner's prediction separate from
 measured link arrival.
 
-For a transport-only control, ``BundleExampleEndpoint`` produces or consumes
+For a transport-only control, :ned:`BundleExampleEndpoint` produces or consumes
 test data without the marine record format. When adding the marine gateway
 back, inspect ``computeDtnLifetimeMillis()`` in
 ``applications/maritimedtn/MarineDtnLifetime.h``. It uses complete

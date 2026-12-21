@@ -6,7 +6,7 @@ establish a unique application receipt.
 
 ## Turn parameters into a test matrix
 
-For `MarineVdeTerGateway`, hold the service closed while filling the FIFO.
+For {ned}`MarineVdeTerGateway`, hold the service closed while filling the FIFO.
 Vary one constraint at a time so a different limit cannot hide the result.
 
 | Input | Boundary and expected observation |

@@ -82,8 +82,8 @@ capture of the underwater acoustic frame does not contain them.
    :lines: 38-53
 
 Read the socket addresses in pairs to keep the two UDP hops straight:
-``MarineJanusUdpForwarder`` sends from loopback port 1000 to port 2000;
-``MarineObservationGateway`` listens on port 2000 and transmits out its
+:ned:`MarineJanusUdpForwarder` sends from loopback port 1000 to port 2000;
+:ned:`MarineObservationGateway` listens on port 2000 and transmits out its
 Ethernet interface at 10.2.0.1; and the shore sink listens at 10.2.0.2 on port
 3000. Seeing two UDP transfers for the same sequence number is therefore normal
 and expected—count only the final shore receiver when tallying delivered

@@ -13,9 +13,9 @@ next-hop link is up—cannot bridge this gap.
 **Delay-Tolerant Networking (DTN)** and the **Bundle Protocol Version 7 (BPv7,
 RFC 9171)** use **store-carry-forward** delivery. Each bundle carries a
 destination endpoint ID (EID), a creation timestamp and a lifetime.
-``BundleProtocolAgent`` retains admitted data in ``BundleStore`` while waiting
+:ned:`BundleProtocolAgent` retains admitted data in ``BundleStore`` while waiting
 for a suitable contact. A bundle can expire before that contact opens.
-``BundleUdpCla`` schedules a UDP submission. Local submission alone cannot
+:ned:`BundleUdpCla` schedules a UDP submission. Local submission alone cannot
 confirm that the next agent received the bundle or that the destination
 accepted its contents.
 
@@ -200,7 +200,7 @@ bundle end to end:
   mutually authenticated TLS session between adjacent TCPCL peers. The relay
   terminates the incoming TLS session, stores the bundle locally, and opens a
   separate TLS session on the outgoing hop.
-* **``BundleSecurity`` (end-to-end BPSec, RFC 9172):** Protects specific blocks
+* :ned:`BundleSecurity` (end-to-end BPSec, RFC 9172): Protects specific blocks
   inside the bundle itself across untrusted relays. A **Block Integrity Block
   (BIB)** cryptographically authenticates target blocks (such as the immutable
   primary block and payload), while a **Block Confidentiality Block (BCB)**
@@ -235,7 +235,7 @@ reject a bundle that fit on ingress!
 
    Check observation freshness separately. A record created at contact closure
    has already aged by the revisit gap when the next contact opens.
-   ``MarineDtnObservationSink`` rejects it if its age at arrival reaches
+   :ned:`MarineDtnObservationSink` rejects it if its age at arrival reaches
    ``maxRecordAge``. Allow time for queueing and delivery as well as the gap.
    Bundle lifetime can also limit delivery. Explore both bounds in Section 4 of
    the :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`.

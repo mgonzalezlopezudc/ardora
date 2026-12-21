@@ -4,14 +4,14 @@ Multi-Satellite LEO Constellation and Pass Handover
 This scenario demonstrates how vessels switch between two low-Earth-orbit
 (LEO) VDE-SAT satellite bulletin boards, each tagged with a unique
 ``satelliteId``. As one bulletin expires and the next is decoded on pair A, each vessel's
-``VdeSatMac`` transitions seamlessly to the new satellite's slot map—performing
+:ned:`VdeSatMac` transitions seamlessly to the new satellite's slot map—performing
 a **pass handover**. A separate observation configuration uses a BPv7 DTN
 ground relay to buffer a received observation until a ground contact.
 
 This showcase pairs two orbiting LEO satellites (``sat[0]`` and ``sat[1]``),
 two vessels (``ship[0]`` and ``ship[1]``), a DTN ground relay
 (``groundRelay`` → ``shore``), and an interactive 3D OpenSceneGraph view
-(``VdesOsgVisualizer``) displaying sky-blue ``VDE-SAT`` pass arcs.
+(:ned:`VdesOsgVisualizer`) displaying sky-blue ``VDE-SAT`` pass arcs.
 
 .. video:: constellation-packets.mp4
    :width: 100%
@@ -29,12 +29,12 @@ Constellation Schedule
    :align: center
 
    Two-satellite LEO VDE-SAT schedule showing Pass 1 (``sat[0]``) and Pass 2
-   (``sat[1]``) bulletin windows, ``VdeSatMac`` handover transitions, and the
+   (``sat[1]``) bulletin windows, :ned:`VdeSatMac` handover transitions, and the
    configured ground-relay contact in the handover configuration. That
    configuration does not submit observations to the relay.
 
 Both satellites follow prescribed 600 km ECEF trajectories
-(``VdesSatelliteTrajectory``) and advertise non-overlapping
+(:ned:`VdesSatelliteTrajectory`) and advertise non-overlapping
 1-minute bulletin windows:
 
 - **Pass 1 (``sat[0]``, ``satelliteId = 1``):** Bulletin configured for advertisement at
@@ -47,7 +47,7 @@ Both satellites follow prescribed 600 km ECEF trajectories
   with RAC access control at :math:`t = 182\text{ s}`. ``ship[1]`` submits an
   acknowledged short data request at :math:`t = 184\text{ s}`.
 
-Each vessel's ``VdeSatMac`` emits ``satelliteHandover`` (with the newly adopted
+Each vessel's :ned:`VdeSatMac` emits ``satelliteHandover`` (with the newly adopted
 ``satelliteId``) and records ``activeSatelliteId:vector`` and
 ``satelliteHandovers:last`` whenever its active board changes.
 
@@ -90,11 +90,11 @@ To inspect the constellation passes in live 3D OpenSceneGraph, launch
    :width: 100%
    :align: center
 
-Live Qtenv 3D ``VdesOsgVisualizer`` recording of ``Constellation3d`` showing
+Live Qtenv 3D :ned:`VdesOsgVisualizer` recording of ``Constellation3d`` showing
 luminous sky-blue LEO ``VDE-SAT`` pass arcs sweeping over the vessels and
 coastal skyline with live VDES transmission counters.
 
-``VdesOsgVisualizer`` renders ``VDE-SAT`` transmissions and receptions in
+:ned:`VdesOsgVisualizer` renders ``VDE-SAT`` transmissions and receptions in
 luminous sky-blue alongside AIS, ASM, and VDE-TER, projecting the 600 km ECEF
 satellite endpoints onto the local sky dome so each satellite pass sweeps
 cleanly across the viewport. Running **Constellation3d** in Cmdenv produces

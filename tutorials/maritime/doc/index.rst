@@ -12,21 +12,21 @@ step layers one core capability from the maritime stack (summarized in
 ``src/ardora/Maritime.dox``):
 
 1. **Step 1 — Seabed-to-Buoy Acoustic Link:** Configure an analytical underwater
-   acoustic channel (``AcousticInterface`` + ``AcousticRadioMedium``) between a
+   acoustic channel (:ned:`AcousticInterface` + :ned:`AcousticRadioMedium`) between a
    submerged sensor and a surface buoy.
 2. **Step 2 — Observation Gateway to Shore:** Replace raw UDP traffic with the
-   structured ``MarineObservationSource`` → ``MarineObservationGateway`` →
-   ``MarineObservationSink`` pipeline so every observation keeps its origin ID,
+   structured :ned:`MarineObservationSource` → :ned:`MarineObservationGateway` →
+   :ned:`MarineObservationSink` pipeline so every observation keeps its origin ID,
    sequence number, and creation timestamp end to end.
 3. **Step 3 — Hybrid Optical + Acoustic Ingress & Physical Energy:** Add a
-   short-range blue-green ``OpticalInterface`` alongside the acoustic modem,
-   enable adaptive bearer selection, and attach ``StateBasedEpEnergyConsumer``
-   and ``SimpleEpEnergyStorage`` for grounded radio energy accounting.
+   short-range blue-green :ned:`OpticalInterface` alongside the acoustic modem,
+   enable adaptive bearer selection, and attach `StateBasedEpEnergyConsumer <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html>`__
+   and `SimpleEpEnergyStorage <https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html>`__ for grounded radio energy accounting.
 4. **Step 4 — Scheduled Bundle Delivery (BPv7):** Upgrade the buoy and
-   shore nodes with ``BundleProtocolAgent``, ``BundleUdpCla``, and
-   ``MarineDtnMultiBearerGateway`` to retain observations until a shore contact opens.
+   shore nodes with :ned:`BundleProtocolAgent`, :ned:`BundleUdpCla`, and
+   :ned:`MarineDtnMultiBearerGateway` to retain observations until a shore contact opens.
 5. **Step 5 — 3D OpenSceneGraph Visualization:** Attach
-   ``MaritimeOsgVisualizer`` to inspect expanding turquoise acoustic wavefronts,
+   :ned:`MaritimeOsgVisualizer` to inspect expanding turquoise acoustic wavefronts,
    directional blue-green optical beam cones, and amber DTN transfer arcs.
    Compare the recorded results with Step 4.
 
@@ -117,9 +117,9 @@ Step 1: Two-Node Acoustic Link
 :math:`z = -15\text{ m}` to a surface buoy at :math:`(20, 0, 0)\text{ m}` over
 an analytical underwater acoustic medium.
 
-``Step1AcousticLink`` in ``MaritimeTutorial.ned`` connects two ``StandardHost``
-nodes through ``AcousticRadioMedium`` using ``AcousticInterface`` (10 kbps) and
-``GlobalArp``:
+:ned:`Step1AcousticLink` in ``MaritimeTutorial.ned`` connects two `StandardHost <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html>`__
+nodes through :ned:`AcousticRadioMedium` using :ned:`AcousticInterface` (10 kbps) and
+`GlobalArp <https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.arp.ipv4.GlobalArp.html>`__:
 
 .. code-block:: ini
 
@@ -180,15 +180,15 @@ Step 2: Structured Observation Gateway to Shore
 metadata from the seabed sensor, through a buffered surface buoy gateway, to a
 coastal shore sink over Ethernet.
 
-``Step2GatewayToShore`` extends ``Step1AcousticLink`` with a ``shore`` host
-connected to ``buoy`` via a 100 Mbps ``EthernetLink``. The application stack
+:ned:`Step2GatewayToShore` extends :ned:`Step1AcousticLink` with a ``shore`` host
+connected to ``buoy`` via a 100 Mbps `EthernetLink <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html>`__. The application stack
 switches to:
 
-- ``MarineObservationSource`` on ``sensor`` (``sourceId = 42``, 3 records of
+- :ned:`MarineObservationSource` on ``sensor`` (``sourceId = 42``, 3 records of
   ``"temp=12.4C"`` every 3 s),
-- ``MarineObservationGateway`` on ``buoy`` (16-record FIFO, 0.5 s pacing,
+- :ned:`MarineObservationGateway` on ``buoy`` (16-record FIFO, 0.5 s pacing,
   20 s ``maxRecordAge``),
-- ``MarineObservationSink`` on ``shore`` (counts unique ``(sourceId, sequence)``
+- :ned:`MarineObservationSink` on ``shore`` (counts unique ``(sourceId, sequence)``
   arrivals).
 
 **What to check:** ``$results/Step2/Step2-#0.sca`` reports
@@ -219,12 +219,12 @@ switches to:
 Step 3: Hybrid Optical + Acoustic Ingress & Grounded Energy
 -----------------------------------------------------------
 
-**Goal:** Combine a short-range blue-green optical link (``OpticalInterface``
-on ``wlan[0]``) with the longer-range acoustic link (``AcousticInterface`` on
+**Goal:** Combine a short-range blue-green optical link (:ned:`OpticalInterface`
+on ``wlan[0]``) with the longer-range acoustic link (:ned:`AcousticInterface` on
 ``wlan[1]``), select dynamically between them, and measure physical radio
 energy consumption.
 
-``Step3HybridOpticalAcoustic`` adds ``OpticalRadioMedium`` (520 nm, 20° beam
+:ned:`Step3HybridOpticalAcoustic` adds :ned:`OpticalRadioMedium` (520 nm, 20° beam
 half-angle) and places ``sensor`` and ``buoy`` 10 m apart facing each other at
 :math:`z = -5\text{ m}`:
 
@@ -234,9 +234,9 @@ half-angle) and places ``sensor`` and ``buoy`` 10 m apart facing each other at
   ``bearerUtilityMetric = "energy"``, the source prefers optical when available
   and automatically falls back to acoustic for the third record.
 - **Physical radio energy:** Both ``sensor`` and ``buoy`` mount
-  ``SimpleEpEnergyStorage`` (1000 J) and ``StateBasedEpEnergyConsumer`` on both
+  `SimpleEpEnergyStorage <https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html>`__ (1000 J) and `StateBasedEpEnergyConsumer <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html>`__ on both
   transceivers (optical TX 2.5 W / idle 0.05 W; acoustic TX 10.0 W / idle
-  0.10 W). Notice that ``OpticalInterface`` explicitly sets
+  0.10 W). Notice that :ned:`OpticalInterface` explicitly sets
   ``energySourceModule = "^.energyStorage"`` so its consumer draws from the
   host battery.
 
@@ -276,15 +276,15 @@ Step 4: Scheduled Bundle Delivery (BPv7)
 **Goal:** Survive intermittent shore connectivity by storing observations as
 BPv7 bundles on the surface buoy until a scheduled contact opens.
 
-``Step4DtnScheduledDelivery`` upgrades ``buoy`` to ``TutorialDtnBuoy`` and
-``shore`` to ``TutorialDtnShore``:
+:ned:`Step4DtnScheduledDelivery` upgrades ``buoy`` to :ned:`TutorialDtnBuoy` and
+``shore`` to :ned:`TutorialDtnShore`:
 
-- ``buoy.app[0]`` uses ``MarineDtnMultiBearerGateway`` with
+- ``buoy.app[0]`` uses :ned:`MarineDtnMultiBearerGateway` with
   ``exactRecordSelection = true`` and ``bearerSelectionMode = "adaptive"``,
   unified across UDP, VDE-TER, and DTN.
 - Direct UDP and VDE-TER windows are closed during ``[0, 20s)``, while
   ``dtnAvailability = "0s 20s"`` admits observations into the local
-  ``BundleProtocolAgent``.
+  :ned:`BundleProtocolAgent`.
 - The agent retains the bundles in ``BundleStore``. At 10 s the contact
   ``"0 10.0 14.0"`` opens. The UDP adapter ``buoy.app[1]`` submits one
   bundle per second at 10, 11 and 12 s. The receiver ``shore.app[0]``
@@ -329,7 +329,7 @@ Step 5: Live 3D Visualization in OpenSceneGraph
 **Goal:** Inspect acoustic wavefronts, directional optical beam cones, and DTN
 transfers in 3D. Check whether selected results match Step 4.
 
-``Step5Osg3dVisualization`` adds ``MaritimeOsgVisualizer`` with all three
+:ned:`Step5Osg3dVisualization` adds :ned:`MaritimeOsgVisualizer` with all three
 overlays enabled:
 
 .. code-block:: ini
@@ -350,7 +350,7 @@ When launched in Qtenv (switch to the **3D scene** tab):
 
 - At **t = 1 s** and **t = 4 s**, translucent **blue-green optical beam cones**
   flash from ``sensor`` toward ``buoy`` as records 0 and 1 use the optical leg,
-  while an **amber storage ring** pulses around ``buoy`` as ``BundleProtocolAgent``
+  while an **amber storage ring** pulses around ``buoy`` as :ned:`BundleProtocolAgent`
   retains the bundles. The legend calls this overlay ``DTN CUSTODY``.
   Check the sink's counters to confirm delivery.
 - At **t = 7 s**, after the optical window closes, an expanding **turquoise
@@ -400,17 +400,17 @@ event-level traces):
    ``beamHalfAngle`` and ``fieldOfViewHalfAngle`` and beyond ``minimumDistance``.
 2. **MAC deferral, contention, or broadcast support:** Check MAC drop counters
    and queue overflow scalars. Long acoustic propagation delays amplify
-   hidden-terminal collisions in ALOHA; switch to ``AcousticToneAccessMac``
-   (T-Lohi) or ``AcousticFamaMac`` (Slotted FAMA) for contested channels.
+   hidden-terminal collisions in ALOHA; switch to :ned:`AcousticToneAccessMac`
+   (T-Lohi) or :ned:`AcousticFamaMac` (Slotted FAMA) for contested channels.
 3. **IPv4 MTU & ARP:** Acoustic and optical links often configure small MTUs
    (e.g., ``100B``–``256B``). Ensure ``egressIpv4Mtu`` and payload sizes fit
-   without unexpected fragmentation, and verify ``GlobalArp`` or static routes
+   without unexpected fragmentation, and verify `GlobalArp <https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.arp.ipv4.GlobalArp.html>`__ or static routes
    match ``interfaces.xml``.
 4. **Gateway queue & freshness:** Inspect ``expiredOnArrival``,
    ``expiredInQueue``, ``overflow``, and ``admissionRefused`` on
-   ``MarineObservationGateway`` / ``MarineDtnMultiBearerGateway``.
-5. **DTN contact and storage:** On ``BundleProtocolAgent`` and ``BundleUdpCla`` /
-   ``BundleTcpCla``, verify ``contacts`` overlap ``sim-time-limit``, EIDs
+   :ned:`MarineObservationGateway` / :ned:`MarineDtnMultiBearerGateway`.
+5. **DTN contact and storage:** On :ned:`BundleProtocolAgent` and :ned:`BundleUdpCla` /
+   :ned:`BundleTcpCla`, verify ``contacts`` overlap ``sim-time-limit``, EIDs
    (``dtn://...``) match ``routes`` and ``localServiceEids``, and
    ``maxRecordAge`` at the sink accommodates the scheduled contact delay.
 

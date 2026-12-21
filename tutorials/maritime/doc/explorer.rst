@@ -183,7 +183,7 @@ within 1–50 kHz.
        </div>
        <div class="mpe-note">
          Matches <code>AcousticPathLoss::computeTransmissionLoss</code> (with <code>referenceDistance = 1 m</code>) and
-         <code>AcousticBackgroundNoise</code> (10 Hz bin integration across <code>[f - B/2, f + B/2]</code>).
+         <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticBackgroundNoise.html"><code>AcousticBackgroundNoise</code></a> (10 Hz bin integration across <code>[f - B/2, f + B/2]</code>).
        </div>
      </div>
 
@@ -262,7 +262,7 @@ and Beer-Lambert extinction affect received power in ``OpticalPathLoss.cc``.
 ---------------------------------
 
 Compare the holding time from ``UnderwaterForwarder::computeDbrHold`` with
-position drift during sequential ranging in ``RuntimeRangePositionEstimator``.
+position drift during sequential ranging in :ned:`RuntimeRangePositionEstimator`.
 
 .. raw:: html
 
@@ -324,7 +324,7 @@ position drift during sequential ranging in ``RuntimeRangePositionEstimator``.
 ----------------------------------
 
 Estimate circular-orbit slant range, one-way RF delay, overhead pass duration,
-revisit gap, and the submission limit for ``BundleUdpCla``. Compare the gap
+revisit gap, and the submission limit for :ned:`BundleUdpCla`. Compare the gap
 with ``maxRecordAge``.
 
 .. raw:: html
@@ -455,7 +455,7 @@ probability, Slotted FAMA slot duration, and T-Lohi orthogonal pilot-bank size.
        <div class="mpe-note">
          Compares unscheduled ALOHA (<code>1 - exp(-2 N λ T_tx)</code>), Slotted FAMA slot sizing
          (<code>τ_max + T_tx + t_g</code>), and T-Lohi orthogonal pilot-bank contention rounds
-         (<code>AcousticToneAccessInterface</code>, see the 3-source contention study in the Maritime Capstone showcase).
+         (<a href="../../../ned/ardora.linklayer.acoustictlohi.AcousticToneAccessInterface.html"><code>AcousticToneAccessInterface</code></a>, see the 3-source contention study in the Maritime Capstone showcase).
        </div>
      </div>
 
@@ -464,9 +464,9 @@ probability, Slotted FAMA slot duration, and T-Lohi orthogonal pilot-bank size.
 6. Ocean SSP, Current & Doppler
 -------------------------------
 
-Compare linear thermocline and Munk SOFAR sound speeds (``AcousticSspPropagation``).
-Explore depth-dependent Ekman current (``OceanCurrentMobility``) and the effect
-of radial velocity on Doppler shift and SNR (``AcousticPathLoss``).
+Compare linear thermocline and Munk SOFAR sound speeds (:ned:`AcousticSspPropagation`).
+Explore depth-dependent Ekman current (:ned:`OceanCurrentMobility`) and the effect
+of radial velocity on Doppler shift and SNR (:ned:`AcousticPathLoss`).
 
 .. raw:: html
 
@@ -524,8 +524,8 @@ of radial velocity on Doppler shift and SNR (``AcousticPathLoss``).
          </div>
        </div>
        <div class="mpe-note">
-         Matches <code>AcousticSspPropagation</code> (linear/Munk), <code>OceanCurrentMobility</code>
-         (<code>u₀ exp(-d / D_decay)</code>), and <code>AcousticPathLoss</code> opt-in Lorentzian Doppler penalty
+         Matches <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html"><code>AcousticSspPropagation</code></a> (linear/Munk), <a href="../../../ned/ardora.mobility.single.OceanCurrentMobility.html"><code>OceanCurrentMobility</code></a>
+         (<code>u₀ exp(-d / D_decay)</code>), and <a href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticPathLoss.html"><code>AcousticPathLoss</code></a> opt-in Lorentzian Doppler penalty
          (<code>1 / (1 + (Δf / B_coh)²)</code>).
        </div>
      </div>

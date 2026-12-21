@@ -6,6 +6,7 @@ import re
 from docutils import nodes
 from sphinx.util.docutils import SphinxRole
 from sphinx.util.osutil import relative_uri
+from sphinx.util import logging
 
 project = "ARDORA"
 extensions = ["myst_parser", "sphinx.ext.graphviz", "sphinxcontrib.video"]
@@ -30,8 +31,11 @@ graphviz_output_format = "svg"
 @cache
 def ned_names():
     # Headless checks have no generated API pages. One file can declare several types.
+    root = Path(__file__).resolve().parents[1]
+    folders = (root / ".nedfolders").read_text().splitlines()
     declarations = re.compile(r"^\s*(?:simple|module|network|channel|moduleinterface|channelinterface)\s+(\w+)", re.M)
-    return [name for path in (Path(__file__).resolve().parents[1] / "src/ardora").rglob("*.ned")
+    return [name for folder in folders if folder.strip()
+            for path in (root / folder.strip()).rglob("*.ned")
             for name in declarations.findall(path.read_text())]
 
 
@@ -48,5 +52,15 @@ class NedRole(SphinxRole):
         return [nodes.reference(self.rawtext, self.text, refuri=uri)], []
 
 
+def check_ned_roles(app, doctree):
+    # reStructuredText does not interpret roles nested inside bold or italic text.
+    for node in doctree.findall(nodes.Text):
+        if isinstance(node.parent, (nodes.literal, nodes.literal_block)):
+            continue
+        if re.search(r"(?::ned:|\{ned\})`\w+`", node.astext()):
+            logging.getLogger(__name__).warning("Unrendered NED reference: %s", node.astext(), location=node.parent)
+
+
 def setup(app):
     app.add_role("ned", NedRole())
+    app.connect("doctree-read", check_ned_roles)

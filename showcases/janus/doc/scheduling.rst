@@ -159,7 +159,7 @@ cross the water column in the canvas and bottom packet log:
    Live Qtenv view of ``SingleRepeat`` at ``13.5 s``. The bottom packet log
    records both the initial ``JANUS baseline`` announcement and its scheduled
    10 s follow-up traveling from ``node[0]`` to ``node[1]`` over
-   ``AcousticRadioMedium``.
+   :ned:`AcousticRadioMedium`.
 
 Double-clicking the ``JANUS baseline`` entry in Qtenv's packet log (or
 inspecting the message in the event log) reveals how the 64-bit (8-byte)
@@ -167,7 +167,7 @@ ANEP-87 baseline frame is structured inside INET:
 
 * **Physical signal wrapper (``WirelessSignal``):** Carries the 1.100 s
   duration (0.200 s preamble + 0.900 s encoded data), carrier band
-  (9.44–13.6 kHz), and transmit power over ``AcousticRadioMedium``.
+  (9.44–13.6 kHz), and transmit power over :ned:`AcousticRadioMedium`.
 * **Baseline packet header & schedule bits:** Carries the version, mobility,
   forwarding, class user ID, application type, and the **schedule flag**. In
   event ``#24``, the schedule flag is set and carries ANEP-87 Annex C repeat

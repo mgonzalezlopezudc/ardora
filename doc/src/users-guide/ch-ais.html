@@ -412,22 +412,22 @@
         <article role="main" id="furo-main-content">
           <section id="maritime-ais">
 <h1>Maritime AIS<a class="headerlink" href="#maritime-ais" title="Link to this heading">¶</a></h1>
-<p>The Automatic Identification System (AIS) is the global maritime VHF broadcast
-system used by ships and coastal Vessel Traffic Services (VTS) to exchange
-position, course, speed, identity, and safety-related messages. INET’s AIS
-model implements a practical subset of ITU-R M.1371-6 link framing, TDMA
-channel access, and payload encoding over a packet-level scalar radio medium,
-enabling harbor-scale and coastal-scale studies of channel congestion,
-interference, vessel tracking accuracy, NMEA 0183 integration, and closed-loop
-co-simulation.</p>
+<p>Two coast stations listen to the same ship. One updates its track and
+the other still shows the ship’s previous position. To explain the
+difference, follow one report from the ship’s time slot to each receiver.</p>
+<p>Ships use the Automatic Identification System (AIS) to broadcast their
+identity, position, course and speed over VHF radio. ARDORA models a
+subset of ITU-R M.1371-6 framing, time division multiple access (TDMA)
+and payload encoding. Its packet-level scalar radio model lets you
+compare interference and reception at each station.</p>
 <section id="how-ais-organizes-time-and-channels">
 <h2>How AIS organizes time and channels<a class="headerlink" href="#how-ais-organizes-time-and-channels" title="Link to this heading">¶</a></h2>
-<p>Before running a harbor scenario, it helps to understand how AIS shares the
-maritime VHF spectrum without a central base station. Standard terrestrial AIS
+<p>How can ships share a channel without a central scheduler? Each ship
+uses the same clock to identify transmission slots. Terrestrial AIS
 operates on two dedicated 25 kHz VHF channels—<strong>AIS 1</strong> (161.975 MHz) and
 <strong>AIS 2</strong> (162.025 MHz)—using Gaussian Minimum Shift Keying (GMSK) at
-<span class="math notranslate nohighlight">\(9{,}600\text{ bit/s}\)</span>. Rather than relying purely on random contention,
-AIS divides every UTC minute on each channel into exactly <strong>2,250 time slots</strong>:</p>
+<span class="math notranslate nohighlight">\(9{,}600\text{ bit/s}\)</span>. Each channel has <strong>2,250 slots per UTC minute</strong>. Dividing the minute
+by the number of slots gives the duration of one slot.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[T_{\text{slot}} = \frac{60\text{ s}}{2{,}250} \approx 26.667\text{ ms}\]</div>
@@ -495,7 +495,7 @@ Mobile Service Identity (MMSI)</strong> (the 9-digit maritime radio identifier c
 inside AIS payloads) and its OMNeT++ <strong>module index</strong> (such as <code class="docutils literal notranslate"><span class="pre">ship[0]</span></code>).
 Record both when comparing runs that vary fleet size so that individual ships
 remain unambiguously traceable.</p>
-<p>INET provides three core NED building blocks for assembling an AIS network:</p>
+<p>ARDORA provides three core NED building blocks for assembling an AIS network:</p>
 <ul class="simple">
 <li><p><a class="reference external" href="../../../ned/ardora.node.ais.AisVessel.html">AisVessel</a> models a shipboard transponder. Its profile parameter
 selects <strong>Class A</strong> (<code class="docutils literal notranslate"><span class="pre">classA</span></code>), <strong>Class B self-organizing TDMA</strong>
@@ -646,8 +646,8 @@ height and coordinate conventions, see <a class="reference internal" href="../..
 </section>
 <section id="import-real-tracks-and-export-nmea-0183-reports">
 <h2>Import real tracks and export NMEA 0183 reports<a class="headerlink" href="#import-real-tracks-and-export-nmea-0183-reports" title="Link to this heading">¶</a></h2>
-<p>INET’s AIS workflow connects smoothly to external maritime datasets and chart
-viewers:</p>
+<p>You can replay a recorded voyage as input, export the reports a station
+decodes, or compare the two to find gaps in coverage.</p>
 <ul class="simple">
 <li><p><strong>Track import:</strong> Use the track preparation utilities in
 <code class="docutils literal notranslate"><span class="pre">examples/mobility/maritime/scripts</span></code> together with the imported-fleet
@@ -660,9 +660,8 @@ window.</p></li>
 <code class="docutils literal notranslate"><span class="pre">examples/ais</span></code> to write <code class="docutils literal notranslate"><span class="pre">shore.nmea</span></code>. The recorder formats decoded
 incoming reports as <code class="docutils literal notranslate"><span class="pre">!AIVDM</span></code> sentences and the station’s own MAC
 submissions as <code class="docutils literal notranslate"><span class="pre">!AIVDO</span></code> sentences, automatically omitting unverified bands
-and channels outside AIS 1 and AIS 2. On Linux, enabling the optional
-<code class="docutils literal notranslate"><span class="pre">AisNmeaLive</span></code> feature adds a live loopback UDP streaming example in
-<code class="docutils literal notranslate"><span class="pre">examples/aisnmea</span></code>.</p></li>
+and channels outside AIS 1 and AIS 2. For live UDP output on Linux, see the
+loopback example below.</p></li>
 <li><p><strong>Dataset export and validation:</strong> The analysis exporter in
 <code class="docutils literal notranslate"><span class="pre">showcases/ais/analysis</span></code> writes receiver-local observation tables to
 separate CSV files. Reference payload test vectors, external receiver
@@ -672,8 +671,9 @@ comparisons, and offline calibration replays live under
 </section>
 <section id="connect-a-live-chart-or-closed-loop-controller">
 <h2>Connect a live chart or closed-loop controller<a class="headerlink" href="#connect-a-live-chart-or-closed-loop-controller" title="Link to this heading">¶</a></h2>
-<p>Two optional Linux features let external software interact with a running AIS
-simulation:</p>
+<p>On Linux, build INET and ARDORA in debug mode. For live UDP output,
+enable INET’s <code class="docutils literal notranslate"><span class="pre">NetworkEmulationSupport</span></code> before building. See
+<a class="reference internal" href="../../../COMPATIBILITY.html"><span class="doc">Using ARDORA with upstream INET</span></a> for details.</p>
 <p><strong>Read-only live chart feed (``AisNmeaLive``).</strong> Start a local UDP listener on
 port <code class="docutils literal notranslate"><span class="pre">40001</span></code> before launching <code class="docutils literal notranslate"><span class="pre">LoopbackNmea</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/aisnmea</span></code>, then
 compare the streamed sentences against the recorded <code class="docutils literal notranslate"><span class="pre">nmea.txt</span></code> file.
@@ -687,12 +687,10 @@ controller or autopilot needs to <em>react</em> to decoded AIS reports, use
 <code class="docutils literal notranslate"><span class="pre">ClosedLoopOperational</span></code> scenario. The controller and OMNeT++ advance across
 fixed simulation-time barriers: the controller supplies vessel motion commands
 between barriers and receives decoded AIS observations in return, allowing a
-radio reception to trigger a subsequent evasive turn. Because timing is
-deterministic, you can record a live session and replay it bit-for-bit to
-verify that a maneuver was genuinely caused by a radio event.</p>
-<p>From <code class="docutils literal notranslate"><span class="pre">examples/aiscosimulation</span></code> with a Linux debug build containing
-<code class="docutils literal notranslate"><span class="pre">AisCoSimulation</span></code>, run the reference controller in record and replay modes
-using fresh output directories:</p>
+radio reception to trigger a subsequent evasive turn. Record the session and replay it to check whether the
+same inputs reproduce the maneuver. To test whether a particular report
+caused the turn, compare against a run that withholds that report.</p>
+<p>From <code class="docutils literal notranslate"><span class="pre">examples/aiscosimulation</span></code>, use fresh directories for each run.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>run_cosimulation.py<span class="w"> </span>--config<span class="w"> </span>ClosedLoopOperational<span class="w"> </span>--seed<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--output-dir<span class="w"> </span>record-output<span class="w"> </span>--record<span class="w"> </span>session.jsonl
 python3<span class="w"> </span>run_cosimulation.py<span class="w"> </span>--config<span class="w"> </span>ClosedLoopOperational<span class="w"> </span>--seed<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
@@ -705,12 +703,10 @@ chart views, slot occupancy maps, physical-layer overlap traces, and a full
 record-and-replay walkthrough.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>Key Mental Model — Slot Ownership vs. Coastal Visibility</p>
-<p>A vessel transmitting in an uncontested SOTDMA slot guarantees only that its
-<em>local</em> frame left the antenna—not that a distant coast station decoded it
-without hidden-terminal overlap or updated its extrapolated track display.
-Always compare MAC slot logs against shore-side decoded report counts and
-track-age scalars.</p>
+<p>If a track looks stale, compare the ship’s slot log with the coast
+station’s decoded report count. A second ship outside the sender’s
+range may have transmitted at the same time and interfered at the
+receiver. If the report decoded successfully, check the track-age scalars.</p>
 </div>
 </section>
 </section>

@@ -601,8 +601,7 @@ accuracy.</p>
 </section>
 <section id="run-the-comparison">
 <h2>Run the comparison<a class="headerlink" href="#run-the-comparison" title="Link to this heading">¶</a></h2>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">RuntimeRoutingShowcase</span></code> and build INET. From
-<code class="docutils literal notranslate"><span class="pre">showcases/underwaterranging</span></code>, run the three 10 s configurations at seed set 0:</p>
+<p>From <code class="docutils literal notranslate"><span class="pre">showcases/underwaterranging</span></code>, run the three 10 s configurations at seed set 0:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">runs</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>DbrIdeal<span class="w"> </span>DbrReplayBias<span class="w"> </span>DbrLive<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>

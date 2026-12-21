@@ -1,16 +1,14 @@
 Underwater acoustic communication and JANUS
 ===========================================
 
-For decades, underwater acoustic modems from different manufacturers spoke
-incompatible proprietary waveforms: a naval AUV, a research glider, and a
-harbor buoy operating in the same bay could not even announce their presence to
-one another. **JANUS**—standardized by NATO as **ANEP-87 (Edition A, Version
-1)**—is the first open, internationally standardized digital underwater
-acoustic signaling protocol. Rather than chasing high bit rates, JANUS acts as
-a universal "first-contact" hail and signaling layer in the **9.44–13.6 kHz**
-band using Frequency-Hopped Binary Frequency Shift Keying (FH-BFSK), designed
-for maximum robustness so diverse maritime assets can discover one another,
-broadcast alerts, and negotiate higher-rate links.
+An underwater vehicle needs to alert a buoy. How long must the channel
+stay clear for one short message, and when can another vehicle transmit?
+
+**JANUS** gives devices from different manufacturers a common way to
+announce their presence and send alerts. The baseline defined in NATO
+ANEP-87 (Edition A, Version 1) uses frequency-hopped binary frequency
+shift keying (FH-BFSK) in the 9.44–13.6 kHz band. To predict when the
+buoy can act on an alert, start with the duration of a complete frame.
 
 How JANUS structures frames and channel access
 ----------------------------------------------
@@ -134,12 +132,10 @@ decisions.
 Choose a reception model
 ------------------------
 
-For stochastic packet-loss studies, enable the optional ``JanusPer`` feature to
-use :ned:`JanusPerNode` together with :ned:`AcousticPerMedium` and a phased
-baseline PER profile and lookup table. The receiver renders a single
-whole-frame decision across the modeled **0.2 s preamble** and **0.9 s encoded
-data** phases, drawing packet-error probabilities from the configured table for
-the abstract signal model.
+To sample packet losses, pair :ned:`JanusPerNode` with
+:ned:`AcousticPerMedium`. Supply a baseline profile and a packet error
+rate (PER) table. The receiver uses both the 0.2 s preamble and the
+0.9 s encoded data phase to make one decision for the whole frame.
 
 See :doc:`ch-acoustic` for guidance on choosing between threshold and PER-table
 receivers, explore the :doc:`JANUS showcases </showcases/janus/index>` for

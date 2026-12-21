@@ -444,11 +444,10 @@ checksum (<code class="docutils literal notranslate"><span class="pre">*HH</span
 binary message spans several consecutive datagrams. Always count complete
 decoded AIS messages—not raw UDP datagrams—when comparing what the chart
 displays against what the radio received.</p>
-<p>This Linux showcase relies on the optional <code class="docutils literal notranslate"><span class="pre">AisNmeaLive</span></code> feature together
-with OMNeT++’s real-time scheduler. Build INET in debug mode with
-<code class="docutils literal notranslate"><span class="pre">AisNmeaLive</span></code> enabled, and start your UDP listener <em>before</em> launching the
-simulation: the short loopback test runs for only 0.7 seconds, and
-connectionless UDP buffers no history for latecomers.</p>
+<p>On Linux, enable INET’s <code class="docutils literal notranslate"><span class="pre">NetworkEmulationSupport</span></code> and build both
+libraries in debug mode. The simulation uses OMNeT++’s real-time
+scheduler and lasts only 0.7 seconds. Start the UDP listener first.
+It cannot recover datagrams sent before it was listening.</p>
 </section>
 <section id="observe-the-loopback-interface">
 <h2>Observe the loopback interface<a class="headerlink" href="#observe-the-loopback-interface" title="Link to this heading">¶</a></h2>
@@ -488,7 +487,7 @@ datagram, whereas <code class="docutils literal notranslate"><span class="pre">n
 still matches byte for byte. Comparing file against socket is an immediate
 diagnostic whenever a live chart freezes while radio reception continues.</p></li>
 </ul>
-<p>Run the automated checks from the INET root directory. The optional second
+<p>Run the automated checks from the ARDORA root directory. The optional second
 command requires pyais 3.3.1 and runs for roughly 130 seconds of wall-clock
 time:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>discover<span class="w"> </span>-s<span class="w"> </span>examples/aisnmea<span class="w"> </span>-p<span class="w"> </span>test_nmea_live.py

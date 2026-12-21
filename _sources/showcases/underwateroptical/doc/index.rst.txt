@@ -125,7 +125,7 @@ very outage this experiment is designed to reveal.
 Running the Showcase
 --------------------
 
-Enable ``OpticalAcousticComparison`` and run both bearers from
+Run both bearers from
 ``showcases/underwateroptical``:
 
 .. code-block:: sh

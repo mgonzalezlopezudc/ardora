@@ -24,7 +24,7 @@ also includes waiting for access.
 Try the comparison
 ------------------
 
-With the release build and the OMNeT++ and INET environments loaded,
+With the release build and the OMNeT++, INET and ARDORA environments loaded,
 start from the repository root.
 
 .. code-block:: shell

@@ -446,7 +446,7 @@ routes cross or whether both peers learned the same outcome.</p>
 <section id="run-one-configuration">
 <h2>Run one configuration<a class="headerlink" href="#run-one-configuration" title="Link to this heading">¶</a></h2>
 <p>Follow the <a class="reference internal" href="../../maritime/index.html#maritime-study-setup"><span class="std std-ref">maritime setup instructions</span></a>.
-From the INET root, run <code class="docutils literal notranslate"><span class="pre">TaskMatched</span></code> once (run 0).
+From the ARDORA root, run <code class="docutils literal notranslate"><span class="pre">TaskMatched</span></code> once (run 0).
 The subshell prints the results directory and leaves you at the root.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>
 <span class="w">    </span><span class="nb">cd</span><span class="w"> </span>showcases/maritimecooperation<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
@@ -466,7 +466,7 @@ nonnegative first entries across the two vehicles. Task 0 counts as an
 assignment. The same checker also runs the crossing controls.</p>
 <p>Run the <a class="reference internal" href="../../maritime/index.html#maritime-study-results"><span class="std std-ref">complete cooperation suite</span></a>
 once. To repeat just this analysis on its 15 saved runs, use the same
-shell at the INET root.</p>
+shell at the ARDORA root.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>showcases/maritimecooperation/check_cooperation.py<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="s2">"</span><span class="nv">$campaign</span><span class="s2">/results/cooperation/omnetpp"</span>
 </pre></div>

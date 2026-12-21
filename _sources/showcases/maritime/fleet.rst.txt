@@ -26,9 +26,8 @@ respectively.
 Run the fleet in Cmdenv
 -----------------------
 
-Enable ``CooperativeUnderwaterNetworking`` with its dependencies and build
-in release mode. Load the OMNeT++ and INET environments and start from
-the repository root.
+Start in the ARDORA root with release builds of both libraries and
+the OMNeT++, INET and ARDORA environments loaded.
 
 .. code-block:: shell
 

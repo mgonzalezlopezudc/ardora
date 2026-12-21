@@ -170,7 +170,7 @@ entry in the packet log immediately reveals whether DBR suppression worked.
 Running the Showcase
 --------------------
 
-Enable ``UnderwaterForwarding`` and run from ``showcases/underwaterrouting``.
+Run from ``showcases/underwaterrouting``.
 
 .. code-block:: sh
 

@@ -418,7 +418,7 @@ and follow-up. Reducing the hold to 4 s preserves the announcement but loses
 the two-byte value. The experiment uses three ordinary JANUS baselines to
 study these decisions. It makes no claim to implement standardized wake-up
 tones, contiguous JANUS cargo or a calibrated modem.</p>
-<p>Run the five controls from <code class="docutils literal notranslate"><span class="pre">showcases/janus</span></code> with INET active.</p>
+<p>Run the five controls from <code class="docutils literal notranslate"><span class="pre">showcases/janus</span></code> with the ARDORA environment loaded.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>WakeExchange<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
 python3<span class="w"> </span>check-wake.py<span class="w"> </span>--mode<span class="w"> </span>release
 </pre></div>

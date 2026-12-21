@@ -163,7 +163,7 @@ latest received record is undefined over that interval.
 Running the Showcase
 --------------------
 
-Enable ``DtnCollectionShowcase`` and run from ``showcases/dtncollection``:
+Run from ``showcases/dtncollection``:
 
 .. code-block:: sh
 

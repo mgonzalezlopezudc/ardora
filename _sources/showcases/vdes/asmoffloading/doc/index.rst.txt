@@ -104,7 +104,7 @@ gain across broader traffic patterns requires repeated, paired workloads.
 Run the showcase
 ----------------
 
-From ``showcases/vdes``, run both configurations with the INET environment
+From ``showcases/vdes``, run both configurations with the ARDORA environment
 loaded, or launch either run in Qtenv to inspect the harbor interactively:
 
 .. code-block:: sh

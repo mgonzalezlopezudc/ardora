@@ -114,7 +114,7 @@ feedback.
 Running the Showcase
 --------------------
 
-Enable ``MaritimeVdeGatewayShowcases`` and run from
+Run from
 ``showcases/maritimegatewayvde``:
 
 .. code-block:: sh

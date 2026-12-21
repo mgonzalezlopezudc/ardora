@@ -1,10 +1,11 @@
 Maritime Learning Map, Model Decision Matrix & Glossary
 =======================================================
 
-This reference guide helps students, researchers, and engineers navigate the
-INET maritime stack — from underwater acoustic and optical physics to
-reservation MACs, depth/vector routing, delay-tolerant networking (BPv7),
-coastal VDES/LEO satellite constellations, and 3D OpenSceneGraph visualization.
+Choose a track if you are planning a sequence of experiments. If you
+already have a question, go straight to the model table. For example,
+to explain a late reading, first decide whether you need to measure
+the travel time through water or the wait for a connection to shore.
+Those questions call for different models.
 
 .. contents:: On this page
    :local:
@@ -196,7 +197,7 @@ Surface & Shore Backhaul Bearers
    * - Backhaul Option
      - Typical Range & Latency
      - Best For
-     - Key INET Modules
+     - Key modules
    * - Wired Ethernet / Direct UDP
      - Local / cabled shore link, < 10 ms.
      - Cabled observatories and baseline gateway testing.
@@ -238,7 +239,7 @@ Acronyms & Protocols
 
    BELLHOP
       Gaussian beam acoustic ray-tracing model used offline to generate
-      site-specific underwater arrival tables replayed by INET.
+      site-specific underwater arrival tables replayed by ARDORA.
 
    BPv7 / BPSec
       Bundle Protocol version 7 (RFC 9171) and Bundle Protocol Security
@@ -263,7 +264,7 @@ Acronyms & Protocols
 
    T-Lohi
       Tone-Lohi — energy-efficient underwater reservation MAC using short
-      wake-up / contention tones (and orthogonal pilot frequencies in INET)
+      wake-up / contention tones (and orthogonal pilot frequencies in ARDORA)
       before data transmission.
 
    TCPCLv4

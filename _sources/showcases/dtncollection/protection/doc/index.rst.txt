@@ -74,11 +74,10 @@ serialized bundle by :math:`\Delta S = +1\text{ B}`, turning the 207-byte
 incoming bundle into a 208-byte outgoing bundle even though the application
 payload is still a single byte.
 
-From the INET root, using a release build with bundle support, OMNeT++ build
-tools, and OpenSSL development files, run the waypoint suite and independent
-wire verifier. The helper builds the native waypoint fixture in a temporary
-directory (compiling the optional crypto provider into the fixture if the INET
-Makefile omits it):
+Start in the ARDORA root with release builds, the OMNeT++ build tools
+and OpenSSL development files. The helper builds the waypoint fixture
+in a temporary directory. Run the waypoint tests and the independent
+wire verifier.
 
 .. code-block:: sh
 
@@ -116,7 +115,7 @@ Comparing the Scope of Protection
 The following two standalone checks use public test data. The first requires
 Python's ``cryptography`` package and reproduces BPSec integrity and
 authenticated encryption (BIB/BCB) contexts. The second requires a release
-build with ``BundleTcpclTls`` enabled and verifies mutually authenticated
+build of ARDORA and verifies mutually authenticated
 TLS 1.3 between adjacent TCPCL peers:
 
 .. code-block:: sh

@@ -39,7 +39,7 @@ Run one configuration
 ---------------------
 
 Follow the :ref:`maritime setup instructions <maritime-study-setup>`.
-From the INET root, run ``AvoidanceYield`` once (run 0).
+From the ARDORA root, run ``AvoidanceYield`` once (run 0).
 The subshell prints the results directory and leaves you at the root.
 
 .. code-block:: bash
@@ -62,7 +62,7 @@ checker also runs the task allocation controls.
 
 Run the :ref:`complete cooperation suite <maritime-study-results>`
 once. To repeat just this analysis on its 15 saved runs, use the same
-shell at the INET root.
+shell at the ARDORA root.
 
 .. code-block:: bash
 

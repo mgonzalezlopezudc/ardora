@@ -3,15 +3,14 @@
 Underwater motion, access and routing
 =====================================
 
-Picture an autonomous survey vehicle gliding above a seabed sensor while a
-surface buoy waits overhead. Should the sensor transmit immediately, wait for
-an assigned time slot, reserve the channel with a handshake, or hand its
-reading to an intermediate relay? In underwater acoustic networks, that
-decision is governed by three separate layers of reality: the **mobility
-model** determines true 3D physical coordinates, the **acoustic medium**
-determines which signals survive propagation and interference, and the
-**forwarding protocol** acts solely on whatever position or depth estimates
-have been delivered to it.
+A vehicle moves closer to the surface while a relay waits to forward a
+packet. Which depth should you use to explain the relay's decision?
+
+Start with the vehicle's position in the **mobility model**. The acoustic
+medium uses that position to calculate how a signal reaches the receiver.
+Then check what the **forwarding protocol** knew when it made its decision.
+Its most recent depth estimate may be several seconds old. A useful trace
+shows both depths and the time of the last update.
 
 Keep every depth in the same coordinate frame
 ---------------------------------------------
@@ -25,8 +24,7 @@ Keep every depth in the same coordinate frame
    the ``Vertical`` configuration to watch depth vary while horizontal position
    remains fixed.
 
-Enable ``UnderwaterMobilityExamples`` to explore 3D underwater motion. The
-survey scenarios use a local Cartesian coordinate frame in which **height
+The survey scenarios use a local Cartesian coordinate frame in which **height
 increases upward**: the sea surface sits at :math:`Z = 0\text{ m}`, so a
 seabed sensor at 30 m depth has :math:`Z = -30\text{ m}`. Even when an AUV at
 :math:`Z = -10\text{ m}` is directly overhead horizontally, the vertical
@@ -44,8 +42,7 @@ planned station-keeping dwell.
 Let a sampling event change vehicle motion and propulsion energy
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To couple sensing events directly with AUV trajectory and battery draw, enable
-``UnderwaterMissionPropulsionShowcase`` and run the following matched pair from
+To couple sensing events directly with AUV trajectory and battery draw, run the following matched pair from
 ``showcases/underwatermobility``:
 
 .. code-block:: sh
@@ -98,7 +95,7 @@ Choose an underwater access method
 ----------------------------------
 
 For single-packet link budgets, verify your timings with :doc:`ch-acoustic`
-first. Once multiple nodes share a channel, select the INET acoustic MAC
+first. Once multiple nodes share a channel, select the acoustic MAC
 interface that matches your traffic pattern and synchronization capabilities:
 
 .. list-table::
@@ -127,7 +124,7 @@ interface that matches your traffic pattern and synchronization capabilities:
      - Contend on a separate narrowband tone channel
      - Tone range, synchronization, and dual-radio power
 
-With ``AcousticNetworkingExamples`` enabled, run ``SlottedAloha`` and
+Run ``SlottedAloha`` and
 ``StaticTdma`` in ``examples/acousticnetwork``, or run ``schedule.ini`` in
 ``showcases/acousticnetwork`` for a matched two-source comparison. In Static
 TDMA, every transmission must complete *plus* clear the propagation guard
@@ -148,13 +145,11 @@ when routine payloads are short.
    ``Csma`` in ``showcases/acousticnetwork`` opened in Qtenv. The two sensors
    contend for the same buoy over the shared :ned:`AcousticRadioMedium`.
 
-To evaluate floor-reservation access (**Slotted FAMA**), enable
-``AcousticReservationMac`` and ``AcousticReservationMacShowcases``, then
-compare ``Aloha`` against ``Fama`` in ``showcases/acousticfama``. Notice the
-classic acoustic tradeoff: RTS/CTS saves long data frames from collisions, but
-each handshake consumes round-trip latency and control energy. For out-of-band
-tone contention, also enable ``AcousticToneObservation`` and
-``AcousticToneMac``, and run ``ToneShortRange`` in ``tonecomparison.ini``
+Compare ``Aloha`` and ``Fama`` in ``showcases/acousticfama``. Slotted FAMA
+reserves the channel before sending data. The handshake costs time and
+energy on every attempt. It can pay off when a collision would waste a
+long data transmission. To try contention on a separate tone channel,
+run ``ToneShortRange`` in ``tonecomparison.ini``
 alongside the two matched short-range controls in that file—remembering to
 include *both* radios when totaling node energy.
 
@@ -164,8 +159,8 @@ Choose who forwards: Flooding, DBR, VBF, and HH-VBF
 In multi-hop underwater sensor fields, maintaining proactive IP routing tables
 over slow, high-loss acoustic links is often impractical. Instead, underwater
 overlays make receiver-based forwarding decisions using local depth or 3D
-coordinates. Enable ``UnderwaterForwarding`` to run these overlays over UDP
-through the acoustic interface. Assign each participant a distinct ``originId``
+coordinates. These overlays send UDP packets through the acoustic interface.
+Assign each participant a distinct ``originId``
 and configure the source's hop budget, age limit, and payload; keep in mind
 that overlay forwarding decisions operate independently of IPv4 routing tables.
 
@@ -231,13 +226,13 @@ anchors are strictly required in 3D: three anchors leave a mirror ambiguity
 across their plane, and four coplanar anchors leave vertical depth
 ill-conditioned.
 
-INET separates estimation from live packet timing so you can debug each piece:
+ARDORA separates estimation from live packet timing so you can debug each piece:
 
-* Enable ``SyntheticAcousticRanging`` to replay prepared range observations
+* Replay prepared range observations
   from XML in ``examples/syntheticacousticranging``, isolating estimator math
   and survey bias from radio timing.
-* Enable ``SyntheticAcousticRangingExchange`` for live sequential exchanges:
-  the initiator interrogates responders one by one. Remember that a missed
+* For live sequential exchanges, use ``SyntheticAcousticRangingExchange``.
+  The initiator interrogates responders one by one. Remember that a missed
   reply (timeout) consumes part of the observation freshness budget before the
   next anchor is queried.
 
@@ -294,8 +289,7 @@ an explicit adapter.
 Supply a DBR relay with live depth
 ----------------------------------
 
-To see localization directly drive routing behavior, enable
-``RuntimeUnderwaterRanging`` and ``RuntimeRoutingShowcase`` and run
+To see localization directly drive routing behavior, run
 ``DbrIdeal``, ``DbrReplayBias``, and ``DbrLive`` in
 ``showcases/underwaterranging``:
 
@@ -366,10 +360,9 @@ moving between fixes, use :ned:`UnderwaterPositionFusion`. It updates a
 position estimate from displacement, pressure-derived depth and individual
 acoustic ranges. It also estimates velocity biases and a common range bias.
 
-Enable ``SyntheticAcousticRangingExchange`` and ``RuntimeRoutingShowcase``
-with their dependencies. In ``showcases/underwaterranging``, compare two
+In ``showcases/underwaterranging``, compare two
 policies on the same four-waypoint route. Use a release build with the
-OMNeT++ and INET environments loaded.
+OMNeT++, INET and ARDORA environments loaded.
 
 .. code-block:: bash
 
@@ -439,8 +432,7 @@ Choose a cooperative mission
 -----------------------------
 
 A vehicle may know its own position exactly and still have an outdated
-view of its neighbors. Enable ``CooperativeUnderwaterNetworking`` and its
-dependencies. In ``showcases/maritimecooperation``, choose the experiment
+view of its neighbors. In ``showcases/maritimecooperation``, choose the experiment
 by the information that must cross the acoustic channel. These are
 independent networks. The waypoint filter above does not automatically
 supply their local positions.

@@ -412,18 +412,17 @@
         <article role="main" id="furo-main-content">
           <section id="marine-observations-and-gateways">
 <span id="ug-cha-observations"></span><h1>Marine observations and gateways<a class="headerlink" href="#marine-observations-and-gateways" title="Link to this heading">¶</a></h1>
-<p>In a real coastal observatory, a single seabed temperature reading rarely
-crosses just one network. It may leave a sensor as an acoustic UDP datagram,
-hop upward through a depth-based relay, wait in a buoy’s memory queue, cross
-the horizon as a VDE-SAT segment or a DTN bundle, and finally land on a shore
-server over Ethernet. Along that journey, the <em>packets</em> change format, headers,
-and addresses at every boundary—only the <strong>observation</strong> itself endures.</p>
-<p>INET therefore treats a <strong>marine observation</strong> as a first-class data object
-identified by its persistent pair <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> and stamped with its
-original <strong>creation time</strong> <span class="math notranslate nohighlight">\(t_{\text{gen}}\)</span>. Always correlate end-to-end
-events by <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code>, and always measure information freshness
-against <span class="math notranslate nohighlight">\(t_{\text{gen}}\)</span>—never against the time the buoy happened to
-forward it.</p>
+<p>The sensor sends three identical temperature readings. The buoy retries
+one of them, so four packets reach shore. How many samples should you
+count? Comparing payloads gives one. Counting packets gives four.</p>
+<p>Instead, look for the <strong>observation identifier</strong>. ARDORA pairs the
+sensor’s <code class="docutils literal notranslate"><span class="pre">sourceId</span></code> with a <code class="docutils literal notranslate"><span class="pre">sequence</span></code> number for each reading. If
+source 42 sends sequences 0, 1, 1 and 2, the sink sees <strong>three distinct
+observations</strong>. Both copies of sequence 1 describe the same sample.</p>
+<p>Keep that pair and the original <strong>creation time</strong> as the gateway
+changes packet formats. The pair tells you which sample arrived. The
+creation time tells you how old it was, including time spent waiting
+at the buoy.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/qtenv-maritimegateway.png"><img alt="Underwater sources send readings to a surface gateway with a link to shore." src="../../../_images/qtenv-maritimegateway.png" style="width: 88%;" />
 </a>
@@ -475,7 +474,7 @@ energy scores for the acoustic and optical links in the example below.</span><a 
 </section>
 <section id="choose-what-the-sensor-reports">
 <h2>Choose what the sensor reports<a class="headerlink" href="#choose-what-the-sensor-reports" title="Link to this heading">¶</a></h2>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">MaritimeObservationGateway</span></code>. <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> supports
+<p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> supports
 both periodic synthetic payloads and event-driven numeric time series loaded
 from CSV. In <code class="docutils literal notranslate"><span class="pre">examples/maritimegateway</span></code>, compare <code class="docutils literal notranslate"><span class="pre">NumericEverySample</span></code> with
 <code class="docutils literal notranslate"><span class="pre">NumericThreshold</span></code> in <code class="docutils literal notranslate"><span class="pre">numeric-workload.ini</span></code>. Both read the same CSV of
@@ -521,7 +520,7 @@ apply simultaneously. <code class="docutils literal notranslate"><span class="pr
 positive <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code> enforces end-to-end expiry relative to original
 creation time (expiring at equality; the default <code class="docutils literal notranslate"><span class="pre">-1s</span></code> disables age checks on
 the basic gateway).</p>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">MaritimeObservationGatewayShowcases</span></code> and run <code class="docutils literal notranslate"><span class="pre">DirectPathUdp</span></code>,
+<p>Run <code class="docutils literal notranslate"><span class="pre">DirectPathUdp</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ContendedAcoustic</span></code>, and <code class="docutils literal notranslate"><span class="pre">BufferedSurface</span></code> from
 <code class="docutils literal notranslate"><span class="pre">showcases/maritimegateway</span></code>. Inspect <code class="docutils literal notranslate"><span class="pre">ingress</span></code>, <code class="docutils literal notranslate"><span class="pre">overflow</span></code>,
 <code class="docutils literal notranslate"><span class="pre">expiredOnArrival</span></code>, <code class="docutils literal notranslate"><span class="pre">expiredInQueue</span></code>, and <code class="docutils literal notranslate"><span class="pre">submitted</span></code> together: an empty
@@ -530,7 +529,7 @@ first.</p>
 </section>
 <section id="connect-different-underwater-and-surface-services">
 <h2>Connect different underwater and surface services<a class="headerlink" href="#connect-different-underwater-and-surface-services" title="Link to this heading">¶</a></h2>
-<p>INET’s modular gateway adapters let you swap either side of the buoy without
+<p>ARDORA’s gateway adapters let you swap either side of the buoy without
 rewriting the observation source or shore sink:</p>
 <ul class="simple">
 <li><p><strong>Imported acoustic channels (``MaritimeImportedChannelShowcase``):</strong> Compare
@@ -612,8 +611,7 @@ history limit and record lifetime must be positive.</p>
 </section>
 <section id="trace-a-multi-bearer-decision-to-shore">
 <h2>Trace a multi-bearer decision to shore<a class="headerlink" href="#trace-a-multi-bearer-decision-to-shore" title="Link to this heading">¶</a></h2>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">AdaptiveObservationShowcase</span></code> and explore
-<code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde/adaptive</span></code> (starting with <code class="docutils literal notranslate"><span class="pre">ShoreSat</span></code> for a
+<p>Explore <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde/adaptive</span></code> (starting with <code class="docutils literal notranslate"><span class="pre">ShoreSat</span></code> for a
 single observation over allocated satellite service). At the gateway, the
 <code class="docutils literal notranslate"><span class="pre">bearerHandoff</span></code> signal logs the chosen record alongside a local readiness
 bitmask computed <em>before</em> the deadline filter:</p>
@@ -657,15 +655,13 @@ observations arrive by the end of the run.</p>
 </section>
 <section id="forward-through-an-underwater-relay-and-store-between-contacts">
 <h2>Forward through an underwater relay and store between contacts<a class="headerlink" href="#forward-through-an-underwater-relay-and-store-between-contacts" title="Link to this heading">¶</a></h2>
-<p>To feed depth-based underwater routing directly into a surface gateway, enable
-<code class="docutils literal notranslate"><span class="pre">MaritimeDbrHandoff</span></code> and place <a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationForwarder.html">MarineDbrObservationForwarder</a> at the
+<p>To feed depth-based underwater routing directly into a surface gateway, place <a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationForwarder.html">MarineDbrObservationForwarder</a> at the
 seabed source. Inside the buoy, wire the DBR sink’s <code class="docutils literal notranslate"><span class="pre">observationOut</span></code> gate
 directly to <code class="docutils literal notranslate"><span class="pre">observationIn</span></code> on <a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationAdapter.html">MarineDbrObservationAdapter</a>, point
 <code class="docutils literal notranslate"><span class="pre">gatewayModule</span></code> to the local observation gateway (with a bound IPv4 address),
 and match the DBR sink’s <code class="docutils literal notranslate"><span class="pre">maxAge</span></code> to the gateway’s <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>. The
 adapter preserves the original creation timestamp so the gateway applies its
-standard queue admission and expiry rules faithfully. Enable
-<code class="docutils literal notranslate"><span class="pre">ScheduledObservationShowcase</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code> and
+standard queue admission and expiry rules. In <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code>,
 compare <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>, <code class="docutils literal notranslate"><span class="pre">NoRelay</span></code>, and <code class="docutils literal notranslate"><span class="pre">NoFix</span></code> across the same four source
 observations.</p>
 <p>Finally, when the surface link itself is intermittent, add

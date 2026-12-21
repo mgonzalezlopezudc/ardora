@@ -99,9 +99,8 @@ joules required at each endpoint before running the simulations.
 Running the Three Cases
 -----------------------
 
-Enable ``AcousticNetworkingEnergyExamples`` along with its dependencies
-(including Power), build INET, and work from ``showcases/acousticenergy``. The
-configuration inherits the example's radio and power models: ``Listening``
+Use an INET build with Power support. Start in ``showcases/acousticenergy``.
+The configuration inherits the example's radio and power models: ``Listening``
 removes the sensor application, while ``TwoReports`` transmits at 1 and 3 s so
 both receptions complete cleanly within the 5 s window.
 

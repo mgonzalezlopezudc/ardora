@@ -119,7 +119,7 @@ continuously.
 Measure availability before accuracy
 ------------------------------------
 
-Enable the ``AisShowcases`` feature and run the three tracking cases from
+Run the three tracking cases from
 ``showcases/ais/vesseltracking``. After a 60 s warm-up, ``analyze-tracking.py``
 evaluates shore samples against the matching ground-truth CSV, computing error
 metrics strictly over available samples:

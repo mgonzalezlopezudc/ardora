@@ -40,7 +40,7 @@ before the shore contact opens.
 Running the Showcase
 --------------------
 
-From ``showcases/maritimeswarm/`` with your OMNeT++ and INET environments
+From ``showcases/maritimeswarm/`` with your OMNeT++, INET and ARDORA environments
 loaded:
 
 .. code-block:: shell

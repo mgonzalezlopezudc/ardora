@@ -8,25 +8,16 @@ Maritime networks
    :width: 128px
    :alt: ARDORA
 
-Maritime and underwater networking spans environments that behave nothing like
-terrestrial office Wi-Fi or fiber backbones. Above the sea surface, ships share
-narrow VHF marine channels over tens of kilometers while coastal stations and
-low-Earth-orbit (LEO) satellites come in and out of view. Beneath the surface,
-radio waves attenuate within meters; acoustic modems take their place, but
-sound travels through seawater at roughly :math:`1{,}500\text{ m/s}`—two
-hundred thousand times slower than light—turning every transmission into a
-seconds-long event where propagation delay rivals packet duration. Between
-these two worlds sit surface buoys and gateways that bridge incompatible
-physical layers and hold measurements in storage whenever the next link is
-closed.
+A ship broadcasts its position on schedule, yet the coast station still
+shows its old position. Where would you look first? Check whether the ship
+sent the report, whether the station decoded it and whether the tracking
+application updated the display. Each event answers a different question.
 
-Because of these physics, designing a maritime simulation starts with deciding
-**which event you actually want to observe**. A ship can transmit an AIS
-position report on schedule without a coast station ever decoding it. A moored
-buoy can receive a seabed temperature reading and hold it in memory for minutes
-before a satellite pass or coastal contact opens. Measuring only radio-layer
-reception in either study tells you very little about how fresh—or how stale—a
-display looks to an operator ashore.
+Now follow a temperature reading from the seabed. The buoy can receive
+the reading immediately after the acoustic transmission reaches it and
+still wait minutes for a satellite pass. If you want to know what an
+operator ashore can see, follow the reading all the way to shore and
+keep the time when the sensor took the sample.
 
 .. figure:: maritime/journeys.svg
    :width: 100%
@@ -37,20 +28,16 @@ display looks to an operator ashore.
    lower path to study a seabed measurement that crosses acoustic relays,
    buffer storage at a surface gateway, and a separate backhaul link to shore.
 
-.. tip:: Key Mental Model — Decompose Every Maritime Delay into Three Clocks
+.. tip::
 
-   Whenever an observation arrives late ashore, split its end-to-end age into
-   :math:`T_{\text{total}} = T_{\text{wait}} + T_{\text{tx}} + T_{\text{prop}}`:
-   **waiting** (MAC slot, gateway FIFO, or DTN contact gap), **airtime**
-   (frame duration at low acoustic/VHF bitrates), and **propagation**
-   (:math:`d / 1{,}500\text{ m/s}` underwater). New to the stack? Start with the
-   :doc:`Maritime Seabed-to-Shore Tutorial </tutorials/maritime/doc/index>`,
-   browse the :doc:`Learning Map & Model Decision Matrix </tutorials/maritime/doc/learning-map>`,
-   or test equations live in the
-   :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`.
+   For a first experiment, try the two runs below. To build the network
+   one link at a time, follow the
+   :doc:`seabed-to-shore tutorial </tutorials/maritime/doc/index>`.
+   You can also :doc:`experiment with distance and signal loss </tutorials/maritime/doc/explorer>`
+   in your browser.
 
-How this part of the guide is organized
----------------------------------------
+Which part of the journey are you studying?
+-------------------------------------------
 
 .. figure:: maritime/maritime-stack-layers.svg
    :width: 100%
@@ -60,8 +47,7 @@ How this part of the guide is organized
    ocean-current mobility, acoustic/VDES/JANUS MACs, multi-hop routing and
    BPv7 DTN gateways, and 3D OpenSceneGraph visualization.
 
-The maritime chapters follow the protocol stack and physical environment from
-surface radio down to the seabed and back to shore:
+Start with the event you want to measure.
 
 .. toctree::
    :maxdepth: 1
@@ -74,43 +60,29 @@ surface radio down to the seabed and back to shore:
    ch-bundles
    ch-observations
 
-* :doc:`ch-ais` covers the terrestrial Automatic Identification System (AIS):
-  time-slotted VHF channel access (SOTDMA, RATDMA, ITDMA, and FATDMA),
-  packet-level reception, vessel track extrapolation, NMEA 0183 export, and
-  closed-loop co-simulation.
-* :doc:`ch-vdes` introduces the VHF Data Exchange System (VDES), combining
-  AIS, Application-Specific Messages (ASM), coastal terrestrial VDE
-  (VDE-TER), and satellite VDE (VDE-SAT) on a shared maritime radio medium.
-* :doc:`ch-acoustic` explains the physics and link budgets of underwater
-  acoustic and optical links—geometric spreading, Thorp absorption, Wenz
-  ambient noise, imported channel snapshots, BELLHOP ray tracing, and
-  Beer–Lambert optical beams.
-* :doc:`ch-underwater` moves up to 3D underwater mobility, propulsion energy,
-  propagation-aware medium access (CSMA, Slotted ALOHA, TDMA, Slotted FAMA,
-  and tone-based access), depth- and pipe-based forwarding (Flooding, DBR,
-  VBF, HH-VBF), and sequential acoustic ranging for live 3D localization.
-* :doc:`ch-janus` details NATO's standardized digital underwater acoustic
-  signaling protocol (ANEP-87 JANUS), including its 1.1 s baseline frame,
-  energy sensing, adaptive background estimation, and single-repeat
-  reservations.
-* :doc:`ch-bundles` introduces Delay-Tolerant Networking (DTN) using the
-  Bundle Protocol (BPv7), store-carry-forward relays, contact-plan scheduled
-  routing, TCPCLv4 convergence with mutual TLS, and end-to-end Bundle Protocol
-  Security (BPSec).
-* :doc:`ch-observations` brings the layers together in end-to-end marine
-  observatory gateways: threshold and batched sensing, gateway queue pacing,
-  adaptive multi-bearer link ranking, and Age of Information (AoI) tracking.
+* **Did the coast station hear the ship?** Use :doc:`ch-ais` to trace a
+  position report from its time slot to the vessel track. See
+  :doc:`ch-vdes` when the ship also sends data to shore or a satellite.
+* **Can the buoy decode the signal?** Use :doc:`ch-acoustic` to estimate
+  travel time and received power for sound or light. See :doc:`ch-janus`
+  for acoustic signalling between devices that share a channel.
+* **Which vehicle should relay the reading?** In :doc:`ch-underwater`,
+  compare a vehicle's true position with the estimate it uses to forward
+  packets, then see how motion and channel access affect delivery.
+* **What if the link to shore is closed?** Use :doc:`ch-bundles` to
+  schedule transfers across gaps in connectivity. Use :doc:`ch-observations`
+  to count distinct readings and measure their age at shore.
 
 Run a first experiment
 ----------------------
 
-Before diving into individual subsystems, run a minimal end-to-end maritime
-gateway experiment to see how underwater acoustics and surface backhaul
-interact. Enable the project feature ``MaritimeObservationGatewayExamples``
-together with its dependencies and build INET. With the OMNeT++ and INET
-environments loaded, run the following two configurations from the INET root.
-(Throughout this guide, commands assume a release build; substitute
-``--debug`` as the first argument if you built the debug library.)
+If you replace the buoy's Ethernet cable with a radio, how much later
+will the reading reach shore? Both runs use the same acoustic link from
+the seabed. Only the link from the buoy to shore changes.
+
+Follow :doc:`/install` to build both libraries and load the OMNeT++, INET
+and ARDORA environments. Start in the ARDORA root. For a debug build,
+replace ``--release`` with ``--debug``.
 
 .. code-block:: sh
 
@@ -118,33 +90,25 @@ environments loaded, run the following two configurations from the INET root.
    ardora --release -u Cmdenv -c AcousticToWired -r 0
    ardora --release -u Cmdenv -c AcousticToRadio -r 0
 
-In both configurations, a seabed sensor transmits a short observation upward to
-a surface buoy positioned :math:`150\text{ m}` above it. At an underwater sound
-speed of :math:`1{,}500\text{ m/s}`, the acoustic propagation delay alone is
-:math:`\tau = 150 / 1{,}500 = 0.100\text{ s}` (100 ms). When the buoy receives
-the acoustic frame, its gateway application terminates the underwater UDP
-exchange and originates a brand-new surface transmission to shore. In
-``AcousticToWired``, that surface hop uses an Ethernet link; in
-``AcousticToRadio``, it uses a separate unit-disk wireless radio. Swapping the
-surface backhaul leaves the underwater acoustic path completely untouched.
+The buoy sits 150 m above the sensor. At 1,500 m/s, sound takes 100 ms
+to cover that distance. The buoy must also receive the complete frame
+before its gateway can send a new UDP datagram to shore.
 
-In run 0 of each 15 s simulation, the gateway accepts and submits exactly one
-observation record, and the shore sink counts one unique observation carrying
-11 useful bytes. In the reference runs, the record arrives ashore at
-``2.384019 s`` over Ethernet and ``2.384893 s`` over radio—a difference of less
-than a millisecond, because almost the entire latency budget is spent on the
-slow acoustic hop shared by both configurations. Of course, a single packet on
-an otherwise idle link only establishes a baseline; contention, queueing, and
-closed contact windows dominate once traffic scales up.
+In each 15 s reference run, the gateway accepted and submitted one
+record. The shore application counted one unique reading with 11 bytes
+of payload. It arrived at **2.384019 s** over Ethernet and **2.384893 s**
+over the unit-disk radio. The difference was **0.874 ms**, less than
+one hundredth of the acoustic travel time alone. These runs tell you
+little about a busy buoy because only one record entered the queue.
 
-When diagnosing gateway experiments, always check the gateway's ``accepted``,
-``submitted``, and ``queueWait`` statistics before looking at unique
-observations at the shore sink:
+If the reading is missing, find the last event you can confirm.
 
-1. If the gateway accepted a record but never submitted it, inspect the surface
-   service window, queue limits, and record expiry settings.
-2. If submission succeeded yet the shore sink remains empty, check the
-   destination IP address, UDP port, and routing path beyond the buoy.
+1. Check ``accepted`` at the buoy. If it is zero, check acoustic reception
+   and the gateway's input address and port.
+2. If the buoy accepted the reading, check ``submitted`` and ``queueWait``.
+   A closed service window can keep a record waiting until it expires.
+3. If the buoy submitted the record but shore counted no unique reading,
+   check the surface route, destination address and UDP port.
 
 To trace an observation by its persistent identity across multiple hops and
 protocol translations, see :doc:`ch-observations`.
@@ -160,15 +124,15 @@ what vehicles can agree on after exchanging packets, start with
 :doc:`maritime learning map </tutorials/maritime/doc/learning-map>`
 compares the underlying channel and networking models.
 
-The table below maps common maritime research questions to ready-to-run
-configurations. Directories are relative to the ARDORA root. The feature
-names identify model groups from the former INET branch. ARDORA builds
-them together. See :doc:`/COMPATIBILITY` for optional dependencies. Inside that directory, launch
-``ardora --release -u Qtenv -c NAME -r 0`` to inspect a single run visually, or
-switch to ``Cmdenv`` for batch result collection. Keep in mind that higher run
-numbers (``-r 1``, ``-r 2``, …) may sweep a parameter rather than merely
-changing the random seed—always check the configuration's iteration variables
-before aggregating runs as independent repetitions.
+Choose a row and open its directory from the ARDORA root. Replace
+``NAME`` in ``ardora --release -u Qtenv -c NAME -r 0`` with the configuration
+in that row. Switch to ``Cmdenv`` for batch runs. Check the iteration
+variables before combining runs. Run 1 may change a parameter as well
+as the random seed.
+
+ARDORA builds the former INET maritime features together. The middle
+column helps you recognize their old names. See :doc:`/COMPATIBILITY`
+for optional dependencies.
 
 .. list-table::
    :header-rows: 1
@@ -208,44 +172,43 @@ before aggregating runs as independent repetitions.
      - ``AdaptiveObservationShowcase``
      - ``showcases/maritimegatewayvde/adaptive``, ``ShoreSat``
 
-Choose the right clock: latency vs. Age of Information
-------------------------------------------------------
+How long did delivery take, and how old is the reading?
+-------------------------------------------------------
 
-One of the most important habits in maritime network analysis is keeping the
-clocks straight. Even for a single packet crossing a single link, three
-distinct intervals add up to total arrival time:
+For one successful transmission, start the clock when the packet enters
+the queue and stop it when the last bit arrives. The elapsed time has
+three parts.
 
 .. math::
 
    T_{\text{total}} = T_{\text{wait}} + T_{\text{tx}} + T_{\text{prop}}
 
-where :math:`T_{\text{wait}}` is the queueing or channel-access wait before
-the first bit leaves the transmitter, :math:`T_{\text{tx}} = L / R` is the
-serialization time (airtime or water-time) for a frame of :math:`L` bits at
-bit rate :math:`R`, and :math:`T_{\text{prop}} = d / c` is the physical
-propagation delay over distance :math:`d` at wave speed :math:`c`.
+* **Waiting** (:math:`T_{\text{wait}}`). How long did the packet spend in
+  the queue or waiting for the channel?
+* **Transmission** (:math:`T_{\text{tx}} = L/R`). How long did it take to
+  send a frame of :math:`L` bits at :math:`R` bits per second?
+* **Propagation** (:math:`T_{\text{prop}} = d/c`). How long did each bit
+  take to travel distance :math:`d` at speed :math:`c`?
 
-When an observation is stored at a buoy or DTN relay, a fourth concept enters:
-**Age of Information (AoI)**, defined at any instant :math:`t` as
+An operator looking at the display asks a different question. How long
+ago did the sensor take the freshest sample available here? That interval
+is the **Age of Information (AoI)** at time :math:`t`.
 
 .. math::
 
    \Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)
 
-where :math:`t_{\text{gen}}^{\text{latest}}(t)` is the original creation
-timestamp of the most recent observation received at shore by time :math:`t`.
-Suppose a seabed sensor samples the water at :math:`t = 4\text{ s}`, the buoy
-receives it at :math:`6\text{ s}`, and shore receives it at :math:`14\text{ s}`:
+Use the latest **creation time** among the samples received so far
+from that source, :math:`t_{\text{gen}}^{\text{latest}}(t)`.
 
-* Its **end-to-end delivery delay** is :math:`14 - 4 = 10\text{ s}`.
-* At :math:`t = 19\text{ s}`, if no newer sample has arrived ashore, the
-  reading on the operator's screen is :math:`19 - 4 = 15\text{ s}` old.
-* If a retransmission delivers a **duplicate** of that same :math:`4\text{ s}`
-  sample at :math:`17\text{ s}`, the duplicate does *not* make the displayed
-  reading any younger—only a freshly generated observation resets the age
-  sawtooth.
+* At **4 s** the sensor takes a sample. The buoy receives it at **6 s**.
+* At **14 s** the sample reaches shore. Its delivery delay is 14 − 4 = 10 s.
+* At **17 s** a duplicate arrives. It carries the same creation time,
+  so the displayed reading is already 13 s old.
+* At **19 s**, if no newer sample has arrived, the age is 15 s. The
+  original delivery delay is still 10 s.
 
 For worked simulation studies and plots, browse the :doc:`maritime showcases
-</showcases/maritime/index>`. If you plan to extend INET with a new
+</showcases/maritime/index>`. If you plan to extend ARDORA with a new
 maritime radio, MAC protocol, or gateway adapter in C++, start with the
 :doc:`maritime developer guide </doc/src/developers-guide/ch-maritime>`.

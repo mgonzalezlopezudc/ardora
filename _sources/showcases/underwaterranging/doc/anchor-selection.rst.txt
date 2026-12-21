@@ -41,7 +41,7 @@ Run one configuration
 ---------------------
 
 Follow the :ref:`maritime setup instructions <maritime-study-setup>`.
-From the INET root, run ``Information`` for seeds 0, 1 and 2.
+From the ARDORA root, run ``Information`` for seeds 0, 1 and 2.
 The subshell prints the results directory and leaves you at the root.
 
 .. code-block:: bash
@@ -65,7 +65,7 @@ The latter permits more attempts within the same 40 s (63 versus 61).
 
 Run the :ref:`complete navigation suite <maritime-study-results>`
 once. To repeat just this analysis on its 63 saved runs, use the same
-shell at the INET root.
+shell at the ARDORA root.
 
 .. code-block:: bash
 

@@ -84,7 +84,7 @@ announced binary broadcast at 4627.813333 s.
 Test the prediction
 -------------------
 
-From ``examples/ais`` with INET built in release mode, run all three
+From ``examples/ais`` with release builds of INET and ARDORA, run all three
 configurations with seed set 1. The custom log prefix tags every line with
 simulation time and the owning module path so you can trace each request
 across stations.

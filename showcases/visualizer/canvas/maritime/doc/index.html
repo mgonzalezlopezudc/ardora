@@ -417,7 +417,7 @@ instrument and climb toward the relay buoy. The two moving contacts follow
 the first and second lines of a synthetic BonnMotion trace. The three
 instruments sit at 120 m. The dashed lines connect submerged contacts to
 their surface projections. Solid trails show recent movement.</p>
-<p>From a release build with the OMNeT++ and INET environments active, run</p>
+<p>From a release build with the OMNeT++, INET and ARDORA environments active, run</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>showcases/visualizer/canvas/maritime
 ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>General
 </pre></div>
@@ -428,7 +428,7 @@ contacts that overlap. The camera rotates the recorded trails with the
 contacts. At zero degrees X points right and Y points up the chart.</p>
 <section id="following-live-packets">
 <h2>Following live packets<a class="headerlink" href="#following-live-packets" title="Link to this heading">¶</a></h2>
-<p>Compare the same acoustic transmission at two layers. From the INET root
+<p>Compare the same acoustic transmission at two layers. From the ARDORA root
 with a release build, run each command and pause near 2.5 s. Use <strong>Run</strong>
 in the network canvas. If Qtenv stops frequently to animate messages
 between submodules, turn off message animation in Preferences.</p>
@@ -450,7 +450,7 @@ error. Their nodes do not deliver it to a UDP application.</p>
 for the packet name, size and exact send and reception times.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>For surface traffic, start from the INET root again.</p>
+<p>For surface traffic, start from the ARDORA root again.</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>showcases/maritime/canvas/vdes
 ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>Broadcast<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
 </pre></div>
@@ -470,8 +470,6 @@ the same plane. The header shows the latest reception even after its
 arrow fades.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>The two examples use the <strong>MaritimeCanvasShowcase</strong> and
-<strong>MaritimeCanvasVdesShowcase</strong> features, respectively.</p>
 </section>
 <section id="using-the-visualizer-in-another-simulation">
 <h2>Using the visualizer in another simulation<a class="headerlink" href="#using-the-visualizer-in-another-simulation" title="Link to this heading">¶</a></h2>

@@ -412,24 +412,21 @@
         <article role="main" id="furo-main-content">
           <section id="vhf-data-exchange-vdes">
 <h1>VHF data exchange (VDES)<a class="headerlink" href="#vhf-data-exchange-vdes" title="Link to this heading">¶</a></h1>
-<p>As maritime traffic has grown, the two legacy AIS channels have become
-increasingly congested with binary application messages, threatening the
-reliability of core ship-to-ship collision-avoidance reports. The <strong>VHF Data
-Exchange System (VDES)</strong>—standardized under ITU-R M.2092—solves this problem by
-extending the maritime VHF band into a unified, four-service architecture:</p>
-<ol class="arabic simple">
-<li><p><strong>AIS</strong> remains dedicated to safety-critical position reporting and vessel
-identification.</p></li>
-<li><p><strong>ASM (Application-Specific Messages)</strong> moves short binary broadcasts and
-geographic multicasts onto dedicated 16 kHz channels, taking load off AIS.</p></li>
-<li><p><strong>VDE-TER (Terrestrial VDE)</strong> provides higher-capacity, scheduled two-way
-data links between ships and coastal stations (and autonomous peer links
-beyond shore coverage).</p></li>
-<li><p><strong>VDE-SAT (Satellite VDE)</strong> extends VHF data connectivity across the open
-ocean via low-Earth-orbit (LEO) satellites.</p></li>
-</ol>
-<p>INET’s VDES model brings all four services together on a shared packet-level
-radio medium. Use <a class="reference external" href="../../../ned/ardora.node.vdes.VdesVessel.html">VdesVessel</a> for direct-UTC ships and
+<p>Can a ship keep reporting its position while it uploads data to a
+satellite? Start by identifying which services need the ship’s radio
+at the same time. ARDORA models four services of the VHF Data Exchange
+System (VDES, ITU-R M.2092) on a shared radio medium.</p>
+<ul class="simple">
+<li><p><strong>Automatic Identification System (AIS)</strong> broadcasts identity and
+position reports.</p></li>
+<li><p><strong>Application-Specific Messages (ASM)</strong> carry short binary messages
+on dedicated channels, including messages for vessels in a geographic area.</p></li>
+<li><p><strong>Terrestrial VHF Data Exchange (VDE-TER)</strong> carries scheduled two-way
+traffic between ships and shore or between peers beyond shore coverage.</p></li>
+<li><p><strong>Satellite VHF Data Exchange (VDE-SAT)</strong> connects ships to low-Earth-orbit
+satellites during a pass.</p></li>
+</ul>
+<p>Use <a class="reference external" href="../../../ned/ardora.node.vdes.VdesVessel.html">VdesVessel</a> for direct-UTC ships and
 <a class="reference external" href="../../../ned/ardora.node.vdes.VdesShoreStation.html">VdesShoreStation</a> for coastal stations, assigning each station a unique
 Maritime Mobile Service Identity (MMSI), a mobility module, and a common UTC
 epoch. Connect them through a <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.vdes.VdesRadioMedium.html">VdesRadioMedium</a> anchored to a geographic
@@ -450,7 +447,7 @@ scene, open the <a class="reference internal" href="../../../showcases/maritime-
 over-the-air radio reception from application delivery at an addressed station.</p>
 <section id="choose-the-right-vdes-service">
 <h2>Choose the right VDES service<a class="headerlink" href="#choose-the-right-vdes-service" title="Link to this heading">¶</a></h2>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">Vdes</span></code> together with <code class="docutils literal notranslate"><span class="pre">VdesExamples</span></code> and run the introductory
+<p>Run the introductory
 configurations from <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code>. A single vessel can host multiple
 services concurrently; pick the service that matches your application’s
 coverage and delivery-confirmation needs:</p>
@@ -635,7 +632,7 @@ to compute circular-orbit Keplerian ECEF trajectories and matching
 <a class="reference external" href="../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> / <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleUdpCla.html">BundleUdpCla</a> contact schedules from altitude,
 inclination, satellite count, and minimum elevation angle.</p>
 </div>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">VdesShowcases</span></code> to explore the <a class="reference internal" href="../../../showcases/vdes/index.html"><span class="doc">VDES showcases</span></a>, which present measured comparisons for ASM
+<p>Explore the <a class="reference internal" href="../../../showcases/vdes/index.html"><span class="doc">VDES showcases</span></a>, which present measured comparisons for ASM
 offloading, terrestrial bulletin expiry, adaptive rate control, satellite
 visibility windows, and shared-channel admission. As with terrestrial VDE, the
 satellite model uses functional packet-level reception thresholds: its timing,

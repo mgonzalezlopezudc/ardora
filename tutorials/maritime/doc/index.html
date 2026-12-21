@@ -414,29 +414,22 @@
 <h1>Maritime Seabed-to-Shore Tutorial<a class="headerlink" href="#maritime-seabed-to-shore-tutorial" title="Link to this heading">¶</a></h1>
 <a class="reference internal image-reference" href="../../../_images/ARDORA-emblem.svg"><img alt="ARDORA" class="align-right" src="../../../_images/ARDORA-emblem.svg" style="width: 128px;" />
 </a>
-<p>This step-by-step tutorial builds a complete <strong>seabed-to-shore maritime sensor
-network</strong> from scratch in ARDORA. Starting from a two-node acoustic link, each
-step layers one core capability from the maritime stack (summarized in
-<code class="docutils literal notranslate"><span class="pre">src/ardora/Maritime.dox</span></code>):</p>
+<p>Three temperature readings leave a seabed sensor. The buoy receives
+all three, yet the operator ashore may see only two. Can you tell where
+the third reading went?</p>
+<p>Follow the readings through five configurations. Run each baseline
+first, then change one part of the network and check the result.</p>
 <ol class="arabic simple">
-<li><p><strong>Step 1 — Seabed-to-Buoy Acoustic Link:</strong> Configure an analytical underwater
-acoustic channel (<a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a> + <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>) between a
-submerged sensor and a surface buoy.</p></li>
-<li><p><strong>Step 2 — Observation Gateway to Shore:</strong> Replace raw UDP traffic with the
-structured <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> → <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> →
-<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a> pipeline so every observation keeps its origin ID,
-sequence number, and creation timestamp end to end.</p></li>
-<li><p><strong>Step 3 — Hybrid Optical + Acoustic Ingress &amp; Physical Energy:</strong> Add a
-short-range blue-green <a class="reference external" href="../../../ned/ardora.linklayer.optical.OpticalInterface.html">OpticalInterface</a> alongside the acoustic modem,
-enable adaptive bearer selection, and attach <a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html">StateBasedEpEnergyConsumer</a>
-and <a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html">SimpleEpEnergyStorage</a> for grounded radio energy accounting.</p></li>
-<li><p><strong>Step 4 — Scheduled Bundle Delivery (BPv7):</strong> Upgrade the buoy and
-shore nodes with <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a>, <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleUdpCla.html">BundleUdpCla</a>, and
-<a class="reference external" href="../../../ned/ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> to retain observations until a shore contact opens.</p></li>
-<li><p><strong>Step 5 — 3D OpenSceneGraph Visualization:</strong> Attach
-<a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a> to inspect expanding turquoise acoustic wavefronts,
-directional blue-green optical beam cones, and amber DTN transfer arcs.
-Compare the recorded results with Step 4.</p></li>
+<li><p><strong>Send three packets to a buoy.</strong> Predict when the last bit of each
+packet will arrive.</p></li>
+<li><p><strong>Forward the readings to shore.</strong> Slow down the buoy and find out
+which counter records a reading that expires in its queue.</p></li>
+<li><p><strong>Choose between light and sound.</strong> Deliver the same readings with
+two different transmission policies and compare battery use.</p></li>
+<li><p><strong>Wait for a connection to shore.</strong> Let the buoy store the readings
+until it can send them. Decide which ones are still fresh on arrival.</p></li>
+<li><p><strong>Watch the exchange in 3D.</strong> Compare the recorded results with
+Step 4 to check whether adding the visualizer changed them.</p></li>
 </ol>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../_images/tutorial-progression.svg"><img alt="../../../_images/tutorial-progression.svg" src="../../../_images/tutorial-progression.svg" style="width: 100%;" />
@@ -447,30 +440,24 @@ acoustic link to hybrid optical/acoustic energy accounting, BPv7 storage,
 and live 3D OpenSceneGraph visualization.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>The five tutorial steps use files in <code class="docutils literal notranslate"><span class="pre">tutorials/maritime/</span></code>:
-<code class="docutils literal notranslate"><span class="pre">MaritimeTutorial.ned</span></code>, <code class="docutils literal notranslate"><span class="pre">omnetpp.ini</span></code>, and <code class="docutils literal notranslate"><span class="pre">interfaces.xml</span></code>.</p>
-<p>Companion guides in this tutorial:</p>
-<ul class="simple">
-<li><p><a class="reference internal" href="learning-map.html"><span class="doc">Maritime Learning Map, Model Decision Matrix &amp; Glossary</span></a> —
-curated reading tracks by role, a “which model should I pick?” decision
-matrix, and a units/coordinates reference.</p></li>
-<li><p><a class="reference internal" href="explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a> — live in-browser
-calculators for Thorp/Wenz acoustic link budgets, Beer-Lambert underwater
-optical budgets, DBR holding times, LEO VDE-SAT passes, and MAC contention
-with live <code class="docutils literal notranslate"><span class="pre">omnetpp.ini</span></code> snippet export.</p></li>
-<li><p><a class="reference internal" href="labs.html"><span class="doc">Classroom &amp; Self-Study Maritime Labs</span></a> — three structured
-60-minute lab assignments with verifiable <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code> grading checkpoints.</p></li>
-<li><p><a class="reference internal" href="autonomous-survey.html"><span class="doc">Autonomous survey</span></a> — compare drift, waypoint
-accuracy, lost bids and battery use in four pairs of showcase runs.</p></li>
-</ul>
+<p>The network definitions, settings and interface configuration are in
+<code class="docutils literal notranslate"><span class="pre">tutorials/maritime/MaritimeTutorial.ned</span></code>, <code class="docutils literal notranslate"><span class="pre">omnetpp.ini</span></code> and
+<code class="docutils literal notranslate"><span class="pre">interfaces.xml</span></code>, respectively. The examples below show excerpts from
+those files. You can run them without editing anything.</p>
+<p>Use the <a class="reference internal" href="explorer.html"><span class="doc">physics explorer</span></a> to try a calculation in your
+browser or the <a class="reference internal" href="learning-map.html"><span class="doc">learning map</span></a> to choose a model and
+look up terms. For more practice, try the <a class="reference internal" href="labs.html"><span class="doc">three one-hour labs</span></a>
+or apply the same comparisons to an <a class="reference internal" href="autonomous-survey.html"><span class="doc">autonomous survey</span></a>.</p>
 <div class="toctree-wrapper compound">
 </div>
-<section id="running-the-tutorial">
-<h2>Running the Tutorial<a class="headerlink" href="#running-the-tutorial" title="Link to this heading">¶</a></h2>
-<p>Load OMNeT++ and the upstream INET environment. Step 5 requires the
-<code class="docutils literal notranslate"><span class="pre">VisualizationOsg</span></code> feature in INET. Build INET and ARDORA in release mode.
-Start in the ARDORA root in Bash. Keep the same shell
-for the variations below. The loop writes a separate baseline for each step.</p>
+<section id="save-the-baseline-runs">
+<h2>Save the baseline runs<a class="headerlink" href="#save-the-baseline-runs" title="Link to this heading">¶</a></h2>
+<p>Follow <a class="reference internal" href="../../../install.html"><span class="doc">Build and run on Linux</span></a> for a release build. Step 5 and the full tutorial
+check require INET’s <code class="docutils literal notranslate"><span class="pre">VisualizationOsg</span></code> feature. If you built without
+it, remove <code class="docutils literal notranslate"><span class="pre">Step5</span></code> from the loop and work through Steps 1 to 4.</p>
+<p>Start Bash in the ARDORA root with OMNeT++ and INET loaded. Keep this
+shell open. The loop prints the path to a temporary directory, and the
+later commands use <code class="docutils literal notranslate"><span class="pre">$results</span></code> to find each baseline there.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">source</span><span class="w"> </span>./setenv
 <span class="nb">cd</span><span class="w"> </span>tutorials/maritime
 <span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
@@ -480,34 +467,21 @@ for the variations below. The loop writes a separate baseline for each step.</p>
 <span class="k">done</span>
 </pre></div>
 </div>
-<p>For Step 1 alone, use just <code class="docutils literal notranslate"><span class="pre">Step1</span></code> in the loop. Optional interactive viewing
-uses a separate directory.</p>
+<p>For just the acoustic link, keep only <code class="docutils literal notranslate"><span class="pre">Step1</span></code> in the loop. If you have
+3D support, you can also open Step 5 in Qtenv. This command saves its
+output separately so you can still compare the original runs.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>Step5<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/view"</span>
 </pre></div>
 </div>
-</section>
-<section id="checking-results-and-continuing-toward-fleet-missions">
-<h2>Checking results and continuing toward fleet missions<a class="headerlink" href="#checking-results-and-continuing-toward-fleet-missions" title="Link to this heading">¶</a></h2>
-<p>Step1 delivers three 48-byte datagrams with a mean application delay of about
-0.2055 s under the default synthetic configuration. To check the complete
-tutorial and its controls, run the following in a separate shell from the
-ARDORA root with the OMNeT++, INET and ARDORA environments loaded.</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>tests/maritime/maritime.py<span class="w"> </span>tutorial<span class="w"> </span>--mode<span class="w"> </span>release
-</pre></div>
-</div>
-<p>The output includes the simulation commands, logs, scalar and vector results
-and CSV exports. A failure identifies the affected run directory. Continue
-with the <a class="reference internal" href="../../../showcases/maritime/index.html"><span class="doc">maritime learning path</span></a> for checked
-navigation and cooperative fleet experiments. The runner guide
-<code class="docutils literal notranslate"><span class="pre">tests/maritime/README.md</span></code> gives the commands and the study-specific source
-and checker paths.</p>
-<p>—</p>
+<p>Check that the loop produced a results directory for each step you
+selected. If it stopped early, look for the first error in the terminal.</p>
 </section>
 <section id="step-1-two-node-acoustic-link">
 <h2>Step 1: Two-Node Acoustic Link<a class="headerlink" href="#step-1-two-node-acoustic-link" title="Link to this heading">¶</a></h2>
-<p><strong>Goal:</strong> Send three 48-byte UDP datagrams from a seabed sensor at
-<span class="math notranslate nohighlight">\(z = -15\text{ m}\)</span> to a surface buoy at <span class="math notranslate nohighlight">\((20, 0, 0)\text{ m}\)</span> over
-an analytical underwater acoustic medium.</p>
+<p>The sensor sits 15 m below the surface and the buoy is 20 m away
+horizontally. The sound travels along the diagonal, so the distance is
+25 m. At 1,500 m/s that takes about 16.7 ms. Should you expect the
+application to receive each 48-byte UDP datagram that quickly?</p>
 <p><a class="reference external" href="../../../ned/ardora.tutorials.maritime.Step1AcousticLink.html">Step1AcousticLink</a> in <code class="docutils literal notranslate"><span class="pre">MaritimeTutorial.ned</span></code> connects two <a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html">StandardHost</a>
 nodes through <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> using <a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a> (10 kbps) and
 <a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.arp.ipv4.GlobalArp.html">GlobalArp</a>:</p>
@@ -523,17 +497,17 @@ nodes through <a class="reference external" href="../../../ned/ardora.physicalla
 <span class="na">**.wlan[0].radio.receiver.analogModel.defaultSensitivity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-130dBm</span>
 </pre></div>
 </div>
-<p><strong>What to check:</strong> After running <code class="docutils literal notranslate"><span class="pre">Step1</span></code>, <code class="docutils literal notranslate"><span class="pre">$results/Step1/Step1-#0.sca</span></code> records
-<code class="docutils literal notranslate"><span class="pre">buoy.app[0]</span> <span class="pre">packetReceived:count</span> <span class="pre">=</span> <span class="pre">3</span></code> with mean <code class="docutils literal notranslate"><span class="pre">endToEndDelay</span> <span class="pre">=</span> <span class="pre">0.2055</span> <span class="pre">s</span></code>.
-Because sound travels at <span class="math notranslate nohighlight">\(1500\text{ m/s}\)</span>, the 25 m slant path adds
-~16.7 ms of propagation delay on top of ~188.8 ms of acoustic frame airtime.</p>
+<p>Read the buoy’s packet count and mean delay from
+<code class="docutils literal notranslate"><span class="pre">$results/Step1/Step1-#0.sca</span></code>. Expect <strong>3 packets</strong> and a mean of
+<strong>0.2055 s</strong>. Only 16.7 ms of that delay comes from propagation. The
+modem spends about 188.8 ms sending the complete frame.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>awk<span class="w"> </span><span class="s1">'/buoy.app\[0\] packetReceived:count / {print $NF, "received"}</span>
 <span class="s1">     /buoy.app\[0\] endToEndDelay:histogram/ {delay=1}</span>
 <span class="s1">     delay &amp;&amp; /^field mean / {print $3, "s"; delay=0}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/Step1/*.sca
 </pre></div>
 </div>
-<div class="admonition-try-it-yourself-propagation-delay-vs-link-budget admonition">
-<p class="admonition-title">Try It Yourself — Propagation Delay vs. Link Budget</p>
+<div class="admonition-will-the-packets-arrive-later-or-disappear admonition">
+<p class="admonition-title">Will the packets arrive later or disappear?</p>
 <ol class="arabic">
 <li><p>Move the surface buoy 3 km away and compare the mean end-to-end delay:</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step1<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/distant"</span><span class="w"> </span><span class="se">\</span>
@@ -544,7 +518,7 @@ Because sound travels at <span class="math notranslate nohighlight">\(1500\text{
 <code class="docutils literal notranslate"><span class="pre">endToEndDelay:histogram</span></code> mean jumps to <code class="docutils literal notranslate"><span class="pre">2.1888</span> <span class="pre">s</span></code> (+1.983 s of
 underwater acoustic propagation delay at 1500 m/s).</p>
 </li>
-<li><p>Now tighten the receiver sensitivity at 3 km to <code class="docutils literal notranslate"><span class="pre">-80</span> <span class="pre">dBm</span></code>:</p>
+<li><p>Keep the distance fixed and raise the minimum received power to <code class="docutils literal notranslate"><span class="pre">-80</span> <span class="pre">dBm</span></code>:</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step1<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/cutoff"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'--*.buoy.mobility.initialX=3000m'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'--**.wlan[0].radio.receiver.analogModel.defaultSensitivity=-80dBm'</span>
@@ -561,26 +535,26 @@ how distance changes transmission loss.</p>
 </section>
 <section id="step-2-structured-observation-gateway-to-shore">
 <h2>Step 2: Structured Observation Gateway to Shore<a class="headerlink" href="#step-2-structured-observation-gateway-to-shore" title="Link to this heading">¶</a></h2>
-<p><strong>Goal:</strong> Carry structured observations with explicit identity and freshness
-metadata from the seabed sensor, through a buffered surface buoy gateway, to a
-coastal shore sink over Ethernet.</p>
-<p><a class="reference external" href="../../../ned/ardora.tutorials.maritime.Step2GatewayToShore.html">Step2GatewayToShore</a> extends <a class="reference external" href="../../../ned/ardora.tutorials.maritime.Step1AcousticLink.html">Step1AcousticLink</a> with a <code class="docutils literal notranslate"><span class="pre">shore</span></code> host
-connected to <code class="docutils literal notranslate"><span class="pre">buoy</span></code> via a 100 Mbps <a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html">EthernetLink</a>. The application stack
-switches to:</p>
+<p>The buoy now sends a new packet to shore. To recognize the same reading
+in both packets, follow its source ID and sequence number.</p>
+<p><a class="reference external" href="../../../ned/ardora.tutorials.maritime.Step2GatewayToShore.html">Step2GatewayToShore</a> adds a 100 Mbps
+<a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html">EthernetLink</a>
+between <code class="docutils literal notranslate"><span class="pre">buoy</span></code> and <code class="docutils literal notranslate"><span class="pre">shore</span></code>. Follow one reading through three applications.</p>
 <ul class="simple">
-<li><p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> on <code class="docutils literal notranslate"><span class="pre">sensor</span></code> (<code class="docutils literal notranslate"><span class="pre">sourceId</span> <span class="pre">=</span> <span class="pre">42</span></code>, 3 records of
-<code class="docutils literal notranslate"><span class="pre">&quot;temp=12.4C&quot;</span></code> every 3 s),</p></li>
-<li><p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> on <code class="docutils literal notranslate"><span class="pre">buoy</span></code> (16-record FIFO, 0.5 s pacing,
-20 s <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>),</p></li>
-<li><p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a> on <code class="docutils literal notranslate"><span class="pre">shore</span></code> (counts unique <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code>
-arrivals).</p></li>
+<li><p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> on <code class="docutils literal notranslate"><span class="pre">sensor</span></code> sends <code class="docutils literal notranslate"><span class="pre">&quot;temp=12.4C&quot;</span></code> at
+1, 4 and 7 s. All three readings have <code class="docutils literal notranslate"><span class="pre">sourceId</span> <span class="pre">=</span> <span class="pre">42</span></code>.</p></li>
+<li><p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> on <code class="docutils literal notranslate"><span class="pre">buoy</span></code> holds up to 16 records in
+a first-in, first-out queue. It spaces transmissions by at least 0.5 s
+and applies a 20 s age limit.</p></li>
+<li><p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a> on <code class="docutils literal notranslate"><span class="pre">shore</span></code> counts each
+<code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> pair once.</p></li>
 </ul>
-<p><strong>What to check:</strong> <code class="docutils literal notranslate"><span class="pre">$results/Step2/Step2-#0.sca</span></code> reports
-<code class="docutils literal notranslate"><span class="pre">shore.app[0]</span> <span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code> and <code class="docutils literal notranslate"><span class="pre">uniquePayloadBytes</span> <span class="pre">=</span> <span class="pre">30</span></code>.</p>
-<div class="admonition-try-it-yourself-freshness-expiry-in-the-buoy-fifo admonition">
-<p class="admonition-title">Try It Yourself — Freshness Expiry in the Buoy FIFO</p>
-<p>Slow down the gateway egress pacing to 5 s while tightening <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>
-to 2 s:</p>
+<p>Check <code class="docutils literal notranslate"><span class="pre">$results/Step2/Step2-#0.sca</span></code>. Each reading contains 10 bytes,
+so <code class="docutils literal notranslate"><span class="pre">shore.app[0]</span></code> should report <code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code> and <code class="docutils literal notranslate"><span class="pre">uniquePayloadBytes</span> <span class="pre">=</span> <span class="pre">30</span></code>.</p>
+<div class="admonition-can-the-buoy-keep-up admonition">
+<p class="admonition-title">Can the buoy keep up?</p>
+<p>Keep the 3 s sampling interval. Space transmissions 5 s apart and
+lower the age limit to 2 s. Where would you expect to see a loss?</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step2<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/queue"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'--*.buoy.app[0].serviceInterval=5s'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'--*.buoy.app[0].maxRecordAge=2s'</span>
@@ -596,12 +570,12 @@ before shore transmission.</p>
 </div>
 <p>—</p>
 </section>
-<section id="step-3-hybrid-optical-acoustic-ingress-grounded-energy">
-<h2>Step 3: Hybrid Optical + Acoustic Ingress &amp; Grounded Energy<a class="headerlink" href="#step-3-hybrid-optical-acoustic-ingress-grounded-energy" title="Link to this heading">¶</a></h2>
-<p><strong>Goal:</strong> Combine a short-range blue-green optical link (<a class="reference external" href="../../../ned/ardora.linklayer.optical.OpticalInterface.html">OpticalInterface</a>
-on <code class="docutils literal notranslate"><span class="pre">wlan[0]</span></code>) with the longer-range acoustic link (<a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a> on
-<code class="docutils literal notranslate"><span class="pre">wlan[1]</span></code>), select dynamically between them, and measure physical radio
-energy consumption.</p>
+<section id="step-3-compare-battery-use-with-light-and-sound">
+<h2>Step 3: Compare battery use with light and sound<a class="headerlink" href="#step-3-compare-battery-use-with-light-and-sound" title="Link to this heading">¶</a></h2>
+<p>Can you deliver all three readings with less energy? Give the
+sensor an optical interface (<code class="docutils literal notranslate"><span class="pre">wlan[0]</span></code>) and an acoustic modem
+(<code class="docutils literal notranslate"><span class="pre">wlan[1]</span></code>). Check which one it uses for each reading, then compare
+the energy left in each battery with an acoustic-only run.</p>
 <p><a class="reference external" href="../../../ned/ardora.tutorials.maritime.Step3HybridOpticalAcoustic.html">Step3HybridOpticalAcoustic</a> adds <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html">OpticalRadioMedium</a> (520 nm, 20° beam
 half-angle) and places <code class="docutils literal notranslate"><span class="pre">sensor</span></code> and <code class="docutils literal notranslate"><span class="pre">buoy</span></code> 10 m apart facing each other at
 <span class="math notranslate nohighlight">\(z = -5\text{ m}\)</span>:</p>
@@ -623,19 +597,23 @@ while <code class="docutils literal notranslate"><span class="pre">$results/Step
 <code class="docutils literal notranslate"><span class="pre">sensor.energyStorage</span> <span class="pre">residualEnergyCapacity:last</span> <span class="pre">≈</span> <span class="pre">997.17</span> <span class="pre">J</span></code> (2.83 J
 consumed) and <code class="docutils literal notranslate"><span class="pre">buoy.energyStorage</span> <span class="pre">residualEnergyCapacity:last</span> <span class="pre">≈</span> <span class="pre">999.17</span> <span class="pre">J</span></code>
 (0.83 J consumed).</p>
-<div class="admonition-try-it-yourself-quantify-the-optical-energy-savings admonition">
-<p class="admonition-title">Try It Yourself — Quantify the Optical Energy Savings</p>
+<div class="admonition-how-much-energy-did-the-optical-link-save admonition">
+<p class="admonition-title">How much energy did the optical link save?</p>
 <p>Force all three observations onto the acoustic modem by moving the optical
 availability window past <code class="docutils literal notranslate"><span class="pre">sim-time-limit</span></code>:</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step3<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/acoustic"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--<span class="s1">'*.sensor.app[0].opticalAvailability="40s 41s"'</span>
 </pre></div>
 </div>
-<p><strong>Expected result:</strong> All 3 records still arrive (<code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code>), but
-<code class="docutils literal notranslate"><span class="pre">sensor.energyStorage</span> <span class="pre">residualEnergyCapacity:last</span></code> drops to <code class="docutils literal notranslate"><span class="pre">993.67</span> <span class="pre">J</span></code>
-(<strong>6.33 J</strong> consumed vs. <strong>2.83 J</strong> in the hybrid run — more than 2.2× the
-sensor battery drain), and <code class="docutils literal notranslate"><span class="pre">buoy.energyStorage</span></code> drops to <code class="docutils literal notranslate"><span class="pre">998.82</span> <span class="pre">J</span></code>
-(<strong>1.18 J</strong> vs. <strong>0.83 J</strong>).</p>
+<p>Check <code class="docutils literal notranslate"><span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code> first. Both runs delivered the same workload.
+The sensor now has 993.67 J left and the buoy has 998.82 J left.
+Subtract each value from the initial 1,000 J.</p>
+<ul class="simple">
+<li><p>The sensor used 6.33 J instead of 2.83 J, an increase of <strong>3.50 J</strong>.</p></li>
+<li><p>The buoy used 1.18 J instead of 0.83 J, an increase of <strong>0.35 J</strong>.</p></li>
+</ul>
+<p>These savings depend on the configured power levels and the 10 m
+alignment. Try the comparison again if you change the geometry.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'residualEnergyCapacity:last |shore.app\[0\] unique '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/<span class="o">{</span>Step3,acoustic<span class="o">}</span>/*.sca
 </pre></div>
 </div>
@@ -644,8 +622,12 @@ sensor battery drain), and <code class="docutils literal notranslate"><span clas
 </section>
 <section id="step-4-scheduled-bundle-delivery-bpv7">
 <span id="step-4-delay-tolerant-custody-delivery-bpv7"></span><h2>Step 4: Scheduled Bundle Delivery (BPv7)<a class="headerlink" href="#step-4-scheduled-bundle-delivery-bpv7" title="Link to this heading">¶</a></h2>
-<p><strong>Goal:</strong> Survive intermittent shore connectivity by storing observations as
-BPv7 bundles on the surface buoy until a scheduled contact opens.</p>
+<p>The sensor still takes readings at 1, 4 and 7 s. The buoy cannot send
+anything to shore until 10 s. By then the oldest reading is already
+9 s old. Would you still use it?</p>
+<p>The buoy now stores each observation in a Bundle Protocol version 7
+(BPv7) message called a <strong>bundle</strong>. This form of delay-tolerant networking
+(DTN) separates accepting a reading from sending it over the next link.</p>
 <p><a class="reference external" href="../../../ned/ardora.tutorials.maritime.Step4DtnScheduledDelivery.html">Step4DtnScheduledDelivery</a> upgrades <code class="docutils literal notranslate"><span class="pre">buoy</span></code> to <a class="reference external" href="../../../ned/ardora.tutorials.maritime.TutorialDtnBuoy.html">TutorialDtnBuoy</a> and
 <code class="docutils literal notranslate"><span class="pre">shore</span></code> to <a class="reference external" href="../../../ned/ardora.tutorials.maritime.TutorialDtnShore.html">TutorialDtnShore</a>:</p>
 <ul class="simple">
@@ -664,8 +646,8 @@ passes incoming bundles to <code class="docutils literal notranslate"><span clas
 <p><strong>What to check:</strong> <code class="docutils literal notranslate"><span class="pre">$results/Step4/Step4-#0.sca</span></code> records
 <code class="docutils literal notranslate"><span class="pre">buoy.app[0]</span> <span class="pre">dtnAdmitted</span> <span class="pre">=</span> <span class="pre">3</span></code>, <code class="docutils literal notranslate"><span class="pre">buoy.app[1]</span> <span class="pre">submitted</span> <span class="pre">=</span> <span class="pre">3</span></code> and
 <code class="docutils literal notranslate"><span class="pre">shore.app[1]</span> <span class="pre">unique</span> <span class="pre">=</span> <span class="pre">3</span></code>. Each count measures a different event.</p>
-<div class="admonition-try-it-yourself-dtn-delay-vs-end-to-end-freshness admonition">
-<p class="admonition-title">Try It Yourself — DTN Delay vs. End-to-End Freshness</p>
+<div class="admonition-which-reading-expires-at-shore admonition">
+<p class="admonition-title">Which reading expires at shore?</p>
 <p>Tighten the shore sink’s <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code> to 8 s while the DTN contact still
 opens at <span class="math notranslate nohighlight">\(t = 10\text{ s}\)</span>:</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step4<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/expiry"</span><span class="w"> </span><span class="se">\</span>
@@ -690,8 +672,9 @@ Increasing the limit by one simulation tick (1 ns) admits it.</p>
 </section>
 <section id="step-5-live-3d-visualization-in-openscenegraph">
 <h2>Step 5: Live 3D Visualization in OpenSceneGraph<a class="headerlink" href="#step-5-live-3d-visualization-in-openscenegraph" title="Link to this heading">¶</a></h2>
-<p><strong>Goal:</strong> Inspect acoustic wavefronts, directional optical beam cones, and DTN
-transfers in 3D. Check whether selected results match Step 4.</p>
+<p>Open the Step 5 Qtenv run from the start of the tutorial. Watch how
+the buoy holds the first two readings while the sensor prepares to
+send the third. Then compare the counters with Step 4.</p>
 <p><a class="reference external" href="../../../ned/ardora.tutorials.maritime.Step5Osg3dVisualization.html">Step5Osg3dVisualization</a> adds <a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a> with all three
 overlays enabled:</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config Step5]</span>
@@ -746,9 +729,9 @@ for run 0. Packet timing requires a separate event or vector comparison.</p>
 across PHY, MAC, IPv4/ARP, gateway freshness, and DTN storage layers.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>When an observation or datagram fails to reach its sink in a maritime scenario,
-walk the stack bottom-up in Cmdenv (add <code class="docutils literal notranslate"><span class="pre">--cmdenv-express-mode=false</span></code> for
-event-level traces):</p>
+<p>If a reading goes missing, rerun the case in Cmdenv with
+<code class="docutils literal notranslate"><span class="pre">--cmdenv-express-mode=false</span></code> to see individual events. Follow one
+reading and stop at the first stage where it disappears.</p>
 <ol class="arabic simple">
 <li><p><strong>PHY sensitivity &amp; SNIR:</strong> Check whether the receiver’s
 <code class="docutils literal notranslate"><span class="pre">defaultSensitivity</span></code> (acoustic) or <code class="docutils literal notranslate"><span class="pre">sensitivity</span></code> (optical) is tighter
@@ -772,6 +755,21 @@ match <code class="docutils literal notranslate"><span class="pre">interfaces.xm
 (<code class="docutils literal notranslate"><span class="pre">dtn://...</span></code>) match <code class="docutils literal notranslate"><span class="pre">routes</span></code> and <code class="docutils literal notranslate"><span class="pre">localServiceEids</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code> at the sink accommodates the scheduled contact delay.</p></li>
 </ol>
+</section>
+<section id="check-all-five-steps">
+<h2>Check all five steps<a class="headerlink" href="#check-all-five-steps" title="Link to this heading">¶</a></h2>
+<p>To verify every baseline and its variations, open a separate shell in
+the ARDORA root with the OMNeT++, INET and ARDORA environments loaded.
+This check includes the 3D configuration.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>tests/maritime/maritime.py<span class="w"> </span>tutorial<span class="w"> </span>--mode<span class="w"> </span>release
+</pre></div>
+</div>
+<p>The output includes the simulation commands, logs, scalar and vector results
+and CSV exports. A failure identifies the affected run directory. Continue
+with the <a class="reference internal" href="../../../showcases/maritime/index.html"><span class="doc">maritime learning path</span></a> for checked
+navigation and cooperative fleet experiments. The runner guide
+<code class="docutils literal notranslate"><span class="pre">tests/maritime/README.md</span></code> gives the commands and the study-specific source
+and checker paths.</p>
 </section>
 <section id="next-steps">
 <h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">¶</a></h2>
@@ -849,14 +847,14 @@ energy in <code class="docutils literal notranslate"><span class="pre">showcases
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Maritime Seabed-to-Shore Tutorial</a><ul>
-<li><a class="reference internal" href="#running-the-tutorial">Running the Tutorial</a></li>
-<li><a class="reference internal" href="#checking-results-and-continuing-toward-fleet-missions">Checking results and continuing toward fleet missions</a></li>
+<li><a class="reference internal" href="#save-the-baseline-runs">Save the baseline runs</a></li>
 <li><a class="reference internal" href="#step-1-two-node-acoustic-link">Step 1: Two-Node Acoustic Link</a></li>
 <li><a class="reference internal" href="#step-2-structured-observation-gateway-to-shore">Step 2: Structured Observation Gateway to Shore</a></li>
-<li><a class="reference internal" href="#step-3-hybrid-optical-acoustic-ingress-grounded-energy">Step 3: Hybrid Optical + Acoustic Ingress &amp; Grounded Energy</a></li>
+<li><a class="reference internal" href="#step-3-compare-battery-use-with-light-and-sound">Step 3: Compare battery use with light and sound</a></li>
 <li><a class="reference internal" href="#step-4-scheduled-bundle-delivery-bpv7">Step 4: Scheduled Bundle Delivery (BPv7)</a></li>
 <li><a class="reference internal" href="#step-5-live-3d-visualization-in-openscenegraph">Step 5: Live 3D Visualization in OpenSceneGraph</a></li>
 <li><a class="reference internal" href="#how-to-debug-a-dropped-maritime-packet">How to Debug a Dropped Maritime Packet</a></li>
+<li><a class="reference internal" href="#check-all-five-steps">Check all five steps</a></li>
 <li><a class="reference internal" href="#next-steps">Next Steps</a></li>
 </ul>
 </li>

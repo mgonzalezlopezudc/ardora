@@ -412,12 +412,12 @@
         <article role="main" id="furo-main-content">
           <section id="underwater-physical-layers">
 <h1>Underwater Physical Layers<a class="headerlink" href="#underwater-physical-layers" title="Link to this heading">¶</a></h1>
-<p>How far can a seabed sensor actually transmit a measurement before seawater
-swallows the signal? Answering that question requires building the underwater
-link budget from the ground up: first tracing the 3D path sound takes through
-the water column, then computing geometric spreading, frequency-dependent Thorp
-absorption, and Wenz ambient noise, and finally comparing acoustic propagation
-against a short-range blue-green optical beam on the very same survey route.</p>
+<p>A sensor can reach a buoy overhead. Can it reach a vehicle moving
+past the buoy at the same depth? First calculate the distance along
+the signal path. Then estimate how much power reaches the receiver
+and compare it with the background noise.</p>
+<p>Try the same route with a narrow optical beam. Even at close range,
+the result now depends on which way the vehicle is facing.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../_images/coastal-observatory.svg"><img alt="A survey vehicle, underwater sensors, a buoy and a coastal station." src="../../_images/coastal-observatory.svg" style="width: 100%;" />
 </a>
@@ -451,7 +451,7 @@ multi-hop relays in <a class="reference internal" href="networking.html"><span c
 </section>
 <section id="reproducing-the-plots">
 <h2>Reproducing the Plots<a class="headerlink" href="#reproducing-the-plots" title="Link to this heading">¶</a></h2>
-<p>From the INET root, run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">showcases/underwater/plot_results.py</span> <span class="pre">OUTPUT</span></code>
+<p>From the ARDORA root, run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">showcases/underwater/plot_results.py</span> <span class="pre">OUTPUT</span></code>
 (Python 3.10 or newer) to regenerate the depth, mean SNIR, CSMA, and Slotted
 FAMA figures under <code class="docutils literal notranslate"><span class="pre">OUTPUT/showcases</span></code> from the prepared tracks and published
 results. The channel-snapshot and charted-gateway pages provide their own

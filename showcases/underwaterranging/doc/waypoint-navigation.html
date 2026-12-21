@@ -448,7 +448,7 @@ probability of arrival, and commanded steps omit vehicle dynamics.</p>
 <section id="run-one-configuration">
 <h2>Run one configuration<a class="headerlink" href="#run-one-configuration" title="Link to this heading">¶</a></h2>
 <p>Follow the <a class="reference internal" href="../../maritime/index.html#maritime-study-setup"><span class="std std-ref">maritime setup instructions</span></a>.
-From the INET root, run <code class="docutils literal notranslate"><span class="pre">Guarded</span></code> for seeds 0, 1 and 2.
+From the ARDORA root, run <code class="docutils literal notranslate"><span class="pre">Guarded</span></code> for seeds 0, 1 and 2.
 The subshell prints the results directory and leaves you at the root.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="o">(</span>
 <span class="w">    </span><span class="nb">cd</span><span class="w"> </span>showcases/underwaterranging<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
@@ -469,7 +469,7 @@ misses across twelve arrivals. Compare <code class="docutils literal notranslate
 <code class="docutils literal notranslate"><span class="pre">GuardedOutage</span></code> for the interrupted route.</p>
 <p>Run the <a class="reference internal" href="../../maritime/index.html#maritime-study-results"><span class="std std-ref">complete navigation suite</span></a>
 once. To repeat just this analysis on its 36 saved runs, use the same
-shell at the INET root.</p>
+shell at the ARDORA root.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>showcases/underwaterranging/check_waypoint_navigation.py<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="s2">"</span><span class="nv">$campaign</span><span class="s2">/results/waypoint-navigation/waypoint-navigation"</span>
 </pre></div>

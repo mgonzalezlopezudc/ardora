@@ -117,8 +117,8 @@ positions at each departure.
 Running the Showcase
 --------------------
 
-Enable ``AcousticChannelImportExamples`` and run from
-``showcases/acousticchannels`` using the debug INET library and a Python
+Run from
+``showcases/acousticchannels`` using the debug builds of both libraries and a Python
 environment equipped with the OMNeT++ result API and Matplotlib:
 
 .. code-block:: sh

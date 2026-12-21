@@ -412,16 +412,13 @@
         <article role="main" id="furo-main-content">
           <section id="underwater-acoustic-communication-and-janus">
 <h1>Underwater acoustic communication and JANUS<a class="headerlink" href="#underwater-acoustic-communication-and-janus" title="Link to this heading">¶</a></h1>
-<p>For decades, underwater acoustic modems from different manufacturers spoke
-incompatible proprietary waveforms: a naval AUV, a research glider, and a
-harbor buoy operating in the same bay could not even announce their presence to
-one another. <strong>JANUS</strong>—standardized by NATO as <strong>ANEP-87 (Edition A, Version
-1)</strong>—is the first open, internationally standardized digital underwater
-acoustic signaling protocol. Rather than chasing high bit rates, JANUS acts as
-a universal “first-contact” hail and signaling layer in the <strong>9.44–13.6 kHz</strong>
-band using Frequency-Hopped Binary Frequency Shift Keying (FH-BFSK), designed
-for maximum robustness so diverse maritime assets can discover one another,
-broadcast alerts, and negotiate higher-rate links.</p>
+<p>An underwater vehicle needs to alert a buoy. How long must the channel
+stay clear for one short message, and when can another vehicle transmit?</p>
+<p><strong>JANUS</strong> gives devices from different manufacturers a common way to
+announce their presence and send alerts. The baseline defined in NATO
+ANEP-87 (Edition A, Version 1) uses frequency-hopped binary frequency
+shift keying (FH-BFSK) in the 9.44–13.6 kHz band. To predict when the
+buoy can act on an alert, start with the duration of a complete frame.</p>
 <section id="how-janus-structures-frames-and-channel-access">
 <h2>How JANUS structures frames and channel access<a class="headerlink" href="#how-janus-structures-frames-and-channel-access" title="Link to this heading">¶</a></h2>
 <p>A JANUS baseline packet carries <strong>64 logical bits</strong> (56 payload bits plus an
@@ -537,12 +534,10 @@ decisions.</p>
 </section>
 <section id="choose-a-reception-model">
 <h2>Choose a reception model<a class="headerlink" href="#choose-a-reception-model" title="Link to this heading">¶</a></h2>
-<p>For stochastic packet-loss studies, enable the optional <code class="docutils literal notranslate"><span class="pre">JanusPer</span></code> feature to
-use <a class="reference external" href="../../../ned/ardora.node.janusper.JanusPerNode.html">JanusPerNode</a> together with <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a> and a phased
-baseline PER profile and lookup table. The receiver renders a single
-whole-frame decision across the modeled <strong>0.2 s preamble</strong> and <strong>0.9 s encoded
-data</strong> phases, drawing packet-error probabilities from the configured table for
-the abstract signal model.</p>
+<p>To sample packet losses, pair <a class="reference external" href="../../../ned/ardora.node.janusper.JanusPerNode.html">JanusPerNode</a> with
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a>. Supply a baseline profile and a packet error
+rate (PER) table. The receiver uses both the 0.2 s preamble and the
+0.9 s encoded data phase to make one decision for the whole frame.</p>
 <p>See <a class="reference internal" href="ch-acoustic.html"><span class="doc">Acoustic and optical links</span></a> for guidance on choosing between threshold and PER-table
 receivers, explore the <a class="reference internal" href="../../../showcases/janus/index.html"><span class="doc">JANUS showcases</span></a> for
 worked experiments on sound speed, contention, mobility, and repeat scheduling,

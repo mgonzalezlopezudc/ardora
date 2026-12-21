@@ -147,7 +147,7 @@ bitrate.
 Running the Showcase
 --------------------
 
-Enable ``AcousticAnalyticalExamples`` and run the four configurations from
+Run the four configurations from
 ``showcases/acoustic``:
 
 .. code-block:: sh

@@ -41,11 +41,10 @@ binary message spans several consecutive datagrams. Always count complete
 decoded AIS messages—not raw UDP datagrams—when comparing what the chart
 displays against what the radio received.
 
-This Linux showcase relies on the optional ``AisNmeaLive`` feature together
-with OMNeT++'s real-time scheduler. Build INET in debug mode with
-``AisNmeaLive`` enabled, and start your UDP listener *before* launching the
-simulation: the short loopback test runs for only 0.7 seconds, and
-connectionless UDP buffers no history for latecomers.
+On Linux, enable INET's ``NetworkEmulationSupport`` and build both
+libraries in debug mode. The simulation uses OMNeT++'s real-time
+scheduler and lasts only 0.7 seconds. Start the UDP listener first.
+It cannot recover datagrams sent before it was listening.
 
 Observe the loopback interface
 ------------------------------
@@ -91,7 +90,7 @@ you can see how their signatures diverge across the file and the socket:
   still matches byte for byte. Comparing file against socket is an immediate
   diagnostic whenever a live chart freezes while radio reception continues.
 
-Run the automated checks from the INET root directory. The optional second
+Run the automated checks from the ARDORA root directory. The optional second
 command requires pyais 3.3.1 and runs for roughly 130 seconds of wall-clock
 time:
 

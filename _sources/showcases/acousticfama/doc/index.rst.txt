@@ -147,7 +147,7 @@ attempt.
 Running the Showcase
 --------------------
 
-Enable ``AcousticReservationMacShowcases`` and run from
+Run from
 ``showcases/acousticfama``.
 
 .. code-block:: sh
@@ -180,8 +180,7 @@ Short-Range Tone Access
 -----------------------
 
 A complementary short-range experiment compares ALOHA, Slotted FAMA, and
-synchronized binary tone access at 38 m and 75 m sensor-to-sink ranges. Enable
-``AcousticToneMac`` to run the third profile. All three protocols share the
+synchronized binary tone access at 38 m and 75 m sensor-to-sink ranges. All three protocols share the
 25 kHz data band, while the tone MAC offloads contention onto a separate
 11.52 kHz tone band (with the tone radios included in its total electrical
 energy accounting).

@@ -117,7 +117,7 @@ received power.
 Running the Showcase
 --------------------
 
-Enable ``MobileAcousticReplayShowcase`` and run from
+Run from
 ``showcases/acousticmobilereplay``:
 
 .. code-block:: sh

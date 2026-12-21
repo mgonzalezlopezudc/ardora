@@ -412,11 +412,10 @@
         <article role="main" id="furo-main-content">
           <section id="classroom-self-study-maritime-labs">
 <h1>Classroom &amp; Self-Study Maritime Labs<a class="headerlink" href="#classroom-self-study-maritime-labs" title="Link to this heading">¶</a></h1>
-<p>This curriculum provides three structured <strong>60-minute hands-on labs</strong> designed
-for university courses in wireless networking, ocean engineering, or marine
-robotics or for self-paced study with ARDORA. Each lab pairs
-theoretical predictions from the <a class="reference internal" href="explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a>
-with reproducible <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code> experiments and verifiable grading checkpoints.</p>
+<p>Each of these three labs takes about an hour. Start by predicting a
+result in the <a class="reference internal" href="explorer.html"><span class="doc">physics explorer</span></a>. Run the simulation
+in <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code>, then use the recorded measurements to explain where your
+prediction held and where it fell short.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../_images/labs-roadmap.svg"><img alt="../../../_images/labs-roadmap.svg" src="../../../_images/labs-roadmap.svg" style="width: 100%;" />
 </a>
@@ -425,9 +424,9 @@ with reproducible <code class="docutils literal notranslate"><span class="pre">C
 verifiable <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code> checkpoints.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Start each lab in a fresh Bash shell at the INET root with OMNeT++ and
-INET environments loaded. Build INET in release mode with the listed
-features and their dependencies. Each lab prints a new results directory.
+<p>Follow <a class="reference internal" href="../../../install.html"><span class="doc">Build and run on Linux</span></a> for a release build. Start each lab in a fresh
+Bash shell at the ARDORA root with OMNeT++, INET and ARDORA loaded.
+Each lab prints the path to a new results directory.
 Keep it for the grading checks. Counts must match exactly. Round delays to
 four decimal places in seconds and energy to two decimal places in joules.</p>
 <nav class="contents local" id="labs-on-this-page">
@@ -461,8 +460,7 @@ ocean (<span class="math notranslate nohighlight">\(c = 0.10\text{ m}^{-1}\)</sp
 (<span class="math notranslate nohighlight">\(c = 0.60\text{ m}^{-1}\)</span>).</p></li>
 </ol>
 <p><strong>Experiments (35 min)</strong></p>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">AcousticNetworking</span></code>, <code class="docutils literal notranslate"><span class="pre">OpticalNetworking</span></code>, <code class="docutils literal notranslate"><span class="pre">Power</span></code> and
-<code class="docutils literal notranslate"><span class="pre">MaritimeObservationGateway</span></code>. Compare each change with its saved baseline.</p>
+<p>Compare each change with its saved baseline.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>tutorials/maritime
 <span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
@@ -520,8 +518,10 @@ against T-Lohi pilot-bank bandwidth and contention-round duration.</p></li>
 ranging round, compute the uncompensated midpoint displacement error.</p></li>
 </ol>
 <p><strong>Experiments (35 min)</strong></p>
-<p>Enable the tutorial features plus <code class="docutils literal notranslate"><span class="pre">AcousticReservationMac</span></code>, <code class="docutils literal notranslate"><span class="pre">AcousticToneMac</span></code>,
-<code class="docutils literal notranslate"><span class="pre">SyntheticAcousticRangingExchange</span></code> and <code class="docutils literal notranslate"><span class="pre">UnderwaterForwarding</span></code>. Install NumPy and Matplotlib for the plots.</p>
+<p>Install NumPy and Matplotlib for the plots. This lab runs
+<code class="docutils literal notranslate"><span class="pre">MobileLocalized3d</span></code> even in command-line mode. Enable INET’s
+<code class="docutils literal notranslate"><span class="pre">VisualizationOsg</span></code> before building both libraries as described in
+<a class="reference internal" href="../../../COMPATIBILITY.html"><span class="doc">Using ARDORA with upstream INET</span></a>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>showcases/maritimecapstone
 <span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
@@ -570,8 +570,7 @@ satellites.</p></li>
 <li><p>Estimate the remaining age budget after each gap. Allow extra time for delivery.</p></li>
 </ol>
 <p><strong>Experiments (35 min)</strong></p>
-<p>Enable the full <a class="reference internal" href="index.html"><span class="doc">tutorial</span></a> feature set plus <code class="docutils literal notranslate"><span class="pre">VdesShowcases</span></code>
-and dependencies. The orbit calculator assumes overhead passes. The
+<p>The orbit calculator assumes overhead passes. The
 generator below samples trajectories and selects visibility windows.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>tutorials/maritime
 <span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>

@@ -412,15 +412,13 @@
         <article role="main" id="furo-main-content">
           <section id="underwater-motion-access-and-routing">
 <span id="ug-cha-underwater"></span><h1>Underwater motion, access and routing<a class="headerlink" href="#underwater-motion-access-and-routing" title="Link to this heading">¶</a></h1>
-<p>Picture an autonomous survey vehicle gliding above a seabed sensor while a
-surface buoy waits overhead. Should the sensor transmit immediately, wait for
-an assigned time slot, reserve the channel with a handshake, or hand its
-reading to an intermediate relay? In underwater acoustic networks, that
-decision is governed by three separate layers of reality: the <strong>mobility
-model</strong> determines true 3D physical coordinates, the <strong>acoustic medium</strong>
-determines which signals survive propagation and interference, and the
-<strong>forwarding protocol</strong> acts solely on whatever position or depth estimates
-have been delivered to it.</p>
+<p>A vehicle moves closer to the surface while a relay waits to forward a
+packet. Which depth should you use to explain the relay’s decision?</p>
+<p>Start with the vehicle’s position in the <strong>mobility model</strong>. The acoustic
+medium uses that position to calculate how a signal reaches the receiver.
+Then check what the <strong>forwarding protocol</strong> knew when it made its decision.
+Its most recent depth estimate may be several seconds old. A useful trace
+shows both depths and the time of the last update.</p>
 <section id="keep-every-depth-in-the-same-coordinate-frame">
 <h2>Keep every depth in the same coordinate frame<a class="headerlink" href="#keep-every-depth-in-the-same-coordinate-frame" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id1">
@@ -433,8 +431,7 @@ the <code class="docutils literal notranslate"><span class="pre">Vertical</span>
 remains fixed.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">UnderwaterMobilityExamples</span></code> to explore 3D underwater motion. The
-survey scenarios use a local Cartesian coordinate frame in which <strong>height
+<p>The survey scenarios use a local Cartesian coordinate frame in which <strong>height
 increases upward</strong>: the sea surface sits at <span class="math notranslate nohighlight">\(Z = 0\text{ m}\)</span>, so a
 seabed sensor at 30 m depth has <span class="math notranslate nohighlight">\(Z = -30\text{ m}\)</span>. Even when an AUV at
 <span class="math notranslate nohighlight">\(Z = -10\text{ m}\)</span> is directly overhead horizontally, the vertical
@@ -449,8 +446,7 @@ inspect prepared current-induced horizontal displacement, and open
 planned station-keeping dwell.</p>
 <section id="let-a-sampling-event-change-vehicle-motion-and-propulsion-energy">
 <h3>Let a sampling event change vehicle motion and propulsion energy<a class="headerlink" href="#let-a-sampling-event-change-vehicle-motion-and-propulsion-energy" title="Link to this heading">¶</a></h3>
-<p>To couple sensing events directly with AUV trajectory and battery draw, enable
-<code class="docutils literal notranslate"><span class="pre">UnderwaterMissionPropulsionShowcase</span></code> and run the following matched pair from
+<p>To couple sensing events directly with AUV trajectory and battery draw, run the following matched pair from
 <code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code>:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>Timeout<span class="w"> </span>EarlyCompletion<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>livepropulsion.ini<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
@@ -500,7 +496,7 @@ assigned slot with a guard interval <span class="math notranslate nohighlight">\
 <section id="choose-an-underwater-access-method">
 <h2>Choose an underwater access method<a class="headerlink" href="#choose-an-underwater-access-method" title="Link to this heading">¶</a></h2>
 <p>For single-packet link budgets, verify your timings with <a class="reference internal" href="ch-acoustic.html"><span class="doc">Acoustic and optical links</span></a>
-first. Once multiple nodes share a channel, select the INET acoustic MAC
+first. Once multiple nodes share a channel, select the acoustic MAC
 interface that matches your traffic pattern and synchronization capabilities:</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
@@ -543,7 +539,7 @@ interface that matches your traffic pattern and synchronization capabilities:</p
 </tbody>
 </table>
 </div>
-<p>With <code class="docutils literal notranslate"><span class="pre">AcousticNetworkingExamples</span></code> enabled, run <code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code> and
+<p>Run <code class="docutils literal notranslate"><span class="pre">SlottedAloha</span></code> and
 <code class="docutils literal notranslate"><span class="pre">StaticTdma</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork</span></code>, or run <code class="docutils literal notranslate"><span class="pre">schedule.ini</span></code> in
 <code class="docutils literal notranslate"><span class="pre">showcases/acousticnetwork</span></code> for a matched two-source comparison. In Static
 TDMA, every transmission must complete <em>plus</em> clear the propagation guard
@@ -563,13 +559,11 @@ when routine payloads are short.</p>
 contend for the same buoy over the shared <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>To evaluate floor-reservation access (<strong>Slotted FAMA</strong>), enable
-<code class="docutils literal notranslate"><span class="pre">AcousticReservationMac</span></code> and <code class="docutils literal notranslate"><span class="pre">AcousticReservationMacShowcases</span></code>, then
-compare <code class="docutils literal notranslate"><span class="pre">Aloha</span></code> against <code class="docutils literal notranslate"><span class="pre">Fama</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticfama</span></code>. Notice the
-classic acoustic tradeoff: RTS/CTS saves long data frames from collisions, but
-each handshake consumes round-trip latency and control energy. For out-of-band
-tone contention, also enable <code class="docutils literal notranslate"><span class="pre">AcousticToneObservation</span></code> and
-<code class="docutils literal notranslate"><span class="pre">AcousticToneMac</span></code>, and run <code class="docutils literal notranslate"><span class="pre">ToneShortRange</span></code> in <code class="docutils literal notranslate"><span class="pre">tonecomparison.ini</span></code>
+<p>Compare <code class="docutils literal notranslate"><span class="pre">Aloha</span></code> and <code class="docutils literal notranslate"><span class="pre">Fama</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticfama</span></code>. Slotted FAMA
+reserves the channel before sending data. The handshake costs time and
+energy on every attempt. It can pay off when a collision would waste a
+long data transmission. To try contention on a separate tone channel,
+run <code class="docutils literal notranslate"><span class="pre">ToneShortRange</span></code> in <code class="docutils literal notranslate"><span class="pre">tonecomparison.ini</span></code>
 alongside the two matched short-range controls in that file—remembering to
 include <em>both</em> radios when totaling node energy.</p>
 </section>
@@ -578,8 +572,8 @@ include <em>both</em> radios when totaling node energy.</p>
 <p>In multi-hop underwater sensor fields, maintaining proactive IP routing tables
 over slow, high-loss acoustic links is often impractical. Instead, underwater
 overlays make receiver-based forwarding decisions using local depth or 3D
-coordinates. Enable <code class="docutils literal notranslate"><span class="pre">UnderwaterForwarding</span></code> to run these overlays over UDP
-through the acoustic interface. Assign each participant a distinct <code class="docutils literal notranslate"><span class="pre">originId</span></code>
+coordinates. These overlays send UDP packets through the acoustic interface.
+Assign each participant a distinct <code class="docutils literal notranslate"><span class="pre">originId</span></code>
 and configure the source’s hop budget, age limit, and payload; keep in mind
 that overlay forwarding decisions operate independently of IPv4 routing tables.</p>
 <figure class="align-default" id="id4">
@@ -644,13 +638,13 @@ z_i)\)</span> and solving the overdetermined system</p>
 anchors are strictly required in 3D: three anchors leave a mirror ambiguity
 across their plane, and four coplanar anchors leave vertical depth
 ill-conditioned.</p>
-<p>INET separates estimation from live packet timing so you can debug each piece:</p>
+<p>ARDORA separates estimation from live packet timing so you can debug each piece:</p>
 <ul class="simple">
-<li><p>Enable <code class="docutils literal notranslate"><span class="pre">SyntheticAcousticRanging</span></code> to replay prepared range observations
+<li><p>Replay prepared range observations
 from XML in <code class="docutils literal notranslate"><span class="pre">examples/syntheticacousticranging</span></code>, isolating estimator math
 and survey bias from radio timing.</p></li>
-<li><p>Enable <code class="docutils literal notranslate"><span class="pre">SyntheticAcousticRangingExchange</span></code> for live sequential exchanges:
-the initiator interrogates responders one by one. Remember that a missed
+<li><p>For live sequential exchanges, use <code class="docutils literal notranslate"><span class="pre">SyntheticAcousticRangingExchange</span></code>.
+The initiator interrogates responders one by one. Remember that a missed
 reply (timeout) consumes part of the observation freshness budget before the
 next anchor is queried.</p></li>
 </ul>
@@ -698,8 +692,7 @@ an explicit adapter.</p>
 </section>
 <section id="supply-a-dbr-relay-with-live-depth">
 <h2>Supply a DBR relay with live depth<a class="headerlink" href="#supply-a-dbr-relay-with-live-depth" title="Link to this heading">¶</a></h2>
-<p>To see localization directly drive routing behavior, enable
-<code class="docutils literal notranslate"><span class="pre">RuntimeUnderwaterRanging</span></code> and <code class="docutils literal notranslate"><span class="pre">RuntimeRoutingShowcase</span></code> and run
+<p>To see localization directly drive routing behavior, run
 <code class="docutils literal notranslate"><span class="pre">DbrIdeal</span></code>, <code class="docutils literal notranslate"><span class="pre">DbrReplayBias</span></code>, and <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> in
 <code class="docutils literal notranslate"><span class="pre">showcases/underwaterranging</span></code>:</p>
 <ul class="simple">
@@ -763,10 +756,9 @@ anchors into a fix that can expire. For a survey vehicle that must keep
 moving between fixes, use <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">UnderwaterPositionFusion</a>. It updates a
 position estimate from displacement, pressure-derived depth and individual
 acoustic ranges. It also estimates velocity biases and a common range bias.</p>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">SyntheticAcousticRangingExchange</span></code> and <code class="docutils literal notranslate"><span class="pre">RuntimeRoutingShowcase</span></code>
-with their dependencies. In <code class="docutils literal notranslate"><span class="pre">showcases/underwaterranging</span></code>, compare two
+<p>In <code class="docutils literal notranslate"><span class="pre">showcases/underwaterranging</span></code>, compare two
 policies on the same four-waypoint route. Use a release build with the
-OMNeT++ and INET environments loaded.</p>
+OMNeT++, INET and ARDORA environments loaded.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
 <span class="k">for</span><span class="w"> </span>cfg<span class="w"> </span><span class="k">in</span><span class="w"> </span>RoundRobinWaypoint<span class="w"> </span>InformationWaypoint<span class="p">;</span><span class="w"> </span><span class="k">do</span>
@@ -830,8 +822,7 @@ Use <code class="docutils literal notranslate"><span class="pre">-r</span> <span
 <section id="choose-a-cooperative-mission">
 <span id="ug-underwater-cooperation"></span><h2>Choose a cooperative mission<a class="headerlink" href="#choose-a-cooperative-mission" title="Link to this heading">¶</a></h2>
 <p>A vehicle may know its own position exactly and still have an outdated
-view of its neighbors. Enable <code class="docutils literal notranslate"><span class="pre">CooperativeUnderwaterNetworking</span></code> and its
-dependencies. In <code class="docutils literal notranslate"><span class="pre">showcases/maritimecooperation</span></code>, choose the experiment
+view of its neighbors. In <code class="docutils literal notranslate"><span class="pre">showcases/maritimecooperation</span></code>, choose the experiment
 by the information that must cross the acoustic channel. These are
 independent networks. The waypoint filter above does not automatically
 supply their local positions.</p>

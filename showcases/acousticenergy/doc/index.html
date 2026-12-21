@@ -495,9 +495,8 @@ joules required at each endpoint before running the simulations.</p>
 </section>
 <section id="running-the-three-cases">
 <h2>Running the Three Cases<a class="headerlink" href="#running-the-three-cases" title="Link to this heading">¶</a></h2>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">AcousticNetworkingEnergyExamples</span></code> along with its dependencies
-(including Power), build INET, and work from <code class="docutils literal notranslate"><span class="pre">showcases/acousticenergy</span></code>. The
-configuration inherits the example’s radio and power models: <code class="docutils literal notranslate"><span class="pre">Listening</span></code>
+<p>Use an INET build with Power support. Start in <code class="docutils literal notranslate"><span class="pre">showcases/acousticenergy</span></code>.
+The configuration inherits the example’s radio and power models: <code class="docutils literal notranslate"><span class="pre">Listening</span></code>
 removes the sensor application, while <code class="docutils literal notranslate"><span class="pre">TwoReports</span></code> transmits at 1 and 3 s so
 both receptions complete cleanly within the 5 s window.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">include ../../examples/acousticenergy/omnetpp.ini</span>

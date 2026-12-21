@@ -22,8 +22,8 @@ Separating the slots lets the satellite decode all 12.
 Reproduce the comparison
 ------------------------
 
-Use the INET environment with AIS and VDES showcases, the VDES model
-and PhysicalEnvironment enabled. From ``showcases/ais/space``, run the
+Build ARDORA against INET with ``PhysicalEnvironment`` enabled.
+From ``showcases/ais/space``, run the
 following commands with a fresh results directory.
 
 .. code-block:: sh

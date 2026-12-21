@@ -3,12 +3,14 @@
 Delay-tolerant bundle delivery
 ==============================
 
-Imagine a seabed mooring that can upload readings to a passing survey vessel at
-:math:`t = 5\text{ s}`, while the vessel will not enter coastal radio range
-until :math:`t = 25\text{ s}`. At no single moment in time does a complete
-end-to-end path exist between sensor and shore. Conventional IP routing—which
-assumes contemporaneous end-to-end connectivity and drops packets when no
-next-hop link is up—cannot bridge this gap.
+A mooring creates a reading at 1 s. A survey vessel collects it at 5 s
+and reaches coastal radio coverage at 25 s. By then the vessel has
+left the mooring behind. Where does the reading spend those 20 seconds?
+
+The vessel stores the reading and carries it to the next **contact**,
+a time interval when it can send data to another node. The reading's
+lifetime starts at creation. With a 15 s lifetime it expires at 16 s,
+while the vessel is still at sea.
 
 **Delay-Tolerant Networking (DTN)** and the **Bundle Protocol Version 7 (BPv7,
 RFC 9171)** use **store-carry-forward** delivery. Each bundle carries a
@@ -30,8 +32,7 @@ accepted its contents.
 Create a store-and-forward path
 -------------------------------
 
-Enable ``BundleProtocolResearch`` and ``DtnCollectionShowcase``, then run
-``Delivered`` and ``Expired`` in ``showcases/dtncollection``. Both scenarios
+Compare ``Delivered`` and ``Expired`` in ``showcases/dtncollection``. Both scenarios
 connect a sensor, a relay, and a shore sink over wired PPP links with **IPv4
 forwarding deliberately disabled at the relay**—so the only way data can reach
 shore is through the Bundle Protocol agents. Compare the agents' delivered
@@ -172,7 +173,7 @@ Reliable convergence over TCP (TCPCLv4)
 ---------------------------------------
 
 When an intermittent maritime link supports TCP (for example, a vessel docking
-at a pier or a high-rate surface backhaul), enable ``BundleTcpcl`` to exchange
+at a pier or a high-rate surface backhaul), exchange
 bundles via :ned:`BundleTcpCla` using **TCPCLv4 (RFC 9174)**. Two negotiated
 limits govern every session:
 
@@ -183,7 +184,7 @@ limits govern every session:
   accept. A 58-byte transfer limit causes the peer to refuse a 59-byte bundle
   before transfer even begins.
 
-From the INET root (with OMNeT++ build tools and a release library), run
+From the ARDORA root (with OMNeT++ build tools and a release library), run
 ``sh showcases/dtncollection/run_contacts.sh tcpcl`` and inspect the printed
 temporary directory: compare cases ``0`` and ``1`` for segmentation, case ``5``
 for transfer refusal, and cases ``14`` and ``15`` for reassembly. See the

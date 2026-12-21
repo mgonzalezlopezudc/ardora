@@ -414,11 +414,14 @@
 <span id="dg-cha-maritime"></span><h1>Extending maritime models<a class="headerlink" href="#extending-maritime-models" title="Link to this heading">¶</a></h1>
 <a class="reference internal image-reference" href="../../../_images/ARDORA-emblem.svg"><img alt="ARDORA" class="align-right" src="../../../_images/ARDORA-emblem.svg" style="width: 128px;" />
 </a>
-<p>Begin with one event whose meaning your change must preserve. If an
-application submits a report, the station still has to find a transmission
-opportunity. If a relay hears a packet, it still has to decide whether to
-forward. If a gateway hands a record to a service, the destination may never
-receive it. Each of these boundaries has a different owner in INET.</p>
+<p>Suppose a ship logs a successful transmission and the coast station
+records nothing. Which module should you change? Start by finding the
+event behind each log entry. The application requests a transmission,
+the medium access control (MAC) layer schedules it and the radio sends
+the frame. Only the receiver can tell you whether it decoded the frame.</p>
+<p>When you extend a model, keep those events distinguishable in the trace.
+The same principle applies at a relay deciding whether to forward a
+packet and at a gateway waiting for a connection to shore.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/owners.svg"><img alt="The application passes a request to the MAC. The radio sends a frame to a peer. A local callback and a peer delivery are separate events." src="../../../_images/owners.svg" style="width: 100%;" />
 </a>

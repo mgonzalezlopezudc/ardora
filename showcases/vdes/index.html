@@ -412,13 +412,14 @@
         <article role="main" id="furo-main-content">
           <section id="vhf-data-exchange-vdes">
 <h1>VHF Data Exchange (VDES)<a class="headerlink" href="#vhf-data-exchange-vdes" title="Link to this heading">¶</a></h1>
-<p>Which event actually proves that a maritime radio message has arrived? The
-VHF Data Exchange System (VDES) showcases carefully separate <strong>channel
-access</strong>, <strong>over-the-air delivery at the receiver</strong>, and <strong>completion
-acknowledgment back at the sender</strong> across Application-Specific Messages (ASM),
-coastal terrestrial VDE (VDE-TER), and satellite VDE (VDE-SAT).</p>
-<p>For an interactive 3D introduction before diving into the trace comparisons,
-enable <code class="docutils literal notranslate"><span class="pre">MaritimeOsgVdesShowcase</span></code> and visit
+<p>The receiver has the data, but the ship is still waiting for an
+acknowledgment. Did the transfer succeed? The answer depends on which
+end of the link you are measuring.</p>
+<p>In these VHF Data Exchange System (VDES) examples, trace when the ship
+gains access to the channel and when the receiver gets the message.
+For an acknowledged transfer, also check when the sender learns that
+the data arrived.</p>
+<p>For a 3D introduction, follow the setup instructions for
 <a class="reference internal" href="../maritime-osg-vdes/doc/index.html"><span class="doc">North Light</span></a> in Qtenv to watch AIS, ASM,
 and terrestrial VDE operate concurrently across the same coastal fleet.</p>
 <figure class="align-center" id="id1">
@@ -450,8 +451,8 @@ completely successful payload delivery.</p></li>
 <p>To follow a decoded VDES observation onward through a multi-bearer coastal
 gateway, continue with the
 <a class="reference internal" href="../maritimegatewayvde/adaptive/doc/index.html"><span class="doc">adaptive observation gateway</span></a>.</p>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">VdesShowcases</span></code> and run all configurations below from
-<code class="docutils literal notranslate"><span class="pre">showcases/vdes</span></code> (which reuse the harbor topologies from <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code>):</p>
+<p>The examples reuse harbor networks from <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code>. Start in
+<code class="docutils literal notranslate"><span class="pre">showcases/vdes</span></code> unless the individual page specifies another directory.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="asmoffloading/doc/index.html">Offloading Application Data from AIS to ASM</a></li>

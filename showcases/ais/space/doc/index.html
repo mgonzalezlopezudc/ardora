@@ -430,8 +430,8 @@ Coast 0                     Coast 1
 </div>
 <section id="reproduce-the-comparison">
 <h2>Reproduce the comparison<a class="headerlink" href="#reproduce-the-comparison" title="Link to this heading">¶</a></h2>
-<p>Use the INET environment with AIS and VDES showcases, the VDES model
-and PhysicalEnvironment enabled. From <code class="docutils literal notranslate"><span class="pre">showcases/ais/space</span></code>, run the
+<p>Build ARDORA against INET with <code class="docutils literal notranslate"><span class="pre">PhysicalEnvironment</span></code> enabled.
+From <code class="docutils literal notranslate"><span class="pre">showcases/ais/space</span></code>, run the
 following commands with a fresh results directory.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>check.py<span class="w"> </span>--mode<span class="w"> </span>release<span class="w"> </span>--results<span class="w"> </span>results/footprint
 python3<span class="w"> </span>../analysis/fusion.py<span class="w"> </span>results/footprint/SatelliteDiversity-0.csv<span class="w"> </span><span class="se">\</span>

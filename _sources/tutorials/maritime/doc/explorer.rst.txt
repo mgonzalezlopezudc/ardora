@@ -1,10 +1,10 @@
 Interactive Maritime Physics Explorer
 =====================================
 
-Use these live in-browser calculators to build intuition for INET's underwater
-acoustic, optical, and routing/ranging models before editing ``omnetpp.ini``.
+Try doubling the distance between a sensor and a buoy. What happens
+to the received power? Change one input at a time and watch the result.
 Each calculator isolates part of a model. Check the assumptions in its
-panel before applying the result to a simulation.
+panel before copying settings into ``omnetpp.ini``.
 
 .. raw:: html
 

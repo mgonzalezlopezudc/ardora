@@ -543,7 +543,7 @@ bitrate.</p>
 </section>
 <section id="running-the-showcase">
 <h2>Running the Showcase<a class="headerlink" href="#running-the-showcase" title="Link to this heading">¶</a></h2>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">AcousticAnalyticalExamples</span></code> and run the four configurations from
+<p>Run the four configurations from
 <code class="docutils literal notranslate"><span class="pre">showcases/acoustic</span></code>:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>config<span class="w"> </span><span class="k">in</span><span class="w"> </span>FixedNoise<span class="w"> </span>AmbientNoise<span class="w"> </span>CenterFrequency<span class="w"> </span>FrequencyResolved<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>

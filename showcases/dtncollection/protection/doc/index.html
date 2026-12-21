@@ -476,11 +476,10 @@ Incrementing the Hop Count from <span class="math notranslate nohighlight">\(23 
 serialized bundle by <span class="math notranslate nohighlight">\(\Delta S = +1\text{ B}\)</span>, turning the 207-byte
 incoming bundle into a 208-byte outgoing bundle even though the application
 payload is still a single byte.</p>
-<p>From the INET root, using a release build with bundle support, OMNeT++ build
-tools, and OpenSSL development files, run the waypoint suite and independent
-wire verifier. The helper builds the native waypoint fixture in a temporary
-directory (compiling the optional crypto provider into the fixture if the INET
-Makefile omits it):</p>
+<p>Start in the ARDORA root with release builds, the OMNeT++ build tools
+and OpenSSL development files. The helper builds the waypoint fixture
+in a temporary directory. Run the waypoint tests and the independent
+wire verifier.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>sh<span class="w"> </span>showcases/dtncollection/run_contacts.sh<span class="w"> </span>waypoint
 python3<span class="w"> </span>doc/project/evidence/protocol/bpv7/verify_bpsec_waypoint.py<span class="w"> </span>--openssl
 </pre></div>
@@ -515,7 +514,7 @@ transmission at the relay never guarantees acceptance at shore.</p></li>
 <p>The following two standalone checks use public test data. The first requires
 Python’s <code class="docutils literal notranslate"><span class="pre">cryptography</span></code> package and reproduces BPSec integrity and
 authenticated encryption (BIB/BCB) contexts. The second requires a release
-build with <code class="docutils literal notranslate"><span class="pre">BundleTcpclTls</span></code> enabled and verifies mutually authenticated
+build of ARDORA and verifies mutually authenticated
 TLS 1.3 between adjacent TCPCL peers:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>doc/project/evidence/protocol/bpv7/verify_bpsec_contexts.py<span class="w"> </span>--aes
 python3<span class="w"> </span>doc/project/evidence/model/dtn/verify_tcpcl_tls.py<span class="w"> </span>--mode<span class="w"> </span>release

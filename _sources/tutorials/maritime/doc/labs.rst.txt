@@ -1,11 +1,10 @@
 Classroom & Self-Study Maritime Labs
 ====================================
 
-This curriculum provides three structured **60-minute hands-on labs** designed
-for university courses in wireless networking, ocean engineering, or marine
-robotics or for self-paced study with ARDORA. Each lab pairs
-theoretical predictions from the :doc:`Interactive Maritime Physics Explorer <explorer>`
-with reproducible ``Cmdenv`` experiments and verifiable grading checkpoints.
+Each of these three labs takes about an hour. Start by predicting a
+result in the :doc:`physics explorer <explorer>`. Run the simulation
+in ``Cmdenv``, then use the recorded measurements to explain where your
+prediction held and where it fell short.
 
 .. figure:: labs-roadmap.svg
    :width: 100%
@@ -14,9 +13,9 @@ with reproducible ``Cmdenv`` experiments and verifiable grading checkpoints.
    Curriculum progression across the three 60-minute maritime labs and their
    verifiable ``Cmdenv`` checkpoints.
 
-Start each lab in a fresh Bash shell at the INET root with OMNeT++ and
-INET environments loaded. Build INET in release mode with the listed
-features and their dependencies. Each lab prints a new results directory.
+Follow :doc:`/install` for a release build. Start each lab in a fresh
+Bash shell at the ARDORA root with OMNeT++, INET and ARDORA loaded.
+Each lab prints the path to a new results directory.
 Keep it for the grading checks. Counts must match exactly. Round delays to
 four decimal places in seconds and energy to two decimal places in joules.
 
@@ -50,8 +49,7 @@ Open the :ref:`acoustic <maritime-explorer-acoustic>` and
 
 **Experiments (35 min)**
 
-Enable ``AcousticNetworking``, ``OpticalNetworking``, ``Power`` and
-``MaritimeObservationGateway``. Compare each change with its saved baseline.
+Compare each change with its saved baseline.
 
 .. code-block:: bash
 
@@ -114,8 +112,10 @@ Open :ref:`maritime-explorer-dbr` and :ref:`maritime-explorer-mac` in the explor
 
 **Experiments (35 min)**
 
-Enable the tutorial features plus ``AcousticReservationMac``, ``AcousticToneMac``,
-``SyntheticAcousticRangingExchange`` and ``UnderwaterForwarding``. Install NumPy and Matplotlib for the plots.
+Install NumPy and Matplotlib for the plots. This lab runs
+``MobileLocalized3d`` even in command-line mode. Enable INET's
+``VisualizationOsg`` before building both libraries as described in
+:doc:`/COMPATIBILITY`.
 
 .. code-block:: bash
 
@@ -173,8 +173,7 @@ Open :ref:`maritime-explorer-vdesat` in the explorer:
 
 **Experiments (35 min)**
 
-Enable the full :doc:`tutorial <index>` feature set plus ``VdesShowcases``
-and dependencies. The orbit calculator assumes overhead passes. The
+The orbit calculator assumes overhead passes. The
 generator below samples trajectories and selects visibility windows.
 
 .. code-block:: bash

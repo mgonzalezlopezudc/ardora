@@ -40,7 +40,7 @@ Run one configuration
 ---------------------
 
 Follow the :ref:`maritime setup instructions <maritime-study-setup>`.
-From the INET root, run ``Tracking`` once (run 0).
+From the ARDORA root, run ``Tracking`` once (run 0).
 The subshell prints the results directory and leaves you at the root.
 
 .. code-block:: bash
@@ -64,7 +64,7 @@ with ``LocalizationCoplanar``.
 
 Run the :ref:`complete cooperation suite <maritime-study-results>`
 once. To repeat just this analysis on its 9 saved runs, use the same
-shell at the INET root.
+shell at the ARDORA root.
 
 .. code-block:: bash
 

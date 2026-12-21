@@ -3,19 +3,19 @@
 Marine observations and gateways
 ================================
 
-In a real coastal observatory, a single seabed temperature reading rarely
-crosses just one network. It may leave a sensor as an acoustic UDP datagram,
-hop upward through a depth-based relay, wait in a buoy's memory queue, cross
-the horizon as a VDE-SAT segment or a DTN bundle, and finally land on a shore
-server over Ethernet. Along that journey, the *packets* change format, headers,
-and addresses at every boundary—only the **observation** itself endures.
+The sensor sends three identical temperature readings. The buoy retries
+one of them, so four packets reach shore. How many samples should you
+count? Comparing payloads gives one. Counting packets gives four.
 
-INET therefore treats a **marine observation** as a first-class data object
-identified by its persistent pair ``(sourceId, sequence)`` and stamped with its
-original **creation time** :math:`t_{\text{gen}}`. Always correlate end-to-end
-events by ``(sourceId, sequence)``, and always measure information freshness
-against :math:`t_{\text{gen}}`—never against the time the buoy happened to
-forward it.
+Instead, look for the **observation identifier**. ARDORA pairs the
+sensor's ``sourceId`` with a ``sequence`` number for each reading. If
+source 42 sends sequences 0, 1, 1 and 2, the sink sees **three distinct
+observations**. Both copies of sequence 1 describe the same sample.
+
+Keep that pair and the original **creation time** as the gateway
+changes packet formats. The pair tells you which sample arrived. The
+creation time tells you how old it was, including time spent waiting
+at the buoy.
 
 .. figure:: maritime/qtenv-maritimegateway.png
    :width: 88%
@@ -67,7 +67,7 @@ Two quantitative ideas unify the observation gateway models:
 Choose what the sensor reports
 ------------------------------
 
-Enable ``MaritimeObservationGateway``. :ned:`MarineObservationSource` supports
+:ned:`MarineObservationSource` supports
 both periodic synthetic payloads and event-driven numeric time series loaded
 from CSV. In ``examples/maritimegateway``, compare ``NumericEverySample`` with
 ``NumericThreshold`` in ``numeric-workload.ini``. Both read the same CSV of
@@ -116,7 +116,7 @@ positive ``maxRecordAge`` enforces end-to-end expiry relative to original
 creation time (expiring at equality; the default ``-1s`` disables age checks on
 the basic gateway).
 
-Enable ``MaritimeObservationGatewayShowcases`` and run ``DirectPathUdp``,
+Run ``DirectPathUdp``,
 ``ContendedAcoustic``, and ``BufferedSurface`` from
 ``showcases/maritimegateway``. Inspect ``ingress``, ``overflow``,
 ``expiredOnArrival``, ``expiredInQueue``, and ``submitted`` together: an empty
@@ -126,7 +126,7 @@ first.
 Connect different underwater and surface services
 -------------------------------------------------
 
-INET's modular gateway adapters let you swap either side of the buoy without
+ARDORA's gateway adapters let you swap either side of the buoy without
 rewriting the observation source or shore sink:
 
 * **Imported acoustic channels (``MaritimeImportedChannelShowcase``):** Compare
@@ -213,8 +213,7 @@ history limit and record lifetime must be positive.
 Trace a multi-bearer decision to shore
 --------------------------------------
 
-Enable ``AdaptiveObservationShowcase`` and explore
-``showcases/maritimegatewayvde/adaptive`` (starting with ``ShoreSat`` for a
+Explore ``showcases/maritimegatewayvde/adaptive`` (starting with ``ShoreSat`` for a
 single observation over allocated satellite service). At the gateway, the
 ``bearerHandoff`` signal logs the chosen record alongside a local readiness
 bitmask computed *before* the deadline filter:
@@ -258,15 +257,13 @@ observations arrive by the end of the run.
 Forward through an underwater relay and store between contacts
 --------------------------------------------------------------
 
-To feed depth-based underwater routing directly into a surface gateway, enable
-``MaritimeDbrHandoff`` and place :ned:`MarineDbrObservationForwarder` at the
+To feed depth-based underwater routing directly into a surface gateway, place :ned:`MarineDbrObservationForwarder` at the
 seabed source. Inside the buoy, wire the DBR sink's ``observationOut`` gate
 directly to ``observationIn`` on :ned:`MarineDbrObservationAdapter`, point
 ``gatewayModule`` to the local observation gateway (with a bound IPv4 address),
 and match the DBR sink's ``maxAge`` to the gateway's ``maxRecordAge``. The
 adapter preserves the original creation timestamp so the gateway applies its
-standard queue admission and expiry rules faithfully. Enable
-``ScheduledObservationShowcase`` in ``showcases/scheduledobservation`` and
+standard queue admission and expiry rules. In ``showcases/scheduledobservation``,
 compare ``DbrLive``, ``NoRelay``, and ``NoFix`` across the same four source
 observations.
 

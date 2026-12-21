@@ -551,7 +551,7 @@ attempt.</p>
 </section>
 <section id="running-the-showcase">
 <h2>Running the Showcase<a class="headerlink" href="#running-the-showcase" title="Link to this heading">¶</a></h2>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">AcousticReservationMacShowcases</span></code> and run from
+<p>Run from
 <code class="docutils literal notranslate"><span class="pre">showcases/acousticfama</span></code>.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">result_dir</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="k">for</span><span class="w"> </span>config<span class="w"> </span><span class="k">in</span><span class="w"> </span>Aloha<span class="w"> </span>Fama<span class="p">;</span><span class="w"> </span><span class="k">do</span>
@@ -581,8 +581,7 @@ delivery over the full 240 s horizon.</p>
 <section id="short-range-tone-access">
 <h2>Short-Range Tone Access<a class="headerlink" href="#short-range-tone-access" title="Link to this heading">¶</a></h2>
 <p>A complementary short-range experiment compares ALOHA, Slotted FAMA, and
-synchronized binary tone access at 38 m and 75 m sensor-to-sink ranges. Enable
-<code class="docutils literal notranslate"><span class="pre">AcousticToneMac</span></code> to run the third profile. All three protocols share the
+synchronized binary tone access at 38 m and 75 m sensor-to-sink ranges. All three protocols share the
 25 kHz data band, while the tone MAC offloads contention onto a separate
 11.52 kHz tone band (with the tone radios included in its total electrical
 energy accounting).</p>

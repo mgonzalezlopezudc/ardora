@@ -559,9 +559,8 @@ counts.</p>
 </section>
 <section id="reproducing-the-measurements">
 <h2>Reproducing the Measurements<a class="headerlink" href="#reproducing-the-measurements" title="Link to this heading">¶</a></h2>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">MaritimeObservationGatewayExamples</span></code> and
-<code class="docutils literal notranslate"><span class="pre">MaritimeVdeGatewayShowcases</span></code> along with their dependencies, build INET in
-debug mode, load the environment, and run from the INET root. Each recorder
+<p>Build INET and ARDORA in debug mode. Load all three environments and
+start in the ARDORA root. Each recorder
 configuration runs to 36.001 s so the analyzer can close the common horizon
 cleanly at 36 s:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">result_dir</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>

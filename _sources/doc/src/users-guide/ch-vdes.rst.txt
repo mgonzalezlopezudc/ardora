@@ -1,24 +1,21 @@
 VHF data exchange (VDES)
 ========================
 
-As maritime traffic has grown, the two legacy AIS channels have become
-increasingly congested with binary application messages, threatening the
-reliability of core ship-to-ship collision-avoidance reports. The **VHF Data
-Exchange System (VDES)**—standardized under ITU-R M.2092—solves this problem by
-extending the maritime VHF band into a unified, four-service architecture:
+Can a ship keep reporting its position while it uploads data to a
+satellite? Start by identifying which services need the ship's radio
+at the same time. ARDORA models four services of the VHF Data Exchange
+System (VDES, ITU-R M.2092) on a shared radio medium.
 
-1. **AIS** remains dedicated to safety-critical position reporting and vessel
-   identification.
-2. **ASM (Application-Specific Messages)** moves short binary broadcasts and
-   geographic multicasts onto dedicated 16 kHz channels, taking load off AIS.
-3. **VDE-TER (Terrestrial VDE)** provides higher-capacity, scheduled two-way
-   data links between ships and coastal stations (and autonomous peer links
-   beyond shore coverage).
-4. **VDE-SAT (Satellite VDE)** extends VHF data connectivity across the open
-   ocean via low-Earth-orbit (LEO) satellites.
+* **Automatic Identification System (AIS)** broadcasts identity and
+  position reports.
+* **Application-Specific Messages (ASM)** carry short binary messages
+  on dedicated channels, including messages for vessels in a geographic area.
+* **Terrestrial VHF Data Exchange (VDE-TER)** carries scheduled two-way
+  traffic between ships and shore or between peers beyond shore coverage.
+* **Satellite VHF Data Exchange (VDE-SAT)** connects ships to low-Earth-orbit
+  satellites during a pass.
 
-INET's VDES model brings all four services together on a shared packet-level
-radio medium. Use :ned:`VdesVessel` for direct-UTC ships and
+Use :ned:`VdesVessel` for direct-UTC ships and
 :ned:`VdesShoreStation` for coastal stations, assigning each station a unique
 Maritime Mobile Service Identity (MMSI), a mobility module, and a common UTC
 epoch. Connect them through a :ned:`VdesRadioMedium` anchored to a geographic
@@ -42,7 +39,7 @@ over-the-air radio reception from application delivery at an addressed station.
 Choose the right VDES service
 -----------------------------
 
-Enable ``Vdes`` together with ``VdesExamples`` and run the introductory
+Run the introductory
 configurations from ``examples/vdes``. A single vessel can host multiple
 services concurrently; pick the service that matches your application's
 coverage and delivery-confirmation needs:
@@ -239,7 +236,7 @@ satellite's bulletin, emitting ``satelliteHandover`` and recording
    :ned:`VdeSatMac` / :ned:`BundleUdpCla` contact schedules from altitude,
    inclination, satellite count, and minimum elevation angle.
 
-Enable ``VdesShowcases`` to explore the :doc:`VDES showcases
+Explore the :doc:`VDES showcases
 </showcases/vdes/index>`, which present measured comparisons for ASM
 offloading, terrestrial bulletin expiry, adaptive rate control, satellite
 visibility windows, and shared-channel admission. As with terrestrial VDE, the

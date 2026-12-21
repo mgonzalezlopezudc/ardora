@@ -530,10 +530,11 @@ and <a class="reference internal" href="../../doc/src/users-guide/ch-vdes.html">
 </section>
 <section id="from-acoustic-links-to-autonomous-fleets">
 <span id="maritime-study-setup"></span><h2>From acoustic links to autonomous fleets<a class="headerlink" href="#from-acoustic-links-to-autonomous-fleets" title="Link to this heading">¶</a></h2>
-<p>The following path connects propagation, position estimates and fleet decisions
-using reproducible synthetic experiments. Build the release library with the
-required features enabled and load the OMNeT++, INET and ARDORA environments. Run the
-commands from the ARDORA root. Keep the output directories from each study.</p>
+<p>Follow a signal from its journey through the water to the position
+estimate a vehicle uses to make a decision. These experiments use
+synthetic inputs. Follow <a class="reference internal" href="../../install.html"><span class="doc">Build and run on Linux</span></a> for a release build, load the
+OMNeT++, INET and ARDORA environments and start in the ARDORA root.
+Keep the output directories from each study.</p>
 <ol class="arabic simple">
 <li><p>Begin with the <a class="reference internal" href="../../tutorials/maritime/doc/index.html"><span class="doc">seabed-to-shore tutorial</span></a>.
 Step1 uses <code class="docutils literal notranslate"><span class="pre">AcousticNetworking</span></code> and sends three UDP datagrams across the
@@ -613,15 +614,12 @@ on each page use the original experiment settings.</p>
 </section>
 <section id="d-maritime-visualization">
 <h2>3D maritime visualization<a class="headerlink" href="#d-maritime-visualization" title="Link to this heading">¶</a></h2>
-<p>For an immediate three-dimensional visual introduction in Qtenv (requires
-enabling the optional <code class="docutils literal notranslate"><span class="pre">VisualizationOsg</span></code> feature together with
-<code class="docutils literal notranslate"><span class="pre">MaritimeOsgShowcase</span></code> or <code class="docutils literal notranslate"><span class="pre">MaritimeOsgVdesShowcase</span></code>), follow
-<a class="reference internal" href="../maritime-osg-underwater/doc/index.html"><span class="doc">Nereid’s dive</span></a> beneath the surface
-and compare the arrival of the leading acoustic wavefront at the buoy with the
-completion of the full report, or visit
-<a class="reference internal" href="../maritime-osg-vdes/doc/index.html"><span class="doc">three ships at North Light</span></a> to contrast
-an Application-Specific Message (ASM) broadcast with a shore-addressed VDE-TER
-transfer on the same coastline:</p>
+<p>For 3D scenes, enable INET’s <code class="docutils literal notranslate"><span class="pre">VisualizationOsg</span></code> before building both
+libraries. In <a class="reference internal" href="../maritime-osg-underwater/doc/index.html"><span class="doc">Nereid’s dive</span></a>,
+measure the gap between the first sign of an acoustic signal and the
+arrival of the complete report. In
+<a class="reference internal" href="../maritime-osg-vdes/doc/index.html"><span class="doc">three ships at North Light</span></a>,
+compare a broadcast with a data transfer addressed to shore.</p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../maritime-osg-underwater/doc/index.html">Ocean survey in OpenSceneGraph</a></li>
@@ -681,9 +679,8 @@ schematic layouts, always read physical distances from the mobility model
 rather than measuring pixels on the canvas.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Run every command from the directory specified on each showcase page with both
-the OMNeT++, INET and ARDORA environments loaded and the required project features
-built (matching your release or debug library mode). Use
+<p>Load the OMNeT++, INET and ARDORA environments. Use matching build modes
+for both libraries and start in the directory named on each page. Use
 <code class="docutils literal notranslate"><span class="pre">ardora</span> <span class="pre">--release</span> <span class="pre">-u</span> <span class="pre">Qtenv</span> <span class="pre">-c</span> <span class="pre">NAME</span> <span class="pre">-r</span> <span class="pre">0</span></code> to inspect a run interactively, or <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code>
 for batch data collection. Check each page’s iteration table carefully: higher
 run numbers can sweep scenario parameters rather than merely changing random

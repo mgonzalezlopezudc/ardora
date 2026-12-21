@@ -191,8 +191,7 @@ accuracy.
 Run the comparison
 ------------------
 
-Enable ``RuntimeRoutingShowcase`` and build INET. From
-``showcases/underwaterranging``, run the three 10 s configurations at seed set 0:
+From ``showcases/underwaterranging``, run the three 10 s configurations at seed set 0:
 
 .. code-block:: sh
 

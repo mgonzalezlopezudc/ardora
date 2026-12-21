@@ -9,10 +9,9 @@ decisions and battery measurements to decide what counts as success.
 Run the comparisons
 -------------------
 
-Start Bash at the INET root with the OMNeT++ and INET environments loaded,
-Python 3 and NumPy available, and a release build with
-``SyntheticAcousticRangingExchange``, ``RuntimeRoutingShowcase`` and
-``CooperativeUnderwaterNetworking`` and their dependencies enabled.
+Follow :doc:`/install` for a release build. You also need NumPy.
+Start Bash in the ARDORA root with the OMNeT++, INET and ARDORA
+environments loaded.
 
 Run this setup once. Keep the same shell for all four exercises. Each
 call runs two configurations in a subshell and saves their outputs in

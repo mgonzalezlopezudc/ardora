@@ -101,7 +101,7 @@ waypoints can invalidate an otherwise safe straight leg.
 Running the Showcase
 --------------------
 
-With ``UnderwaterMobilityExamples`` enabled, run the four interactive scenes
+Run the four interactive scenes
 from ``showcases/underwatermobility``:
 
 .. code-block:: sh
@@ -132,8 +132,7 @@ model.
 Live Propulsion Accounting
 --------------------------
 
-With ``UnderwaterMissionPropulsionShowcase`` enabled, run
-``livepropulsion.ini`` with either ``Timeout`` or ``EarlyCompletion``. During
+Run ``livepropulsion.ini`` with either ``Timeout`` or ``EarlyCompletion``. During
 the live mission, propulsion draws 4 W while transiting and 1 W while sampling:
 
 .. math::

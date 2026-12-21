@@ -237,8 +237,7 @@ multi-bearer network:
 Reproducing the Comparison
 --------------------------
 
-Enable ``AdaptiveObservationShowcase`` and build INET. From
-``showcases/maritimegatewayvde/adaptive``, run all 17 configurations at seed
+From ``showcases/maritimegatewayvde/adaptive``, run all 17 configurations at seed
 set 0 (the nine additional controls verify agreement or hold one node's choice
 fixed to isolate the other):
 

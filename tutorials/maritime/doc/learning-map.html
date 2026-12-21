@@ -412,10 +412,11 @@
         <article role="main" id="furo-main-content">
           <section id="maritime-learning-map-model-decision-matrix-glossary">
 <h1>Maritime Learning Map, Model Decision Matrix &amp; Glossary<a class="headerlink" href="#maritime-learning-map-model-decision-matrix-glossary" title="Link to this heading">¶</a></h1>
-<p>This reference guide helps students, researchers, and engineers navigate the
-INET maritime stack — from underwater acoustic and optical physics to
-reservation MACs, depth/vector routing, delay-tolerant networking (BPv7),
-coastal VDES/LEO satellite constellations, and 3D OpenSceneGraph visualization.</p>
+<p>Choose a track if you are planning a sequence of experiments. If you
+already have a question, go straight to the model table. For example,
+to explain a late reading, first decide whether you need to measure
+the travel time through water or the wait for a connection to shore.
+Those questions call for different models.</p>
 <nav class="contents local" id="on-this-page">
 <p class="topic-title">On this page</p>
 <ul class="simple">
@@ -675,7 +676,7 @@ bundle transfers in
 <tr class="row-odd"><th class="head"><p>Backhaul Option</p></th>
 <th class="head"><p>Typical Range &amp; Latency</p></th>
 <th class="head"><p>Best For</p></th>
-<th class="head"><p>Key INET Modules</p></th>
+<th class="head"><p>Key modules</p></th>
 </tr>
 </thead>
 <tbody>
@@ -720,7 +721,7 @@ observation was generated at its source.</p>
 VDES channels to relieve AIS congestion.</p>
 </dd>
 <dt id="term-BELLHOP">BELLHOP<a class="headerlink" href="#term-BELLHOP" title="Link to this term">¶</a></dt><dd><p>Gaussian beam acoustic ray-tracing model used offline to generate
-site-specific underwater arrival tables replayed by INET.</p>
+site-specific underwater arrival tables replayed by ARDORA.</p>
 </dd>
 <dt id="term-BPv7-BPSec">BPv7 / BPSec<a class="headerlink" href="#term-BPv7-BPSec" title="Link to this term">¶</a></dt><dd><p>Bundle Protocol version 7 (RFC 9171) and Bundle Protocol Security
 (RFC 9172) for delay-tolerant store-and-forward networking and
@@ -739,7 +740,7 @@ identifier used in AIS and VDES addressing (e.g., <code class="docutils literal 
 synchronized to slots longer than the maximum propagation delay.</p>
 </dd>
 <dt id="term-T-Lohi">T-Lohi<a class="headerlink" href="#term-T-Lohi" title="Link to this term">¶</a></dt><dd><p>Tone-Lohi — energy-efficient underwater reservation MAC using short
-wake-up / contention tones (and orthogonal pilot frequencies in INET)
+wake-up / contention tones (and orthogonal pilot frequencies in ARDORA)
 before data transmission.</p>
 </dd>
 <dt id="term-TCPCLv4">TCPCLv4<a class="headerlink" href="#term-TCPCLv4" title="Link to this term">¶</a></dt><dd><p>TCP Convergence-Layer Protocol version 4 (RFC 9174) for reliable BPv7

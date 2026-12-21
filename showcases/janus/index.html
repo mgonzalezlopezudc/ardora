@@ -412,18 +412,19 @@
         <article role="main" id="furo-main-content">
           <section id="janus-signaling">
 <h1>JANUS Signaling<a class="headerlink" href="#janus-signaling" title="Link to this heading">¶</a></h1>
-<p>NATO’s <strong>JANUS</strong> standard (ANEP-87 Edition A, Version 1) defines a universal
-digital acoustic signaling layer in the 9.44–13.6 kHz band so underwater assets
-from different manufacturers can discover one another and exchange short
-alerts. Start with <a class="reference internal" href="doc/propagation.html"><span class="doc">Measuring Acoustic Propagation Delay</span></a> to separate three fundamental instants
-on the acoustic timeline: when transmission begins, when the leading wavefront
-reaches the buoy, and when the full 1.1 s frame finishes arriving so the
-receiver can verify the CRC. Carry that same timeline directly into
-<a class="reference internal" href="doc/scheduling.html"><span class="doc">An announced JANUS repeat</span></a> to interpret 10-second single-repeat reservations.</p>
+<p>A buoy detects the start of an acoustic alert. When can it verify the
+message? In <a class="reference internal" href="doc/propagation.html"><span class="doc">Measuring Acoustic Propagation Delay</span></a>, mark three times on the trace. Find
+the start of transmission, the arrival of the first bit and the arrival
+of the last bit. The last two events are 1.1 s apart. Only then can
+the buoy check the frame for errors.</p>
+<p>JANUS (NATO ANEP-87 Edition A, Version 1) lets underwater devices
+exchange short messages in the 9.44–13.6 kHz band. In
+<a class="reference internal" href="doc/scheduling.html"><span class="doc">An announced JANUS repeat</span></a>, use the same three events to interpret a
+reservation for a repeat transmission 10 seconds later.</p>
 <p>These showcases share the same <a class="reference external" href="../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> and half-duplex
 <a class="reference external" href="../../ned/ardora.node.janus.JanusNode.html">JanusNode</a> stack operating on the original JANUS band with 64-bit
 (8-byte) baseline packets. Run the configurations from <code class="docutils literal notranslate"><span class="pre">showcases/janus</span></code> with
-the OMNeT++ and INET environments loaded:</p>
+the OMNeT++, INET and ARDORA environments loaded:</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../_images/janus-frame-flow.svg"><img alt="../../_images/janus-frame-flow.svg" src="../../_images/janus-frame-flow.svg" style="width: 100%;" />
 </a>

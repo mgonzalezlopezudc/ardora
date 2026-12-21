@@ -412,26 +412,30 @@
         <article role="main" id="furo-main-content">
           <section id="underwater-radios-motion-and-forwarding">
 <h1>Underwater radios, motion and forwarding<a class="headerlink" href="#underwater-radios-motion-and-forwarding" title="Link to this heading">¶</a></h1>
-<p>When a packet disappears underwater, first find the last event that actually
-took place. Did a signal arrive? Did the receiver attempt it? Did the relay
-have a usable estimate when it had to transmit? These events belong to
-distinct modules. Extending one of them should leave useful evidence at the
-other two.</p>
-<section id="keep-propagation-and-attenuation-consistent">
-<h2>Keep propagation and attenuation consistent<a class="headerlink" href="#keep-propagation-and-attenuation-consistent" title="Link to this heading">¶</a></h2>
-<p>Under <code class="docutils literal notranslate"><span class="pre">physicallayer/wireless/acoustic</span></code> the analytical model separates
-propagation time, frequency-dependent loss and background noise. The
-dimensional analog model can evaluate attenuation at the center frequency or
-approximate it over the band. Its <code class="docutils literal notranslate"><span class="pre">approximateAttenuation()</span></code> hook receives
-the path loss object and attenuation function. An imported channel can use
-its own gain curve to integrate each cell.</p>
-<p>In <code class="docutils literal notranslate"><span class="pre">acousticimport</span></code>, <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.AcousticChannelData.html">AcousticChannelData</a> reads the dataset and binds
-endpoint IDs to radios. Trace a packet through
-<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.ImportedAcousticPropagation.html">ImportedAcousticPropagation</a>, <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.ImportedAcousticPathLoss.html">ImportedAcousticPathLoss</a> and
-<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.ImportedAcousticMediumAnalogModel.html">ImportedAcousticMediumAnalogModel</a>. Use the same ordered pair and
-departure snapshot for delay and gain. For a packet leaving just before a
-snapshot change, a lookup made at arrival could combine two different channel
-states.</p>
+<p>A relay stays silent after a transmission. Did the signal reach it?
+Did its radio try to decode the frame? If decoding succeeded, did
+the relay still have a valid depth estimate when its timer fired?
+Follow those events in order. A forwarding trace alone cannot explain
+a loss at the receiver.</p>
+<section id="use-the-same-channel-data-for-delay-and-gain">
+<h2>Use the same channel data for delay and gain<a class="headerlink" href="#use-the-same-channel-data-for-delay-and-gain" title="Link to this heading">¶</a></h2>
+<p>Suppose a packet leaves at 9.95 s, takes 0.10 s to travel and arrives
+at 10.05 s. The channel table changes at 10 s. In a replay that holds
+each snapshot until the next one, which row supplies the gain?</p>
+<p>Use the row in effect at <strong>9.95 s</strong> for both delay and gain. Looking
+up gain at arrival would mix two channel states. In
+<code class="docutils literal notranslate"><span class="pre">physicallayer/wireless/acousticimport</span></code>, follow the same transmitter
+and receiver, in that order, through three steps.</p>
+<ol class="arabic simple">
+<li><p><a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.AcousticChannelData.html">AcousticChannelData</a> binds dataset endpoint IDs to radios.</p></li>
+<li><p><a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.ImportedAcousticPropagation.html">ImportedAcousticPropagation</a> calculates when the signal arrives.
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.ImportedAcousticPathLoss.html">ImportedAcousticPathLoss</a> provides the gain samples for the path.</p></li>
+<li><p>In <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.ImportedAcousticMediumAnalogModel.html">ImportedAcousticMediumAnalogModel</a>, inspect
+<code class="docutils literal notranslate"><span class="pre">computeReceptionPower()</span></code>. Center-frequency mode delegates to INET.
+In frequency-resolved mode, ARDORA divides the signal band into ten
+cells and integrates the gain curve within each cell. A narrow dip
+between cell edges can therefore affect the received power.</p></li>
+</ol>
 <p>When adding an importer, convert the external format offline. Verify the
 manifest, coordinates, time bounds, direction and frequency support before
 simulation. Compare a static direct path with its analytic delay. Use a
@@ -449,9 +453,10 @@ qualified mobile intervals. Test a boundary and a gap in addition to an
 interior point.</p>
 <section id="commit-a-stochastic-decision-once">
 <h3>Commit a stochastic decision once<a class="headerlink" href="#commit-a-stochastic-decision-once" title="Link to this heading">¶</a></h3>
-<p>An observer might query a signal repeatedly while it is in flight. A random
-draw in a query makes the outcome depend on who is watching. The paired
-<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a> and <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerReceiver.html">AcousticPerReceiver</a> prevent that dependency.</p>
+<p>Imagine that adding a listener changes which packets arrive. Check
+whether reading a reception result draws a new random number.
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a> and <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerReceiver.html">AcousticPerReceiver</a> make one decision
+for a given radio and transmission. Every observer sees that decision.</p>
 <ol class="arabic simple">
 <li><p>The medium authorizes the whole-signal decision for the receiving
 radio and transmission. Its public getters require an existing
@@ -467,9 +472,10 @@ result. A listener should inspect that result without resampling.</p></li>
 </ol>
 <p>Run <code class="docutils literal notranslate"><span class="pre">AcousticPerReceiver_1.test</span></code>, <code class="docutils literal notranslate"><span class="pre">ImportedAcousticPer_1.test</span></code> and
 <code class="docutils literal notranslate"><span class="pre">tests/protocol/janus/JanusPerReception.test</span></code> when changing this path.
-Check draw count and the reservation consequence alongside delivery. A JANUS
-message that is lost can change later access even after the interfering
-signal has ended.</p>
+Check the number of random draws and the next access decision as
+well as the delivery count. For example, a JANUS receiver that misses
+a repeat announcement also misses the reservation. It may transmit
+during the repeat even though the original interference has ended.</p>
 <p>For a new profile begin at <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerRadio.html">AcousticPerRadio</a>. Its
 <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticper.AcousticPerTransmitter.html">AcousticPerTransmitter</a> and receiver must agree on the service length and
 timing before the error table is meaningful. For JANUS, <a class="reference external" href="../../../ned/ardora.applications.janus.JanusApplication.html">JanusApplication</a>
@@ -740,7 +746,7 @@ which links can exist at simulation time zero.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Underwater radios, motion and forwarding</a><ul>
-<li><a class="reference internal" href="#keep-propagation-and-attenuation-consistent">Keep propagation and attenuation consistent</a><ul>
+<li><a class="reference internal" href="#use-the-same-channel-data-for-delay-and-gain">Use the same channel data for delay and gain</a><ul>
 <li><a class="reference internal" href="#commit-a-stochastic-decision-once">Commit a stochastic decision once</a></li>
 <li><a class="reference internal" href="#respect-the-frame-boundary">Respect the frame boundary</a></li>
 </ul>

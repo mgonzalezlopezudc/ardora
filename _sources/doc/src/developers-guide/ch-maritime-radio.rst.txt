@@ -1,13 +1,26 @@
 AIS and VDES applications
 =========================
 
-Adding an application that sends binary data should not require a new slot
-scheduler. Start with ``applications/ais/AisBinaryBroadcastApp.cc`` and
-follow one Message 8 to a receiving vessel. The example uses an application
-socket, a typed service request and the station's existing MAC.
+In ``examples/ais``, run ``BinaryBroadcastFatdma`` with run number 0
+and ``--cmdenv-express-mode=false``. The shore station broadcasts
+100 bytes in an Automatic Identification System (AIS) Message 8.
+Find these events in the log.
 
-Follow a position report first
-------------------------------
+1. At **121 s**, ``shore.app`` logs ``Submitted Message 8 request 1``.
+   The application has asked the station to send data.
+2. At **121.653333 s**, the radio starts transmitting and the application
+   logs ``Message 8 request 1 result 0``. The local request succeeded.
+3. At **121.749167 s**, the shore radio finishes transmitting.
+4. At **121.749171 s**, ``ship[0].app`` logs ``Received Message 8``.
+
+Most of the wait came before transmission. The burst itself took
+about 96 ms. Only a few microseconds separated the end of transmission
+from reception at the ship. To change the payload, follow the
+application code below. To change that initial wait, inspect the
+station's slot choices.
+
+How the station builds and schedules reports
+--------------------------------------------
 
 Open ``node/ais/AisVessel.ned`` and locate the mobility, reporting, MAC and
 radio port submodules. ``AisReporting::getMotion()`` reads navigation state.
@@ -17,10 +30,10 @@ antenna mobility provider for propagation. Substituting antenna motion for
 navigation motion would silently change the reported position.
 
 :ned:`AisMac` plans reports and maintains a local ``AisSlotMap``. The receiving
-station has its own map populated from what it can hear. A new scheduling
-policy should be exercised with two transmitters that have different views of
-the same receiving station. A shared, omniscient slot table would remove
-precisely the collisions the harbor examples measure.
+station has its own map populated from what it can hear. To test a scheduling change, place two
+ships within range of the coast station but outside each other's range.
+Both can choose the same slot because neither heard the other's
+reservation. A shared slot map would hide that collision.
 
 In ``linklayer/ais``, ``AisMessage.msg`` defines typed chunks.
 ``AisMessageSerializer`` encodes the logical payload. ``AisFrameCodec``
@@ -39,26 +52,30 @@ Retuning the other chain later should have no effect on a stored reception.
 ``AisSocket::processMessage()`` obtains the frequency from the received
 packet's ``SignalBandInd`` tag.
 
-The radio medium operates on scalar signals. When inspecting a
-``WirelessSignal``, the listening and arrival objects can be exposed through
-interface pointers. Preserve the descriptor conversions in
-``BandListening.msg`` and ``Arrival.msg`` when changing those types. Open a
-received burst in Qtenv and compare the encoded bit length with the decoded
-AIS payload length.
+Compare the encoded burst length with the application payload length.
+The burst includes framing, so the two lengths can differ. If Qtenv
+cannot expand a listening or arrival object through an interface
+pointer, use the radio events in the log for timing and the received
+packet's tag for frequency. See :doc:`/COMPATIBILITY` for the Qtenv
+inspection limitation.
 
 Add a Message 8 producer
 ------------------------
 
-Use the application's existing ``socketIn`` and ``socketOut`` gates. In the
-local initialization stage set the socket output gate and callback. Call
-``bind()`` from the start operation. The bind request is asynchronous.
-Schedule application work only after ``socketBound(AIS_SUCCESS)``. Pass
-non-timer messages for this socket to ``processMessage()``.
+Open ``applications/ais/AisBinaryBroadcastApp.cc``. The station already
+provides a scheduler. Connect the application through ``socketIn`` and
+``socketOut`` and follow the socket lifecycle.
 
-The following fragment runs inside a bound application's send event. The two
-integers are the designated area code and function identifier used by the
-example. The socket copies the bytes into an ``AisServiceRequest`` and
-returns a request ID.
+1. During local initialization, set the output gate and callback.
+2. Call ``bind()`` when the application starts. Binding is asynchronous,
+   so wait for ``socketBound(AIS_SUCCESS)`` before scheduling the send.
+3. Pass incoming socket messages to ``processMessage()``. Handle the
+   application's send timer separately.
+
+In the send event, ``broadcast()`` copies the data into an
+``AisServiceRequest`` and returns the request ID you saw in the log.
+The first two arguments specify the designated area code (0) and
+function identifier (1).
 
 .. code-block:: cpp
 
@@ -80,9 +97,7 @@ callbacks declared in ``linklayer/ais/AisSocket.h``. Their lifetimes matter.
   immediately. The example cancels its send timer and destroys the
   socket on stop or crash.
 
-Use ``BinaryBroadcastFatdma`` in ``examples/ais`` to trace the 100-byte
-payload. Check the 121 s submission, the 121.653333 s local result and the
-receiver's later 121.749171 s decode. For regression coverage see
+For regression coverage see
 ``M13716AisBinary8Payload.test``, ``M13716AisBinary8Lifecycle.test`` and
 ``M13716AisBinary8Restart.test`` in ``tests/protocol/ais``.
 
@@ -98,10 +113,8 @@ values while the signal is being delivered.
 
 :ned:`AisNmeaRecorder` converts selected station events to NMEA sentences.
 :ned:`AisNmeaUdpApp` exports them through the live UDP example. Preserve
-sentence order and line endings when splitting a multipart report. In
-``emulation/transportlayer/udp/ExtLowerUdp.cc`` the socket ID map owns socket
-objects. The file-descriptor lookup and scheduler callback refer to them. On
-close remove the callback before releasing the owning entry. Use the loss and
+sentence order and line endings when splitting a multipart report.
+Upstream INET manages the external UDP socket. Use the loss and
 early-stop controls in ``examples/aisnmea/test_nmea_live.py`` to separate
 radio loss from export shutdown.
 

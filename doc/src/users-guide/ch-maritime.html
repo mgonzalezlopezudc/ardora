@@ -492,15 +492,26 @@ ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"
 ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>AcousticToRadio<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
 </pre></div>
 </div>
-<p>The buoy sits 150 m above the sensor. At 1,500 m/s, sound takes 100 ms
-to cover that distance. The buoy must also receive the complete frame
-before its gateway can send a new UDP datagram to shore.</p>
-<p>In each 15 s reference run, the gateway accepted and submitted one
-record. The shore application counted one unique reading with 11 bytes
-of payload. It arrived at <strong>2.384019 s</strong> over Ethernet and <strong>2.384893 s</strong>
-over the unit-disk radio. The difference was <strong>0.874 ms</strong>, less than
-one hundredth of the acoustic travel time alone. These runs tell you
-little about a busy buoy because only one record entered the queue.</p>
+<p>Before comparing the runs, predict which events should occur at the
+same time. Both sensors send at <strong>1 s</strong>. Sound takes 100 ms to travel
+150 m at 1,500 m/s, but the buoy needs the complete frame before it
+can forward the reading.</p>
+<p>To follow the packet, add <code class="docutils literal notranslate"><span class="pre">--cmdenv-express-mode=false</span></code> to each command
+and look for events at <code class="docutils literal notranslate"><span class="pre">sensor.app[0]</span></code>, <code class="docutils literal notranslate"><span class="pre">buoy.app[0]</span></code> and <code class="docutils literal notranslate"><span class="pre">shore.app[0]</span></code>.
+The event log gives simulation times. Subtract the creation time to get
+the delivery delay.</p>
+<ul class="simple">
+<li><p><strong>At the buoy</strong>, both runs receive and forward the reading at 3.384 s.
+The underwater leg took 3.384 − 1 = <strong>2.384 s</strong>.</p></li>
+<li><p><strong>At shore over Ethernet</strong>, the reading arrives at 3.384019 s.
+The end-to-end delay is <strong>2.384019 s</strong>.</p></li>
+<li><p><strong>At shore over radio</strong>, it arrives at 3.384893 s.
+The end-to-end delay is <strong>2.384893 s</strong>.</p></li>
+</ul>
+<p>Switching to radio added about <strong>0.874 ms</strong>. In each 15 s run the buoy
+accepted and submitted one record, and shore counted one unique reading
+with 11 bytes of payload. With only one reading, neither run tells you
+how long a second reading would wait behind the first.</p>
 <p>If the reading is missing, find the last event you can confirm.</p>
 <ol class="arabic simple">
 <li><p>Check <code class="docutils literal notranslate"><span class="pre">accepted</span></code> at the buoy. If it is zero, check acoustic reception
@@ -522,6 +533,26 @@ what vehicles can agree on after exchanging packets, start with
 <a class="reference internal" href="ch-underwater.html#ug-underwater-cooperation"><span class="std std-ref">cooperative missions</span></a>. The
 <a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html"><span class="doc">maritime learning map</span></a>
 compares the underlying channel and networking models.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>In Qtenv, open <span class="menuselection">View ‣ ARDORA palette</span> after the network
+loads. The selection takes effect immediately and Qtenv remembers it for
+later runs. Try <code class="docutils literal notranslate"><span class="pre">examples/maritimegatewayvde</span></code> to see the shore, sky,
+waterline and underwater gradient together.</p>
+<p><strong>Ría Atlantic</strong> (the default) and <strong>Nautical Chart</strong> use 80% depth
+contrast. <strong>Mar de Ardora</strong> and <strong>Twilight Horizon</strong> use 100%. All four
+preserve the underwater hue as the water darkens with depth. Overhead
+and horizon views share one sea surface color. The shading illustrates
+depth and has no effect on propagation.</p>
+<p>The menu applies to the top-level 2D diagrams in the examples, showcases
+and tutorials. Image charts, the dedicated maritime canvas renderer and
+3D scenes keep their own artwork.</p>
+<p>Module names and queue counts automatically switch between dark and
+white text as their labels move across the background. Qtenv uses the
+color under the center of each label, so a buoy near the surface and a
+sensor in deep water can have different text colors. Changing the palette
+also updates the scene captions.</p>
+</div>
 <p>Choose a row and open its directory from the ARDORA root. Replace
 <code class="docutils literal notranslate"><span class="pre">NAME</span></code> in <code class="docutils literal notranslate"><span class="pre">ardora</span> <span class="pre">--release</span> <span class="pre">-u</span> <span class="pre">Qtenv</span> <span class="pre">-c</span> <span class="pre">NAME</span> <span class="pre">-r</span> <span class="pre">0</span></code> with the configuration
 in that row. Switch to <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code> for batch runs. Check the iteration

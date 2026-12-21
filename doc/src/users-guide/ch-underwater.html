@@ -412,13 +412,12 @@
         <article role="main" id="furo-main-content">
           <section id="underwater-motion-access-and-routing">
 <span id="ug-cha-underwater"></span><h1>Underwater motion, access and routing<a class="headerlink" href="#underwater-motion-access-and-routing" title="Link to this heading">¶</a></h1>
-<p>A vehicle moves closer to the surface while a relay waits to forward a
-packet. Which depth should you use to explain the relay’s decision?</p>
-<p>Start with the vehicle’s position in the <strong>mobility model</strong>. The acoustic
-medium uses that position to calculate how a signal reaches the receiver.
-Then check what the <strong>forwarding protocol</strong> knew when it made its decision.
-Its most recent depth estimate may be several seconds old. A useful trace
-shows both depths and the time of the last update.</p>
+<p>A vehicle rises toward the surface while waiting to relay a packet.
+Which depth explains its forwarding decision?</p>
+<p>The acoustic medium uses the vehicle’s position in the <strong>mobility
+model</strong>. The forwarding protocol may have an older estimate. Record the
+true depth, the estimate and the time of the last update. A packet can
+reach the vehicle even when its estimate is too old to use for forwarding.</p>
 <section id="keep-every-depth-in-the-same-coordinate-frame">
 <h2>Keep every depth in the same coordinate frame<a class="headerlink" href="#keep-every-depth-in-the-same-coordinate-frame" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id1">
@@ -437,13 +436,13 @@ seabed sensor at 30 m depth has <span class="math notranslate nohighlight">\(Z =
 <span class="math notranslate nohighlight">\(Z = -10\text{ m}\)</span> is directly overhead horizontally, the vertical
 separation is still <span class="math notranslate nohighlight">\(20\text{ m}\)</span>, which at <span class="math notranslate nohighlight">\(1{,}500\text{ m/s}\)</span>
 adds <span class="math notranslate nohighlight">\(20 / 1{,}500 \approx 13.33\text{ ms}\)</span> of acoustic transit time.</p>
-<p>In <code class="docutils literal notranslate"><span class="pre">examples/underwatermobility</span></code>, prepared 3D tracks and bathymetric grids
-constrain the route before replay. Always check bottom clearance along entire
-track legs—not just at individual waypoints—and remember that the static canvas
-overlay is purely visual and does not steer the vehicle. Run <code class="docutils literal notranslate"><span class="pre">Drift</span></code> to
-inspect prepared current-induced horizontal displacement, and open
-<code class="docutils literal notranslate"><span class="pre">waypoint-mission.ini</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code> to follow a
-planned station-keeping dwell.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">examples/underwatermobility</span></code>, check the depth of the seabed along
+each leg of the prepared track. Two safe waypoints can lie on opposite
+sides of a ridge. The canvas shows the terrain but cannot steer the
+vehicle around it.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">Drift</span></code> to inspect displacement by currents. For a route that
+includes a pause at a station, open <code class="docutils literal notranslate"><span class="pre">waypoint-mission.ini</span></code> in
+<code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code>.</p>
 <section id="let-a-sampling-event-change-vehicle-motion-and-propulsion-energy">
 <h3>Let a sampling event change vehicle motion and propulsion energy<a class="headerlink" href="#let-a-sampling-event-change-vehicle-motion-and-propulsion-energy" title="Link to this heading">¶</a></h3>
 <p>To couple sensing events directly with AUV trajectory and battery draw, run the following matched pair from
@@ -563,19 +562,18 @@ contend for the same buoy over the shared <a class="reference external" href="..
 reserves the channel before sending data. The handshake costs time and
 energy on every attempt. It can pay off when a collision would waste a
 long data transmission. To try contention on a separate tone channel,
-run <code class="docutils literal notranslate"><span class="pre">ToneShortRange</span></code> in <code class="docutils literal notranslate"><span class="pre">tonecomparison.ini</span></code>
-alongside the two matched short-range controls in that file—remembering to
-include <em>both</em> radios when totaling node energy.</p>
+run <code class="docutils literal notranslate"><span class="pre">ToneShortRange</span></code> and the two controls in <code class="docutils literal notranslate"><span class="pre">tonecomparison.ini</span></code>.
+Include both radios when totaling node energy.</p>
 </section>
-<section id="choose-who-forwards-flooding-dbr-vbf-and-hh-vbf">
-<h2>Choose who forwards: Flooding, DBR, VBF, and HH-VBF<a class="headerlink" href="#choose-who-forwards-flooding-dbr-vbf-and-hh-vbf" title="Link to this heading">¶</a></h2>
-<p>In multi-hop underwater sensor fields, maintaining proactive IP routing tables
-over slow, high-loss acoustic links is often impractical. Instead, underwater
-overlays make receiver-based forwarding decisions using local depth or 3D
-coordinates. These overlays send UDP packets through the acoustic interface.
-Assign each participant a distinct <code class="docutils literal notranslate"><span class="pre">originId</span></code>
-and configure the source’s hop budget, age limit, and payload; keep in mind
-that overlay forwarding decisions operate independently of IPv4 routing tables.</p>
+<section id="which-relay-should-forward-the-packet">
+<h2>Which relay should forward the packet?<a class="headerlink" href="#which-relay-should-forward-the-packet" title="Link to this heading">¶</a></h2>
+<p>In these examples, each receiver decides whether to pass on a packet.
+The forwarding logic runs above UDP and uses its own rules to choose
+relays. The IPv4 routing table alone cannot tell you which relay will
+transmit next.</p>
+<p>Give each participant a distinct <code class="docutils literal notranslate"><span class="pre">originId</span></code>. At the source, set the
+payload, the maximum number of hops and the age limit. Keep these
+settings fixed when you compare forwarding rules.</p>
 <figure class="align-default" id="id4">
 <a class="reference internal image-reference" href="../../../_images/underwater-routing-geometry.svg"><img alt="Three-panel geometric diagram of Depth-Based Routing (DBR), Vector-Based Forwarding (VBF / HH-VBF), and 4-anchor 3D acoustic multilateration." src="../../../_images/underwater-routing-geometry.svg" style="width: 100%;" />
 </a>
@@ -588,32 +586,30 @@ radius <span class="math notranslate nohighlight">\(W\)</span>. Right: Four nonc
 3D coordinates and depth via sequential two-way ranging.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Compare the dense, sparse, and void topologies in
-<code class="docutils literal notranslate"><span class="pre">showcases/underwaterrouting</span></code> across four built-in forwarding modules:</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">showcases/underwaterrouting</span></code>, compare the dense, sparse and void
+topologies. For each packet a relay hears, ask what information it
+needs before it can forward that packet.</p>
 <ul class="simple">
-<li><p><a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterFlooding.html">UnderwaterFlooding</a>: Forwards the first copy of each unseen packet
-after a small random jitter. Simple and resilient, so always measure total
-relay transmissions alongside distinct deliveries to see its broadcast cost.</p></li>
-<li><p><a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a> (Depth-Based Routing): Requires only a node’s depth
-(no full 3D localization). Each receiving relay computes its upward depth
-progress <span class="math notranslate nohighlight">\(\Delta d = d_{\text{prev}} - d_{\text{self}}\)</span>. For example,
-a packet sent from 200 m depth achieves <span class="math notranslate nohighlight">\(\Delta d = 100\text{ m}\)</span> of
-upward progress at a 100 m relay. Shallower relays with larger
-<span class="math notranslate nohighlight">\(\Delta d\)</span> schedule shorter holding timers; when the shallowest relay
-transmits first, deeper candidates overhear the copy and suppress their own
-pending transmissions.</p></li>
-<li><p><a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterVbf.html">UnderwaterVbf</a> (Vector-Based Forwarding): Constructs a single
-virtual routing cylinder (“pipe”) directly from the source to the sink. Only
-relays inside the pipe radius participate. Compare <code class="docutils literal notranslate"><span class="pre">VbfPipeEdgeEstimate</span></code>
-with <code class="docutils literal notranslate"><span class="pre">VbfOutsidePipeEstimate</span></code> to see how a small localization error can
-push a relay logically outside the pipe even while its physical radio hears
-every packet clearly.</p></li>
-<li><p><a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterHhVbf.html">UnderwaterHhVbf</a> (Hop-by-Hop VBF): Re-centers the virtual pipe
-from each <em>previous forwarder</em> toward the target at every hop, navigating
-around sparse voids that defeat a fixed source-to-sink pipe. Configure local
-and target positions in meters; note that radius and range parameters ending
-in <code class="docutils literal notranslate"><span class="pre">Mm</span></code> are specified in millimeters.</p></li>
+<li><p><strong>Has it seen the packet before?</strong> <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterFlooding.html">UnderwaterFlooding</a> forwards
+the first copy after a small random delay. Count relay transmissions
+as well as distinct deliveries to measure the cost of flooding.</p></li>
+<li><p><strong>Is it shallower than the previous sender?</strong> <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a>
+uses depth-based routing (DBR). A relay at 100 m receiving from a
+sender at 200 m makes <span class="math notranslate nohighlight">\(\Delta d = 200 - 100 = 100\)</span> m of upward
+progress. More progress gives a shorter wait. A deeper candidate
+can cancel its transmission if it hears a qualifying copy in time.</p></li>
+<li><p><strong>Is it close enough to the source-to-sink line?</strong> <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterVbf.html">UnderwaterVbf</a>
+uses vector-based forwarding (VBF). It limits participation to a
+cylinder around that line. Compare <code class="docutils literal notranslate"><span class="pre">VbfPipeEdgeEstimate</span></code> with
+<code class="docutils literal notranslate"><span class="pre">VbfOutsidePipeEstimate</span></code>. A small position error can put a relay’s
+estimate outside the cylinder even when its radio hears the packet.</p></li>
+<li><p><strong>What if the previous relay is off that line?</strong> <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterHhVbf.html">UnderwaterHhVbf</a>
+draws a new cylinder from the previous forwarder to the target at
+each hop. A relay outside the original cylinder may now qualify.
+A gap with no eligible neighbors can still stop delivery.</p></li>
 </ul>
+<p>Configure positions in meters. Radius and range parameters ending in
+<code class="docutils literal notranslate"><span class="pre">Mm</span></code> take millimeters.</p>
 <figure class="align-default" id="id5">
 <a class="reference internal image-reference" href="../../../_images/qtenv-underwaterrouting.png"><img alt="Qtenv canvas of the DbrDense multi-hop underwater routing showcase." src="../../../_images/qtenv-underwaterrouting.png" style="width: 72%;" />
 </a>
@@ -625,36 +621,43 @@ multi-hop seabed-to-surface relay geometry.</span><a class="headerlink" href="#i
 </section>
 <section id="obtain-a-live-3d-position-from-sequential-acoustic-ranging">
 <h2>Obtain a live 3D position from sequential acoustic ranging<a class="headerlink" href="#obtain-a-live-3d-position-from-sequential-acoustic-ranging" title="Link to this heading">¶</a></h2>
-<p>Because GPS signals cannot penetrate seawater, underwater nodes determine
-their coordinates through <strong>acoustic multilateration</strong>: measuring two-way
-travel-time ranges <span class="math notranslate nohighlight">\(r_i = \frac{1}{2}\,c\,\Delta t_{\text{RTT},i}\)</span> to at
-least <strong>four noncoplanar surveyed anchors</strong> <span class="math notranslate nohighlight">\(\mathbf{a}_i = (x_i, y_i,
-z_i)\)</span> and solving the overdetermined system</p>
+<p>A vehicle sends a request to an anchor at a known position. Suppose
+the interval from the end of the request to the start of the returning
+reply is 240 ms. The anchor waited 40 ms before replying. With matching
+clocks, that leaves 200 ms for the sound to travel both ways. At
+1,500 m/s, the estimated range is <strong>150 m</strong>. Including the wait would
+give 180 m.</p>
+<p>For each anchor, correct for clock rates and subtract the turnaround
+time before calculating <span class="math notranslate nohighlight">\(r_i = c\,\Delta t_i / 2\)</span>. Here
+<span class="math notranslate nohighlight">\(\Delta t_i\)</span> is the two-way travel time and <span class="math notranslate nohighlight">\(c\)</span> is the
+sound speed. The static estimator looks for a position
+<span class="math notranslate nohighlight">\(\mathbf{p} = (x, y, z)\)</span> consistent with the measured ranges to
+surveyed anchors <span class="math notranslate nohighlight">\(\mathbf{a}_i\)</span>.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N \ge 4\]</div>
 </div>
-<p>for the unknown 3D position <span class="math notranslate nohighlight">\(\mathbf{p} = (x, y, z)\)</span>. Four noncoplanar
-anchors are strictly required in 3D: three anchors leave a mirror ambiguity
-across their plane, and four coplanar anchors leave vertical depth
-ill-conditioned.</p>
-<p>ARDORA separates estimation from live packet timing so you can debug each piece:</p>
+<p>Why use four noncoplanar anchors? A point and its reflection across
+the plane of three anchors have the same ranges to all three. A fourth
+anchor outside that plane distinguishes the two positions. If the
+vehicle moves between replies, the ranges may describe different
+positions. Test the geometry first, then introduce motion.</p>
 <ul class="simple">
-<li><p>Replay prepared range observations
-from XML in <code class="docutils literal notranslate"><span class="pre">examples/syntheticacousticranging</span></code>, isolating estimator math
-and survey bias from radio timing.</p></li>
-<li><p>For live sequential exchanges, use <code class="docutils literal notranslate"><span class="pre">SyntheticAcousticRangingExchange</span></code>.
-The initiator interrogates responders one by one. Remember that a missed
-reply (timeout) consumes part of the observation freshness budget before the
-next anchor is queried.</p></li>
+<li><p>Replay ranges from XML in <code class="docutils literal notranslate"><span class="pre">examples/syntheticacousticranging</span></code> to
+check the estimated position without waiting for radio replies.</p></li>
+<li><p>For live ranging, the initiator queries one anchor at a time. If an
+anchor fails to reply, the initiator waits for a timeout. Earlier
+measurements keep aging during that wait.</p></li>
 </ul>
 </section>
-<section id="sequential-acoustic-ranging">
-<h2>Sequential acoustic ranging<a class="headerlink" href="#sequential-acoustic-ranging" title="Link to this heading">¶</a></h2>
+<section id="configure-the-exchange">
+<h2>Configure the exchange<a class="headerlink" href="#configure-the-exchange" title="Link to this heading">¶</a></h2>
+<p>Start with one anchor. In the first row of <code class="docutils literal notranslate"><span class="pre">anchorList</span></code>, <code class="docutils literal notranslate"><span class="pre">2,a,1</span></code>
+tells the requester to call responder 2, label its range <code class="docutils literal notranslate"><span class="pre">a</span></code> and use
+a clock rate of 1. The estimator will use that label to look up the
+anchor’s surveyed position.</p>
 <p>Set <code class="docutils literal notranslate"><span class="pre">acquisitionMode</span> <span class="pre">=</span> <span class="pre">&quot;sequential&quot;</span></code> on the initiating
-<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a>. Each line in <code class="docutils literal notranslate"><span class="pre">anchorList</span></code> specifies a
-responder ID, a unique survey reference key, and its clock rate. For a
-requester querying four anchors:</p>
+<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a> to poll all four anchors in order.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.requester.endpoint.initiator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 <span class="na">*.requester.endpoint.acquisitionMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"sequential"</span>
 <span class="na">*.requester.endpoint.anchorList</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"2,a,1\n3,b,1\n4,c,1\n5,d,1"</span>
@@ -662,67 +665,99 @@ requester querying four anchors:</p>
 <span class="na">*.requester.endpoint.interAnchorInterval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">10ms</span>
 </pre></div>
 </div>
-<p>Each committed reply or timeout advances acquisition to the next anchor. (Leave
-the default external mode active when an external coordinator triggers
-exchanges.)</p>
-<p>Next, configure <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a> with at least four
-noncoplanar survey references in the same coordinate frame (coordinates in
-meters):</p>
+<p>The first request starts at 100 ms. After a reply or timeout, the
+requester waits 10 ms before moving to the next anchor. A full cycle
+also includes the time spent transmitting and waiting for replies.
+If a separate coordinator starts each exchange, keep the default
+external mode.</p>
+<p>Now find <code class="docutils literal notranslate"><span class="pre">a</span></code> in <code class="docutils literal notranslate"><span class="pre">anchorPositions</span></code>. The entry <code class="docutils literal notranslate"><span class="pre">a,0,0,0</span></code> places
+that anchor at the origin. Supply all four positions in meters in the
+same coordinate frame to <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a>.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.requester.estimator.anchorPositions</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"a,0,0,0\nb,4,0,0\nc,0,4,0\nd,0,0,4"</span>
 <span class="na">*.requester.estimator.maxObservationAge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">5.5s</span>
 <span class="na">*.requester.estimator.maxRangeResidual</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.1m</span>
 </pre></div>
 </div>
-<p>The estimator automatically discards stale range observations and rejects
-ill-conditioned geometries or excessive fit residuals. Keep in mind a subtle
-geodetic pitfall: if all surveyed anchor coordinates share a systematic offset,
-the estimator can produce a <em>biased</em> position fix whose internal residual
-nevertheless looks small.</p>
-<p>Bind the endpoint and estimator reciprocally inside the node so committed
-exchanges feed the solver:</p>
+<p>Two settings control which measurements the estimator can use.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">maxObservationAge</span></code> limits the age of each range. In this example,
+a range older than 5.5 s can no longer contribute to the solution.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxRangeResidual</span></code> limits the root mean square difference between
+the measured ranges and the distances implied by the fitted position.
+A fit with a residual above 0.1 m fails this check.</p></li>
+</ul>
+<p>Even a perfect fit can put the relay in the wrong place. Shift all
+four surveyed anchors 1 m upward and the fitted position can move
+1 m upward too, leaving every distance unchanged. The next experiment
+shows how that kind of error affects forwarding.</p>
+<p>Connect the endpoint to the estimator and identify the endpoint as
+the estimator’s data source.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.requester.endpoint.estimatorModule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"^.estimator"</span>
 <span class="na">*.requester.estimator.producerModule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"^.endpoint"</span>
 </pre></div>
 </div>
-<p>Both modules must share the same frame identifier and reference set. Stopping
-the requester withdraws its active observations, and restarting requires fresh
-ranging exchanges. Computing a position estimate never alters the node’s
-physical mobility—forwarding protocols only see the estimate when wired through
-an explicit adapter.</p>
+<p>Use the same frame identifier and reference keys at both ends.
+Stopping the requester withdraws its measurements. After a restart,
+it needs fresh replies. A new estimate leaves the simulated vehicle
+in place. To let a forwarding protocol use the estimate, connect an
+adapter as shown below.</p>
 </section>
-<section id="supply-a-dbr-relay-with-live-depth">
-<h2>Supply a DBR relay with live depth<a class="headerlink" href="#supply-a-dbr-relay-with-live-depth" title="Link to this heading">¶</a></h2>
-<p>To see localization directly drive routing behavior, run
-<code class="docutils literal notranslate"><span class="pre">DbrIdeal</span></code>, <code class="docutils literal notranslate"><span class="pre">DbrReplayBias</span></code>, and <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> in
-<code class="docutils literal notranslate"><span class="pre">showcases/underwaterranging</span></code>:</p>
+<section id="can-a-worse-depth-estimate-deliver-more-packets">
+<h2>Can a worse depth estimate deliver more packets?<a class="headerlink" href="#can-a-worse-depth-estimate-deliver-more-packets" title="Link to this heading">¶</a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">showcases/underwaterranging</span></code>, the source is physically 120 m deep
+but deliberately advertises <strong>34 m</strong> in each packet. The relay is
+90 m deep. Depth-based routing (DBR) compares the advertised depth
+with the relay’s own depth. Predict whether the relay sees upward
+progress before you run each configuration.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">DbrIdeal</span></code> supplies an exact configured reference depth.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">DbrReplayBias</span></code> injects biased survey data to isolate localization error.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> adds real sequential acquisition latency and a temporary ranging
-outage on a dedicated ranging medium (kept separate from the data medium).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DbrIdeal</span></code> uses the relay’s true depth. The computed progress is
+34 − 90 = −56 m. The relay declines to forward all four packets.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DbrReplayBias</span></code> supplies a constant estimate of 4 m. Now the
+progress is 34 − 4 = +30 m. All four readings reach the sink.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> shifts the surveyed anchors 86 m upward. The live
+estimate is again 4 m, but only while enough ranges are available.
+The sink receives readings 1 and 3.</p></li>
 </ul>
+<p>The apparent advantage of the biased estimate comes from the source’s
+deliberately inconsistent depth. Measure position error and delivery
+separately. A delivery count alone would favor the wrong survey.</p>
+<p>To connect the live estimate, use the relay settings from <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.relay.liveDepth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 <span class="na">*.relay.app[0].dbrEstimateFrame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"tank"</span>
 <span class="na">*.relay.app[0].useLiveDepth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 <span class="na">*.relay.app[0].depthAdapterModule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"^.adapter"</span>
 </pre></div>
 </div>
-<p>Here <code class="docutils literal notranslate"><span class="pre">liveDepth</span></code> is a parameter of this showcase’s relay node, while the
-final three lines configure its DBR forwarder (see the
-<a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">routing showcase</span></a>). In <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>, the relay’s valid depth fix expires at
-<code class="docutils literal notranslate"><span class="pre">5.743</span> <span class="pre">s</span></code> and does not recover until <code class="docutils literal notranslate"><span class="pre">8.215</span> <span class="pre">s</span></code>—demonstrating that even a
-crystal-clear physical data link cannot forward DBR packets while the relay
-lacks a fresh depth estimate.</p>
+<p>The first line enables the relay’s ranging components. The remaining
+lines tell the forwarder to read depth from the adapter in the
+<code class="docutils literal notranslate"><span class="pre">tank</span></code> frame. When the estimate becomes unavailable, the forwarder
+cannot fall back to a configured depth.</p>
+<p>In run 0, reading 0 reaches the relay before the first fix at 2.562 s.
+A ranging request times out at 5.743 s. The relay loses its fix until
+8.215 s, so it also misses reading 2. See the
+<a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html"><span class="doc">ranging trace</span></a> to follow
+the timeout and recovery on separate data and ranging channels.</p>
 </section>
-<section id="mobile-auv-ranging-live-3d-hh-vbf-forwarding">
-<h2>Mobile AUV Ranging &amp; Live 3D HH-VBF Forwarding<a class="headerlink" href="#mobile-auv-ranging-live-3d-hh-vbf-forwarding" title="Link to this heading">¶</a></h2>
-<p>For 3D vector routing (VBF and HH-VBF) on a <strong>moving</strong> AUV, sequential
-multi-anchor acoustic ranging spans several seconds during which the vehicle
-drifts meters between anchor replies. Enable <code class="docutils literal notranslate"><span class="pre">timestampAtMidpoint</span> <span class="pre">=</span> <span class="pre">true</span></code> on
-<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a> together with <code class="docutils literal notranslate"><span class="pre">motionCompensation</span> <span class="pre">=</span> <span class="pre">true</span></code> and
-<code class="docutils literal notranslate"><span class="pre">deadReckoningFusion</span> <span class="pre">=</span> <span class="pre">true</span></code> on <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a>, then
-wire the estimator to <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a> (<code class="docutils literal notranslate"><span class="pre">useLivePosition</span> <span class="pre">=</span> <span class="pre">true</span></code>)
-through <a class="reference external" href="../../../ned/ardora.applications.ranging.runtime.RuntimePositionAdapter.html">RuntimePositionAdapter</a>.</p>
+<section id="what-changes-when-the-relay-moves">
+<h2>What changes when the relay moves?<a class="headerlink" href="#what-changes-when-the-relay-moves" title="Link to this heading">¶</a></h2>
+<p>At 1.5 m/s, a relay travels 3 m in just two seconds. If the first and
+last replies describe different positions, a static solver may find
+no single position that fits all four ranges. The moving relay in the
+<a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">capstone experiment</span></a>
+uses three settings together.</p>
+<ol class="arabic simple">
+<li><p>On <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a>, <code class="docutils literal notranslate"><span class="pre">timestampAtMidpoint</span> <span class="pre">=</span> <span class="pre">true</span></code>
+dates the range halfway between the start of the request and the
+start of the returning reply.</p></li>
+<li><p>On <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a>, <code class="docutils literal notranslate"><span class="pre">motionCompensation</span> <span class="pre">=</span> <span class="pre">true</span></code>
+accounts for movement between measurements. The estimator uses the
+simulated mobility model to estimate that displacement.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">deadReckoningFusion</span> <span class="pre">=</span> <span class="pre">true</span></code>, the estimator can combine a new
+fix with the previous valid fix advanced by the estimated motion.</p></li>
+</ol>
+<p>Connect <a class="reference external" href="../../../ned/ardora.applications.ranging.runtime.RuntimePositionAdapter.html">RuntimePositionAdapter</a> to <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a>
+and set <code class="docutils literal notranslate"><span class="pre">useLivePosition</span> <span class="pre">=</span> <span class="pre">true</span></code> on the forwarder. Hop-by-hop vector
+forwarding (HH-VBF) can then use the estimated 3D position.</p>
 <figure class="align-center" id="id6">
 <a class="reference internal image-reference" href="../../../_images/mobile-ranging-hhvbf.svg"><img alt="Four anchors locate a moving relay between a deep AUV and a buoy. With motion compensation the buoy receives all three observations. With a static estimate it receives none." src="../../../_images/mobile-ranging-hhvbf.svg" style="width: 100%;" />
 </a>
@@ -732,17 +767,16 @@ midpoint timestamping, virtual-anchor motion compensation, and dead-reckoning
 fusion to drive live 3D HH-VBF forwarding inside a 12 m virtual pipe.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Common Pitfall — Static Trilateration on a Moving AUV</p>
-<p>Without motion compensation and dead-reckoning fusion, a 1.5 m/s AUV moves
-several meters during a 4-anchor sequential ranging round; static
-trilateration rejects the skewed ranges (<code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">3</span></code>),
-dropping multi-hop HH-VBF delivery from <strong>3 / 3</strong> to <strong>0 / 3</strong>. Compare
-<code class="docutils literal notranslate"><span class="pre">MobileLocalizedVbf</span></code> against <code class="docutils literal notranslate"><span class="pre">MobileUncompensatedVbf</span></code> (and the 3-source
-<code class="docutils literal notranslate"><span class="pre">ContentionTLohi</span></code> vs. <code class="docutils literal notranslate"><span class="pre">ContentionFama</span></code> MAC study) in the
-<a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">Maritime End-to-End Capstone Showcase</span></a>.</p>
-</div>
+<p>Compare run 0 in <code class="docutils literal notranslate"><span class="pre">showcases/maritimecapstone</span></code> at two points.</p>
+<ul class="simple">
+<li><p>In <code class="docutils literal notranslate"><span class="pre">MobileLocalizedVbf</span></code>, the relay reports <code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">0</span></code>
+and the buoy reports <code class="docutils literal notranslate"><span class="pre">sinkUnique</span> <span class="pre">=</span> <span class="pre">3</span></code>.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">MobileUncompensatedVbf</span></code>, the relay reports
+<code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">3</span></code> and the buoy reports <code class="docutils literal notranslate"><span class="pre">sinkUnique</span> <span class="pre">=</span> <span class="pre">0</span></code>.</p></li>
+</ul>
+<p>The control disables all three settings together. These two runs
+show the effect of the combination. To measure the contribution of
+one setting, vary it separately while keeping its dependencies in place.</p>
 <p>Explore the <a class="reference internal" href="../../../showcases/underwater/networking.html"><span class="doc">underwater networking showcases</span></a> to isolate each source of packet loss,
 then continue to <a class="reference internal" href="ch-observations.html"><span class="doc">Marine observations and gateways</span></a> to carry surviving readings across a
 surface gateway to shore.</p>
@@ -948,11 +982,11 @@ with retransmission, compare the
 </li>
 <li><a class="reference internal" href="#why-underwater-mac-protocols-differ-from-terrestrial-wi-fi">Why underwater MAC protocols differ from terrestrial Wi-Fi</a></li>
 <li><a class="reference internal" href="#choose-an-underwater-access-method">Choose an underwater access method</a></li>
-<li><a class="reference internal" href="#choose-who-forwards-flooding-dbr-vbf-and-hh-vbf">Choose who forwards: Flooding, DBR, VBF, and HH-VBF</a></li>
+<li><a class="reference internal" href="#which-relay-should-forward-the-packet">Which relay should forward the packet?</a></li>
 <li><a class="reference internal" href="#obtain-a-live-3d-position-from-sequential-acoustic-ranging">Obtain a live 3D position from sequential acoustic ranging</a></li>
-<li><a class="reference internal" href="#sequential-acoustic-ranging">Sequential acoustic ranging</a></li>
-<li><a class="reference internal" href="#supply-a-dbr-relay-with-live-depth">Supply a DBR relay with live depth</a></li>
-<li><a class="reference internal" href="#mobile-auv-ranging-live-3d-hh-vbf-forwarding">Mobile AUV Ranging &amp; Live 3D HH-VBF Forwarding</a></li>
+<li><a class="reference internal" href="#configure-the-exchange">Configure the exchange</a></li>
+<li><a class="reference internal" href="#can-a-worse-depth-estimate-deliver-more-packets">Can a worse depth estimate deliver more packets?</a></li>
+<li><a class="reference internal" href="#what-changes-when-the-relay-moves">What changes when the relay moves?</a></li>
 <li><a class="reference internal" href="#navigate-with-uncertain-position-estimates">Navigate with uncertain position estimates</a></li>
 <li><a class="reference internal" href="#choose-a-cooperative-mission">Choose a cooperative mission</a></li>
 </ul>

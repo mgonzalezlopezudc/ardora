@@ -46,35 +46,37 @@ on top of that 1.1 s frame:
 Start with one reception
 ------------------------
 
-Enable ``Janus`` and ``JanusExamples``, then run ``PointToPoint`` from
-``examples/janus`` in Qtenv:
+From the ARDORA root, open ``PointToPoint`` in Qtenv. Watch the radios
+on ``node[0]`` and ``node[1]``. When can the receiving application use
+the message?
 
 .. code-block:: sh
 
    cd examples/janus
    ardora --release -u Qtenv -c PointToPoint -r 0
 
-Keep the three distinct intervals clear as you watch the timeline: the initial
-listen (**2.200 s**), the frame transmission (**1.100 s**), and acoustic
-transit through water. Over a 150 m path at :math:`1{,}500\text{ m/s}`
-(:math:`\tau = 0.100\text{ s}`), a packet departing at ``2.200 s`` reaches the
-listener's hydrophone at ``2.300 s`` and finishes arriving—ready for CRC
-verification—at exactly ``3.400 s``.
+1. **2.200 s** — After listening, ``node[0]`` starts sending the frame.
+2. **2.300 s** — The first bit reaches ``node[1]``. Sound takes 0.100 s
+   to travel 150 m at 1,500 m/s.
+3. **3.400 s** — The last bit arrives. The receiver can now check the
+   frame and pass it to the application.
 
-Under the hood, :ned:`AcousticRadioMedium` provides straight-line propagation at
-configurable sound speed, spreading loss, center-frequency absorption, and
-dimensional noise/interference. :ned:`JanusNode` assembles a traffic
-application, a FIFO transmit queue, a half-duplex :ned:`JanusRadio` tuned by
-default to the original JANUS band, and replaceable mobility.
+The frame takes 1.100 s to transmit. The receiver spends the same
+1.100 s receiving it, starting 0.100 s later. These intervals overlap.
+Adding both durations would count the frame twice.
 
-At the physical layer, :ned:`JanusRadio` models receiver sensitivity,
-reception arbitration, and minimum SNIR over the abstract 1.1 s frame. It
-intentionally abstracts away raw FH-BFSK waveforms, frequency-hopping patterns,
-convolutional coding, wake-up tones, extended cargo payloads, multipath
-fading, and Doppler shifts. Equivalent transmit powers are referenced to the
-configured path-loss reference distance—absolute transducer source levels,
-micro-Pascal sound pressure calibration, and field modem range predictions lie
-outside this packet-level model.
+:ned:`JanusNode` combines an application, a first-in, first-out queue,
+a half-duplex :ned:`JanusRadio` and a mobility model. The radio can
+transmit or receive at a given instant. :ned:`AcousticRadioMedium`
+models straight-line travel, spreading, absorption, noise and interference.
+
+The default receiver checks sensitivity, decides which reception to
+attempt and evaluates the minimum signal-to-noise-and-interference
+ratio (SNIR) over the frame. Use this model to study packet timing
+and contention. It omits individual frequency hops, waveform coding,
+wake-up tones, extended cargo, multipath fading and Doppler shifts.
+The configured power refers to the path-loss reference distance.
+Predicting a real modem's range requires separate calibration.
 
 .. figure:: maritime/janus.webp
    :width: 90%
@@ -88,15 +90,15 @@ outside this packet-level model.
 Distinguish measured energy from logical reservations
 -----------------------------------------------------
 
-When debugging JANUS medium access, always inspect **both** ``energyBusy`` and
-``accessBusy`` on the same node before blaming the transmit queue:
+The node is waiting, yet you see no incoming frame. Compare two
+signals from the same 100 ms observation window.
 
-* ``energyBusy`` is true whenever the 100 ms averaged received power exceeds
-  the background threshold—meaning sound energy is physically present in the
-  water (even if the signal is undecodable noise or a collision).
-* ``accessBusy`` is true whenever the node must defer transmission, including
-  future intervals reserved by a decoded repeat announcement while the water is
-  still completely quiet.
+* If ``energyBusy`` is true, the average in-band power exceeded the
+  threshold. Noise or overlapping signals can cause this even when
+  the receiver decodes nothing.
+* If ``energyBusy`` is false but ``accessBusy`` is true, the window
+  overlaps a reservation. Look back for a decoded repeat announcement.
+  The node can defer even while the measured power is low.
 
 By default, :ned:`JanusMac` compares its 100 ms power average against a fixed
 background estimate; make sure that estimate matches the integrated in-band
@@ -119,15 +121,11 @@ If an **emergency** packet sits at the head of the FIFO queue while the radio
 is free, it can cancel the pending repeat and bypass ordinary access; an
 emergency queued *behind* another packet still waits its turn in FIFO order.
 
-The ``examples/janus`` configurations exercise vertical delivery across a 150 m
-depth gap, two-sensor contention, and mobile propagation. In ``SingleRepeat``,
-enabling ``announceSingleRepeat`` directs the application to queue a baseline
-announcement followed by its repeat; at seed 0, departures occur at ``2.2 s``
-and ``12.2 s``. This timing, FIFO policy, and one-shot reservation lifetime
-faithfully represent the simulator's service model for ANEP-87 Edition A
-Version 1. Inspect radio events to verify propagation delays and the MAC's
-``channelPower``, ``energyBusy``, and ``accessBusy`` vectors to audit access
-decisions.
+In ``examples/janus``, run ``SingleRepeat`` with seed 0.
+``announceSingleRepeat`` queues the announcement and its follow-up.
+The departures occur at 2.2 s and 12.2 s. Measure the 10 s gap from
+the **start** of the announcement. Compare the radio events with
+``channelPower``, ``energyBusy`` and ``accessBusy`` to explain a deferral.
 
 Choose a reception model
 ------------------------

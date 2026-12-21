@@ -433,33 +433,39 @@ application separately: a queued record can sit inside the buoy while both
 radios look completely idle.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<section id="age-of-information-and-multi-bearer-selection-theory">
-<h2>Age of Information and multi-bearer selection theory<a class="headerlink" href="#age-of-information-and-multi-bearer-selection-theory" title="Link to this heading">¶</a></h2>
-<p>Two quantitative ideas unify the observation gateway models:</p>
+<section id="which-reading-is-freshest-and-which-link-should-carry-it">
+<h2>Which reading is freshest, and which link should carry it?<a class="headerlink" href="#which-reading-is-freshest-and-which-link-should-carry-it" title="Link to this heading">¶</a></h2>
 <ol class="arabic">
-<li><p><strong>Age of Information (AoI):</strong> At any time <span class="math notranslate nohighlight">\(t\)</span>, the age of the
-operator’s shore display is <span class="math notranslate nohighlight">\(\Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)\)</span>.
-Between fresh arrivals, <span class="math notranslate nohighlight">\(\Delta(t)\)</span> grows linearly at slope 1; each
-newly generated reading drops <span class="math notranslate nohighlight">\(\Delta(t)\)</span> to its end-to-end delivery
-delay, creating a characteristic <strong>sawtooth</strong>. Duplicates of an already
-received observation—or older out-of-order readings—never reduce
-<span class="math notranslate nohighlight">\(\Delta(t)\)</span>.</p></li>
-<li><p><strong>Utility-based adaptive bearer selection:</strong> When a source or gateway can
-choose among multiple links (such as acoustic vs. optical, or UDP vs.
-VDE-TER vs. VDE-SAT), it first filters out bearers that are unavailable or
-predicted to miss the record’s deadline (<span class="math notranslate nohighlight">\(t_{\text{now}} + \hat{D}_i
-\ge t_{\text{deadline}}\)</span>). Among eligible bearers, it ranks each bearer
-<span class="math notranslate nohighlight">\(i\)</span> by expected delivery utility per unit delay or per unit energy:</p>
+<li><p><strong>At shore, track the freshest reading from each source.</strong> Suppose a
+sample taken at 7 s arrives at 10 s. At 11 s a delayed sample taken
+at 4 s arrives. You have received two readings, but the freshest one
+is still the 7 s sample. Its <strong>Age of Information (AoI)</strong> at 11 s
+is 11 − 7 = 4 s.</p>
+<p>In general, <span class="math notranslate nohighlight">\(\Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)\)</span>.
+Age grows by one second per second until a fresher reading arrives.
+It then drops to that reading’s delivery delay. This produces the
+sawtooth in the upper plot.</p>
+</li>
+<li><p><strong>At the sender, compare the available links.</strong> Each delivery option
+is called a <em>bearer</em>. For example, a sensor might send the same
+reading by sound or light. With a deadline in force, exclude any
+bearer whose predicted arrival is at or after the deadline.</p>
+<p>For each remaining bearer <span class="math notranslate nohighlight">\(i\)</span>, divide its estimated delivery
+probability <span class="math notranslate nohighlight">\(\hat{p}_i\)</span> by its estimated delay <span class="math notranslate nohighlight">\(\hat{D}_i\)</span>
+or energy per attempt <span class="math notranslate nohighlight">\(\hat{E}_i\)</span>. The two formulas use a
+minimum denominator of one simulation tick or the configured energy
+floor, respectively.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[U_i^{\text{delay}} = \frac{\hat{p}_i}{\max(\hat{D}_i, \delta_{\text{tick}})},
 \qquad
 U_i^{\text{energy}} = \frac{\hat{p}_i}{\max(\hat{E}_i, E_{\text{floor}})}\]</div>
 </div>
-<p>To avoid rapid ping-ponging between nearly tied bearers, a hysteresis
-<code class="docutils literal notranslate"><span class="pre">bearerSwitchMargin</span></code> <span class="math notranslate nohighlight">\(m\)</span> keeps the previous bearer (if still
-eligible) unless a rival beats its score by strictly more than a factor of
-<span class="math notranslate nohighlight">\((1 + m)\)</span>.</p>
+<p>A higher score is better. To avoid switching on small differences,
+set <code class="docutils literal notranslate"><span class="pre">bearerSwitchMargin</span></code>. With a margin of 0.1 and a current score
+of 1.0, a challenger scoring 1.1 ties the switching threshold.
+The sender keeps its current bearer if it is still eligible. A score
+of 1.11 clears the threshold.</p>
 </li>
 </ol>
 <figure class="align-default" id="id2">
@@ -510,65 +516,79 @@ per-item history and age limits alongside the outer record count.</p>
 accepts 217 application bytes <em>including</em> the 23-byte header, leaving only
 <strong>194 bytes</strong> of payload.</p></li>
 </ul>
-<p>A record accepted cleanly on the acoustic ingress link can therefore exceed the
-MTU of the outgoing surface bearer.</p>
-<p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> terminates incoming UDP datagrams locally and
-originates fresh datagrams on the surface subnet. Bind its input and output
-addresses to the corresponding local interfaces, and size its buffer with
-<code class="docutils literal notranslate"><span class="pre">queueCapacity</span></code> (records) and <code class="docutils literal notranslate"><span class="pre">queueByteCapacity</span></code> (bytes)—both limits
-apply simultaneously. <code class="docutils literal notranslate"><span class="pre">serviceInterval</span></code> paces outgoing submissions, while a
-positive <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code> enforces end-to-end expiry relative to original
-creation time (expiring at equality; the default <code class="docutils literal notranslate"><span class="pre">-1s</span></code> disables age checks on
-the basic gateway).</p>
-<p>Run <code class="docutils literal notranslate"><span class="pre">DirectPathUdp</span></code>,
-<code class="docutils literal notranslate"><span class="pre">ContendedAcoustic</span></code>, and <code class="docutils literal notranslate"><span class="pre">BufferedSurface</span></code> from
-<code class="docutils literal notranslate"><span class="pre">showcases/maritimegateway</span></code>. Inspect <code class="docutils literal notranslate"><span class="pre">ingress</span></code>, <code class="docutils literal notranslate"><span class="pre">overflow</span></code>,
-<code class="docutils literal notranslate"><span class="pre">expiredOnArrival</span></code>, <code class="docutils literal notranslate"><span class="pre">expiredInQueue</span></code>, and <code class="docutils literal notranslate"><span class="pre">submitted</span></code> together: an empty
-queue can mean either instant service or zero arrivals—always check <code class="docutils literal notranslate"><span class="pre">ingress</span></code>
-first.</p>
+<p>For example, a 200-byte payload fits the acoustic path but exceeds the
+short service’s limit by 6 bytes. Check the smallest payload allowance
+along the route before increasing the queue size.</p>
+<p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> receives UDP datagrams locally and sends
+new ones on the surface subnet. Bind the input and output addresses to
+their respective interfaces. Both <code class="docutils literal notranslate"><span class="pre">queueCapacity</span></code> (records) and
+<code class="docutils literal notranslate"><span class="pre">queueByteCapacity</span></code> (bytes) limit admission. <code class="docutils literal notranslate"><span class="pre">serviceInterval</span></code> sets
+the spacing between submissions.</p>
+<p>A positive <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code> measures age from the original sample time.
+A reading taken at 4 s with a 2 s limit expires <strong>at 6 s</strong>, even if
+the buoy received it only moments earlier. The basic gateway’s default
+of <code class="docutils literal notranslate"><span class="pre">-1s</span></code> disables age checks.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">DirectPathUdp</span></code>, <code class="docutils literal notranslate"><span class="pre">ContendedAcoustic</span></code> and <code class="docutils literal notranslate"><span class="pre">BufferedSurface</span></code> in
+<code class="docutils literal notranslate"><span class="pre">showcases/maritimegateway</span></code>. An empty queue has several explanations.</p>
+<ul class="simple">
+<li><p>Check <code class="docutils literal notranslate"><span class="pre">ingress</span></code> first. Did any datagrams reach the gateway?</p></li>
+<li><p>Check <code class="docutils literal notranslate"><span class="pre">expiredOnArrival</span></code> and <code class="docutils literal notranslate"><span class="pre">overflow</span></code>. Could the gateway admit them?</p></li>
+<li><p>Compare <code class="docutils literal notranslate"><span class="pre">expiredInQueue</span></code> with <code class="docutils literal notranslate"><span class="pre">submitted</span></code>. Did the records leave
+before their deadlines? Check the shore sink separately for delivery.</p></li>
+</ul>
 </section>
 <section id="connect-different-underwater-and-surface-services">
 <h2>Connect different underwater and surface services<a class="headerlink" href="#connect-different-underwater-and-surface-services" title="Link to this heading">¶</a></h2>
-<p>ARDORA’s gateway adapters let you swap either side of the buoy without
-rewriting the observation source or shore sink:</p>
+<p>When you change the input to a gateway, check where the observation’s
+clock starts. These examples illustrate three different questions.</p>
 <ul class="simple">
-<li><p><strong>Imported acoustic channels (``MaritimeImportedChannelShowcase``):</strong> Compare
-<code class="docutils literal notranslate"><span class="pre">PairedDirect</span></code> with <code class="docutils literal notranslate"><span class="pre">ImportedChannel</span></code> in
-<code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayimport</span></code> to isolate acoustic channel effects
-before tuning gateway queues.</p></li>
-<li><p><strong>JANUS-to-observation gateway (``MaritimeJanusGateway``):</strong> Maps a validated
-JANUS baseline reception into a <strong>brand-new</strong> observation at the buoy. With
-<code class="docutils literal notranslate"><span class="pre">MaritimeJanusGatewayShowcases</span></code>, run <code class="docutils literal notranslate"><span class="pre">JanusObservation</span></code> in
-<code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayjanus</span></code>. Note that the new observation’s timestamp
-starts at buoy reception, excluding the preceding JANUS acoustic transit.</p></li>
-<li><p><strong>VDES terrestrial and satellite gateways (``MaritimeVdeGateway``):</strong> Start
-with <code class="docutils literal notranslate"><span class="pre">MaritimeVdeGatewayExamples</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/maritimegatewayvde</span></code>—the
-vessel submits a VDE-TER short request, and the coast station relays the
-decoded observation over shore UDP. <code class="docutils literal notranslate"><span class="pre">MaritimeVdeGatewayShowcases</span></code> adds
-<code class="docutils literal notranslate"><span class="pre">VdeTer</span></code> and the three <code class="docutils literal notranslate"><span class="pre">bulk-observatory.ini</span></code> controls in
-<code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde</span></code>.</p></li>
+<li><p><strong>Did the channel change delivery?</strong> Compare <code class="docutils literal notranslate"><span class="pre">PairedDirect</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ImportedChannel</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayimport</span></code> before
+changing the queue settings.</p></li>
+<li><p><strong>When did the observation begin?</strong> In <code class="docutils literal notranslate"><span class="pre">JanusObservation</span></code> in
+<code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayjanus</span></code>, the buoy creates an observation
+when it receives a valid JANUS message. Its age excludes the time
+the acoustic message spent reaching the buoy.</p></li>
+<li><p><strong>How far did the data get?</strong> In <code class="docutils literal notranslate"><span class="pre">VdeTer</span></code> in
+<code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde</span></code>, the vessel sends a short terrestrial
+VDE message. The coast station forwards the reading over UDP. The
+shore application must still receive that datagram.</p></li>
 </ul>
-<p>For large multi-segment objects (such as imagery or sonar snapshots), pair
-<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineBulkObservationSource.html">MarineBulkObservationSource</a> with <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineBulkObservationSink.html">MarineBulkObservationSink</a>. In
-<code class="docutils literal notranslate"><span class="pre">BulkTer</span></code>, two VDE segments carry a single 320-byte object; the sink delivers
-the object only once both segments arrive with a valid checksum before expiry.
-Comparing <code class="docutils literal notranslate"><span class="pre">BulkTerShoreExpiry</span></code> with <code class="docutils literal notranslate"><span class="pre">BulkTerUnboundShorePort</span></code> shows why
-intermediate counters matter: both finish with zero complete objects, yet only
-the former ever reaches the application layer to expire an incomplete object.</p>
+<section id="when-two-successful-transfers-deliver-no-object">
+<h3>When two successful transfers deliver no object<a class="headerlink" href="#when-two-successful-transfers-deliver-no-object" title="Link to this heading">¶</a></h3>
+<p>Open <code class="docutils literal notranslate"><span class="pre">bulk-observatory.ini</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde</span></code>.
+<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineBulkObservationSource.html">MarineBulkObservationSource</a> splits a 320-byte object across two
+segments. <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineBulkObservationSink.html">MarineBulkObservationSink</a> needs both segments and a
+valid checksum before the deadline.</p>
+<p>Run each configuration with <code class="docutils literal notranslate"><span class="pre">-f</span> <span class="pre">bulk-observatory.ini</span></code> and run number 0.
+The ship reports <code class="docutils literal notranslate"><span class="pre">completedSuccess</span> <span class="pre">=</span> <span class="pre">2</span></code> in all three runs. Look at
+<code class="docutils literal notranslate"><span class="pre">shore.app[0]</span></code> to distinguish the outcomes.</p>
+<ul class="simple">
+<li><p>In <code class="docutils literal notranslate"><span class="pre">BulkTer</span></code>, <code class="docutils literal notranslate"><span class="pre">completedObjects</span> <span class="pre">=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">completedObjectBytes</span> <span class="pre">=</span> <span class="pre">320</span></code>.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">BulkTerShoreExpiry</span></code>, the sink’s 12 s age limit expires the
+incomplete object. The sink records <code class="docutils literal notranslate"><span class="pre">expiredObjects</span> <span class="pre">=</span> <span class="pre">1</span></code> and
+<code class="docutils literal notranslate"><span class="pre">expiredSegments</span> <span class="pre">=</span> <span class="pre">1</span></code>.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">BulkTerUnboundShorePort</span></code>, the bridge sends to UDP port 3001,
+where no application is listening. The sink records neither a
+completion nor an expiry.</p></li>
+</ul>
 </section>
-<section id="rank-available-links-with-adaptive-bearer-selection">
-<h2>Rank available links with adaptive bearer selection<a class="headerlink" href="#rank-available-links-with-adaptive-bearer-selection" title="Link to this heading">¶</a></h2>
-<p>On <a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineMultiBearerGateway.html">MarineMultiBearerGateway</a>, set <code class="docutils literal notranslate"><span class="pre">exactRecordSelection</span> <span class="pre">=</span> <span class="pre">true</span></code> so UDP
-and VDE-TER compete for the exact same queued record. To balance freshness
-against starvation, set <code class="docutils literal notranslate"><span class="pre">udpOldestFirstInterval</span> <span class="pre">=</span> <span class="pre">3</span></code>: the scheduler serves
-two earliest-deadline records followed by one oldest-first record (breaking
-ties by arrival order; <code class="docutils literal notranslate"><span class="pre">0</span></code> keeps strict FIFO, and any positive interval must
-be at least <code class="docutils literal notranslate"><span class="pre">2</span></code> with a positive <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>). Queued records hold their
-slots until submitted or expired. (Note that the DTN gateway variant requires
-the legacy selection policy.)</p>
-<p>To enable adaptive bearer ranking on a dual-radio <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a>
-(with distinct acoustic and optical IPv4 interfaces, destinations, and an
-optical availability window):</p>
+</section>
+<section id="which-record-goes-next-and-which-link-carries-it">
+<h2>Which record goes next, and which link carries it?<a class="headerlink" href="#which-record-goes-next-and-which-link-carries-it" title="Link to this heading">¶</a></h2>
+<p>The gateway makes two decisions. First it chooses a queued record.
+Then it compares the services that could carry that record.</p>
+<p>On <a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineMultiBearerGateway.html">MarineMultiBearerGateway</a>, set <code class="docutils literal notranslate"><span class="pre">exactRecordSelection</span> <span class="pre">=</span> <span class="pre">true</span></code>
+to compare UDP and terrestrial VDE (VDE-TER) for the same record.
+By default, the oldest queue entry goes first. With a positive
+<code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>, you can set <code class="docutils literal notranslate"><span class="pre">udpOldestFirstInterval</span></code> to 2 or more.
+For example, 3 gives the first two turns to the earliest deadlines
+and the third to the record waiting longest. Arrival order breaks
+ties. Set the interval to 0 for first-in, first-out service.</p>
+<p>To see how ranking works with just two links, start at the sensor.
+Give <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> separate acoustic and optical IPv4
+interfaces and destinations. Configure an optical availability window,
+then supply these estimates.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.source.app[0].bearerSelectionMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"adaptive"</span>
 <span class="na">*.source.app[0].bearerUtilityMetric</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"delay"</span>
 <span class="na">*.source.app[0].adaptiveRecordAge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">10s</span>
@@ -580,51 +600,41 @@ optical availability window):</p>
 <span class="na">*.source.app[0].opticalAttemptEnergy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.2J</span>
 </pre></div>
 </div>
-<p>Both utility metrics require all six estimates (delivery probability, estimated
-delay, and attempt energy for each bearer). With the numbers above:</p>
+<p>Which link wins if both are available? Sound has the higher estimated
+delivery probability, 0.9 versus 0.8. Light takes less time and energy.</p>
 <ul class="simple">
-<li><p>Under <code class="docutils literal notranslate"><span class="pre">bearerUtilityMetric</span> <span class="pre">=</span> <span class="pre">&quot;delay&quot;</span></code>, sound scores
-<span class="math notranslate nohighlight">\(0.9 / 2 = 0.45\text{ s}^{-1}\)</span> while light scores
-<span class="math notranslate nohighlight">\(0.8 / 1 = 0.80\text{ s}^{-1}\)</span>, so light wins whenever its window is
-open and predicted arrival strictly precedes the deadline (arriving <em>exactly</em>
-on the deadline counts as too late).</p></li>
-<li><p>Under <code class="docutils literal notranslate"><span class="pre">bearerUtilityMetric</span> <span class="pre">=</span> <span class="pre">&quot;energy&quot;</span></code>, scores divide probability by
-attempt energy bounded below by <code class="docutils literal notranslate"><span class="pre">bearerEnergyFloor</span></code> (giving
-<span class="math notranslate nohighlight">\(0.90\text{ J}^{-1}\)</span> for sound vs. <span class="math notranslate nohighlight">\(4.00\text{ J}^{-1}\)</span> for
-light).</p></li>
-<li><p>Setting <code class="docutils literal notranslate"><span class="pre">bearerSwitchMargin</span> <span class="pre">=</span> <span class="pre">0.1</span></code> keeps the previous choice (while still
-eligible) unless the challenger beats it by more than 10%. Setting
-<code class="docutils literal notranslate"><span class="pre">adaptiveRecordAge</span> <span class="pre">=</span> <span class="pre">0s</span></code> disables the deadline filter; a positive age is
-measured from the oldest sample in a batch. (The bulk source supports legacy
-mode only.) Remember that these six parameters are <em>configured estimates</em>—
-they do not auto-calibrate from measured delivery ratios.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">bearerUtilityMetric</span> <span class="pre">=</span> <span class="pre">&quot;delay&quot;</span></code>, divide probability by delay.
+Sound scores <span class="math notranslate nohighlight">\(0.9 / 2 = 0.45\)</span> per second. Light scores
+<span class="math notranslate nohighlight">\(0.8 / 1 = 0.80\)</span> per second.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">bearerUtilityMetric</span> <span class="pre">=</span> <span class="pre">&quot;energy&quot;</span></code>, divide probability by energy
+per attempt, subject to <code class="docutils literal notranslate"><span class="pre">bearerEnergyFloor</span></code>. With the floor below
+both estimates, sound scores 0.90 per joule and light scores 4.00.</p></li>
 </ul>
-<p>On the gateway side, enable adaptive selection with both
-<code class="docutils literal notranslate"><span class="pre">exactRecordSelection</span> <span class="pre">=</span> <span class="pre">true</span></code> and <code class="docutils literal notranslate"><span class="pre">bearerSelectionMode</span> <span class="pre">=</span> <span class="pre">&quot;adaptive&quot;</span></code>,
-configuring the same three estimates for <code class="docutils literal notranslate"><span class="pre">udp</span></code> and <code class="docutils literal notranslate"><span class="pre">ter</span></code>. On
-<a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineSatMultiBearerGateway.html">MarineSatMultiBearerGateway</a>, also supply the <code class="docutils literal notranslate"><span class="pre">sat</span></code> estimates: SAT is
-eligible only when bound, idle (no outstanding request), and holding free space
-in its submission history (a full history temporarily sidelines SAT while other
-ready bearers remain eligible). Duplicate records matching a live SAT identity
-are discarded prior to ranking without consuming a service interval; both the
-history limit and record lifetime must be positive.</p>
+<p>Light wins both comparisons here. These are configured estimates.
+The source requires all six values even if you only use one metric.
+The bulk source supports legacy selection only.</p>
+<p>Now suppose the oldest sample in a batch is 9 s old. With a 10 s
+age limit, even the faster link would arrive exactly at the deadline.
+Neither qualifies. With <code class="docutils literal notranslate"><span class="pre">adaptiveRecordAge</span> <span class="pre">=</span> <span class="pre">0s</span></code>, the source skips
+that deadline check.</p>
 </section>
 <section id="trace-a-multi-bearer-decision-to-shore">
 <h2>Trace a multi-bearer decision to shore<a class="headerlink" href="#trace-a-multi-bearer-decision-to-shore" title="Link to this heading">¶</a></h2>
-<p>Explore <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde/adaptive</span></code> (starting with <code class="docutils literal notranslate"><span class="pre">ShoreSat</span></code> for a
-single observation over allocated satellite service). At the gateway, the
-<code class="docutils literal notranslate"><span class="pre">bearerHandoff</span></code> signal logs the chosen record alongside a local readiness
-bitmask computed <em>before</em> the deadline filter:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">1</span></code> = UDP ready, <code class="docutils literal notranslate"><span class="pre">2</span></code> = VDE-TER ready, <code class="docutils literal notranslate"><span class="pre">4</span></code> = VDE-SAT ready.</p></li>
-<li><p>A mask of <code class="docutils literal notranslate"><span class="pre">7</span></code> (<span class="math notranslate nohighlight">\(1 + 2 + 4\)</span>) indicates all three bearers are locally
-ready (though a ready bearer can still drop out if its predicted arrival
-misses the deadline).</p></li>
-</ul>
-<p>For TER and SAT, correlate <code class="docutils literal notranslate"><span class="pre">bearerCompletion</span></code> using <em>both</em> the bearer type
-and the request ID over the socket’s lifetime (the signal payload is borrowed
-during emission), and always count shore reception separately—service
-completion only confirms local socket handoff, not shore delivery.</p>
+<p>At the gateway, enable <code class="docutils literal notranslate"><span class="pre">exactRecordSelection</span> <span class="pre">=</span> <span class="pre">true</span></code> and
+<code class="docutils literal notranslate"><span class="pre">bearerSelectionMode</span> <span class="pre">=</span> <span class="pre">&quot;adaptive&quot;</span></code>. Supply probability, delay and energy
+estimates for <code class="docutils literal notranslate"><span class="pre">udp</span></code> and <code class="docutils literal notranslate"><span class="pre">ter</span></code>. On <a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineSatMultiBearerGateway.html">MarineSatMultiBearerGateway</a>,
+add the <code class="docutils literal notranslate"><span class="pre">sat</span></code> estimates for satellite VDE (VDE-SAT).</p>
+<p>The satellite socket must be bound and idle, with room in its submission
+history. A full history can temporarily rule out satellite service while
+other links remain available. A duplicate matching a live satellite entry
+is discarded before ranking and consumes no service interval. Configure
+a positive history limit and record lifetime.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde/adaptive</span></code>, start with <code class="docutils literal notranslate"><span class="pre">ShoreSat</span></code>
+for one satellite transfer. Then run <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code> to see what
+happens when a second reading arrives while the first is in flight.
+Read the <code class="docutils literal notranslate"><span class="pre">ready_mask</span></code> column of the gateway’s <code class="docutils literal notranslate"><span class="pre">handoff</span></code> rows. Add
+1 for UDP, 2 for terrestrial VDE and 4 for satellite VDE. A value of
+7 means all three are locally ready. The deadline check comes next.</p>
 <figure class="align-default" id="id3">
 <a class="reference internal image-reference" href="../../../_images/qtenv-adaptive.png"><img alt="Qtenv canvas of the adaptive multi-bearer showcase combining underwater sensor, surface buoy gateway, coastal station, and satellite." src="../../../_images/qtenv-adaptive.png" style="width: 74%;" />
 </a>
@@ -642,16 +652,25 @@ milliseconds. Notice how observation 1 overtakes observation 0 ashore even
 though both services issue request ID 1.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Follow the first two handoffs in the CSV trace of <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code>: at
-<code class="docutils literal notranslate"><span class="pre">64</span> <span class="pre">s</span></code>, all three bearers are ready (mask <code class="docutils literal notranslate"><span class="pre">7</span></code>) and the gateway hands
-sequence <code class="docutils literal notranslate"><span class="pre">0</span></code> to SAT. When sequence <code class="docutils literal notranslate"><span class="pre">1</span></code> arrives while SAT is still busy, the
-readiness mask drops from <code class="docutils literal notranslate"><span class="pre">7</span></code> to <code class="docutils literal notranslate"><span class="pre">3</span></code> (UDP + TER only), so TER carries the
-newer observation ashore at <code class="docutils literal notranslate"><span class="pre">66.053</span> <span class="pre">s</span></code>—thirty seconds <em>before</em> sequence <code class="docutils literal notranslate"><span class="pre">0</span></code>
-finishes crossing SAT at <code class="docutils literal notranslate"><span class="pre">96.421</span> <span class="pre">s</span></code>. Because SAT and TER maintain independent
-request counters, both assign <strong>request ID 1</strong>; joining solely on request ID
-would scramble the two records. Always join on <code class="docutils literal notranslate"><span class="pre">(bearer,</span> <span class="pre">requestId)</span></code> for
-service completion and <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> for shore delivery. All four
-observations arrive by the end of the run.</p>
+<p>Follow source 42 in <code class="docutils literal notranslate"><span class="pre">WeightedEnergy.csv</span></code>. The time scale is
+<code class="docutils literal notranslate"><span class="pre">scale_exp</span> <span class="pre">=</span> <span class="pre">-12</span></code>, so divide <code class="docutils literal notranslate"><span class="pre">time_ticks</span></code> by a trillion for seconds.</p>
+<ol class="arabic simple">
+<li><p>At <strong>64 s</strong>, the gateway chooses satellite service for sequence 0.
+The readiness mask is 7. The satellite socket assigns request ID 1.</p></li>
+<li><p>At <strong>66.001 s</strong>, sequence 1 finds the satellite busy. The mask is
+now 3, leaving UDP and terrestrial VDE. The gateway chooses terrestrial
+VDE. Its socket also assigns request ID 1.</p></li>
+<li><p>At <strong>66.053 s</strong>, shore receives sequence 1. The terrestrial service
+reports completion later, at <strong>66.266 s</strong>.</p></li>
+<li><p>At <strong>96.421 s</strong>, shore finally receives sequence 0. By then sequences
+2 and 3 have also arrived. Count all four deliveries, but keep
+sequence 3 on the display because it has the latest creation time.</p></li>
+</ol>
+<p>To match <code class="docutils literal notranslate"><span class="pre">handoff</span></code> with <code class="docutils literal notranslate"><span class="pre">completion</span></code>, use <code class="docutils literal notranslate"><span class="pre">(bearer,</span> <span class="pre">request_id)</span></code>
+within the socket’s lifetime. To find the corresponding <code class="docutils literal notranslate"><span class="pre">receipt</span></code>,
+use <code class="docutils literal notranslate"><span class="pre">(source_id,</span> <span class="pre">sequence)</span></code>. A request ID alone would pair two
+different readings. If you collect these events directly, copy the
+fields you need while the signal is being delivered.</p>
 </section>
 <section id="forward-through-an-underwater-relay-and-store-between-contacts">
 <h2>Forward through an underwater relay and store between contacts<a class="headerlink" href="#forward-through-an-underwater-relay-and-store-between-contacts" title="Link to this heading">¶</a></h2>
@@ -664,21 +683,24 @@ adapter preserves the original creation timestamp so the gateway applies its
 standard queue admission and expiry rules. In <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code>,
 compare <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>, <code class="docutils literal notranslate"><span class="pre">NoRelay</span></code>, and <code class="docutils literal notranslate"><span class="pre">NoFix</span></code> across the same four source
 observations.</p>
-<p>Finally, when the surface link itself is intermittent, add
-<code class="docutils literal notranslate"><span class="pre">MaritimeDtnGateway</span></code> (<a class="reference external" href="../../../ned/ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a>, supporting legacy,
-<code class="docutils literal notranslate"><span class="pre">exactRecordSelection</span></code>, and <code class="docutils literal notranslate"><span class="pre">adaptive</span></code> bearer policies across UDP,
-VDE-TER, and BPv7 DTN) and <code class="docutils literal notranslate"><span class="pre">MaritimeDtnSink</span></code> (<a class="reference external" href="../../../ned/ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a>).
-Match <code class="docutils literal notranslate"><span class="pre">dtnProducerId</span></code> and <code class="docutils literal notranslate"><span class="pre">dtnDestination</span></code> to your local bundle agent and
-shore EID, and remember that <code class="docutils literal notranslate"><span class="pre">maxDtnAduBytes</span></code> includes the 23-byte
-observation header.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Common Pitfall — Local Handoff Does Not Equal Shore Delivery</p>
-<p>Always track local admission counters (<code class="docutils literal notranslate"><span class="pre">dtnHandoff</span></code>, <code class="docutils literal notranslate"><span class="pre">dtnAdmitted</span></code>,
-<code class="docutils literal notranslate"><span class="pre">vdeSubmitted</span></code>) separately from remote shore sink counters (<code class="docutils literal notranslate"><span class="pre">unique</span></code>,
-<code class="docutils literal notranslate"><span class="pre">expiredAtDestination</span></code>). A bundle can enter the local
-store on the buoy and still expire before the next contact opens or fail
-destination freshness checks ashore.</p>
+<p>If the link to shore opens only occasionally, use
+<a class="reference external" href="../../../ned/ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> with <a class="reference external" href="../../../ned/ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a>.
+The gateway supports legacy preferences and adaptive ranking. For
+the adaptive case, follow Step 4 of the
+<a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">tutorial</span></a>. Alongside the UDP
+and VDE-TER estimates, configure the probability, delay and energy
+for delivery through the Bundle Protocol.</p>
+<p>Set a positive <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code> and an explicit <code class="docutils literal notranslate"><span class="pre">egressIpv4Mtu</span></code>.
+Match <code class="docutils literal notranslate"><span class="pre">dtnProducerId</span></code> to the local bundle producer and <code class="docutils literal notranslate"><span class="pre">dtnDestination</span></code>
+to the shore service’s endpoint ID. Include the 23-byte observation
+header in <code class="docutils literal notranslate"><span class="pre">maxDtnAduBytes</span></code>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Follow one record through three events. At <code class="docutils literal notranslate"><span class="pre">dtnHandoff</span></code> the gateway
+asks the local agent to store it. At <code class="docutils literal notranslate"><span class="pre">dtnAdmitted</span></code> the agent accepts
+it. Check <code class="docutils literal notranslate"><span class="pre">unique</span></code> and <code class="docutils literal notranslate"><span class="pre">expiredAtDestination</span></code> at shore to find
+out whether it arrived in time. A record can expire while waiting
+for the next contact.</p>
 </div>
 <p>In <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code>, sequence <code class="docutils literal notranslate"><span class="pre">1</span></code> from source <code class="docutils literal notranslate"><span class="pre">42</span></code> is
 generated on the seabed at <code class="docutils literal notranslate"><span class="pre">4.430</span> <span class="pre">s</span></code>, arrives at the surface gateway around
@@ -747,11 +769,14 @@ comparisons of delivery ratio, deadline compliance, and information freshness.</
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Marine observations and gateways</a><ul>
-<li><a class="reference internal" href="#age-of-information-and-multi-bearer-selection-theory">Age of Information and multi-bearer selection theory</a></li>
+<li><a class="reference internal" href="#which-reading-is-freshest-and-which-link-should-carry-it">Which reading is freshest, and which link should carry it?</a></li>
 <li><a class="reference internal" href="#choose-what-the-sensor-reports">Choose what the sensor reports</a></li>
 <li><a class="reference internal" href="#size-and-pace-the-gateway-queue">Size and pace the gateway queue</a></li>
-<li><a class="reference internal" href="#connect-different-underwater-and-surface-services">Connect different underwater and surface services</a></li>
-<li><a class="reference internal" href="#rank-available-links-with-adaptive-bearer-selection">Rank available links with adaptive bearer selection</a></li>
+<li><a class="reference internal" href="#connect-different-underwater-and-surface-services">Connect different underwater and surface services</a><ul>
+<li><a class="reference internal" href="#when-two-successful-transfers-deliver-no-object">When two successful transfers deliver no object</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#which-record-goes-next-and-which-link-carries-it">Which record goes next, and which link carries it?</a></li>
 <li><a class="reference internal" href="#trace-a-multi-bearer-decision-to-shore">Trace a multi-bearer decision to shore</a></li>
 <li><a class="reference internal" href="#forward-through-an-underwater-relay-and-store-between-contacts">Forward through an underwater relay and store between contacts</a></li>
 </ul>

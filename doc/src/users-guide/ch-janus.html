@@ -455,31 +455,34 @@ decoded repeat announcements.</span><a class="headerlink" href="#id1" title="Lin
 </section>
 <section id="start-with-one-reception">
 <h2>Start with one reception<a class="headerlink" href="#start-with-one-reception" title="Link to this heading">¶</a></h2>
-<p>Enable <code class="docutils literal notranslate"><span class="pre">Janus</span></code> and <code class="docutils literal notranslate"><span class="pre">JanusExamples</span></code>, then run <code class="docutils literal notranslate"><span class="pre">PointToPoint</span></code> from
-<code class="docutils literal notranslate"><span class="pre">examples/janus</span></code> in Qtenv:</p>
+<p>From the ARDORA root, open <code class="docutils literal notranslate"><span class="pre">PointToPoint</span></code> in Qtenv. Watch the radios
+on <code class="docutils literal notranslate"><span class="pre">node[0]</span></code> and <code class="docutils literal notranslate"><span class="pre">node[1]</span></code>. When can the receiving application use
+the message?</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>examples/janus
 ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>PointToPoint<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
 </pre></div>
 </div>
-<p>Keep the three distinct intervals clear as you watch the timeline: the initial
-listen (<strong>2.200 s</strong>), the frame transmission (<strong>1.100 s</strong>), and acoustic
-transit through water. Over a 150 m path at <span class="math notranslate nohighlight">\(1{,}500\text{ m/s}\)</span>
-(<span class="math notranslate nohighlight">\(\tau = 0.100\text{ s}\)</span>), a packet departing at <code class="docutils literal notranslate"><span class="pre">2.200</span> <span class="pre">s</span></code> reaches the
-listener’s hydrophone at <code class="docutils literal notranslate"><span class="pre">2.300</span> <span class="pre">s</span></code> and finishes arriving—ready for CRC
-verification—at exactly <code class="docutils literal notranslate"><span class="pre">3.400</span> <span class="pre">s</span></code>.</p>
-<p>Under the hood, <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> provides straight-line propagation at
-configurable sound speed, spreading loss, center-frequency absorption, and
-dimensional noise/interference. <a class="reference external" href="../../../ned/ardora.node.janus.JanusNode.html">JanusNode</a> assembles a traffic
-application, a FIFO transmit queue, a half-duplex <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.janus.JanusRadio.html">JanusRadio</a> tuned by
-default to the original JANUS band, and replaceable mobility.</p>
-<p>At the physical layer, <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.janus.JanusRadio.html">JanusRadio</a> models receiver sensitivity,
-reception arbitration, and minimum SNIR over the abstract 1.1 s frame. It
-intentionally abstracts away raw FH-BFSK waveforms, frequency-hopping patterns,
-convolutional coding, wake-up tones, extended cargo payloads, multipath
-fading, and Doppler shifts. Equivalent transmit powers are referenced to the
-configured path-loss reference distance—absolute transducer source levels,
-micro-Pascal sound pressure calibration, and field modem range predictions lie
-outside this packet-level model.</p>
+<ol class="arabic simple">
+<li><p><strong>2.200 s</strong> — After listening, <code class="docutils literal notranslate"><span class="pre">node[0]</span></code> starts sending the frame.</p></li>
+<li><p><strong>2.300 s</strong> — The first bit reaches <code class="docutils literal notranslate"><span class="pre">node[1]</span></code>. Sound takes 0.100 s
+to travel 150 m at 1,500 m/s.</p></li>
+<li><p><strong>3.400 s</strong> — The last bit arrives. The receiver can now check the
+frame and pass it to the application.</p></li>
+</ol>
+<p>The frame takes 1.100 s to transmit. The receiver spends the same
+1.100 s receiving it, starting 0.100 s later. These intervals overlap.
+Adding both durations would count the frame twice.</p>
+<p><a class="reference external" href="../../../ned/ardora.node.janus.JanusNode.html">JanusNode</a> combines an application, a first-in, first-out queue,
+a half-duplex <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.janus.JanusRadio.html">JanusRadio</a> and a mobility model. The radio can
+transmit or receive at a given instant. <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>
+models straight-line travel, spreading, absorption, noise and interference.</p>
+<p>The default receiver checks sensitivity, decides which reception to
+attempt and evaluates the minimum signal-to-noise-and-interference
+ratio (SNIR) over the frame. Use this model to study packet timing
+and contention. It omits individual frequency hops, waveform coding,
+wake-up tones, extended cargo, multipath fading and Doppler shifts.
+The configured power refers to the path-loss reference distance.
+Predicting a real modem’s range requires separate calibration.</p>
 <figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../../_images/janus.webp"><img alt="Two outer transmitters send to a listener in the middle." src="../../../_images/janus.webp" style="width: 90%;" />
 </a>
@@ -493,15 +496,15 @@ frame duration before the listener can evaluate the CRC.</span><a class="headerl
 </section>
 <section id="distinguish-measured-energy-from-logical-reservations">
 <h2>Distinguish measured energy from logical reservations<a class="headerlink" href="#distinguish-measured-energy-from-logical-reservations" title="Link to this heading">¶</a></h2>
-<p>When debugging JANUS medium access, always inspect <strong>both</strong> <code class="docutils literal notranslate"><span class="pre">energyBusy</span></code> and
-<code class="docutils literal notranslate"><span class="pre">accessBusy</span></code> on the same node before blaming the transmit queue:</p>
+<p>The node is waiting, yet you see no incoming frame. Compare two
+signals from the same 100 ms observation window.</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">energyBusy</span></code> is true whenever the 100 ms averaged received power exceeds
-the background threshold—meaning sound energy is physically present in the
-water (even if the signal is undecodable noise or a collision).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">accessBusy</span></code> is true whenever the node must defer transmission, including
-future intervals reserved by a decoded repeat announcement while the water is
-still completely quiet.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">energyBusy</span></code> is true, the average in-band power exceeded the
+threshold. Noise or overlapping signals can cause this even when
+the receiver decodes nothing.</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">energyBusy</span></code> is false but <code class="docutils literal notranslate"><span class="pre">accessBusy</span></code> is true, the window
+overlaps a reservation. Look back for a decoded repeat announcement.
+The node can defer even while the measured power is low.</p></li>
 </ul>
 <p>By default, <a class="reference external" href="../../../ned/ardora.linklayer.janus.JanusMac.html">JanusMac</a> compares its 100 ms power average against a fixed
 background estimate; make sure that estimate matches the integrated in-band
@@ -521,15 +524,11 @@ if access is busy at that instant or if the matching follow-up frame is absent.
 If an <strong>emergency</strong> packet sits at the head of the FIFO queue while the radio
 is free, it can cancel the pending repeat and bypass ordinary access; an
 emergency queued <em>behind</em> another packet still waits its turn in FIFO order.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">examples/janus</span></code> configurations exercise vertical delivery across a 150 m
-depth gap, two-sensor contention, and mobile propagation. In <code class="docutils literal notranslate"><span class="pre">SingleRepeat</span></code>,
-enabling <code class="docutils literal notranslate"><span class="pre">announceSingleRepeat</span></code> directs the application to queue a baseline
-announcement followed by its repeat; at seed 0, departures occur at <code class="docutils literal notranslate"><span class="pre">2.2</span> <span class="pre">s</span></code>
-and <code class="docutils literal notranslate"><span class="pre">12.2</span> <span class="pre">s</span></code>. This timing, FIFO policy, and one-shot reservation lifetime
-faithfully represent the simulator’s service model for ANEP-87 Edition A
-Version 1. Inspect radio events to verify propagation delays and the MAC’s
-<code class="docutils literal notranslate"><span class="pre">channelPower</span></code>, <code class="docutils literal notranslate"><span class="pre">energyBusy</span></code>, and <code class="docutils literal notranslate"><span class="pre">accessBusy</span></code> vectors to audit access
-decisions.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">examples/janus</span></code>, run <code class="docutils literal notranslate"><span class="pre">SingleRepeat</span></code> with seed 0.
+<code class="docutils literal notranslate"><span class="pre">announceSingleRepeat</span></code> queues the announcement and its follow-up.
+The departures occur at 2.2 s and 12.2 s. Measure the 10 s gap from
+the <strong>start</strong> of the announcement. Compare the radio events with
+<code class="docutils literal notranslate"><span class="pre">channelPower</span></code>, <code class="docutils literal notranslate"><span class="pre">energyBusy</span></code> and <code class="docutils literal notranslate"><span class="pre">accessBusy</span></code> to explain a deferral.</p>
 </section>
 </section>
 <section id="choose-a-reception-model">
@@ -633,6 +632,5 @@ or optical bearers for bulk sensor payloads.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     </body>
 </html>

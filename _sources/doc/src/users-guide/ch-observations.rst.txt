@@ -26,24 +26,30 @@ at the buoy.
    application separately: a queued record can sit inside the buoy while both
    radios look completely idle.
 
-Age of Information and multi-bearer selection theory
-----------------------------------------------------
+Which reading is freshest, and which link should carry it?
+----------------------------------------------------------
 
-Two quantitative ideas unify the observation gateway models:
+1. **At shore, track the freshest reading from each source.** Suppose a
+   sample taken at 7 s arrives at 10 s. At 11 s a delayed sample taken
+   at 4 s arrives. You have received two readings, but the freshest one
+   is still the 7 s sample. Its **Age of Information (AoI)** at 11 s
+   is 11 − 7 = 4 s.
 
-1. **Age of Information (AoI):** At any time :math:`t`, the age of the
-   operator's shore display is :math:`\Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)`.
-   Between fresh arrivals, :math:`\Delta(t)` grows linearly at slope 1; each
-   newly generated reading drops :math:`\Delta(t)` to its end-to-end delivery
-   delay, creating a characteristic **sawtooth**. Duplicates of an already
-   received observation—or older out-of-order readings—never reduce
-   :math:`\Delta(t)`.
-2. **Utility-based adaptive bearer selection:** When a source or gateway can
-   choose among multiple links (such as acoustic vs. optical, or UDP vs.
-   VDE-TER vs. VDE-SAT), it first filters out bearers that are unavailable or
-   predicted to miss the record's deadline (:math:`t_{\text{now}} + \hat{D}_i
-   \ge t_{\text{deadline}}`). Among eligible bearers, it ranks each bearer
-   :math:`i` by expected delivery utility per unit delay or per unit energy:
+   In general, :math:`\Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)`.
+   Age grows by one second per second until a fresher reading arrives.
+   It then drops to that reading's delivery delay. This produces the
+   sawtooth in the upper plot.
+
+2. **At the sender, compare the available links.** Each delivery option
+   is called a *bearer*. For example, a sensor might send the same
+   reading by sound or light. With a deadline in force, exclude any
+   bearer whose predicted arrival is at or after the deadline.
+
+   For each remaining bearer :math:`i`, divide its estimated delivery
+   probability :math:`\hat{p}_i` by its estimated delay :math:`\hat{D}_i`
+   or energy per attempt :math:`\hat{E}_i`. The two formulas use a
+   minimum denominator of one simulation tick or the configured energy
+   floor, respectively.
 
    .. math::
 
@@ -51,10 +57,11 @@ Two quantitative ideas unify the observation gateway models:
       \qquad
       U_i^{\text{energy}} = \frac{\hat{p}_i}{\max(\hat{E}_i, E_{\text{floor}})}
 
-   To avoid rapid ping-ponging between nearly tied bearers, a hysteresis
-   ``bearerSwitchMargin`` :math:`m` keeps the previous bearer (if still
-   eligible) unless a rival beats its score by strictly more than a factor of
-   :math:`(1 + m)`.
+   A higher score is better. To avoid switching on small differences,
+   set ``bearerSwitchMargin``. With a margin of 0.1 and a current score
+   of 1.0, a challenger scoring 1.1 ties the switching threshold.
+   The sender keeps its current bearer if it is still eligible. A score
+   of 1.11 clears the threshold.
 
 .. figure:: maritime/aoi-and-bearers.svg
    :width: 100%
@@ -104,70 +111,85 @@ Whenever an observation crosses from one link technology to another, check its
   accepts 217 application bytes *including* the 23-byte header, leaving only
   **194 bytes** of payload.
 
-A record accepted cleanly on the acoustic ingress link can therefore exceed the
-MTU of the outgoing surface bearer.
+For example, a 200-byte payload fits the acoustic path but exceeds the
+short service's limit by 6 bytes. Check the smallest payload allowance
+along the route before increasing the queue size.
 
-:ned:`MarineObservationGateway` terminates incoming UDP datagrams locally and
-originates fresh datagrams on the surface subnet. Bind its input and output
-addresses to the corresponding local interfaces, and size its buffer with
-``queueCapacity`` (records) and ``queueByteCapacity`` (bytes)—both limits
-apply simultaneously. ``serviceInterval`` paces outgoing submissions, while a
-positive ``maxRecordAge`` enforces end-to-end expiry relative to original
-creation time (expiring at equality; the default ``-1s`` disables age checks on
-the basic gateway).
+:ned:`MarineObservationGateway` receives UDP datagrams locally and sends
+new ones on the surface subnet. Bind the input and output addresses to
+their respective interfaces. Both ``queueCapacity`` (records) and
+``queueByteCapacity`` (bytes) limit admission. ``serviceInterval`` sets
+the spacing between submissions.
 
-Run ``DirectPathUdp``,
-``ContendedAcoustic``, and ``BufferedSurface`` from
-``showcases/maritimegateway``. Inspect ``ingress``, ``overflow``,
-``expiredOnArrival``, ``expiredInQueue``, and ``submitted`` together: an empty
-queue can mean either instant service or zero arrivals—always check ``ingress``
-first.
+A positive ``maxRecordAge`` measures age from the original sample time.
+A reading taken at 4 s with a 2 s limit expires **at 6 s**, even if
+the buoy received it only moments earlier. The basic gateway's default
+of ``-1s`` disables age checks.
+
+Run ``DirectPathUdp``, ``ContendedAcoustic`` and ``BufferedSurface`` in
+``showcases/maritimegateway``. An empty queue has several explanations.
+
+* Check ``ingress`` first. Did any datagrams reach the gateway?
+* Check ``expiredOnArrival`` and ``overflow``. Could the gateway admit them?
+* Compare ``expiredInQueue`` with ``submitted``. Did the records leave
+  before their deadlines? Check the shore sink separately for delivery.
 
 Connect different underwater and surface services
 -------------------------------------------------
 
-ARDORA's gateway adapters let you swap either side of the buoy without
-rewriting the observation source or shore sink:
+When you change the input to a gateway, check where the observation's
+clock starts. These examples illustrate three different questions.
 
-* **Imported acoustic channels (``MaritimeImportedChannelShowcase``):** Compare
-  ``PairedDirect`` with ``ImportedChannel`` in
-  ``showcases/maritimegatewayimport`` to isolate acoustic channel effects
-  before tuning gateway queues.
-* **JANUS-to-observation gateway (``MaritimeJanusGateway``):** Maps a validated
-  JANUS baseline reception into a **brand-new** observation at the buoy. With
-  ``MaritimeJanusGatewayShowcases``, run ``JanusObservation`` in
-  ``showcases/maritimegatewayjanus``. Note that the new observation's timestamp
-  starts at buoy reception, excluding the preceding JANUS acoustic transit.
-* **VDES terrestrial and satellite gateways (``MaritimeVdeGateway``):** Start
-  with ``MaritimeVdeGatewayExamples`` in ``examples/maritimegatewayvde``—the
-  vessel submits a VDE-TER short request, and the coast station relays the
-  decoded observation over shore UDP. ``MaritimeVdeGatewayShowcases`` adds
-  ``VdeTer`` and the three ``bulk-observatory.ini`` controls in
-  ``showcases/maritimegatewayvde``.
+* **Did the channel change delivery?** Compare ``PairedDirect`` and
+  ``ImportedChannel`` in ``showcases/maritimegatewayimport`` before
+  changing the queue settings.
+* **When did the observation begin?** In ``JanusObservation`` in
+  ``showcases/maritimegatewayjanus``, the buoy creates an observation
+  when it receives a valid JANUS message. Its age excludes the time
+  the acoustic message spent reaching the buoy.
+* **How far did the data get?** In ``VdeTer`` in
+  ``showcases/maritimegatewayvde``, the vessel sends a short terrestrial
+  VDE message. The coast station forwards the reading over UDP. The
+  shore application must still receive that datagram.
 
-For large multi-segment objects (such as imagery or sonar snapshots), pair
-:ned:`MarineBulkObservationSource` with :ned:`MarineBulkObservationSink`. In
-``BulkTer``, two VDE segments carry a single 320-byte object; the sink delivers
-the object only once both segments arrive with a valid checksum before expiry.
-Comparing ``BulkTerShoreExpiry`` with ``BulkTerUnboundShorePort`` shows why
-intermediate counters matter: both finish with zero complete objects, yet only
-the former ever reaches the application layer to expire an incomplete object.
+When two successful transfers deliver no object
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Rank available links with adaptive bearer selection
----------------------------------------------------
+Open ``bulk-observatory.ini`` in ``showcases/maritimegatewayvde``.
+:ned:`MarineBulkObservationSource` splits a 320-byte object across two
+segments. :ned:`MarineBulkObservationSink` needs both segments and a
+valid checksum before the deadline.
 
-On :ned:`MarineMultiBearerGateway`, set ``exactRecordSelection = true`` so UDP
-and VDE-TER compete for the exact same queued record. To balance freshness
-against starvation, set ``udpOldestFirstInterval = 3``: the scheduler serves
-two earliest-deadline records followed by one oldest-first record (breaking
-ties by arrival order; ``0`` keeps strict FIFO, and any positive interval must
-be at least ``2`` with a positive ``maxRecordAge``). Queued records hold their
-slots until submitted or expired. (Note that the DTN gateway variant requires
-the legacy selection policy.)
+Run each configuration with ``-f bulk-observatory.ini`` and run number 0.
+The ship reports ``completedSuccess = 2`` in all three runs. Look at
+``shore.app[0]`` to distinguish the outcomes.
 
-To enable adaptive bearer ranking on a dual-radio :ned:`MarineObservationSource`
-(with distinct acoustic and optical IPv4 interfaces, destinations, and an
-optical availability window):
+* In ``BulkTer``, ``completedObjects = 1`` and ``completedObjectBytes = 320``.
+* In ``BulkTerShoreExpiry``, the sink's 12 s age limit expires the
+  incomplete object. The sink records ``expiredObjects = 1`` and
+  ``expiredSegments = 1``.
+* In ``BulkTerUnboundShorePort``, the bridge sends to UDP port 3001,
+  where no application is listening. The sink records neither a
+  completion nor an expiry.
+
+Which record goes next, and which link carries it?
+--------------------------------------------------
+
+The gateway makes two decisions. First it chooses a queued record.
+Then it compares the services that could carry that record.
+
+On :ned:`MarineMultiBearerGateway`, set ``exactRecordSelection = true``
+to compare UDP and terrestrial VDE (VDE-TER) for the same record.
+By default, the oldest queue entry goes first. With a positive
+``maxRecordAge``, you can set ``udpOldestFirstInterval`` to 2 or more.
+For example, 3 gives the first two turns to the earliest deadlines
+and the third to the record waiting longest. Arrival order breaks
+ties. Set the interval to 0 for first-in, first-out service.
+
+To see how ranking works with just two links, start at the sensor.
+Give :ned:`MarineObservationSource` separate acoustic and optical IPv4
+interfaces and destinations. Configure an optical availability window,
+then supply these estimates.
 
 .. code-block:: ini
 
@@ -181,52 +203,45 @@ optical availability window):
    *.source.app[0].opticalEstimatedDelay = 1s
    *.source.app[0].opticalAttemptEnergy = 0.2J
 
-Both utility metrics require all six estimates (delivery probability, estimated
-delay, and attempt energy for each bearer). With the numbers above:
+Which link wins if both are available? Sound has the higher estimated
+delivery probability, 0.9 versus 0.8. Light takes less time and energy.
 
-* Under ``bearerUtilityMetric = "delay"``, sound scores
-  :math:`0.9 / 2 = 0.45\text{ s}^{-1}` while light scores
-  :math:`0.8 / 1 = 0.80\text{ s}^{-1}`, so light wins whenever its window is
-  open and predicted arrival strictly precedes the deadline (arriving *exactly*
-  on the deadline counts as too late).
-* Under ``bearerUtilityMetric = "energy"``, scores divide probability by
-  attempt energy bounded below by ``bearerEnergyFloor`` (giving
-  :math:`0.90\text{ J}^{-1}` for sound vs. :math:`4.00\text{ J}^{-1}` for
-  light).
-* Setting ``bearerSwitchMargin = 0.1`` keeps the previous choice (while still
-  eligible) unless the challenger beats it by more than 10%. Setting
-  ``adaptiveRecordAge = 0s`` disables the deadline filter; a positive age is
-  measured from the oldest sample in a batch. (The bulk source supports legacy
-  mode only.) Remember that these six parameters are *configured estimates*—
-  they do not auto-calibrate from measured delivery ratios.
+* With ``bearerUtilityMetric = "delay"``, divide probability by delay.
+  Sound scores :math:`0.9 / 2 = 0.45` per second. Light scores
+  :math:`0.8 / 1 = 0.80` per second.
+* With ``bearerUtilityMetric = "energy"``, divide probability by energy
+  per attempt, subject to ``bearerEnergyFloor``. With the floor below
+  both estimates, sound scores 0.90 per joule and light scores 4.00.
 
-On the gateway side, enable adaptive selection with both
-``exactRecordSelection = true`` and ``bearerSelectionMode = "adaptive"``,
-configuring the same three estimates for ``udp`` and ``ter``. On
-:ned:`MarineSatMultiBearerGateway`, also supply the ``sat`` estimates: SAT is
-eligible only when bound, idle (no outstanding request), and holding free space
-in its submission history (a full history temporarily sidelines SAT while other
-ready bearers remain eligible). Duplicate records matching a live SAT identity
-are discarded prior to ranking without consuming a service interval; both the
-history limit and record lifetime must be positive.
+Light wins both comparisons here. These are configured estimates.
+The source requires all six values even if you only use one metric.
+The bulk source supports legacy selection only.
+
+Now suppose the oldest sample in a batch is 9 s old. With a 10 s
+age limit, even the faster link would arrive exactly at the deadline.
+Neither qualifies. With ``adaptiveRecordAge = 0s``, the source skips
+that deadline check.
 
 Trace a multi-bearer decision to shore
 --------------------------------------
 
-Explore ``showcases/maritimegatewayvde/adaptive`` (starting with ``ShoreSat`` for a
-single observation over allocated satellite service). At the gateway, the
-``bearerHandoff`` signal logs the chosen record alongside a local readiness
-bitmask computed *before* the deadline filter:
+At the gateway, enable ``exactRecordSelection = true`` and
+``bearerSelectionMode = "adaptive"``. Supply probability, delay and energy
+estimates for ``udp`` and ``ter``. On :ned:`MarineSatMultiBearerGateway`,
+add the ``sat`` estimates for satellite VDE (VDE-SAT).
 
-* ``1`` = UDP ready, ``2`` = VDE-TER ready, ``4`` = VDE-SAT ready.
-* A mask of ``7`` (:math:`1 + 2 + 4`) indicates all three bearers are locally
-  ready (though a ready bearer can still drop out if its predicted arrival
-  misses the deadline).
+The satellite socket must be bound and idle, with room in its submission
+history. A full history can temporarily rule out satellite service while
+other links remain available. A duplicate matching a live satellite entry
+is discarded before ranking and consumes no service interval. Configure
+a positive history limit and record lifetime.
 
-For TER and SAT, correlate ``bearerCompletion`` using *both* the bearer type
-and the request ID over the socket's lifetime (the signal payload is borrowed
-during emission), and always count shore reception separately—service
-completion only confirms local socket handoff, not shore delivery.
+In ``showcases/maritimegatewayvde/adaptive``, start with ``ShoreSat``
+for one satellite transfer. Then run ``WeightedEnergy`` to see what
+happens when a second reading arrives while the first is in flight.
+Read the ``ready_mask`` column of the gateway's ``handoff`` rows. Add
+1 for UDP, 2 for terrestrial VDE and 4 for satellite VDE. A value of
+7 means all three are locally ready. The deadline check comes next.
 
 .. figure:: maritime/qtenv-adaptive.png
    :width: 74%
@@ -243,16 +258,25 @@ completion only confirms local socket handoff, not shore delivery.
    milliseconds. Notice how observation 1 overtakes observation 0 ashore even
    though both services issue request ID 1.
 
-Follow the first two handoffs in the CSV trace of ``WeightedEnergy``: at
-``64 s``, all three bearers are ready (mask ``7``) and the gateway hands
-sequence ``0`` to SAT. When sequence ``1`` arrives while SAT is still busy, the
-readiness mask drops from ``7`` to ``3`` (UDP + TER only), so TER carries the
-newer observation ashore at ``66.053 s``—thirty seconds *before* sequence ``0``
-finishes crossing SAT at ``96.421 s``. Because SAT and TER maintain independent
-request counters, both assign **request ID 1**; joining solely on request ID
-would scramble the two records. Always join on ``(bearer, requestId)`` for
-service completion and ``(sourceId, sequence)`` for shore delivery. All four
-observations arrive by the end of the run.
+Follow source 42 in ``WeightedEnergy.csv``. The time scale is
+``scale_exp = -12``, so divide ``time_ticks`` by a trillion for seconds.
+
+1. At **64 s**, the gateway chooses satellite service for sequence 0.
+   The readiness mask is 7. The satellite socket assigns request ID 1.
+2. At **66.001 s**, sequence 1 finds the satellite busy. The mask is
+   now 3, leaving UDP and terrestrial VDE. The gateway chooses terrestrial
+   VDE. Its socket also assigns request ID 1.
+3. At **66.053 s**, shore receives sequence 1. The terrestrial service
+   reports completion later, at **66.266 s**.
+4. At **96.421 s**, shore finally receives sequence 0. By then sequences
+   2 and 3 have also arrived. Count all four deliveries, but keep
+   sequence 3 on the display because it has the latest creation time.
+
+To match ``handoff`` with ``completion``, use ``(bearer, request_id)``
+within the socket's lifetime. To find the corresponding ``receipt``,
+use ``(source_id, sequence)``. A request ID alone would pair two
+different readings. If you collect these events directly, copy the
+fields you need while the signal is being delivered.
 
 Forward through an underwater relay and store between contacts
 --------------------------------------------------------------
@@ -267,21 +291,26 @@ standard queue admission and expiry rules. In ``showcases/scheduledobservation``
 compare ``DbrLive``, ``NoRelay``, and ``NoFix`` across the same four source
 observations.
 
-Finally, when the surface link itself is intermittent, add
-``MaritimeDtnGateway`` (:ned:`MarineDtnMultiBearerGateway`, supporting legacy,
-``exactRecordSelection``, and ``adaptive`` bearer policies across UDP,
-VDE-TER, and BPv7 DTN) and ``MaritimeDtnSink`` (:ned:`MarineDtnObservationSink`).
-Match ``dtnProducerId`` and ``dtnDestination`` to your local bundle agent and
-shore EID, and remember that ``maxDtnAduBytes`` includes the 23-byte
-observation header.
+If the link to shore opens only occasionally, use
+:ned:`MarineDtnMultiBearerGateway` with :ned:`MarineDtnObservationSink`.
+The gateway supports legacy preferences and adaptive ranking. For
+the adaptive case, follow Step 4 of the
+:doc:`tutorial </tutorials/maritime/doc/index>`. Alongside the UDP
+and VDE-TER estimates, configure the probability, delay and energy
+for delivery through the Bundle Protocol.
 
-.. warning:: Common Pitfall — Local Handoff Does Not Equal Shore Delivery
+Set a positive ``maxRecordAge`` and an explicit ``egressIpv4Mtu``.
+Match ``dtnProducerId`` to the local bundle producer and ``dtnDestination``
+to the shore service's endpoint ID. Include the 23-byte observation
+header in ``maxDtnAduBytes``.
 
-   Always track local admission counters (``dtnHandoff``, ``dtnAdmitted``,
-   ``vdeSubmitted``) separately from remote shore sink counters (``unique``,
-   ``expiredAtDestination``). A bundle can enter the local
-   store on the buoy and still expire before the next contact opens or fail
-   destination freshness checks ashore.
+.. tip::
+
+   Follow one record through three events. At ``dtnHandoff`` the gateway
+   asks the local agent to store it. At ``dtnAdmitted`` the agent accepts
+   it. Check ``unique`` and ``expiredAtDestination`` at shore to find
+   out whether it arrived in time. A record can expire while waiting
+   for the next contact.
 
 In ``showcases/scheduledobservation``, sequence ``1`` from source ``42`` is
 generated on the seabed at ``4.430 s``, arrives at the surface gateway around

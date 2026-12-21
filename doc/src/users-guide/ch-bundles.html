@@ -414,11 +414,11 @@
 <span id="ug-cha-bundles"></span><h1>Delay-tolerant bundle delivery<a class="headerlink" href="#delay-tolerant-bundle-delivery" title="Link to this heading">¶</a></h1>
 <p>A mooring creates a reading at 1 s. A survey vessel collects it at 5 s
 and reaches coastal radio coverage at 25 s. By then the vessel has
-left the mooring behind. Where does the reading spend those 20 seconds?</p>
+left the mooring behind. Can it still deliver the reading?</p>
 <p>The vessel stores the reading and carries it to the next <strong>contact</strong>,
-a time interval when it can send data to another node. The reading’s
-lifetime starts at creation. With a 15 s lifetime it expires at 16 s,
-while the vessel is still at sea.</p>
+a time interval when it can send data to another node. The vessel waits
+20 s, but the reading is already <strong>24 s old</strong> when that contact opens.
+A 15 s lifetime would be too short.</p>
 <p><strong>Delay-Tolerant Networking (DTN)</strong> and the <strong>Bundle Protocol Version 7 (BPv7,
 RFC 9171)</strong> use <strong>store-carry-forward</strong> delivery. Each bundle carries a
 destination endpoint ID (EID), a creation timestamp and a lifetime.
@@ -448,27 +448,22 @@ counts, expired records, and retained storage bytes at each node.</p>
 <span class="na">*.sensor.app[0].contacts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"0 5 10"</span>
 </pre></div>
 </div>
-<p>Each line plays a distinct architectural role:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">routes</span></code> maps the final application destination EID (<code class="docutils literal notranslate"><span class="pre">dtn://sink/app</span></code>) to
-local peer index <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">peers</span></code> binds peer index <code class="docutils literal notranslate"><span class="pre">0</span></code> to a concrete convergence-layer endpoint:
-the relay’s <code class="docutils literal notranslate"><span class="pre">ppp0</span></code> address, UDP port <code class="docutils literal notranslate"><span class="pre">9020</span></code>, and a 93-byte IPv4 payload
-budget.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">contacts</span></code> opens a transmission window to peer <code class="docutils literal notranslate"><span class="pre">0</span></code> from <code class="docutils literal notranslate"><span class="pre">5</span> <span class="pre">s</span></code> to
-<code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">s</span></code>.</p></li>
-</ul>
-<p>In this scenario, a 59-byte encoded bundle plus 28 bytes of UDP (8 B) and IPv4
-(20 B) headers totals 87 bytes, fitting cleanly within the 93-byte IP budget
-(remember to add PPP framing overhead separately when computing wire
-serialization time).</p>
-<p>In <code class="docutils literal notranslate"><span class="pre">Expired</span></code>, the source creates a bundle at <code class="docutils literal notranslate"><span class="pre">1.000</span> <span class="pre">s</span></code> with a lifetime of
-<code class="docutils literal notranslate"><span class="pre">15,000</span> <span class="pre">ms</span></code>. Because age is checked in whole milliseconds, the bundle’s age
-equals its lifetime at <code class="docutils literal notranslate"><span class="pre">16.000</span> <span class="pre">s</span></code> and it first expires at <code class="docutils literal notranslate"><span class="pre">16.001</span> <span class="pre">s</span></code>—well
-before the relay’s second contact opens at <code class="docutils literal notranslate"><span class="pre">25</span> <span class="pre">s</span></code>. Notice that if both the
-source and the relay retain copies, the <em>same</em> logical bundle can expire in
-multiple stores; always count distinct application identities at the sink when
-measuring delivery ratio.</p>
+<p>Read the three settings together. Peer <code class="docutils literal notranslate"><span class="pre">0</span></code> is the relay’s <code class="docutils literal notranslate"><span class="pre">ppp0</span></code>
+address on UDP port <code class="docutils literal notranslate"><span class="pre">9020</span></code>. The route sends bundles for
+<code class="docutils literal notranslate"><span class="pre">dtn://sink/app</span></code> to that peer. The contact lets the sensor transmit
+to the relay from 5 to 10 s.</p>
+<p><strong>Will the bundle fit?</strong> The last number in <code class="docutils literal notranslate"><span class="pre">peers</span></code>, 93, is the path
+maximum transmission unit (MTU) in bytes. It covers the whole IP
+datagram. The 59-byte bundle needs 8 bytes for UDP and 20 for IPv4,
+so it uses 87 of the 93 bytes. Include PPP framing separately when
+calculating transmission time on the wire.</p>
+<p><strong>Will it last?</strong> In <code class="docutils literal notranslate"><span class="pre">Expired</span></code>, the bundle reaches its 15,000 ms
+lifetime at 16.000 s. ARDORA checks bundle age in whole milliseconds
+and expires the bundle when its age <strong>exceeds</strong> its lifetime. The first
+such instant is <strong>16.001 s</strong>. The second contact opens at 25 s.</p>
+<p>Look for <code class="docutils literal notranslate"><span class="pre">bundle</span> <span class="pre">expiry</span></code> in the event log. Both the sensor and the
+relay expire a copy at 16.001 s. Those two events describe one bundle.
+Count distinct readings at the sink when measuring delivery.</p>
 <figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../../_images/qtenv-dtncollection.png"><img alt="Qtenv canvas of the dtncollection showcase showing sensor, relay, and sink connected across contact-gated links." src="../../../_images/qtenv-dtncollection.png" style="width: 72%;" />
 </a>
@@ -481,30 +476,36 @@ submit datagrams during configured contact windows.</span><a class="headerlink" 
 </section>
 <section id="choose-a-forwarding-policy">
 <h2>Choose a forwarding policy<a class="headerlink" href="#choose-a-forwarding-policy" title="Link to this heading">¶</a></h2>
-<p>How should a bundle agent decide whether to spend a scarce contact window?
-<code class="docutils literal notranslate"><span class="pre">showcases/dtncollection</span></code> compares four classic DTN forwarding policies on
-identical workloads—first when the second contact arrives on time, and then
-with the <code class="docutils literal notranslate"><span class="pre">Late</span></code> suffix when the second contact opens <em>after</em> bundle expiry:</p>
+<p>At 5 s the sensor can send a bundle to the relay. The relay’s next
+contact with shore opens at 42 s, after the bundle expires. Would you
+spend the energy on the first transmission?</p>
+<p>Run the four <code class="docutils literal notranslate"><span class="pre">Collection</span></code> configurations in <code class="docutils literal notranslate"><span class="pre">showcases/dtncollection</span></code>,
+then repeat each with the <code class="docutils literal notranslate"><span class="pre">Late</span></code> suffix. These runs use a <strong>40 s</strong>
+lifetime. The bundle starts at 1 s and expires at 41.001 s. The first
+contact stays at 5–10 s. The second moves from 25–30 s to 42–44 s.</p>
 <ul class="simple">
-<li><p><strong>Static forwarding (``CollectionStatic``):</strong> Follows a fixed next-hop table
-without checking whether downstream contacts will open before expiry.</p></li>
-<li><p><strong>Blind / Epidemic replication (``CollectionBlind``):</strong> Replicates bundles
-onto every available outgoing contact, maximizing delivery chances in
-unpredictable networks at the cost of heavy channel and buffer overhead.</p></li>
-<li><p><strong>Spray-and-Wait (``CollectionSpray``):</strong> Attaches a finite replication
-budget (here four credits and two attempts), bounding network load without
-needing a schedule of future contacts.</p></li>
-<li><p><strong>Scheduled / Contact-Plan forwarding (``CollectionScheduled``):</strong> Evaluates
-a directed graph of known future contacts (in the spirit of Contact Graph
-Routing) and checks whether an end-to-end path can deliver the bundle
-<em>before</em> its expiry timestamp.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CollectionStatic</span></code> follows a fixed next hop. The sensor knows when
+it can reach the relay but does not check the relay’s onward contact.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CollectionBlind</span></code> offers a copy at each outgoing opportunity.
+The sensor has only one outgoing peer in this topology.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CollectionSpray</span></code> limits replication with four copy credits and
+up to two attempts. Its transfer includes a 24-byte credit header.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CollectionScheduled</span></code> checks the planned contacts along the route.
+The sensor can decline the first transmission if no route arrives
+before expiry.</p></li>
 </ul>
-<p>When comparing policies, inspect <strong>source submitted bytes</strong> even in runs where
-zero bundles reach shore: in <code class="docutils literal notranslate"><span class="pre">CollectionScheduledLate</span></code>, the source sees from
-the contact plan that the relay’s late contact misses the deadline and avoids
-wasting the first transmission altogether! Keep in mind that each agent plans
-locally and cannot reserve capacity on another node, so multiple senders can
-still contend for the same attractive contact.</p>
+<p>In run 0, the receiver’s agent reports <code class="docutils literal notranslate"><span class="pre">delivered</span> <span class="pre">=</span> <span class="pre">1</span></code> for every
+on-time case and <code class="docutils literal notranslate"><span class="pre">delivered</span> <span class="pre">=</span> <span class="pre">0</span></code> for every late case. Did all four
+policies make the same decision?</p>
+<p>Check <code class="docutils literal notranslate"><span class="pre">submittedBytes</span></code> on <code class="docutils literal notranslate"><span class="pre">sensor.app[0].cla</span></code> in the <strong>late</strong> runs.
+Static and blind forwarding each submit 59 bytes. Spray submits
+83 bytes including its credit header. Scheduled forwarding submits
+<strong>zero bytes</strong>. Only the scheduled policy uses the second contact’s
+timing to avoid the first transmission. These counts exclude UDP, IP
+and link headers.</p>
+<p>The plan predicts an opportunity. It does not reserve capacity at
+the relay. With several sources, their bundles can still compete
+for the same contact.</p>
 </section>
 <section id="scheduled-bundle-forwarding-with-a-contact-plan">
 <h2>Scheduled bundle forwarding with a contact plan<a class="headerlink" href="#scheduled-bundle-forwarding-with-a-contact-plan" title="Link to this heading">¶</a></h2>
@@ -544,26 +545,31 @@ replication, static deletion, and residence limits disabled.</p></li>
 </section>
 <section id="bound-storage-fragmentation-and-status-reports">
 <h2>Bound storage, fragmentation, and status reports<a class="headerlink" href="#bound-storage-fragmentation-and-status-reports" title="Link to this heading">¶</a></h2>
-<p><a class="reference external" href="../../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> enforces storage caps along two independent axes:
-<code class="docutils literal notranslate"><span class="pre">maxRecords</span></code> (bundle count) and <code class="docutils literal notranslate"><span class="pre">maxStoredBytes</span></code> (total memory). A burst of
-tiny sensor readings can exhaust <code class="docutils literal notranslate"><span class="pre">maxRecords</span></code> long before filling
-<code class="docutils literal notranslate"><span class="pre">maxStoredBytes</span></code>. Duplicate-suppression history is bounded separately by
-<code class="docutils literal notranslate"><span class="pre">maxTombstones</span></code>. A local <strong>residence limit</strong> caps how long a bundle may sit
-at a specific relay without altering the global bundle lifetime seen
-downstream.</p>
-<p>For static UDP forwarding, <code class="docutils literal notranslate"><span class="pre">deleteOnNoKnownRoute</span></code> and
-<code class="docutils literal notranslate"><span class="pre">deleteOnNoTimelyContact</span></code> let you distinguish a missing next hop from a
-contact that opens too late. Optional BPv7 <strong>status reports</strong> (reception,
-forwarding, delivery, and deletion) must be both enabled as agent capabilities
-and requested by the bundle producer—and remember that a generated status
-report is itself a bundle that requires a return route home.</p>
-<p>When links have small MTUs, enable <strong>bundle fragmentation</strong> via
-<code class="docutils literal notranslate"><span class="pre">fragmentPayloadBytes</span></code> at the sender and size <code class="docutils literal notranslate"><span class="pre">maxReassemblyBytes</span></code> at the
-destination to hold the full original application data unit (ADU). Always
-budget separately for each encoded fragment on the wire and the reassembled ADU
-at the receiver. Fragment forwarding, refragmentation, Hop Count, and Previous
-Node blocks carry profile-specific options—start from a verified whole-bundle
-setup and toggle one feature at a time.</p>
+<p>If <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> refuses a new bundle, check which
+resource ran out.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">maxRecords</span></code> limits the number of live bundles. A burst of small
+readings can reach this limit with space left for more bytes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxStoredBytes</span></code> limits the serialized bundle bytes in storage.
+A few large bundles can fill that space.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maxTombstones</span></code> limits the identities retained for duplicate checks.
+This includes both live bundles and retired ones whose identities
+the agent still remembers.</p></li>
+</ul>
+<p>A local <strong>residence limit</strong> bounds the time a bundle can spend at one
+relay. It leaves the lifetime encoded in the bundle unchanged. For
+static UDP forwarding, use <code class="docutils literal notranslate"><span class="pre">deleteOnNoKnownRoute</span></code> for a missing next
+hop and <code class="docutils literal notranslate"><span class="pre">deleteOnNoTimelyContact</span></code> for a contact that opens too late.</p>
+<p>To trace reception, forwarding, delivery or deletion, enable the
+corresponding status report at the agent and request it at the producer.
+Each report travels as a bundle. If no report comes back, check the
+return route before concluding that the original transfer failed.</p>
+<p>For small path MTUs, start with a working whole-bundle transfer.
+Set <code class="docutils literal notranslate"><span class="pre">fragmentPayloadBytes</span></code> at the sender and check that each fragment
+fits after encoding. At the destination, <code class="docutils literal notranslate"><span class="pre">maxReassemblyBytes</span></code> must
+accommodate the <strong>entire</strong> original application data unit (ADU).
+Check profile support before adding refragmentation, Hop Count or
+Previous Node blocks.</p>
 </section>
 <section id="reliable-convergence-over-tcp-tcpclv4">
 <h2>Reliable convergence over TCP (TCPCLv4)<a class="headerlink" href="#reliable-convergence-over-tcp-tcpclv4" title="Link to this heading">¶</a></h2>

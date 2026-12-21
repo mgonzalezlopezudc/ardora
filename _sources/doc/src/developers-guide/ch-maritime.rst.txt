@@ -8,15 +8,16 @@ Extending maritime models
    :width: 128px
    :alt: ARDORA
 
-Suppose a ship logs a successful transmission and the coast station
-records nothing. Which module should you change? Start by finding the
-event behind each log entry. The application requests a transmission,
-the medium access control (MAC) layer schedules it and the radio sends
-the frame. Only the receiver can tell you whether it decoded the frame.
+A shore station reports success while its radio is still sending the
+frame. Is that a bug? In the AIS binary broadcast example, the callback
+tells the application that the station accepted the transmission. The
+ship can only decode the message after the last bit arrives.
 
-When you extend a model, keep those events distinguishable in the trace.
-The same principle applies at a relay deciding whether to forward a
-packet and at a gateway waiting for a connection to shore.
+Before changing a module, identify the event it owns. The application
+requests a transmission, the medium access control (MAC) layer schedules
+it and the radio sends the frame. Follow the
+:doc:`Message 8 example <ch-maritime-radio>` to see all three events
+and the receiver's log.
 
 .. figure:: maritime/owners.svg
    :width: 100%
@@ -37,10 +38,15 @@ packet and at a gateway waiting for a connection to shore.
 Locate the change
 -----------------
 
-Paths below are relative to ``src/ardora``. Start with the NED compound module
-to find the connected instances. Follow the gates or signals into the
-corresponding implementation. A parameter on an example network may simply
-choose which submodules exist.
+Paths in this guide are relative to ``src/ardora`` unless they start
+at the repository root, as examples and tests do. Open the network's
+NED definition first to see which modules the configuration creates.
+Then follow the gate connection or signal subscription into C++.
+
+For example, to change a ship's reported position, start with
+``AisReporting.cc``. To change when that report goes on air, follow
+the request to the MAC. The table shows which behavior to check
+alongside each change.
 
 .. list-table::
    :header-rows: 1
@@ -94,12 +100,18 @@ read the sections on packets, tags and sockets in the
 Verify the event at both ends
 -----------------------------
 
-Start from one deterministic configuration. Record the submitting module,
-identity, simulation time and outcome. At the receiver record the same
-logical identity and the time when the application can use it. Changing a
-packet name or constructing a new UDP datagram should leave that correlation
-intact. A request ID can repeat on another socket. A simulation message ID
-can change at an application boundary.
+Run one deterministic case and record the module, simulation time,
+identifier and outcome at each step. Choose an identifier that survives
+the journey you are testing.
+
+* For a local request, pair its ID with the socket that issued it.
+  Two sockets can both issue request 1.
+* For a reading forwarded through a gateway, follow
+  ``(sourceId, sequence)``. The gateway can create a new UDP packet
+  with a different simulation message ID for the same reading.
+* At the destination, record when the application can use the data.
+  This lets you measure how much time passed after the sender
+  reported success.
 
 After building both release libraries, run these two protocol checks
 from the ARDORA root with the simulation environments loaded.
@@ -108,9 +120,15 @@ from the ARDORA root with the simulation environments loaded.
 
    tests/run-test tests/protocol/dtn/BundleTcpSession.test tests/protocol/janus/JanusPerReception.test
 
-Each selected test runs several scenarios. The JANUS fixture checks seven
-reception cases. The TCPCL fixture checks 18 session cases. Two passing test
-files therefore describe 25 scenarios, not 25 independent measurements of one
-traffic condition. For new behavior, include a case where the event should
-occur, one where it must be absent and one boundary case such as completion
-exactly at expiry.
+The runner executes two test files covering 25 scenarios. The JANUS
+file checks seven reception cases and the TCP convergence layer
+(TCPCL) file checks 18 session cases. Each scenario exercises a
+different condition. To estimate variability under one condition,
+repeat that condition with independent seeds.
+
+For a new deadline rule, test an arrival just before the deadline,
+one exactly at the deadline and one just after it. State which cases
+should succeed. For instance, an observation at its maximum age has
+already expired. A bundle whose whole-millisecond age equals its
+lifetime remains valid until the next millisecond. See
+:doc:`ch-maritime-delivery` for the conversion between those clocks.

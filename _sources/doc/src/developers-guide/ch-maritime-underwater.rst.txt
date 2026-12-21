@@ -1,29 +1,32 @@
 Underwater radios, motion and forwarding
 ========================================
 
-When a packet disappears underwater, first find the last event that actually
-took place. Did a signal arrive? Did the receiver attempt it? Did the relay
-have a usable estimate when it had to transmit? These events belong to
-distinct modules. Extending one of them should leave useful evidence at the
-other two.
+A relay stays silent after a transmission. Did the signal reach it?
+Did its radio try to decode the frame? If decoding succeeded, did
+the relay still have a valid depth estimate when its timer fired?
+Follow those events in order. A forwarding trace alone cannot explain
+a loss at the receiver.
 
-Keep propagation and attenuation consistent
--------------------------------------------
+Use the same channel data for delay and gain
+--------------------------------------------
 
-Under ``physicallayer/wireless/acoustic`` the analytical model separates
-propagation time, frequency-dependent loss and background noise. The
-dimensional analog model can evaluate attenuation at the center frequency or
-approximate it over the band. Its ``approximateAttenuation()`` hook receives
-the path loss object and attenuation function. An imported channel can use
-its own gain curve to integrate each cell.
+Suppose a packet leaves at 9.95 s, takes 0.10 s to travel and arrives
+at 10.05 s. The channel table changes at 10 s. In a replay that holds
+each snapshot until the next one, which row supplies the gain?
 
-In ``acousticimport``, :ned:`AcousticChannelData` reads the dataset and binds
-endpoint IDs to radios. Trace a packet through
-:ned:`ImportedAcousticPropagation`, :ned:`ImportedAcousticPathLoss` and
-:ned:`ImportedAcousticMediumAnalogModel`. Use the same ordered pair and
-departure snapshot for delay and gain. For a packet leaving just before a
-snapshot change, a lookup made at arrival could combine two different channel
-states.
+Use the row in effect at **9.95 s** for both delay and gain. Looking
+up gain at arrival would mix two channel states. In
+``physicallayer/wireless/acousticimport``, follow the same transmitter
+and receiver, in that order, through three steps.
+
+1. :ned:`AcousticChannelData` binds dataset endpoint IDs to radios.
+2. :ned:`ImportedAcousticPropagation` calculates when the signal arrives.
+   :ned:`ImportedAcousticPathLoss` provides the gain samples for the path.
+3. In :ned:`ImportedAcousticMediumAnalogModel`, inspect
+   ``computeReceptionPower()``. Center-frequency mode delegates to INET.
+   In frequency-resolved mode, ARDORA divides the signal band into ten
+   cells and integrates the gain curve within each cell. A narrow dip
+   between cell edges can therefore affect the received power.
 
 When adding an importer, convert the external format offline. Verify the
 manifest, coordinates, time bounds, direction and frequency support before
@@ -45,9 +48,10 @@ interior point.
 Commit a stochastic decision once
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-An observer might query a signal repeatedly while it is in flight. A random
-draw in a query makes the outcome depend on who is watching. The paired
-:ned:`AcousticPerMedium` and :ned:`AcousticPerReceiver` prevent that dependency.
+Imagine that adding a listener changes which packets arrive. Check
+whether reading a reception result draws a new random number.
+:ned:`AcousticPerMedium` and :ned:`AcousticPerReceiver` make one decision
+for a given radio and transmission. Every observer sees that decision.
 
 1. The medium authorizes the whole-signal decision for the receiving
    radio and transmission. Its public getters require an existing
@@ -63,9 +67,10 @@ draw in a query makes the outcome depend on who is watching. The paired
 
 Run ``AcousticPerReceiver_1.test``, ``ImportedAcousticPer_1.test`` and
 ``tests/protocol/janus/JanusPerReception.test`` when changing this path.
-Check draw count and the reservation consequence alongside delivery. A JANUS
-message that is lost can change later access even after the interfering
-signal has ended.
+Check the number of random draws and the next access decision as
+well as the delivery count. For example, a JANUS receiver that misses
+a repeat announcement also misses the reservation. It may transmit
+during the repeat even though the original interference has ended.
 
 For a new profile begin at :ned:`AcousticPerRadio`. Its
 :ned:`AcousticPerTransmitter` and receiver must agree on the service length and

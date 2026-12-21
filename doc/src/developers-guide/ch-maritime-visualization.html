@@ -412,11 +412,14 @@
         <article role="main" id="furo-main-content">
           <section id="rendering-a-maritime-survey">
 <h1>Rendering a maritime survey<a class="headerlink" href="#rendering-a-maritime-survey" title="Link to this heading">¶</a></h1>
-<p>A single Qtenv frame may cover several changes in vehicle position.
-Conversely, an orbit or a zoom can redraw the same simulated instant
-many times. To preserve the path in both cases, sample the model when
-it emits a signal and draw from the saved data. See <a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a>
-for the NED parameters. Here we trace how they affect the scene.</p>
+<p>Pause a survey in Qtenv and orbit the camera. The vehicle’s trail
+should keep the same points through every redraw. Now run the
+simulation fast enough for the vehicle to turn between two frames.
+The trail should still show the turn.</p>
+<p>Both checks depend on one design choice. Record positions when the
+mobility model emits a signal and draw from those saved positions
+when Qtenv refreshes the view. See <a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a> for
+the parameters that control the 3D scene.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/survey-rendering.svg"><img alt="Mobility signals feed tracks shared by both renderers. Radio signals feed waves used only by the OSG renderer." src="../../../_images/survey-rendering.svg" style="width: 100%;" />
 </a>
@@ -497,11 +500,18 @@ the view retains its previous transform.</p>
 </section>
 <section id="connect-senders-and-receivers-on-the-canvas">
 <h2>Connect senders and receivers on the canvas<a class="headerlink" href="#connect-senders-and-receivers-on-the-canvas" title="Link to this heading">¶</a></h2>
-<p>In <code class="docutils literal notranslate"><span class="pre">MaritimeCanvasVisualizer::receiveSignal()</span></code>, application mode pairs
-<code class="docutils literal notranslate"><span class="pre">packetSent</span></code> and <code class="docutils literal notranslate"><span class="pre">packetReceived</span></code> by packet tree ID. Radio mode pairs
-<code class="docutils literal notranslate"><span class="pre">transmissionStarted</span></code> and <code class="docutils literal notranslate"><span class="pre">receptionEnded</span></code> by transmission ID. The
-received frame in the signal details supplies the bit error flag. A
-successful radio reception can precede a destination check at the MAC.</p>
+<p>A radio can receive a frame that the MAC later discards because it
+was addressed to another node. Should the canvas show that exchange?
+The answer depends on which events you pair in
+<code class="docutils literal notranslate"><span class="pre">MaritimeCanvasVisualizer::receiveSignal()</span></code>.</p>
+<ul class="simple">
+<li><p><strong>Application mode</strong> pairs <code class="docutils literal notranslate"><span class="pre">packetSent</span></code> with <code class="docutils literal notranslate"><span class="pre">packetReceived</span></code> by
+packet tree ID. Use it to see which applications received the packet.</p></li>
+<li><p><strong>Radio mode</strong> pairs <code class="docutils literal notranslate"><span class="pre">transmissionStarted</span></code> with <code class="docutils literal notranslate"><span class="pre">receptionEnded</span></code> by
+transmission ID. The received frame in the signal details supplies
+the bit error flag. This mode can show a reception even when the
+destination check later fails.</p></li>
+</ul>
 <p>The sender’s mobility component ID links each submission to a track.
 The history retains the latest sends for multiple receivers. Each
 reception replaces the previous arrow for that directed pair.

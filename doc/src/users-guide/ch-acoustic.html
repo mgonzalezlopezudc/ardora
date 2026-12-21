@@ -453,45 +453,45 @@ interface, matching the point-to-point topology:</p>
 <span class="na">*.radioMedium.backgroundNoise.power</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-100dBm</span>
 </pre></div>
 </div>
-<p>Let us verify the exact airtime budget by hand. Starting from a 72-byte UDP
-payload, each layer adds its own header:</p>
+<p>Why does a 72-byte payload take more than a second to send at
+1,000 bit/s? The modem also sends 8 bytes of UDP header, 20 of IPv4,
+23 of acoustic MAC and 12 of physical header. That adds <strong>63 bytes</strong>
+to every packet in this example.</p>
+<p>The complete frame carries 135 × 8 = 1,080 bits. Sending those bits
+takes 1.080 s. The preamble takes another 0.100 s, bringing the total
+to <strong>1.180 s</strong>. If you reduce the bit rate or increase the payload,
+check that <code class="docutils literal notranslate"><span class="pre">mediumLimitCache.maxTransmissionDuration</span></code> still covers
+the longest frame.</p>
+<section id="what-does-a-second-packet-cost">
+<h3>What does a second packet cost?<a class="headerlink" href="#what-does-a-second-packet-cost" title="Link to this heading">¶</a></h3>
+<p>Suppose the sensor splits its 72 bytes into two 36-byte reports.
+The payload stays the same, but the sensor sends the 63 bytes of
+headers and the preamble twice. Predict how much longer it transmits.</p>
 <ul class="simple">
-<li><p>UDP header: 8 bytes</p></li>
-<li><p>IPv4 header: 20 bytes</p></li>
-<li><p>Acoustic MAC header: 23 bytes</p></li>
-<li><p>Physical header: 12 bytes</p></li>
+<li><p>One packet occupies the transmitter for 1.180 s.</p></li>
+<li><p>Each smaller packet takes (36 + 63) × 8 / 1,000 + 0.100 = 0.892 s.
+Two take 1.784 s, an extra <strong>0.604 s</strong>.</p></li>
 </ul>
-<p>The resulting 135 bytes (<span class="math notranslate nohighlight">\(1{,}080\text{ bits}\)</span>) require
-<span class="math notranslate nohighlight">\(1{,}080 / 1{,}000 = 1.080\text{ s}\)</span> at <span class="math notranslate nohighlight">\(1{,}000\text{ bit/s}\)</span>.
-Adding the <span class="math notranslate nohighlight">\(0.100\text{ s}\)</span> physical preamble gives a total frame
-duration of <span class="math notranslate nohighlight">\(T_{\text{tx}} = 1.180\text{ s}\)</span>. Over an idle 150 m path
-(<span class="math notranslate nohighlight">\(T_{\text{prop}} = 0.100\text{ s}\)</span>), a packet starting at <code class="docutils literal notranslate"><span class="pre">1.000</span> <span class="pre">s</span></code>
-finishes arriving at <code class="docutils literal notranslate"><span class="pre">2.280</span> <span class="pre">s</span></code>. Whenever you lower the bit rate or enlarge
-the payload, verify that <code class="docutils literal notranslate"><span class="pre">mediumLimitCache.maxTransmissionDuration</span></code> still
-exceeds your longest frame—otherwise the medium’s spatial/temporal cache will
-warn or reject the transmission.</p>
-<section id="electrical-energy-accounting">
-<h3>Electrical energy accounting<a class="headerlink" href="#electrical-energy-accounting" title="Link to this heading">¶</a></h3>
-<p>A battery powers the modem even while it listens. To measure that cost
-separately from the cost of sending data, run <code class="docutils literal notranslate"><span class="pre">Listening</span></code>, <code class="docutils literal notranslate"><span class="pre">OneReport</span></code> and
-<code class="docutils literal notranslate"><span class="pre">TwoReports</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticenergy</span></code>. All three configurations span a
-5-second observation window, and the last two deliver the exact same 72 useful
-bytes—either in one packet or split across two:</p>
-<ul class="simple">
-<li><p><strong>Listening only:</strong> 5.0 s at <span class="math notranslate nohighlight">\(0.1\text{ W}\)</span> consumes <strong>0.5000 J</strong>.</p></li>
-<li><p><strong>OneReport:</strong> Replacing 1.18 s of <span class="math notranslate nohighlight">\(0.1\text{ W}\)</span> listening with
-<span class="math notranslate nohighlight">\(1.0\text{ W}\)</span> transmission adds <span class="math notranslate nohighlight">\(1.18 \times (1.0 - 0.1) = 1.062\text{ J}\)</span>,
-bringing the total to <strong>1.5620 J</strong>.</p></li>
-<li><p><strong>TwoReports:</strong> Splitting the 72 bytes into two packets pays the full
-preamble, PHY, MAC, IPv4, and UDP overhead <em>twice</em>, pushing consumption to
-<strong>2.1056 J</strong>.</p></li>
-</ul>
-<p>In general, compute electrical energy by integrating the transceiver’s
-state-dependent electrical power over time,
+<p>Run <code class="docutils literal notranslate"><span class="pre">Listening</span></code>, <code class="docutils literal notranslate"><span class="pre">OneReport</span></code> and <code class="docutils literal notranslate"><span class="pre">TwoReports</span></code> in
+<code class="docutils literal notranslate"><span class="pre">showcases/acousticenergy</span></code>. The sensor draws 0.1 W while listening
+and 1.0 W while transmitting. Each second of transmission replaces
+one second of listening, adding 0.9 J to the listening baseline.</p>
+<ol class="arabic simple">
+<li><p>In <code class="docutils literal notranslate"><span class="pre">Listening</span></code>, the sensor uses 5 × 0.1 = <strong>0.5000 J</strong>.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">OneReport</span></code>, it uses 0.5000 + 1.180 × 0.9 = <strong>1.5620 J</strong>.</p></li>
+<li><p>In <code class="docutils literal notranslate"><span class="pre">TwoReports</span></code>, it uses 0.5000 + 1.784 × 0.9 = <strong>2.1056 J</strong>.
+Splitting the report costs the sensor <strong>0.5436 J</strong> in this setup.</p></li>
+</ol>
+<p>Check <code class="docutils literal notranslate"><span class="pre">powerConsumption:timeavg</span></code> on <code class="docutils literal notranslate"><span class="pre">sensor.energyStorage</span></code>. Multiply
+the mean power by the 5 s run length. For example, <code class="docutils literal notranslate"><span class="pre">OneReport</span></code>
+records 0.3124 W, giving 1.5620 J. The last recorded battery sample
+can precede the end of the run and miss part of the final listening
+interval.</p>
+<p>For a modem that also receives data, include each state it visits.
+For three states the calculation is
 <span class="math notranslate nohighlight">\(E = P_{\text{tx}} T_{\text{tx}} + P_{\text{rx}} T_{\text{rx}} + P_{\text{idle}} T_{\text{idle}}\)</span>.
-Never substitute the radio’s acoustic propagation transmit power for battery
-draw: doing so ignores modem electronics efficiency and the dominant cost of
-continuous idle listening.</p>
+Use the electrical power drawn by the modem. The acoustic power
+emitted into the water describes the signal reaching other nodes.</p>
 </section>
 </section>
 <section id="physics-of-underwater-acoustic-channels">
@@ -613,24 +613,24 @@ plugging in your own sea-trial table.</p>
 </section>
 <section id="point-an-underwater-optical-link">
 <h2>Point an underwater optical link<a class="headerlink" href="#point-an-underwater-optical-link" title="Link to this heading">¶</a></h2>
-<p>When an autonomous underwater vehicle (AUV) hovers within a few meters of a
-seabed node, an underwater optical wireless link can deliver megabits per
-second at a fraction of the acoustic energy per bit—provided the beam is
-accurately aimed and the water is clear enough.</p>
-<p>Optical attenuation in seawater follows the <strong>Beer–Lambert law</strong>, where
-absorption and scattering combine into a single beam extinction coefficient
-<span class="math notranslate nohighlight">\(c\)</span> (in <span class="math notranslate nohighlight">\(\text{m}^{-1}\)</span>):</p>
+<p>A vehicle is 10 m from a sensor and the optical receiver reports
+nothing. Check two things before increasing transmit power. How much
+light survives the trip through the water? Is the receiver facing
+the source?</p>
+<p>The Beer–Lambert law describes the first effect. The extinction
+coefficient <span class="math notranslate nohighlight">\(c\)</span> combines absorption and scattering. Here
+<span class="math notranslate nohighlight">\(c\)</span> is measured in inverse meters and <span class="math notranslate nohighlight">\(d\)</span> is the distance
+in meters.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[P_{\text{rx}}(d) \propto P_{\text{tx}}\,e^{-c d}
 \quad\Longleftrightarrow\quad
 L_{\text{ext,dB}}(d) = 10\log_{10}\!\left(e^{c d}\right) \approx 4.343\,c\,d\]</div>
 </div>
-<p>Because extinction grows linearly in decibels with distance, optical links are
-dramatically sensitive to water clarity: clear ocean water
-(<span class="math notranslate nohighlight">\(c \approx 0.15\text{ m}^{-1}\)</span>) loses about 6.5 dB over 10 m, whereas
-turbid harbor water (<span class="math notranslate nohighlight">\(c \approx 1.2\text{ m}^{-1}\)</span>) loses more than 52 dB
-over the same 10 m.</p>
+<p>Try two values at 10 m. With <span class="math notranslate nohighlight">\(c = 0.15\text{ m}^{-1}\)</span>,
+extinction costs about 6.5 dB. With <span class="math notranslate nohighlight">\(c = 1.2\text{ m}^{-1}\)</span>,
+it costs about 52.1 dB. These examples isolate water clarity. They
+exclude the effect of beam spread and receiver orientation.</p>
 <figure class="align-default" id="id3">
 <a class="reference internal image-reference" href="../../../_images/optical-attenuation.svg"><img alt="Beer-Lambert extinction loss in decibels versus distance for pure ocean, clear ocean, coastal, and turbid harbor water." src="../../../_images/optical-attenuation.svg" style="width: 100%;" />
 </a>
@@ -640,9 +640,9 @@ types. Beyond a few tens of meters—or a few meters in turbid water—optical
 loss overtakes any practical link margin.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Geometry is equally unforgiving. A transmitter with beam half-angle
-<span class="math notranslate nohighlight">\(\theta\)</span> illuminates a circular footprint of radius
-<span class="math notranslate nohighlight">\(r = d \tan\theta\)</span> at distance <span class="math notranslate nohighlight">\(d\)</span>:</p>
+<p>Now check alignment. At an axial distance <span class="math notranslate nohighlight">\(d\)</span> along the beam,
+a transmitter with half-angle <span class="math notranslate nohighlight">\(\theta\)</span> illuminates a circle
+of radius <span class="math notranslate nohighlight">\(r = d\tan\theta\)</span> in the plane perpendicular to the beam.</p>
 <figure class="align-default" id="id4">
 <a class="reference internal image-reference" href="../../../_images/beam.svg"><img alt="A receiver inside the transmitter beam can still face away from the source." src="../../../_images/beam.svg" style="width: 100%;" />
 </a>
@@ -780,7 +780,7 @@ signaling service.</p>
             <ul>
 <li><a class="reference internal" href="#">Acoustic and optical links</a><ul>
 <li><a class="reference internal" href="#assemble-a-packet-level-acoustic-link">Assemble a packet-level acoustic link</a><ul>
-<li><a class="reference internal" href="#electrical-energy-accounting">Electrical energy accounting</a></li>
+<li><a class="reference internal" href="#what-does-a-second-packet-cost">What does a second packet cost?</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#physics-of-underwater-acoustic-channels">Physics of underwater acoustic channels</a></li>

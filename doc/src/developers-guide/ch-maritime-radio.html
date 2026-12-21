@@ -412,12 +412,25 @@
         <article role="main" id="furo-main-content">
           <section id="ais-and-vdes-applications">
 <h1>AIS and VDES applications<a class="headerlink" href="#ais-and-vdes-applications" title="Link to this heading">¶</a></h1>
-<p>Adding an application that sends binary data should not require a new slot
-scheduler. Start with <code class="docutils literal notranslate"><span class="pre">applications/ais/AisBinaryBroadcastApp.cc</span></code> and
-follow one Message 8 to a receiving vessel. The example uses an application
-socket, a typed service request and the station’s existing MAC.</p>
-<section id="follow-a-position-report-first">
-<h2>Follow a position report first<a class="headerlink" href="#follow-a-position-report-first" title="Link to this heading">¶</a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">examples/ais</span></code>, run <code class="docutils literal notranslate"><span class="pre">BinaryBroadcastFatdma</span></code> with run number 0
+and <code class="docutils literal notranslate"><span class="pre">--cmdenv-express-mode=false</span></code>. The shore station broadcasts
+100 bytes in an Automatic Identification System (AIS) Message 8.
+Find these events in the log.</p>
+<ol class="arabic simple">
+<li><p>At <strong>121 s</strong>, <code class="docutils literal notranslate"><span class="pre">shore.app</span></code> logs <code class="docutils literal notranslate"><span class="pre">Submitted</span> <span class="pre">Message</span> <span class="pre">8</span> <span class="pre">request</span> <span class="pre">1</span></code>.
+The application has asked the station to send data.</p></li>
+<li><p>At <strong>121.653333 s</strong>, the radio starts transmitting and the application
+logs <code class="docutils literal notranslate"><span class="pre">Message</span> <span class="pre">8</span> <span class="pre">request</span> <span class="pre">1</span> <span class="pre">result</span> <span class="pre">0</span></code>. The local request succeeded.</p></li>
+<li><p>At <strong>121.749167 s</strong>, the shore radio finishes transmitting.</p></li>
+<li><p>At <strong>121.749171 s</strong>, <code class="docutils literal notranslate"><span class="pre">ship[0].app</span></code> logs <code class="docutils literal notranslate"><span class="pre">Received</span> <span class="pre">Message</span> <span class="pre">8</span></code>.</p></li>
+</ol>
+<p>Most of the wait came before transmission. The burst itself took
+about 96 ms. Only a few microseconds separated the end of transmission
+from reception at the ship. To change the payload, follow the
+application code below. To change that initial wait, inspect the
+station’s slot choices.</p>
+<section id="how-the-station-builds-and-schedules-reports">
+<h2>How the station builds and schedules reports<a class="headerlink" href="#how-the-station-builds-and-schedules-reports" title="Link to this heading">¶</a></h2>
 <p>Open <code class="docutils literal notranslate"><span class="pre">node/ais/AisVessel.ned</span></code> and locate the mobility, reporting, MAC and
 radio port submodules. <code class="docutils literal notranslate"><span class="pre">AisReporting::getMotion()</span></code> reads navigation state.
 <code class="docutils literal notranslate"><span class="pre">makeReport()</span></code> constructs an AIS message using the report type and
@@ -425,10 +438,10 @@ communication state supplied by the MAC. The station can use a separate
 antenna mobility provider for propagation. Substituting antenna motion for
 navigation motion would silently change the reported position.</p>
 <p><a class="reference external" href="../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> plans reports and maintains a local <code class="docutils literal notranslate"><span class="pre">AisSlotMap</span></code>. The receiving
-station has its own map populated from what it can hear. A new scheduling
-policy should be exercised with two transmitters that have different views of
-the same receiving station. A shared, omniscient slot table would remove
-precisely the collisions the harbor examples measure.</p>
+station has its own map populated from what it can hear. To test a scheduling change, place two
+ships within range of the coast station but outside each other’s range.
+Both can choose the same slot because neither heard the other’s
+reservation. A shared slot map would hide that collision.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">linklayer/ais</span></code>, <code class="docutils literal notranslate"><span class="pre">AisMessage.msg</span></code> defines typed chunks.
 <code class="docutils literal notranslate"><span class="pre">AisMessageSerializer</span></code> encodes the logical payload. <code class="docutils literal notranslate"><span class="pre">AisFrameCodec</span></code>
 handles framing, including stuffing and the frame check. Test a new field
@@ -443,25 +456,30 @@ Follow the center frequency of the chain that actually decoded the frame.
 Retuning the other chain later should have no effect on a stored reception.
 <code class="docutils literal notranslate"><span class="pre">AisSocket::processMessage()</span></code> obtains the frequency from the received
 packet’s <code class="docutils literal notranslate"><span class="pre">SignalBandInd</span></code> tag.</p>
-<p>The radio medium operates on scalar signals. When inspecting a
-<code class="docutils literal notranslate"><span class="pre">WirelessSignal</span></code>, the listening and arrival objects can be exposed through
-interface pointers. Preserve the descriptor conversions in
-<code class="docutils literal notranslate"><span class="pre">BandListening.msg</span></code> and <code class="docutils literal notranslate"><span class="pre">Arrival.msg</span></code> when changing those types. Open a
-received burst in Qtenv and compare the encoded bit length with the decoded
-AIS payload length.</p>
+<p>Compare the encoded burst length with the application payload length.
+The burst includes framing, so the two lengths can differ. If Qtenv
+cannot expand a listening or arrival object through an interface
+pointer, use the radio events in the log for timing and the received
+packet’s tag for frequency. See <a class="reference internal" href="../../../COMPATIBILITY.html"><span class="doc">Using ARDORA with upstream INET</span></a> for the Qtenv
+inspection limitation.</p>
 </section>
 </section>
 <section id="add-a-message-8-producer">
 <h2>Add a Message 8 producer<a class="headerlink" href="#add-a-message-8-producer" title="Link to this heading">¶</a></h2>
-<p>Use the application’s existing <code class="docutils literal notranslate"><span class="pre">socketIn</span></code> and <code class="docutils literal notranslate"><span class="pre">socketOut</span></code> gates. In the
-local initialization stage set the socket output gate and callback. Call
-<code class="docutils literal notranslate"><span class="pre">bind()</span></code> from the start operation. The bind request is asynchronous.
-Schedule application work only after <code class="docutils literal notranslate"><span class="pre">socketBound(AIS_SUCCESS)</span></code>. Pass
-non-timer messages for this socket to <code class="docutils literal notranslate"><span class="pre">processMessage()</span></code>.</p>
-<p>The following fragment runs inside a bound application’s send event. The two
-integers are the designated area code and function identifier used by the
-example. The socket copies the bytes into an <code class="docutils literal notranslate"><span class="pre">AisServiceRequest</span></code> and
-returns a request ID.</p>
+<p>Open <code class="docutils literal notranslate"><span class="pre">applications/ais/AisBinaryBroadcastApp.cc</span></code>. The station already
+provides a scheduler. Connect the application through <code class="docutils literal notranslate"><span class="pre">socketIn</span></code> and
+<code class="docutils literal notranslate"><span class="pre">socketOut</span></code> and follow the socket lifecycle.</p>
+<ol class="arabic simple">
+<li><p>During local initialization, set the output gate and callback.</p></li>
+<li><p>Call <code class="docutils literal notranslate"><span class="pre">bind()</span></code> when the application starts. Binding is asynchronous,
+so wait for <code class="docutils literal notranslate"><span class="pre">socketBound(AIS_SUCCESS)</span></code> before scheduling the send.</p></li>
+<li><p>Pass incoming socket messages to <code class="docutils literal notranslate"><span class="pre">processMessage()</span></code>. Handle the
+application’s send timer separately.</p></li>
+</ol>
+<p>In the send event, <code class="docutils literal notranslate"><span class="pre">broadcast()</span></code> copies the data into an
+<code class="docutils literal notranslate"><span class="pre">AisServiceRequest</span></code> and returns the request ID you saw in the log.
+The first two arguments specify the designated area code (0) and
+function identifier (1).</p>
 <div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">par</span><span class="p">(</span><span class="s">"applicationData"</span><span class="p">).</span><span class="n">stdstringValue</span><span class="p">();</span>
 <span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">uint8_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">bytes</span><span class="p">(</span><span class="n">text</span><span class="p">.</span><span class="n">begin</span><span class="p">(),</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">end</span><span class="p">());</span>
 <span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">socket</span><span class="p">.</span><span class="n">broadcast</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">);</span>
@@ -481,9 +499,7 @@ can still arrive while closing. <code class="docutils literal notranslate"><span
 immediately. The example cancels its send timer and destroys the
 socket on stop or crash.</p></li>
 </ul>
-<p>Use <code class="docutils literal notranslate"><span class="pre">BinaryBroadcastFatdma</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/ais</span></code> to trace the 100-byte
-payload. Check the 121 s submission, the 121.653333 s local result and the
-receiver’s later 121.749171 s decode. For regression coverage see
+<p>For regression coverage see
 <code class="docutils literal notranslate"><span class="pre">M13716AisBinary8Payload.test</span></code>, <code class="docutils literal notranslate"><span class="pre">M13716AisBinary8Lifecycle.test</span></code> and
 <code class="docutils literal notranslate"><span class="pre">M13716AisBinary8Restart.test</span></code> in <code class="docutils literal notranslate"><span class="pre">tests/protocol/ais</span></code>.</p>
 </section>
@@ -497,10 +513,8 @@ validity. For an observer that needs a persistent record, copy the decoded
 values while the signal is being delivered.</p>
 <p><a class="reference external" href="../../../ned/ardora.applications.ais.AisNmeaRecorder.html">AisNmeaRecorder</a> converts selected station events to NMEA sentences.
 <a class="reference external" href="../../../ned/ardora.applications.aisnmealive.AisNmeaUdpApp.html">AisNmeaUdpApp</a> exports them through the live UDP example. Preserve
-sentence order and line endings when splitting a multipart report. In
-<code class="docutils literal notranslate"><span class="pre">emulation/transportlayer/udp/ExtLowerUdp.cc</span></code> the socket ID map owns socket
-objects. The file-descriptor lookup and scheduler callback refer to them. On
-close remove the callback before releasing the owning entry. Use the loss and
+sentence order and line endings when splitting a multipart report.
+Upstream INET manages the external UDP socket. Use the loss and
 early-stop controls in <code class="docutils literal notranslate"><span class="pre">examples/aisnmea/test_nmea_live.py</span></code> to separate
 radio loss from export shutdown.</p>
 <p>For closed-loop motion, <code class="docutils literal notranslate"><span class="pre">MaritimeCoSimulationCoordinator::receiveSignal()</span></code>
@@ -630,7 +644,7 @@ much later sender completion.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">AIS and VDES applications</a><ul>
-<li><a class="reference internal" href="#follow-a-position-report-first">Follow a position report first</a><ul>
+<li><a class="reference internal" href="#how-the-station-builds-and-schedules-reports">How the station builds and schedules reports</a><ul>
 <li><a class="reference internal" href="#inspect-a-chain-in-qtenv">Inspect a chain in Qtenv</a></li>
 </ul>
 </li>

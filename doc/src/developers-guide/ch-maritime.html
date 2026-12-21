@@ -414,14 +414,15 @@
 <span id="dg-cha-maritime"></span><h1>Extending maritime models<a class="headerlink" href="#extending-maritime-models" title="Link to this heading">¶</a></h1>
 <a class="reference internal image-reference" href="../../../_images/ARDORA-emblem.svg"><img alt="ARDORA" class="align-right" src="../../../_images/ARDORA-emblem.svg" style="width: 128px;" />
 </a>
-<p>Suppose a ship logs a successful transmission and the coast station
-records nothing. Which module should you change? Start by finding the
-event behind each log entry. The application requests a transmission,
-the medium access control (MAC) layer schedules it and the radio sends
-the frame. Only the receiver can tell you whether it decoded the frame.</p>
-<p>When you extend a model, keep those events distinguishable in the trace.
-The same principle applies at a relay deciding whether to forward a
-packet and at a gateway waiting for a connection to shore.</p>
+<p>A shore station reports success while its radio is still sending the
+frame. Is that a bug? In the AIS binary broadcast example, the callback
+tells the application that the station accepted the transmission. The
+ship can only decode the message after the last bit arrives.</p>
+<p>Before changing a module, identify the event it owns. The application
+requests a transmission, the medium access control (MAC) layer schedules
+it and the radio sends the frame. Follow the
+<a class="reference internal" href="ch-maritime-radio.html"><span class="doc">Message 8 example</span></a> to see all three events
+and the receiver’s log.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/owners.svg"><img alt="The application passes a request to the MAC. The radio sends a frame to a peer. A local callback and a peer delivery are separate events." src="../../../_images/owners.svg" style="width: 100%;" />
 </a>
@@ -441,10 +442,14 @@ adds feedback. Keep the receiver’s application event in both traces.</span><a 
 </div>
 <section id="locate-the-change">
 <h2>Locate the change<a class="headerlink" href="#locate-the-change" title="Link to this heading">¶</a></h2>
-<p>Paths below are relative to <code class="docutils literal notranslate"><span class="pre">src/ardora</span></code>. Start with the NED compound module
-to find the connected instances. Follow the gates or signals into the
-corresponding implementation. A parameter on an example network may simply
-choose which submodules exist.</p>
+<p>Paths in this guide are relative to <code class="docutils literal notranslate"><span class="pre">src/ardora</span></code> unless they start
+at the repository root, as examples and tests do. Open the network’s
+NED definition first to see which modules the configuration creates.
+Then follow the gate connection or signal subscription into C++.</p>
+<p>For example, to change a ship’s reported position, start with
+<code class="docutils literal notranslate"><span class="pre">AisReporting.cc</span></code>. To change when that report goes on air, follow
+the request to the MAC. The table shows which behavior to check
+alongside each change.</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -517,23 +522,35 @@ read the sections on packets, tags and sockets in the
 </section>
 <section id="verify-the-event-at-both-ends">
 <h2>Verify the event at both ends<a class="headerlink" href="#verify-the-event-at-both-ends" title="Link to this heading">¶</a></h2>
-<p>Start from one deterministic configuration. Record the submitting module,
-identity, simulation time and outcome. At the receiver record the same
-logical identity and the time when the application can use it. Changing a
-packet name or constructing a new UDP datagram should leave that correlation
-intact. A request ID can repeat on another socket. A simulation message ID
-can change at an application boundary.</p>
+<p>Run one deterministic case and record the module, simulation time,
+identifier and outcome at each step. Choose an identifier that survives
+the journey you are testing.</p>
+<ul class="simple">
+<li><p>For a local request, pair its ID with the socket that issued it.
+Two sockets can both issue request 1.</p></li>
+<li><p>For a reading forwarded through a gateway, follow
+<code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code>. The gateway can create a new UDP packet
+with a different simulation message ID for the same reading.</p></li>
+<li><p>At the destination, record when the application can use the data.
+This lets you measure how much time passed after the sender
+reported success.</p></li>
+</ul>
 <p>After building both release libraries, run these two protocol checks
 from the ARDORA root with the simulation environments loaded.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>tests/run-test<span class="w"> </span>tests/protocol/dtn/BundleTcpSession.test<span class="w"> </span>tests/protocol/janus/JanusPerReception.test
 </pre></div>
 </div>
-<p>Each selected test runs several scenarios. The JANUS fixture checks seven
-reception cases. The TCPCL fixture checks 18 session cases. Two passing test
-files therefore describe 25 scenarios, not 25 independent measurements of one
-traffic condition. For new behavior, include a case where the event should
-occur, one where it must be absent and one boundary case such as completion
-exactly at expiry.</p>
+<p>The runner executes two test files covering 25 scenarios. The JANUS
+file checks seven reception cases and the TCP convergence layer
+(TCPCL) file checks 18 session cases. Each scenario exercises a
+different condition. To estimate variability under one condition,
+repeat that condition with independent seeds.</p>
+<p>For a new deadline rule, test an arrival just before the deadline,
+one exactly at the deadline and one just after it. State which cases
+should succeed. For instance, an observation at its maximum age has
+already expired. A bundle whose whole-millisecond age equals its
+lifetime remains valid until the next millisecond. See
+<a class="reference internal" href="ch-maritime-delivery.html"><span class="doc">Observation identity, queues and bundle transport</span></a> for the conversion between those clocks.</p>
 </section>
 </section>
 

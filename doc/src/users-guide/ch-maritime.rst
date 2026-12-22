@@ -23,7 +23,7 @@ keep the time when the sensor took the sample.
    :width: 100%
    :alt: A vessel reports its position directly to shore. A sensor reaches a buoy through a relay and uses a separate surface service.
 
-   Two archetypal journeys through the INET maritime models. Follow the upper
+   Two archetypal journeys through ARDORA's maritime models. Follow the upper
    path to study direct surface radio reporting (AIS and VDES). Follow the
    lower path to study a seabed measurement that crosses acoustic relays,
    buffer storage at a surface gateway, and a separate backhaul link to shore.
@@ -43,7 +43,7 @@ Which part of the journey are you studying?
    :width: 100%
    :align: center
 
-   Four-layer INET Maritime protocol stack spanning physical channels and
+   Four-layer ARDORA maritime protocol stack spanning physical channels and
    ocean-current mobility, acoustic/VDES/JANUS MACs, multi-hop routing and
    BPv7 DTN gateways, and 3D OpenSceneGraph visualization.
 
@@ -247,6 +247,16 @@ from that source, :math:`t_{\text{gen}}^{\text{latest}}(t)`.
   so the displayed reading is already 13 s old.
 * At **19 s**, if no newer sample has arrived, the age is 15 s. The
   original delivery delay is still 10 s.
+
+.. figure:: maritime/delay-vs-aoi.svg
+   :width: 100%
+   :align: center
+   :alt: Timeline of a seabed sample created at 4 s, arriving at shore at 14 s with 10 s delivery delay, duplicated at 17 s with AoI 13 s, and queried at 19 s with AoI 15 s.
+
+   Why delivery delay and Age of Information answer different questions. Once
+   a sample arrives ashore its delivery delay (10 s) never changes, whereas the
+   operator's Age of Information keeps climbing at one second per second—even
+   when a duplicate copy arrives at 17 s.
 
 For worked simulation studies and plots, browse the :doc:`maritime showcases
 </showcases/maritime/index>`. If you plan to extend ARDORA with a new

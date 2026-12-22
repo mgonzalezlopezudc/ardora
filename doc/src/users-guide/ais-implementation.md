@@ -167,9 +167,9 @@ Class B CS can opt into single-slot application delivery with
 
 ## Runnable examples and showcases
 
-With the OMNeT++ and INET environments loaded, run the launcher from the
-scenario directory. Enable `AisExamples` and `AisShowcases` for their NED
-packages. Both features depend on `Ais` and `VisualizationCanvas`.
+With the OMNeT++, INET, and ARDORA environments loaded, run the launcher from
+the scenario directory. Standalone ARDORA builds all AIS station models,
+examples, and showcases together.
 
 | Directory | Configuration | What to watch |
 | --- | --- | --- |
@@ -179,8 +179,8 @@ packages. Both features depend on `Ais` and `VisualizationCanvas`.
 | `showcases/ais/vesselmobility` | `OpposingTraffic` | A Class A vessel travels east at 7 m/s and a Class B SO vessel travels west at 5 m/s. They pass on parallel lanes roughly 142 s into the run. |
 | `showcases/ais/vesselmobility` | `HarborManeuver` | One Class A vessel follows a BonnMotion trace. It turns north at 100 s, stops from 200 to 260 s, then resumes eastbound travel. Reports during the stop carry zero speed and unavailable course. |
 
-For example, launch `inet -u Qtenv -c ShoreControl` in `examples/ais`, or
-`inet -u Qtenv -c HarborManeuver` in `showcases/ais/vesselmobility`. Use
+For example, launch `ardora --release -u Qtenv -c ShoreControl` in `examples/ais`, or
+`ardora --release -u Qtenv -c HarborManeuver` in `showcases/ais/vesselmobility`. Use
 `-u Cmdenv` for batch runs.
 
 [Harbor examples](../../../examples/ais/README.md) ·

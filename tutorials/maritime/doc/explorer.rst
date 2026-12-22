@@ -731,7 +731,7 @@ of radial velocity on Doppler shift and SNR (:ned:`AcousticPathLoss`).
        driftEl.className = "mpe-card-value " + (midpointDrift <= 1.0 ? "mpe-badge-ok" : (midpointDrift <= 5.0 ? "mpe-badge-warn" : "mpe-badge-bad"));
 
        snippets.dbr.textContent = [
-         "# U8 UnderwaterDbr forwarding & mobile AUV ranging parameters",
+         "# UnderwaterDbr forwarding & mobile AUV ranging parameters",
          "**.app[0].typename = \"UnderwaterDbr\"",
          "**.app[0].dbrRangeMm = " + Math.round(r * 1000),
          "**.app[0].dbrDeltaMm = " + Math.round(delta * 1000),

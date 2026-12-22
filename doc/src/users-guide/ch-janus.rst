@@ -90,15 +90,26 @@ Predicting a real modem's range requires separate calibration.
 Distinguish measured energy from logical reservations
 -----------------------------------------------------
 
-The node is waiting, yet you see no incoming frame. Compare two
-signals from the same 100 ms observation window.
+Suppose a node defers transmission even though no incoming frame is visible on
+the timeline. Read two boolean signals from the same 100 ms observation window
+to pinpoint the cause immediately:
 
-* If ``energyBusy`` is true, the average in-band power exceeded the
-  threshold. Noise or overlapping signals can cause this even when
-  the receiver decodes nothing.
-* If ``energyBusy`` is false but ``accessBusy`` is true, the window
-  overlaps a reservation. Look back for a decoded repeat announcement.
-  The node can defer even while the measured power is low.
+.. list-table:: Diagnosing a JANUS MAC deferral in one 100 ms window
+   :header-rows: 1
+   :widths: 18 18 64
+
+   * - ``energyBusy``
+     - ``accessBusy``
+     - What is happening in the water and inside the MAC
+   * - ``false``
+     - ``false``
+     - Channel is clear and unreserved; the node may proceed once initial listen finishes.
+   * - ``true``
+     - ``true``
+     - Measured in-band power exceeded the threshold (signal, collision, or elevated noise—even if nothing decoded).
+   * - ``false``
+     - ``true``
+     - Water is quiet, but the window overlaps a **logical reservation** from an earlier decoded repeat announcement.
 
 By default, :ned:`JanusMac` compares its 100 ms power average against a fixed
 background estimate; make sure that estimate matches the integrated in-band

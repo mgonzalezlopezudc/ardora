@@ -42,19 +42,26 @@ the ALOHA fraction from the CSMA fraction. The gain for this pair is
 Interpret the interval
 ----------------------
 
-CSMA delivered all 40 packets in each run. ALOHA delivered 20, 40,
-40, 20 and 20. The paired gains were therefore 50, 0, 0, 50 and 50
-percentage points, for a mean gain of **30 percentage points**.
+Across the five seeds, CSMA delivered all 40 packets in every run, whereas
+ALOHA delivered 20, 40, 40, 20, and 20. Subtracting ALOHA from CSMA for each
+matched seed gives paired gains of **50, 0, 0, 50, and 50 percentage points**,
+for a mean gain of **30 percentage points**.
 
-Is that enough to justify a switch? The approximate 95% Student's
-t interval for the mean gain spans **−4 to 64 percentage points**.
-It includes both zero and the proposed 10-point threshold. Five pairs
-leave considerable uncertainty, even for this one geometry.
+Is a 30-point mean enough to justify switching protocols? Look at the
+approximate 95% Student's *t* interval on the right side of the figure: it
+spans **−4 to 64 percentage points**. Because the interval straddles both zero
+and our proposed 10-point decision threshold, five pairs leave too much
+uncertainty to call the winner—even for this single four-sensor geometry.
 
-Why only five pairs when the sensors sent 400 packets? Packets in a
-run share a traffic schedule and compete for the same channel. Counting
-each as an independent trial would overstate precision. Keep failed
-runs visible and investigate missing partners before summarizing a study.
+.. tip:: Why is the sample size 5 instead of 400?
+
+   Although the sensors transmit 400 packets in total across the five pairs,
+   packets inside the same simulation share a traffic schedule and collide with
+   one another on the same channel. Treating correlated packets as independent
+   Bernoulli trials (*pseudoreplication*) shrinks the confidence interval
+   artificially. Always reduce each run to one summary metric first, then pair
+   across independent seeds—and keep failed runs visible rather than dropping
+   incomplete pairs silently.
 
 Plan a larger study
 -------------------

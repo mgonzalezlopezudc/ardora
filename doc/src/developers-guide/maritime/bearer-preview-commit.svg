@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="412" viewBox="0 0 840 412" role="img" aria-labelledby="title desc" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title id="title">Multi-bearer preview-then-commit pipeline and DTN lifetime boundary</title>
+  <desc id="desc">Top panel diagrams MarineMultiBearerGateway previewExactService: check readiness mask (1 UDP, 2 TER, 4 SAT), reject late arrivals, rank utility with switch margin, and commit removal only on submission. Bottom panel shows why a reading created at 5.000 s that expires at 10.000 s requires a 4,999 ms BPv7 bundle lifetime rather than 5,000 ms.</desc>
+  <defs id="mm-theme-defs">
+    <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fafdff" />
+      <stop offset="100%" stop-color="#ebf3f9" />
+    </linearGradient>
+    <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3568ba" />
+      <stop offset="100%" stop-color="#204a91" />
+    </linearGradient>
+    <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#076e66" />
+    </linearGradient>
+    <linearGradient id="mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#29b17c" />
+      <stop offset="100%" stop-color="#1b835b" />
+    </linearGradient>
+    <linearGradient id="mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f09b28" />
+      <stop offset="100%" stop-color="#cf7610" />
+    </linearGradient>
+    <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+    </filter>
+      <filter id="mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#051c2e" flood-opacity="0.2" />
+    </filter>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="838.5" height="410.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+  <text x="26" y="38" fill="#0c2d48" font-size="21" font-weight="700" letter-spacing="-0.015em">Preview before removal, and align observation and bundle clocks</text>
+
+  <!-- Panel A: Preview-then-Commit -->
+  <rect x="22" y="54" width="796" height="172" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+  <text x="40" y="80" fill="#0c2d48" font-size="15.5" font-weight="700">A. Multi-bearer selection: previewExactService() → selectBearer() → commit or wait</text>
+
+  <g transform="translate(40, 96)">
+    <!-- Box 1: Queue Peek -->
+    <rect x="0" y="0" width="144" height="110" rx="8" fill="#f4f8fd" stroke="#bfd4ec" stroke-width="1.2" />
+    <rect x="0" y="0" width="144" height="24" rx="8" fill="url(#mm-accent-blue)" />
+    <rect x="0" y="16" width="144" height="8" fill="url(#mm-accent-blue)" />
+    <text x="72" y="16.5" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">1. Peek queue</text>
+    <text x="72" y="46" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">Record stays queued</text>
+    <text x="72" y="65" fill="#4b6b82" font-size="11" text-anchor="middle">Oldest or earliest</text>
+    <text x="72" y="80" fill="#4b6b82" font-size="11" text-anchor="middle">deadline turn;</text>
+    <text x="72" y="95" fill="#4b6b82" font-size="11" text-anchor="middle">repeatable preview</text>
+
+    <!-- Arrow -->
+    <path d="M148 55 L164 55" stroke="#638299" stroke-width="2.2" />
+    <polygon points="167,55 159,50 159,60" fill="#638299" />
+
+    <!-- Box 2: Readiness Mask -->
+    <rect x="168" y="0" width="148" height="110" rx="8" fill="#f5fbf9" stroke="#b5ddd4" stroke-width="1.2" />
+    <rect x="168" y="0" width="148" height="24" rx="8" fill="url(#mm-accent-teal)" />
+    <rect x="168" y="16" width="148" height="8" fill="url(#mm-accent-teal)" />
+    <text x="242" y="16.5" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">2. Readiness mask</text>
+    <text x="242" y="45" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">Bitmask of ready links</text>
+    <text x="180" y="66" fill="#103550" font-size="11">• bit 1 = UDP</text>
+    <text x="180" y="82" fill="#103550" font-size="11">• bit 2 = VDE-TER</text>
+    <text x="180" y="98" fill="#103550" font-size="11">• bit 4 = VDE-SAT</text>
+
+    <!-- Arrow -->
+    <path d="M320 55 L336 55" stroke="#638299" stroke-width="2.2" />
+    <polygon points="339,55 331,50 331,60" fill="#638299" />
+
+    <!-- Box 3: Filter & Rank -->
+    <rect x="340" y="0" width="184" height="110" rx="8" fill="#fef8ee" stroke="#e8c78e" stroke-width="1.2" />
+    <rect x="340" y="0" width="184" height="24" rx="8" fill="url(#mm-accent-amber)" />
+    <rect x="340" y="16" width="184" height="8" fill="url(#mm-accent-amber)" />
+    <text x="432" y="16.5" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">3. Filter &amp; rank</text>
+    <text x="352" y="45" fill="#8f4508" font-size="11" font-weight="700">Reject if arrival ≥ deadline</text>
+    <text x="352" y="64" fill="#103550" font-size="11">• Rank by utility score</text>
+    <text x="352" y="80" fill="#103550" font-size="11">• Tie-break: arrival → E → ID</text>
+    <text x="352" y="96" fill="#4b6b82" font-size="11">• Keep current within margin</text>
+
+    <!-- Split Arrows to Commit / Wait -->
+    <path d="M528 36 L552 36" stroke="#1b835b" stroke-width="2.2" />
+    <polygon points="555,36 547,31 547,41" fill="#1b835b" />
+    <path d="M528 84 L552 84" stroke="#b3361c" stroke-width="2.2" stroke-dasharray="4 3" />
+    <polygon points="555,84 547,79 547,89" fill="#b3361c" />
+
+    <!-- Box 4A: Commit -->
+    <rect x="556" y="0" width="204" height="58" rx="8" fill="#edf9f3" stroke="#8fd4b2" stroke-width="1.3" />
+    <text x="658" y="21" fill="#1b835b" font-size="12" font-weight="700" text-anchor="middle">4A. Winner found → Commit</text>
+    <text x="658" y="38" fill="#103550" font-size="11" text-anchor="middle">Remove record, charge pacing</text>
+    <text x="658" y="52" fill="#4b6b82" font-size="10.5" text-anchor="middle">once, hand off to chosen socket</text>
+
+    <!-- Box 4B: Wait -->
+    <rect x="556" y="66" width="204" height="44" rx="8" fill="#fdf4f2" stroke="#e4b3a8" stroke-width="1.2" />
+    <text x="658" y="85" fill="#b3361c" font-size="12" font-weight="700" text-anchor="middle">4B. No timely link → Wait</text>
+    <text x="658" y="101" fill="#7a2c1c" font-size="10.5" text-anchor="middle">Record stays queued for next link</text>
+  </g>
+
+  <!-- Panel B: DTN Lifetime Boundary -->
+  <rect x="22" y="240" width="796" height="154" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+  <text x="40" y="265" fill="#0c2d48" font-size="15.5" font-weight="700">B. Why computeDtnLifetimeMillis() requests 4,999 ms (not 5,000 ms)</text>
+  <text x="40" y="284" fill="#4b6b82" font-size="12">Example: bundle created at 5.000 s for a marine observation whose expiry deadline is 10.000 s</text>
+
+  <!-- Timeline axis -->
+  <g transform="translate(46, 302)">
+    <!-- Track 1: Observation age rule (expires at >= 10.000 s) -->
+    <text x="0" y="16" fill="#103550" font-size="11.5" font-weight="700">Observation</text>
+    <rect x="114" y="2" width="356" height="22" rx="4" fill="#e6f7f4" stroke="#0d9488" />
+    <text x="292" y="17" fill="#076e66" font-size="11" font-weight="700" text-anchor="middle">Valid (5.000 s … 9.999 s)</text>
+    <rect x="472" y="2" width="258" height="22" rx="4" fill="#fdf1ed" stroke="#c84b31" />
+    <text x="601" y="17" fill="#b3361c" font-size="11" font-weight="700" text-anchor="middle">Expired at ≥ 10.000 s</text>
+
+    <!-- Track 2: BPv7 lifetime = 4,999 ms (expires when whole-ms age > lifetime) -->
+    <text x="0" y="48" fill="#103550" font-size="11.5" font-weight="700">BPv7 (4,999 ms)</text>
+    <rect x="114" y="34" width="356" height="22" rx="4" fill="#eef4fc" stroke="#3568ba" />
+    <text x="292" y="49" fill="#204a91" font-size="11" font-weight="700" text-anchor="middle">age ≤ 4,999 ms → Valid at 9.999 s</text>
+    <rect x="472" y="34" width="258" height="22" rx="4" fill="#fdf1ed" stroke="#c84b31" />
+    <text x="601" y="49" fill="#b3361c" font-size="11" font-weight="700" text-anchor="middle">age = 5,000 ms &gt; 4,999 → Expires at 10.000 s</text>
+
+    <!-- Vertical boundary line at 10.000 s -->
+    <path d="M471 -4 L471 62" stroke="#0c2d48" stroke-width="2" stroke-dasharray="4 2" />
+    <text x="114" y="76" fill="#4b6b82" font-size="11" font-weight="700" text-anchor="middle">5.000 s</text>
+    <text x="471" y="76" fill="#0c2d48" font-size="11" font-weight="700" text-anchor="middle">10.000 s</text>
+    <text x="730" y="76" fill="#b3361c" font-size="11" font-weight="600" text-anchor="end">5,000 ms would outlive the reading by 1 ms</text>
+  </g>
+
+  <!-- ARDORA_ICONS_START -->
+<g filter="url(#mm-icon-shadow)">
+    <use href="#icon-buoy" transform="translate(716 6) scale(0.86)" />
+    <use href="#icon-dtn_server" transform="translate(772 6) scale(0.86)" />
+  </g>
+  <use href="#icon-shore" transform="translate(324 148) scale(0.42)" />
+  <use href="#icon-coaststation" transform="translate(324 166) scale(0.42)" />
+  <use href="#icon-satellite" transform="translate(324 184) scale(0.42)" />
+  <!-- ARDORA_ICONS_END -->
+
+  <!-- ARDORA_ICON_DEFS_START -->
+  <defs>
+<linearGradient id="flt-buoy-mi-buoy-float" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffe066"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="flt-buoy-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="100%" stop-color="#64748b"/>
+  </linearGradient>
+<linearGradient id="flt-shore-mi-shore-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dce9"/>
+  </linearGradient>
+  <linearGradient id="flt-shore-mi-shore-roof" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3b6e94"/>
+    <stop offset="100%" stop-color="#1e4261"/>
+  </linearGradient>
+<linearGradient id="flt-coaststation-mi-cs-tower" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="55%" stop-color="#64748b"/>
+    <stop offset="100%" stop-color="#334155"/>
+  </linearGradient>
+<linearGradient id="flt-satellite-mi-sat-wing" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#3b82f6"/>
+    <stop offset="100%" stop-color="#1e3a8a"/>
+  </linearGradient>
+  <linearGradient id="flt-satellite-mi-sat-bus" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#fde68a"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+<linearGradient id="flt-dtn_server-mi-ds-rack" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+  <linearGradient id="flt-dtn_server-mi-ds-unit" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+<g id="icon-buoy">
+  <!-- Floating hull -->
+  <ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#flt-buoy-mi-buoy-float)" stroke="#78350f" stroke-width="1.3"/>
+  <ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9"/>
+  <ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7"/>
+  <!-- Lattice tower -->
+  <path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1"/>
+  <!-- Solar panel -->
+  <polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9"/>
+  <!-- Beacon lantern -->
+  <rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9"/>
+  <circle cx="24" cy="9.5" r="1.6" fill="#fef08a"/>
+  <line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round"/>
+</g>
+<g id="icon-shore">
+  <!-- Modern operations building -->
+  <rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#flt-shore-mi-shore-wall)" stroke="#243b53" stroke-width="1.3"/>
+  <path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#flt-shore-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Windows & entrance -->
+  <rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9"/>
+  <!-- Rooftop comms mast & dish -->
+  <line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="33" cy="6.5" r="1.8" fill="#f59e0b"/>
+  <path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g id="icon-coaststation">
+  <!-- RF arcs -->
+  <path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  <path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+  <!-- Steel lattice tower -->
+  <path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#flt-coaststation-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4"/>
+  <!-- Equipment hut -->
+  <rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1"/>
+  <rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af"/>
+  <!-- Beacon -->
+  <circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <circle cx="23" cy="11" r="1.1" fill="#fef3c7"/>
+</g>
+<g id="icon-satellite">
+  <g transform="rotate(-18 24 24)">
+    <!-- Twin solar wings -->
+    <rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#flt-satellite-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1"/>
+    <line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8"/>
+    <rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#flt-satellite-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1"/>
+    <line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8"/>
+    <!-- Gold-foil bus -->
+    <rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#flt-satellite-mi-sat-bus)" stroke="#78350f" stroke-width="1.2"/>
+    <rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65"/>
+    <!-- Nadir dish -->
+    <path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
+    <line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3"/>
+  </g>
+</g>
+<g id="icon-dtn_server">
+  <rect x="9" y="5" width="30" height="38" rx="3" fill="url(#flt-dtn_server-mi-ds-rack)" stroke="#0f172a" stroke-width="1.4"/>
+  <rect x="11.5" y="8" width="25" height="7" rx="1.6" fill="url(#flt-dtn_server-mi-ds-unit)" stroke="#1e3448" stroke-width="1"/>
+  <rect x="11.5" y="17" width="25" height="7" rx="1.6" fill="url(#flt-dtn_server-mi-ds-unit)" stroke="#1e3448" stroke-width="1"/>
+  <rect x="11.5" y="26" width="25" height="7" rx="1.6" fill="url(#flt-dtn_server-mi-ds-unit)" stroke="#1e3448" stroke-width="1"/>
+  <rect x="11.5" y="35" width="25" height="5.6" rx="1.6" fill="#0f766e" stroke="#042f2e" stroke-width="1"/>
+  <circle cx="15" cy="11.5" r="1.3" fill="#22c55e"/><circle cx="18.6" cy="11.5" r="1.3" fill="#22c55e"/>
+  <circle cx="15" cy="20.5" r="1.3" fill="#22c55e"/><circle cx="18.6" cy="20.5" r="1.3" fill="#f59e0b"/>
+  <circle cx="15" cy="29.5" r="1.3" fill="#22c55e"/><circle cx="18.6" cy="29.5" r="1.3" fill="#22c55e"/>
+  <path d="M25 11.5 H33.5 M25 20.5 H33.5 M25 29.5 H33.5" stroke="#475569" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M16 38 H32" stroke="#99f6e4" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M27 38 l2.8 0 M29.8 38 l-1.6 -1.6 M29.8 38 l-1.6 1.6" stroke="#ccfbf1" stroke-width="1" stroke-linecap="round" fill="none"/>
+  <rect x="41" y="12" width="6" height="12" rx="1.6" fill="#fde047" stroke="#78350f" stroke-width="1.1"/>
+  <path d="M42.5 14 H45.5 M42.5 18 H45.5 M42.5 22 H45.5" stroke="#78350f" stroke-width="0.9"/>
+  <path d="M39 18 H41" stroke="#475569" stroke-width="1.5"/>
+</g>
+  </defs>
+  <!-- ARDORA_ICON_DEFS_END -->
+</svg>

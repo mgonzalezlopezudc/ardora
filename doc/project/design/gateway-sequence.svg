@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="358" viewBox="0 0 800 358" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" text-anchor="middle">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="404" viewBox="0 0 800 404" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" text-anchor="middle">
   <title>Shore receives the observation before the ship receives confirmation</title>
   <desc>In ObservatoryVdeTer run 0, the base station forwards the first record to the bridge. The sink receives it at 12.825853 seconds. A separate radio acknowledgement completes the ship's request at 13.465834 seconds.</desc>
 <defs id="mm-theme-defs">
@@ -62,7 +62,8 @@
     <marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#00776f" d="M0 0 10 5 0 10Z"/></marker>
     <marker id="ack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#2856a1" d="M0 0 10 5 0 10Z"/></marker>
   </defs>
-  <rect x="0.75" y="0.75" width="798.5" height="358" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25"/>
+  <rect x="0.75" y="0.75" width="798.5" height="402.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25"/>
+  <g transform="translate(0 44)">
   <g fill="#0c2d48" font-weight="600">
     <text x="100" y="35">Ship</text>
     <text x="300" y="35">Base station</text>
@@ -86,4 +87,117 @@
   </g>
   <path d="M26 300H774" stroke="#c2d5e0"/>
   <text x="400" y="334" fill="#324d62" font-size="16">Source 42, sequence 0  ·  Simulation time increases downwards  ·  Spacing is schematic</text>
+</g>
+
+  <!-- ARDORA_ICONS_START -->
+<g filter="url(#mm-icon-shadow)">
+    <use href="#icon-cargo" transform="translate(79 12) scale(0.88)" />
+    <use href="#icon-coaststation" transform="translate(279 12) scale(0.88)" />
+    <use href="#icon-bridge" transform="translate(479 12) scale(0.88)" />
+    <use href="#icon-shore" transform="translate(679 12) scale(0.88)" />
+  </g>
+  <!-- ARDORA_ICONS_END -->
+
+  <!-- ARDORA_ICON_DEFS_START -->
+  <defs>
+<linearGradient id="flt-cargo-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2b4c6f"/>
+    <stop offset="50%" stop-color="#18324d"/>
+    <stop offset="100%" stop-color="#0d1e31"/>
+  </linearGradient>
+  <linearGradient id="flt-cargo-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#486885"/>
+    <stop offset="100%" stop-color="#2c4863"/>
+  </linearGradient>
+  <linearGradient id="flt-cargo-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dae8"/>
+  </linearGradient>
+<linearGradient id="flt-coaststation-mi-cs-tower" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="55%" stop-color="#64748b"/>
+    <stop offset="100%" stop-color="#334155"/>
+  </linearGradient>
+<linearGradient id="flt-bridge-mi-br-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#64748b"/>
+    <stop offset="100%" stop-color="#1e293b"/>
+  </linearGradient>
+  <linearGradient id="flt-bridge-mi-br-top" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#94a3b8"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+<linearGradient id="flt-shore-mi-shore-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dce9"/>
+  </linearGradient>
+  <linearGradient id="flt-shore-mi-shore-roof" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3b6e94"/>
+    <stop offset="100%" stop-color="#1e4261"/>
+  </linearGradient>
+<g id="icon-cargo">
+  <path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#flt-cargo-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#flt-cargo-mi-cargo-deck)"/>
+  <!-- Aft bridge -->
+  <rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#flt-cargo-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9"/>
+  <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d"/>
+  <rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706"/>
+  <!-- Container stacks -->
+  <rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6"/>
+  <rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6"/>
+  <rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6"/>
+  <rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6"/>
+  <rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6"/>
+  <rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6"/>
+  <rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6"/>
+  <rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6"/>
+  <rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6"/>
+  <!-- Bow highlight -->
+  <path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round"/>
+  <circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8"/>
+</g>
+<g id="icon-coaststation">
+  <!-- RF arcs -->
+  <path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  <path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+  <!-- Steel lattice tower -->
+  <path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#flt-coaststation-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4"/>
+  <!-- Equipment hut -->
+  <rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1"/>
+  <rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af"/>
+  <!-- Beacon -->
+  <circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <circle cx="23" cy="11" r="1.1" fill="#fef3c7"/>
+</g>
+<g id="icon-bridge">
+  <!-- Flat-outlined network switch chassis -->
+  <rect x="4" y="13" width="40" height="22" rx="4" fill="url(#flt-bridge-mi-br-body)" stroke="#0f172a" stroke-width="1.6"/>
+  <rect x="6.5" y="15.5" width="35" height="9" rx="2" fill="url(#flt-bridge-mi-br-top)"/>
+  <!-- Bridging arrows on top -->
+  <path d="M12 18.5 H22 L26 21.5 H35" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 21.5 H22 L26 18.5 H35" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Front RJ45 ports & status LEDs -->
+  <rect x="9" y="27" width="4.5" height="5" rx="0.8" fill="#0f172a" stroke="#94a3b8" stroke-width="0.7"/>
+  <rect x="15.5" y="27" width="4.5" height="5" rx="0.8" fill="#0f172a" stroke="#94a3b8" stroke-width="0.7"/>
+  <rect x="22" y="27" width="4.5" height="5" rx="0.8" fill="#0f172a" stroke="#94a3b8" stroke-width="0.7"/>
+  <rect x="28.5" y="27" width="4.5" height="5" rx="0.8" fill="#0f172a" stroke="#94a3b8" stroke-width="0.7"/>
+  <circle cx="37.5" cy="28.5" r="1.4" fill="#4ade80"/>
+  <circle cx="37.5" cy="32" r="1.4" fill="#38bdf8"/>
+</g>
+<g id="icon-shore">
+  <!-- Modern operations building -->
+  <rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#flt-shore-mi-shore-wall)" stroke="#243b53" stroke-width="1.3"/>
+  <path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#flt-shore-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Windows & entrance -->
+  <rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9"/>
+  <!-- Rooftop comms mast & dish -->
+  <line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="33" cy="6.5" r="1.8" fill="#f59e0b"/>
+  <path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+  </defs>
+  <!-- ARDORA_ICON_DEFS_END -->
 </svg>

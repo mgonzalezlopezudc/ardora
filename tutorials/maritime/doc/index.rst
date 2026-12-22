@@ -230,12 +230,26 @@ consumed) and ``buoy.energyStorage residualEnergyCapacity:last ≈ 999.17 J``
       ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/acoustic" \
         --'*.sensor.app[0].opticalAvailability="40s 41s"'
 
-   Check ``unique = 3`` first. Both runs delivered the same workload.
-   The sensor now has 993.67 J left and the buoy has 998.82 J left.
-   Subtract each value from the initial 1,000 J.
+   Check ``unique = 3`` first so you know both runs delivered the exact same
+   workload. Subtracting the final battery energy from the initial 1,000 J
+   gives the energy cost of each policy:
 
-   * The sensor used 6.33 J instead of 2.83 J, an increase of **3.50 J**.
-   * The buoy used 1.18 J instead of 0.83 J, an increase of **0.35 J**.
+   .. list-table::
+      :header-rows: 1
+      :widths: 28 24 24 24
+
+      * - Node (initial 1,000 J)
+        - Hybrid (2 optical + 1 acoustic)
+        - Acoustic only (3 acoustic)
+        - Optical savings
+      * - ``sensor.energyStorage``
+        - 997.17 J left (**2.83 J** used)
+        - 993.67 J left (**6.33 J** used)
+        - **3.50 J** (−55%)
+      * - ``buoy.energyStorage``
+        - 999.17 J left (**0.83 J** used)
+        - 998.82 J left (**1.18 J** used)
+        - **0.35 J** (−30%)
 
    These savings depend on the configured power levels and the 10 m
    alignment. Try the comparison again if you change the geometry.
@@ -400,6 +414,38 @@ reading and stop at the first stage where it disappears.
 
 Check all five steps
 --------------------
+
+Before running the automated checker, confirm that you can answer the core
+question from each step:
+
+.. list-table:: Quick checkpoint across the five tutorial steps
+   :header-rows: 1
+   :widths: 14 34 26 26
+
+   * - Step
+     - Baseline outcome
+     - Variation tested
+     - Key lesson
+   * - **Step 1**
+     - 3 packets, mean 0.2055 s
+     - 3 km range / −80 dBm cutoff
+     - Frame airtime (188.8 ms) dominates short acoustic links; sensitivity cuts off 3 km
+   * - **Step 2**
+     - ``unique = 3`` (30 B)
+     - 5 s spacing, 2 s max age
+     - ``expiredInQueue = 1`` catches a stalled gateway queue
+   * - **Step 3**
+     - 3 delivered, 2.83 J sensor
+     - Acoustic-only (6.33 J sensor)
+     - Short-range optics cut sensor drain by 3.50 J for the same workload
+   * - **Step 4**
+     - ``dtnAdmitted = 3``, ``unique = 3``
+     - 8 s sink ``maxRecordAge``
+     - ``expiredAtDestination = 1`` (record 0 is 9.001 s old at 10 s contact)
+   * - **Step 5**
+     - Identical scalar diff vs. Step 4
+     - Live 3D OSG overlays
+     - Visualization is strictly observer-only and leaves simulation outcomes invariant
 
 To verify every baseline and its variations, open a separate shell in
 the ARDORA root with the OMNeT++, INET and ARDORA environments loaded.

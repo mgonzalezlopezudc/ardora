@@ -1,14 +1,50 @@
 Contributor’s guide
 ===================
 
-What observation would show that your change works? A ship may report
-three successful transfers while the shore application receives nothing.
-The :doc:`gateway experiment </doc/project/guide/experiments>` reproduces
-both outcomes by changing one destination port.
+What single observation would disprove your change? A ship can report three
+successful radio transfers while the shore application receives nothing at all.
+The :doc:`gateway experiment </doc/project/guide/experiments>` reproduces both
+outcomes by changing one destination UDP port—showing why every contribution
+must be verified at the destination observable, not just at the sender.
 
-Use the :doc:`Developer’s guide <../developers-guide/ch-maritime>` to
-locate the module to change. Use this guide to decide what to preserve,
-how to test it and what you can claim from the result.
+Use the :doc:`Developer’s guide <../developers-guide/ch-maritime>` to locate
+the module and C++ files to edit. Use this guide to decide what contract to
+preserve, how to derive tests before coding, and what claims your evidence can
+support.
+
+.. figure:: contribution-workflow.svg
+   :width: 100%
+   :align: center
+   :alt: Five-stage workflow: state the claim and falsifier, locate the owner in NED and C++, derive tests from the spec, run project and protocol checks, and record documentation and evidence.
+
+   The five checkpoints of an ARDORA contribution. Start by reproducing the
+   current behavior and naming one observation that would falsify your change.
+
+Find the right guide for your task
+----------------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 34 32 34
+
+   * - What you need to do
+     - Start here
+     - Key artifact or check
+   * - **Plan and validate a model change**
+     - :doc:`/doc/project/guide/contribute`
+     - ``make check-project``, ``make check-models``, ``make check-manual``
+   * - **Identify module and queue owners**
+     - :doc:`/doc/project/design/architecture`
+     - NED boundary and event sequence
+   * - **Write tests from a standard or contract**
+     - :doc:`/doc/project/guide/derive-tests`
+     - Positive, boundary, and negative cases
+   * - **Update a published reference value**
+     - :doc:`/doc/project/guide/change-a-baseline`
+     - First divergent event + independent math
+   * - **Classify claims and limitations**
+     - :doc:`/doc/project/rule/scientific-modelling`
+     - Five evidence tiers and exclusions
 
 .. toctree::
    :maxdepth: 1

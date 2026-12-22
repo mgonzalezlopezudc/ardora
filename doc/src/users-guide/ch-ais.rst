@@ -72,10 +72,9 @@ receiver separately.
 Set up a harbor
 ---------------
 
-To run AIS simulations, enable ``Ais`` for the station models, ``AisExamples``
-for the ready-made harbor networks, and ``AisShowcases`` for the comparative
-measurement studies. A great starting point is ``MixedFleet`` in
-``examples/ais``:
+Standalone ARDORA builds all AIS station models, harbor examples, and
+measurement showcases together—no extra feature flags are needed. A great
+starting point is ``MixedFleet`` in ``examples/ais``:
 
 .. code-block:: sh
 

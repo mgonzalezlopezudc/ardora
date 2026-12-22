@@ -18,7 +18,7 @@ against their controls.
    :width: 100%
    :alt: A vessel broadcasts its position to a coast station. An underwater network sends data to a buoy with wired, terrestrial and satellite routes to shore.
 
-   Two archetypal journeys through the INET maritime showcases. Follow the
+   Two archetypal journeys through the ARDORA maritime showcases. Follow the
    dashed blue path for surface vessel reporting (AIS and VDES), or begin at
    the seabed sensor and follow the green acoustic hops upward to a surface
    gateway with wired, terrestrial, and satellite paths to shore.

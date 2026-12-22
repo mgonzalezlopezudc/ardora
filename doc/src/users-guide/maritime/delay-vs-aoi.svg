@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="408" viewBox="0 0 840 408" role="img" aria-labelledby="title desc" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title id="title">Delivery delay versus Age of Information for one seabed sample</title>
+  <desc id="desc">Worked timeline of a reading created at 4 s, received at the buoy at 6 s, delivered to shore at 14 s (10 s delivery delay), duplicated at 17 s (AoI 13 s), and viewed at 19 s (AoI 15 s). Delivery delay stays fixed at 10 s while Age of Information grows linearly at 1 second per second.</desc>
+  <defs id="mm-theme-defs">
+    <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fafdff" />
+      <stop offset="100%" stop-color="#ebf3f9" />
+    </linearGradient>
+    <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3568ba" />
+      <stop offset="100%" stop-color="#204a91" />
+    </linearGradient>
+    <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#076e66" />
+    </linearGradient>
+    <linearGradient id="mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f09b28" />
+      <stop offset="100%" stop-color="#cf7610" />
+    </linearGradient>
+    <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+    </filter>
+      <filter id="mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#051c2e" flood-opacity="0.2" />
+    </filter>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="838.5" height="406.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+  <text x="26" y="38" fill="#0c2d48" font-size="21" font-weight="700" letter-spacing="-0.015em">Delivery delay stays fixed; Age of Information keeps ticking</text>
+  <text x="26" y="59" fill="#4b6b82" font-size="13.5">Worked trace: one sample taken at t = 4 s, delivered at 14 s, duplicated at 17 s, and checked at 19 s</text>
+
+  <!-- Main Card -->
+  <rect x="22" y="74" width="796" height="312" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+
+  <!-- Shared time axis x-mapping: t in [4, 19] -> x in [100, 760] => 44 px per second -->
+  <!-- t=4 -> 100, t=6 -> 188, t=14 -> 540, t=17 -> 672, t=19 -> 760 -->
+
+  <!-- Top Strip: Event journey -->
+  <text x="42" y="99" fill="#0c2d48" font-size="14" font-weight="700">A. Packet journey</text>
+
+  <g transform="translate(0 20)">
+  <!-- Segments -->
+  <rect x="100" y="114" width="88" height="26" rx="5" fill="url(#mm-accent-teal)" />
+  <text x="144" y="131" fill="#ffffff" font-size="11.5" font-weight="700" text-anchor="middle">Water (2 s)</text>
+
+  <rect x="190" y="114" width="350" height="26" rx="5" fill="#eef4fc" stroke="#8bb1de" stroke-width="1.3" />
+  <text x="365" y="131" fill="#204a91" font-size="12" font-weight="700" text-anchor="middle">Queued at buoy + backhaul to shore (8 s)</text>
+
+  <!-- Delivery delay bracket -->
+  <path d="M100 148 L100 156 L540 156 L540 148" fill="none" stroke="#204a91" stroke-width="2" />
+  <text x="320" y="172" fill="#204a91" font-size="12.5" font-weight="700" text-anchor="middle">Delivery delay = 14 − 4 = 10 s (fixed once received)</text>
+
+  <!-- Duplicate marker at t=17 -->
+  <rect x="608" y="114" width="128" height="26" rx="5" fill="#fef4e6" stroke="#e8b878" stroke-width="1.2" stroke-dasharray="4 3" />
+  <text x="672" y="131" fill="#9a4b0b" font-size="11.5" font-weight="700" text-anchor="middle">Duplicate (created 4 s)</text>
+
+  <!-- Event vertical dashed guides -->
+  <path d="M100 140 L100 326 M188 140 L188 326 M540 140 L540 326 M672 140 L672 326 M760 114 L760 326" stroke="#cddce7" stroke-width="1.3" stroke-dasharray="4 4" />
+
+  <!-- Bottom Strip: AoI Plot -->
+  <text x="42" y="200" fill="#0c2d48" font-size="14" font-weight="700">B. Age of Information Δ(t) at shore display</text>
+
+  <!-- Axes: y for Δ in [0, 16] -> y in [326, 214] => 7 px per second -->
+  <!-- Δ=0 -> 326, Δ=5 -> 291, Δ=10 -> 256, Δ=13 -> 235, Δ=15 -> 221 -->
+  <path d="M84 326 L778 326 M84 212 L84 326" stroke="#638299" stroke-width="1.6" />
+  <!-- Horizontal gridlines -->
+  <path d="M84 291 L778 291 M84 256 L778 256 M84 221 L778 221" stroke="#e4eef5" stroke-width="1" />
+  <text x="76" y="330" fill="#4b6b82" font-size="11.5" text-anchor="end">0 s</text>
+  <text x="76" y="295" fill="#4b6b82" font-size="11.5" text-anchor="end">5 s</text>
+  <text x="76" y="260" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="end">10 s</text>
+  <text x="76" y="225" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="end">15 s</text>
+
+  <!-- No sample yet region [4, 14) -->
+  <rect x="100" y="216" width="440" height="109" fill="#f7fafd" opacity="0.7" />
+  <text x="320" y="275" fill="#638299" font-size="12.5" font-style="italic" text-anchor="middle">Sample not yet at shore (display holds older reading or none)</text>
+
+  <!-- Fixed delivery delay dashed reference line at Δ = 10 s from t=14..19 -->
+  <path d="M540 256 L760 256" stroke="#2856a1" stroke-width="2" stroke-dasharray="6 4" />
+  <text x="766" y="260" fill="#204a91" font-size="11.5" font-weight="700">10 s</text>
+  <text x="650" y="273" fill="#204a91" font-size="11" text-anchor="middle">Original delay unchanged</text>
+
+  <!-- AoI rising line from (540, 256) to (760, 221) -->
+  <path d="M540 256 L760 221" stroke="#d97706" stroke-width="3.2" stroke-linecap="round" />
+
+  <!-- Key points on AoI curve -->
+  <circle cx="540" cy="256" r="5.5" fill="#0d9488" stroke="#ffffff" stroke-width="2" />
+  <circle cx="672" cy="235" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2" />
+  <circle cx="760" cy="221" r="5.5" fill="#b3361c" stroke="#ffffff" stroke-width="2" />
+
+  <!-- Point labels -->
+  <text x="540" y="241" fill="#076e66" font-size="11.5" font-weight="700" text-anchor="middle">Arrives: Δ = 10 s</text>
+  <text x="668" y="221" fill="#ad501d" font-size="11.5" font-weight="700" text-anchor="end">No reset: Δ = 13 s</text>
+  <text x="768" y="206" fill="#b3361c" font-size="11.5" font-weight="700" text-anchor="end">Checked: Δ = 15 s</text>
+
+  <!-- X-axis tick labels -->
+  <text x="100" y="344" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">4 s</text>
+  <text x="100" y="358" fill="#4b6b82" font-size="10.5" text-anchor="middle">Created</text>
+  <text x="188" y="344" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">6 s</text>
+  <text x="188" y="358" fill="#4b6b82" font-size="10.5" text-anchor="middle">At buoy</text>
+  <text x="540" y="344" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">14 s</text>
+  <text x="540" y="358" fill="#076e66" font-size="10.5" font-weight="600" text-anchor="middle">At shore</text>
+  <text x="672" y="344" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">17 s</text>
+  <text x="672" y="358" fill="#ad501d" font-size="10.5" font-weight="600" text-anchor="middle">Duplicate</text>
+  <text x="760" y="344" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">19 s</text>
+  <text x="760" y="358" fill="#b3361c" font-size="10.5" font-weight="600" text-anchor="middle">Query</text>
+  </g>
+
+  <!-- ARDORA_ICONS_START -->
+  <g filter="url(#mm-icon-shadow)">
+    <use href="#icon-sensor" transform="translate(83 98) scale(0.68)" />
+    <use href="#icon-buoy" transform="translate(171 96) scale(0.68)" />
+    <use href="#icon-shore" transform="translate(523 97) scale(0.68)" />
+  </g>
+  <!-- ARDORA_ICONS_END -->
+
+  <!-- ARDORA_ICON_DEFS_START -->
+  <defs>
+<linearGradient id="flt-sensor-mi-sens-body" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#e2edf5"/>
+    <stop offset="50%" stop-color="#9fb8cc"/>
+    <stop offset="100%" stop-color="#53728c"/>
+  </linearGradient>
+  <radialGradient id="flt-sensor-mi-sens-dome" cx="38%" cy="32%" r="65%">
+    <stop offset="0%" stop-color="#a5f3fc"/>
+    <stop offset="55%" stop-color="#14b8a6"/>
+    <stop offset="100%" stop-color="#0f5c5c"/>
+  </radialGradient>
+<linearGradient id="flt-buoy-mi-buoy-float" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffe066"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="flt-buoy-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="100%" stop-color="#64748b"/>
+  </linearGradient>
+<linearGradient id="flt-shore-mi-shore-wall" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dce9"/>
+  </linearGradient>
+  <linearGradient id="flt-shore-mi-shore-roof" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3b6e94"/>
+    <stop offset="100%" stop-color="#1e4261"/>
+  </linearGradient>
+<g id="icon-sensor">
+  <!-- Acoustic wave arcs -->
+  <path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+  <path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Tripod legs -->
+  <path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1"/>
+  <!-- Pressure cylinder -->
+  <rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#flt-sensor-mi-sens-body)" stroke="#243b53" stroke-width="1.2"/>
+  <line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1"/>
+  <line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1"/>
+  <!-- Glowing transducer dome -->
+  <path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#flt-sensor-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1"/>
+</g>
+<g id="icon-buoy">
+  <!-- Floating hull -->
+  <ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#flt-buoy-mi-buoy-float)" stroke="#78350f" stroke-width="1.3"/>
+  <ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9"/>
+  <ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7"/>
+  <!-- Lattice tower -->
+  <path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1"/>
+  <!-- Solar panel -->
+  <polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9"/>
+  <!-- Beacon lantern -->
+  <rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9"/>
+  <circle cx="24" cy="9.5" r="1.6" fill="#fef08a"/>
+  <line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round"/>
+</g>
+<g id="icon-shore">
+  <!-- Modern operations building -->
+  <rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#flt-shore-mi-shore-wall)" stroke="#243b53" stroke-width="1.3"/>
+  <path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#flt-shore-mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Windows & entrance -->
+  <rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8"/>
+  <rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9"/>
+  <!-- Rooftop comms mast & dish -->
+  <line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="33" cy="6.5" r="1.8" fill="#f59e0b"/>
+  <path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+  </defs>
+  <!-- ARDORA_ICON_DEFS_END -->
+</svg>

@@ -82,6 +82,16 @@ one second of listening, adding 0.9 J to the listening baseline.
 3. In ``TwoReports``, it uses 0.5000 + 1.784 × 0.9 = **2.1056 J**.
    Splitting the report costs the sensor **0.5436 J** in this setup.
 
+.. figure:: maritime/acoustic-framing-cost.svg
+   :width: 100%
+   :align: center
+   :alt: Stacked bars comparing OneReport (1.180 s airtime, 1.5620 J) against TwoReports (1.784 s airtime, 2.1056 J) showing the duplicated 0.100 s preamble and 63 bytes of headers.
+
+   Framing overhead explains why small underwater packets are expensive:
+   sending two 36-byte reports carries the exact same 72 bytes of user data as
+   one report, yet pays the 0.100 s preamble and 63 bytes of protocol headers
+   twice (+0.604 s on the channel, +0.5436 J of battery).
+
 Check ``powerConsumption:timeavg`` on ``sensor.energyStorage``. Multiply
 the mean power by the 5 s run length. For example, ``OneReport``
 records 0.3124 W, giving 1.5620 J. The last recorded battery sample

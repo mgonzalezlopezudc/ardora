@@ -30,13 +30,14 @@ packet and passes the record to the ship’s gateway at 3.384 s. The
 gateway queues it until service opens at 8 s, then submits a request.
 At the base station the exchange splits into two paths.
 
-![The shore sink receives the record at 12.825853 s. The ship gets a separate acknowledgement at 13.465834 s.](gateway-sequence.svg)
+![The ship sends VDE-TER data to the base station, where delivery splits: the shore sink receives the UDP record at 12.825853 s while the ship receives its radio acknowledgement at 13.465834 s.](gateway-sequence.svg)
 
-The base station hands the record to the shore bridge for UDP forwarding.
-Separately, it schedules a radio acknowledgement to the ship. The ship
-can confirm the radio exchange even if the sink never sees a datagram.
-The times above come from run 0 of `ObservatoryVdeTer`. The order of
-the two outcomes depends on the radio schedule and the onward link delay.
+The base station hands the record to the shore bridge for UDP forwarding and,
+independently, schedules a radio acknowledgement back to the ship. Because
+those two paths decouple at the base station, the ship can confirm the radio
+exchange even if the shore sink never receives a datagram. The times above
+come from run 0 of `ObservatoryVdeTer`; their relative order depends on the
+radio schedule and the onward link delay.
 
 Preserve identity and generation time across re-encoding. A retransmission
 can consume channel time without creating another measurement.

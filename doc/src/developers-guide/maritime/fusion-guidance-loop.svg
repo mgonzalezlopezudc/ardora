@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="398" viewBox="0 0 840 398" role="img" aria-labelledby="title desc" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title id="title">Underwater sensor fusion, waypoint guidance, and adaptive anchor selection loop</title>
+  <desc id="desc">Shows the closed-loop C++ signal flow from UnderwaterNavigationSensor (0.25 s samples and noisy range observations) into UnderwaterPositionFusion (history replay emitting positionUncertainty and positionEstimate), branching to UnderwaterWaypointController (hold and arrival margin check with worked 12.75 s numbers) and SyntheticRangingEndpoint (adaptive spacing and selectAnchor priority order).</desc>
+  <defs id="mm-theme-defs">
+    <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fafdff" />
+      <stop offset="100%" stop-color="#ebf3f9" />
+    </linearGradient>
+    <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3568ba" />
+      <stop offset="100%" stop-color="#204a91" />
+    </linearGradient>
+    <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#076e66" />
+    </linearGradient>
+    <linearGradient id="mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7e5cb2" />
+      <stop offset="100%" stop-color="#5d3f8f" />
+    </linearGradient>
+    <linearGradient id="mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f09b28" />
+      <stop offset="100%" stop-color="#cf7610" />
+    </linearGradient>
+    <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+    </filter>
+      <filter id="mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#051c2e" flood-opacity="0.2" />
+    </filter>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="838.5" height="396.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+  <text x="26" y="38" fill="#0c2d48" font-size="21" font-weight="700" letter-spacing="-0.015em">From noisy sensor samples to waypoint and anchor decisions</text>
+  <text x="26" y="59" fill="#4b6b82" font-size="13.5">Signal ownership in InformationWaypoint (src/ardora/applications/ranging/exchange)</text>
+
+  <!-- Stage 1: Sensor -->
+  <rect x="24" y="84" width="224" height="140" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+  <rect x="24" y="84" width="224" height="30" rx="10" fill="url(#mm-accent-blue)" />
+  <rect x="24" y="104" width="224" height="10" fill="url(#mm-accent-blue)" />
+  <text x="136" y="104" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">1. Sample (Sensor)</text>
+  <text x="136" y="133" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">UnderwaterNavigationSensor</text>
+  <text x="38" y="154" fill="#4b6b82" font-size="11.5">• Reads mobility every 0.25 s</text>
+  <text x="38" y="172" fill="#4b6b82" font-size="11.5">• Emits navigationSample</text>
+  <text x="38" y="190" fill="#4b6b82" font-size="11.5">• Adds synthetic error to</text>
+  <text x="48" y="206" fill="#4b6b82" font-size="11.5">endpoint observationGroup</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M250 154 L286 154" stroke="#2856a1" stroke-width="2.4" />
+  <polygon points="290,154 282,149 282,159" fill="#2856a1" />
+
+  <!-- Stage 2: Fusion -->
+  <rect x="292" y="84" width="236" height="140" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+  <rect x="292" y="84" width="236" height="30" rx="10" fill="url(#mm-accent-teal)" />
+  <rect x="292" y="104" width="236" height="10" fill="url(#mm-accent-teal)" />
+  <text x="410" y="104" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">2. Update (Fusion Filter)</text>
+  <text x="410" y="133" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">UnderwaterPositionFusion</text>
+  <text x="306" y="154" fill="#4b6b82" font-size="11.5">• Buffers valid ranges</text>
+  <text x="306" y="172" fill="#4b6b82" font-size="11.5">• Replays from nearest sample</text>
+  <text x="306" y="190" fill="#076e66" font-size="11.5" font-weight="600">• Emits positionUncertainty</text>
+  <text x="306" y="208" fill="#076e66" font-size="11.5" font-weight="600">  then positionEstimate (local!)</text>
+
+  <!-- Branching arrows 2 -> 3A (top right) and 2 -> 3B (bottom right) -->
+  <path d="M530 132 L566 132" stroke="#076e66" stroke-width="2.4" />
+  <polygon points="570,132 562,127 562,137" fill="#076e66" />
+
+  <path d="M530 184 L550 184 L550 296 L566 296" stroke="#7e5cb2" stroke-width="2.4" fill="none" />
+  <polygon points="570,296 562,291 562,301" fill="#7e5cb2" />
+
+  <!-- Stage 3A: Waypoint Controller -->
+  <rect x="572" y="76" width="244" height="148" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+  <rect x="572" y="76" width="244" height="30" rx="10" fill="url(#mm-accent-amber)" />
+  <rect x="572" y="96" width="244" height="10" fill="url(#mm-accent-amber)" />
+  <text x="694" y="96" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">3A. Move (Waypoint Controller)</text>
+  <text x="694" y="124" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">UnderwaterWaypointController</text>
+  <text x="586" y="144" fill="#4b6b82" font-size="11.5">• Hold if u ≥ 0.85 m or stale</text>
+  <text x="586" y="162" fill="#4b6b82" font-size="11.5">• Accept if dist + 1.5·u ≤ 1.10 m</text>
+  <rect x="580" y="172" width="228" height="42" rx="6" fill="#fef8ee" stroke="#e8c78e" />
+  <text x="694" y="189" fill="#8f4508" font-size="11" font-weight="700" text-anchor="middle">Worked check at t = 12.75 s (run 0):</text>
+  <text x="694" y="205" fill="#103550" font-size="10.5" text-anchor="middle">0.053 + 0.989 = 1.042 m ≤ 1.10 m → Accept</text>
+
+  <!-- Stage 3B: Adaptive Ranging Endpoint -->
+  <rect x="572" y="242" width="244" height="134" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+  <rect x="572" y="242" width="244" height="30" rx="10" fill="url(#mm-accent-purple)" />
+  <rect x="572" y="262" width="244" height="10" fill="url(#mm-accent-purple)" />
+  <text x="694" y="262" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">3B. Range (Anchor Selector)</text>
+  <text x="694" y="290" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">SyntheticRangingEndpoint</text>
+  <text x="586" y="310" fill="#4b6b82" font-size="11.5">• Fast vs 2 s relaxed spacing</text>
+  <text x="586" y="328" fill="#4b6b82" font-size="11.5">• selectAnchor(): skip backoff →</text>
+  <text x="596" y="344" fill="#4b6b82" font-size="11.5">untried/overdue → max info gain</text>
+  <text x="596" y="360" fill="#4b6b82" font-size="11.5">→ round-robin fallback</text>
+
+  <!-- Feedback return paths -->
+  <!-- Controller -> Mobility -> Sensor (bottom-left box) -->
+  <rect x="24" y="266" width="490" height="110" rx="10" fill="#f3f8fc" stroke="#bfd4ec" stroke-width="1.2" />
+  <text x="42" y="290" fill="#0c2d48" font-size="13" font-weight="700">Two closed feedback loops back into Stage 1:</text>
+  <text x="42" y="313" fill="#204a91" font-size="12" font-weight="700">• Motion loop:</text>
+  <text x="135" y="313" fill="#103550" font-size="12">Controller calls hold() or moveBy() → updates vehicle mobility</text>
+  <text x="42" y="336" fill="#5d3f8f" font-size="12" font-weight="700">• Ranging loop:</text>
+  <text x="142" y="336" fill="#103550" font-size="12">Endpoint polls chosen anchor → observationGroup → Sensor</text>
+  <text x="42" y="361" fill="#4b6b82" font-size="11.5">Invariant: filter subscribes to Sensor (never directly to Endpoint) so errors are not bypassed.</text>
+
+  <!-- Connecting arrow from Endpoint back to Sensor -->
+  <path d="M572 318 L518 318" stroke="#5d3f8f" stroke-width="2" stroke-dasharray="5 3" />
+  <polygon points="514,318 522,313 522,323" fill="#5d3f8f" />
+  <path d="M136 266 L136 230" stroke="#204a91" stroke-width="2.2" />
+  <polygon points="136,226 131,234 141,234" fill="#204a91" />
+
+  <!-- ARDORA_ICONS_START -->
+<g filter="url(#mm-icon-shadow)">
+    <use href="#icon-auv" transform="translate(708 14) scale(0.95)" />
+    <use href="#icon-anchor" transform="translate(768 14) scale(0.95)" />
+  </g>
+  <!-- ARDORA_ICONS_END -->
+
+  <!-- ARDORA_ICON_DEFS_START -->
+  <defs>
+<linearGradient id="flt-auv-mi-auv-body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd046"/>
+    <stop offset="45%" stop-color="#f5941d"/>
+    <stop offset="100%" stop-color="#b85706"/>
+  </linearGradient>
+  <linearGradient id="flt-auv-mi-auv-nose" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#67e8f9"/>
+    <stop offset="100%" stop-color="#0e7490"/>
+  </linearGradient>
+<linearGradient id="flt-anchor-mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42">
+    <stop offset="0%" stop-color="#dbe7f0"/>
+    <stop offset="50%" stop-color="#7c96ad"/>
+    <stop offset="100%" stop-color="#334e68"/>
+  </linearGradient>
+<g id="icon-auv">
+  <!-- Rear fins & thruster shroud -->
+  <path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round"/>
+  <rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1"/>
+  <!-- Torpedo body -->
+  <path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#flt-auv-mi-auv-body)" stroke="#6e3204" stroke-width="1.3"/>
+  <!-- Specular highlight -->
+  <path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <!-- Sonar nose & dark bands -->
+  <path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#flt-auv-mi-auv-nose)"/>
+  <line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8"/>
+  <line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6"/>
+  <!-- Dorsal antenna -->
+  <path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56"/>
+</g>
+<g id="icon-anchor">
+  <circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+  <line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#flt-anchor-mi-anch-metal)" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#flt-anchor-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#flt-anchor-mi-anch-metal)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+  </defs>
+  <!-- ARDORA_ICON_DEFS_END -->
+</svg>

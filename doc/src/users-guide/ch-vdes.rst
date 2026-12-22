@@ -26,7 +26,7 @@ operate directly on the same medium.
    :width: 100%
    :alt: VDES four-service hierarchy (AIS, ASM, VDE-TER, VDE-SAT), WGS84 satellite slant-range geometry up to 3,000 km, and ship equipment coordinator priority order.
 
-   Architecture of the INET VDES model. Four services share the vessel's RF
+   Architecture of the ARDORA VDES model. Four services share the vessel's RF
    front end under a strict equipment-coordinator priority order
    (AIS > ASM > VDE-TER > VDE-SAT), while VDE-SAT adds 3D WGS84 line-of-sight
    geometry up to a 3,000 km slant range.
@@ -39,21 +39,44 @@ over-the-air radio reception from application delivery at an addressed station.
 Choose the right VDES service
 -----------------------------
 
-Run the introductory
-configurations from ``examples/vdes``. A single vessel can host multiple
-services concurrently; pick the service that matches your application's
-coverage and delivery-confirmation needs:
+A single vessel can host all four services concurrently, so pick the one that
+matches your coverage, payload size, and acknowledgment needs. All introductory
+configurations live in ``examples/vdes``:
 
-* **Routine position reporting:** Use :doc:`ch-ais` on AIS 1 and AIS 2.
-* **Offloading binary broadcasts off AIS:** Run ``AisAsmOffloading`` and
-  compare the two settings of ``offload`` to see how moving application traffic
-  onto ASM preserves AIS channel headroom.
-* **Addressed data uploads near the coast:** Start with ``VdeTerControlled``
-  when a shore station coordinates channel grants, or ``VdeTerAutonomous`` for
-  peer-to-peer transfers outside coastal coverage.
-* **Open-ocean connectivity via LEO satellite:** Start with ``VdeSatAccess`` to
-  verify bulletin acquisition and short exchanges before scaling up to long
-  segmented data transfers.
+.. list-table:: Comparing the four VDES services at a glance
+   :header-rows: 1
+   :widths: 16 20 26 18 20
+
+   * - Service
+     - Priority & channel
+     - Typical payload & delivery
+     - Coverage
+     - Starting config
+   * - **AIS**
+     - Priority 1 (25 kHz)
+     - Periodic position reports; optional Message 8 binary broadcasts
+     - Coastal / ship-to-ship VHF
+     - ``MixedFleet`` (``examples/ais``)
+   * - **ASM**
+     - Priority 2 (16 kHz)
+     - Short binary broadcasts, addressed, or geographical multicasts
+     - Coastal / ship-to-ship VHF
+     - ``AisAsmOffloading``
+   * - **VDE-TER**
+     - Priority 3 (coastal lanes)
+     - Short data or allocated segments (up to 65,535 B addressed; 3,006 B broadcast)
+     - Shore-controlled or autonomous peer VHF
+     - ``VdeTerControlled``, ``VdeTerAutonomous``
+   * - **VDE-SAT**
+     - Priority 4 (Pair A / Pair C)
+     - Short messages (1 B up / 23 B down) or SACK-protected data segments
+     - Open ocean via LEO pass (≤ 3,000 km slant)
+     - ``VdeSatAccess``, ``VdeSatDataTransfer``
+
+Run ``AisAsmOffloading`` and compare the two settings of ``offload`` to see how
+moving application traffic onto ASM preserves AIS channel headroom. Start with
+``VdeSatAccess`` to verify bulletin acquisition and short exchanges before
+scaling up to long segmented satellite transfers.
 
 .. figure:: maritime/vdes.webp
    :width: 95%

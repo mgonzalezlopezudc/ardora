@@ -10,10 +10,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-INK, MUTED, BLUE, SEA, OCHRE = "#0e3550", "#48657a", "#2168a0", "#007669", "#ac5319"
-LIGHT, GRID = "#eaf4fb", "#d5e5ee"
+INK, TITLE, MUTED, BLUE, SEA, OCHRE = "#103550", "#0c2d48", "#4b6b82", "#2856a1", "#00776f", "#d98218"
+LIGHT, GRID = "#eef5f9", "#c9dbe7"
+FONT_STACK = "Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 plt.rcParams.update({"svg.fonttype": "none", "svg.hashsalt": "maritime",
-                     "font.family": "DejaVu Sans", "font.size": 11, "text.color": INK,
+                     "font.family": "sans-serif",
+                     "font.sans-serif": ["Inter", "Lato", "Noto Sans", "DejaVu Sans"],
+                     "font.size": 11, "text.color": INK,
                      "axes.labelcolor": MUTED, "ytick.color": INK, "xtick.color": MUTED})
 HERE = Path(__file__).resolve().parent
 
@@ -24,36 +27,56 @@ def save(fig, name):
 
 
 class Diagram:
-    """Self-contained SVG using the same vector icons as INET maritime displays."""
+    """Self-contained SVG using ARDORA's AIS/VDES editorial theme and Flat vector icons."""
 
     def __init__(self, title, height):
-        self.root = ET.Element("svg", xmlns="http://www.w3.org/2000/svg", width="1080",
+        self.icon_counter = 0
+        ET.register_namespace("", "http://www.w3.org/2000/svg")
+        self.root = ET.Element("{http://www.w3.org/2000/svg}svg", width="1080",
                                height=str(height), viewBox=f"0 0 1080 {height}",
-                               attrib={"font-family": "Inter, Lato, 'Noto Sans', sans-serif"})
+                               attrib={"font-family": FONT_STACK})
         ET.SubElement(self.root, "title").text = title
-        ET.SubElement(self.root, "rect", width="100%", height="100%", fill="white")
+        defs = ET.SubElement(self.root, "defs", id="mm-theme-defs")
+        bg = ET.SubElement(defs, "linearGradient", id="mm-canvas-bg", x1="0", y1="0", x2="0", y2="1")
+        ET.SubElement(bg, "stop", offset="0%", attrib={"stop-color": "#fafdff"})
+        ET.SubElement(bg, "stop", offset="100%", attrib={"stop-color": "#ebf3f9"})
+        sh = ET.SubElement(defs, "filter", id="mm-shadow", x="-6%", y="-10%", width="112%", height="128%")
+        ET.SubElement(sh, "feDropShadow", dx="0", dy="3", stdDeviation="5",
+                      attrib={"flood-color": "#0b2942", "flood-opacity": "0.09"})
+        ET.SubElement(self.root, "rect", x="0.75", y="0.75", width="1078.5", height=f"{height - 1.5:.1f}",
+                      rx="14", fill="url(#mm-canvas-bg)", stroke="#c9dbe7", attrib={"stroke-width": "1.25"})
 
     def box(self, x, y, w, h, color):
-        ET.SubElement(self.root, "rect", x=str(x), y=str(y), width=str(w), height=str(h), rx="11",
-                      stroke=color, fill={BLUE: LIGHT, SEA: "#e2f5ee", OCHRE: "#fff2e5"}[color],
-                      attrib={"stroke-width": "1.5"})
+        ET.SubElement(self.root, "rect", x=str(x), y=str(y), width=str(w), height=str(h), rx="10",
+                      stroke="#d0e1ec", fill="#ffffff",
+                      attrib={"stroke-width": "1.2", "filter": "url(#mm-shadow)"})
+        ET.SubElement(self.root, "rect", x=str(x), y=str(y), width="8", height=str(h), rx="3", fill=color)
 
     def text(self, x, y, text, size=16, color=MUTED, bold=False, anchor="middle"):
         ET.SubElement(self.root, "text", x=str(x), y=str(y), fill=color,
-                      attrib={"text-anchor": anchor, "font-size": str(max(size, 20)),
-                              "font-weight": "bold" if bold else "normal"}).text = text
+                      attrib={"text-anchor": anchor, "font-size": str(max(size, 18)),
+                              "font-weight": "700" if bold else "400"}).text = text
 
     def icon(self, name, x, y, size=60):
-        icon = ET.parse(HERE.parents[2] / "images/ardora/svg" / f"{name}.svg").getroot()
-        icon.attrib.update(x=str(x-size/2), y=str(y-size/2), width=str(size), height=str(size))
+        import re as _re
+        self.icon_counter += 1
+        raw = (HERE.parents[2] / "images/ardora/svg/flat" / f"{name}.svg").read_text(encoding="utf-8")
+        prefix = f"flt-{name}-{self.icon_counter}-"
+        for gid in set(_re.findall(r'\bid="([^"]+)"', raw)):
+            raw = raw.replace(f'id="{gid}"', f'id="{prefix}{gid}"').replace(f'url(#{gid})', f'url(#{prefix}{gid})')
+        ET.register_namespace("", "http://www.w3.org/2000/svg")
+        icon = ET.fromstring(raw)
+        icon.attrib.update(x=str(x-size/2), y=str(y-size/2), width=str(size), height=str(size),
+                           preserveAspectRatio="xMidYMid meet")
         self.root.append(icon)
 
     def arrow(self, x1, y1, x2, y2, color=MUTED):
         ET.SubElement(self.root, "path", d=f"M{x1} {y1} C{x1+34} {y1} {x2-42} {y2} {x2-9} {y2}",
-                      fill="none", stroke=color, attrib={"stroke-width": "2.5"})
+                      fill="none", stroke=color, attrib={"stroke-width": "2.5", "stroke-linecap": "round"})
         ET.SubElement(self.root, "path", d=f"M{x2} {y2} l-11 -6 v12 Z", fill=color)
 
     def write(self, name):
+        ET.register_namespace("", "http://www.w3.org/2000/svg")
         ET.indent(self.root)
         ET.ElementTree(self.root).write(HERE / f"{name}.svg", encoding="utf-8")
 

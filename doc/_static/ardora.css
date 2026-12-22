@@ -76,3 +76,11 @@
         display: none;
     }
 }
+
+/* Keep Furo's block-level light/dark images centered inside figures. */
+figure.align-center img.only-light,
+figure.align-center img.only-dark,
+figure.align-default img.only-light,
+figure.align-default img.only-dark {
+    margin-inline: auto;
+}

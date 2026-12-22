@@ -61,6 +61,31 @@ def check_ned_roles(app, doctree):
             logging.getLogger(__name__).warning("Unrendered NED reference: %s", node.astext(), location=node.parent)
 
 
+def add_dark_images(app, doctree):
+    """Pair images that have a sibling ``*-dark.*`` capture for Furo's color schemes."""
+    docname = app.env.current_document.docname
+    for node in list(doctree.findall(nodes.image)):
+        uri = node.get("uri", "")
+        if not uri or "://" in uri or uri.startswith("data:"):
+            continue
+        classes = node.get("classes", [])
+        if "only-light" in classes or "only-dark" in classes:
+            continue
+        _, full_path = app.env.relfn2path(uri, docname)
+        full = Path(full_path)
+        dark_full = full.with_name(f"{full.stem}-dark{full.suffix}")
+        if not dark_full.is_file():
+            continue
+        node["classes"].append("only-light")
+        dark_node = node.deepcopy()
+        uri_path = Path(uri)
+        dark_node["uri"] = str(uri_path.with_name(f"{uri_path.stem}-dark{uri_path.suffix}"))
+        dark_node["classes"] = [c for c in dark_node["classes"] if c != "only-light"] + ["only-dark"]
+        parent = node.parent
+        parent.insert(parent.index(node) + 1, dark_node)
+
+
 def setup(app):
     app.add_role("ned", NedRole())
+    app.connect("doctree-read", add_dark_images, priority=400)
     app.connect("doctree-read", check_ned_roles)

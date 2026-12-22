@@ -19,31 +19,31 @@ test can preserve the same error in both places.
 
 For JANUS, the interval table gives a meaning to a decoded repeat index.
 The sender’s appointment and cancellation policy belong to the simulator.
-In the fixed-background example the announcement starts at 2.2 s, and
-the eligible follow-up starts at 12.2 s. The peer 150 m away sees the
-follow-up from 12.3 to 13.4 s. Checking only the peer’s reservation would
+In the fixed-background example, repeat index 2 means 9 s. The announcement
+starts at 2.2 s, so the eligible follow-up starts at 11.2 s. The peer 150 m away sees the
+follow-up from 11.3 to 12.4 s. Checking only the peer’s reservation would
 miss a sender that never transmitted. These times apply to this setup
 and its chosen index.
 
-Compare two runs that both transmit at 2.2 s and 12.2 s. The probe decodes
+Compare two runs that both transmit at 2.2 s and 11.2 s. The probe decodes
 the second packet and checks the sender’s `singleRepeatOutcome` signal.
 
-| Run | Head of queue at 12.2 s | Application data | Outcome at 12.2 s |
+| Run | Head of queue at 11.2 s | Application data | Outcome at 11.2 s |
 |---|---|---:|---|
 | 1 | Scheduled follow-up | 42 | `REPEAT_SENT` |
 | 6 | Emergency | 20 | `REPEAT_EMERGENCY` |
 
 The data values identify these fixture packets. The emergency cancels
 the appointment and uses the same slot. A check of departure times alone
-would accept the wrong packet. Run the full set of assertions with
-matching debug libraries.
+would accept the wrong packet. Run the fixture with matching libraries for each mode.
 
 ```bash
+MODE=release tests/run-test tests/protocol/janus/JanusScheduledService.test
 MODE=debug tests/run-test tests/protocol/janus/JanusScheduledService.test
 ```
 
-The comparison above also runs in release mode. Other checks, including
-peer arrival times, depend on debug assertions.
+The fixture checks the decoded packet, outcome and peer arrival times
+in both modes.
 
 ## From a parameter to a boundary case
 

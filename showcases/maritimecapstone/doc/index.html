@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -555,13 +565,13 @@ with adaptive energy-aware bearer selection and grounded
 <a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html">StateBasedEpEnergyConsumer</a> / <a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html">SimpleEpEnergyStorage</a> battery
 accounting.</p></li>
 <li><p><strong>Moving Survey AUV (`auv`, ``sourceId = 202``):</strong> Autonomous underwater
-vehicle cruising along a 1.5 m/s linear transect at <span class="math notranslate nohighlight">\(z = -18\text{ m}\)</span>,
+vehicle cruising along a 1.5 m/s linear transect at z = -18 m,
 streaming acoustic telemetry to the surface buoy while metering its own
 modem battery.</p></li>
 <li><p><strong>Unified DTN Multi-Bearer Surface Buoy (`buoy`):</strong> Collects observations
 from both underwater sources, admits them into <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> via
 <a class="reference external" href="../../../ned/ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> (<code class="docutils literal notranslate"><span class="pre">exactRecordSelection</span> <span class="pre">=</span> <span class="pre">true</span></code>), and retains
-bundles until the scheduled shore pass opens at <span class="math notranslate nohighlight">\(t = 18\text{ s}\)</span>.</p></li>
+bundles until the scheduled shore pass opens at t = 18 s.</p></li>
 <li><p><strong>Live 3D OpenSceneGraph Visualization (`Capstone3d`):</strong> Attaches
 <a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a> with expanding turquoise acoustic wavefronts,
 blue-green optical beam cones, amber DTN storage beacons and transfer arcs,
@@ -590,10 +600,10 @@ launch <code class="docutils literal notranslate"><span class="pre">Capstone3d</
 </section>
 <section id="verified-comparison-results">
 <h2>Verified Comparison Results<a class="headerlink" href="#verified-comparison-results" title="Link to this heading">¶</a></h2>
-<p>Both <code class="docutils literal notranslate"><span class="pre">sensor</span></code> (4 records at <span class="math notranslate nohighlight">\(t = 1, 5, 9, 13\text{ s}\)</span>) and <code class="docutils literal notranslate"><span class="pre">auv</span></code>
-(4 records at <span class="math notranslate nohighlight">\(t = 2.5, 7, 11.5, 16\text{ s}\)</span>) deliver all 8 observations
+<p>Both <code class="docutils literal notranslate"><span class="pre">sensor</span></code> (4 records at t = 1, 5, 9, 13 s) and <code class="docutils literal notranslate"><span class="pre">auv</span></code>
+(4 records at t = 2.5, 7, 11.5, 16 s) deliver all 8 observations
 through the buoy’s bundle store when the scheduled shore contact opens at
-<span class="math notranslate nohighlight">\(t = 18\text{ s}\)</span> (<code class="docutils literal notranslate"><span class="pre">pacingSeconds</span> <span class="pre">=</span> <span class="pre">&quot;0.5&quot;</span></code>).</p>
+t = 18 s (<code class="docutils literal notranslate"><span class="pre">pacingSeconds</span> <span class="pre">=</span> <span class="pre">&quot;0.5&quot;</span></code>).</p>
 <div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
 <colgroup>
@@ -649,7 +659,7 @@ loss across both stationary and mobile underwater sources.</p></li>
 scalar-for-scalar.</p></li>
 </ul>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/energy_comparison.svg"><img alt="../../../_images/energy_comparison.svg" src="../../../_images/energy_comparison.svg" style="width: 90%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/energy_comparison.svg"><img alt="../../../_images/energy_comparison.svg" class="ardora-svg-light-surface" src="../../../_images/energy_comparison.svg" style="width: 661px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Physical radio energy consumed by the seabed sensor, moving AUV, and surface
@@ -661,8 +671,8 @@ delivered to shore).</span><a class="headerlink" href="#id1" title="Link to this
 <section id="multi-hop-underwater-routing-over-reservation-macs">
 <h2>Multi-Hop Underwater Routing over Reservation MACs<a class="headerlink" href="#multi-hop-underwater-routing-over-reservation-macs" title="Link to this heading">¶</a></h2>
 <p><a class="reference external" href="../../../ned/ardora.showcases.maritimecapstone.MaritimeCapstoneMultiHop.html">MaritimeCapstoneMultiHop</a> adds a two-hop underwater collection tier
-(<code class="docutils literal notranslate"><span class="pre">deepAuv</span></code> at <span class="math notranslate nohighlight">\(z = -90\text{ m}\)</span> → <code class="docutils literal notranslate"><span class="pre">relay</span></code> at
-<span class="math notranslate nohighlight">\(z = -40\text{ m}\)</span> → <code class="docutils literal notranslate"><span class="pre">buoy</span></code> at <span class="math notranslate nohighlight">\(z = 0\text{ m}\)</span>) running U8
+(<code class="docutils literal notranslate"><span class="pre">deepAuv</span></code> at z = -90 m → <code class="docutils literal notranslate"><span class="pre">relay</span></code> at
+z = -40 m → <code class="docutils literal notranslate"><span class="pre">buoy</span></code> at z = 0 m) running U8
 <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a> broadcast forwarding over two reservation MACs, while
 <a class="reference external" href="../../../ned/ardora.showcases.maritimecapstone.MaritimeCapstoneLocalizedVbf.html">MaritimeCapstoneLocalizedVbf</a> adds over-the-air 4-anchor acoustic ranging
 driving live 3D <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a> (<code class="docutils literal notranslate"><span class="pre">hhVbf</span></code>) for both stationary and
@@ -697,7 +707,7 @@ python3<span class="w"> </span>analyze_capstone.py<span class="w"> </span>result
 </pre></div>
 </div>
 <figure class="align-center" id="id2">
-<a class="reference internal image-reference" href="../../../_images/multihop_comparison.svg"><img alt="../../../_images/multihop_comparison.svg" src="../../../_images/multihop_comparison.svg" style="width: 92%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/multihop_comparison.svg"><img alt="../../../_images/multihop_comparison.svg" class="ardora-svg-light-surface" src="../../../_images/multihop_comparison.svg" style="width: 672px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Unique deep-AUV observations delivered to the surface buoy across all five
@@ -716,8 +726,8 @@ the surface buoy sink.</p>
 <section id="source-simultaneous-contention-study">
 <h2>3-Source Simultaneous Contention Study<a class="headerlink" href="#source-simultaneous-contention-study" title="Link to this heading">¶</a></h2>
 <p><a class="reference external" href="../../../ned/ardora.showcases.maritimecapstone.MaritimeCapstoneContention.html">MaritimeCapstoneContention</a> places three deep seabed sources (<code class="docutils literal notranslate"><span class="pre">srcA</span></code>,
-<code class="docutils literal notranslate"><span class="pre">srcB</span></code>, <code class="docutils literal notranslate"><span class="pre">srcC</span></code> at <span class="math notranslate nohighlight">\(z = -90\text{ m}\)</span>) transmitting simultaneously at
-<span class="math notranslate nohighlight">\(t = 1, 7, 13\text{ s}\)</span> (9 observations total) through <code class="docutils literal notranslate"><span class="pre">relay</span></code> to
+<code class="docutils literal notranslate"><span class="pre">srcB</span></code>, <code class="docutils literal notranslate"><span class="pre">srcC</span></code> at z = -90 m) transmitting simultaneously at
+t = 1, 7, 13 s (9 observations total) through <code class="docutils literal notranslate"><span class="pre">relay</span></code> to
 <code class="docutils literal notranslate"><span class="pre">buoy</span></code> via <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a>:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">ContentionUnscheduled</span></code> (<a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a> / <a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.linklayer.acking.AckingMac.html">AckingMac</a>): <strong>0 / 9</strong>
@@ -737,7 +747,7 @@ python3<span class="w"> </span>analyze_capstone.py<span class="w"> </span>result
 </pre></div>
 </div>
 <figure class="align-center" id="id3">
-<a class="reference internal image-reference" href="../../../_images/contention_comparison.svg"><img alt="../../../_images/contention_comparison.svg" src="../../../_images/contention_comparison.svg" style="width: 90%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/contention_comparison.svg"><img alt="../../../_images/contention_comparison.svg" class="ardora-svg-light-surface" src="../../../_images/contention_comparison.svg" style="width: 672px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">3-source simultaneous underwater contention comparison: orthogonal-pilot
@@ -756,7 +766,7 @@ Five take a coastal link. The oldest waits for an allocated satellite
 transfer and arrives last. A ground relay stores both streams until
 the scheduled contact with shore.</p>
 <figure class="align-center" id="id4">
-<a class="reference internal image-reference" href="../../../_images/path.svg"><img alt="../../../_images/path.svg" src="../../../_images/path.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/path.svg"><img alt="../../../_images/path.svg" src="../../../_images/path.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The gateway chooses a service for each record. The shore sink checks
@@ -884,7 +894,6 @@ configuration. Packet arrivals and battery levels come from INET results.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

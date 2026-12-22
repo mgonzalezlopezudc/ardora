@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -557,7 +567,7 @@ binary broadcast (Message 8) through three distinct AIS channel-access
 mechanisms to see how stations claim radio time—and how those choices shape
 transmission delay.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/access.svg"><img alt="Three slot maps show a free candidate, a repeating shore reservation and an announced future transmission." src="../../../../_images/access.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/access.svg"><img alt="Three slot maps show a free candidate, a repeating shore reservation and an announced future transmission." src="../../../../_images/access.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Each square represents one slot on a single channel, with gaps compressing
@@ -571,7 +581,7 @@ transmission.</span><a class="headerlink" href="#id1" title="Link to this image"
 adjacent position reports.</p>
 <section id="read-a-minute-as-a-schedule">
 <h2>Read a minute as a schedule<a class="headerlink" href="#read-a-minute-as-a-schedule" title="Link to this heading">¶</a></h2>
-<p>AIS divides each UTC minute on a single VHF channel into <span class="math notranslate nohighlight">\(2{,}250\)</span>
+<p>AIS divides each UTC minute on a single VHF channel into 2,250
 equal time slots, yielding a slot duration of</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
@@ -596,7 +606,7 @@ open access opportunity rather than transmission time alone.</p>
 <p><strong>Fixed access (FATDMA).</strong> A shore base station broadcasts Message 20 to
 reserve a repeating block of slots on its channel. Here, the configured block
 starts at slot 12, spans five consecutive slots, and repeats every 25 slots,
-setting aside <span class="math notranslate nohighlight">\(5/25 = 20\%\)</span> of the advertised channel while active.
+setting aside 5/25 = 20% of the advertised channel while active.
 Nearby vessels learn of this reservation from Message 20 and avoid those slots
 even if the base station leaves a particular occurrence silent.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">**.app.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"AisBinaryBroadcastApp"</span>
@@ -727,6 +737,6 @@ turns fragmented free slots into an overestimate of usable channel capacity.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

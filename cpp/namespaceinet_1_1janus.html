@@ -105,6 +105,7 @@ Classes</h2></td></tr>
 <tr class="memitem:JanusApplication" id="r_JanusApplication"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1janus_1_1JanusApplication.html">JanusApplication</a></td></tr>
 <tr class="memitem:JanusBackgroundEstimator" id="r_JanusBackgroundEstimator"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1janus_1_1JanusBackgroundEstimator.html">JanusBackgroundEstimator</a></td></tr>
 <tr class="memitem:JanusHeaderSerializer" id="r_JanusHeaderSerializer"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1janus_1_1JanusHeaderSerializer.html">JanusHeaderSerializer</a></td></tr>
+<tr class="memitem:JanusOccupiedInterval" id="r_JanusOccupiedInterval"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1janus_1_1JanusOccupiedInterval.html">JanusOccupiedInterval</a></td></tr>
 <tr class="memitem:JanusSchedule" id="r_JanusSchedule"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1janus_1_1JanusSchedule.html">JanusSchedule</a></td></tr>
 <tr class="memitem:JanusMac" id="r_JanusMac"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1janus_1_1JanusMac.html">JanusMac</a></td></tr>
 <tr class="memitem:JanusProtocolDissector" id="r_JanusProtocolDissector"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classinet_1_1janus_1_1JanusProtocolDissector.html">JanusProtocolDissector</a></td></tr>
@@ -128,6 +129,7 @@ Functions</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:ae41e509d21f2d64b46f54fff31db3c92" id="r_ae41e509d21f2d64b46f54fff31db3c92"><td class="memItemLeft" align="right" valign="top">constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae41e509d21f2d64b46f54fff31db3c92">contentionLimit</a> = 8</td></tr>
 <tr class="memitem:a0ec20a5d258a9d87912b910492786c15" id="r_a0ec20a5d258a9d87912b910492786c15"><td class="memItemLeft" align="right" valign="top">const Protocol&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ec20a5d258a9d87912b910492786c15">janusProtocol</a></td></tr>
+<tr class="memitem:ae550eaa3e9d67e6459f29673acb3fc49" id="r_ae550eaa3e9d67e6459f29673acb3fc49"><td class="memItemLeft" align="right" valign="top">constexpr uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae550eaa3e9d67e6459f29673acb3fc49">singleRepeatEncoding</a> = (0x80ULL | 2) &lt;&lt; 26</td></tr>
 <tr class="memitem:a55c6b23f91dbf811ce117e9073b73baa" id="r_a55c6b23f91dbf811ce117e9073b73baa"><td class="memItemLeft" align="right" valign="top">constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55c6b23f91dbf811ce117e9073b73baa">preambleChips</a> = 32</td></tr>
 <tr class="memitem:a277f3b826b81ba6e4a04f5ca1b72516a" id="r_a277f3b826b81ba6e4a04f5ca1b72516a"><td class="memItemLeft" align="right" valign="top">constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a277f3b826b81ba6e4a04f5ca1b72516a">encodedDataChips</a> = 144</td></tr>
 <tr class="memitem:a3464d5af80f9bd3f35631a11de2fcec5" id="r_a3464d5af80f9bd3f35631a11de2fcec5"><td class="memItemLeft" align="right" valign="top">constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3464d5af80f9bd3f35631a11de2fcec5">baselineChips</a> = <a class="el" href="#a55c6b23f91dbf811ce117e9073b73baa">preambleChips</a> + <a class="el" href="#a277f3b826b81ba6e4a04f5ca1b72516a">encodedDataChips</a></td></tr>
@@ -373,6 +375,28 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">int inet::janus::preambleChips = 32</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae550eaa3e9d67e6459f29673acb3fc49" name="ae550eaa3e9d67e6459f29673acb3fc49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae550eaa3e9d67e6459f29673acb3fc49">&#9670;&#160;</a></span>singleRepeatEncoding</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::janus::singleRepeatEncoding = (0x80ULL | 2) &lt;&lt; 26</td>
         </tr>
       </table>
   </td>

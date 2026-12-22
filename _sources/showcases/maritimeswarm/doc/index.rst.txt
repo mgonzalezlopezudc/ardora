@@ -165,7 +165,7 @@ Verified Results
 
 All three configurations admit and deliver **6 / 6** observations (3 from
 ``sensor``, 3 from ``dataMule``) to ``shore.app[1]`` across the scheduled
-:math:`[16\text{ s}, 26\text{ s})` BPv7 contact window:
+[16 s, 26 s) BPv7 contact window:
 
 - ``DataMuleThermocline`` & ``DataMule3d`` (strictly scalar-invariant):
   ``sensor`` uses **3.46 J** (``996.54 J`` remaining), ``dataMule`` uses

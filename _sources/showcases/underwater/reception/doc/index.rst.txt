@@ -37,8 +37,8 @@ failure probability given an active reception attempt:
 
 Mixing up the denominator skews validation immediately. If 100 packets arrive,
 only 80 trigger reception attempts, and 8 of those fail decoding, the measured
-conditional PER is :math:`8 / 80 = 0.10`, whereas the end-to-end loss visible at
-the application layer would be :math:`28 / 100 = 0.28` even if no other drops
+conditional PER is 8 / 80 = 0.10, whereas the end-to-end loss visible at
+the application layer would be 28 / 100 = 0.28 even if no other drops
 occurred.
 
 In general, an empirical PER table maps observed SNIR values to decoding-error
@@ -74,7 +74,7 @@ counter cannot substitute for radio-level PER counts.
 How Close Is Close Enough?
 --------------------------
 
-For :math:`n = 10{,}000` independent Bernoulli reception trials with failure
+For n = 10,000 independent Bernoulli reception trials with failure
 probability :math:`p`, the total number of failures follows a binomial
 distribution with mean and standard deviation
 
@@ -82,10 +82,10 @@ distribution with mean and standard deviation
 
    \mu = n p, \qquad \sigma = \sqrt{n p (1 - p)}.
 
-At :math:`p = 0.1`, this yields :math:`\mu = 1{,}000` and
+At p = 0.1, this yields µ = 1,000 and
 :math:`\sigma = \sqrt{10{,}000 \times 0.1 \times 0.9} = 30`; the observed
 1,022 failures sit less than one standard deviation above the mean. At
-:math:`p = 0.5`, the standard deviation is :math:`\sigma = 50` and the observed
+p = 0.5, the standard deviation is σ = 50 and the observed
 deviation of 11 failures (5,011 versus 5,000) lies well within expected sampling
 fluctuation.
 

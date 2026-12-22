@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -608,17 +618,17 @@ side.</p>
 <span class="na">*.ship[1].mobility.speed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">5mps</span>
 </pre></div>
 </div>
-<p>In <code class="docutils literal notranslate"><span class="pre">OpposingTraffic</span></code>, the two vessels start at <span class="math notranslate nohighlight">\(x = 200\;\text{m}\)</span> and
-<span class="math notranslate nohighlight">\(x = 1{,}900\;\text{m}\)</span> and close horizontally at
-<span class="math notranslate nohighlight">\(7 + 5 = 12\;\text{m/s}\)</span>. Dividing their <span class="math notranslate nohighlight">\(1{,}700\;\text{m}\)</span>
+<p>In <code class="docutils literal notranslate"><span class="pre">OpposingTraffic</span></code>, the two vessels start at x = 200 m and
+x = 1,900 m and close horizontally at
+7 + 5 = 12 m/s. Dividing their 1,700 m
 initial separation by that closing speed predicts their point of closest
 approach at</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[t_{\text{CPA}} = \frac{1{,}700\;\text{m}}{12\;\text{m/s}} \approx 141.67\;\text{s},\]</div>
 </div>
-<p>when both ships reach <span class="math notranslate nohighlight">\(x \approx 1{,}192\;\text{m}\)</span> while maintaining a
-north-south lane separation of <span class="math notranslate nohighlight">\(800 - 420 = 380\;\text{m}\)</span>—a physical
+<p>when both ships reach x ≈ 1,192 m while maintaining a
+north-south lane separation of 800 − 420 = 380 m—a physical
 clearance unaffected by icon size or chart zoom.</p>
 <p>Notice also the angular convention shift between mobility parameters and
 maritime navigation fields. Planar mobility measures angles counterclockwise
@@ -680,7 +690,7 @@ delivered to the shore station.</span><a class="headerlink" href="#id1" title="L
 <code class="docutils literal notranslate"><span class="pre">time</span> <span class="pre">x</span> <span class="pre">y</span></code> triplets in seconds and meters (with positive X pointing east and
 positive Y pointing south).</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../../_images/harbor.svg"><img alt="Three 600 m legs run east, north and east. A one-minute stop separates the northbound leg from the last eastbound leg." src="../../../../_images/harbor.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/harbor.svg"><img alt="Three 600 m legs run east, north and east. A one-minute stop separates the northbound leg from the last eastbound leg." src="../../../../_images/harbor.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Spatial track on the left and speed profile on the right. Two timestamps
@@ -837,6 +847,6 @@ moving vessel that drops off the track because its transmissions stop.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

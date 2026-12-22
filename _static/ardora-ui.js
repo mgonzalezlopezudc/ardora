@@ -4,6 +4,10 @@
   const VALID_STYLES = ["atlas", "observatory", "telemetry", "pelagic"];
   const STORAGE_STYLE = "ardora-style";
   const STORAGE_SIDEBAR = "ardora-sidebar";
+  const STORAGE_SIDEBAR_WIDTH = "ardora-sidebar-width";
+  const SIDEBAR_MIN = 200;
+  const SIDEBAR_MAX = 460;
+  const SIDEBAR_DEFAULT = 300;
   const MOBILE_QUERY = "(max-width: 67em)";
 
   function isEditableTarget(el) {
@@ -94,6 +98,84 @@
     });
   }
 
+  function initSidebarResizer() {
+    const handle = document.getElementById("ardora-sidebar-resizer");
+    const sidebar = document.querySelector(".sidebar-drawer");
+    if (!handle || !sidebar) return;
+
+    function maxAllowed() {
+      return Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, Math.floor(window.innerWidth * 0.45)));
+    }
+
+    function applyWidth(px, persist) {
+      const clamped = Math.round(Math.max(SIDEBAR_MIN, Math.min(maxAllowed(), px)));
+      document.documentElement.style.setProperty("--ardora-sidebar-width", clamped + "px");
+      handle.setAttribute("aria-valuenow", String(clamped));
+      if (persist) {
+        try { localStorage.setItem(STORAGE_SIDEBAR_WIDTH, String(clamped)); } catch (e) {}
+      }
+    }
+
+    function resetWidth() {
+      document.documentElement.style.removeProperty("--ardora-sidebar-width");
+      handle.setAttribute("aria-valuenow", String(SIDEBAR_DEFAULT));
+      try { localStorage.removeItem(STORAGE_SIDEBAR_WIDTH); } catch (e) {}
+    }
+
+    let dragging = false;
+
+    handle.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 || window.matchMedia(MOBILE_QUERY).matches) return;
+      ev.preventDefault();
+      dragging = true;
+      handle.setPointerCapture(ev.pointerId);
+      document.documentElement.classList.add("ardora-sidebar-resizing");
+    });
+
+    handle.addEventListener("pointermove", (ev) => {
+      if (!dragging) return;
+      applyWidth(ev.clientX, false);
+    });
+
+    function stopDrag(ev) {
+      if (!dragging) return;
+      dragging = false;
+      document.documentElement.classList.remove("ardora-sidebar-resizing");
+      if (ev && handle.hasPointerCapture(ev.pointerId)) {
+        handle.releasePointerCapture(ev.pointerId);
+      }
+      applyWidth(sidebar.getBoundingClientRect().width, true);
+    }
+
+    handle.addEventListener("pointerup", stopDrag);
+    handle.addEventListener("pointercancel", stopDrag);
+    handle.addEventListener("dblclick", resetWidth);
+
+    handle.addEventListener("keydown", (ev) => {
+      if (window.matchMedia(MOBILE_QUERY).matches) return;
+      const step = ev.shiftKey ? 40 : 16;
+      const current = sidebar.getBoundingClientRect().width;
+      if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        applyWidth(current - step, true);
+      } else if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        applyWidth(current + step, true);
+      } else if (ev.key === "Home") {
+        ev.preventDefault();
+        resetWidth();
+      }
+    });
+
+    // Keep persisted width synced with aria-valuenow on load
+    try {
+      const initial = parseInt(localStorage.getItem(STORAGE_SIDEBAR_WIDTH), 10);
+      if (initial >= SIDEBAR_MIN && initial <= SIDEBAR_MAX) {
+        handle.setAttribute("aria-valuenow", String(initial));
+      }
+    } catch (e) {}
+  }
+
   function initSearchBar() {
     const toggleBtn = document.getElementById("ardora-search-toggle");
     const bar = document.getElementById("ardora-searchbar");
@@ -175,6 +257,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     initThemeMenu();
     initSidebarToggle();
+    initSidebarResizer();
     initSearchBar();
     initDrawersAndPrint();
   });

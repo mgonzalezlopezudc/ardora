@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -553,7 +563,7 @@ that question by comparing two deliveries of the exact same application
 payloads—first with a fixed physical transmission format, and then with
 closed-loop link adaptation enabled.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/adaptation.svg"><img alt="For a 16,000-byte upload the confirmation time drops from 20.093 to 10.493 seconds. For a 15,000-byte download it drops from 13.893 to 11.493 seconds." src="../../../../_images/adaptation.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/adaptation.svg"><img alt="For a 16,000-byte upload the confirmation time drops from 20.093 to 10.493 seconds. For a 15,000-byte download it drops from 13.893 to 11.493 seconds." src="../../../../_images/adaptation.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Elapsed time from submission to sender confirmation in run 0.
@@ -582,14 +592,14 @@ issues subsequent grants that permit the new Link ID.</p>
 signal-to-noise-and-interference ratio (<span class="math notranslate nohighlight">\(\overline{\mathrm{SNIR}}\)</span>) of
 each burst into a symbol-level SINR (in dB) using the active mode’s channel
 bandwidth <span class="math notranslate nohighlight">\(B\)</span> and symbol rate <span class="math notranslate nohighlight">\(R_s\)</span>, and then maps it to an integer
-Channel Quality Indicator (CQI) in the range <span class="math notranslate nohighlight">\([0, 255]\)</span>:</p>
+Channel Quality Indicator (CQI) in the range [0, 255]:</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\mathrm{SINR}_{\mathrm{sym}} = 10 \log_{10}\!\left(\overline{\mathrm{SNIR}} \cdot \frac{B}{R_s}\right),
 \qquad
 \mathrm{CQI} = \operatorname{round}\!\left(\operatorname{clamp}\!\left(40 + 4\,\mathrm{SINR}_{\mathrm{sym}},\, 0,\, 255\right)\right).\]</div>
 </div>
-<p>For example, a symbol-level SINR of 10 dB yields <span class="math notranslate nohighlight">\(40 + 4 \times 10 = 80\)</span>,
+<p>For example, a symbol-level SINR of 10 dB yields 40 + 4 × 10 = 80,
 whereas 11 dB yields 84. The receiver tracks the rounded mean across collected
 samples to guide its format recommendation.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">VdeTerLinkQuality.cc</span></code>, a rounded mean CQI of at least 83 recommends
@@ -723,6 +733,6 @@ gains on bulk transfers while having little impact on short messages.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

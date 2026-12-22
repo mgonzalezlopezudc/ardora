@@ -59,7 +59,7 @@ multiplied by its duration:
 
 The second form separates the baseline listening floor from the incremental cost
 of active communication. In the silent control, each node spends the entire 5 s
-window listening, consuming :math:`5\text{ s} \times 0.1\text{ W} = 0.5\text{ J}`.
+window listening, consuming 5 s × 0.1 W = 0.5 J.
 
 Counting the Bytes on the Channel
 ---------------------------------
@@ -73,8 +73,8 @@ nodes remain stationary and all application traffic flows toward the buoy.
 Tracing the 72-byte payload down the stack reveals the true on-air footprint:
 UDP and IPv4 add 28 bytes, the MAC header adds 23 bytes, and the physical layer
 adds 12 bytes—a fixed 63-byte framing overhead per packet. A single report
-therefore places :math:`72 + 63 = 135\text{ bytes}` on the link. At a bitrate of
-:math:`R = 1{,}000\text{ bit/s}` with a preamble duration of
+therefore places 72 + 63 = 135 bytes on the link. At a bitrate of
+R = 1,000 bit/s with a preamble duration of
 :math:`T_{\mathrm{preamble}} = 0.100\text{ s}`, the frame's on-air duration is
 
 .. math::
@@ -86,12 +86,12 @@ Starting at 1 s, the sensor transmits until 2.180 s. At a sound speed of
 1,500 m/s over the 150 m path, the 100 ms propagation delay shifts the buoy's
 reception window to 1.100–2.280 s without extending its 1.180 s duration. Using
 the incremental energy formula above, the sensor spends an extra
-:math:`1.180 \times (1 - 0.1) = 1.062\text{ J}` above listening, whereas the
-buoy spends only :math:`1.180 \times (0.2 - 0.1) = 0.118\text{ J}`.
+1.180 × (1 − 0.1) = 1.062 J above listening, whereas the
+buoy spends only 1.180 × (0.2 − 0.1) = 0.118 J.
 
 Splitting the observation into two 36-byte reports doubles the framing and
-preamble overhead. Each packet now carries :math:`36 + 63 = 99\text{ bytes}` and
-occupies :math:`0.100 + 792 / 1{,}000 = 0.892\text{ s}`, for a combined active
+preamble overhead. Each packet now carries 36 + 63 = 99 bytes and
+occupies 0.100 + 792 / 1,000 = 0.892 s, for a combined active
 duration of 1.784 s. That additional 0.604 s of channel occupancy buys nothing
 except a second preamble and a second set of protocol headers. Predict the extra
 joules required at each endpoint before running the simulations.

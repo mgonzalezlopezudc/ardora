@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -559,7 +569,7 @@ of the Earth. Both runs submit the exact same 1,500-byte uplink from ship 0 and
 2,200-byte downlink to ship 1, revealing how orbital visibility governs both
 delivery and failure behavior.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/exchange1.svg"><img alt="Satellite to Ship 0, Bulletin on pair A. Ship 0 to Satellite, 1,500-byte upload. Satellite to Ship 1, 2,200-byte download." src="../../../../_images/exchange1.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/exchange1.svg"><img alt="Satellite to Ship 0, Bulletin on pair A. Ship 0 to Satellite, 1,500-byte upload. Satellite to Ship 1, 2,200-byte download." src="../../../../_images/exchange1.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Read each arrow in its own direction. Ship 2 also listens for the bulletin.
@@ -596,11 +606,11 @@ payload transfer itself takes only about 0.55 s to reach complete delivery.</p>
 <h2>Building a visible pass and a blocked control<a class="headerlink" href="#building-a-visible-pass-and-a-blocked-control" title="Link to this heading">¶</a></h2>
 <p>Rather than simulating a full orbital propagator, the showcase defines two
 prescribed tracks in WGS84 ECEF coordinates (in meters) to isolate geometric
-visibility cleanly. Ship 0 sits near <span class="math notranslate nohighlight">\(x = 6{,}378{,}137\text{ m}\)</span>. On the
+visibility cleanly. Ship 0 sits near x = 6,378,137 m. On the
 visible track, the satellite starts directly overhead at
-<span class="math notranslate nohighlight">\(x = 6{,}978{,}137\text{ m}\)</span>; on the blocked track, the sign of the
-satellite’s <span class="math notranslate nohighlight">\(x\)</span> coordinate is negated so the satellite passes behind the
-Earth. Both tracks advance <span class="math notranslate nohighlight">\(y\)</span> by 20 km over 240 s. Note that the Qtenv
+x = 6,978,137 m; on the blocked track, the sign of the
+satellite’s x coordinate is negated so the satellite passes behind the
+Earth. Both tracks advance y by 20 km over 240 s. Note that the Qtenv
 satellite icon remains in the sky region of the schematic canvas in both runs,
 so inspect the trajectory parameter for the physical ECEF coordinates.</p>
 <p>Directly overhead, the initial visible slant range is about 600 km. At the
@@ -763,6 +773,6 @@ See <a class="reference internal" href="../../index.html#vdes-showcase-figures">
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

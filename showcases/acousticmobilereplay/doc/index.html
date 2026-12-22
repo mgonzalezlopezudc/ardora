@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -552,7 +562,7 @@ compares an imported channel medium—which looks up precomputed delay and power
 gain from the declared trajectories and packet departure time—against an
 analytical medium that evaluates direct-path propagation from the same motion.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/mobile-departures.svg"><img alt="Both endpoints move east at 1 m/s and remain 150 m apart." src="../../../_images/mobile-departures.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/mobile-departures.svg"><img alt="Both endpoints move east at 1 m/s and remain 150 m apart." src="../../../_images/mobile-departures.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Each row shows both positions at departure. The dotted lines follow
@@ -573,7 +583,7 @@ position vector between the two nodes at departure time <span class="math notran
 \tau(t) = \frac{\|\mathbf{r}(t)\|}{c}.\]</div>
 </div>
 <p>Any translation shared by both platforms cancels out identically. At a constant
-150 m separation and sound speed <span class="math notranslate nohighlight">\(c = 1{,}500\text{ m/s}\)</span>, the direct-path
+150 m separation and sound speed c = 1,500 m/s, the direct-path
 delay stays fixed at 100 ms.</p>
 <p>Now suppose the receiver instead opens the range by 1 m every second. At
 1,500 m/s, each extra meter adds roughly 0.667 ms of travel time, so over eight
@@ -633,8 +643,8 @@ packet. Keeping this distinction in mind prevents off-by-frame-duration
 discrepancies when comparing physical-layer propagation traces against
 application-layer delivery logs.</p>
 <p>With a transmitted power of <span class="math notranslate nohighlight">\(P_{\mathrm{tx}} = 1\,\mu\text{W}\)</span>, a
-background noise floor of <span class="math notranslate nohighlight">\(N = 1\text{ pW}\)</span>, and an imported power gain of
-<span class="math notranslate nohighlight">\(G = 0.000040\)</span>, the received signal power is 40 pW and the linear SNIR is</p>
+background noise floor of N = 1 pW, and an imported power gain of
+G = 0.000040, the received signal power is 40 pW and the linear SNIR is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\mathrm{SNIR} = \frac{G\,P_{\mathrm{tx}}}{N}
@@ -696,7 +706,7 @@ exact same distance in both models. While the analytical model evaluates a
 single direct path, the generated dataset takes the first BELLHOP arrival for
 delay and sums the powers of two eigenrays.</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/gain.svg"><img alt="Delay increases from 100.667 to 106.190 ms. Analytical power gain falls from 5.11 to 4.70 and generated gain from 0.87 to 0.78, in units of ten to the minus four." src="../../../_images/gain.svg" style="width: 100%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/gain.svg"><img alt="Delay increases from 100.667 to 106.190 ms. Analytical power gain falls from 5.11 to 4.70 and generated gain from 0.87 to 0.78, in units of ten to the minus four." class="ardora-svg-light-surface" src="../../../_images/gain.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Each pair represents one departure. Delay agrees to the nearest
@@ -803,6 +813,6 @@ the dataset.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

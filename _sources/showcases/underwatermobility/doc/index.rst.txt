@@ -9,7 +9,7 @@ replays the full 3D trajectory at runtime.
 
 .. figure:: media/qtenv-underwatermobility.png
    :align: center
-   :width: 420px
+   :width: 540px
    :alt: Survey, buoy and fixed sensor on the blue bathymetric grid.
 
    The Qtenv canvas at the start of ``Survey``. The orange line shows
@@ -20,10 +20,10 @@ What the 2D Map Leaves Out
 
 Two vehicle icons can overlap completely on a top-down chart while their radios
 sit tens of meters apart vertically. In INET's local underwater coordinate
-frame, :math:`x` increases eastward, :math:`y` increases southward, and
-:math:`z` increases upward with the water surface at :math:`z = 0`. Every
-submerged platform therefore has :math:`z \le 0`, with depth :math:`D = -z`
-(for example, 20 m below the surface corresponds to :math:`z = -20\text{ m}`).
+frame, x increases eastward, y increases southward, and
+z increases upward with the water surface at z = 0. Every
+submerged platform therefore has z ≤ 0, with depth D = -z
+(for example, 20 m below the surface corresponds to z = -20 m).
 Given a local seabed depth :math:`D_{\mathrm{seabed}}(x, y)`, the vertical
 clearance beneath the vehicle is
 
@@ -47,7 +47,7 @@ changing 3D track, this slant range must be evaluated at every packet departure.
 **Read the propulsion energy plot as area.** Total electrical energy expended
 during a mission is the time integral of instantaneous power draw,
 :math:`E = \int P(t)\,dt`. In the live mission below, two transit legs total
-15 s at 4 W (:math:`15\text{ s} \times 4\text{ W} = 60\text{ J}`), and a 3 s
+15 s at 4 W (15 s × 4 W = 60 J), and a 3 s
 sampling dwell at 1 W adds 3 J. Completing the sample one second early saves 1 J
 even though the vehicle covers the exact same path, and the slope of the
 cumulative energy curve directly reveals which propulsion state is active.
@@ -69,7 +69,7 @@ of the survey trace lists successive ``(time, x, y, z)`` waypoints:
 .. literalinclude:: ../../../examples/underwatermobility/data/track.trace
    :language: text
 
-At 0 s the vehicle starts at :math:`(50, 50, -20)\text{ m}`. Over the next ten
+At 0 s the vehicle starts at (50, 50, -20) m. Over the next ten
 seconds it travels 100 m east, 50 m south, and 10 m deeper—a horizontal distance
 of about 111.8 m, but a slightly longer 3D path of about 112.2 m. During the
 following ten seconds it covers the same horizontal displacement at constant
@@ -82,12 +82,12 @@ top-down plan view.
 
 ``Vertical`` serves as a control against misleading 2D animations: the vehicle
 icon appears frozen on screen while diving from 20 m to 40 m and ascending back.
-Inspect :math:`z` at 10 s—a surface buoy positioned directly overhead would see
+Inspect z at 10 s—a surface buoy positioned directly overhead would see
 the acoustic travel time double during the dive even though the two icons never
 separate on the canvas.
 
 ``Drift`` provides a straightforward units check: a steady eastward current of
-0.2 m/s over 50 s carries the vehicle 10 m east, shifting :math:`x` from 50 m to
+0.2 m/s over 50 s carries the vehicle 10 m east, shifting x from 50 m to
 60 m. Note that the orange survey path remains drawn on the background in both
 controls as a reference overlay for ``Survey`` alone.
 

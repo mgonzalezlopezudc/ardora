@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -551,7 +561,7 @@ under two acoustic channel models: a direct-path analytical control that
 computes propagation delay and path loss from geometry, and an imported channel
 that replays a synthetic fixed-endpoint table.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/fixed-links.svg"><img alt="The two imported sensor-to-buoy links have equal delay and gain." src="../../../_images/fixed-links.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/fixed-links.svg"><img alt="The two imported sensor-to-buoy links have equal delay and gain." src="../../../_images/fixed-links.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The imported table assigns identical propagation delay and gain to both
@@ -586,20 +596,20 @@ sweeping transmit power across the sensitivity boundary at fixed noise.</p>
 </section>
 <section id="constructing-an-independent-reference">
 <h2>Constructing an Independent Reference<a class="headerlink" href="#constructing-an-independent-reference" title="Link to this heading">¶</a></h2>
-<p>The geometry places <code class="docutils literal notranslate"><span class="pre">survey</span></code> at <span class="math notranslate nohighlight">\((50, 50, -20)\text{ m}\)</span>, <code class="docutils literal notranslate"><span class="pre">sensor</span></code> at
-<span class="math notranslate nohighlight">\((250, 250, -20)\text{ m}\)</span>, and the surface buoy at
-<span class="math notranslate nohighlight">\((150, 150, 0)\text{ m}\)</span>. Although the two instruments sit on opposite
+<p>The geometry places <code class="docutils literal notranslate"><span class="pre">survey</span></code> at (50, 50, -20) m, <code class="docutils literal notranslate"><span class="pre">sensor</span></code> at
+(250, 250, -20) m, and the surface buoy at
+(150, 150, 0) m. Although the two instruments sit on opposite
 bearings, both share identical horizontal offsets
 (<span class="math notranslate nohighlight">\(|\Delta x| = |\Delta y| = 100\text{ m}\)</span>) and vertical separation
 (<span class="math notranslate nohighlight">\(|\Delta z| = 20\text{ m}\)</span>), giving a slant range and nominal acoustic
-flight time at <span class="math notranslate nohighlight">\(c = 1500\text{ m/s}\)</span> of:</p>
+flight time at c = 1500 m/s of:</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[d = \sqrt{100^2 + 100^2 + 20^2} \approx 142.829\text{ m},
 \qquad
 \tau = \frac{d}{c} \approx 95.219\text{ ms}\]</div>
 </div>
-<p>Because the dataset covers three radios, there are <span class="math notranslate nohighlight">\(3 \times 2 = 6\)</span>
+<p>Because the dataset covers three radios, there are 3 × 2 = 6
 directed paths in total. The symmetry of the two uplinks does not hold for
 every pair: the two seabed instruments are separated by roughly 282.84 m, so
 confusing the sensor-to-sensor path with an uplink would nearly double the
@@ -626,7 +636,7 @@ identical across both runs.</p>
 </section>
 <section id="inspecting-the-dataset-before-the-sink">
 <h2>Inspecting the Dataset Before the Sink<a class="headerlink" href="#inspecting-the-dataset-before-the-sink" title="Link to this heading">¶</a></h2>
-<p>The imported table prescribes a power gain of <span class="math notranslate nohighlight">\(G = 0.0003\)</span> at both
+<p>The imported table prescribes a power gain of G = 0.0003 at both
 9,440 Hz and 13,600 Hz, corresponding to
 <span class="math notranslate nohighlight">\(L_{\text{dB}} = -10\log_{10}(0.0003) \approx 35.23\text{ dB}\)</span> of path
 loss before antenna effects. Linear interpolation between two equal endpoints
@@ -768,6 +778,6 @@ power shift at the buoy before interpreting any change at shore.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

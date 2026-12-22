@@ -34,7 +34,7 @@ time remaining before expiration.
 
 .. figure:: figures/qtenv-adaptive.png
    :align: center
-   :width: 580px
+   :width: 82%
    :alt: Qtenv view of the AdaptiveObservation network showing acousticMedium, radioMedium, opticalMedium, geographicCoordinateSystem, recorder, configurator, groundBridge, terBridge, and shore.
 
    The :ned:`AdaptiveObservation` network in Qtenv, illustrating the three
@@ -61,11 +61,11 @@ energy cost :math:`E_b`:
    U_{\text{delay}}(b) = \frac{p_b}{D_b}, \qquad
    U_{\text{energy}}(b) = \frac{p_b}{E_b}
 
-For instance, the subsea source estimates :math:`p = 0.95` for a 4 s acoustic
-attempt and :math:`p = 0.10` for a 1 s optical attempt. Under delay-weighted
-utility, acoustic wins (:math:`0.95 / 4 = 0.2375\text{ s}^{-1}` vs.
-:math:`0.10 / 1 = 0.10\text{ s}^{-1}`). Under energy-weighted utility, optical
-wins decisively (:math:`0.475\text{ J}^{-1}` vs. :math:`2\text{ J}^{-1}`),
+For instance, the subsea source estimates p = 0.95 for a 4 s acoustic
+attempt and p = 0.10 for a 1 s optical attempt. Under delay-weighted
+utility, acoustic wins (0.95 / 4 = 0.2375 s⁻¹ vs.
+0.10 / 1 = 0.10 s⁻¹). Under energy-weighted utility, optical
+wins decisively (0.475 J⁻¹ vs. 2 J⁻¹),
 reversing the preferred interface whenever both links are ready and feasible.
 Keep in mind that these probabilities are *configured inputs* rather than
 quantities calibrated from just four observations.
@@ -136,11 +136,11 @@ and 72 s:
 
 **Predict the gateway's choice at 64 s.** All three backhauls are ready and
 feasible. Ranking by :math:`U_{\text{energy}} = p_b / E_b` gives wired UDP
-:math:`0.10 / 1 = 0.10\text{ J}^{-1}`, terrestrial VDE
-:math:`0.95 / 3 \approx 0.317\text{ J}^{-1}`, and satellite VDE
-:math:`0.90 / 0.5 = 1.8\text{ J}^{-1}`—so satellite wins. Ranking instead by
+0.10 / 1 = 0.10 J⁻¹, terrestrial VDE
+0.95 / 3 ≈ 0.317 J⁻¹, and satellite VDE
+0.90 / 0.5 = 1.8 J⁻¹—so satellite wins. Ranking instead by
 :math:`U_{\text{delay}} = p_b / D_b` with estimated delays of 1, 5, and 12 s
-gives :math:`0.10`, :math:`0.19`, and :math:`0.075\text{ s}^{-1}`—so
+gives 0.10, 0.19, and 0.075 s⁻¹—so
 terrestrial VDE wins. These utility scores rank local options strictly *before*
 actual delivery is observed.
 
@@ -199,10 +199,10 @@ probability, satellite and terrestrial VDE achieve equal energy utility when:
 
    \frac{p}{0.5} = \frac{0.95}{3} \implies p \approx 0.158
 
-Above :math:`p \approx 0.158`, satellite wins every pairwise comparison when
+Above p ≈ 0.158, satellite wins every pairwise comparison when
 both bearers are eligible; below it, terrestrial VDE wins. In dynamic
 deployments where link quality estimates fluctuate near such a boundary,
-operators commonly add a switching **hysteresis** margin :math:`\delta > 0`—requiring
+operators commonly add a switching **hysteresis** margin δ > 0—requiring
 :math:`U_{\text{new}} > U_{\text{cur}} + \delta` before changing bearers—to
 prevent rapid ping-ponging across links. Even with identical radios, revising
 the configured cost parameters shifts this boundary immediately.

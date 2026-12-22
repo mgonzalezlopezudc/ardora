@@ -26,11 +26,11 @@ degrees, and altitude in meters.
 .. literalinclude:: ../../../../examples/mobility/maritime/tracks/synthetic/cargo01.csv
    :language: text
 
-Over the first 180 s, latitude increases by :math:`\Delta\phi = +0.005^\circ`
-while longitude shifts by :math:`\Delta\lambda = -0.010^\circ`, placing the
+Over the first 180 s, latitude increases by Δφ = +0.005°
+while longitude shifts by Δλ = -0.010°, placing the
 vessel on a northwesterly leg. For a quick hand check near latitude
-:math:`\phi \approx 43.45^\circ`, one degree of latitude spans roughly
-:math:`111\;\text{km}` and one degree of longitude shrinks by
+φ ≈ 43.45°, one degree of latitude spans roughly
+111 km and one degree of longitude shrinks by
 :math:`\cos\phi`:
 
 .. math::

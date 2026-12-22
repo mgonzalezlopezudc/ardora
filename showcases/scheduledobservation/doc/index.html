@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -551,7 +561,7 @@ source 42: the seabed sensor creates it at 4.430 s, the surface gateway
 receives it just 1.255 s later at 5.685 s, yet the shore application does not
 see it until 14.002 s.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/route.svg"><img alt="Acoustic packets pass through a depth-based relay. At the gateway the data enters two scheduled bundle links to shore." src="../../../_images/route.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/route.svg"><img alt="Acoustic packets pass through a depth-based relay. At the gateway the data enters two scheduled bundle links to shore." src="../../../_images/route.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Two distinct relays govern the observation’s fate: an underwater relay that
@@ -577,9 +587,9 @@ acquires its initial fix, and an anchor outage interrupts the fix during the
 third observation (6.430 s)—leaving only sequences 1 and 3 to reach the
 surface.</p>
 <figure class="align-center" id="id2">
-<a class="only-light reference internal image-reference" href="../../../_images/qtenv-scheduledobservation.png"><img alt="Qtenv view of ScheduledObservation showing source, relay, shore, anchor[2], acousticMedium, rangingMedium, recorder, configurator, and the scenario manager." class="only-light" src="../../../_images/qtenv-scheduledobservation.png" style="width: 580px;" />
+<a class="only-light reference internal image-reference" href="../../../_images/qtenv-scheduledobservation.png"><img alt="Qtenv view of ScheduledObservation showing source, relay, shore, anchor[2], acousticMedium, rangingMedium, recorder, configurator, and the scenario manager." class="only-light" src="../../../_images/qtenv-scheduledobservation.png" style="width: 82%;" />
 </a>
-<a class="only-dark reference internal image-reference" href="../../../_images/qtenv-scheduledobservation-dark.png"><img alt="Qtenv view of ScheduledObservation showing source, relay, shore, anchor[2], acousticMedium, rangingMedium, recorder, configurator, and the scenario manager." class="only-dark" src="../../../_images/qtenv-scheduledobservation-dark.png" style="width: 580px;" />
+<a class="only-dark reference internal image-reference" href="../../../_images/qtenv-scheduledobservation-dark.png"><img alt="Qtenv view of ScheduledObservation showing source, relay, shore, anchor[2], acousticMedium, rangingMedium, recorder, configurator, and the scenario manager." class="only-dark" src="../../../_images/qtenv-scheduledobservation-dark.png" style="width: 82%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The <a class="reference external" href="../../../ned/ardora.showcases.scheduledobservation.ScheduledObservation.html">ScheduledObservation</a> topology in Qtenv. Separate
@@ -596,7 +606,7 @@ of how long it spent underwater.</p>
 <section id="the-second-relay-decides-when-to-send">
 <h2>The Second Relay Decides When to Send<a class="headerlink" href="#the-second-relay-decides-when-to-send" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/contacts1.svg"><img alt="Sequence 1 reaches the gateway at 5.685 s and sequence 3 at 9.685 s. Both wait for the first contact at 11 s and the second at 14 s." src="../../../_images/contacts1.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/contacts1.svg"><img alt="Sequence 1 reaches the gateway at 5.685 s and sequence 3 at 9.685 s. Both wait for the first contact at 11 s and the second at 14 s." src="../../../_images/contacts1.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Blue marks the underwater acoustic journey, teal marks waiting at the
@@ -620,13 +630,13 @@ each decoded underwater identity to <a class="reference external" href="../../..
 host, which queues the observation before offering it to the local bundle
 agent.</p>
 <p>The underwater source advertises a depth of 12 m, the relay estimates 11 m
-(<span class="math notranslate nohighlight">\(\Delta z = 1\text{ m}\)</span> of upward progress), and the surface-side node
+(Δz = 1 m of upward progress), and the surface-side node
 sits at 10 m. Because those vertical steps are intentionally tight, even a
 modest localization error eliminates positive progress—and with no direct
 acoustic link available, missed observations have no fallback path.</p>
 <p>Throughout the entire journey, <em>(source ID, sequence number)</em> identifies the
 observation and the original creation timestamp travels inside the payload.
-Sequence 1 therefore expires at <span class="math notranslate nohighlight">\(4.430 + 30 = 34.430\text{ s}\)</span> even
+Sequence 1 therefore expires at 4.430 + 30 = 34.430 s even
 though it reached the surface at 5.685 s. Resetting the 30 s lifetime at the
 gateway would silently grant every bundle an extra underwater grace period.</p>
 </section>
@@ -797,6 +807,6 @@ channel.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

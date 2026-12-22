@@ -30,7 +30,7 @@ Lab 1: Underwater Acoustic & Optical Link Budgets (60 min)
 
 **Learning Objectives**
 
-- Decompose underwater end-to-end delay into propagation (:math:`d / 1500\text{ m/s}`),
+- Decompose underwater end-to-end delay into propagation (d / 1500 m/s),
   frame airtime, and queueing/gateway pacing.
 - Quantify the range vs. energy trade-off between analytical underwater
   acoustics (Thorp + Wenz) and short-range blue-green optics (Beer-Lambert).
@@ -41,11 +41,11 @@ Open the :ref:`acoustic <maritime-explorer-acoustic>` and
 :ref:`optical <maritime-explorer-optical>` link budgets in the explorer:
 
 1. Compute the acoustic propagation delay and transmission loss at
-   :math:`d = 25\text{ m}` vs. :math:`d = 3000\text{ m}` (:math:`12\text{ kHz}`,
-   :math:`k = 1.5`).
-2. Compute the optical received power at :math:`d = 10\text{ m}` for clear
-   ocean (:math:`c = 0.10\text{ m}^{-1}`) vs. turbid coastal water
-   (:math:`c = 0.60\text{ m}^{-1}`).
+   d = 25 m vs. d = 3000 m (12 kHz,
+   k = 1.5).
+2. Compute the optical received power at d = 10 m for clear
+   ocean (c = 0.10 m⁻¹) vs. turbid coastal water
+   (c = 0.60 m⁻¹).
 
 **Experiments (35 min)**
 
@@ -105,9 +105,9 @@ Lab 2: Contention MACs & Mobile 3D Localization (60 min)
 
 Open :ref:`maritime-explorer-dbr` and :ref:`maritime-explorer-mac` in the explorer:
 
-1. For :math:`N = 5` competing nodes, compare Pure ALOHA collision probability
+1. For N = 5 competing nodes, compare Pure ALOHA collision probability
    against T-Lohi pilot-bank bandwidth and contention-round duration.
-2. For an AUV cruising at :math:`v = 1.5\text{ m/s}` over a 3 s sequential
+2. For an AUV cruising at v = 1.5 m/s over a 3 s sequential
    ranging round, compute the uncompensated midpoint displacement error.
 
 **Experiments (35 min)**
@@ -167,7 +167,7 @@ Lab 3: DTN Storage & Multi-Satellite LEO Handover (60 min)
 Open :ref:`maritime-explorer-vdesat` in the explorer:
 
 1. For a 600 km LEO orbit at 10° minimum elevation, compare the overhead pass
-   duration and in-plane revisit gap for :math:`N = 2` vs. :math:`N = 4`
+   duration and in-plane revisit gap for N = 2 vs. N = 4
    satellites.
 2. Estimate the remaining age budget after each gap. Allow extra time for delivery.
 

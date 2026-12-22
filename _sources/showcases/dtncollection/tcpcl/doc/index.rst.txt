@@ -91,7 +91,7 @@ at a time, TCPCLv4 framing cleanly reconstructs the 19-byte segments regardless
 of how the stream reads align.
 
 By contrast, **case 5** restricts the **Transfer MRU** to
-:math:`M_{\text{xfer}} = 58\text{ B}`. Because :math:`S = 59 > 58`, no amount of
+:math:`M_{\text{xfer}} = 58\text{ B}`. Because S = 59 > 58, no amount of
 segmentation can make the bundle eligible; the sender records zero sent
 segments. In **case 2**, the transfer is permitted on the wire, but the
 receiving bundle agent has only 1 byte of storage—causing a rejected transfer

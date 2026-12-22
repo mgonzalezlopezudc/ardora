@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -574,7 +584,7 @@ Its trailing edge then crosses 300 m of water at 1,500 m/s in
 </div>
 <p>Even with continuous back-to-back transmissions and zero packet loss, sending
 32 bytes every 3.9 s caps useful throughput at
-<span class="math notranslate nohighlight">\((32 \times 8) / 3.9 \approx 66\text{ bit/s}\)</span>. Bringing the receiver
+(32 × 8) / 3.9 ≈ 66 bit/s. Bringing the receiver
 closer trims the 0.2 s travel time, but leaves that 66 bit/s service ceiling
 completely unchanged.</p>
 <p>Next, predict the middle point of the delivery curve analytically. The threshold
@@ -588,10 +598,10 @@ signal power, the packet succeeds if and only if the background noise power
 \[N_{\max} = \frac{P_{\mathrm{rx}}}{\gamma_{\mathrm{th}}}
 \approx \frac{173.23\text{ pW}}{25.12} \approx 6.896\text{ pW}.\]</div>
 </div>
-<p>The entire <code class="docutils literal notranslate"><span class="pre">Quiet</span></code> noise interval lies below <span class="math notranslate nohighlight">\(6.896\text{ pW}\)</span>
+<p>The entire <code class="docutils literal notranslate"><span class="pre">Quiet</span></code> noise interval lies below 6.896 pW
 (guaranteed delivery), while the entire <code class="docutils literal notranslate"><span class="pre">Noisy</span></code> interval lies above it
 (guaranteed loss). In the <code class="docutils literal notranslate"><span class="pre">Transition</span></code> configuration, noise power is drawn
-uniformly across <span class="math notranslate nohighlight">\([1, 10]\text{ pW}\)</span>, so the theoretical delivery
+uniformly across [1, 10] pW, so the theoretical delivery
 probability is the fraction of that interval below <span class="math notranslate nohighlight">\(N_{\max}\)</span>:</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
@@ -648,7 +658,7 @@ failure at that boundary, whereas a probabilistic packet-error-rate receiver
 could both succeed and fail at the very same SNIR.</p>
 <p><strong>Try a different population.</strong> Keeping the receiver unchanged, raise the lower
 bound of the transition noise interval from 1 to 5 pW. Only
-<span class="math notranslate nohighlight">\((6.896 - 5) / (10 - 5) \approx 38\%\)</span> of the new interval now falls below
+(6.896 − 5) / (10 − 5) ≈ 38% of the new interval now falls below
 the threshold, while each attempt still occupies 3.9 s on the channel—a
 prediction you can verify directly with a fresh sweep.</p>
 <p>The radio uses documented aggregate timing while the acoustic link and decoding
@@ -735,6 +745,6 @@ link budget, scope, and reproduction commands.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -553,7 +563,7 @@ drops a fraction of packets stochastically even under completely steady channel
 conditions. How can you verify that a PER-based receiver faithfully implements
 its configured error probabilities?</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/reception.svg"><img alt="Out of 10,000 attempts the three tables give 1,022, 5,011 and 8,994 failures." src="../../../../_images/reception.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/reception.svg"><img alt="Out of 10,000 attempts the three tables give 1,022, 5,011 and 8,994 failures." src="../../../../_images/reception.svg" style="width: 756px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Bars show the observed failure fractions with seed 42. Each vertical
@@ -575,8 +585,8 @@ failure probability given an active reception attempt:</p>
 </div>
 <p>Mixing up the denominator skews validation immediately. If 100 packets arrive,
 only 80 trigger reception attempts, and 8 of those fail decoding, the measured
-conditional PER is <span class="math notranslate nohighlight">\(8 / 80 = 0.10\)</span>, whereas the end-to-end loss visible at
-the application layer would be <span class="math notranslate nohighlight">\(28 / 100 = 0.28\)</span> even if no other drops
+conditional PER is 8 / 80 = 0.10, whereas the end-to-end loss visible at
+the application layer would be 28 / 100 = 0.28 even if no other drops
 occurred.</p>
 <p>In general, an empirical PER table maps observed SNIR values to decoding-error
 probabilities. The validation tables used here intentionally assign the same
@@ -609,17 +619,17 @@ counter cannot substitute for radio-level PER counts.</p>
 </section>
 <section id="how-close-is-close-enough">
 <h2>How Close Is Close Enough?<a class="headerlink" href="#how-close-is-close-enough" title="Link to this heading">¶</a></h2>
-<p>For <span class="math notranslate nohighlight">\(n = 10{,}000\)</span> independent Bernoulli reception trials with failure
+<p>For n = 10,000 independent Bernoulli reception trials with failure
 probability <span class="math notranslate nohighlight">\(p\)</span>, the total number of failures follows a binomial
 distribution with mean and standard deviation</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\mu = n p, \qquad \sigma = \sqrt{n p (1 - p)}.\]</div>
 </div>
-<p>At <span class="math notranslate nohighlight">\(p = 0.1\)</span>, this yields <span class="math notranslate nohighlight">\(\mu = 1{,}000\)</span> and
+<p>At p = 0.1, this yields µ = 1,000 and
 <span class="math notranslate nohighlight">\(\sigma = \sqrt{10{,}000 \times 0.1 \times 0.9} = 30\)</span>; the observed
 1,022 failures sit less than one standard deviation above the mean. At
-<span class="math notranslate nohighlight">\(p = 0.5\)</span>, the standard deviation is <span class="math notranslate nohighlight">\(\sigma = 50\)</span> and the observed
+p = 0.5, the standard deviation is σ = 50 and the observed
 deviation of 11 failures (5,011 versus 5,000) lies well within expected sampling
 fluctuation.</p>
 <p>Each bar in the figure comes from a single run using the same seed across all
@@ -727,6 +737,6 @@ experiment.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

@@ -61,11 +61,11 @@ Building a visible pass and a blocked control
 
 Rather than simulating a full orbital propagator, the showcase defines two
 prescribed tracks in WGS84 ECEF coordinates (in meters) to isolate geometric
-visibility cleanly. Ship 0 sits near :math:`x = 6{,}378{,}137\text{ m}`. On the
+visibility cleanly. Ship 0 sits near x = 6,378,137 m. On the
 visible track, the satellite starts directly overhead at
-:math:`x = 6{,}978{,}137\text{ m}`; on the blocked track, the sign of the
-satellite's :math:`x` coordinate is negated so the satellite passes behind the
-Earth. Both tracks advance :math:`y` by 20 km over 240 s. Note that the Qtenv
+x = 6,978,137 m; on the blocked track, the sign of the
+satellite's x coordinate is negated so the satellite passes behind the
+Earth. Both tracks advance y by 20 km over 240 s. Note that the Qtenv
 satellite icon remains in the sky region of the schematic canvas in both runs,
 so inspect the trajectory parameter for the physical ECEF coordinates.
 

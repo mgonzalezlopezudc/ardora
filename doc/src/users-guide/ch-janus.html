@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -575,14 +585,13 @@ time and backoff contention whenever the channel is busy.</p></li>
 <li><p><strong>Repeat reservations:</strong> A decoded announcement marks a future slot busy.
 The channel can remain available between the announcement and the repeat.</p></li>
 </ol>
-<p>The publication version and the packet version are separate. Table I of
-ANEP-87 Edition A Version 2 specifies <strong>packet version 4</strong>. ARDORA’s
-single-repeat example uses <strong>packet version 3 timing</strong> from Annex E.
-At repeat index 35 this gives a 10 s interval. The same index in a version 4
-packet gives 720 s under Annex C. The example illustrates the earlier timing
-and does not demonstrate version 4 support.</p>
+<p>ARDORA sends and accepts <strong>packet version 4</strong> only. ANEP-87 Edition A
+Version 2 defines the packet layout in Table I. With scheduling enabled,
+Annex B specifies reservation durations and Annex C gives repeat intervals.
+The example uses repeat index 2 for a 9 s interval. Index 35 would schedule
+the next transmission 720 s later.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/janus-timeline.svg"><img alt="NATO JANUS ANEP-87 1.1 s baseline frame anatomy (0.2 s preamble + 0.9 s encoded payload) and single-repeat reservation timeline distinguishing energyBusy from accessBusy." src="../../../_images/janus-timeline.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/janus-timeline.svg"><img alt="NATO JANUS ANEP-87 1.1 s baseline frame anatomy (0.2 s preamble + 0.9 s encoded payload) and single-repeat reservation timeline distinguishing energyBusy from accessBusy." src="../../../_images/janus-timeline.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Anatomy of a JANUS baseline frame and the single-repeat reservation
@@ -682,7 +691,7 @@ noise) to watch convergence.</p>
 <section id="single-repeat-reservations-and-emergency-preemption">
 <h3>Single-repeat reservations and emergency preemption<a class="headerlink" href="#single-repeat-reservations-and-emergency-preemption" title="Link to this heading">¶</a></h3>
 <p>Enabling <code class="docutils literal notranslate"><span class="pre">singleRepeatService</span></code> on an original-band sender with fixed
-background sensing grants one scheduled follow-up opportunity exactly <strong>10.0 s</strong>
+background sensing grants one scheduled follow-up opportunity exactly <strong>9 s</strong>
 after its baseline announcement starts. The reservation expires automatically
 if access is busy at that instant or if the matching follow-up frame is absent.
 If an <strong>emergency</strong> packet sits at the head of the FIFO queue while the radio
@@ -690,7 +699,7 @@ is free, it can cancel the pending repeat and bypass ordinary access; an
 emergency queued <em>behind</em> another packet still waits its turn in FIFO order.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">examples/janus</span></code>, run <code class="docutils literal notranslate"><span class="pre">SingleRepeat</span></code> with seed 0.
 <code class="docutils literal notranslate"><span class="pre">announceSingleRepeat</span></code> queues the announcement and its follow-up.
-The departures occur at 2.2 s and 12.2 s. Measure the 10 s gap from
+The departures occur at 2.2 s and 11.2 s. Measure the 9 s gap from
 the <strong>start</strong> of the announcement. Compare the radio events with
 <code class="docutils literal notranslate"><span class="pre">channelPower</span></code>, <code class="docutils literal notranslate"><span class="pre">energyBusy</span></code> and <code class="docutils literal notranslate"><span class="pre">accessBusy</span></code> to explain a deferral.</p>
 </section>
@@ -799,6 +808,6 @@ or optical bearers for bulk sensor payloads.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

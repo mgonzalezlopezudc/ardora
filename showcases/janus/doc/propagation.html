@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -554,7 +564,7 @@ radio settings fixed while changing only the speed of sound, you can isolate
 acoustic propagation delay from the protocol’s mandatory listen-before-talk
 period and frame duration.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/propagation-link.svg"><img alt="A 1.1 second frame takes 100 milliseconds to travel 150 meters." src="../../../_images/propagation-link.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/propagation-link.svg"><img alt="A 1.1 second frame takes 100 milliseconds to travel 150 meters." src="../../../_images/propagation-link.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Spacetime diagram of a 1.1 s JANUS baseline frame crossing a 150 m link.
@@ -589,7 +599,7 @@ at 1.1 s, confirming that the physical-layer waveform did not change.</p>
 </section>
 <section id="inside-a-janus-transmission">
 <h2>Inside a JANUS transmission<a class="headerlink" href="#inside-a-janus-transmission" title="Link to this heading">¶</a></h2>
-<p>At <span class="math notranslate nohighlight">\(t = 0\text{ s}\)</span>, the sensor queues an eight-byte NATO JANUS ANEP-87
+<p>At t = 0 s, the sensor queues an eight-byte NATO JANUS ANEP-87
 baseline packet in the original acoustic frequency band. Both stations operate
 in half-duplex mode: each listens before transmitting to verify an idle
 channel, and neither can receive while its own transducer is active.</p>
@@ -622,7 +632,7 @@ are identical.</p>
 channel observation of 22 consecutive 100 ms windows, totaling
 <span class="math notranslate nohighlight">\(T_{\text{listen}} = 2.2\text{ s}\)</span> on an idle channel. The baseline frame
 then occupies <span class="math notranslate nohighlight">\(T_{\text{tx}} = 1.1\text{ s}\)</span> on the air, and its leading
-edge reaches the buoy after <span class="math notranslate nohighlight">\(\tau = 0.1\text{ s}\)</span>. Consequently, the
+edge reaches the buoy after τ = 0.1 s. Consequently, the
 complete delivery time of the first packet decomposes cleanly as</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
@@ -680,7 +690,8 @@ and approximately 103.448 ms, respectively—a shift of about 3.448 ms. Both the
 first transmission timestamp and the 1.1 s frame duration remain invariant, and
 the buoy application delivers six packets in each 30 s run.</p>
 <figure class="align-default" id="id2">
-<img alt="The first-packet propagation delay is 100 milliseconds at 1500 metres per second and 103.448 milliseconds at 1450 metres per second." src="../../../_images/propagation.svg" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/propagation.svg"><img alt="The first-packet propagation delay is 100 milliseconds at 1500 metres per second and 103.448 milliseconds at 1450 metres per second." class="ardora-svg-light-surface" src="../../../_images/propagation.svg" style="width: 531px;" />
+</a>
 <figcaption>
 <p><span class="caption-text">Measured first-arrival propagation delay for each configured sound speed.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
@@ -795,6 +806,6 @@ ANEP-87 header, application payload, and 8-bit CRC alongside the 1.100 s
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

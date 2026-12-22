@@ -45,7 +45,7 @@ To quantify link quality, the INET model converts the mean received
 signal-to-noise-and-interference ratio (:math:`\overline{\mathrm{SNIR}}`) of
 each burst into a symbol-level SINR (in dB) using the active mode's channel
 bandwidth :math:`B` and symbol rate :math:`R_s`, and then maps it to an integer
-Channel Quality Indicator (CQI) in the range :math:`[0, 255]`:
+Channel Quality Indicator (CQI) in the range [0, 255]:
 
 .. math::
 
@@ -53,7 +53,7 @@ Channel Quality Indicator (CQI) in the range :math:`[0, 255]`:
    \qquad
    \mathrm{CQI} = \operatorname{round}\!\left(\operatorname{clamp}\!\left(40 + 4\,\mathrm{SINR}_{\mathrm{sym}},\, 0,\, 255\right)\right).
 
-For example, a symbol-level SINR of 10 dB yields :math:`40 + 4 \times 10 = 80`,
+For example, a symbol-level SINR of 10 dB yields 40 + 4 × 10 = 80,
 whereas 11 dB yields 84. The receiver tracks the rounded mean across collected
 samples to guide its format recommendation.
 

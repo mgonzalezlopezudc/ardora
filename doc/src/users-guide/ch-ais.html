@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -560,13 +570,13 @@ compare interference and reception at each station.</p>
 uses the same clock to identify transmission slots. Terrestrial AIS
 operates on two dedicated 25 kHz VHF channels—<strong>AIS 1</strong> (161.975 MHz) and
 <strong>AIS 2</strong> (162.025 MHz)—using Gaussian Minimum Shift Keying (GMSK) at
-<span class="math notranslate nohighlight">\(9{,}600\text{ bit/s}\)</span>. Each channel has <strong>2,250 slots per UTC minute</strong>. Dividing the minute
+9,600 bit/s. Each channel has <strong>2,250 slots per UTC minute</strong>. Dividing the minute
 by the number of slots gives the duration of one slot.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[T_{\text{slot}} = \frac{60\text{ s}}{2{,}250} \approx 26.667\text{ ms}\]</div>
 </div>
-<p>At <span class="math notranslate nohighlight">\(9{,}600\text{ bit/s}\)</span>, each slot carries 256 bits (including ramp-up,
+<p>At 9,600 bit/s, each slot carries 256 bits (including ramp-up,
 training sequence, HDLC flags, payload, CRC, and guard buffer), which is
 sufficient for a standard single-slot position report. Multi-slot binary
 messages occupy up to three contiguous slots from a ship or up to five
@@ -595,7 +605,7 @@ repeating reserved slot blocks (via Message 20), protecting shore schedules
 and up to five-slot broadcasts from mobile contention.</p></li>
 </ul>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/ais-tdma-slots.svg"><img alt="Diagram of the 2,250-slot AIS minute frame comparing SOTDMA, RATDMA, ITDMA, and FATDMA access schemes." src="../../../_images/ais-tdma-slots.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/ais-tdma-slots.svg"><img alt="Diagram of the 2,250-slot AIS minute frame comparing SOTDMA, RATDMA, ITDMA, and FATDMA access schemes." src="../../../_images/ais-tdma-slots.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Anatomy of an AIS UTC minute and the four TDMA access schemes. Each station
@@ -693,7 +703,7 @@ report.</p></li>
 </ul>
 <p>In <code class="docutils literal notranslate"><span class="pre">BinaryBroadcastItdma</span></code>, the position report announces an increment of 28
 slots. Multiplying by the slot duration gives
-<span class="math notranslate nohighlight">\(28 \times 60 / 2{,}250 \approx 0.747\text{ s}\)</span>, so the data burst
+28 × 60 / 2,250 ≈ 0.747 s, so the data burst
 follows roughly 0.747 s after the announcement. Remember that a local success
 status at the sender only confirms handoff to the radio—check for
 <code class="docutils literal notranslate"><span class="pre">Received</span> <span class="pre">Message</span> <span class="pre">8</span></code> in the receiving application’s log to verify over-the-air
@@ -723,7 +733,7 @@ timing of an interfering burst within a 26.67 ms slot changes decoding
 survival. Even with <code class="docutils literal notranslate"><span class="pre">gmsk</span></code> enabled, the model remains packet-level and does
 not generate baseband waveform samples.</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/ais-tracking-extrapolation.svg"><img alt="True ship curved trajectory compared with discrete decoded AIS reports, constant-velocity extrapolation, and tracking error during an outage." src="../../../_images/ais-tracking-extrapolation.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/ais-tracking-extrapolation.svg"><img alt="True ship curved trajectory compared with discrete decoded AIS reports, constant-velocity extrapolation, and tracking error during an outage." src="../../../_images/ais-tracking-extrapolation.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">How a shore tracker reconstructs vessel motion from discrete AIS snapshots.
@@ -809,6 +819,15 @@ comparisons, and offline calibration replays live under
 <p>On Linux, build INET and ARDORA in debug mode. For live UDP output,
 enable INET’s <code class="docutils literal notranslate"><span class="pre">NetworkEmulationSupport</span></code> before building. See
 <a class="reference internal" href="../../../COMPATIBILITY.html"><span class="doc">Using ARDORA with upstream INET</span></a> for details.</p>
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="../../../_images/ais-cosim-nmea-pipeline.svg"><img alt="Top panel shows one-way NMEA 0183 export via AisNmeaRecorder to shore.nmea and live UDP port 40001. Bottom panel shows bidirectional closed-loop co-simulation across fixed simulation-time barriers with session.jsonl record and replay." src="../../../_images/ais-cosim-nmea-pipeline.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Two ways to connect external maritime tools to ARDORA AIS: one-way NMEA 0183
+streaming for live charts (top) and barrier-synchronized closed-loop
+co-simulation with deterministic <code class="docutils literal notranslate"><span class="pre">session.jsonl</span></code> replay (bottom).</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p><strong>Read-only live chart feed (``AisNmeaLive``).</strong> Start a local UDP listener on
 port <code class="docutils literal notranslate"><span class="pre">40001</span></code> before launching <code class="docutils literal notranslate"><span class="pre">LoopbackNmea</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/aisnmea</span></code>, then
 compare the streamed sentences against the recorded <code class="docutils literal notranslate"><span class="pre">nmea.txt</span></code> file.
@@ -928,6 +947,6 @@ receiver. If the report decoded successfully, check the track-age scalars.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

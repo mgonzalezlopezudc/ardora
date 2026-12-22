@@ -38,14 +38,14 @@ Both satellites follow prescribed 600 km ECEF trajectories
 1-minute bulletin windows:
 
 - **Pass 1 (``sat[0]``, ``satelliteId = 1``):** Bulletin configured for advertisement at
-  :math:`t = 0\text{ s}`, active during :math:`[60\text{ s}, 120\text{ s})`,
-  with RAC access control at :math:`t = 62\text{ s}`. ``ship[0]`` submits an
-  acknowledged short data request at :math:`t = 64\text{ s}`.
+  t = 0 s, active during [60 s, 120 s),
+  with RAC access control at t = 62 s. ``ship[0]`` submits an
+  acknowledged short data request at t = 64 s.
 - **Pass 2 (``sat[1]``, ``satelliteId = 2``):** After ``sat[0]``'s bulletin
-  expires at :math:`t = 120\text{ s}`, ``sat[1]`` is configured to advertise at
-  :math:`t = 125\text{ s}`, active during :math:`[180\text{ s}, 240\text{ s})`,
-  with RAC access control at :math:`t = 182\text{ s}`. ``ship[1]`` submits an
-  acknowledged short data request at :math:`t = 184\text{ s}`.
+  expires at t = 120 s, ``sat[1]`` is configured to advertise at
+  t = 125 s, active during [180 s, 240 s),
+  with RAC access control at t = 182 s. ``ship[1]`` submits an
+  acknowledged short data request at t = 184 s.
 
 Each vessel's :ned:`VdeSatMac` emits ``satelliteHandover`` (with the newly adopted
 ``satelliteId``) and records ``activeSatelliteId:vector`` and

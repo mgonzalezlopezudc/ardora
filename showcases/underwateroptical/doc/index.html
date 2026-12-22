@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -552,7 +562,7 @@ routes steer all three observations exclusively over either an underwater
 optical link or an acoustic link, letting us compare high-rate directional
 optics against low-rate omnidirectional acoustics on identical mission geometry.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/optical-alignment.svg"><img alt="The logger lies inside the optical beam at 1 and 7 s and outside it at 4 s." src="../../../_images/optical-alignment.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/optical-alignment.svg"><img alt="The logger lies inside the optical beam at 1 and 7 s and outside it at 4 s." src="../../../_images/optical-alignment.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Top view of the 20° half-angle beam. The vehicle moves sideways
@@ -570,10 +580,10 @@ distance <span class="math notranslate nohighlight">\(d\)</span> yields a circul
 <div class="math notranslate nohighlight">
 \[r = d \tan\theta.\]</div>
 </div>
-<p>At <span class="math notranslate nohighlight">\(d = 10\text{ m}\)</span> with <span class="math notranslate nohighlight">\(\theta = 20^\circ\)</span>, the beam radius is
+<p>At d = 10 m with θ = 20°, the beam radius is
 only <span class="math notranslate nohighlight">\(r = 10 \tan(20^\circ) \approx 3.64\text{ m}\)</span>. Reaching a logger
 displaced 10 m laterally at that same axial distance would require a
-<span class="math notranslate nohighlight">\(45^\circ\)</span> half-angle—meaning vehicle heading matters just as much as
+45° half-angle—meaning vehicle heading matters just as much as
 range.</p>
 <p>Geometric alignment is only the first gate. Inside the illuminated cone, water
 absorption and scattering attenuate optical power exponentially according to the
@@ -603,9 +613,9 @@ interface at index 0 and an acoustic interface at index 1, connected to
 places the two bearers on separate subnets, and the application’s destination
 expression selects the logger address belonging to the chosen interface.</p>
 <figure class="align-center" id="id2">
-<a class="only-light reference internal image-reference" href="../../../_images/qtenv-underwateroptical1.png"><img alt="Qtenv view of the OpticalAcousticSurvey network showing surveyor, logger, configurator, radioMedium, and acousticMedium." class="only-light" src="../../../_images/qtenv-underwateroptical1.png" style="width: 480px;" />
+<a class="only-light reference internal image-reference" href="../../../_images/qtenv-underwateroptical1.png"><img alt="Qtenv view of the OpticalAcousticSurvey network showing surveyor, logger, configurator, radioMedium, and acousticMedium." class="only-light" src="../../../_images/qtenv-underwateroptical1.png" style="width: 82%;" />
 </a>
-<a class="only-dark reference internal image-reference" href="../../../_images/qtenv-underwateroptical-dark1.png"><img alt="Qtenv view of the OpticalAcousticSurvey network showing surveyor, logger, configurator, radioMedium, and acousticMedium." class="only-dark" src="../../../_images/qtenv-underwateroptical-dark1.png" style="width: 480px;" />
+<a class="only-dark reference internal image-reference" href="../../../_images/qtenv-underwateroptical-dark1.png"><img alt="Qtenv view of the OpticalAcousticSurvey network showing surveyor, logger, configurator, radioMedium, and acousticMedium." class="only-dark" src="../../../_images/qtenv-underwateroptical-dark1.png" style="width: 82%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The <a class="reference external" href="../../../ned/ardora.showcases.underwateroptical.OpticalAcousticSurvey.html">OpticalAcousticSurvey</a> network in Qtenv. The dual-interface
@@ -640,10 +650,10 @@ horizontal origin while the logger sits 10 m east looking back along the
 10 m south, and returns it to the origin; setting <code class="docutils literal notranslate"><span class="pre">faceForward</span> <span class="pre">=</span> <span class="pre">false</span></code> keeps
 the optical beam pointing strictly east throughout the lateral excursion.</p>
 <p>At 4 s, the separation vector from surveyor to logger is
-<span class="math notranslate nohighlight">\((10, -10, 0)\text{ m}\)</span>, giving a slant range of
+(10, -10, 0) m, giving a slant range of
 <span class="math notranslate nohighlight">\(d = \sqrt{10^2 + (-10)^2} \approx 14.14\text{ m}\)</span> and an off-axis angle
-of <span class="math notranslate nohighlight">\(45^\circ\)</span>. Because both the transmitter’s beam and the receiver’s
-field of view have <span class="math notranslate nohighlight">\(20^\circ\)</span> half-angles, the <span class="math notranslate nohighlight">\(45^\circ\)</span> offset
+of 45°. Because both the transmitter’s beam and the receiver’s
+field of view have 20° half-angles, the 45° offset
 violates both angular constraints simultaneously—rotating only the transmitter
 toward the logger would still leave the receiver looking away. To test the two
 cones independently, widen one half-angle first and then both, and recheck
@@ -803,6 +813,6 @@ calculated.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

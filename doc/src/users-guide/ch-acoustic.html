@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -558,7 +568,7 @@ time. Changing the bit rate changes how long the transmitter is busy.
 For a short link, you can also try a blue-green optical beam. Check
 whether the receiver lies inside the beam and how much light reaches it.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/airtime.svg"><img alt="A 1.18 s transmission starts at 1 s. The receiver sees the same interval 100 ms later." src="../../../_images/airtime.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/airtime.svg"><img alt="A 1.18 s transmission starts at 1 s. The receiver sees the same interval 100 ms later." src="../../../_images/airtime.svg" style="width: 756px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Transmission time vs. propagation delay for a 72-byte UDP report over 150 m
@@ -617,7 +627,7 @@ one second of listening, adding 0.9 J to the listening baseline.</p>
 Splitting the report costs the sensor <strong>0.5436 J</strong> in this setup.</p></li>
 </ol>
 <figure class="align-center" id="id2">
-<a class="reference internal image-reference" href="../../../_images/acoustic-framing-cost.svg"><img alt="Stacked bars comparing OneReport (1.180 s airtime, 1.5620 J) against TwoReports (1.784 s airtime, 2.1056 J) showing the duplicated 0.100 s preamble and 63 bytes of headers." src="../../../_images/acoustic-framing-cost.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/acoustic-framing-cost.svg"><img alt="Stacked bars comparing OneReport (1.180 s airtime, 1.5620 J) against TwoReports (1.784 s airtime, 2.1056 J) showing the duplicated 0.100 s preamble and 63 bytes of headers." src="../../../_images/acoustic-framing-cost.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Framing overhead explains why small underwater packets are expensive:
@@ -645,8 +655,8 @@ a strongly frequency-dependent noise floor:</p>
 <ol class="arabic">
 <li><p><strong>Geometric spreading loss</strong> distributes acoustic energy over an expanding
 wavefront. With reference distance <span class="math notranslate nohighlight">\(d_0\)</span> and spreading factor
-<span class="math notranslate nohighlight">\(k\)</span> (<span class="math notranslate nohighlight">\(k = 1\)</span> cylindrical in shallow water, <span class="math notranslate nohighlight">\(k = 2\)</span>
-spherical in deep water, and <span class="math notranslate nohighlight">\(k = 1.5\)</span> for practical coastal
+<span class="math notranslate nohighlight">\(k\)</span> (k = 1 cylindrical in shallow water, k = 2
+spherical in deep water, and k = 1.5 for practical coastal
 spreading), spreading loss in decibels is
 <span class="math notranslate nohighlight">\(k \cdot 10\log_{10}(d / d_0)\)</span>.</p></li>
 <li><p><strong>Thorp absorption</strong> converts sound energy into heat through chemical
@@ -672,13 +682,13 @@ densities dominate different frequency bands: ocean turbulence (below 10 Hz),
 distant shipping (10–100 Hz), wind-driven surface waves (100 Hz–100 kHz),
 and thermal molecular agitation (above 100 kHz).</p></li>
 </ol>
-<figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/acoustic-physics-curves.svg"><img alt="Top: Thorp acoustic absorption coefficient in dB/km versus frequency, highlighting the JANUS and 45 kHz bands. Bottom: Wenz ambient noise spectral density for calm and rough seas." src="../../../_images/acoustic-physics-curves.svg" style="width: 100%;" />
+<figure class="align-center" id="id3">
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/acoustic-physics-curves.svg"><img alt="Left: Thorp acoustic absorption coefficient in dB/km versus frequency, highlighting the JANUS and 45 kHz bands. Right: Wenz ambient noise spectral density for calm and rough seas." class="ardora-svg-light-surface" src="../../../_images/acoustic-physics-curves.svg" style="width: 907px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">The upper plot shows how Thorp absorption rises steeply with frequency.
+<p><span class="caption-text">The left plot shows how Thorp absorption rises steeply with frequency.
 A wide band near 45 kHz can experience noticeably different
-attenuation at its lower and upper edges. The lower plot shows how Wenz ambient noise
+attenuation at its lower and upper edges. The right plot shows how Wenz ambient noise
 falls with frequency across the acoustic communication band until thermal
 noise takes over above ~100 kHz.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
@@ -731,6 +741,15 @@ from individual eigenrays).</p>
 <section id="choose-a-reception-model">
 <h2>Choose a reception model<a class="headerlink" href="#choose-a-reception-model" title="Link to this heading">¶</a></h2>
 <p>Match the receiver model to the question your simulation asks:</p>
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="../../../_images/acoustic-model-selection.svg"><img alt="Two-column selection diagram pairing analytical, imported stationary, and mobile/BELLHOP channel models with dimensional threshold, fixed modem timing, and sampled PER reception models." src="../../../_images/acoustic-model-selection.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">How ARDORA composes underwater acoustic experiments: pick a channel model
+for gain, delay, and noise (left), then pair it with the reception model
+that matches your study’s fidelity needs (right).</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <ul class="simple">
 <li><p><strong>Sensitivity and interference studies:</strong> Use the dimensional threshold
 receiver (<code class="docutils literal notranslate"><span class="pre">AcousticThreshold</span></code>). Before tuning SNIR thresholds, verify that
@@ -771,32 +790,32 @@ in meters.</p>
 \quad\Longleftrightarrow\quad
 L_{\text{ext,dB}}(d) = 10\log_{10}\!\left(e^{c d}\right) \approx 4.343\,c\,d\]</div>
 </div>
-<p>Try two values at 10 m. With <span class="math notranslate nohighlight">\(c = 0.15\text{ m}^{-1}\)</span>,
-extinction costs about 6.5 dB. With <span class="math notranslate nohighlight">\(c = 1.2\text{ m}^{-1}\)</span>,
+<p>Try two values at 10 m. With c = 0.15 m⁻¹,
+extinction costs about 6.5 dB. With c = 1.2 m⁻¹,
 it costs about 52.1 dB. These examples isolate water clarity. They
 exclude the effect of beam spread and receiver orientation.</p>
-<figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../../../_images/optical-attenuation.svg"><img alt="Beer-Lambert extinction loss in decibels versus distance for pure ocean, clear ocean, coastal, and turbid harbor water." src="../../../_images/optical-attenuation.svg" style="width: 100%;" />
+<figure class="align-default" id="id5">
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/optical-attenuation.svg"><img alt="Beer-Lambert extinction loss in decibels versus distance for pure ocean, clear ocean, coastal, and turbid harbor water." class="ardora-svg-light-surface" src="../../../_images/optical-attenuation.svg" style="width: 885px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Beer–Lambert optical extinction loss versus range across four canonical water
 types. Beyond a few tens of meters—or a few meters in turbid water—optical
-loss overtakes any practical link margin.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+loss overtakes any practical link margin.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Now check alignment. At an axial distance <span class="math notranslate nohighlight">\(d\)</span> along the beam,
 a transmitter with half-angle <span class="math notranslate nohighlight">\(\theta\)</span> illuminates a circle
 of radius <span class="math notranslate nohighlight">\(r = d\tan\theta\)</span> in the plane perpendicular to the beam.</p>
-<figure class="align-default" id="id5">
-<a class="reference internal image-reference" href="../../../_images/beam.svg"><img alt="A receiver inside the transmitter beam can still face away from the source." src="../../../_images/beam.svg" style="width: 100%;" />
+<figure class="align-default" id="id6">
+<a class="reference internal image-reference" href="../../../_images/beam.svg"><img alt="A receiver inside the transmitter beam can still face away from the source." src="../../../_images/beam.svg" style="width: 756px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Optical link alignment requires <em>two</em> simultaneous geometric checks: the
 receiver aperture must lie inside the transmitter’s beam cone, and the
-arriving ray must fall within the receiver’s field-of-view (FoV) cone.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+arriving ray must fall within the receiver’s field-of-view (FoV) cone.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>At <span class="math notranslate nohighlight">\(d = 10\text{ m}\)</span> with a half-angle of <span class="math notranslate nohighlight">\(\theta = 20^\circ\)</span>, the
+<p>At d = 10 m with a half-angle of θ = 20°, the
 beam radius is <span class="math notranslate nohighlight">\(10 \tan 20^\circ \approx 3.64\text{ m}\)</span>. A receiver
 offset by 5 m sideways falls completely outside the cone—no amount of extra
 transmit power can rescue a missed alignment. Once both orientations align,
@@ -805,7 +824,7 @@ verify receiver aperture area, extinction coefficient, and sensitivity.</p>
 transmission and reception in <a class="reference external" href="../../../ned/ardora.linklayer.optical.OpticalInterface.html">OpticalInterface</a>. Start with <code class="docutils literal notranslate"><span class="pre">Survey</span></code>
 in <code class="docutils literal notranslate"><span class="pre">examples/underwateroptical</span></code>, or compare the matched <code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> and
 <code class="docutils literal notranslate"><span class="pre">AcousticBearer</span></code> pair in <code class="docutils literal notranslate"><span class="pre">showcases/underwateroptical</span></code>.</p>
-<figure class="align-default" id="id6">
+<figure class="align-default" id="id7">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-underwateroptical.png"><img alt="Qtenv canvas of the underwater optical survey showcase showing the optical and acoustic network setup." class="only-light" src="../../../_images/qtenv-underwateroptical.png" style="width: 78%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-underwateroptical-dark.png"><img alt="Qtenv canvas of the underwater optical survey showcase showing the optical and acoustic network setup." class="only-dark" src="../../../_images/qtenv-underwateroptical-dark.png" style="width: 78%;" />
@@ -814,13 +833,13 @@ in <code class="docutils literal notranslate"><span class="pre">examples/underwa
 <p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/underwateroptical</span></code> opened in Qtenv. When a
 node carries both acoustic and optical interfaces, always attach them to
 separate radio media and inspect the routing table—otherwise a successful
-UDP packet might have silently crossed the other bearer.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+UDP packet might have silently crossed the other bearer.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
 <section id="depth-dependent-sound-speed-ocean-currents-and-doppler">
 <h2>Depth-dependent sound speed, ocean currents, and Doppler<a class="headerlink" href="#depth-dependent-sound-speed-ocean-currents-and-doppler" title="Link to this heading">¶</a></h2>
-<p>Beyond constant <span class="math notranslate nohighlight">\(1500\text{ m/s}\)</span> propagation, ARDORA provides three opt-in
+<p>Beyond constant 1500 m/s propagation, ARDORA provides three opt-in
 environmental refinements for mobile underwater missions:</p>
 <ul class="simple">
 <li><p><strong>Sound-speed profiles</strong> (<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a>): Set
@@ -840,14 +859,14 @@ driven by the relative radial velocity between transmitter and receiver
 (<span class="math notranslate nohighlight">\(\Delta f = f_c |v_{\text{rad}}| / c\)</span>, with <code class="docutils literal notranslate"><span class="pre">dopplerCoherenceBandwidth</span></code>
 defaulting to <code class="docutils literal notranslate"><span class="pre">20Hz</span></code>).</p></li>
 </ul>
-<figure class="align-center" id="id7">
-<a class="reference internal image-reference" href="../../../_images/ssp-current-doppler.svg"><img alt="../../../_images/ssp-current-doppler.svg" src="../../../_images/ssp-current-doppler.svg" style="width: 100%;" />
+<figure class="align-center" id="id8">
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/ssp-current-doppler.svg"><img alt="../../../_images/ssp-current-doppler.svg" class="ardora-svg-light-surface" src="../../../_images/ssp-current-doppler.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Environmental refinements for mobile underwater missions: (A) constant,
 linear thermocline, and canonical Munk SOFAR sound-speed profiles,
 (B) depth-stratified Ekman ocean current decay, and (C) acoustic Doppler
-SNR penalty versus radial closing speed at 12 kHz and 25 kHz.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
+SNR penalty versus radial closing speed at 12 kHz and 25 kHz.</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Explore these formulas interactively in Section 6 of the
@@ -857,7 +876,7 @@ or run the <a class="reference internal" href="../../../showcases/maritimeswarm/
 <p class="admonition-title">Tip</p>
 <p>Rule of Thumb — Choosing Acoustic vs. Optical Bearers</p>
 <p>Use <strong>blue-green optics</strong> (<a class="reference external" href="../../../ned/ardora.linklayer.optical.OpticalInterface.html">OpticalInterface</a>) whenever an AUV or sensor
-can close to within 5–30 m in clear water (<span class="math notranslate nohighlight">\(c \le 0.15\text{ m}^{-1}\)</span>)
+can close to within 5–30 m in clear water (c ≤ 0.15 m⁻¹)
 with aligned beams—it delivers megabit rates at less than half the sensor
 energy per observation. Fall back to <strong>acoustics</strong> (<a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a>)
 for omnidirectional coverage, turbid coastal water, or ranges beyond ~50 m,
@@ -953,6 +972,6 @@ signaling service.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

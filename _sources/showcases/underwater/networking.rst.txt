@@ -4,7 +4,7 @@ Underwater Networking
 In underwater acoustic networks, a hydrophone can listen to completely silent
 water even while an interfering packet is already racing toward it. Place two
 seabed sensors 150 m on opposite sides of a surface buoy (300 m apart). At
-:math:`1{,}500\text{ m/s}`, each packet spends 100 ms traveling to the buoy—and
+1,500 m/s, each packet spends 100 ms traveling to the buoy—and
 a full **200 ms** crossing the gap between the two sensors. During those first
 200 ms, carrier sensing tells the second sensor nothing about the first
 sensor's transmission.

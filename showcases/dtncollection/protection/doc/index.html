@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -553,7 +563,7 @@ the measurement and its metadata remain exactly as the source created them. Can
 both requirements hold simultaneously when the vessel holds no cryptographic
 key for the measurement?</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/protection.svg"><img alt="A 207-byte protected bundle reaches a relay. Incrementing the hop count from 23 to 24 makes the forwarded bundle 208 bytes. Shore verifies the original protected blocks." src="../../../../_images/protection.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/protection.svg"><img alt="A 207-byte protected bundle reaches a relay. Incrementing the hop count from 23 to 24 makes the forwarded bundle 208 bytes. Shore verifies the original protected blocks." src="../../../../_images/protection.svg" style="width: 756px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The UDP waypoint experiment protects the primary block and payload with
@@ -606,8 +616,8 @@ version 7 encodes header fields in Concise Binary Object Representation
 </div>
 <p>Values up to 23 fit directly into the 5-bit additional-information field of the
 initial CBOR byte, whereas 24 requires a separate trailing argument byte.
-Incrementing the Hop Count from <span class="math notranslate nohighlight">\(23 \to 24\)</span> therefore expands the
-serialized bundle by <span class="math notranslate nohighlight">\(\Delta S = +1\text{ B}\)</span>, turning the 207-byte
+Incrementing the Hop Count from 23 → 24 therefore expands the
+serialized bundle by ΔS = +1 B, turning the 207-byte
 incoming bundle into a 208-byte outgoing bundle even though the application
 payload is still a single byte.</p>
 <p>Start in the ARDORA root with release builds, the OMNeT++ build tools
@@ -631,7 +641,7 @@ reading the counters in order:</p>
 <ul class="simple">
 <li><p><strong>Case 1 (Outgoing MTU boundary).</strong> The relay accepts the 207-byte incoming
 bundle, but its outgoing submission limit is also 207 bytes. After the
-<span class="math notranslate nohighlight">\(23 \to 24\)</span> hop-count increment, the 208-byte bundle exceeds the limit
+23 → 24 hop-count increment, the 208-byte bundle exceeds the limit
 before any frame hits the wire—look for <code class="docutils literal notranslate"><span class="pre">refusedSize</span> <span class="pre">1</span></code> at the outgoing
 convergence layer.</p></li>
 <li><p><strong>Case 7 (Storage residence expiry).</strong> A 100 ms residence limit expires well
@@ -743,6 +753,6 @@ BPSec.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

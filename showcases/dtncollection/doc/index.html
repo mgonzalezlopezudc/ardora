@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -558,7 +568,7 @@ at 25 s. Although the underlying wired PPP links remain physically connected
 throughout the run, the contact plan governs exactly when each bundle agent is
 permitted to submit data.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/contact-windows.svg"><img alt="The short-lived bundle expires just after 16 s, before the second contact." src="../../../_images/contact-windows.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/contact-windows.svg"><img alt="The short-lived bundle expires just after 16 s, before the second contact." src="../../../_images/contact-windows.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Shading marks the two submission windows. Each trace follows the bundle to
@@ -592,14 +602,14 @@ and lifetime <span class="math notranslate nohighlight">\(L\)</span>, which fix 
 \[t_{\text{exp}} = t_{\text{create}} + L\]</div>
 </div>
 <p>With creation at <span class="math notranslate nohighlight">\(t_{\text{create}} = 1\text{ s}\)</span> and a lifetime of
-<span class="math notranslate nohighlight">\(L = 15\text{ s}\)</span>, the last valid tick everywhere in the network is 16 s;
+L = 15 s, the last valid tick everywhere in the network is 16 s;
 at 16.001 s the bundle’s age first exceeds its lifetime. When the relay
 receives its copy at 5 s, roughly 11 s of validity remain, so a second contact
 opening at 25 s arrives too late regardless of how fast the physical link is.</p>
 <p><strong>Account for the last millisecond.</strong> While the contact scheduler tracks a
 59-byte encoded bundle, the wire also carries 28 bytes of UDP and IPv4 headers
 plus 7 bytes of PPP framing—94 bytes in total. At a link rate of
-<span class="math notranslate nohighlight">\(R = 1\text{ Mbit/s}\)</span> with <span class="math notranslate nohighlight">\(t_{\text{prop}} = 1\text{ ms}\)</span> of
+R = 1 Mbit/s with <span class="math notranslate nohighlight">\(t_{\text{prop}} = 1\text{ ms}\)</span> of
 propagation delay, the hop latency is:</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
@@ -618,9 +628,9 @@ record across disconnections. At the application layer, the bundle is addressed
 to a logical service endpoint; on each individual hop, the convergence layer
 maps that bundle to a specific UDP peer.</p>
 <figure class="align-center" id="id2">
-<a class="only-light reference internal image-reference" href="../../../_images/qtenv-dtncollection1.png"><img alt="Qtenv view of the DtnCollection network showing sensor, relay, receiver, and configurator connected by wired PPP links." class="only-light" src="../../../_images/qtenv-dtncollection1.png" style="width: 580px;" />
+<a class="only-light reference internal image-reference" href="../../../_images/qtenv-dtncollection1.png"><img alt="Qtenv view of the DtnCollection network showing sensor, relay, receiver, and configurator connected by wired PPP links." class="only-light" src="../../../_images/qtenv-dtncollection1.png" style="width: 82%;" />
 </a>
-<a class="only-dark reference internal image-reference" href="../../../_images/qtenv-dtncollection-dark1.png"><img alt="Qtenv view of the DtnCollection network showing sensor, relay, receiver, and configurator connected by wired PPP links." class="only-dark" src="../../../_images/qtenv-dtncollection-dark1.png" style="width: 580px;" />
+<a class="only-dark reference internal image-reference" href="../../../_images/qtenv-dtncollection-dark1.png"><img alt="Qtenv view of the DtnCollection network showing sensor, relay, receiver, and configurator connected by wired PPP links." class="only-dark" src="../../../_images/qtenv-dtncollection-dark1.png" style="width: 82%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The <a class="reference external" href="../../../ned/ardora.showcases.dtncollection.DtnCollection.html">DtnCollection</a> topology in Qtenv. Both wired PPP links remain in
@@ -719,7 +729,7 @@ separately.</p>
 will expire before the relay can forward it. Which policy can recognize at 5 s
 that the transmission is futile?</p>
 <figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../../../_images/late.svg"><img alt="The first link opens from 5 to 10 seconds. The second opens at 25 seconds or at 42 seconds, after expiry." src="../../../_images/late.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/late.svg"><img alt="The first link opens from 5 to 10 seconds. The second opens at 25 seconds or at 42 seconds, after expiry." src="../../../_images/late.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The shaded bars mark submission opportunities; their width represents
@@ -833,6 +843,6 @@ delivery count is identical.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

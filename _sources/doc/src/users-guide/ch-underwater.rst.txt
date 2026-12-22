@@ -24,11 +24,11 @@ Keep every depth in the same coordinate frame
    remains fixed.
 
 The survey scenarios use a local Cartesian coordinate frame in which **height
-increases upward**: the sea surface sits at :math:`Z = 0\text{ m}`, so a
-seabed sensor at 30 m depth has :math:`Z = -30\text{ m}`. Even when an AUV at
-:math:`Z = -10\text{ m}` is directly overhead horizontally, the vertical
-separation is still :math:`20\text{ m}`, which at :math:`1{,}500\text{ m/s}`
-adds :math:`20 / 1{,}500 \approx 13.33\text{ ms}` of acoustic transit time.
+increases upward**: the sea surface sits at Z = 0 m, so a
+seabed sensor at 30 m depth has Z = -30 m. Even when an AUV at
+Z = -10 m is directly overhead horizontally, the vertical
+separation is still 20 m, which at 1,500 m/s
+adds 20 / 1,500 ≈ 13.33 ms of acoustic transit time.
 
 In ``examples/underwatermobility``, check the depth of the seabed along
 each leg of the prepared track. Two safe waypoints can lie on opposite
@@ -55,8 +55,8 @@ Here :ned:`UnderwaterMissionMobility` guides the vehicle to the sampling site,
 waits for either completion or timeout, and then follows the corresponding
 departure leg. :ned:`SurveyPropulsionEnergyConsumer` meters mechanical
 propulsion separately from radio electronics. Both runs spend 15 s cruising at
-:math:`4\text{ W}` (:math:`60\text{ J}`), followed by either 3 s or 2 s of
-sampling dwell at :math:`1\text{ W}`. Total propulsion energy therefore comes
+4 W (60 J), followed by either 3 s or 2 s of
+sampling dwell at 1 W. Total propulsion energy therefore comes
 out to **63 J** (``Timeout``) and **62 J** (``EarlyCompletion``)—the exact 1 J
 difference isolates the cost of one extra second of station-keeping.
 
@@ -73,8 +73,8 @@ propagation delay to packet duration,
    \beta = \frac{\tau_{\text{prop}}}{T_{\text{tx}}}
 
 is no longer negligible. Place two seabed sensors 150 m on opposite sides of a
-surface buoy (300 m apart). At :math:`1{,}500\text{ m/s}`, a packet takes
-:math:`100\text{ ms}` to reach the buoy and **200 ms** to reach the peer
+surface buoy (300 m apart). At 1,500 m/s, a packet takes
+100 ms to reach the buoy and **200 ms** to reach the peer
 sensor. That means Sensor B can listen to a completely silent channel for a
 full 200 ms *after* Sensor A has already begun transmitting—transmitting right
 into the middle of A's frame at the buoy. Carrier sensing cannot eliminate a
@@ -184,7 +184,7 @@ needs before it can forward that packet.
   as well as distinct deliveries to measure the cost of flooding.
 * **Is it shallower than the previous sender?** :ned:`UnderwaterDbr`
   uses depth-based routing (DBR). A relay at 100 m receiving from a
-  sender at 200 m makes :math:`\Delta d = 200 - 100 = 100` m of upward
+  sender at 200 m makes Δd = 200 − 100 = 100 m of upward
   progress. More progress gives a shorter wait. A deeper candidate
   can cancel its transmission if it hears a qualifying copy in time.
 * **Is it close enough to the source-to-sink line?** :ned:`UnderwaterVbf`
@@ -233,6 +233,15 @@ the plane of three anchors have the same ranges to all three. A fourth
 anchor outside that plane distinguishes the two positions. If the
 vehicle moves between replies, the ranges may describe different
 positions. Test the geometry first, then introduce motion.
+
+.. figure:: maritime/sequential-ranging-trilateration.svg
+   :width: 100%
+   :align: center
+   :alt: Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor.
+
+   Two-way acoustic ranging with turnaround subtraction (left) and the 3D
+   geometry showing how a fourth noncoplanar anchor resolves the mirror-plane
+   ambiguity left by three anchors (right).
 
 * Replay ranges from XML in ``examples/syntheticacousticranging`` to
   check the estimated position without waiting for radio replies.

@@ -41,14 +41,14 @@ fleet, different vessels can still select overlapping transmission opportunities
 that collide at the shore receiver. Within a single vessel, multiple VDES
 services also share the same onboard radio equipment, where the equipment
 coordinator arbitrates conflicts according to the ITU-R M.2092 service priority
-order (:math:`\text{AIS} > \text{ASM} > \text{VDE-TER} > \text{VDE-SAT}`).
+order (AIS > ASM > VDE-TER > VDE-SAT).
 Dedicated ASM frequencies alleviate air-interface contention with AIS, while
 local scheduling still governs equipment access—so inspect the equipment
 coordinator before concluding that a missing burst was lost in the channel.
 
 To compare the two services fairly, measure delivered application payload as the
 common unit. Twelve distinct senders offering six bytes each establish a ceiling
-of :math:`12 \times 6 = 72` useful bytes; an increase of 12 bytes corresponds to
+of 12 × 6 = 72 useful bytes; an increase of 12 bytes corresponds to
 two additional vessels reaching shore. Keep in mind that payload bytes alone do
 not measure airtime efficiency, because AIS Message 8 and ASM Message 2 encapsulate
 those six bytes in different physical frame formats.
@@ -73,7 +73,7 @@ iteration variable activates exactly one of them to submit the six ASCII bytes
 ``HARBOR``, while assigning a negative send time to the other so it remains
 inactive. Submissions are staggered across a narrow 275 ms interval—the first
 vessel submits at 132 s and the twelfth at
-:math:`132 + 11 \times 0.025 = 132.275\text{ s}`—creating intense channel
+132 + 11 × 0.025 = 132.275 s—creating intense channel
 competition while preserving the exact sender order.
 
 Do the first and last vessels finish in that order?

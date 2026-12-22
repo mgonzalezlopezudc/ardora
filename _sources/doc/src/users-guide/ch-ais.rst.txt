@@ -18,14 +18,14 @@ How can ships share a channel without a central scheduler? Each ship
 uses the same clock to identify transmission slots. Terrestrial AIS
 operates on two dedicated 25 kHz VHF channels—**AIS 1** (161.975 MHz) and
 **AIS 2** (162.025 MHz)—using Gaussian Minimum Shift Keying (GMSK) at
-:math:`9{,}600\text{ bit/s}`. Each channel has **2,250 slots per UTC minute**. Dividing the minute
+9,600 bit/s. Each channel has **2,250 slots per UTC minute**. Dividing the minute
 by the number of slots gives the duration of one slot.
 
 .. math::
 
    T_{\text{slot}} = \frac{60\text{ s}}{2{,}250} \approx 26.667\text{ ms}
 
-At :math:`9{,}600\text{ bit/s}`, each slot carries 256 bits (including ramp-up,
+At 9,600 bit/s, each slot carries 256 bits (including ramp-up,
 training sequence, HDLC flags, payload, CRC, and guard buffer), which is
 sufficient for a standard single-slot position report. Multi-slot binary
 messages occupy up to three contiguous slots from a ship or up to five
@@ -156,7 +156,7 @@ configure a ``sendTime`` after the 60 s network-entry interval along with an
 
 In ``BinaryBroadcastItdma``, the position report announces an increment of 28
 slots. Multiplying by the slot duration gives
-:math:`28 \times 60 / 2{,}250 \approx 0.747\text{ s}`, so the data burst
+28 × 60 / 2,250 ≈ 0.747 s, so the data burst
 follows roughly 0.747 s after the announcement. Remember that a local success
 status at the sender only confirms handoff to the radio—check for
 ``Received Message 8`` in the receiving application's log to verify over-the-air
@@ -280,6 +280,15 @@ Connect a live chart or closed-loop controller
 On Linux, build INET and ARDORA in debug mode. For live UDP output,
 enable INET's ``NetworkEmulationSupport`` before building. See
 :doc:`/COMPATIBILITY` for details.
+
+.. figure:: maritime/ais-cosim-nmea-pipeline.svg
+   :width: 100%
+   :align: center
+   :alt: Top panel shows one-way NMEA 0183 export via AisNmeaRecorder to shore.nmea and live UDP port 40001. Bottom panel shows bidirectional closed-loop co-simulation across fixed simulation-time barriers with session.jsonl record and replay.
+
+   Two ways to connect external maritime tools to ARDORA AIS: one-way NMEA 0183
+   streaming for live charts (top) and barrier-synchronized closed-loop
+   co-simulation with deterministic ``session.jsonl`` replay (bottom).
 
 **Read-only live chart feed (``AisNmeaLive``).** Start a local UDP listener on
 port ``40001`` before launching ``LoopbackNmea`` in ``examples/aisnmea``, then

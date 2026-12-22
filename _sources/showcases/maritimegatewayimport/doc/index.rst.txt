@@ -51,13 +51,13 @@ sweeping transmit power across the sensitivity boundary at fixed noise.
 Constructing an Independent Reference
 -------------------------------------
 
-The geometry places ``survey`` at :math:`(50, 50, -20)\text{ m}`, ``sensor`` at
-:math:`(250, 250, -20)\text{ m}`, and the surface buoy at
-:math:`(150, 150, 0)\text{ m}`. Although the two instruments sit on opposite
+The geometry places ``survey`` at (50, 50, -20) m, ``sensor`` at
+(250, 250, -20) m, and the surface buoy at
+(150, 150, 0) m. Although the two instruments sit on opposite
 bearings, both share identical horizontal offsets
 (:math:`|\Delta x| = |\Delta y| = 100\text{ m}`) and vertical separation
 (:math:`|\Delta z| = 20\text{ m}`), giving a slant range and nominal acoustic
-flight time at :math:`c = 1500\text{ m/s}` of:
+flight time at c = 1500 m/s of:
 
 .. math::
 
@@ -65,7 +65,7 @@ flight time at :math:`c = 1500\text{ m/s}` of:
    \qquad
    \tau = \frac{d}{c} \approx 95.219\text{ ms}
 
-Because the dataset covers three radios, there are :math:`3 \times 2 = 6`
+Because the dataset covers three radios, there are 3 × 2 = 6
 directed paths in total. The symmetry of the two uplinks does not hold for
 every pair: the two seabed instruments are separated by roughly 282.84 m, so
 confusing the sensor-to-sensor path with an uplink would nearly double the
@@ -85,7 +85,7 @@ identical across both runs.
 Inspecting the Dataset Before the Sink
 --------------------------------------
 
-The imported table prescribes a power gain of :math:`G = 0.0003` at both
+The imported table prescribes a power gain of G = 0.0003 at both
 9,440 Hz and 13,600 Hz, corresponding to
 :math:`L_{\text{dB}} = -10\log_{10}(0.0003) \approx 35.23\text{ dB}` of path
 loss before antenna effects. Linear interpolation between two equal endpoints

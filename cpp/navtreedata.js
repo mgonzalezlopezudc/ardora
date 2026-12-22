@@ -31,7 +31,7 @@ var NAVTREE =
       [ "Namespace Members", "namespacemembers.html", [
         [ "All", "namespacemembers.html", "namespacemembers_dup" ],
         [ "Functions", "namespacemembers_func.html", "namespacemembers_func" ],
-        [ "Variables", "namespacemembers_vars.html", "namespacemembers_vars" ],
+        [ "Variables", "namespacemembers_vars.html", null ],
         [ "Typedefs", "namespacemembers_type.html", null ],
         [ "Enumerations", "namespacemembers_enum.html", null ]
       ] ]
@@ -75,11 +75,11 @@ var NAVTREEINDEX =
 "classinet_1_1visualizer_1_1MaritimeVisualizerBase.html#a09df731a297737bce87f18f574e11a71a890c1137a2d538761616a238a31d8b95",
 "group__maritime__sat.html#gga15c2d7d5eac7eba592914f95f1b4b5f0ae7dc3bb05cbf9cf0aebc54d9d5061195",
 "namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html#abe50b3579a2aabef3b9381a442b6095b",
-"namespaceinet_1_1vdes_1_1asm__.html#a1fa09f7a5d6012de0b8ac5e0f50649e5",
-"namespaceinet_1_1visualizer_1_1anonymous__namespace_02MaritimeOsgVisualizer_8cc_03.html#af6015e8ae80b8896e716d0e48e32b42d",
-"structinet_1_1dtn_1_1BundleContactRouting_1_1Contact.html#a5c2684267d1ec8387959183d9af51375",
-"structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#adeb60ff8bd67510a119be305a0eab054",
-"structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnCustodyBeacon.html#a7aece445ec813660de4ea4337f43f64a"
+"namespaceinet_1_1vdes_1_1asm__.html#a491f6dfc3aa8206734ba87344636380c",
+"namespacemembers.html",
+"structinet_1_1dtn_1_1BundleDecodeResult_1_1AgeBlock.html",
+"structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#aa2c42608065ba251dbdd47c6a3399340",
+"structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnTransfer.html#a8d889c80f71f98cc67bbb05c05a7731c"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

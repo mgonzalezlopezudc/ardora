@@ -40,8 +40,8 @@ and subtracting consecutive arrivals gives
 
 Here, the first two arrivals are separated by 5.1 s against a 5 s transmit
 period, revealing :math:`\tau_2 - \tau_1 = 0.1\text{ s}` of additional flight
-time. At :math:`c = 1{,}500\text{ m/s}`, that extra 100 ms corresponds to
-:math:`\Delta d = 150\text{ m}` of added slant range. Checking the 3D
+time. At c = 1,500 m/s, that extra 100 ms corresponds to
+Δd = 150 m of added slant range. Checking the 3D
 coordinates confirms why full 3D geometry matters: the sensor's depth increases
 by only 90 m (from 150 m to 240 m), so a depth-only calculation misses the
 180 m horizontal displacement that brings the slant range to
@@ -65,7 +65,7 @@ first frame reaches the buoy at 3.4 s—safely before the sensor begins moving
 at 4 s.
 
 Inspect the BonnMotion trace file below. Each four-tuple specifies time in
-seconds followed by :math:`(x, y, z)` coordinates in meters: repeated
+seconds followed by (x, y, z) coordinates in meters: repeated
 coordinates at consecutive timestamps define a stationary dwell, whereas a
 change between timestamps defines linear motion across that interval.
 

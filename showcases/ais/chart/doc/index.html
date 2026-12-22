@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -553,7 +563,7 @@ A Coruña from two short waypoint files and verify that the chart projection,
 the Qtenv velocity arrows, and the recorded 3D coordinates all tell the same
 kinematic story.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/chart.svg"><img alt="The cargo ship travels northwest and the tanker southeast for 540 seconds before both stop for 180 seconds." src="../../../../_images/chart.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/chart.svg"><img alt="The cargo ship travels northwest and the tanker southeast for 540 seconds before both stop for 180 seconds." src="../../../../_images/chart.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Waypoints plotted with equal east and north local scales. Both vessels
@@ -574,11 +584,11 @@ degrees, and altitude in meters.</p>
 43.4650,-8.5300,0,720
 </pre></div>
 </div>
-<p>Over the first 180 s, latitude increases by <span class="math notranslate nohighlight">\(\Delta\phi = +0.005^\circ\)</span>
-while longitude shifts by <span class="math notranslate nohighlight">\(\Delta\lambda = -0.010^\circ\)</span>, placing the
+<p>Over the first 180 s, latitude increases by Δφ = +0.005°
+while longitude shifts by Δλ = -0.010°, placing the
 vessel on a northwesterly leg. For a quick hand check near latitude
-<span class="math notranslate nohighlight">\(\phi \approx 43.45^\circ\)</span>, one degree of latitude spans roughly
-<span class="math notranslate nohighlight">\(111\;\text{km}\)</span> and one degree of longitude shrinks by
+φ ≈ 43.45°, one degree of latitude spans roughly
+111 km and one degree of longitude shrinks by
 <span class="math notranslate nohighlight">\(\cos\phi\)</span>:</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
@@ -714,6 +724,6 @@ to see how vessel motion feeds into transmitted AIS position reports.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

@@ -334,6 +334,7 @@ var hierarchy =
       [ "inet::vdes::VdesTransmissionCoordinator", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html", null ]
     ] ],
     [ "inet::janus::JanusBackgroundEstimator", "classinet_1_1janus_1_1JanusBackgroundEstimator.html", null ],
+    [ "inet::janus::JanusOccupiedInterval", "structinet_1_1janus_1_1JanusOccupiedInterval.html", null ],
     [ "inet::janus::JanusSchedule", "structinet_1_1janus_1_1JanusSchedule.html", null ],
     [ "inet::physicallayer::aisgmsk::Knot", "structinet_1_1physicallayer_1_1aisgmsk_1_1Knot.html", null ],
     [ "inet::physicallayer::AcousticChannelData::LoadLimits", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1LoadLimits.html", null ],
@@ -364,7 +365,6 @@ var hierarchy =
     [ "inet::physicallayer::AcousticBackgroundNoise::NoiseSource", "structinet_1_1physicallayer_1_1AcousticBackgroundNoise_1_1NoiseSource.html", null ],
     [ "inet::CooperativeObservationApp::Observation", "structinet_1_1CooperativeObservationApp_1_1Observation.html", null ],
     [ "inet::SyntheticRangeObservationGroup::Observation", "structinet_1_1SyntheticRangeObservationGroup_1_1Observation.html", null ],
-    [ "inet::janus::JanusMac::OccupiedInterval", "structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval.html", null ],
     [ "OperationalBase", "classOperationalBase.html", [
       [ "inet::ais::AisMac", "classinet_1_1ais_1_1AisMac.html", null ],
       [ "inet::vdes::asm_::AsmMac", "classinet_1_1vdes_1_1asm___1_1AsmMac.html", null ],

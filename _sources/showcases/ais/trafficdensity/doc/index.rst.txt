@@ -35,7 +35,7 @@ What makes a channel busy?
 
 Measure time at a single receiver on a single frequency. Suppose two 20 ms
 bursts arrive within a 100 ms window and overlap by 5 ms. Together the
-transmitters offer :math:`20 + 20 = 40\;\text{ms}` of airtime, yet the
+transmitters offer 20 + 20 = 40 ms of airtime, yet the
 receiver sees at least one active burst for only
 
 .. math::
@@ -69,7 +69,7 @@ a result, local slot occupancy perceived by a ship and RF overlap measured at
 shore can diverge substantially.
 
 In the compact layout, ships are placed on a 25-column grid spaced 50 m apart
-east and south, with the shore receiver at :math:`(250, 250)\;\text{m}`.
+east and south, with the shore receiver at (250, 250) m.
 Class A vessels move at 5 m/s and the other profile moves at 8 m/s. The
 low-load configuration adds one self-organizing Class B vessel to 100 Class A
 vessels; to inspect how it selects slots in Qtenv, expand ``ship[100].mac``

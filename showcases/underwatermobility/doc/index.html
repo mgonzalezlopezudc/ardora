@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -552,7 +562,7 @@ preparation, while Qtenv displays a static canvas overlay marking the starting
 point and planned horizontal route—independent of the mobility module that
 replays the full 3D trajectory at runtime.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/qtenv-underwatermobility1.png"><img alt="Survey, buoy and fixed sensor on the blue bathymetric grid." src="../../../_images/qtenv-underwatermobility1.png" style="width: 420px;" />
+<a class="reference internal image-reference" href="../../../_images/qtenv-underwatermobility1.png"><img alt="Survey, buoy and fixed sensor on the blue bathymetric grid." src="../../../_images/qtenv-underwatermobility1.png" style="width: 540px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The Qtenv canvas at the start of <code class="docutils literal notranslate"><span class="pre">Survey</span></code>. The orange line shows
@@ -563,10 +573,10 @@ the planned horizontal track. The icon marks the starting position.</span><a cla
 <h2>What the 2D Map Leaves Out<a class="headerlink" href="#what-the-2d-map-leaves-out" title="Link to this heading">¶</a></h2>
 <p>Two vehicle icons can overlap completely on a top-down chart while their radios
 sit tens of meters apart vertically. In INET’s local underwater coordinate
-frame, <span class="math notranslate nohighlight">\(x\)</span> increases eastward, <span class="math notranslate nohighlight">\(y\)</span> increases southward, and
-<span class="math notranslate nohighlight">\(z\)</span> increases upward with the water surface at <span class="math notranslate nohighlight">\(z = 0\)</span>. Every
-submerged platform therefore has <span class="math notranslate nohighlight">\(z \le 0\)</span>, with depth <span class="math notranslate nohighlight">\(D = -z\)</span>
-(for example, 20 m below the surface corresponds to <span class="math notranslate nohighlight">\(z = -20\text{ m}\)</span>).
+frame, x increases eastward, y increases southward, and
+z increases upward with the water surface at z = 0. Every
+submerged platform therefore has z ≤ 0, with depth D = -z
+(for example, 20 m below the surface corresponds to z = -20 m).
 Given a local seabed depth <span class="math notranslate nohighlight">\(D_{\mathrm{seabed}}(x, y)\)</span>, the vertical
 clearance beneath the vehicle is</p>
 <div class="math-wrapper docutils container">
@@ -587,7 +597,7 @@ changing 3D track, this slant range must be evaluated at every packet departure.
 <p><strong>Read the propulsion energy plot as area.</strong> Total electrical energy expended
 during a mission is the time integral of instantaneous power draw,
 <span class="math notranslate nohighlight">\(E = \int P(t)\,dt\)</span>. In the live mission below, two transit legs total
-15 s at 4 W (<span class="math notranslate nohighlight">\(15\text{ s} \times 4\text{ W} = 60\text{ J}\)</span>), and a 3 s
+15 s at 4 W (15 s × 4 W = 60 J), and a 3 s
 sampling dwell at 1 W adds 3 J. Completing the sample one second early saves 1 J
 even though the vehicle covers the exact same path, and the slope of the
 cumulative energy curve directly reveals which propulsion state is active.</p>
@@ -606,7 +616,7 @@ of the survey trace lists successive <code class="docutils literal notranslate">
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0.000000000 50.0 50.0 -20.0 10.000000000 150.0 100.0 -30.0 20.000000000 250.0 150.0 -30.0
 </pre></div>
 </div>
-<p>At 0 s the vehicle starts at <span class="math notranslate nohighlight">\((50, 50, -20)\text{ m}\)</span>. Over the next ten
+<p>At 0 s the vehicle starts at (50, 50, -20) m. Over the next ten
 seconds it travels 100 m east, 50 m south, and 10 m deeper—a horizontal distance
 of about 111.8 m, but a slightly longer 3D path of about 112.2 m. During the
 following ten seconds it covers the same horizontal displacement at constant
@@ -628,11 +638,11 @@ top-down plan view.</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">Vertical</span></code> serves as a control against misleading 2D animations: the vehicle
 icon appears frozen on screen while diving from 20 m to 40 m and ascending back.
-Inspect <span class="math notranslate nohighlight">\(z\)</span> at 10 s—a surface buoy positioned directly overhead would see
+Inspect z at 10 s—a surface buoy positioned directly overhead would see
 the acoustic travel time double during the dive even though the two icons never
 separate on the canvas.</p>
 <p><code class="docutils literal notranslate"><span class="pre">Drift</span></code> provides a straightforward units check: a steady eastward current of
-0.2 m/s over 50 s carries the vehicle 10 m east, shifting <span class="math notranslate nohighlight">\(x\)</span> from 50 m to
+0.2 m/s over 50 s carries the vehicle 10 m east, shifting x from 50 m to
 60 m. Note that the orange survey path remains drawn on the background in both
 controls as a reference overlay for <code class="docutils literal notranslate"><span class="pre">Survey</span></code> alone.</p>
 <p>During offline track preparation, every segment is validated against synthetic
@@ -656,7 +666,7 @@ inet<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </sp
 <section id="results">
 <h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id2">
-<a class="reference internal image-reference" href="../../../_images/track-depth.svg"><img alt="Drift stays at 20 m, Survey reaches 30 m and Vertical reaches 40 m." src="../../../_images/track-depth.svg" style="width: 100%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/track-depth.svg"><img alt="Drift stays at 20 m, Survey reaches 30 m and Vertical reaches 40 m." class="ardora-svg-light-surface" src="../../../_images/track-depth.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Depth increases downwards. Points mark the input waypoints, and
@@ -774,6 +784,6 @@ instructions.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

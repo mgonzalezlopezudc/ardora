@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="416" viewBox="0 0 840 416" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>Underwater PHY Developer Invariants: Departure-Time Snapshot and Single-Commit PER Decision</title>
+<defs>
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c96b14" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="414.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Underwater PHY Invariants: Departure-Time Channel State &amp; Single-Commit PER</text>
+
+<!-- TOP CARD: Departure-Time Snapshot Invariant -->
+<rect x="24" y="52" width="792" height="156" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="24" y="52" width="792" height="30" rx="10" fill="#e8f2fb" />
+<rect x="24" y="70" width="792" height="12" fill="#e8f2fb" />
+<text x="40" y="72" fill="#204a91" font-size="12.5" font-weight="700">1. Same Channel Snapshot for Both Delay and Gain (Departure Time = 9.95 s, Table Flips at 10.00 s)</text>
+
+<!-- Timeline segments -->
+<rect x="44" y="96" width="376" height="42" rx="6" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.5" />
+<text x="232" y="114" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">Snapshot A (active at t_tx = 9.95 s)</text>
+<text x="232" y="130" fill="#103550" font-size="11" text-anchor="middle">Supplies BOTH propagation delay (0.10 s) &amp; 10-cell band gain</text>
+
+<rect x="424" y="96" width="372" height="42" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3" />
+<text x="610" y="114" fill="#475569" font-size="12" font-weight="700" text-anchor="middle">Snapshot B (starts at t = 10.00 s)</text>
+<text x="610" y="130" fill="#c0392b" font-size="11" font-weight="600" text-anchor="middle">NOT read by packet in flight — prevents mixing states</text>
+
+<!-- Divider at 10.00 s -->
+<line x1="422" y1="90" x2="422" y2="188" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3" />
+<text x="422" y="201" fill="#c0392b" font-size="11" font-weight="700" text-anchor="middle">Table change: 10.00 s</text>
+
+<!-- Packet flight arrow from 9.95 s to 10.05 s -->
+<circle cx="316" cy="166" r="5.5" fill="#2856a1" stroke="#ffffff" stroke-width="1.5" />
+<text x="316" y="185" fill="#204a91" font-size="11" font-weight="700" text-anchor="middle">TX leaves: 9.95 s</text>
+
+<line x1="322" y1="166" x2="520" y2="166" stroke="#2856a1" stroke-width="2.6" marker-end="url(#arr-blue)" />
+<rect x="430" y="144" width="122" height="18" rx="4" fill="#ffffff" fill-opacity="0.92" />
+<text x="491" y="157" fill="#204a91" font-size="11" font-weight="700" text-anchor="middle">0.10 s acoustic flight</text>
+
+<circle cx="528" cy="166" r="5.5" fill="#00776f" stroke="#ffffff" stroke-width="1.5" />
+<text x="528" y="185" fill="#00776f" font-size="11" font-weight="700" text-anchor="middle">RX arrives: 10.05 s</text>
+
+<!-- Callout on left -->
+<text x="46" y="162" fill="#103550" font-size="11.5" font-weight="700">Ordered binding:</text>
+<text x="46" y="178" fill="#4b6b82" font-size="11">AcousticChannelData</text>
+<text x="46" y="193" fill="#4b6b82" font-size="11">keeps TX → RX order</text>
+
+<!-- Callout on right -->
+<text x="616" y="162" fill="#103550" font-size="11.5" font-weight="700">Analog model:</text>
+<text x="616" y="178" fill="#4b6b82" font-size="11">10 frequency cells</text>
+<text x="616" y="193" fill="#4b6b82" font-size="11">integrated over band</text>
+
+<!-- BOTTOM CARD: Single-Commit Stochastic PER Pipeline -->
+<rect x="24" y="222" width="792" height="172" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="24" y="222" width="792" height="30" rx="10" fill="#e1f5f2" />
+<rect x="24" y="240" width="792" height="12" fill="#e1f5f2" />
+<text x="40" y="242" fill="#00776f" font-size="12.5" font-weight="700">2. Commit Each Stochastic PER Decision Once (Adding Observers Never Perturbs RNG Streams)</text>
+
+<!-- Step 1 -->
+<rect x="40" y="266" width="166" height="92" rx="8" fill="#f7fbfe" stroke="#2856a1" stroke-width="1.4" />
+<text x="123" y="287" fill="#204a91" font-size="12" font-weight="700" text-anchor="middle">AcousticPerMedium</text>
+<text x="123" y="306" fill="#103550" font-size="11.5" text-anchor="middle">Authorizes one</text>
+<text x="123" y="322" fill="#103550" font-size="11.5" text-anchor="middle">whole-signal decision</text>
+<text x="123" y="340" fill="#4b6b82" font-size="10.5" text-anchor="middle">per (radio, transmission)</text>
+
+<line x1="206" y1="312" x2="232" y2="312" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)" />
+
+<!-- Step 2 -->
+<rect x="236" y="266" width="188" height="92" rx="8" fill="#fff7ea" stroke="#d98218" stroke-width="1.6" />
+<text x="330" y="287" fill="#ad501d" font-size="12" font-weight="700" text-anchor="middle">commitDecision()</text>
+<text x="330" y="306" fill="#103550" font-size="11.5" text-anchor="middle">Min or mean linear SNIR</text>
+<text x="330" y="322" fill="#103550" font-size="11.5" text-anchor="middle">→ PER table lookup</text>
+<text x="330" y="340" fill="#ad501d" font-size="11" font-weight="700" text-anchor="middle">At most 1 draw (RNG 0)</text>
+
+<line x1="424" y1="312" x2="450" y2="312" stroke="#c96b14" stroke-width="2.2" marker-end="url(#arr-amber)" />
+
+<!-- Step 3 -->
+<rect x="454" y="266" width="152" height="92" rx="8" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.5" />
+<text x="530" y="287" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">Cached Result</text>
+<text x="530" y="306" fill="#103550" font-size="11.5" text-anchor="middle">Frozen outcome +</text>
+<text x="530" y="322" fill="#103550" font-size="11.5" text-anchor="middle">predicted PER</text>
+<text x="530" y="340" fill="#00776f" font-size="10.5" font-weight="600" text-anchor="middle">0 extra RNG draws</text>
+
+<line x1="606" y1="294" x2="634" y2="294" stroke="#00776f" stroke-width="2" marker-end="url(#arr-teal)" />
+<line x1="606" y1="330" x2="634" y2="330" stroke="#00776f" stroke-width="2" marker-end="url(#arr-teal)" />
+
+<!-- Step 4a & 4b -->
+<rect x="638" y="268" width="162" height="40" rx="6" fill="#f7fbfe" stroke="#0d9488" stroke-width="1.3" />
+<text x="719" y="286" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">MAC / Protocol</text>
+<text x="719" y="301" fill="#4b6b82" font-size="10.5" text-anchor="middle">computeReceptionResult()</text>
+
+<rect x="638" y="316" width="162" height="40" rx="6" fill="#f2ecfa" stroke="#6d4c9e" stroke-width="1.3" />
+<text x="719" y="334" fill="#6d4c9e" font-size="11.5" font-weight="700" text-anchor="middle">Listeners &amp; Traces</text>
+<text x="719" y="349" fill="#4b6b82" font-size="10.5" text-anchor="middle">Read-only, never resample</text>
+
+<!-- Bottom footnote -->
+<text x="40" y="381" fill="#4b6b82" font-size="11">Skipped signals (below sensitivity) leave PER attempts unchanged; PER = 0 or 1 decides deterministically without consuming RNG 0.</text>
+</svg>

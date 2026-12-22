@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -566,7 +576,7 @@ until it can send them. Decide which ones are still fresh on arrival.</p></li>
 Step 4 to check whether adding the visualizer changed them.</p></li>
 </ol>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/tutorial-progression.svg"><img alt="../../../_images/tutorial-progression.svg" src="../../../_images/tutorial-progression.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/tutorial-progression.svg"><img alt="../../../_images/tutorial-progression.svg" src="../../../_images/tutorial-progression.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Architecture progression across the five tutorial steps—from a single
@@ -712,7 +722,7 @@ sensor an optical interface (<code class="docutils literal notranslate"><span cl
 the energy left in each battery with an acoustic-only run.</p>
 <p><a class="reference external" href="../../../ned/ardora.tutorials.maritime.Step3HybridOpticalAcoustic.html">Step3HybridOpticalAcoustic</a> adds <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html">OpticalRadioMedium</a> (520 nm, 20° beam
 half-angle) and places <code class="docutils literal notranslate"><span class="pre">sensor</span></code> and <code class="docutils literal notranslate"><span class="pre">buoy</span></code> 10 m apart facing each other at
-<span class="math notranslate nohighlight">\(z = -5\text{ m}\)</span>:</p>
+z = -5 m:</p>
 <ul class="simple">
 <li><p><strong>Adaptive selection:</strong> <code class="docutils literal notranslate"><span class="pre">opticalAvailability</span> <span class="pre">=</span> <span class="pre">&quot;0s</span> <span class="pre">6s&quot;</span></code> keeps the optical
 link open for the first two observations (t = 1 s and t = 4 s) and closes it
@@ -808,7 +818,7 @@ passes incoming bundles to <code class="docutils literal notranslate"><span clas
 <div class="admonition-which-reading-expires-at-shore admonition">
 <p class="admonition-title">Which reading expires at shore?</p>
 <p>Tighten the shore sink’s <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code> to 8 s while the DTN contact still
-opens at <span class="math notranslate nohighlight">\(t = 10\text{ s}\)</span>:</p>
+opens at t = 10 s:</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Step4<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/expiry"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'--*.shore.app[1].maxRecordAge=8s'</span>
 </pre></div>
@@ -816,9 +826,9 @@ opens at <span class="math notranslate nohighlight">\(t = 10\text{ s}\)</span>:<
 <p><strong>Expected result:</strong> The buoy still admits all three bundles
 (<code class="docutils literal notranslate"><span class="pre">buoy.app[0]</span> <span class="pre">dtnAdmitted</span> <span class="pre">=</span> <span class="pre">3</span></code>), but at the shore sink
 <code class="docutils literal notranslate"><span class="pre">shore.app[1]</span> <span class="pre">unique</span> <span class="pre">=</span> <span class="pre">2</span></code> and <code class="docutils literal notranslate"><span class="pre">expiredAtDestination</span> <span class="pre">=</span> <span class="pre">1</span></code>. Record 0
-(created at <span class="math notranslate nohighlight">\(t = 1\text{ s}\)</span>, age ~9 s at delivery) exceeds the 8 s
-freshness threshold, while records 1 (<span class="math notranslate nohighlight">\(t = 4\text{ s}\)</span>) and 2
-(<span class="math notranslate nohighlight">\(t = 7\text{ s}\)</span>) arrive fresh.</p>
+(created at t = 1 s, age ~9 s at delivery) exceeds the 8 s
+freshness threshold, while records 1 (t = 4 s) and 2
+(t = 7 s) arrive fresh.</p>
 <p>The first record reaches shore at 10.0010116 s, so its age is
 9.0010116 s. Setting the limit to that exact age still rejects it.
 Increasing the limit by one simulation tick (1 ns) admits it.</p>
@@ -881,7 +891,7 @@ for run 0. Packet timing requires a separate event or vector comparison.</p>
 <section id="how-to-debug-a-dropped-maritime-packet">
 <h2>How to Debug a Dropped Maritime Packet<a class="headerlink" href="#how-to-debug-a-dropped-maritime-packet" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id2">
-<a class="reference internal image-reference" href="../../../_images/debug-funnel.svg"><img alt="../../../_images/debug-funnel.svg" src="../../../_images/debug-funnel.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/debug-funnel.svg"><img alt="../../../_images/debug-funnel.svg" src="../../../_images/debug-funnel.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Five-stage bottom-up diagnostic flow for locating dropped maritime packets
@@ -1080,7 +1090,6 @@ energy in <code class="docutils literal notranslate"><span class="pre">showcases
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

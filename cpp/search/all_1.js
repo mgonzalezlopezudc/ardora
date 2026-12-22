@@ -29,7 +29,7 @@ var searchData=
   ['bearerinterfaces_26',['bearerInterfaces',['../classinet_1_1MarineObservationSource.html#a110d77d3dc797dbf8fc5cfefc37334d3',1,'inet::MarineObservationSource']]],
   ['bearerselectionconfig_27',['BearerSelectionConfig',['../structinet_1_1marineobservation_1_1BearerSelectionConfig.html',1,'inet::marineobservation']]],
   ['bearersignal_28',['bearerSignal',['../classinet_1_1UnderwaterProbeApp.html#a28aa52d3e78d3801e1dcd94c053d1f74',1,'inet::UnderwaterProbeApp']]],
-  ['begin_29',['begin',['../structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval.html#afe75ad83aaf6eb37e3738d2ee9704684',1,'inet::janus::JanusMac::OccupiedInterval']]],
+  ['begin_29',['begin',['../structinet_1_1janus_1_1JanusOccupiedInterval.html#a3fd54a46cc9ddfa7162a1cba1f13bd23',1,'inet::janus::JanusOccupiedInterval']]],
   ['berth_30',['berth',['../structinet_1_1anonymous__namespace_02CooperativePeerApps_8cc_03_1_1DockingPeerApp_1_1DockMessage.html#a0317f8a5cb09597b46d63b1fa1a4fc8e',1,'inet::anonymous_namespace{CooperativePeerApps.cc}::DockingPeerApp::DockMessage::berth'],['../classinet_1_1CooperativeDockApp.html#a801c044ddcde434d334200123959d787',1,'inet::CooperativeDockApp::berth'],['../classinet_1_1CooperativeDockingVehicleApp.html#a323b053bb9f03a446ff8ffbac4aae25b',1,'inet::CooperativeDockingVehicleApp::berth']]],
   ['bias_31',['bias',['../classinet_1_1physicallayer_1_1OpticalTrackingMobility.html#ad2c33b28fc134176683034f6fa3af330',1,'inet::physicallayer::OpticalTrackingMobility']]],
   ['bib_32',['BIB',['../namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#aa6df8a02533a7d6d884f3d74d6a4a43b',1,'inet::dtn::anonymous_namespace{BundleEncoding.cc}']]],

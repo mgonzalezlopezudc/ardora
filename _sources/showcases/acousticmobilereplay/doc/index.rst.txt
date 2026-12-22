@@ -36,7 +36,7 @@ position vector between the two nodes at departure time :math:`t`:
    \tau(t) = \frac{\|\mathbf{r}(t)\|}{c}.
 
 Any translation shared by both platforms cancels out identically. At a constant
-150 m separation and sound speed :math:`c = 1{,}500\text{ m/s}`, the direct-path
+150 m separation and sound speed c = 1,500 m/s, the direct-path
 delay stays fixed at 100 ms.
 
 Now suppose the receiver instead opens the range by 1 m every second. At
@@ -93,8 +93,8 @@ discrepancies when comparing physical-layer propagation traces against
 application-layer delivery logs.
 
 With a transmitted power of :math:`P_{\mathrm{tx}} = 1\,\mu\text{W}`, a
-background noise floor of :math:`N = 1\text{ pW}`, and an imported power gain of
-:math:`G = 0.000040`, the received signal power is 40 pW and the linear SNIR is
+background noise floor of N = 1 pW, and an imported power gain of
+G = 0.000040, the received signal power is 40 pW and the linear SNIR is
 
 .. math::
 

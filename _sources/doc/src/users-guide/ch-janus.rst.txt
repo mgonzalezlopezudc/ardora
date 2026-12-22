@@ -33,12 +33,11 @@ on top of that 1.1 s frame:
 3. **Repeat reservations:** A decoded announcement marks a future slot busy.
    The channel can remain available between the announcement and the repeat.
 
-The publication version and the packet version are separate. Table I of
-ANEP-87 Edition A Version 2 specifies **packet version 4**. ARDORA's
-single-repeat example uses **packet version 3 timing** from Annex E.
-At repeat index 35 this gives a 10 s interval. The same index in a version 4
-packet gives 720 s under Annex C. The example illustrates the earlier timing
-and does not demonstrate version 4 support.
+ARDORA sends and accepts **packet version 4** only. ANEP-87 Edition A
+Version 2 defines the packet layout in Table I. With scheduling enabled,
+Annex B specifies reservation durations and Annex C gives repeat intervals.
+The example uses repeat index 2 for a 9 s interval. Index 35 would schedule
+the next transmission 720 s later.
 
 .. figure:: maritime/janus-timeline.svg
    :width: 100%
@@ -131,7 +130,7 @@ Single-repeat reservations and emergency preemption
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Enabling ``singleRepeatService`` on an original-band sender with fixed
-background sensing grants one scheduled follow-up opportunity exactly **10.0 s**
+background sensing grants one scheduled follow-up opportunity exactly **9 s**
 after its baseline announcement starts. The reservation expires automatically
 if access is busy at that instant or if the matching follow-up frame is absent.
 If an **emergency** packet sits at the head of the FIFO queue while the radio
@@ -140,7 +139,7 @@ emergency queued *behind* another packet still waits its turn in FIFO order.
 
 In ``examples/janus``, run ``SingleRepeat`` with seed 0.
 ``announceSingleRepeat`` queues the announcement and its follow-up.
-The departures occur at 2.2 s and 12.2 s. Measure the 10 s gap from
+The departures occur at 2.2 s and 11.2 s. Measure the 9 s gap from
 the **start** of the announcement. Compare the radio events with
 ``channelPower``, ``energyBusy`` and ``accessBusy`` to explain a deferral.
 

@@ -9,13 +9,12 @@ var namespaceinet_1_1janus =
       [ "wake", "namespaceinet_1_1janus_1_1experiment.html#a7fd3554634f51cd41e57b63bf8f6049f", null ]
     ] ],
     [ "anonymous_namespace{JanusMac.cc}", "namespaceinet_1_1janus_1_1anonymous__namespace_02JanusMac_8cc_03.html", [
-      [ "observationMask", "namespaceinet_1_1janus_1_1anonymous__namespace_02JanusMac_8cc_03.html#acee19766905fd8be1ec50195b1733efb", null ],
-      [ "repeatEncoding", "namespaceinet_1_1janus_1_1anonymous__namespace_02JanusMac_8cc_03.html#a94c4147066242383148dd9edb0adb158", null ],
-      [ "repeatIntervalSeconds", "namespaceinet_1_1janus_1_1anonymous__namespace_02JanusMac_8cc_03.html#a286947dc476e8d530f6369b5a3a4e146", null ]
+      [ "observationMask", "namespaceinet_1_1janus_1_1anonymous__namespace_02JanusMac_8cc_03.html#acee19766905fd8be1ec50195b1733efb", null ]
     ] ],
     [ "JanusApplication", "classinet_1_1janus_1_1JanusApplication.html", "classinet_1_1janus_1_1JanusApplication" ],
     [ "JanusBackgroundEstimator", "classinet_1_1janus_1_1JanusBackgroundEstimator.html", "classinet_1_1janus_1_1JanusBackgroundEstimator" ],
     [ "JanusHeaderSerializer", "classinet_1_1janus_1_1JanusHeaderSerializer.html", "classinet_1_1janus_1_1JanusHeaderSerializer" ],
+    [ "JanusOccupiedInterval", "structinet_1_1janus_1_1JanusOccupiedInterval.html", "structinet_1_1janus_1_1JanusOccupiedInterval" ],
     [ "JanusSchedule", "structinet_1_1janus_1_1JanusSchedule.html", "structinet_1_1janus_1_1JanusSchedule" ],
     [ "JanusMac", "classinet_1_1janus_1_1JanusMac.html", "classinet_1_1janus_1_1JanusMac" ],
     [ "JanusProtocolDissector", "classinet_1_1janus_1_1JanusProtocolDissector.html", "classinet_1_1janus_1_1JanusProtocolDissector" ],
@@ -37,5 +36,6 @@ var namespaceinet_1_1janus =
     [ "initialObservationChips", "namespaceinet_1_1janus.html#a7b663c114764e3ad0ae400dc67845618", null ],
     [ "janusProtocol", "namespaceinet_1_1janus.html#a0ec20a5d258a9d87912b910492786c15", null ],
     [ "observationChips", "namespaceinet_1_1janus.html#a8b942b3e9876c45437b59054927b42b9", null ],
-    [ "preambleChips", "namespaceinet_1_1janus.html#a55c6b23f91dbf811ce117e9073b73baa", null ]
+    [ "preambleChips", "namespaceinet_1_1janus.html#a55c6b23f91dbf811ce117e9073b73baa", null ],
+    [ "singleRepeatEncoding", "namespaceinet_1_1janus.html#ae550eaa3e9d67e6459f29673acb3fc49", null ]
 ];

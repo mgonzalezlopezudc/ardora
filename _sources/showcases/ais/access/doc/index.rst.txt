@@ -32,7 +32,7 @@ adjacent position reports.
 Read a minute as a schedule
 ---------------------------
 
-AIS divides each UTC minute on a single VHF channel into :math:`2{,}250`
+AIS divides each UTC minute on a single VHF channel into 2,250
 equal time slots, yielding a slot duration of
 
 .. math::
@@ -61,7 +61,7 @@ open access opportunity rather than transmission time alone.
 **Fixed access (FATDMA).** A shore base station broadcasts Message 20 to
 reserve a repeating block of slots on its channel. Here, the configured block
 starts at slot 12, spans five consecutive slots, and repeats every 25 slots,
-setting aside :math:`5/25 = 20\%` of the advertised channel while active.
+setting aside 5/25 = 20% of the advertised channel while active.
 Nearby vessels learn of this reservation from Message 20 and avoid those slots
 even if the base station leaves a particular occurrence silent.
 

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -559,7 +569,7 @@ shore station. The turn itself is intentionally simple—a single velocity
 change—so that every millisecond of communication and synchronization delay
 can be accounted for cleanly.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/turn.svg"><img alt="Both ships start east. At 61 seconds v1 turns south. Shore learns of the new course about 678 milliseconds later." src="../../../../_images/turn.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/turn.svg"><img alt="Both ships start east. At 61 seconds v1 turns south. Shore learns of the new course about 678 milliseconds later." src="../../../../_images/turn.svg" style="width: 880px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The left panel plots the controlled vessels in local coordinates, with
@@ -600,8 +610,8 @@ boundary acts as a synchronization barrier: INET pauses, delivers the current
 vessel states together with all AIS reports received during the preceding
 interval, and waits for the controller to return velocity and heading commands
 that govern motion until the next barrier.</p>
-<p>This configuration uses a <span class="math notranslate nohighlight">\(1\;\mu\text{s}\)</span> simulation tick and
-<span class="math notranslate nohighlight">\(1{,}000{,}000\)</span> ticks (<span class="math notranslate nohighlight">\(1\;\text{s}\)</span>) per step. Consequently, the
+<p>This configuration uses a 1 µs simulation tick and
+1,000,000 ticks (1 s) per step. Consequently, the
 report delivered at tick 60,157,503 (60.157503 s) is queued for the barrier
 exchange at 61 s, leaving v1 to continue east for another</p>
 <div class="math-wrapper docutils container">
@@ -612,12 +622,12 @@ exchange at 61 s, leaving v1 to continue east for another</p>
 controller once per simulated second—it reflects the co-simulation barrier
 period, not wall-clock latency on the local TCP socket.</p>
 <p>You can predict both final positions before opening any logs. Vessel v1
-travels east for 61 s at 1 m/s (<span class="math notranslate nohighlight">\(x = 61\;\text{m}\)</span>), then heads south
-for <span class="math notranslate nohighlight">\(150 - 61 = 89\;\text{s}\)</span> at 2 m/s, adding <span class="math notranslate nohighlight">\(178\;\text{m}\)</span> to
+travels east for 61 s at 1 m/s (x = 61 m), then heads south
+for 150 − 61 = 89 s at 2 m/s, adding 178 m to
 its local <span class="math notranslate nohighlight">\(y\)</span> coordinate. Meanwhile, v2 travels 150 m east along
-<span class="math notranslate nohighlight">\(y = 100\;\text{m}\)</span>. Although the two paths cross on the map, v2 passes
-<span class="math notranslate nohighlight">\(x = 61\;\text{m}\)</span> at 61 s while v1 does not reach
-<span class="math notranslate nohighlight">\(y = 100\;\text{m}\)</span> until 111 s—a reminder that intersecting 2D tracks
+y = 100 m. Although the two paths cross on the map, v2 passes
+x = 61 m at 61 s while v1 does not reach
+y = 100 m until 111 s—a reminder that intersecting 2D tracks
 alone never prove simultaneous occupancy.</p>
 </section>
 <section id="record-and-replay-the-experiment">
@@ -650,9 +660,9 @@ position report from MMSI 244001003 delivered to <code class="docutils literal n
 Message 3 at tick 60,157,503. Always filter by both sender and receiver,
 since a single broadcast can generate rows for multiple listening stations.</p></li>
 <li><p><strong>Control decision at the barrier.</strong> Open <code class="docutils literal notranslate"><span class="pre">record/exchanges.jsonl</span></code> at
-step 61. Vessel v1 enters at <span class="math notranslate nohighlight">\((61, 0)\;\text{m}\)</span> and receives a reply
-changing its velocity from <span class="math notranslate nohighlight">\((1, 0)\)</span> to <span class="math notranslate nohighlight">\((0, 2)\;\text{m/s}\)</span>,
-producing <span class="math notranslate nohighlight">\((61, 2)\;\text{m}\)</span> at the next step—while v2’s command
+step 61. Vessel v1 enters at (61, 0) m and receives a reply
+changing its velocity from (1, 0) to (0, 2) m/s,
+producing (61, 2) m at the next step—while v2’s command
 remains unchanged.</p></li>
 <li><p><strong>Downstream observation at shore.</strong> Return to <code class="docutils literal notranslate"><span class="pre">deliveries.csv</span></code> and find
 the first subsequent report from <strong>244001001</strong> received by <strong>shore</strong>. At
@@ -757,6 +767,6 @@ regardless of host CPU speed.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

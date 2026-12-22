@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -582,9 +592,9 @@ round-trip propagation overhead of <span class="math notranslate nohighlight">\(
 RTS and CTS spend 200 ms simply in flight, on top of both control-frame
 durations and any wait for the next slot boundary.</p>
 <p><strong>What happens to the next observation?</strong> With two sensors each generating a
-packet every 2 s, the aggregate offered rate is <span class="math notranslate nohighlight">\(\lambda = 1\text{ packet/s}\)</span>.
+packet every 2 s, the aggregate offered rate is λ = 1 packet/s.
 Whenever the mean time <span class="math notranslate nohighlight">\(T_{\text{service}}\)</span> required to complete a
-reservation-plus-data exchange exceeds <span class="math notranslate nohighlight">\(1/\lambda = 1\text{ s}\)</span>, the
+reservation-plus-data exchange exceeds 1/λ = 1 s, the
 channel operates above its sustainable service rate and queues steadily grow.
 The sink can still receive a high fraction of packets—especially if the
 simulation includes a post-generation drain period—but only at the cost of
@@ -702,7 +712,7 @@ python3<span class="w"> </span>summarize.py<span class="w"> </span><span class="
 <section id="results">
 <h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id3">
-<a class="reference internal image-reference" href="../../../_images/fama-delay.svg"><img alt="Slotted FAMA increases delivery and delay for each range and interval." src="../../../_images/fama-delay.svg" style="width: 100%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/fama-delay.svg"><img alt="Slotted FAMA increases delivery and delay for each range and interval." class="ardora-svg-light-surface" src="../../../_images/fama-delay.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Paired results across the three relative source phases for each range and
@@ -821,6 +831,6 @@ configured electrical power profiles and an ideal synchronized clock.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

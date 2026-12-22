@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -557,7 +567,7 @@ channels using Message 2. Vessel position reporting, station locations, message
 submission times, and the random seed remain identical across both runs, while a
 single shore application listens for each format.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/exchange.svg"><img alt="Fleet of 12 to Shore, AIS Message 8. Fleet of 12 to Shore, ASM Message 2." src="../../../../_images/exchange.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/exchange.svg"><img alt="Fleet of 12 to Shore, AIS Message 8. Fleet of 12 to Shore, ASM Message 2." src="../../../../_images/exchange.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Two alternative ways to send the same six bytes. The counts include each
@@ -579,13 +589,13 @@ fleet, different vessels can still select overlapping transmission opportunities
 that collide at the shore receiver. Within a single vessel, multiple VDES
 services also share the same onboard radio equipment, where the equipment
 coordinator arbitrates conflicts according to the ITU-R M.2092 service priority
-order (<span class="math notranslate nohighlight">\(\text{AIS} &gt; \text{ASM} &gt; \text{VDE-TER} &gt; \text{VDE-SAT}\)</span>).
+order (AIS &gt; ASM &gt; VDE-TER &gt; VDE-SAT).
 Dedicated ASM frequencies alleviate air-interface contention with AIS, while
 local scheduling still governs equipment access—so inspect the equipment
 coordinator before concluding that a missing burst was lost in the channel.</p>
 <p>To compare the two services fairly, measure delivered application payload as the
 common unit. Twelve distinct senders offering six bytes each establish a ceiling
-of <span class="math notranslate nohighlight">\(12 \times 6 = 72\)</span> useful bytes; an increase of 12 bytes corresponds to
+of 12 × 6 = 72 useful bytes; an increase of 12 bytes corresponds to
 two additional vessels reaching shore. Keep in mind that payload bytes alone do
 not measure airtime efficiency, because AIS Message 8 and ASM Message 2 encapsulate
 those six bytes in different physical frame formats.</p>
@@ -616,7 +626,7 @@ iteration variable activates exactly one of them to submit the six ASCII bytes
 <code class="docutils literal notranslate"><span class="pre">HARBOR</span></code>, while assigning a negative send time to the other so it remains
 inactive. Submissions are staggered across a narrow 275 ms interval—the first
 vessel submits at 132 s and the twelfth at
-<span class="math notranslate nohighlight">\(132 + 11 \times 0.025 = 132.275\text{ s}\)</span>—creating intense channel
+132 + 11 × 0.025 = 132.275 s—creating intense channel
 competition while preserving the exact sender order.</p>
 </section>
 <section id="do-the-first-and-last-vessels-finish-in-that-order">
@@ -778,7 +788,6 @@ See <a class="reference internal" href="../../index.html#vdes-showcase-figures">
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

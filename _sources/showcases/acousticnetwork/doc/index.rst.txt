@@ -35,10 +35,10 @@ normalized propagation-to-transmission ratio
 
    \beta = \frac{\tau}{T_{\text{tx}}} = \frac{d}{c \, T_{\text{tx}}},
 
-where :math:`d` is the link range, :math:`c \approx 1{,}500\text{ m/s}` is the
+where :math:`d` is the link range, c ≈ 1,500 m/s is the
 speed of sound in water, and :math:`T_{\text{tx}}` is the frame duration. In
 terrestrial Wi-Fi, :math:`\beta` is typically well below :math:`10^{-3}`; here,
-with :math:`\tau = 0.1\text{ s}` and a :math:`1\text{ s}` frame, :math:`\beta = 0.1`.
+with τ = 0.1 s and a 1 s frame, β = 0.1.
 
 For example, consider two 1 s transmissions starting at 0 s and 0.8 s. After
 100 ms of acoustic flight on both paths, the receiver observes them over
@@ -147,9 +147,9 @@ channel load is
 
    G = \frac{2 \, T_{\text{tx}}}{T} = \frac{2 \times 1.18\text{ s}}{T}.
 
-At :math:`T = 5\text{ s}`, :math:`G = 0.472`, leaving ample slack for
-contention-free scheduling. At :math:`T = 2\text{ s}`, however,
-:math:`G = 1.18 > 1`: even an oracle schedule cannot sustain that offered rate
+At T = 5 s, G = 0.472, leaving ample slack for
+contention-free scheduling. At T = 2 s, however,
+G = 1.18 > 1: even an oracle schedule cannot sustain that offered rate
 indefinitely on a single channel at this frame duration. CSMA can eliminate
 avoidable overlap, but it cannot manufacture extra channel time.
 
@@ -192,7 +192,7 @@ Results
 
    Means and 95% Student-t confidence intervals across ten runs per setting. The
    two widest intervals extend below zero because the symmetric Student-t
-   formula does not clamp bounds to the :math:`[0, 1]` range of a ratio.
+   formula does not clamp bounds to the [0, 1] range of a ratio.
 
 At the 5 s offer interval, the mean delivery ratio is 0.30 for ALOHA and 1.00
 for CSMA across ten runs per MAC. Under overload at the 2 s interval, mean

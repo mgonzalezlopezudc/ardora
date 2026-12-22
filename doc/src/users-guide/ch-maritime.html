@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -558,7 +568,7 @@ still wait minutes for a satellite pass. If you want to know what an
 operator ashore can see, follow the reading all the way to shore and
 keep the time when the sensor took the sample.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/journeys.svg"><img alt="A vessel reports its position directly to shore. A sensor reaches a buoy through a relay and uses a separate surface service." src="../../../_images/journeys.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/journeys.svg"><img alt="A vessel reports its position directly to shore. A sensor reaches a buoy through a relay and uses a separate surface service." src="../../../_images/journeys.svg" style="width: 756px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Two archetypal journeys through ARDORA’s maritime models. Follow the upper
@@ -578,7 +588,7 @@ in your browser.</p>
 <section id="which-part-of-the-journey-are-you-studying">
 <h2>Which part of the journey are you studying?<a class="headerlink" href="#which-part-of-the-journey-are-you-studying" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id2">
-<a class="reference internal image-reference" href="../../../_images/maritime-stack-layers.svg"><img alt="../../../_images/maritime-stack-layers.svg" src="../../../_images/maritime-stack-layers.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/maritime-stack-layers.svg"><img alt="../../../_images/maritime-stack-layers.svg" src="../../../_images/maritime-stack-layers.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Four-layer ARDORA maritime protocol stack spanning physical channels and
@@ -793,7 +803,7 @@ so the displayed reading is already 13 s old.</p></li>
 original delivery delay is still 10 s.</p></li>
 </ul>
 <figure class="align-center" id="id3">
-<a class="reference internal image-reference" href="../../../_images/delay-vs-aoi.svg"><img alt="Timeline of a seabed sample created at 4 s, arriving at shore at 14 s with 10 s delivery delay, duplicated at 17 s with AoI 13 s, and queried at 19 s with AoI 15 s." src="../../../_images/delay-vs-aoi.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/delay-vs-aoi.svg"><img alt="Timeline of a seabed sample created at 4 s, arriving at shore at 14 s with 10 s delivery delay, duplicated at 17 s with AoI 13 s, and queried at 19 s with AoI 15 s." src="../../../_images/delay-vs-aoi.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Why delivery delay and Age of Information answer different questions. Once
@@ -887,6 +897,6 @@ maritime radio, MAC protocol, or gateway adapter in C++, start with the
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -552,7 +562,7 @@ backhauls: wired UDP, terrestrial VDE (VDE-TER), or satellite VDE (VDE-SAT).
 When both nodes adaptively choose their best available bearer, does the first
 observation sent still arrive at shore first?</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/choices.svg"><img alt="Optical and acoustic links lead to one gateway. Wired UDP, terrestrial VDE and satellite VDE lead from it to a common shore sink." src="../../../../_images/choices.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/choices.svg"><img alt="Optical and acoustic links lead to one gateway. Wired UDP, terrestrial VDE and satellite VDE lead from it to a common shore sink." src="../../../../_images/choices.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The subsea source selects an uplink interface at generation time, and the
@@ -571,9 +581,9 @@ and acoustic interfaces. Later, the surface gateway sees only the observations
 that actually survived the subsea hop—and makes its backhaul choice with less
 time remaining before expiration.</p>
 <figure class="align-center" id="id2">
-<a class="only-light reference internal image-reference" href="../../../../_images/qtenv-adaptive1.png"><img alt="Qtenv view of the AdaptiveObservation network showing acousticMedium, radioMedium, opticalMedium, geographicCoordinateSystem, recorder, configurator, groundBridge, terBridge, and shore." class="only-light" src="../../../../_images/qtenv-adaptive1.png" style="width: 580px;" />
+<a class="only-light reference internal image-reference" href="../../../../_images/qtenv-adaptive1.png"><img alt="Qtenv view of the AdaptiveObservation network showing acousticMedium, radioMedium, opticalMedium, geographicCoordinateSystem, recorder, configurator, groundBridge, terBridge, and shore." class="only-light" src="../../../../_images/qtenv-adaptive1.png" style="width: 82%;" />
 </a>
-<a class="only-dark reference internal image-reference" href="../../../../_images/qtenv-adaptive-dark1.png"><img alt="Qtenv view of the AdaptiveObservation network showing acousticMedium, radioMedium, opticalMedium, geographicCoordinateSystem, recorder, configurator, groundBridge, terBridge, and shore." class="only-dark" src="../../../../_images/qtenv-adaptive-dark1.png" style="width: 580px;" />
+<a class="only-dark reference internal image-reference" href="../../../../_images/qtenv-adaptive-dark1.png"><img alt="Qtenv view of the AdaptiveObservation network showing acousticMedium, radioMedium, opticalMedium, geographicCoordinateSystem, recorder, configurator, groundBridge, terBridge, and shore." class="only-dark" src="../../../../_images/qtenv-adaptive-dark1.png" style="width: 82%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The <a class="reference external" href="../../../../ned/ardora.showcases.maritimegatewayvde.adaptive.AdaptiveObservation.html">AdaptiveObservation</a> network in Qtenv, illustrating the three
@@ -612,11 +622,11 @@ energy cost <span class="math notranslate nohighlight">\(E_b\)</span>:</p>
 \[U_{\text{delay}}(b) = \frac{p_b}{D_b}, \qquad
 U_{\text{energy}}(b) = \frac{p_b}{E_b}\]</div>
 </div>
-<p>For instance, the subsea source estimates <span class="math notranslate nohighlight">\(p = 0.95\)</span> for a 4 s acoustic
-attempt and <span class="math notranslate nohighlight">\(p = 0.10\)</span> for a 1 s optical attempt. Under delay-weighted
-utility, acoustic wins (<span class="math notranslate nohighlight">\(0.95 / 4 = 0.2375\text{ s}^{-1}\)</span> vs.
-<span class="math notranslate nohighlight">\(0.10 / 1 = 0.10\text{ s}^{-1}\)</span>). Under energy-weighted utility, optical
-wins decisively (<span class="math notranslate nohighlight">\(0.475\text{ J}^{-1}\)</span> vs. <span class="math notranslate nohighlight">\(2\text{ J}^{-1}\)</span>),
+<p>For instance, the subsea source estimates p = 0.95 for a 4 s acoustic
+attempt and p = 0.10 for a 1 s optical attempt. Under delay-weighted
+utility, acoustic wins (0.95 / 4 = 0.2375 s⁻¹ vs.
+0.10 / 1 = 0.10 s⁻¹). Under energy-weighted utility, optical
+wins decisively (0.475 J⁻¹ vs. 2 J⁻¹),
 reversing the preferred interface whenever both links are ready and feasible.
 Keep in mind that these probabilities are <em>configured inputs</em> rather than
 quantities calibrated from just four observations.</p>
@@ -691,15 +701,15 @@ picks the smallest estimated delay <span class="math notranslate nohighlight">\(
 </ul>
 <p><strong>Predict the gateway’s choice at 64 s.</strong> All three backhauls are ready and
 feasible. Ranking by <span class="math notranslate nohighlight">\(U_{\text{energy}} = p_b / E_b\)</span> gives wired UDP
-<span class="math notranslate nohighlight">\(0.10 / 1 = 0.10\text{ J}^{-1}\)</span>, terrestrial VDE
-<span class="math notranslate nohighlight">\(0.95 / 3 \approx 0.317\text{ J}^{-1}\)</span>, and satellite VDE
-<span class="math notranslate nohighlight">\(0.90 / 0.5 = 1.8\text{ J}^{-1}\)</span>—so satellite wins. Ranking instead by
+0.10 / 1 = 0.10 J⁻¹, terrestrial VDE
+0.95 / 3 ≈ 0.317 J⁻¹, and satellite VDE
+0.90 / 0.5 = 1.8 J⁻¹—so satellite wins. Ranking instead by
 <span class="math notranslate nohighlight">\(U_{\text{delay}} = p_b / D_b\)</span> with estimated delays of 1, 5, and 12 s
-gives <span class="math notranslate nohighlight">\(0.10\)</span>, <span class="math notranslate nohighlight">\(0.19\)</span>, and <span class="math notranslate nohighlight">\(0.075\text{ s}^{-1}\)</span>—so
+gives 0.10, 0.19, and 0.075 s⁻¹—so
 terrestrial VDE wins. These utility scores rank local options strictly <em>before</em>
 actual delivery is observed.</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../../_images/order.svg"><img alt="In WeightedEnergy, sequences 1, 2 and 3 arrive over terrestrial VDE before sequence 0 arrives via satellite at 96.421 s." src="../../../../_images/order.svg" style="width: 100%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../../_images/order.svg"><img alt="In WeightedEnergy, sequences 1, 2 and 3 arrive over terrestrial VDE before sequence 0 arrives via satellite at 96.421 s." class="ardora-svg-light-surface" src="../../../../_images/order.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">In <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code>, vertical ticks mark generation, circles mark shore
@@ -760,10 +770,10 @@ probability, satellite and terrestrial VDE achieve equal energy utility when:</p
 <div class="math notranslate nohighlight">
 \[\frac{p}{0.5} = \frac{0.95}{3} \implies p \approx 0.158\]</div>
 </div>
-<p>Above <span class="math notranslate nohighlight">\(p \approx 0.158\)</span>, satellite wins every pairwise comparison when
+<p>Above p ≈ 0.158, satellite wins every pairwise comparison when
 both bearers are eligible; below it, terrestrial VDE wins. In dynamic
 deployments where link quality estimates fluctuate near such a boundary,
-operators commonly add a switching <strong>hysteresis</strong> margin <span class="math notranslate nohighlight">\(\delta &gt; 0\)</span>—requiring
+operators commonly add a switching <strong>hysteresis</strong> margin δ &gt; 0—requiring
 <span class="math notranslate nohighlight">\(U_{\text{new}} &gt; U_{\text{cur}} + \delta\)</span> before changing bearers—to
 prevent rapid ping-ponging across links. Even with identical radios, revising
 the configured cost parameters shifts this boundary immediately.</p>
@@ -901,6 +911,6 @@ See the <a class="reference download internal" download="" href="../../../../_do
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

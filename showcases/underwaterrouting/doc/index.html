@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -557,7 +567,7 @@ surface and suppresses redundant relays, and Vector-Based Forwarding (VBF),
 which restricts forwarding to a virtual routing pipe defined by configured
 position estimates.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/dense-forwarding.svg"><img alt="Both relays forward under flooding. Only relay A forwards under DBR." src="../../../_images/dense-forwarding.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/dense-forwarding.svg"><img alt="Both relays forward under flooding. Only relay A forwards under DBR." src="../../../_images/dense-forwarding.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Forwarding paths for the three records in the dense runs (horizontal spacing
@@ -585,11 +595,11 @@ candidate relay at depth <span class="math notranslate nohighlight">\(d_{\text{s
 <div class="math notranslate nohighlight">
 \[\Delta d = d_{\text{prev}} - d_{\text{self}}.\]</div>
 </div>
-<p>Only candidates with positive progress (<span class="math notranslate nohighlight">\(\Delta d &gt; 0\)</span>) are eligible to
+<p>Only candidates with positive progress (Δd &gt; 0) are eligible to
 forward, and each schedules a holding time <span class="math notranslate nohighlight">\(T_{\text{hold}}(\Delta d)\)</span>
 that decreases monotonically with <span class="math notranslate nohighlight">\(\Delta d\)</span>. Here, a relay at 100 m
-hearing a sender at 200 m achieves <span class="math notranslate nohighlight">\(\Delta d = 100\text{ m}\)</span>, whereas a
-relay estimating its depth as 130 m sees only <span class="math notranslate nohighlight">\(\Delta d = 70\text{ m}\)</span> and
+hearing a sender at 200 m achieves Δd = 100 m, whereas a
+relay estimating its depth as 130 m sees only Δd = 70 m and
 therefore waits longer. That extra hold gives the shallower candidate time to
 transmit first; if the deeper relay overhears that forwarded copy before its own
 timer expires, it cancels its scheduled transmission.</p>
@@ -841,6 +851,6 @@ the summary command.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

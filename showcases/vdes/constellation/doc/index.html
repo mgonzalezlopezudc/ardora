@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -562,7 +572,7 @@ exchange starts 120 s after the first.</p>
 <section id="constellation-schedule">
 <h2>Constellation Schedule<a class="headerlink" href="#constellation-schedule" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/pass-handover.svg"><img alt="../../../../_images/pass-handover.svg" src="../../../../_images/pass-handover.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/pass-handover.svg"><img alt="../../../../_images/pass-handover.svg" src="../../../../_images/pass-handover.svg" style="width: 880px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Two-satellite LEO VDE-SAT schedule showing Pass 1 (<code class="docutils literal notranslate"><span class="pre">sat[0]</span></code>) and Pass 2
@@ -576,14 +586,14 @@ configuration does not submit observations to the relay.</span><a class="headerl
 1-minute bulletin windows:</p>
 <ul class="simple">
 <li><p><strong>Pass 1 (``sat[0]``, ``satelliteId = 1``):</strong> Bulletin configured for advertisement at
-<span class="math notranslate nohighlight">\(t = 0\text{ s}\)</span>, active during <span class="math notranslate nohighlight">\([60\text{ s}, 120\text{ s})\)</span>,
-with RAC access control at <span class="math notranslate nohighlight">\(t = 62\text{ s}\)</span>. <code class="docutils literal notranslate"><span class="pre">ship[0]</span></code> submits an
-acknowledged short data request at <span class="math notranslate nohighlight">\(t = 64\text{ s}\)</span>.</p></li>
+t = 0 s, active during [60 s, 120 s),
+with RAC access control at t = 62 s. <code class="docutils literal notranslate"><span class="pre">ship[0]</span></code> submits an
+acknowledged short data request at t = 64 s.</p></li>
 <li><p><strong>Pass 2 (``sat[1]``, ``satelliteId = 2``):</strong> After <code class="docutils literal notranslate"><span class="pre">sat[0]</span></code>’s bulletin
-expires at <span class="math notranslate nohighlight">\(t = 120\text{ s}\)</span>, <code class="docutils literal notranslate"><span class="pre">sat[1]</span></code> is configured to advertise at
-<span class="math notranslate nohighlight">\(t = 125\text{ s}\)</span>, active during <span class="math notranslate nohighlight">\([180\text{ s}, 240\text{ s})\)</span>,
-with RAC access control at <span class="math notranslate nohighlight">\(t = 182\text{ s}\)</span>. <code class="docutils literal notranslate"><span class="pre">ship[1]</span></code> submits an
-acknowledged short data request at <span class="math notranslate nohighlight">\(t = 184\text{ s}\)</span>.</p></li>
+expires at t = 120 s, <code class="docutils literal notranslate"><span class="pre">sat[1]</span></code> is configured to advertise at
+t = 125 s, active during [180 s, 240 s),
+with RAC access control at t = 182 s. <code class="docutils literal notranslate"><span class="pre">ship[1]</span></code> submits an
+acknowledged short data request at t = 184 s.</p></li>
 </ul>
 <p>Each vessel’s <a class="reference external" href="../../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> emits <code class="docutils literal notranslate"><span class="pre">satelliteHandover</span></code> (with the newly adopted
 <code class="docutils literal notranslate"><span class="pre">satelliteId</span></code>) and records <code class="docutils literal notranslate"><span class="pre">activeSatelliteId:vector</span></code> and
@@ -732,7 +742,6 @@ showcase directory for model assumptions, selection policies and limitations.</p
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

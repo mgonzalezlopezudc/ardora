@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -607,15 +617,15 @@ vehicle centered as its depth increases.</span><a class="headerlink" href="#id2"
 <p>Advance to 50 s and pause: the depth label reads <strong>83 m</strong>. Resume to watch
 Nereid pitch upward through the turn and ascend to 26 m by 120 s. Its smallest
 vertical clearance above the 120 m seabed instruments is
-<span class="math notranslate nohighlight">\(120 - 83 = 37\text{ m}\)</span>, though remember that acoustic slant range
+120 − 83 = 37 m, though remember that acoustic slant range
 depends on horizontal offset as well as depth.</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/dive-profile.svg"><img alt="Nereid dives from 43 m to 83 m at 50 s and ascends to 26 m at 120 s." src="../../../_images/dive-profile.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/dive-profile.svg"><img alt="Nereid dives from 43 m to 83 m at 50 s and ascends to 26 m at 120 s." src="../../../_images/dive-profile.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Waypoints from the second line of <code class="docutils literal notranslate"><span class="pre">survey.trace</span></code> plotted with depth
-increasing downward; a trace coordinate of <span class="math notranslate nohighlight">\(z = -83\text{ m}\)</span> places
-the vehicle 83 m beneath the <span class="math notranslate nohighlight">\(z = 0\)</span> surface.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+increasing downward; a trace coordinate of z = -83 m places
+the vehicle 83 m beneath the z = 0 surface.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Next, switch to <strong>Sunset</strong> and orbit below the surface after 5 s. The camera
@@ -637,7 +647,7 @@ its tracked viewpoint quickly; all reported times remain simulation times.</p>
 </section>
 <section id="watching-the-first-transmission">
 <h2>Watching the First Transmission<a class="headerlink" href="#watching-the-first-transmission" title="Link to this heading">¶</a></h2>
-<p>Run <strong>Telemetry</strong> from <span class="math notranslate nohighlight">\(t = 0\)</span>. This configuration slows playback to 0.1
+<p>Run <strong>Telemetry</strong> from t = 0. This configuration slows playback to 0.1
 simulation seconds per animation second and transmits the first 72-byte UDP
 payload at <span class="math notranslate nohighlight">\(t_0 = 0.1\text{ s}\)</span> (instead of 1 s). Pause near 0.14 s: the
 turquoise acoustic shell expands spherically from the exact 3D position where
@@ -656,15 +666,15 @@ from Nereid and is clipped at the sea surface, while the lower-left ticker
 logs the outgoing 135-byte UDP packet.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>At <span class="math notranslate nohighlight">\(t = 0.2\text{ s}\)</span>, the leading edge has traveled only
+<p>At t = 0.2 s, the leading edge has traveled only
 <span class="math notranslate nohighlight">\(r(0.2) = 1500 \times 0.1 = 150\text{ m}\)</span>, whereas Relay is roughly
-<span class="math notranslate nohighlight">\(d \approx 207\text{ m}\)</span> away. The first acoustic bit therefore reaches
+d ≈ 207 m away. The first acoustic bit therefore reaches
 Relay at <span class="math notranslate nohighlight">\(t_{\text{arr}} = 0.100 + 207 / 1500 \approx 0.238\text{ s}\)</span>.
 The visual shell fades out after spanning one 3D diagonal of the survey volume
 (<span class="math notranslate nohighlight">\(\sqrt{300^2 + 300^2 + 120^2} \approx 441\text{ m}\)</span>), so its visual
 lifetime indicates spatial extent rather than channel occupancy.</p>
 <figure class="align-default" id="id6">
-<a class="reference internal image-reference" href="../../../_images/first-packet.svg"><img alt="Nereid transmits from 0.100 to 1.280 s. Relay receives from 0.238 to 1.418 s." src="../../../_images/first-packet.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/first-packet.svg"><img alt="Nereid transmits from 0.100 to 1.280 s. Relay receives from 0.238 to 1.418 s." src="../../../_images/first-packet.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">First datagram in <strong>Telemetry</strong>, run 0. Sloping edges represent the
@@ -832,6 +842,6 @@ activity above the surface, visit <a class="reference internal" href="../../mari
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

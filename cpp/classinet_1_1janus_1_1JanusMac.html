@@ -104,12 +104,11 @@ Inheritance diagram for inet::janus::JanusMac:</div>
 <div class="dynheader">
 Collaboration diagram for inet::janus::JanusMac:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1janus_1_1JanusMac__coll__graph.svg" width="635" height="1639"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1janus_1_1JanusMac__coll__graph.svg" width="620" height="1642"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:OccupiedInterval" id="r_OccupiedInterval"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval.html">OccupiedInterval</a></td></tr>
 <tr class="memitem:SingleRepeat" id="r_SingleRepeat"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html">SingleRepeat</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
@@ -199,7 +198,7 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:a754970f1a9d472e92ba041de9837a7b0" id="r_a754970f1a9d472e92ba041de9837a7b0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a754970f1a9d472e92ba041de9837a7b0">contentionCount</a> = 1</td></tr>
 <tr class="memitem:a760ddc330a4838bfe910688f8b46c873" id="r_a760ddc330a4838bfe910688f8b46c873"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a760ddc330a4838bfe910688f8b46c873">slotBusy</a> = false</td></tr>
 <tr class="memitem:a72406a39bd20a13be93d4c975469840a" id="r_a72406a39bd20a13be93d4c975469840a"><td class="memItemLeft" align="right" valign="top">std::optional&lt; simtime_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72406a39bd20a13be93d4c975469840a">lastBusyEnd</a></td></tr>
-<tr class="memitem:a8aa9cfb8e17b0dd70d6fae1bba353d7f" id="r_a8aa9cfb8e17b0dd70d6fae1bba353d7f"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval.html">OccupiedInterval</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8aa9cfb8e17b0dd70d6fae1bba353d7f">occupiedIntervals</a></td></tr>
+<tr class="memitem:a938c34f31e113aa7faaadf55526f2edc" id="r_a938c34f31e113aa7faaadf55526f2edc"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structinet_1_1janus_1_1JanusOccupiedInterval.html">JanusOccupiedInterval</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a938c34f31e113aa7faaadf55526f2edc">occupiedIntervals</a></td></tr>
 <tr class="memitem:a4cd67d3b88364eb386e1b66d38dfe171" id="r_a4cd67d3b88364eb386e1b66d38dfe171"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4cd67d3b88364eb386e1b66d38dfe171">windowDuration</a></td></tr>
 <tr class="memitem:aa4b5b243bacd3a45b3d752b50d35401b" id="r_aa4b5b243bacd3a45b3d752b50d35401b"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4b5b243bacd3a45b3d752b50d35401b">baselineDuration</a></td></tr>
 <tr class="memitem:acabebdd498f6945da8b8fecd877a325b" id="r_acabebdd498f6945da8b8fecd877a325b"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acabebdd498f6945da8b8fecd877a325b">busyThreshold</a> = 0</td></tr>
@@ -1627,8 +1626,8 @@ Static Protected Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a8aa9cfb8e17b0dd70d6fae1bba353d7f" name="a8aa9cfb8e17b0dd70d6fae1bba353d7f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8aa9cfb8e17b0dd70d6fae1bba353d7f">&#9670;&#160;</a></span>occupiedIntervals</h2>
+<a id="a938c34f31e113aa7faaadf55526f2edc" name="a938c34f31e113aa7faaadf55526f2edc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a938c34f31e113aa7faaadf55526f2edc">&#9670;&#160;</a></span>occupiedIntervals</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1637,7 +1636,7 @@ Static Protected Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt;<a class="el" href="structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval.html">OccupiedInterval</a>&gt; inet::janus::JanusMac::occupiedIntervals</td>
+          <td class="memname">std::vector&lt;<a class="el" href="structinet_1_1janus_1_1JanusOccupiedInterval.html">JanusOccupiedInterval</a>&gt; inet::janus::JanusMac::occupiedIntervals</td>
         </tr>
       </table>
   </td>

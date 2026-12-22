@@ -67,7 +67,7 @@ to determine its heading and pitch.
 Advance to 50 s and pause: the depth label reads **83 m**. Resume to watch
 Nereid pitch upward through the turn and ascend to 26 m by 120 s. Its smallest
 vertical clearance above the 120 m seabed instruments is
-:math:`120 - 83 = 37\text{ m}`, though remember that acoustic slant range
+120 − 83 = 37 m, though remember that acoustic slant range
 depends on horizontal offset as well as depth.
 
 .. figure:: dive-profile.svg
@@ -75,8 +75,8 @@ depends on horizontal offset as well as depth.
    :alt: Nereid dives from 43 m to 83 m at 50 s and ascends to 26 m at 120 s.
 
    Waypoints from the second line of ``survey.trace`` plotted with depth
-   increasing downward; a trace coordinate of :math:`z = -83\text{ m}` places
-   the vehicle 83 m beneath the :math:`z = 0` surface.
+   increasing downward; a trace coordinate of z = -83 m places
+   the vehicle 83 m beneath the z = 0 surface.
 
 Next, switch to **Sunset** and orbit below the surface after 5 s. The camera
 now tracks **Calypso** at the surface while Nereid continues along the same
@@ -98,7 +98,7 @@ its tracked viewpoint quickly; all reported times remain simulation times.
 Watching the First Transmission
 -------------------------------
 
-Run **Telemetry** from :math:`t = 0`. This configuration slows playback to 0.1
+Run **Telemetry** from t = 0. This configuration slows playback to 0.1
 simulation seconds per animation second and transmits the first 72-byte UDP
 payload at :math:`t_0 = 0.1\text{ s}` (instead of 1 s). Pause near 0.14 s: the
 turquoise acoustic shell expands spherically from the exact 3D position where
@@ -117,9 +117,9 @@ bright surface intersection rim, even as the vehicle continues moving:
    from Nereid and is clipped at the sea surface, while the lower-left ticker
    logs the outgoing 135-byte UDP packet.
 
-At :math:`t = 0.2\text{ s}`, the leading edge has traveled only
+At t = 0.2 s, the leading edge has traveled only
 :math:`r(0.2) = 1500 \times 0.1 = 150\text{ m}`, whereas Relay is roughly
-:math:`d \approx 207\text{ m}` away. The first acoustic bit therefore reaches
+d ≈ 207 m away. The first acoustic bit therefore reaches
 Relay at :math:`t_{\text{arr}} = 0.100 + 207 / 1500 \approx 0.238\text{ s}`.
 The visual shell fades out after spanning one 3D diagonal of the survey volume
 (:math:`\sqrt{300^2 + 300^2 + 120^2} \approx 441\text{ m}`), so its visual

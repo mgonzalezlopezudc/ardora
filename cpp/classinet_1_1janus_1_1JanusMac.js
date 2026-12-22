@@ -1,6 +1,5 @@
 var classinet_1_1janus_1_1JanusMac =
 [
-    [ "OccupiedInterval", "structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval.html", "structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval" ],
     [ "SingleRepeat", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat" ],
     [ "Phase", "classinet_1_1janus_1_1JanusMac.html#ab6d10e0177b9618fb6febf525d9b026b", [
       [ "IDLE", "classinet_1_1janus_1_1JanusMac.html#ab6d10e0177b9618fb6febf525d9b026ba5d27e69adc8d13fe8a3d249b841ea450", null ],
@@ -68,7 +67,7 @@ var classinet_1_1janus_1_1JanusMac =
     [ "missedMarkers", "classinet_1_1janus_1_1JanusMac.html#ac60ccecb57f45bd5227f2438141d281c", null ],
     [ "observationTimer", "classinet_1_1janus_1_1JanusMac.html#abb9abdf9ebd5025c65ea7dbabb3c3296", null ],
     [ "observedWindows", "classinet_1_1janus_1_1JanusMac.html#a6a5c73193793ac2bfe350c1ab1bc8631", null ],
-    [ "occupiedIntervals", "classinet_1_1janus_1_1JanusMac.html#a8aa9cfb8e17b0dd70d6fae1bba353d7f", null ],
+    [ "occupiedIntervals", "classinet_1_1janus_1_1JanusMac.html#a938c34f31e113aa7faaadf55526f2edc", null ],
     [ "pendingPacket", "classinet_1_1janus_1_1JanusMac.html#a4ec3e04d26a1c0abed5970ce0e105261", null ],
     [ "phase", "classinet_1_1janus_1_1JanusMac.html#a458d9ff6834fa3bdfc4db7c1f8f0b47c", null ],
     [ "previousAwakeTime", "classinet_1_1janus_1_1JanusMac.html#adab09fe89a2fa82f70a2bfd9dd7b6730", null ],

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -565,11 +575,11 @@ remains fixed.</span><a class="headerlink" href="#id1" title="Link to this image
 </figcaption>
 </figure>
 <p>The survey scenarios use a local Cartesian coordinate frame in which <strong>height
-increases upward</strong>: the sea surface sits at <span class="math notranslate nohighlight">\(Z = 0\text{ m}\)</span>, so a
-seabed sensor at 30 m depth has <span class="math notranslate nohighlight">\(Z = -30\text{ m}\)</span>. Even when an AUV at
-<span class="math notranslate nohighlight">\(Z = -10\text{ m}\)</span> is directly overhead horizontally, the vertical
-separation is still <span class="math notranslate nohighlight">\(20\text{ m}\)</span>, which at <span class="math notranslate nohighlight">\(1{,}500\text{ m/s}\)</span>
-adds <span class="math notranslate nohighlight">\(20 / 1{,}500 \approx 13.33\text{ ms}\)</span> of acoustic transit time.</p>
+increases upward</strong>: the sea surface sits at Z = 0 m, so a
+seabed sensor at 30 m depth has Z = -30 m. Even when an AUV at
+Z = -10 m is directly overhead horizontally, the vertical
+separation is still 20 m, which at 1,500 m/s
+adds 20 / 1,500 ≈ 13.33 ms of acoustic transit time.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">examples/underwatermobility</span></code>, check the depth of the seabed along
 each leg of the prepared track. Two safe waypoints can lie on opposite
 sides of a ridge. The canvas shows the terrain but cannot steer the
@@ -590,8 +600,8 @@ includes a pause at a station, open <code class="docutils literal notranslate"><
 waits for either completion or timeout, and then follows the corresponding
 departure leg. <a class="reference external" href="../../../ned/ardora.power.consumer.SurveyPropulsionEnergyConsumer.html">SurveyPropulsionEnergyConsumer</a> meters mechanical
 propulsion separately from radio electronics. Both runs spend 15 s cruising at
-<span class="math notranslate nohighlight">\(4\text{ W}\)</span> (<span class="math notranslate nohighlight">\(60\text{ J}\)</span>), followed by either 3 s or 2 s of
-sampling dwell at <span class="math notranslate nohighlight">\(1\text{ W}\)</span>. Total propulsion energy therefore comes
+4 W (60 J), followed by either 3 s or 2 s of
+sampling dwell at 1 W. Total propulsion energy therefore comes
 out to <strong>63 J</strong> (<code class="docutils literal notranslate"><span class="pre">Timeout</span></code>) and <strong>62 J</strong> (<code class="docutils literal notranslate"><span class="pre">EarlyCompletion</span></code>)—the exact 1 J
 difference isolates the cost of one extra second of station-keeping.</p>
 </section>
@@ -607,14 +617,14 @@ propagation delay to packet duration,</p>
 \[\beta = \frac{\tau_{\text{prop}}}{T_{\text{tx}}}\]</div>
 </div>
 <p>is no longer negligible. Place two seabed sensors 150 m on opposite sides of a
-surface buoy (300 m apart). At <span class="math notranslate nohighlight">\(1{,}500\text{ m/s}\)</span>, a packet takes
-<span class="math notranslate nohighlight">\(100\text{ ms}\)</span> to reach the buoy and <strong>200 ms</strong> to reach the peer
+surface buoy (300 m apart). At 1,500 m/s, a packet takes
+100 ms to reach the buoy and <strong>200 ms</strong> to reach the peer
 sensor. That means Sensor B can listen to a completely silent channel for a
 full 200 ms <em>after</em> Sensor A has already begun transmitting—transmitting right
 into the middle of A’s frame at the buoy. Carrier sensing cannot eliminate a
 blind window caused by waves still in flight.</p>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/underwater-mac-timeline.svg"><img alt="Space-time diagram comparing CSMA's 200 ms blind collision window with Slotted FAMA RTS/CTS reservation and Static TDMA slots with guard time." src="../../../_images/underwater-mac-timeline.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/underwater-mac-timeline.svg"><img alt="Space-time diagram comparing CSMA's 200 ms blind collision window with Slotted FAMA RTS/CTS reservation and Static TDMA slots with guard time." src="../../../_images/underwater-mac-timeline.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Three strategies for sharing a slow acoustic channel. Top: CSMA suffers
@@ -711,7 +721,7 @@ transmit next.</p>
 payload, the maximum number of hops and the age limit. Keep these
 settings fixed when you compare forwarding rules.</p>
 <figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../../../_images/underwater-routing-geometry.svg"><img alt="Three-panel geometric diagram of Depth-Based Routing (DBR), Vector-Based Forwarding (VBF / HH-VBF), and 4-anchor 3D acoustic multilateration." src="../../../_images/underwater-routing-geometry.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/underwater-routing-geometry.svg"><img alt="Three-panel geometric diagram of Depth-Based Routing (DBR), Vector-Based Forwarding (VBF / HH-VBF), and 4-anchor 3D acoustic multilateration." src="../../../_images/underwater-routing-geometry.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">How underwater forwarding protocols avoid blind flooding and how a relay
@@ -731,7 +741,7 @@ the first copy after a small random delay. Count relay transmissions
 as well as distinct deliveries to measure the cost of flooding.</p></li>
 <li><p><strong>Is it shallower than the previous sender?</strong> <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a>
 uses depth-based routing (DBR). A relay at 100 m receiving from a
-sender at 200 m makes <span class="math notranslate nohighlight">\(\Delta d = 200 - 100 = 100\)</span> m of upward
+sender at 200 m makes Δd = 200 − 100 = 100 m of upward
 progress. More progress gives a shorter wait. A deeper candidate
 can cancel its transmission if it hears a qualifying copy in time.</p></li>
 <li><p><strong>Is it close enough to the source-to-sink line?</strong> <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterVbf.html">UnderwaterVbf</a>
@@ -780,6 +790,15 @@ the plane of three anchors have the same ranges to all three. A fourth
 anchor outside that plane distinguishes the two positions. If the
 vehicle moves between replies, the ranges may describe different
 positions. Test the geometry first, then introduce motion.</p>
+<figure class="align-center" id="id6">
+<a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><img alt="Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor." src="../../../_images/sequential-ranging-trilateration.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Two-way acoustic ranging with turnaround subtraction (left) and the 3D
+geometry showing how a fourth noncoplanar anchor resolves the mirror-plane
+ambiguity left by three anchors (right).</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <ul class="simple">
 <li><p>Replay ranges from XML in <code class="docutils literal notranslate"><span class="pre">examples/syntheticacousticranging</span></code> to
 check the estimated position without waiting for radio replies.</p></li>
@@ -847,9 +866,9 @@ but deliberately advertises <strong>34 m</strong> in each packet. The relay is
 90 m deep. Depth-based routing (DBR) compares the advertised depth
 with the relay’s own depth. Predict whether the relay sees upward
 progress before checking the three outcomes below:</p>
-<div class="table-wrapper colwidths-given docutils container" id="id6">
-<table class="docutils align-default" id="id6">
-<caption><span class="caption-text">Why delivery counts alone can reward a bad depth estimate</span><a class="headerlink" href="#id6" title="Link to this table">¶</a></caption>
+<div class="table-wrapper colwidths-given docutils container" id="id7">
+<table class="docutils align-default" id="id7">
+<caption><span class="caption-text">Why delivery counts alone can reward a bad depth estimate</span><a class="headerlink" href="#id7" title="Link to this table">¶</a></caption>
 <colgroup>
 <col style="width: 20.0%" />
 <col style="width: 24.0%" />
@@ -922,13 +941,13 @@ fix with the previous valid fix advanced by the estimated motion.</p></li>
 <p>Connect <a class="reference external" href="../../../ned/ardora.applications.ranging.runtime.RuntimePositionAdapter.html">RuntimePositionAdapter</a> to <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a>
 and set <code class="docutils literal notranslate"><span class="pre">useLivePosition</span> <span class="pre">=</span> <span class="pre">true</span></code> on the forwarder. Hop-by-hop vector
 forwarding (HH-VBF) can then use the estimated 3D position.</p>
-<figure class="align-center" id="id7">
-<a class="reference internal image-reference" href="../../../_images/mobile-ranging-hhvbf.svg"><img alt="Four anchors locate a moving relay between a deep AUV and a buoy. With motion compensation the buoy receives all three observations. With a static estimate it receives none." src="../../../_images/mobile-ranging-hhvbf.svg" style="width: 100%;" />
+<figure class="align-center" id="id8">
+<a class="reference internal image-reference" href="../../../_images/mobile-ranging-hhvbf.svg"><img alt="Four anchors locate a moving relay between a deep AUV and a buoy. With motion compensation the buoy receives all three observations. With a static estimate it receives none." src="../../../_images/mobile-ranging-hhvbf.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Four non-coplanar ranging anchors feeding a moving 1.5 m/s relay AUV via
 midpoint timestamping, virtual-anchor motion compensation, and dead-reckoning
-fusion to drive live 3D HH-VBF forwarding inside a 12 m virtual pipe.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
+fusion to drive live 3D HH-VBF forwarding inside a 12 m virtual pipe.</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Compare run 0 in <code class="docutils literal notranslate"><span class="pre">showcases/maritimecapstone</span></code> at two points.</p>
@@ -969,13 +988,13 @@ OMNeT++, INET and ARDORA environments loaded.</p>
 uses the filter’s predicted information gain to choose an anchor and
 defers failed anchors. For a comparison that isolates selection with
 fixed timing and no deferral, use <code class="docutils literal notranslate"><span class="pre">RoundRobin</span></code> and <code class="docutils literal notranslate"><span class="pre">Information</span></code> instead.</p>
-<figure class="align-default" id="id8">
-<a class="reference internal image-reference" href="../../../_images/navigation-decisions.svg"><img alt="A vehicle 0.60 m from a waypoint with 0.40 m uncertainty can slow its ranging but still needs to move closer." src="../../../_images/navigation-decisions.svg" style="width: 100%;" />
+<figure class="align-default" id="id9">
+<a class="reference internal image-reference" href="../../../_images/navigation-decisions.svg"><img alt="A vehicle 0.60 m from a waypoint with 0.40 m uncertainty can slow its ranging but still needs to move closer." src="../../../_images/navigation-decisions.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">An illustrative decision in <code class="docutils literal notranslate"><span class="pre">InformationWaypoint</span></code>. The filter supplies
 position and uncertainty to the ranging endpoint and the controller.
-The controller computes the distance from that position to the waypoint.</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
+The controller computes the distance from that position to the waypoint.</span><a class="headerlink" href="#id9" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>The filter reports uncertainty in metres as the square root of the sum
@@ -1172,6 +1191,6 @@ with retransmission, compare the
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

@@ -50,11 +50,11 @@ candidate relay at depth :math:`d_{\text{self}}` computes its upward progress
 
    \Delta d = d_{\text{prev}} - d_{\text{self}}.
 
-Only candidates with positive progress (:math:`\Delta d > 0`) are eligible to
+Only candidates with positive progress (Δd > 0) are eligible to
 forward, and each schedules a holding time :math:`T_{\text{hold}}(\Delta d)`
 that decreases monotonically with :math:`\Delta d`. Here, a relay at 100 m
-hearing a sender at 200 m achieves :math:`\Delta d = 100\text{ m}`, whereas a
-relay estimating its depth as 130 m sees only :math:`\Delta d = 70\text{ m}` and
+hearing a sender at 200 m achieves Δd = 100 m, whereas a
+relay estimating its depth as 130 m sees only Δd = 70 m and
 therefore waits longer. That extra hold gives the shallower candidate time to
 transmit first; if the deeper relay overhears that forwarded copy before its own
 timer expires, it cancels its scheduled transmission.

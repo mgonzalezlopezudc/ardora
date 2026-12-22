@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -555,7 +565,7 @@ through 4 s, relocates between 4 s and 7 s, and then holds its second position
 for the remainder of the run—allowing the first two packets to sample the link
 cleanly before and after the move.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/mobility-link.svg"><img alt="Sensor positions 150 and 300 m from the buoy form a triangle with 180 m horizontal and 240 m vertical offsets at the second send." src="../../../_images/mobility-link.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/mobility-link.svg"><img alt="Sensor positions 150 and 300 m from the buoy form a triangle with 180 m horizontal and 240 m vertical offsets at the second send." src="../../../_images/mobility-link.svg" style="width: 760px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Sensor trajectory (dashed line) and the two acoustic propagation paths
@@ -578,8 +588,8 @@ and subtracting consecutive arrivals gives</p>
 </div>
 <p>Here, the first two arrivals are separated by 5.1 s against a 5 s transmit
 period, revealing <span class="math notranslate nohighlight">\(\tau_2 - \tau_1 = 0.1\text{ s}\)</span> of additional flight
-time. At <span class="math notranslate nohighlight">\(c = 1{,}500\text{ m/s}\)</span>, that extra 100 ms corresponds to
-<span class="math notranslate nohighlight">\(\Delta d = 150\text{ m}\)</span> of added slant range. Checking the 3D
+time. At c = 1,500 m/s, that extra 100 ms corresponds to
+Δd = 150 m of added slant range. Checking the 3D
 coordinates confirms why full 3D geometry matters: the sensor’s depth increases
 by only 90 m (from 150 m to 240 m), so a depth-only calculation misses the
 180 m horizontal displacement that brings the slant range to
@@ -600,7 +610,7 @@ a 2.2 s initial channel observation before its first departure, the entire
 first frame reaches the buoy at 3.4 s—safely before the sensor begins moving
 at 4 s.</p>
 <p>Inspect the BonnMotion trace file below. Each four-tuple specifies time in
-seconds followed by <span class="math notranslate nohighlight">\((x, y, z)\)</span> coordinates in meters: repeated
+seconds followed by (x, y, z) coordinates in meters: repeated
 coordinates at consecutive timestamps define a stationary dwell, whereas a
 change between timestamps defines linear motion across that interval.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0 200 150 -150 4 200 150 -150 7 380 150 -240 30 380 150 -240
@@ -681,7 +691,8 @@ straight-line slant range of 300 m. At 1500 m/s, doubling the slant range
 doubles the propagation delay from 100 ms to 200 ms while the departure cadence
 remains fixed at 5 s.</p>
 <figure class="align-default" id="id2">
-<img alt="Six departures at five-second intervals. The first packet travels 150 metres in 100 milliseconds. The remaining five travel 300 metres in 200 milliseconds." src="../../../_images/mobility.svg" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/mobility.svg"><img alt="Six departures at five-second intervals. The first packet travels 150 metres in 100 milliseconds. The remaining five travel 300 metres in 200 milliseconds." class="ardora-svg-light-surface" src="../../../_images/mobility.svg" style="width: 531px;" />
+</a>
 <figcaption>
 <p><span class="caption-text">Paired departure and arrival timestamps for all six packets. The sensor
 relocates between the first and second transmissions, permanently shifting
@@ -777,6 +788,6 @@ of its purple trajectory trail and transmits its second packet.</span><a class="
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -582,7 +592,7 @@ Those questions call for different models.</p>
 <section id="learning-tracks-by-role">
 <h2><a class="toc-backref" href="#id2" role="doc-backlink">Learning Tracks by Role</a><a class="headerlink" href="#learning-tracks-by-role" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/learning-tracks.svg"><img alt="../../../_images/learning-tracks.svg" src="../../../_images/learning-tracks.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/learning-tracks.svg"><img alt="../../../_images/learning-tracks.svg" src="../../../_images/learning-tracks.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Four curated learning tracks spanning physical channels, MAC/routing,
@@ -779,7 +789,7 @@ bundle transfers in
 </tr>
 <tr class="row-odd"><td><p><a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a> (DBR)</p></td>
 <td><p>Depth progress toward the surface (holding time inversely proportional to depth gain).</p></td>
-<td><p>Own depth (<span class="math notranslate nohighlight">\(z\)</span>) only — no 3D localization needed.</p></td>
+<td><p>Own depth (z) only — no 3D localization needed.</p></td>
 <td><p>Simple and resilient for bottom-to-surface collection; cannot route horizontally.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterVbf.html">UnderwaterVbf</a> (VBF)</p></td>
@@ -898,8 +908,8 @@ optical propagation delays, and TDMA/VDES slot boundaries remain exact without
 rounding drift.</p></li>
 <li><p><strong>Depth &amp; local 3D coordinates (ENU / depth-down):</strong> In the local Cartesian
 frame used by ARDORA’s underwater scenarios and <a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a>, the sea
-surface sits at <span class="math notranslate nohighlight">\(z = 0\text{ m}\)</span> (or <code class="docutils literal notranslate"><span class="pre">surfaceZ</span></code>) and submerged nodes
-have <strong>negative</strong> <span class="math notranslate nohighlight">\(z\)</span> coordinates (e.g., <span class="math notranslate nohighlight">\(z = -15\text{ m}\)</span> is
+surface sits at z = 0 m (or <code class="docutils literal notranslate"><span class="pre">surfaceZ</span></code>) and submerged nodes
+have <strong>negative</strong> z coordinates (e.g., z = -15 m is
 15 m deep).</p></li>
 <li><p><strong>Global coordinates (WGS84 / ECEF):</strong> <a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.VdesOsgVisualizer.html">VdesOsgVisualizer</a> and LEO
 <a class="reference external" href="../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> constellation scenarios map geographic latitude/longitude and
@@ -913,7 +923,7 @@ density uses power per unit frequency (<code class="docutils literal notranslate
 dB re 1 µPa²/Hz are converted to <code class="docutils literal notranslate"><span class="pre">WpHz</span></code> via the seawater acoustic impedance
 reference <span class="math notranslate nohighlight">\(P_{\text{ref}} = 10^{-12} / (1025 \times 1500)\text{ W/Hz}\)</span>.</p></li>
 <li><p><strong>Optical extinction coefficient (``per_m``):</strong> Beer-Lambert attenuation
-<span class="math notranslate nohighlight">\(e^{-c d}\)</span> uses <code class="docutils literal notranslate"><span class="pre">extinctionCoefficient</span></code> <span class="math notranslate nohighlight">\(c\)</span> in <span class="math notranslate nohighlight">\(\text{m}^{-1}\)</span>
+<span class="math notranslate nohighlight">\(e^{-c d}\)</span> uses <code class="docutils literal notranslate"><span class="pre">extinctionCoefficient</span></code> <span class="math notranslate nohighlight">\(c\)</span> in m⁻¹
 (typical values: ~0.05 /m in pure open-ocean water, ~0.10–0.15 /m in clear
 ocean, ~0.30–0.50 /m in coastal water, &gt;1.0 /m in turbid harbor water).</p></li>
 </ul>
@@ -1015,6 +1025,6 @@ ocean, ~0.30–0.50 /m in coastal water, &gt;1.0 /m in turbid harbor water).</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

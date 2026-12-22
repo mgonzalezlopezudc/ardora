@@ -32,22 +32,20 @@ var group__maritime__janus =
       [ "serializeFields", "classinet_1_1janus_1_1JanusHeaderSerializer.html#a18092f7ac8158c73cd2d00097ce02a9e", null ]
     ] ],
     [ "inet::janus::JanusSchedule", "structinet_1_1janus_1_1JanusSchedule.html", [
+      [ "occupancy", "structinet_1_1janus_1_1JanusSchedule.html#ab92873a43abafcba33e35d6b3c279d0b", null ],
       [ "index", "structinet_1_1janus_1_1JanusSchedule.html#a33b2b2c76a8be473b7a00982bba14421", null ],
       [ "interval", "structinet_1_1janus_1_1JanusSchedule.html#a449fba0773cfc2bfad242376827b9aed", null ],
       [ "repeat", "structinet_1_1janus_1_1JanusSchedule.html#a8a3112e2a9d787861c3264b7d84e88cf", null ]
     ] ],
     [ "inet::janus::JanusMac", "classinet_1_1janus_1_1JanusMac.html", [
-      [ "OccupiedInterval", "structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval.html", [
-        [ "begin", "structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval.html#afe75ad83aaf6eb37e3738d2ee9704684", null ],
-        [ "end", "structinet_1_1janus_1_1JanusMac_1_1OccupiedInterval.html#a40e7d5350c27c5b460120ef4479864c7", null ]
-      ] ],
       [ "SingleRepeat", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html", [
         [ "applicationType", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html#ab2c82ee35d582c651b85ca1bef980794", null ],
         [ "classUserId", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html#a03bf75142e7ffaa9f5671389610125cf", null ],
         [ "departure", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html#ab2f7d4668cca4bf8cccb7ca21feac664", null ],
         [ "dispatchTime", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html#ab16938de629ddb7d86522d074f819656", null ],
         [ "id", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html#adc5acd32bbfce6c801d37ac54ba71fb7", null ],
-        [ "observation", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html#aa8987248346af7672535008805e335c6", null ]
+        [ "observation", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html#aa8987248346af7672535008805e335c6", null ],
+        [ "schedule", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html#a4c5e2f8e17ac93559676d1dd03b21169", null ]
       ] ],
       [ "Phase", "classinet_1_1janus_1_1JanusMac.html#ab6d10e0177b9618fb6febf525d9b026b", [
         [ "IDLE", "classinet_1_1janus_1_1JanusMac.html#ab6d10e0177b9618fb6febf525d9b026ba5d27e69adc8d13fe8a3d249b841ea450", null ],
@@ -115,7 +113,7 @@ var group__maritime__janus =
       [ "missedMarkers", "classinet_1_1janus_1_1JanusMac.html#ac60ccecb57f45bd5227f2438141d281c", null ],
       [ "observationTimer", "classinet_1_1janus_1_1JanusMac.html#abb9abdf9ebd5025c65ea7dbabb3c3296", null ],
       [ "observedWindows", "classinet_1_1janus_1_1JanusMac.html#a6a5c73193793ac2bfe350c1ab1bc8631", null ],
-      [ "occupiedIntervals", "classinet_1_1janus_1_1JanusMac.html#a8aa9cfb8e17b0dd70d6fae1bba353d7f", null ],
+      [ "occupiedIntervals", "classinet_1_1janus_1_1JanusMac.html#a938c34f31e113aa7faaadf55526f2edc", null ],
       [ "pendingPacket", "classinet_1_1janus_1_1JanusMac.html#a4ec3e04d26a1c0abed5970ce0e105261", null ],
       [ "phase", "classinet_1_1janus_1_1JanusMac.html#a458d9ff6834fa3bdfc4db7c1f8f0b47c", null ],
       [ "previousAwakeTime", "classinet_1_1janus_1_1JanusMac.html#adab09fe89a2fa82f70a2bfd9dd7b6730", null ],

@@ -28,8 +28,8 @@ consecutive slots. The radio sends a single burst lasting about 96 ms.
 A bit budget with overhead
 --------------------------
 
-AIS transmits over VHF using GMSK at :math:`9{,}600\;\text{bit/s}`. Across a
-single :math:`26.667\;\text{ms}` slot, that rate yields exactly
+AIS transmits over VHF using GMSK at 9,600 bit/s. Across a
+single 26.667 ms slot, that rate yields exactly
 
 .. math::
 

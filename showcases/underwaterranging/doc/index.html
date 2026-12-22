@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -554,7 +564,7 @@ forwards none. How can the least accurate depth input deliver the most packets?
 This showcase unpacks the interplay between 3D acoustic multilateration, anchor
 survey bias, fix availability, and DBR forwarding decisions.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/fix.svg"><img alt="The fix is valid from 2.562 to 5.743 s and again from 8.215 s. Only records 1 and 3 reach the sink." src="../../../_images/fix.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/fix.svg"><img alt="The fix is valid from 2.562 to 5.743 s and again from 8.215 s. Only records 1 and 3 reach the sink." src="../../../_images/fix.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Event timeline for <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>. Follow each sequence number from left to
@@ -586,7 +596,7 @@ time-of-flight on its own local clock—no clock synchronization with the anchor
 is required. Subtracting the anchor’s reply turnaround time and known frame
 durations from the measured round-trip time <span class="math notranslate nohighlight">\(t_{\text{RTT},i}\)</span> isolates
 the two acoustic propagation legs. Assuming symmetric travel times at sound
-speed <span class="math notranslate nohighlight">\(c = 1{,}500\text{ m/s}\)</span>, the estimated range to anchor <span class="math notranslate nohighlight">\(i\)</span> is</p>
+speed c = 1,500 m/s, the estimated range to anchor <span class="math notranslate nohighlight">\(i\)</span> is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[r_i = \frac{c}{2}\bigl(t_{\text{RTT},i} - t_{\text{turnaround}}\bigr).\]</div>
@@ -671,7 +681,7 @@ compared with their physical heights of −91 m and −87 m. Subtracting anchor 
 surveyed coordinates from the other three yields three mutually orthogonal
 vectors of length 4 m, forming a well-conditioned non-coplanar 3D geometry.</p>
 <figure class="align-center" id="id2">
-<a class="reference internal image-reference" href="../../../_images/ranging-architecture.svg"><img alt="Architecture diagram of RuntimeRouting showing four noncoplanar anchors on a dedicated rangingMedium feeding endpoint, estimator, and adapter into UnderwaterDbr on the relay, which forwards packets from source to sink over a separate acousticMedium." src="../../../_images/ranging-architecture.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/ranging-architecture.svg"><img alt="Architecture diagram of RuntimeRouting showing four noncoplanar anchors on a dedicated rangingMedium feeding endpoint, estimator, and adapter into UnderwaterDbr on the relay, which forwards packets from source to sink over a separate acousticMedium." src="../../../_images/ranging-architecture.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Dual-medium architecture of <a class="reference external" href="../../../ned/ardora.showcases.underwaterranging.RuntimeRouting.html">RuntimeRouting</a> in
@@ -833,6 +843,6 @@ observations across two scheduled links in a different geometry, continue with
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

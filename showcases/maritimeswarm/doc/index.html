@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -551,7 +561,7 @@ seabed-to-shore DTN forwarding. In the baseline configurations, the sensor
 and the drifting AUV are independent observation sources; the AUV does not
 collect the sensor’s records.</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/swarm-mission.svg"><img alt="../../../_images/swarm-mission.svg" src="../../../_images/swarm-mission.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/swarm-mission.svg"><img alt="../../../_images/swarm-mission.svg" src="../../../_images/swarm-mission.svg" style="width: 893px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Seabed-to-shore scenario combining depth-stratified ocean currents
@@ -698,7 +708,7 @@ event ticker.</p>
 <h2>Verified Results<a class="headerlink" href="#verified-results" title="Link to this heading">¶</a></h2>
 <p>All three configurations admit and deliver <strong>6 / 6</strong> observations (3 from
 <code class="docutils literal notranslate"><span class="pre">sensor</span></code>, 3 from <code class="docutils literal notranslate"><span class="pre">dataMule</span></code>) to <code class="docutils literal notranslate"><span class="pre">shore.app[1]</span></code> across the scheduled
-<span class="math notranslate nohighlight">\([16\text{ s}, 26\text{ s})\)</span> BPv7 contact window:</p>
+[16 s, 26 s) BPv7 contact window:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">DataMuleThermocline</span></code> &amp; <code class="docutils literal notranslate"><span class="pre">DataMule3d</span></code> (strictly scalar-invariant):
 <code class="docutils literal notranslate"><span class="pre">sensor</span></code> uses <strong>3.46 J</strong> (<code class="docutils literal notranslate"><span class="pre">996.54</span> <span class="pre">J</span></code> remaining), <code class="docutils literal notranslate"><span class="pre">dataMule</span></code> uses
@@ -799,7 +809,6 @@ thermocline.</p></li>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

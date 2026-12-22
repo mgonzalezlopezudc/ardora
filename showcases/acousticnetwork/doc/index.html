@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -571,17 +581,17 @@ normalized propagation-to-transmission ratio</p>
 <div class="math notranslate nohighlight">
 \[\beta = \frac{\tau}{T_{\text{tx}}} = \frac{d}{c \, T_{\text{tx}}},\]</div>
 </div>
-<p>where <span class="math notranslate nohighlight">\(d\)</span> is the link range, <span class="math notranslate nohighlight">\(c \approx 1{,}500\text{ m/s}\)</span> is the
+<p>where <span class="math notranslate nohighlight">\(d\)</span> is the link range, c ≈ 1,500 m/s is the
 speed of sound in water, and <span class="math notranslate nohighlight">\(T_{\text{tx}}\)</span> is the frame duration. In
 terrestrial Wi-Fi, <span class="math notranslate nohighlight">\(\beta\)</span> is typically well below <span class="math notranslate nohighlight">\(10^{-3}\)</span>; here,
-with <span class="math notranslate nohighlight">\(\tau = 0.1\text{ s}\)</span> and a <span class="math notranslate nohighlight">\(1\text{ s}\)</span> frame, <span class="math notranslate nohighlight">\(\beta = 0.1\)</span>.</p>
+with τ = 0.1 s and a 1 s frame, β = 0.1.</p>
 <p>For example, consider two 1 s transmissions starting at 0 s and 0.8 s. After
 100 ms of acoustic flight on both paths, the receiver observes them over
 0.1–1.1 s and 0.9–1.9 s, creating a 0.2 s overlap. Because both paths share the
 same travel time, both intervals shift equally; whether that overlap corrupts
 either packet depends on the receiver model and the relative received powers.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/overlap.svg"><img alt="Each arrival is shifted 100 ms from its send. The sink hears both signals from 0.9 to 1.1 s." src="../../../_images/overlap.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/overlap.svg"><img alt="Each arrival is shifted 100 ms from its send. The sink hears both signals from 0.9 to 1.1 s." src="../../../_images/overlap.svg" style="width: 756px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Worked example with 1 s frames. Reading vertically at any instant shows which
@@ -685,9 +695,9 @@ channel load is</p>
 <div class="math notranslate nohighlight">
 \[G = \frac{2 \, T_{\text{tx}}}{T} = \frac{2 \times 1.18\text{ s}}{T}.\]</div>
 </div>
-<p>At <span class="math notranslate nohighlight">\(T = 5\text{ s}\)</span>, <span class="math notranslate nohighlight">\(G = 0.472\)</span>, leaving ample slack for
-contention-free scheduling. At <span class="math notranslate nohighlight">\(T = 2\text{ s}\)</span>, however,
-<span class="math notranslate nohighlight">\(G = 1.18 &gt; 1\)</span>: even an oracle schedule cannot sustain that offered rate
+<p>At T = 5 s, G = 0.472, leaving ample slack for
+contention-free scheduling. At T = 2 s, however,
+G = 1.18 &gt; 1: even an oracle schedule cannot sustain that offered rate
 indefinitely on a single channel at this frame duration. CSMA can eliminate
 avoidable overlap, but it cannot manufacture extra channel time.</p>
 <p>Each source draws its first send time uniformly between 1 and 3 s from its own
@@ -719,12 +729,12 @@ python3<span class="w"> </span>analyze.py<span class="w"> </span>results<span cl
 <section id="results">
 <h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id4">
-<a class="reference internal image-reference" href="../../../_images/csma-delivery.svg"><img alt="CSMA delivers a larger share of packets at all three offer intervals." src="../../../_images/csma-delivery.svg" style="width: 100%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/csma-delivery.svg"><img alt="CSMA delivers a larger share of packets at all three offer intervals." class="ardora-svg-light-surface" src="../../../_images/csma-delivery.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Means and 95% Student-t confidence intervals across ten runs per setting. The
 two widest intervals extend below zero because the symmetric Student-t
-formula does not clamp bounds to the <span class="math notranslate nohighlight">\([0, 1]\)</span> range of a ratio.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+formula does not clamp bounds to the [0, 1] range of a ratio.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>At the 5 s offer interval, the mean delivery ratio is 0.30 for ALOHA and 1.00
@@ -819,6 +829,6 @@ deliveries.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

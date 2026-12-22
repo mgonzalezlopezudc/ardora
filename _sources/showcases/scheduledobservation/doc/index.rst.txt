@@ -44,7 +44,7 @@ surface.
 
 .. figure:: figures/qtenv-scheduledobservation.png
    :align: center
-   :width: 580px
+   :width: 82%
    :alt: Qtenv view of ScheduledObservation showing source, relay, shore, anchor[2], acousticMedium, rangingMedium, recorder, configurator, and the scenario manager.
 
    The :ned:`ScheduledObservation` topology in Qtenv. Separate
@@ -86,14 +86,14 @@ host, which queues the observation before offering it to the local bundle
 agent.
 
 The underwater source advertises a depth of 12 m, the relay estimates 11 m
-(:math:`\Delta z = 1\text{ m}` of upward progress), and the surface-side node
+(Δz = 1 m of upward progress), and the surface-side node
 sits at 10 m. Because those vertical steps are intentionally tight, even a
 modest localization error eliminates positive progress—and with no direct
 acoustic link available, missed observations have no fallback path.
 
 Throughout the entire journey, *(source ID, sequence number)* identifies the
 observation and the original creation timestamp travels inside the payload.
-Sequence 1 therefore expires at :math:`4.430 + 30 = 34.430\text{ s}` even
+Sequence 1 therefore expires at 4.430 + 30 = 34.430 s even
 though it reached the surface at 5.685 s. Resetting the 30 s lifetime at the
 gateway would silently grant every bundle an extra underwater grace period.
 

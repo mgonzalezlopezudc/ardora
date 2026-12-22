@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -567,7 +577,7 @@ epoch. Connect them through a <a class="reference external" href="../../../ned/a
 coordinate system. Because VDES is backward-compatible, legacy AIS stations can
 operate directly on the same medium.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/vdes-architecture.svg"><img alt="VDES four-service hierarchy (AIS, ASM, VDE-TER, VDE-SAT), WGS84 satellite slant-range geometry up to 3,000 km, and ship equipment coordinator priority order." src="../../../_images/vdes-architecture.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/vdes-architecture.svg"><img alt="VDES four-service hierarchy (AIS, ASM, VDE-TER, VDE-SAT), WGS84 satellite slant-range geometry up to 3,000 km, and ship equipment coordinator priority order." src="../../../_images/vdes-architecture.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Architecture of the ARDORA VDES model. Four services share the vessel’s RF
@@ -794,6 +804,14 @@ bulletin tagged with a distinct <code class="docutils literal notranslate"><span
 its bulletin expires, each vessel’s <a class="reference external" href="../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> adopts the next rising
 satellite’s bulletin, emitting <code class="docutils literal notranslate"><span class="pre">satelliteHandover</span></code> and recording
 <code class="docutils literal notranslate"><span class="pre">activeSatelliteId:vector</span></code> and <code class="docutils literal notranslate"><span class="pre">satelliteHandovers:last</span></code>.</p>
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="../../../_images/vdes-ter-sat-handover.svg"><img alt="Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules." src="../../../_images/vdes-ter-sat-handover.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Coastal VDE-TER coverage regimes and rate adaptation (left) alongside
+beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>Building Custom LEO Pass Schedules</p>
@@ -902,6 +920,6 @@ field prediction.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

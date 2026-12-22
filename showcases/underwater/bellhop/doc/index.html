@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -554,7 +564,7 @@ still running fast network simulations with many packets? This showcase walks
 through one link by hand, generates its channel dataset offline, and replays it
 inside INET.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/bellhop.svg"><img alt="Two endpoints 150 m apart at depth 10 m. The direct path is 150 m and the reflected path is about 151.33 m." src="../../../../_images/bellhop.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/bellhop.svg"><img alt="Two endpoints 150 m apart at depth 10 m. The direct path is 150 m and the reflected path is about 151.33 m." src="../../../../_images/bellhop.svg" style="width: 756px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The surface path has the same length as a straight path from a mirror
@@ -567,10 +577,10 @@ same frame.</p>
 <section id="predicting-the-first-two-arrivals">
 <h2>Predicting the First Two Arrivals<a class="headerlink" href="#predicting-the-first-two-arrivals" title="Link to this heading">¶</a></h2>
 <p>Start with the fixed-geometry request in <code class="docutils literal notranslate"><span class="pre">examples/acousticchannels</span></code>. In the
-local coordinate frame, the <span class="math notranslate nohighlight">\(Z\)</span> axis points upward from the sea surface:
-both radios sit 10 m below the surface (<span class="math notranslate nohighlight">\(z = -10\text{ m}\)</span>), separated
-horizontally by <span class="math notranslate nohighlight">\(d = 150\text{ m}\)</span>, over a flat seabed 1,000 m deep with
-constant sound speed <span class="math notranslate nohighlight">\(c = 1{,}500\text{ m/s}\)</span>.</p>
+local coordinate frame, the Z axis points upward from the sea surface:
+both radios sit 10 m below the surface (z = -10 m), separated
+horizontally by d = 150 m, over a flat seabed 1,000 m deep with
+constant sound speed c = 1,500 m/s.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>  "endpoints": [
     {"id": "a", "position_m": [0, 0, -10]},
     {"id": "b", "position_m": [150, 0, -10]}
@@ -586,7 +596,7 @@ constant sound speed <span class="math notranslate nohighlight">\(c = 1{,}500\te
 <p>The direct eigenray travels <span class="math notranslate nohighlight">\(d_1 = 150\text{ m}\)</span> in
 <span class="math notranslate nohighlight">\(\tau_1 = 150 / 1{,}500 = 0.1\text{ s}\)</span>. By the method of images, the
 surface-reflected eigenray has the same length as a straight line from a mirror
-source 10 m above the water, giving a vertical offset of <span class="math notranslate nohighlight">\(2z = 20\text{ m}\)</span>:</p>
+source 10 m above the water, giving a vertical offset of 2z = 20 m:</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[d_2 = \sqrt{150^2 + 20^2} \approx 151.327\text{ m}, \qquad
@@ -739,6 +749,6 @@ continue with <a class="reference internal" href="../../../acousticmobilereplay/
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

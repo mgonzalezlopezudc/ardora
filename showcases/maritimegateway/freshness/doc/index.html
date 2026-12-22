@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -555,7 +565,7 @@ without a single lost packet—yet do they provide the same operational service?
 unmistakable not only when packets arrive late, but also during the quiet
 interval after the seabed instrument stops reporting.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/age.svg"><img alt="The wired display has a reading after 8 s and VDE-TER after 12.826 s. Both finish with a 25-second-old reading." src="../../../../_images/age.svg" style="width: 100%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../../_images/age.svg"><img alt="The wired display has a reading after 8 s and VDE-TER after 12.826 s. Both finish with a 25-second-old reading." class="ardora-svg-light-surface" src="../../../../_images/age.svg" style="width: 673px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Each dot marks a shore receipt. The initial gap represents time with no
@@ -632,10 +642,10 @@ and verify payload integrity end to end.</p>
 <section id="reading-the-first-drop-in-the-plot">
 <h2>Reading the First Drop in the Plot<a class="headerlink" href="#reading-the-first-drop-in-the-plot" title="Link to this heading">¶</a></h2>
 <p>On the wired path, the reading sampled at 1 s reaches shore at roughly 8 s,
-initializing the displayed age at <span class="math notranslate nohighlight">\(\Delta \approx 7\text{ s}\)</span>. Just 1 s
+initializing the displayed age at Δ ≈ 7 s. Just 1 s
 later, the reading sampled at 6 s arrives. Immediately prior to that arrival,
 the displayed value was 8 s old; afterward it is 3 s old. That 5 s vertical
-drop equals the spacing between generation timestamps (<span class="math notranslate nohighlight">\(6 - 1 = 5\text{ s}\)</span>),
+drop equals the spacing between generation timestamps (6 − 1 = 5 s),
 even though only 1 s separated the two arrivals at shore.</p>
 <p>On the VDE-TER path, the first receipt does not arrive until 12.825853 s—a
 delivery delay of 11.825853 s that misses the 10 s deadline. The second reading
@@ -806,6 +816,6 @@ applies a similar control to separate an incomplete object from an expired one.<
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

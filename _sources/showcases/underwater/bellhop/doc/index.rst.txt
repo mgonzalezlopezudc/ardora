@@ -28,10 +28,10 @@ Predicting the First Two Arrivals
 ---------------------------------
 
 Start with the fixed-geometry request in ``examples/acousticchannels``. In the
-local coordinate frame, the :math:`Z` axis points upward from the sea surface:
-both radios sit 10 m below the surface (:math:`z = -10\text{ m}`), separated
-horizontally by :math:`d = 150\text{ m}`, over a flat seabed 1,000 m deep with
-constant sound speed :math:`c = 1{,}500\text{ m/s}`.
+local coordinate frame, the Z axis points upward from the sea surface:
+both radios sit 10 m below the surface (z = -10 m), separated
+horizontally by d = 150 m, over a flat seabed 1,000 m deep with
+constant sound speed c = 1,500 m/s.
 
 .. literalinclude:: ../../../../examples/acousticchannels/data/bellhop/generated-fixed-request.json
    :language: text
@@ -40,7 +40,7 @@ constant sound speed :math:`c = 1{,}500\text{ m/s}`.
 The direct eigenray travels :math:`d_1 = 150\text{ m}` in
 :math:`\tau_1 = 150 / 1{,}500 = 0.1\text{ s}`. By the method of images, the
 surface-reflected eigenray has the same length as a straight line from a mirror
-source 10 m above the water, giving a vertical offset of :math:`2z = 20\text{ m}`:
+source 10 m above the water, giving a vertical offset of 2z = 20 m:
 
 .. math::
 

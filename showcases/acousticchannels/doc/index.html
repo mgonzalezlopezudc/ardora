@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -561,7 +571,7 @@ tells us the propagation delay, while the fraction of transmitted power reaching
 the receiver tells us the path gain (or equivalently, the transmission loss).
 Because these are independent link attributes, a channel replay file can vary
 either one over time even when both endpoints remain completely stationary.</p>
-<p>Along a straight 150 m path at a sound speed of <span class="math notranslate nohighlight">\(c = 1{,}500\text{ m/s}\)</span>,
+<p>Along a straight 150 m path at a sound speed of c = 1,500 m/s,
 the direct propagation delay is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
@@ -598,8 +608,8 @@ gives a transparent baseline whose delay and loss can be verified by hand.</p>
 <p>The test network connects a packet source to a transmitting radio and pairs a
 receiving radio with a passive sink. Packets depart at 1, 6, and 11 s. Both
 configurations transmit at <span class="math notranslate nohighlight">\(P_{\mathrm{tx}} = 1\,\mu\text{W}\)</span> against
-<span class="math notranslate nohighlight">\(N = 1\text{ pW}\)</span> of in-band background noise, with no competing
-transmissions (<span class="math notranslate nohighlight">\(I = 0\)</span>). Isolating the link in this way makes it possible
+N = 1 pW of in-band background noise, with no competing
+transmissions (I = 0). Isolating the link in this way makes it possible
 to invert the recorded minimum SNIR directly into an observed power gain.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config ImportedReplay]</span>
 <span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">TimeIndexedChannel</span>
@@ -631,9 +641,9 @@ Solving for <span class="math notranslate nohighlight">\(G\)</span> gives</p>
 <div class="math notranslate nohighlight">
 \[G = \mathrm{SNIR} \cdot \frac{N}{P_{\mathrm{tx}}} = \mathrm{SNIR} \times 10^{-6}\]</div>
 </div>
-<p>for the configured <span class="math notranslate nohighlight">\(1\,\mu\text{W}\)</span> transmitter and <span class="math notranslate nohighlight">\(1\text{ pW}\)</span>
+<p>for the configured 1 µW transmitter and 1 pW
 noise floor. A linear SNIR of 90, for instance, corresponds to a gain of
-<span class="math notranslate nohighlight">\(G = 0.000090\)</span> and a transmission loss of roughly 40.46 dB; halving that
+G = 0.000090 and a transmission loss of roughly 40.46 dB; halving that
 ratio shifts the loss marker upward by about 3 dB.</p>
 <p>To verify a replay recording end to end, pair each transmission start with its
 corresponding reception start via the transmission identifier, and independently
@@ -762,6 +772,6 @@ source data.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

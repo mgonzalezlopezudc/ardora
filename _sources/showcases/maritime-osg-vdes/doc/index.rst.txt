@@ -7,7 +7,7 @@ follow **Aurora**, **Meridian**, and **Vega** past the coastal lighthouse at
 **North Light** as the fleet shares a VHF Data Exchange System (VDES) radio
 medium across five filtered 3D views of the same two minutes of traffic.
 
-Unlike underwater acoustics—where sound crawls at :math:`1500\text{ m/s}`—VHF
+Unlike underwater acoustics—where sound crawls at 1500 m/s—VHF
 radio waves cross a coastal harbor at :math:`c \approx 3 \times 10^8\text{ m/s}`
 in microseconds (:math:`\tau = d / c \sim 10^{-5}\text{ s}`). Instead of slow
 expanding wavefronts, the visual story above the water is dominated by shared

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -551,16 +561,16 @@ message? In <a class="reference internal" href="doc/propagation.html"><span clas
 the start of transmission, the arrival of the first bit and the arrival
 of the last bit. The last two events are 1.1 s apart. Only then can
 the buoy check the frame for errors.</p>
-<p>JANUS (NATO ANEP-87 Edition A, Version 1) lets underwater devices
+<p>JANUS (NATO ANEP-87 Edition A, Version 2) lets underwater devices
 exchange short messages in the 9.44–13.6 kHz band. In
 <a class="reference internal" href="doc/scheduling.html"><span class="doc">An announced JANUS repeat</span></a>, use the same three events to interpret a
-reservation for a repeat transmission 10 seconds later.</p>
+reservation for a repeat transmission 9 seconds later.</p>
 <p>These showcases share the same <a class="reference external" href="../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> and half-duplex
 <a class="reference external" href="../../ned/ardora.node.janus.JanusNode.html">JanusNode</a> stack operating on the original JANUS band with 64-bit
 (8-byte) baseline packets. Run the configurations from <code class="docutils literal notranslate"><span class="pre">showcases/janus</span></code> with
 the OMNeT++, INET and ARDORA environments loaded:</p>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../_images/janus-frame-flow.svg"><img alt="../../_images/janus-frame-flow.svg" src="../../_images/janus-frame-flow.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../_images/janus-frame-flow.svg"><img alt="../../_images/janus-frame-flow.svg" src="../../_images/janus-frame-flow.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">NATO STANAG 4748 JANUS 64-bit baseline packet layout and end-to-end channel
@@ -698,6 +708,6 @@ predictions.</p>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

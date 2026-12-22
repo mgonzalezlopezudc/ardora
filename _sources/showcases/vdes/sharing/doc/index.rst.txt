@@ -52,7 +52,7 @@ arises only when a candidate satellite reply lands inside the same shared
 uplink band during the reserved window.
 
 Testing the first pair-C acknowledgment opportunity at 136.133 s makes the
-overlap concrete: it arrives :math:`136.8 - 136.133 = 0.667\text{ s}` before
+overlap concrete: it arrives 136.8 − 136.133 = 0.667 s before
 the terrestrial allocation ends. Because ship 1 decoded the shore grant, its
 MAC keeps the transmitter silent rather than colliding with the terrestrial
 uplink. Whenever a reply seems delayed, check for a suppressed transmission at
@@ -106,7 +106,7 @@ Taking the satellite's 100 s submission as the time origin, pair C delivers the
 segment at 127.992 s (27.992 s elapsed). Without an overlapping terrestrial
 grant, confirmation arrives at 136.261 s—8.269 s after delivery. With the
 overlapping grant, ship 1 skips 136.133 s and replies at the next opportunity,
-155.333 s; the difference :math:`155.333 - 136.133 = 19.200\text{ s}` matches
+155.333 s; the difference 155.333 − 136.133 = 19.200 s matches
 the exact extra latency visible in the confirmation bars.
 
 **Test a competing explanation.** If ship 1 had actually transmitted at

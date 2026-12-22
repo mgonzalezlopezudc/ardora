@@ -134,6 +134,7 @@ var annotated_dup =
         [ "JanusApplication", "classinet_1_1janus_1_1JanusApplication.html", "classinet_1_1janus_1_1JanusApplication" ],
         [ "JanusBackgroundEstimator", "classinet_1_1janus_1_1JanusBackgroundEstimator.html", "classinet_1_1janus_1_1JanusBackgroundEstimator" ],
         [ "JanusHeaderSerializer", "classinet_1_1janus_1_1JanusHeaderSerializer.html", "classinet_1_1janus_1_1JanusHeaderSerializer" ],
+        [ "JanusOccupiedInterval", "structinet_1_1janus_1_1JanusOccupiedInterval.html", "structinet_1_1janus_1_1JanusOccupiedInterval" ],
         [ "JanusSchedule", "structinet_1_1janus_1_1JanusSchedule.html", "structinet_1_1janus_1_1JanusSchedule" ],
         [ "JanusMac", "classinet_1_1janus_1_1JanusMac.html", "classinet_1_1janus_1_1JanusMac" ],
         [ "JanusProtocolDissector", "classinet_1_1janus_1_1JanusProtocolDissector.html", "classinet_1_1janus_1_1JanusProtocolDissector" ],

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -562,7 +572,7 @@ for a suitable contact. A bundle can expire before that contact opens.
 confirm that the next agent received the bundle or that the destination
 accepted its contents.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/contacts.svg"><img alt="A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact." src="../../../_images/contacts.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/contacts.svg"><img alt="A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact." src="../../../_images/contacts.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Store-carry-forward delivery across two disjoint contact windows. Crucially,
@@ -675,6 +685,15 @@ second contact arrives too late—compare <code class="docutils literal notransl
 </tbody>
 </table>
 </div>
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="../../../_images/dtn-forwarding-policies.svg"><img alt="Timeline of a bundle created at 1 s that expires at 41.001 s before Contact 2 opens at 42 s, comparing static, blind, spray, and scheduled DTN policies." src="../../../_images/dtn-forwarding-policies.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">In the <code class="docutils literal notranslate"><span class="pre">Late</span></code> scenario, only <code class="docutils literal notranslate"><span class="pre">CollectionScheduled</span></code> inspects the onward
+contact plan before transmitting at 5 s—declining the doomed first hop and
+saving 100% of sensor transmission energy.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p>Only the scheduled policy uses the second contact’s timing to save the
 sensor from sending a doomed bundle. Remember that a contact plan
 predicts an opportunity—it does not reserve exclusive capacity at the
@@ -781,14 +800,14 @@ primary block and payload), while a <strong>Block Confidentiality Block (BCB)</s
 encrypts payload bytes so intermediate relays cannot read them. Source and
 destination must share a compatible security profile.</p></li>
 </ul>
-<figure class="align-default" id="id4">
-<a class="reference internal image-reference" href="../../../_images/dtn-security-boundaries.svg"><img alt="Architecture diagram contrasting hop-by-hop TCPCLv4+TLS sessions with end-to-end BPSec BIB/BCB protection while a relay updates the mutable Hop Count block." src="../../../_images/dtn-security-boundaries.svg" style="width: 100%;" />
+<figure class="align-default" id="id5">
+<a class="reference internal image-reference" href="../../../_images/dtn-security-boundaries.svg"><img alt="Architecture diagram contrasting hop-by-hop TCPCLv4+TLS sessions with end-to-end BPSec BIB/BCB protection while a relay updates the mutable Hop Count block." src="../../../_images/dtn-security-boundaries.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Hop-by-hop TLS versus end-to-end BPSec. While TLS secures each individual
 contact link, BPSec protects the primary and payload blocks across storage
 at intermediate relays—even as the relay legitimately mutates the Hop Count
-extension block.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+extension block.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Run <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">showcases/dtncollection/run_contacts.sh</span> <span class="pre">waypoint</span></code> to explore a subtle
@@ -902,6 +921,6 @@ transport session alone does not prove end-to-end application delivery.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -556,7 +566,7 @@ To run a fleet without a GUI, try <a class="reference internal" href="fleet.html
 For a measured comparison, <a class="reference internal" href="../../tutorials/maritime/doc/autonomous-survey.html"><span class="doc">test four survey decisions</span></a>
 against their controls.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../_images/sea.svg"><img alt="A vessel broadcasts its position to a coast station. An underwater network sends data to a buoy with wired, terrestrial and satellite routes to shore." src="../../_images/sea.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../_images/sea.svg"><img alt="A vessel broadcasts its position to a coast station. An underwater network sends data to a buoy with wired, terrestrial and satellite routes to shore." src="../../_images/sea.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Two archetypal journeys through the ARDORA maritime showcases. Follow the
@@ -804,7 +814,7 @@ a high-rate radio can still take tens of seconds to complete a request.</p>
 <section id="reading-and-timing-the-simulations">
 <h2>Reading and timing the simulations<a class="headerlink" href="#reading-and-timing-the-simulations" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../_images/maritime-icons.svg"><img alt="Symbols for sensor, relay, range anchor, survey vehicle, buoy, station, bridge, shore sink, vessel classes and satellite." src="../../_images/maritime-icons.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../_images/maritime-icons.svg"><img alt="Symbols for sensor, relay, range anchor, survey vehicle, buoy, station, bridge, shore sink, vessel classes and satellite." src="../../_images/maritime-icons.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Fixed-size Qtenv icon vocabulary used across the maritime showcases. Vessel
@@ -826,10 +836,10 @@ measurable intervals—<strong>waiting</strong> (<span class="math notranslate n
 <div class="math notranslate nohighlight">
 \[T_{\text{total}} = T_{\text{wait}} + T_{\text{tx}} + T_{\text{prop}}\]</div>
 </div>
-<p>For instance, a <span class="math notranslate nohighlight">\(1.0\text{ s}\)</span> acoustic frame that waits <span class="math notranslate nohighlight">\(2.0\text{ s}\)</span>
-before crossing a <span class="math notranslate nohighlight">\(150\text{ m}\)</span> link at <span class="math notranslate nohighlight">\(1{,}500\text{ m/s}\)</span>
-(<span class="math notranslate nohighlight">\(T_{\text{prop}} = 0.1\text{ s}\)</span>) finishes arriving at <span class="math notranslate nohighlight">\(3.1\text{ s}\)</span>.
-Doubling the modem bit rate saves at most <span class="math notranslate nohighlight">\(0.5\text{ s}\)</span>; eliminating the
+<p>For instance, a 1.0 s acoustic frame that waits 2.0 s
+before crossing a 150 m link at 1,500 m/s
+(<span class="math notranslate nohighlight">\(T_{\text{prop}} = 0.1\text{ s}\)</span>) finishes arriving at 3.1 s.
+Doubling the modem bit rate saves at most 0.5 s; eliminating the
 access wait saves four times as much. Each showcase asks which of those clocks
 you can actually control—and what it costs to shrink it.</p>
 </section>
@@ -920,6 +930,6 @@ you can actually control—and what it costs to shrink it.</p>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

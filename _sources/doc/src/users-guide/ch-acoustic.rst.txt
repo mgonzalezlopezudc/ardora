@@ -112,8 +112,8 @@ a strongly frequency-dependent noise floor:
 
 1. **Geometric spreading loss** distributes acoustic energy over an expanding
    wavefront. With reference distance :math:`d_0` and spreading factor
-   :math:`k` (:math:`k = 1` cylindrical in shallow water, :math:`k = 2`
-   spherical in deep water, and :math:`k = 1.5` for practical coastal
+   :math:`k` (k = 1 cylindrical in shallow water, k = 2
+   spherical in deep water, and k = 1.5 for practical coastal
    spreading), spreading loss in decibels is
    :math:`k \cdot 10\log_{10}(d / d_0)`.
 2. **Thorp absorption** converts sound energy into heat through chemical
@@ -142,11 +142,12 @@ a strongly frequency-dependent noise floor:
 
 .. figure:: maritime/acoustic-physics-curves.svg
    :width: 100%
-   :alt: Top: Thorp acoustic absorption coefficient in dB/km versus frequency, highlighting the JANUS and 45 kHz bands. Bottom: Wenz ambient noise spectral density for calm and rough seas.
+   :align: center
+   :alt: Left: Thorp acoustic absorption coefficient in dB/km versus frequency, highlighting the JANUS and 45 kHz bands. Right: Wenz ambient noise spectral density for calm and rough seas.
 
-   The upper plot shows how Thorp absorption rises steeply with frequency.
+   The left plot shows how Thorp absorption rises steeply with frequency.
    A wide band near 45 kHz can experience noticeably different
-   attenuation at its lower and upper edges. The lower plot shows how Wenz ambient noise
+   attenuation at its lower and upper edges. The right plot shows how Wenz ambient noise
    falls with frequency across the acoustic communication band until thermal
    noise takes over above ~100 kHz.
 
@@ -202,6 +203,15 @@ Choose a reception model
 
 Match the receiver model to the question your simulation asks:
 
+.. figure:: maritime/acoustic-model-selection.svg
+   :width: 100%
+   :align: center
+   :alt: Two-column selection diagram pairing analytical, imported stationary, and mobile/BELLHOP channel models with dimensional threshold, fixed modem timing, and sampled PER reception models.
+
+   How ARDORA composes underwater acoustic experiments: pick a channel model
+   for gain, delay, and noise (left), then pair it with the reception model
+   that matches your study's fidelity needs (right).
+
 * **Sensitivity and interference studies:** Use the dimensional threshold
   receiver (``AcousticThreshold``). Before tuning SNIR thresholds, verify that
   the transmitted signal band actually overlaps the receiver's listening band.
@@ -244,8 +254,8 @@ in meters.
    \quad\Longleftrightarrow\quad
    L_{\text{ext,dB}}(d) = 10\log_{10}\!\left(e^{c d}\right) \approx 4.343\,c\,d
 
-Try two values at 10 m. With :math:`c = 0.15\text{ m}^{-1}`,
-extinction costs about 6.5 dB. With :math:`c = 1.2\text{ m}^{-1}`,
+Try two values at 10 m. With c = 0.15 m⁻¹,
+extinction costs about 6.5 dB. With c = 1.2 m⁻¹,
 it costs about 52.1 dB. These examples isolate water clarity. They
 exclude the effect of beam spread and receiver orientation.
 
@@ -269,7 +279,7 @@ of radius :math:`r = d\tan\theta` in the plane perpendicular to the beam.
    receiver aperture must lie inside the transmitter's beam cone, and the
    arriving ray must fall within the receiver's field-of-view (FoV) cone.
 
-At :math:`d = 10\text{ m}` with a half-angle of :math:`\theta = 20^\circ`, the
+At d = 10 m with a half-angle of θ = 20°, the
 beam radius is :math:`10 \tan 20^\circ \approx 3.64\text{ m}`. A receiver
 offset by 5 m sideways falls completely outside the cone—no amount of extra
 transmit power can rescue a missed alignment. Once both orientations align,
@@ -292,7 +302,7 @@ in ``examples/underwateroptical``, or compare the matched ``OpticalBearer`` and
 Depth-dependent sound speed, ocean currents, and Doppler
 --------------------------------------------------------
 
-Beyond constant :math:`1500\text{ m/s}` propagation, ARDORA provides three opt-in
+Beyond constant 1500 m/s propagation, ARDORA provides three opt-in
 environmental refinements for mobile underwater missions:
 
 - **Sound-speed profiles** (:ned:`AcousticSspPropagation`): Set
@@ -328,7 +338,7 @@ or run the :doc:`AUV Data-Mule Swarm showcase </showcases/maritimeswarm/doc/inde
 .. tip:: Rule of Thumb — Choosing Acoustic vs. Optical Bearers
 
    Use **blue-green optics** (:ned:`OpticalInterface`) whenever an AUV or sensor
-   can close to within 5–30 m in clear water (:math:`c \le 0.15\text{ m}^{-1}`)
+   can close to within 5–30 m in clear water (c ≤ 0.15 m⁻¹)
    with aligned beams—it delivers megabit rates at less than half the sensor
    energy per observation. Fall back to **acoustics** (:ned:`AcousticInterface`)
    for omnidirectional coverage, turbid coastal water, or ranges beyond ~50 m,

@@ -176,7 +176,7 @@ Underwater Multi-Hop Routing
      - Highest delivery baseline; highest redundant transmissions and energy cost.
    * - :ned:`UnderwaterDbr` (DBR)
      - Depth progress toward the surface (holding time inversely proportional to depth gain).
-     - Own depth (:math:`z`) only — no 3D localization needed.
+     - Own depth (z) only — no 3D localization needed.
      - Simple and resilient for bottom-to-surface collection; cannot route horizontally.
    * - :ned:`UnderwaterVbf` (VBF)
      - Virtual routing pipe from source to sink using a desirableness factor.
@@ -289,8 +289,8 @@ Units & Coordinate Conventions
   rounding drift.
 - **Depth & local 3D coordinates (ENU / depth-down):** In the local Cartesian
   frame used by ARDORA's underwater scenarios and :ned:`MaritimeOsgVisualizer`, the sea
-  surface sits at :math:`z = 0\text{ m}` (or ``surfaceZ``) and submerged nodes
-  have **negative** :math:`z` coordinates (e.g., :math:`z = -15\text{ m}` is
+  surface sits at z = 0 m (or ``surfaceZ``) and submerged nodes
+  have **negative** z coordinates (e.g., z = -15 m is
   15 m deep).
 - **Global coordinates (WGS84 / ECEF):** :ned:`VdesOsgVisualizer` and LEO
   :ned:`VdeSatMac` constellation scenarios map geographic latitude/longitude and
@@ -304,6 +304,6 @@ Units & Coordinate Conventions
   dB re 1 µPa²/Hz are converted to ``WpHz`` via the seawater acoustic impedance
   reference :math:`P_{\text{ref}} = 10^{-12} / (1025 \times 1500)\text{ W/Hz}`.
 - **Optical extinction coefficient (``per_m``):** Beer-Lambert attenuation
-  :math:`e^{-c d}` uses ``extinctionCoefficient`` :math:`c` in :math:`\text{m}^{-1}`
+  :math:`e^{-c d}` uses ``extinctionCoefficient`` :math:`c` in m⁻¹
   (typical values: ~0.05 /m in pure open-ocean water, ~0.10–0.15 /m in clear
   ocean, ~0.30–0.50 /m in coastal water, >1.0 /m in turbid harbor water).

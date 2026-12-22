@@ -58,7 +58,7 @@ and lifetime :math:`L`, which fix a single network-wide expiration deadline:
    t_{\text{exp}} = t_{\text{create}} + L
 
 With creation at :math:`t_{\text{create}} = 1\text{ s}` and a lifetime of
-:math:`L = 15\text{ s}`, the last valid tick everywhere in the network is 16 s;
+L = 15 s, the last valid tick everywhere in the network is 16 s;
 at 16.001 s the bundle's age first exceeds its lifetime. When the relay
 receives its copy at 5 s, roughly 11 s of validity remain, so a second contact
 opening at 25 s arrives too late regardless of how fast the physical link is.
@@ -66,7 +66,7 @@ opening at 25 s arrives too late regardless of how fast the physical link is.
 **Account for the last millisecond.** While the contact scheduler tracks a
 59-byte encoded bundle, the wire also carries 28 bytes of UDP and IPv4 headers
 plus 7 bytes of PPP framing—94 bytes in total. At a link rate of
-:math:`R = 1\text{ Mbit/s}` with :math:`t_{\text{prop}} = 1\text{ ms}` of
+R = 1 Mbit/s with :math:`t_{\text{prop}} = 1\text{ ms}` of
 propagation delay, the hop latency is:
 
 .. math::
@@ -89,7 +89,7 @@ maps that bundle to a specific UDP peer.
 
 .. figure:: media/qtenv-dtncollection.png
    :align: center
-   :width: 580px
+   :width: 82%
    :alt: Qtenv view of the DtnCollection network showing sensor, relay, receiver, and configurator connected by wired PPP links.
 
    The :ned:`DtnCollection` topology in Qtenv. Both wired PPP links remain in

@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -553,13 +563,13 @@ timing, and channel separation govern AIS reception by placing a dual-channel
 shore monitor opposite one or two stationary base stations. Using identical
 traffic and propagation geometry, you compare INET’s default power-threshold
 receiver against the calibrated packet-level GMSK receiver.</p>
-<div class="graphviz"><object data="../../../../_images/graphviz-262e66d86fd4578e8938cf3d86b4daa44adfa7f6.svg" type="image/svg+xml" class="graphviz">
+<div class="graphviz"><object data="../../../../_images/graphviz-31dd02a7a89a98feecd57f880d0780f93bd6fa51.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">digraph ais_phy {
     rankdir=LR;
     graph [bgcolor=&quot;#f5f9fb&quot;, pad=0.25];
-    node [shape=box, style=&quot;rounded,filled&quot;, fontname=&quot;DejaVu Sans&quot;, fontsize=13,
+    node [shape=box, style=&quot;rounded,filled&quot;, fontname=&quot;Inter, Lato, Noto Sans, sans-serif&quot;, fontsize=13,
           color=&quot;#00756f&quot;, fillcolor=&quot;#cfede8&quot;, fontcolor=&quot;#12334c&quot;, margin=&quot;0.18,0.12&quot;];
-    edge [fontname=&quot;DejaVu Sans&quot;, fontsize=12, color=&quot;#2856a1&quot;, fontcolor=&quot;#12334c&quot;,
+    edge [fontname=&quot;Inter, Lato, Noto Sans, sans-serif&quot;, fontsize=12, color=&quot;#2856a1&quot;, fontcolor=&quot;#12334c&quot;,
           penwidth=1.8, arrowsize=0.8];
     source [label=&quot;Source\nMMSI 001234500&quot;];
     interferer [label=&quot;Interferer\nMMSI 001234501&quot;];
@@ -572,7 +582,7 @@ about 417 µs. The recording extends the run from 60 ms to 20.06 s to show
 repeated overlaps.</p>
 <section id="from-a-burst-to-a-decoding-decision">
 <h2>From a burst to a decoding decision<a class="headerlink" href="#from-a-burst-to-a-decoding-decision" title="Link to this heading">¶</a></h2>
-<p>Received radio power in dBm expresses power relative to <span class="math notranslate nohighlight">\(1\;\text{mW}\)</span>
+<p>Received radio power in dBm expresses power relative to 1 mW
 on a logarithmic scale, <span class="math notranslate nohighlight">\(P_{\text{mW}} = 10^{P_{\text{dBm}}/10}\)</span>, so a
 3 dB difference corresponds to roughly a factor of two in linear power. During
 a same-channel overlap, thermal noise <span class="math notranslate nohighlight">\(N\)</span> and interfering power
@@ -696,7 +706,7 @@ AIS 1 (161.975 MHz), arriving at the monitor at about −101 dBm (wanted) and
 two configurations. For the wanted burst at 9,600 bit/s, the 8-bit ramp-up
 lasts about 0.83 ms and the 24-bit training sequence occupies the next 2.50 ms.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/overlap1.svg"><img alt="Early interference covers training and overlaps 23.85 ms of the burst. Late interference covers just the last 4.27 ms." src="../../../../_images/overlap1.svg" style="width: 100%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../../_images/overlap1.svg"><img alt="Early interference covers training and overlaps 23.85 ms of the burst. Late interference covers just the last 4.27 ms." class="ardora-svg-light-surface" src="../../../../_images/overlap1.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Time is measured from the wanted burst’s arrival at the monitor. Blue marks
@@ -902,6 +912,6 @@ interferers.</p>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

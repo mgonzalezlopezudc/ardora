@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -568,7 +578,7 @@ conflicting reply and transmits its acknowledgment only after the next
 satellite grant—even though the 1,800-byte downlink was already delivered once
 at 127.992 s.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/exchange2.svg"><img alt="Shore to Ship 0, Terrestrial grant. Ship 0 to Shore, 300-byte upload. Satellite to Ship 1, 1,800-byte downlink. Ship 1 to Satellite, Acknowledgment." src="../../../../_images/exchange2.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/exchange2.svg"><img alt="Shore to Ship 0, Terrestrial grant. Ship 0 to Shore, 300-byte upload. Satellite to Ship 1, 1,800-byte downlink. Ship 1 to Satellite, Acknowledgment." src="../../../../_images/exchange2.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Two exchanges share an uplink resource. Ship 1 hears the terrestrial grant
@@ -588,7 +598,7 @@ does not create a conflict if the frequency bands are disjoint; a conflict
 arises only when a candidate satellite reply lands inside the same shared
 uplink band during the reserved window.</p>
 <p>Testing the first pair-C acknowledgment opportunity at 136.133 s makes the
-overlap concrete: it arrives <span class="math notranslate nohighlight">\(136.8 - 136.133 = 0.667\text{ s}\)</span> before
+overlap concrete: it arrives 136.8 − 136.133 = 0.667 s before
 the terrestrial allocation ends. Because ship 1 decoded the shore grant, its
 MAC keeps the transmitter silent rather than colliding with the terrestrial
 uplink. Whenever a reply seems delayed, check for a suppressed transmission at
@@ -643,7 +653,7 @@ opportunity.</p>
 segment at 127.992 s (27.992 s elapsed). Without an overlapping terrestrial
 grant, confirmation arrives at 136.261 s—8.269 s after delivery. With the
 overlapping grant, ship 1 skips 136.133 s and replies at the next opportunity,
-155.333 s; the difference <span class="math notranslate nohighlight">\(155.333 - 136.133 = 19.200\text{ s}\)</span> matches
+155.333 s; the difference 155.333 − 136.133 = 19.200 s matches
 the exact extra latency visible in the confirmation bars.</p>
 <p><strong>Test a competing explanation.</strong> If ship 1 had actually transmitted at
 136.133 s and lost the burst to interference at the satellite, the RF trace
@@ -803,7 +813,6 @@ acknowledgment opportunity marked in both runs.</span><a class="headerlink" href
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

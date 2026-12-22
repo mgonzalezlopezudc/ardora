@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -558,7 +568,7 @@ it and the radio sends the frame. Follow the
 <a class="reference internal" href="ch-maritime-radio.html"><span class="doc">Message 8 example</span></a> to see all three events
 and the receiver’s log.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/owners.svg"><img alt="The application passes a request to the MAC. The radio sends a frame to a peer. A local callback and a peer delivery are separate events." src="../../../_images/owners.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/owners.svg"><img alt="The application passes a request to the MAC. The radio sends a frame to a peer. A local callback and a peer delivery are separate events." src="../../../_images/owners.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">In a broadcast service, the sender can complete its local operation
@@ -669,11 +679,18 @@ with a different simulation message ID for the same reading.</p></li>
 This lets you measure how much time passed after the sender
 reported success.</p></li>
 </ul>
-<p>After building both release libraries, run these two protocol checks
-from the ARDORA root with the simulation environments loaded.</p>
+<p>Build INET and ARDORA with <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">MODE=debug</span></code> and load the simulation
+environments. From the ARDORA root, run these two protocol checks.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>tests/run-test<span class="w"> </span>tests/protocol/dtn/BundleTcpSession.test<span class="w"> </span>tests/protocol/janus/JanusPerReception.test
 </pre></div>
 </div>
+<p>The runner defaults to debug so that OMNeT++ evaluates <code class="docutils literal notranslate"><span class="pre">ASSERT</span></code>.
+Keep setup and state changes outside assertions. For example, insert a
+received frame into the observation map before checking whether the
+insertion succeeded. Otherwise a release build skips the insertion.
+For a result that must also hold in release, use an unconditional check
+such as throwing <code class="docutils literal notranslate"><span class="pre">cRuntimeError</span></code> on a mismatch. Run that comparison
+with <code class="docutils literal notranslate"><span class="pre">MODE=release</span> <span class="pre">tests/run-test</span></code> and matching release libraries.</p>
 <p>The runner executes two test files covering 25 scenarios. The JANUS
 file checks seven reception cases and the TCP convergence layer
 (TCPCL) file checks 18 session cases. Each scenario exercises a
@@ -764,6 +781,6 @@ lifetime remains valid until the next millisecond. See
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

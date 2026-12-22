@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -554,7 +564,7 @@ systematically tightens receiver segment limits, transfer size limits,
 timeliness budgets, and finally splits one application record across multiple
 bundles.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/tcpcl.svg"><img alt="One 59-byte bundle can cross a session in a single segment or in four segments of 19, 19, 19 and 2 bytes. A separate example fragments five application bytes into three bundles." src="../../../../_images/tcpcl.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../../_images/tcpcl.svg"><img alt="One 59-byte bundle can cross a session in a single segment or in four segments of 19, 19, 19 and 2 bytes. A separate example fragments five application bytes into three bundles." src="../../../../_images/tcpcl.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The top two rows count encoded bundle bytes inside TCPCLv4 segments; the
@@ -623,7 +633,7 @@ segments (57 bytes) followed by a final 2-byte segment—and recording
 at a time, TCPCLv4 framing cleanly reconstructs the 19-byte segments regardless
 of how the stream reads align.</p>
 <p>By contrast, <strong>case 5</strong> restricts the <strong>Transfer MRU</strong> to
-<span class="math notranslate nohighlight">\(M_{\text{xfer}} = 58\text{ B}\)</span>. Because <span class="math notranslate nohighlight">\(S = 59 &gt; 58\)</span>, no amount of
+<span class="math notranslate nohighlight">\(M_{\text{xfer}} = 58\text{ B}\)</span>. Because S = 59 &gt; 58, no amount of
 segmentation can make the bundle eligible; the sender records zero sent
 segments. In <strong>case 2</strong>, the transfer is permitted on the wire, but the
 receiving bundle agent has only 1 byte of storage—causing a rejected transfer
@@ -741,6 +751,6 @@ header expansion at an intermediate relay can trip a downstream size boundary.</
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

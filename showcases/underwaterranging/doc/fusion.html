@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -551,7 +561,7 @@ intermittent acoustic fixes? Over 40 s, adding range and pressure observations t
 displacement estimates cut the mean 3D error from 5.995 to 0.475 m, measured as root
 mean square error (RMSE).</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../_images/survey-scenario.svg"><img alt="The vehicle ranges to three shallow anchors and a deeper fourth anchor." src="../../../_images/survey-scenario.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/survey-scenario.svg"><img alt="The vehicle ranges to three shallow anchors and a deeper fourth anchor." src="../../../_images/survey-scenario.svg" style="width: 756px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The vehicle ranges to three shallow anchors and a deeper fourth anchor. Schematic, not to scale.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
@@ -567,7 +577,7 @@ range bias, then corrects the prediction using depth and individual ranges.</p>
 <section id="what-changed">
 <h2>What changed<a class="headerlink" href="#what-changed" title="Link to this heading">¶</a></h2>
 <figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/fusion-comparison.svg"><img alt="Mean position RMSE (m), DeadReckoning 5.995, MotionDepth 5.386, RangeDepth 1.262, Fused 0.475, Outage 0.700." src="../../../_images/fusion-comparison.svg" style="width: 100%;" />
+<a class="reference internal image-reference" href="../../../_images/fusion-comparison.svg"><img alt="Mean position RMSE (m), DeadReckoning 5.995, MotionDepth 5.386, RangeDepth 1.262, Fused 0.475, Outage 0.700." src="../../../_images/fusion-comparison.svg" style="width: 756px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Three runs per configuration, using seeds 0, 1 and 2. Values are means of the per-run results.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
@@ -580,7 +590,7 @@ run, including recovery.</p>
 inconsistent with the prediction gave 0.655 m versus 6.767 m without rejection. That
 comparison depends on the assumed noise and bias model.</p>
 <figure class="align-default" id="id3">
-<a class="reference internal image-reference" href="../../../_images/fusion-outage.svg"><img alt="Position error and twice the filter uncertainty rise while the anchors are off and fall after ranging resumes." src="../../../_images/fusion-outage.svg" style="width: 100%;" />
+<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/fusion-outage.svg"><img alt="Position error and twice the filter uncertainty rise while the anchors are off and fall after ranging resumes." class="ardora-svg-light-surface" src="../../../_images/fusion-outage.svg" style="width: 598px;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">Outage</span></code>, seed 0. The dashed curve shows twice the square root of
@@ -742,6 +752,6 @@ sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/[[:blan
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

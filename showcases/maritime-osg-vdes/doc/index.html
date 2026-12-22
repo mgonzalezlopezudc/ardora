@@ -13,7 +13,7 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
     <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
     
     
 
@@ -53,6 +53,10 @@
   try {
     if (localStorage.getItem("ardora-sidebar") === "hidden") {
       document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
     }
   } catch (e) {}
 </script>
@@ -402,6 +406,12 @@
       </div>
       
     </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
   </aside>
 
   <div class="main">
@@ -551,7 +561,7 @@ three radios physically overhear a frame addressed to just one ship? At sunset,
 follow <strong>Aurora</strong>, <strong>Meridian</strong>, and <strong>Vega</strong> past the coastal lighthouse at
 <strong>North Light</strong> as the fleet shares a VHF Data Exchange System (VDES) radio
 medium across five filtered 3D views of the same two minutes of traffic.</p>
-<p>Unlike underwater acoustics—where sound crawls at <span class="math notranslate nohighlight">\(1500\text{ m/s}\)</span>—VHF
+<p>Unlike underwater acoustics—where sound crawls at 1500 m/s—VHF
 radio waves cross a coastal harbor at <span class="math notranslate nohighlight">\(c \approx 3 \times 10^8\text{ m/s}\)</span>
 in microseconds (<span class="math notranslate nohighlight">\(\tau = d / c \sim 10^{-5}\text{ s}\)</span>). Instead of slow
 expanding wavefronts, the visual story above the water is dominated by shared
@@ -810,6 +820,6 @@ the radio signal to the OpenSceneGraph scene graph.</p>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
     </body>
 </html>

@@ -24,7 +24,7 @@ the receiver tells us the path gain (or equivalently, the transmission loss).
 Because these are independent link attributes, a channel replay file can vary
 either one over time even when both endpoints remain completely stationary.
 
-Along a straight 150 m path at a sound speed of :math:`c = 1{,}500\text{ m/s}`,
+Along a straight 150 m path at a sound speed of c = 1,500 m/s,
 the direct propagation delay is
 
 .. math::
@@ -67,8 +67,8 @@ gives a transparent baseline whose delay and loss can be verified by hand.
 The test network connects a packet source to a transmitting radio and pairs a
 receiving radio with a passive sink. Packets depart at 1, 6, and 11 s. Both
 configurations transmit at :math:`P_{\mathrm{tx}} = 1\,\mu\text{W}` against
-:math:`N = 1\text{ pW}` of in-band background noise, with no competing
-transmissions (:math:`I = 0`). Isolating the link in this way makes it possible
+N = 1 pW of in-band background noise, with no competing
+transmissions (I = 0). Isolating the link in this way makes it possible
 to invert the recorded minimum SNIR directly into an observed power gain.
 
 .. literalinclude:: ../omnetpp.ini
@@ -94,9 +94,9 @@ Solving for :math:`G` gives
 
    G = \mathrm{SNIR} \cdot \frac{N}{P_{\mathrm{tx}}} = \mathrm{SNIR} \times 10^{-6}
 
-for the configured :math:`1\,\mu\text{W}` transmitter and :math:`1\text{ pW}`
+for the configured 1 µW transmitter and 1 pW
 noise floor. A linear SNIR of 90, for instance, corresponds to a gain of
-:math:`G = 0.000090` and a transmission loss of roughly 40.46 dB; halving that
+G = 0.000090 and a transmission loss of roughly 40.46 dB; halving that
 ratio shifts the loss marker upward by about 3 dB.
 
 To verify a replay recording end to end, pair each transmission start with its

@@ -9,7 +9,7 @@
 #include "inet/common/SimpleModule.h"
 #include "inet/common/Simsignals_m.h"
 #include "ardora/linklayer/janus/JanusBackgroundEstimator.h"
-#include "ardora/linklayer/janus/JanusHeader_m.h"
+#include "ardora/linklayer/janus/JanusIntervals.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "inet/queueing/common/PassivePacketSourceRef.h"
 #include "inet/queueing/contract/IActivePacketSink.h"
@@ -35,15 +35,12 @@ class INET_API JanusMac : public SimpleModule, public queueing::IActivePacketSin
     using cListener::receiveSignal;
 
     enum Phase { IDLE, ACQUIRING, INITIAL_OBSERVATION, WAITING_FOR_IDLE, CONTENTION, REPEAT_OBSERVATION, TRANSMITTING };
-    struct OccupiedInterval {
-        simtime_t begin;
-        simtime_t end;
-    };
     struct SingleRepeat {
         uint64_t id;
         uint64_t observation;
         int classUserId;
         int applicationType;
+        JanusSchedule schedule;
         simtime_t dispatchTime;
         std::optional<simtime_t> departure;
     };
@@ -72,7 +69,7 @@ class INET_API JanusMac : public SimpleModule, public queueing::IActivePacketSin
     int contentionCount = 1;
     bool slotBusy = false;
     std::optional<simtime_t> lastBusyEnd;
-    std::vector<OccupiedInterval> occupiedIntervals;
+    std::vector<JanusOccupiedInterval> occupiedIntervals;
     simtime_t windowDuration;
     simtime_t baselineDuration;
     double busyThreshold = 0;

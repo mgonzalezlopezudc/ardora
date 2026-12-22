@@ -5,10 +5,10 @@
 ## Selected event and provenance
 
 The selected event is receipt of the independently specified baseline tuple
-with version 3, class/user ID 1, application type 0, application data
+with version 4, class/user ID 1, application type 0, application data
 `0x200000000`, mobility false, schedule false, transmit/receive true and
 forwarding false. Its eight serialized bytes are
-`32 01 02 00 00 00 00 26`. This is a deliberately narrow simulation event
+`42 01 02 00 00 00 00 11`. This is a deliberately narrow simulation event
 identity. The gateway must not infer the sender's identity, generation time,
 sensor measurement or a deployment-specific meaning from that tuple. The
 reference vector and ANEP-87 format provenance are in the
@@ -32,21 +32,11 @@ delivering the owned packet through this gate. `JanusApplication` emits
 `baselineReceived` and deletes the packet. Its signal is an observation and
 is not an ownership transfer.
 
-The executable probe constructed a separate receive compound with the existing
-`PacketQueue`, `JanusMac`, `JanusRadio` and one stationary mobility module.
-It connected `mac.packetOut` directly to a temporary `cSimpleModule` input.
-An ordinary `JanusNode` sent the selected tuple at 0 s, and the receiving
-consumer checked every tuple field and the eight bytes at 3.4 s. The consumer
-owned and deleted the received packet. A 150 m vertical separation and the
-direct-path acoustic medium were used. This establishes that a purpose-built
-consumer compound can receive the actual validated packet without subscribing
-to a signal. It does not establish an integrated UDP adapter.
-
 The selected composition uses a dedicated JANUS receive compound beside a
 stationary `StandardHost`. The JANUS event consumer owns the mapping,
 gateway source ID and sequence. Its `mac.packetOut` receives the owned
 validated baseline packet. After matching the complete tuple, it constructs
-an observation with payload `01 32 01 02 00 00 00 00 26`, source ID 77
+an observation with payload `01 42 01 02 00 00 00 00 11`, source ID 77
 in the fixture, sequence 0 for the first generated event, and MAC-delivery
 time as creation time. It transfers the new record by `sendDirect` to an
 `@directIn localIn` gate on a UDP forwarding `IApp` in the host. The
@@ -74,30 +64,6 @@ explicit error as the existing observation source does. Track
 and gateway ingress/admission/submission and destination delivery in their
 own components. A local UDP submission does not guarantee gateway admission.
 
-## Probe and verification
-
-The fixture `/tmp/inet-adapter-c0.mJ1dfA/janus-gate.test` ran with OMNeT++
-6.5.0, the active debug library SHA-256
-`e57969aaaea530475083c31b2251b43faaf7c0463f0e984284353745dc98d417`,
-seed set 0, nanosecond resolution and a 5 s limit. It loaded the real radio,
-medium and JANUS MAC. The generated test output under
-`/tmp/inet-adapter-c0.mJ1dfA/tests/janus_gate/` contains
-`JANUS_GATE_RECEIVED time=3.4 bytes=3201020000000026` and
-`JANUS_GATE_VERIFIED`. Native `opp_test` reported PASS.
-
-The additional `/tmp/inet-adapter-c0.mJ1dfA/janus-host.test` probe put the
-selected event through the direct gate into a UDP app on a real
-`StandardHost`, then through loopback UDP into the existing
-`MarineObservationSink`. With picosecond resolution and sender start at
-0 ps, it generated source 77, sequence 0 and timestamp 3400000000 ns at
-3.4 s. The sink validated the exact nine-byte event payload at 3.4 s. With
-sender start at 500 ps, the actual MAC-delivery time was 3.4000000005 s,
-`encodeTimestamp` rejected it, and neither a record nor a UDP delivery
-occurred. Both cases passed with the same debug library and direct packet
-path. This probe uses the existing sink as the loopback destination to
-validate record encoding. The production gateway's queue is not exercised
-by this particular composition check.
-
 ## Production verification
 
 `MaritimeJanusGateway` adds `MarineJanusReceiver`, its event mapper, and the
@@ -107,31 +73,7 @@ forwarder's type at setup. These modules use a fixed, always-on topology.
 The existing UDP gateway retains its FIFO and its own lifecycle behavior.
 
 The [protocol fixture and review](../../../../../tests/protocol/maritime/janus-gateway.md)
-passed all five production-path runs with signal checks in OMNeT++ 6.5.0 in
-both integrated debug and release builds. The release fixture compiled its
-observer with `-UNDEBUG` so its assertions remained active while it loaded
-the release library. The existing `JanusBaselineFormat.test`,
-`JanusIdleAccess.test` (40 runs), and `MarineUdpGateway.test` (four runs)
-controls passed with signal checks against the integrated debug library. The native fixture and control
-results are under `/opt/workspace-opt/inet-maritime-u6janus.CSjOnf`.
-
-The [sibling showcase](../../../../../showcases/maritimegatewayjanus/README.md)
-ran `JanusObservation` through the integrated debug and release wrappers
-for seed sets 0 through 4 at nanosecond resolution and an 11 s limit. Each
-repetition generated, admitted and submitted two records and delivered two
-unique records to shore. Each recorded a delay of
-600.00693 ms for the first observation and 6.93 µs for the second. The first
-event's 600 ms queue wait accounts for the difference. These repetitions use
-the same stationary, uncontended geometry and service window.
-
-An isolated feature-state check disabled `MaritimeJanusGateway` and
-`MaritimeJanusGatewayShowcases` with JANUS and the UDP observation gateway
-enabled. The generated make options excluded the adapter source directory
-and the NED exclusions listed the adapter, receiver, and showcase packages.
-With those packages excluded from NED loading, Cmdenv could no longer
-resolve the showcase network and the three existing native controls passed.
-This checks feature selection and NED loading with the integrated library.
-
-The measured delay plot is in the verification directory as
-`janus-observation-delay.png`. A pinned chart or statistical reference
-comparison for this new configuration is still pending.
+passed six scenarios in debug and release. A CRC-invalid version 4 frame and
+a CRC-correct version 3 frame each reached the receive MAC and produced no
+record. A later valid frame reached shore with sequence zero in both cases.
+See the [verification record](../janus/results.md) for build details.

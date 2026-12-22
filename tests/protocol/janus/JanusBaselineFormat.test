@@ -2,6 +2,8 @@
 Verify the JANUS baseline format through the packet serializer, filter, and printer.
 
 %includes:
+#include "JanusCheck.h"
+#include "JanusReference.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/PacketFilter.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -13,30 +15,42 @@ Verify the JANUS baseline format through the packet serializer, filter, and prin
 using namespace inet;
 using namespace inet::janus;
 
-const std::vector<uint8_t> expected = {0x32, 0x01, 0x02, 0, 0, 0, 0, 0x26};
+const auto& expected = janus_reference::baseline;
 Packet raw("Reference baseline", makeShared<BytesChunk>(expected));
 raw.addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
 auto header = decodeJanusHeader(raw);
-ASSERT(header && header->getVersion() == 3 && header->getClassUserId() == 1 &&
+JANUS_CHECK(header && header->getVersion() == 4 && header->getClassUserId() == 1 &&
        header->getApplicationType() == 0 && header->getApplicationData() == 0x200000000ULL);
-ASSERT(header->getTxRxFlag() && computeJanusCrc(*header) == header->getCrc());
-ASSERT(!decodeJanusSchedule(*header));
+JANUS_CHECK(header->getTxRxFlag() && computeJanusCrc(*header) == header->getCrc());
+JANUS_CHECK(!decodeJanusSchedule(*header));
+
+for (bool scheduled : {false, true}) {
+    const auto& bytes = scheduled ? janus_reference::announcement : janus_reference::followUp;
+    Packet example("Single repeat", makeShared<BytesChunk>(bytes));
+    auto fields = decodeJanusHeader(example);
+    JANUS_CHECK(fields && fields->getVersion() == 4 && fields->getScheduleFlag() == scheduled);
+    JANUS_CHECK(fields->getClassUserId() == 7 && fields->getApplicationType() == 1);
+    JANUS_CHECK(fields->getApplicationData() == ((scheduled ? 0x82ULL << 26 : 0) | 42));
+    JANUS_CHECK(computeJanusCrc(*fields) == bytes.back());
+}
 
 PacketFilter filter;
 filter.setExpression("janus.classUserId == 1");
-ASSERT(filter.matches(&raw));
+JANUS_CHECK(filter.matches(&raw));
 cMessagePrinter::Options options;
 options.enabledTags.insert("Show all info");
 auto printed = PacketPrinter().printPacketToString(&raw, &options, "%i");
-if (printed.find("Version 3, class 1, application 0") == std::string::npos)
+if (printed.find("Version 4, class 1, application 0") == std::string::npos)
     throw cRuntimeError("JANUS fields absent from printer output: %s", printed.c_str());
 
 auto announced = makeShared<JanusHeader>();
 announced->setScheduleFlag(true);
 announced->setApplicationData(84ULL << 26);
-ASSERT(decodeJanusSchedule(*announced)->interval == SimTime(10));
+auto reservation = decodeJanusSchedule(*announced);
+JANUS_CHECK(reservation && reservation->interval == SimTime(100160, SIMTIME_MS));
 announced->setApplicationData((128ULL + 35) << 26);
-ASSERT(decodeJanusSchedule(*announced)->interval == SimTime(10));
+auto repeat = decodeJanusSchedule(*announced);
+JANUS_CHECK(repeat && repeat->interval == SimTime(720));
 EV << "JANUS baseline inspection passed\n";
 
 %contains: stdout

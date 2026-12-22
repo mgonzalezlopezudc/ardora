@@ -1,13 +1,14 @@
 # JANUS feature map
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** JANUS-F-* · **Stands on:** [ANEP-87 catalog](../../standard/anep87-av1/catalog.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** JANUS-F-* · **Stands on:** [ANEP-87 catalog](../../standard/anep87-av2/catalog.md)
 
 | Feature | Level | Core statements |
 | --- | --- | --- |
-| JANUS-F-BASELINE | Mandatory, only path | ANEP87-AV1-BASELINE, ANEP87-AV1-CRC |
-| JANUS-F-TIMING | Mandatory at the selected baseline rate, only path | ANEP87-AV1-TIMING |
-| JANUS-F-CARGO | Optional, with reserved contiguous channel time | ANEP87-AV1-CARGO |
-| JANUS-F-ACCESS | Mandatory for ordinary transmissions | ANEP87-AV1-ESTIMATE, ANEP87-AV1-BUSY, ANEP87-AV1-BACKOFF |
-| JANUS-F-SHARED-BAND | Recommended for the initial band | ANEP87-AV1-GUARD |
-| JANUS-F-SCHEDULE | Optional announcements, mandatory busy treatment on decoding | ANEP87-AV1-SCHEDULE |
-| JANUS-F-EMERGENCY | Optional permission | ANEP87-AV1-EMERGENCY |
+| JANUS-F-BASELINE | Packet version 4, primary target | ANEP87-AV2-BASELINE, ANEP87-AV2-CRC |
+| JANUS-F-TIMING | Band A at the baseline chip rate | ANEP87-AV2-TIMING |
+| JANUS-F-WAKE | Optional precursor, recommended for reservations | ANEP87-AV2-WAKE |
+| JANUS-F-CARGO | Optional, with reserved contiguous channel time | ANEP87-AV2-CARGO |
+| JANUS-F-ACCESS | Mandatory for ordinary transmissions | ANEP87-AV2-ESTIMATE, ANEP87-AV2-BUSY, ANEP87-AV2-BACKOFF |
+| JANUS-F-SHARED-BAND | Recommended for Band A | ANEP87-AV2-GUARD |
+| JANUS-F-SCHEDULE | Version 4 announcements, busy treatment on decoding | ANEP87-AV2-SCHEDULE |
+| JANUS-F-EMERGENCY | Optional permission | ANEP87-AV2-EMERGENCY |

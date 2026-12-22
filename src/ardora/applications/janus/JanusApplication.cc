@@ -54,8 +54,8 @@ void JanusApplication::initialize(int stage)
                 throw cRuntimeError("A JANUS single-repeat observation must fit in 26 application-data bits");
             auto announcement = makeShared<JanusHeader>(*header);
             announcement->setScheduleFlag(true);
-            // Repeat selector and Annex C index 35 occupy the high eight bits.
-            announcement->setApplicationData(((0x80ULL + 35) << 26) | uint64_t(applicationData));
+            // Repeat selector and Annex C index 2 occupy the high eight bits.
+            announcement->setApplicationData(singleRepeatEncoding | uint64_t(applicationData));
             announcement->setCrc(computeJanusCrc(*announcement));
             announcement->markImmutable();
             repeatAnnouncement = announcement;
@@ -128,7 +128,10 @@ void JanusApplication::receiveExperimentFrame(const Packet& packet)
         // The zero-delay MAC-to-app connection delivers the announcement at
         // receive completion, the same origin used by JanusMac::recordOccupancy.
         const uint16_t id = data & UINT16_MAX;
-        reservations[id] = simTime() + decodeJanusSchedule(*header)->interval;
+        const auto schedule = decodeJanusSchedule(*header);
+        if (!schedule || schedule->interval > SimTime::getMaxTime() - simTime())
+            return;
+        reservations[id] = simTime() + schedule->interval;
         emit(experimentAnnouncementSignal, static_cast<intval_t>(id));
     }
     else if (header->getApplicationType() == experiment::cargo && !header->getScheduleFlag() && data <= UINT32_MAX) {

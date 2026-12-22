@@ -5,6 +5,9 @@ and announcement-only, marker loss and unannounced cargo controls.
 %extraargs: -r 0..8 --check-signals=true
 
 %file: observer.cc
+#include "inet/common/Simsignals.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "inet/common/INETDefs.h"
 
 using namespace inet;
@@ -21,8 +24,21 @@ class JanusWakeProbe : public cSimpleModule, public cListener
             throw cRuntimeError("Unexpected JANUS wake result in case %d at %s", scenario, simTime().str().c_str());
     }
 
+    int transmitted = 0;
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        auto header = janus::decodeJanusHeader(*tx->getPacket());
+        if (!header || header->getVersion() != 4 || header->getCrc() != janus::computeJanusCrc(*header))
+            throw cRuntimeError("Invalid transmitted JANUS baseline");
+        transmitted++;
+    }
+
     void initialize() override
     {
+        for (auto source : {"source"})
+            getParentModule()->getSubmodule(source)->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
         scenario = par("scenario");
         auto sink = getParentModule()->getSubmodule("sink");
         sink->subscribe("experimentWake", this);
@@ -55,6 +71,8 @@ class JanusWakeProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        if (transmitted != (scenario == 8 ? 1 : scenario == 7 ? 2 : 3))
+            throw cRuntimeError("Unexpected baseline count %d", transmitted);
         require(detections == (scenario != 1 && scenario != 2 && scenario != 8));
         require(misses == (scenario == 1 || scenario == 2));
         require(spurious == (scenario == 2 || scenario == 4 || scenario == 6));

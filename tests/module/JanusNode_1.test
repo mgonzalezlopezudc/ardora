@@ -3,7 +3,9 @@ Exercise two real JANUS nodes and their applications, queue, radio, and medium.
 The listener is 150 m above the transmitting sensor.
 
 %file: observer.cc
+#include "../protocol/janus/JanusCheck.h"
 #include "inet/common/Simsignals.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 
@@ -23,16 +25,20 @@ class JanusNodeObserver : public cSimpleModule, public cListener
 
     virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
     {
-        if (signal == transmissionStartedSignal)
+        if (signal == transmissionStartedSignal) {
+            auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+            auto header = decodeJanusHeader(*tx->getPacket());
+            JANUS_CHECK(header && header->getVersion() == 4);
             departures.push_back(simTime());
+        }
         else {
             auto packet = check_and_cast<const Packet *>(value);
             auto timing = packet->getTag<SignalTimeInd>();
-            ASSERT(timing->getStartTime() - departures.at(received) == SimTime(0.1));
-            ASSERT(timing->getEndTime() - timing->getStartTime() == SimTime(1.1));
-            ASSERT(timing->getEndTime() == simTime());
+            JANUS_CHECK(timing->getStartTime() - departures.at(received) == SimTime(0.1));
+            JANUS_CHECK(timing->getEndTime() - timing->getStartTime() == SimTime(1.1));
+            JANUS_CHECK(timing->getEndTime() == simTime());
             auto header = decodeJanusHeader(*packet);
-            ASSERT(header && header->getApplicationData() == 0x300000001ULL && !header->getScheduleFlag());
+            JANUS_CHECK(header && header->getVersion() == 4 && header->getApplicationData() == 0x300000001ULL && !header->getScheduleFlag());
             received++;
         }
     }
@@ -42,7 +48,7 @@ class JanusNodeObserver : public cSimpleModule, public cListener
     virtual void finish() override
     {
         const std::vector<simtime_t> expected = {SimTime(2.2), SimTime(7.2), SimTime(12.2)};
-        ASSERT(departures == expected && received == expected.size());
+        JANUS_CHECK(departures == expected && received == expected.size());
         EV << "JANUS node delivery and application cadence verified\n";
     }
 

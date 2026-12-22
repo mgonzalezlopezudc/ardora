@@ -5,6 +5,8 @@ shore sink. Independently exercise CRC, event selection, timestamp precision,
 and wired loss.
 
 %file: observer.cc
+#include "../janus/JanusRawTransmitter.h"
+#include "../janus/JanusCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/Simsignals_m.h"
@@ -17,7 +19,7 @@ using namespace inet::physicallayer;
 
 class JanusGatewayObserver : public cSimpleModule, public cListener
 {
-    enum Scenario { VALID_PAIR, UNSUPPORTED, BAD_CRC, SUBNANOSECOND, WIRED_LOSS };
+    enum Scenario { VALID_PAIR, UNSUPPORTED, BAD_CRC, SUBNANOSECOND, WIRED_LOSS, BAD_VERSION };
     cModule *sourceRadio = nullptr;
     cModule *crcRadio = nullptr;
     cModule *receiverMac = nullptr;
@@ -58,11 +60,11 @@ class JanusGatewayObserver : public cSimpleModule, public cListener
         // Field widths and event bytes are the committed fixture oracles.
         std::vector<uint8_t> expected{1, 0, 0, 0, 77};
         appendBigEndian(expected, index, 8);
-        auto expectedTimeNs = scenario == BAD_CRC || index == 1 ? 9400000000ULL : 3400000000ULL;
+        auto expectedTimeNs = (scenario == BAD_CRC || scenario == BAD_VERSION) || index == 1 ? 9400000000ULL : 3400000000ULL;
         appendBigEndian(expected, expectedTimeNs, 8);
-        const std::vector<uint8_t> trailer{0, 9, 0x01, 0x32, 0x01, 0x02, 0, 0, 0, 0, 0x26};
+        const std::vector<uint8_t> trailer{0, 9, 0x01, 0x42, 0x01, 0x02, 0, 0, 0, 0, 0x11};
         expected.insert(expected.end(), trailer.begin(), trailer.end());
-        ASSERT(packet.peekDataAsBytes()->getBytes() == expected);
+        JANUS_CHECK(packet.peekDataAsBytes()->getBytes() == expected);
     }
 
   protected:
@@ -97,7 +99,7 @@ class JanusGatewayObserver : public cSimpleModule, public cListener
         sink->subscribe(packetReceivedSignal, this);
         sink->subscribe("unique", this);
         sink->subscribe("observationDelay", this);
-        if (scenario == BAD_CRC) {
+        if ((scenario == BAD_CRC || scenario == BAD_VERSION)) {
             injectBadCrc = new cMessage("inject baseline with bad CRC");
             scheduleAt(SimTime(1100, SIMTIME_MS), injectBadCrc);
         }
@@ -113,13 +115,15 @@ class JanusGatewayObserver : public cSimpleModule, public cListener
             auto header = makeShared<JanusHeader>();
             header->setClassUserId(1);
             header->setApplicationData(0x200000000ULL);
-            header->setCrc(0x27);
+            if (scenario == BAD_VERSION)
+                header->setVersion(3);
+            header->setCrc(scenario == BAD_VERSION ? 0x26 : 0x10);
             auto packet = new Packet("JANUS fixture with bad CRC", header);
             packet->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
             send(packet, "crcOut");
         }
         else {
-            ASSERT(message == enableWiredLoss);
+            JANUS_CHECK(message == enableWiredLoss);
             getParentModule()->getSubmodule("buoy")->gate("ethg$o", 0)->getChannel()->par("ber").setDoubleValue(1.0);
         }
     }
@@ -128,20 +132,22 @@ class JanusGatewayObserver : public cSimpleModule, public cListener
     {
         if (signal == transmissionStartedSignal) {
             auto transmission = check_and_cast<const ITransmission *>(value);
-            ASSERT(transmission->getPacket()->getDataLength() == b(64));
+            JANUS_CHECK(transmission->getPacket()->getDataLength() == b(64));
             if (source == sourceRadio)
                 validTransmissions++;
             else {
-                ASSERT(source == crcRadio && scenario == BAD_CRC);
+                JANUS_CHECK(source == crcRadio && (scenario == BAD_CRC || scenario == BAD_VERSION));
                 crcTransmissions++;
             }
         }
         else if (source == receiverMac && signal == packetDroppedSignal) {
-            ASSERT(scenario == BAD_CRC && simTime() == SimTime(2300, SIMTIME_MS));
+            JANUS_CHECK((scenario == BAD_CRC || scenario == BAD_VERSION) && simTime() == SimTime(2300, SIMTIME_MS));
             auto packet = check_and_cast<Packet *>(value);
-            const std::vector<uint8_t> corrupt{0x32, 1, 2, 0, 0, 0, 0, 0x27};
-            ASSERT(!packet->hasBitError() && packet->peekDataAsBytes()->getBytes() == corrupt);
-            ASSERT(check_and_cast<PacketDropDetails *>(details)->getReason() == INCORRECTLY_RECEIVED);
+            const auto corrupt = scenario == BAD_VERSION ?
+                std::vector<uint8_t>{0x32, 1, 2, 0, 0, 0, 0, 0x26} :
+                std::vector<uint8_t>{0x42, 1, 2, 0, 0, 0, 0, 0x10};
+            JANUS_CHECK(!packet->hasBitError() && packet->peekDataAsBytes()->getBytes() == corrupt);
+            JANUS_CHECK(check_and_cast<PacketDropDetails *>(details)->getReason() == INCORRECTLY_RECEIVED);
             crcDrops++;
         }
         else if (source == mapper && signal == registerSignal("baselineReceived"))
@@ -190,7 +196,7 @@ class JanusGatewayObserver : public cSimpleModule, public cListener
 
     void receiveSignal(cComponent *source, simsignal_t signal, const SimTime& value, cObject *) override
     {
-        ASSERT(source == sink && signal == registerSignal("observationDelay"));
+        JANUS_CHECK(source == sink && signal == registerSignal("observationDelay"));
         observationDelays.push_back(value);
     }
 
@@ -202,30 +208,30 @@ class JanusGatewayObserver : public cSimpleModule, public cListener
         std::vector<simtime_t> expectedTimes{firstEvent};
         if (scenario == VALID_PAIR)
             expectedTimes.push_back(secondEvent);
-        else if (scenario == BAD_CRC)
+        else if ((scenario == BAD_CRC || scenario == BAD_VERSION))
             expectedTimes[0] = secondEvent;
         else if (scenario == SUBNANOSECOND)
             expectedTimes[0] += SimTime(500, SIMTIME_PS);
-        ASSERT(baselineTimes == expectedTimes);
-        ASSERT(validTransmissions == expectedTimes.size());
-        ASSERT(crcTransmissions == (scenario == BAD_CRC ? 1 : 0));
-        ASSERT(crcDrops == crcTransmissions);
-        ASSERT(unsupported == (scenario == UNSUPPORTED ? 1 : 0));
-        ASSERT(timeRejected == (scenario == SUBNANOSECOND ? 1 : 0));
+        JANUS_CHECK(baselineTimes == expectedTimes);
+        JANUS_CHECK(validTransmissions == expectedTimes.size());
+        JANUS_CHECK(crcTransmissions == ((scenario == BAD_CRC || scenario == BAD_VERSION) ? 1 : 0));
+        JANUS_CHECK(crcDrops == crcTransmissions);
+        JANUS_CHECK(unsupported == (scenario == UNSUPPORTED ? 1 : 0));
+        JANUS_CHECK(timeRejected == (scenario == SUBNANOSECOND ? 1 : 0));
         if (unsupported || timeRejected)
             expectedTimes.clear();
-        ASSERT(receivedTimes == expectedTimes);
-        ASSERT(generated == expectedTimes.size() && localSubmitted == generated);
-        ASSERT(ingress == generated && accepted == generated && submitted == generated);
+        JANUS_CHECK(receivedTimes == expectedTimes);
+        JANUS_CHECK(generated == expectedTimes.size() && localSubmitted == generated);
+        JANUS_CHECK(ingress == generated && accepted == generated && submitted == generated);
         if (scenario == VALID_PAIR)
             expectedTimes[0] = SimTime(4);
-        ASSERT(submittedTimes == expectedTimes);
-        ASSERT(wiredFrames == submitted);
-        ASSERT(unique == (scenario == WIRED_LOSS ? 0 : submitted));
-        ASSERT(deliveredTimes.size() == unique && observationDelays.size() == unique);
+        JANUS_CHECK(submittedTimes == expectedTimes);
+        JANUS_CHECK(wiredFrames == submitted);
+        JANUS_CHECK(unique == (scenario == WIRED_LOSS ? 0 : submitted));
+        JANUS_CHECK(deliveredTimes.size() == unique && observationDelays.size() == unique);
         for (size_t i = 0; i < deliveredTimes.size(); i++) {
-            ASSERT(deliveredTimes[i] > submittedTimes[i]);
-            ASSERT(observationDelays[i] == deliveredTimes[i] - baselineTimes[i]);
+            JANUS_CHECK(deliveredTimes[i] > submittedTimes[i]);
+            JANUS_CHECK(observationDelays[i] == deliveredTimes[i] - baselineTimes[i]);
         }
         EV << "JANUS observation gateway verified for scenario " << scenario << "\n";
     }
@@ -250,6 +256,13 @@ import ardora.node.janus.JanusNode;
 import ardora.node.maritimejanus.MarineJanusReceiver;
 import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import ardora.physicallayer.wireless.janus.JanusRadio;
+import ardora.physicallayer.wireless.janus.JanusTransmitter;
+
+module JanusRawTransmitter extends JanusTransmitter
+{
+    parameters:
+        @class(::JanusRawTransmitter);
+}
 
 simple JanusGatewayObserver
 {
@@ -287,10 +300,11 @@ network = MarineJanusGatewayFixture
 sim-time-limit = 11s
 simtime-resolution = ps
 seed-set = 0
-*.observer.scenario = ${case=0..4}
-*.sensor.app.startTime = ${start=0s,0s,6s,500ps,0s ! case}
-*.sensor.app.sendInterval = ${interval=6s,30s,30s,30s,30s ! case}
-*.sensor.app.classUserId = ${classUserId=1,2,1,1,1 ! case}
+*.crcRadio.transmitter.typename = "JanusRawTransmitter"
+*.observer.scenario = ${case=0..5}
+*.sensor.app.startTime = ${start=0s,0s,6s,500ps,0s,6s ! case}
+*.sensor.app.sendInterval = ${interval=6s,30s,30s,30s,30s,30s ! case}
+*.sensor.app.classUserId = ${classUserId=1,2,1,1,1,1 ! case}
 *.sensor.app.applicationData = 8589934592
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 1.1s
 *.radioMedium.backgroundNoise.power = -90dBm
@@ -327,7 +341,7 @@ seed-set = 0
 *.buoy.app[0].maxPayloadBytes = 9B
 *.buoy.app[0].queueCapacity = 1
 *.buoy.app[0].queueByteCapacity = 32B
-*.buoy.app[0].availability = ${availability="4s 11s","","","","" ! case}
+*.buoy.app[0].availability = ${availability="4s 11s","","","","","" ! case}
 *.buoy.app[1].typename = "MarineJanusUdpForwarder"
 *.buoy.app[1].localAddress = "127.0.0.1"
 *.buoy.app[1].localPort = 1000
@@ -337,7 +351,7 @@ seed-set = 0
 *.shore.app[0].localPort = 3000
 *.shore.app[0].maxPayloadBytes = 9B
 
-%extraargs: -r 0..4
+%extraargs: -r 0..5
 %contains: stdout
 JANUS observation gateway verified for scenario 0
 %contains: stdout
@@ -349,4 +363,6 @@ JANUS observation gateway verified for scenario 3
 %contains: stdout
 JANUS observation gateway verified for scenario 4
 %contains: stdout
-Run statistics: total 5, successful 5
+JANUS observation gateway verified for scenario 5
+%contains: stdout
+Run statistics: total 6, successful 6

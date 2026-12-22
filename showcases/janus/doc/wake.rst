@@ -30,7 +30,7 @@ spends **2.2 s** listening before transmission, **1.1 s** on the channel, and
 .. figure:: janus-wake-timeline.svg
    :width: 100%
    :align: center
-   :alt: Timeline of three JANUS frames completing at 3.4 s (marker), 6.7 s (announcement), and 10.0 s (0x1234), comparing the 3.491 s reservation window, 7 s WakeExchange hold, 4 s ShortWake cutoff, and 2.3 s BatteryLate startup delay.
+   :alt: Timeline of three JANUS frames completing at 3.4 s (marker), 6.7 s (announcement), and 10.0 s (0x1234), comparing the 3.36 s reservation window, 7 s WakeExchange hold, 4 s ShortWake cutoff, and 2.3 s BatteryLate startup delay.
 
    Timing of the three-frame exchange from the receiver's perspective. A frame
    decodes only if it fits completely inside a continuous ready/awake interval,
@@ -42,7 +42,7 @@ The sender's ``experimentRole`` is ``sender``. It sends once, using
 experiment. The synthetic user class is 255 with types 61, 62 and 63 for
 the marker, announcement and follow-up. These are private fixture choices.
 The marker carries the 16-bit ID. The announcement carries the same ID under
-reservation index 73. The follow-up places the ID above a 16-bit unsigned
+reservation index 18. The follow-up places the ID above a 16-bit unsigned
 ``experimentCargo``. Setting that parameter to -1 omits the follow-up.
 The sink accepts only a matching value completed before reservation expiry.
 Other traffic can delay access beyond the reservation and prevent delivery.

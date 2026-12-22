@@ -26,7 +26,7 @@ Run 6 sets the background power to zero. The initial estimate and comparison rem
 
 Run 7 starts the radio in off mode while a packet is already queued. Receive mode begins at 0.5 s, and the first complete acquisition ends with departure at 2.7 s.
 
-Run 8 transmits a valid ten-second reservation over a second JANUS radio. The local radio receives it at 1.1 s, placing the occupancy interval at 1.1–11.1 s. The receiver is disabled at 2.5 s and resumed at 2.6 s. At the first completed acquisition after the interruption, at 4.8 s, energy is idle but access remains busy because the reservation survives the reset. The queued packet cannot depart before the reservation and subsequent 1.1 s guard have elapsed; in this seeded run it departs at 13.4 s.
+Run 8 receives reservation 84 at 1.1 s. The receiver is disabled at 2.5 s and resumes at 2.6 s. At 4.8 s energy is idle but decoded occupancy survives the interruption. The reservation expires at 101.26 s. The queued packet must wait for release and the guard.
 
 The parent supports fixed background only and has no `adaptive` setting or estimate signal. The added mode supplies the measured acquisition and update path, and the fixed-mode control checks the existing behavior. The [unit fixture](../../unit/JanusBackgroundEstimation_1.test) separately checks strict threshold boundaries, zero background and the paired numerical responses.
 

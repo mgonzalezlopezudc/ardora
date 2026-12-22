@@ -28,7 +28,7 @@ The [U7–U16 follow-on programme](maritime-u7-u16.md) lists the ten proposed pa
 
 | Package | File | Dependencies / integration boundary |
 |---|---|---|
-| U1 | [JANUS completion](u1-janus.md) | Independent of U2–U6; uses baseline threshold PHY. Independently verify requirement groups; 2017-only extensions may proceed without revised edition. |
+| U1 | [JANUS completion](u1-janus.md) | The [packet version 4 migration](../done/janus-packet-version-4.md) switches the entire packet path together, including the U2 PER receiver and U6 gateway. |
 | U2 | [Acoustic PHY](u2-acoustic-phy.md) | Independent; shares JANUS PHY configuration with U1; merge after reconciling timing and reception contracts. |
 | U3 | [External channels](u3-channel-integration.md) | Offline adapter work independent; synthetic runtime uses existing equivalent-power convention; calibrated variant consumes U2 convention. |
 | U4 | [Acoustic networking](u4-acoustic-networking.md) | The U4-C0 runnable composition probe requires the existing direct-path medium and U2-T threshold receiver. U2 calibration is optional. |
@@ -67,7 +67,7 @@ Keep separate topic branches or worktrees (suggested names `inet-maritime-u1` th
 
 | Package | Implementation and evidence | Remaining dependency |
 |---|---|---|
-| U1 | [Adaptive sensing](../../doc/project/evidence/model/janus/estimator-design.md), [single-repeat sender service](../../tests/protocol/janus/scheduled-service.md) and [2017 subset examples](../../examples/janus/README.md). | [Cargo format and vectors](../../doc/project/evidence/model/janus/cargo-design.md), [2024 edition text](../../doc/project/evidence/model/janus/edition-comparison.md) and independently comparable estimator measurements |
+| U1 | [Adaptive sensing](../../doc/project/evidence/model/janus/estimator-design.md), [single-repeat sender service](../../tests/protocol/janus/scheduled-service.md), [JANUS examples](../../examples/janus/README.md) and [packet version 4 results](../../doc/project/evidence/model/janus/results.md). | [Cargo format and vectors](../../doc/project/evidence/model/janus/cargo-design.md) and independently comparable estimator measurements |
 | U2 | [Analytical link budget and noise](../../doc/project/evidence/model/acoustic/results.md), [generic PER receiver](../../doc/project/evidence/model/acoustic/per-receiver.md) and [synthetic JANUS PER binding](../../tests/protocol/janus/per-reception.md) | Independently matched calibration data |
 | U3 | [Normalized channel dataset and loader](../../doc/project/evidence/model/acoustic/channel-dataset-v1.md), [fixed-endpoint and frequency-resolved replay](../../doc/project/evidence/model/acoustic/imported-channel-runtime.md), [external-format qualification](../../doc/project/evidence/model/acoustic/external-channel-formats.md) and [Watermark diagnostics](../../doc/project/evidence/model/acoustic/measured-channel-diagnostic.md) | Measured replay needs absolute power and timing evidence. |
 | U4 | [CSMA](../../tests/protocol/acoustic/csma.md), [slotted ALOHA](../../tests/protocol/acoustic/slotted-access.md), [TDMA](../../tests/protocol/acoustic/tdma.md), [electrical energy](../../examples/acousticenergy/README.md) and [MAC load comparison](../../showcases/acousticnetwork/README.md) | The planned static access and energy fixtures passed the scoped [integration checks](../../doc/project/evidence/model/acoustic/integration-verification.md). |

@@ -20,8 +20,7 @@ needed even for zero residual. Adding frames within cycles cannot
 close this gap. These counts are feasibility bounds on the published
 schedule, not observed decode counts.
 
-The [local catalog](../../standard/anep87-av1/catalog.md) concerns
-Edition A Version 1. Reference 8 in the descriptor cites Version 2.
+Reference 8 in the descriptor cites [Edition A Version 2](../../standard/anep87-av2/catalog.md). The earlier [Version 1 catalog](../../standard/anep87-av1/catalog.md) records the historical test basis.
 The inventory yielded no verified transmitted bits, authorized
 edition comparison, paired receive statistics or independent holdout
 for this binding. No recordings or derived outputs are redistributed.

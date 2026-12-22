@@ -1,8 +1,8 @@
 # JANUS initial-band background estimator handoff
 
-> **Kind:** decision · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [JANUS 2017 source](../../protocol/janus/standards.md), [U1 plan](../../../../../plan/pending/u1-janus.md)
+> **Kind:** decision · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [JANUS source](../../protocol/janus/standards.md), [U1 plan](../../../../../plan/pending/u1-janus.md)
 
-The source is ANEP-87 Edition A Version 1, SHA-256 `df846a438cb21211ca2fa5beb63cf67ebf38c45920477a46cff9f9d05cd536fb`. Section 2.2.1 requires full-band observation immediately before a planned ordinary transmission for at least 352 chips, followed by a busy decision on a 16-chip observation exceeding the estimated background by more than 3 dB. The estimation method is open. The source recommends faster tracking during silence than during busy periods and states that very different false-alarm or missed-detection rates can affect compliance. The initial band uses a 6.25 ms chip, a 100 ms observation and a 2.2 s minimum acquisition. [ANEP-87 §2.2.1, PDF pp. 24–25](https://jedi-sec.us/downloads/MISC_PDF/ANEP-87%20EDA%20V1%20E.pdf#page=24)
+ANEP-87 Edition A Version 2 §2.2.1 (PDF pp. 26–27) requires full-band observation immediately before a planned ordinary transmission for at least 352 chips, followed by a busy decision on a 16-chip observation exceeding the estimated background by more than 3 dB. The estimation method is open. The source recommends faster tracking during silence than during busy periods and states that very different false-alarm or missed-detection rates can affect compliance. The initial band uses a 6.25 ms chip, a 100 ms observation and a 2.2 s minimum acquisition. [Estimation requirement](../../standard/anep87-av2/catalog.md#anep87-av2-estimate)
 
 ## Proposed calculation
 

@@ -78,6 +78,7 @@ snir_db,per
 100,0
 
 %file: fixture.cc
+#include "JanusCheck.h"
 #include <cmath>
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
@@ -184,7 +185,7 @@ class JanusPerProtocolProbe : public cSimpleModule, public cListener
 
     void expectUnavailable()
     {
-        ASSERT(wanted != nullptr);
+        JANUS_CHECK(wanted != nullptr);
         bool rejected = false;
         try {
             medium->isReceptionSuccessful(destinationRadio, wanted, IRadioSignal::SIGNAL_PART_WHOLE);
@@ -192,8 +193,8 @@ class JanusPerProtocolProbe : public cSimpleModule, public cListener
         catch (const cRuntimeError&) {
             rejected = true;
         }
-        ASSERT(rejected);
-        ASSERT(perRng->getNumbersDrawn() == initialDraws);
+        JANUS_CHECK(rejected);
+        JANUS_CHECK(perRng->getNumbersDrawn() == initialDraws);
     }
 
     void handleMessage(cMessage *message) override
@@ -216,19 +217,19 @@ class JanusPerProtocolProbe : public cSimpleModule, public cListener
     {
         if (signal == transmissionStartedSignal) {
             auto transmission = check_and_cast<const AcousticPerTransmission *>(value);
-            ASSERT(transmission->getPacket()->getDataLength() == b(64));
-            ASSERT(transmission->getPayloadLength() == b(64));
-            ASSERT(transmission->getProfileId() == "synthetic-janus-primary");
-            ASSERT(transmission->getPreambleDuration() == SimTime(0.2));
-            ASSERT(transmission->getHeaderDuration() == SIMTIME_ZERO);
-            ASSERT(transmission->getDataDuration() == SimTime(0.9));
-            ASSERT(transmission->getDuration() == SimTime(1.1));
+            JANUS_CHECK(transmission->getPacket()->getDataLength() == b(64));
+            JANUS_CHECK(transmission->getPayloadLength() == b(64));
+            JANUS_CHECK(transmission->getProfileId() == "synthetic-janus-primary");
+            JANUS_CHECK(transmission->getPreambleDuration() == SimTime(0.2));
+            JANUS_CHECK(transmission->getHeaderDuration() == SIMTIME_ZERO);
+            JANUS_CHECK(transmission->getDataDuration() == SimTime(0.9));
+            JANUS_CHECK(transmission->getDuration() == SimTime(1.1));
             if (source == destinationRadioModule) {
-                ASSERT(simTime() == SimTime(testCase == ABORTED ? 2.6 : 5.7));
+                JANUS_CHECK(simTime() == SimTime(testCase == ABORTED ? 2.6 : 5.7));
                 replies++;
             }
             else {
-                ASSERT(wanted == nullptr && simTime() == SimTime(2.2));
+                JANUS_CHECK(wanted == nullptr && simTime() == SimTime(2.2));
                 wanted = transmission;
             }
         }
@@ -251,17 +252,17 @@ class JanusPerProtocolProbe : public cSimpleModule, public cListener
                     expectUnavailable();
                 else {
                     for (int i = 0; i < 2; i++)
-                        ASSERT(medium->isReceptionSuccessful(destinationRadio, wanted, IRadioSignal::SIGNAL_PART_WHOLE) == !bitError);
+                        JANUS_CHECK(medium->isReceptionSuccessful(destinationRadio, wanted, IRadioSignal::SIGNAL_PART_WHOLE) == !bitError);
                 }
             }
         }
         else if (signal == packetDroppedSignal) {
             drops++;
-            ASSERT(check_and_cast<const Packet *>(value)->hasBitError());
-            ASSERT(check_and_cast<const PacketDropDetails *>(details)->getReason() == INCORRECTLY_RECEIVED);
+            JANUS_CHECK(check_and_cast<const Packet *>(value)->hasBitError());
+            JANUS_CHECK(check_and_cast<const PacketDropDetails *>(details)->getReason() == INCORRECTLY_RECEIVED);
         }
         else {
-            ASSERT(signal == registerSignal("baselineReceived"));
+            JANUS_CHECK(signal == registerSignal("baselineReceived"));
             deliveries++;
             verifyPacket(*check_and_cast<const Packet *>(value));
         }
@@ -269,34 +270,34 @@ class JanusPerProtocolProbe : public cSimpleModule, public cListener
 
     void verifyPacket(const Packet& packet) const
     {
-        ASSERT(packet.getDataLength() == b(64));
-        ASSERT(packet.getTag<PacketProtocolTag>()->getProtocol() == &janusProtocol);
+        JANUS_CHECK(packet.getDataLength() == b(64));
+        JANUS_CHECK(packet.getTag<PacketProtocolTag>()->getProtocol() == &janusProtocol);
         auto header = decodeJanusHeader(packet);
-        ASSERT(header && header->getVersion() == 3 && header->getScheduleFlag());
-        ASSERT(header->getCrc() == computeJanusCrc(*header));
+        JANUS_CHECK(header && header->getVersion() == 4 && header->getScheduleFlag());
+        JANUS_CHECK(header->getCrc() == computeJanusCrc(*header));
         auto timing = packet.getTag<SignalTimeInd>();
-        ASSERT(timing->getStartTime() == SimTime(2.3) && timing->getEndTime() == SimTime(3.4));
+        JANUS_CHECK(timing->getStartTime() == SimTime(2.3) && timing->getEndTime() == SimTime(3.4));
         auto error = packet.getTag<ErrorRateInd>();
         double expectedPer = testCase == HALF ? 0.5 : (testCase == ONE || testCase == LATE_INTERFERENCE ? 1 : 0);
-        ASSERT(error->getPacketErrorRate() == expectedPer);
-        ASSERT(std::isnan(error->getBitErrorRate()) && std::isnan(error->getSymbolErrorRate()));
+        JANUS_CHECK(error->getPacketErrorRate() == expectedPer);
+        JANUS_CHECK(std::isnan(error->getBitErrorRate()) && std::isnan(error->getSymbolErrorRate()));
         auto snir = packet.getTag<SnirInd>();
         if (testCase == CLEAR)
-            ASSERT(snir->getMinimumSnir() > 10);
+            JANUS_CHECK(snir->getMinimumSnir() > 10);
         if (testCase == LATE_INTERFERENCE)
-            ASSERT(snir->getMinimumSnir() < std::pow(10.0, 0.5));
+            JANUS_CHECK(snir->getMinimumSnir() < std::pow(10.0, 0.5));
     }
 
     using cListener::finish;
     void finish() override
     {
-        ASSERT(wanted != nullptr && arrivals == 1);
-        ASSERT(attempts == (testCase == PROFILE_MISMATCH ? 0 : 1));
-        ASSERT(received == (testCase == PROFILE_MISMATCH || testCase == ABORTED ? 0 : 1));
-        ASSERT(perRng->getNumbersDrawn() - initialDraws == (testCase == HALF ? 1 : 0));
-        ASSERT(bitError == (testCase == ONE || testCase == LATE_INTERFERENCE));
-        ASSERT(drops == (bitError ? 1 : 0) && deliveries == received - drops);
-        ASSERT(replies == (testCase == ONE || testCase == ABORTED ? 1 : 0));
+        JANUS_CHECK(wanted != nullptr && arrivals == 1);
+        JANUS_CHECK(attempts == (testCase == PROFILE_MISMATCH ? 0 : 1));
+        JANUS_CHECK(received == (testCase == PROFILE_MISMATCH || testCase == ABORTED ? 0 : 1));
+        JANUS_CHECK(perRng->getNumbersDrawn() - initialDraws == (testCase == HALF ? 1 : 0));
+        JANUS_CHECK(bitError == (testCase == ONE || testCase == LATE_INTERFERENCE));
+        JANUS_CHECK(drops == (bitError ? 1 : 0) && deliveries == received - drops);
+        JANUS_CHECK(replies == (testCase == ONE || testCase == ABORTED ? 1 : 0));
         EV << "JANUS PER case " << testCase << " verified: error " << bitError << ", delivery " << deliveries
            << ", draws " << perRng->getNumbersDrawn() - initialDraws << ", reply " << replies << "\n";
     }

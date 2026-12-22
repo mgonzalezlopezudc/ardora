@@ -37,15 +37,16 @@ fixture are observation points.
 |---|---|---|
 | 0 | Two supported packets from the ordinary JANUS sender, with the surface service window starting at 4 s | Receipts at 3.4 s and 9.4 s produce source 77 with sequences 0 and 1. The first is submitted at 4 s and the second at 9.4 s. The sink receives both full encoded records and measures delay from the actual receipt times. |
 | 1 | Ordinary sender sends class 2 with a valid CRC | The receive MAC delivers the packet and the mapper counts an unsupported event. Ingress, submission and shore delivery remain zero. |
-| 2 | A real JANUS radio sends the supported tuple with CRC byte `27`, followed by an ordinary valid packet | The receive MAC reports an integrity drop at 2.3 s despite a clean PHY packet. The mapper sees only the valid packet at 9.4 s, which arrives at shore with sequence 0. |
+| 2 | A test peer sends the supported tuple with CRC byte `0x10`, followed by an ordinary valid packet | The receive MAC reports an integrity drop at 2.3 s despite a clean PHY packet. The mapper sees only the valid packet at 9.4 s, which arrives at shore with sequence 0. |
 | 3 | The ordinary sender enqueues the supported event at 500 ps | Receipt occurs at 3.4000000005 s and increments the timestamp rejection count. The mapper emits no record and neither UDP hop submits one. |
 | 4 | An ordinary supported packet and a wired channel whose BER was set to 1 after initialization | The adapter submits locally, the gateway admits the record, and a real wired frame leaves the buoy. The shore sink records zero unique deliveries. |
+| 5 | A CRC-correct packet version 3 precedes the supported version 4 packet. | The MAC rejects the intact version 3 frame at 2.3 s. Only the valid record reaches shore with sequence 0. |
 
 The fixture uses seed set 0, picosecond scheduler resolution, a 150 m
 vertical separation and an 11 s limit. It compares test-built full wire
 bytes independently at admission, submission and delivery. It asserts the
 same packet identity across the observation transport and reuses the ordinary
-JANUS sender except for the deliberately malformed CRC stimulus.
+JANUS sender except for the CRC and version rejection controls.
 
 The stationary variant exercises one event identity and gateway-to-shore
 latency. Sender identity, original sender latency, cargo transfer and

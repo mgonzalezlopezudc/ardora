@@ -1,19 +1,19 @@
-# JANUS edition investigation
+# JANUS edition comparison
 
-> **Kind:** report · **Status:** partial · **Seal:** none · **Owns:** — · **Stands on:** [JANUS source record](../../protocol/janus/standards.md), [U1 plan](../../../../../plan/pending/u1-janus.md)
+> **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [JANUS source record](../../protocol/janus/standards.md), [U1 plan](../../../../../plan/pending/u1-janus.md)
 
-The permitted ANEP-87 Edition A Version 1 PDF was retrieved and matched the existing SHA-256 `df846a438cb21211ca2fa5beb63cf67ebf38c45920477a46cff9f9d05cd536fb`. Its initial-band, carrier-sensing, cargo and scheduling requirements remain the basis for the 2017-specific investigations. [ANEP-87 Edition A Version 1](https://jedi-sec.us/downloads/MISC_PDF/ANEP-87%20EDA%20V1%20E.pdf)
+**Edition A Version 2 governs new checks.** The earlier investigation could identify the release but could not inspect its text. The [source record](../../protocol/janus/standards.md) now identifies the complete 108-page publication. The 2024 promulgation letter on page 3 supersedes the 2017 publication. The comparison below uses the [historical statements](../../standard/anep87-av1/catalog.md), the archived 2024 text and existing fixtures. It does not claim a line-by-line comparison with a second PDF.
 
-A current defence standards catalogue identifies ANEP-87 Edition A Version 2 dated 27 February 2024. The NATO Standards Office record and a directly constructed public-document URL were inaccessible during this investigation. The public `janus-uw/standard` repository contains a README but no edition text. There is no verified Version 2 document hash or clause comparison in this record. [Ukrainian Ministry of Defence standards catalogue](https://mod.gov.ua/assets/Katalog_chinnih_standartiv_NATO_b8e0a9ec57.pdf) · [JANUS standard repository](https://github.com/janus-uw/standard)
+| Area | Finding | Effect on evidence |
+| --- | --- | --- |
+| Baseline | Table I on p. 17 assigns version 4. The captured 2017 vector starts with version 3. | Use version 3 only as a negative control. Exercise version 4 positively and independently recompute the CRC. |
+| Scheduling | Table I notes select Annexes B and C for version 4 and Annex E for version 3. | Repeat index 35 means 720 s for version 4 and 10 s for version 3. The version 4 sender uses index 2 for a 9 s repeat. |
+| Frequency and timing | Table III on p. 25 lists Bands A–E. Band A retains the 11,520 Hz center and 4,160 Hz bandwidth in the historical record. | The 1.1 s abstract baseline remains relevant. Other bands and waveforms need independent evidence. |
+| Access | Sections 2.2.1–3 on pp. 26–28 retain the sensing and guard durations used by the fixtures. The 2024 probability equation has disjoint branches ending before C = 8. | Use the printed 2024 equation. Retire the earlier inequality workaround for new checks. The coexistence reference is STANAG 1475. |
+| Applications | Annex A identifies classes and Annex D describes individual applications. Section 2.1.10 separately regulates cargo timing. | Revalidate each selected class and type against its own application record. A private wake exchange cannot establish a published cargo format. |
 
-The standards distributor lists a 108-page English PDF for purchase. The US ASSIST public record identifies the 2017 STANAG cover and requires a sign-in to view the document images. The 2024 clause comparison requires access to the actual edition. [Edition A Version 2 distributor listing](https://www.intertekinform.com/en-gb/standards/nato-anep-87-ed-a-ver-2-2024-737592_saig_nato_nato_3378714/) · [US ASSIST record](https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=284318)
+## Interval evidence
 
-CMRE reports that the revision added frequency bands and that the revised STANAG was released in 2024. The reports establish the existence of the release and the broad change in band coverage. The exact band edges, timings and compatibility rules still require the normative edition. [CMRE 2023 annual report, p. 31](https://www.cmre.nato.int/wp-content/uploads/2024/06/CMRE-AR-2023.pdf#page=31) · [CMRE 2025 annual report](https://www.cmre.nato.int/ar25/maritime-unmanned-systems-enablers/)
+The 2024 Annex B and C seconds columns agree with their respective equations for all 256 entries. The Annex C index 10 days column is inconsistent with its 33 s duration. Use seconds. At reservation index 127 the raised 4 on p. 37 is a footnote.
 
-| Comparison | Evidence status |
-|---|---|
-| Changes, unchanged requirements and new profiles | Version 2 normative text unavailable |
-| Initial band, timing, access, cargo and scheduling in Version 2 | Unverified |
-| Version 1 initial-band checks | Existing source and tests identify the applicable 2017 edition |
-
-Version 2 implementation and compatibility claims require the actual text and a source-grounded comparison. The reference toolkit revision `f9f63a3831fe4feb5ac28fbbb2d2ff127f2b5415` is a 2022 artifact and does not establish 2024 conformance. [Reference repository](https://github.com/janus-uw/reference/tree/f9f63a3831fe4feb5ac28fbbb2d2ff127f2b5415)
+The [coverage ledger](coverage.md) describes the version 4 checks. No compatibility mode is provided.

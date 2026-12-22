@@ -1,6 +1,8 @@
 # ANEP-87 Edition A Version 1 statements
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** ANEP87-AV1-* · **Stands on:** [Source and edition](../../protocol/janus/standards.md)
+> **Kind:** what · **Status:** historical · **Seal:** none · **Owns:** ANEP87-AV1-* · **Stands on:** [Source and edition](../../protocol/janus/standards.md)
+
+Historical record of the 2017 test basis. Use the [Edition A Version 2 catalog](../anep87-av2/catalog.md) for current packet version 4 claims.
 
 | Statement | Locator |
 | --- | --- |

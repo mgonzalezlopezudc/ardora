@@ -1,6 +1,10 @@
 # JANUS cargo investigation
 
-> **Kind:** report · **Status:** partial · **Seal:** none · **Owns:** — · **Stands on:** [2017 source](../../protocol/janus/standards.md), [U1 plan](../../../../../plan/pending/u1-janus.md)
+> **Kind:** report · **Status:** partial · **Seal:** none · **Owns:** — · **Stands on:** [JANUS source](../../protocol/janus/standards.md), [U1 plan](../../../../../plan/pending/u1-janus.md)
+
+The [current cargo requirement](../../standard/anep87-av2/catalog.md#anep87-av2-cargo) uses Edition A Version 2 §2.1.10. Annex D lists no class 16 application 0 format. A class assignment and a toolkit plugin alone cannot establish that format. For packet version 4, use the Annex B durations and verify sufficient time directly. The older shortest-duration interpretation below remains a research choice.
+
+## Historical design basis
 
 ANEP-87 Edition A Version 1 §2.1.10 specifies contiguous optional cargo and separate encoding and interleaving of baseline and cargo. Baseline bit 6 enables scheduling, bit 23 selects reservation with zero, and bits 24–30 select an Annex B time. The duration must be sufficient and non-excessive, but the clause does not quantify the excess. Section 2.1.5 recommends wake-up tones for reservation packets. The existing model exercises awake receivers and has no modeled wake-up signal. [ANEP-87, PDF pp. 18 and 22](https://jedi-sec.us/downloads/MISC_PDF/ANEP-87%20EDA%20V1%20E.pdf#page=22)
 

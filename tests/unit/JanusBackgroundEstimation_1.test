@@ -3,6 +3,7 @@ Check acquisition, threshold comparison, paired step responses and reset of
 the adaptive JANUS background estimate in linear in-band power.
 
 %includes:
+#include "../protocol/janus/JanusCheck.h"
 #include <cmath>
 #include <limits>
 #include "ardora/linklayer/janus/JanusBackgroundEstimator.h"
@@ -14,58 +15,58 @@ using namespace inet::janus;
 JanusBackgroundEstimator estimator;
 for (int i = 0; i < 21; i++) {
     const bool ready = estimator.addInitialSample(1);
-    ASSERT(!ready);
+    JANUS_CHECK(!ready);
 }
 bool ready = estimator.addInitialSample(1);
-ASSERT(ready);
-ASSERT(estimator.getEstimate() == 1);
+JANUS_CHECK(ready);
+JANUS_CHECK(estimator.getEstimate() == 1);
 double boundary = std::pow(10, 0.3);
-ASSERT(!estimator.isBusy(std::nextafter(boundary, 0)));
-ASSERT(!estimator.isBusy(boundary));
-ASSERT(estimator.isBusy(std::nextafter(boundary, INFINITY)));
+JANUS_CHECK(!estimator.isBusy(std::nextafter(boundary, 0)));
+JANUS_CHECK(!estimator.isBusy(boundary));
+JANUS_CHECK(estimator.isBusy(std::nextafter(boundary, INFINITY)));
 
-ASSERT(!estimator.isBusy(1.5));
+JANUS_CHECK(!estimator.isBusy(1.5));
 estimator.update(1.5, false);
-ASSERT(estimator.getEstimate() == 1.125);
+JANUS_CHECK(estimator.getEstimate() == 1.125);
 estimator.update(1.5, false);
-ASSERT(estimator.getEstimate() == 1.21875);
+JANUS_CHECK(estimator.getEstimate() == 1.21875);
 
 estimator.reset();
 for (int i = 0; i < 22; i++)
     estimator.addInitialSample(1);
-ASSERT(estimator.isBusy(3));
+JANUS_CHECK(estimator.isBusy(3));
 estimator.update(3, true);
-ASSERT(estimator.getEstimate() == 1.0625);
+JANUS_CHECK(estimator.getEstimate() == 1.0625);
 estimator.update(3, true);
-ASSERT(estimator.getEstimate() == 1.123046875);
+JANUS_CHECK(estimator.getEstimate() == 1.123046875);
 estimator.reset();
 ready = estimator.addInitialSample(0);
-ASSERT(!ready);
-ASSERT(estimator.getEstimate() == 0);
+JANUS_CHECK(!ready);
+JANUS_CHECK(estimator.getEstimate() == 0);
 for (int i = 1; i < 22; i++)
     estimator.addInitialSample(0);
-ASSERT(!estimator.isBusy(0));
-ASSERT(estimator.isBusy(1));
+JANUS_CHECK(!estimator.isBusy(0));
+JANUS_CHECK(estimator.isBusy(1));
 estimator.reset();
 for (int i = 0; i < 21; i++)
     estimator.addInitialSample(1);
 ready = estimator.addInitialSample(2);
-ASSERT(ready);
-ASSERT(std::abs(estimator.getEstimate() - 23.0 / 22) < 1e-14);
-ASSERT(!estimator.isBusy(2));
+JANUS_CHECK(ready);
+JANUS_CHECK(std::abs(estimator.getEstimate() - 23.0 / 22) < 1e-14);
+JANUS_CHECK(!estimator.isBusy(2));
 estimator.reset();
 for (int i = 0; i < 20; i++)
     estimator.addInitialSample(1);
 ready = estimator.addInitialSample(3);
-ASSERT(!ready);
+JANUS_CHECK(!ready);
 ready = estimator.addInitialSample(1);
-ASSERT(ready);
-ASSERT(std::abs(estimator.getEstimate() - 24.0 / 22) < 1e-14);
-ASSERT(estimator.isBusy(3) && !estimator.isBusy(1));
+JANUS_CHECK(ready);
+JANUS_CHECK(std::abs(estimator.getEstimate() - 24.0 / 22) < 1e-14);
+JANUS_CHECK(estimator.isBusy(3) && !estimator.isBusy(1));
 bool rejected = false;
 try { estimator.addInitialSample(std::numeric_limits<double>::quiet_NaN()); }
 catch (const cRuntimeError&) { rejected = true; }
-ASSERT(rejected);
+JANUS_CHECK(rejected);
 EV << "JANUS background estimator verified\n";
 
 %contains: stdout

@@ -4,6 +4,7 @@ Verify that delayed non-JANUS acoustic energy changes the production MAC
 busy windows and that an explicit zero-gain baseline does not deliver.
 
 %file: observer.cc
+#include "JanusCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
@@ -80,30 +81,30 @@ class JanusImportedObserver : public cSimpleModule, public cListener
             if (source != announcer && source != interferer)
                 return;
             auto arrival = medium->getArrival(receiver, transmission);
-            ASSERT(arrival->getStartTime() - transmission->getStartTime() == SimTime::parse("0.1"));
+            JANUS_CHECK(arrival->getStartTime() - transmission->getStartTime() == SimTime::parse("0.1"));
             if (source == announcer) {
                 wantedStart = arrival->getStartTime();
                 wantedEnd = arrival->getEndTime();
             }
             else {
-                ASSERT(arrival->getStartTime() == SimTime(1));
-                ASSERT(arrival->getEndTime() == SimTime::parse("1.1"));
+                JANUS_CHECK(arrival->getStartTime() == SimTime(1));
+                JANUS_CHECK(arrival->getEndTime() == SimTime::parse("1.1"));
             }
             sources++;
         }
         else {
             auto packet = check_and_cast<const Packet *>(value);
             auto times = packet->getTag<SignalTimeInd>();
-            ASSERT(wantedStart == times->getStartTime());
-            ASSERT(wantedEnd == times->getEndTime() && wantedEnd == simTime());
-            ASSERT(packet->peekAtFront<JanusHeader>()->getApplicationData() == 38);
+            JANUS_CHECK(wantedStart == times->getStartTime());
+            JANUS_CHECK(wantedEnd == times->getEndTime() && wantedEnd == simTime());
+            JANUS_CHECK(packet->peekAtFront<JanusHeader>()->getApplicationData() == 38);
             baselines++;
         }
     }
 
     virtual void receiveSignal(cComponent *, simsignal_t signal, bool busy, cObject *) override
     {
-        ASSERT(signal == energyBusySignal);
+        JANUS_CHECK(signal == energyBusySignal);
         observations++;
         if (busy && firstBusyEnd == SIMTIME_ZERO)
             firstBusyEnd = simTime();
@@ -113,14 +114,14 @@ class JanusImportedObserver : public cSimpleModule, public cListener
 
     virtual void finish() override
     {
-        ASSERT(sources == (scenario == 2 ? 2 : 1));
-        ASSERT(wantedStart == SimTime::parse("1.1"));
-        ASSERT(observations >= 22);
-        ASSERT(baselines == (scenario == 3 ? 0 : 1));
+        JANUS_CHECK(sources == (scenario == 2 ? 2 : 1));
+        JANUS_CHECK(wantedStart == SimTime::parse("1.1"));
+        JANUS_CHECK(observations >= 22);
+        JANUS_CHECK(baselines == (scenario == 3 ? 0 : 1));
         if (scenario == 3)
-            ASSERT(firstBusyEnd == SIMTIME_ZERO);
+            JANUS_CHECK(firstBusyEnd == SIMTIME_ZERO);
         else
-            ASSERT(firstBusyEnd == SimTime::parse(scenario == 2 ? "1.1" : "1.2"));
+            JANUS_CHECK(firstBusyEnd == SimTime::parse(scenario == 2 ? "1.1" : "1.2"));
         EV_INFO << "JANUS channel scenario " << scenario << " verified\n";
     }
 

@@ -1,10 +1,9 @@
 %description:
-Check the full order and values of the JANUS interval tables using the
-independently evaluated reference toolkit output at eight decimal places.
+Verify all ANEP-87 A v2 intervals, bit selection and exact time range edges.
 
 %includes:
-#include "inet/common/MemoryOutputStream.h"
-#include "inet/common/checksum/Checksum.h"
+#include "../protocol/janus/JanusReference.h"
+#include "../protocol/janus/JanusCheck.h"
 #include "ardora/linklayer/janus/JanusIntervals.h"
 
 %activity:
@@ -12,23 +11,46 @@ using namespace inet;
 using namespace inet::janus;
 
 JanusHeader header;
-ASSERT(!decodeJanusSchedule(header));
+header.setApplicationData((1ULL << 34) - 1);
+JANUS_CHECK(!decodeJanusSchedule(header));
 header.setScheduleFlag(true);
-MemoryOutputStream entries;
+for (int version = 0; version < 16; version++) {
+    header.setVersion(version);
+    JANUS_CHECK(decodeJanusSchedule(header).has_value() == (version == 4));
+}
+header.setVersion(4);
+const auto baseline = SimTime(1100, SIMTIME_MS);
+const auto tick = SimTime(1, SIMTIME_NS);
+const auto maximum = SimTime::getMaxTime();
 for (int repeat = 0; repeat < 2; repeat++) {
-    omnetpp::simtime_t previous = SIMTIME_ZERO;
+    const auto table = repeat ? janus_reference::repeatMilliseconds : janus_reference::reservationMilliseconds;
     for (int index = 0; index < 128; index++) {
-        header.setApplicationData((uint64_t(repeat * 128 + index) << 26) | 0x3FFFFFF);
+        const auto data = (uint64_t(repeat * 128 + index) << 26) | 0x3FFFFFF;
+        header.setApplicationData(data);
         auto schedule = decodeJanusSchedule(header);
-        ASSERT(schedule && schedule->repeat == bool(repeat) && schedule->index == index);
-        ASSERT(schedule->interval > previous);
-        entries.writeUint64Be((schedule->interval.raw() + 5) / 10);
-        previous = schedule->interval;
+        JANUS_CHECK(schedule && schedule->repeat == bool(repeat) && schedule->index == index);
+        JANUS_CHECK(header.getApplicationData() == data);
+        const auto expected = SimTime(table[index], SIMTIME_MS);
+        if (schedule->interval != expected)
+            throw cRuntimeError("repeat=%d index=%d expected %s observed %s", repeat, index,
+                                expected.str().c_str(), schedule->interval.str().c_str());
+        const auto end = maximum - expected;
+        auto slot = schedule->occupancy(end - baseline, end, baseline);
+        JANUS_CHECK(slot && slot->end == maximum);
+        JANUS_CHECK(slot->begin == (repeat ? maximum - baseline : end));
+        JANUS_CHECK(!schedule->occupancy(end - baseline + tick, end + tick, baseline));
+        const auto start = SimTime(1);
+        slot = schedule->occupancy(start, start + baseline, baseline);
+        JANUS_CHECK(slot && slot->begin == (repeat ? start + expected : start + baseline));
+        for (int offset = -1; offset <= 1; ++offset) {
+            auto finish = slot->begin + tick * offset;
+            auto begin = slot->end + tick * offset;
+            JANUS_CHECK(slot->overlaps(finish - baseline, finish) == (offset > 0));
+            JANUS_CHECK(slot->overlaps(begin, begin + baseline) == (offset < 0));
+        }
     }
 }
-const auto& data = entries.getData();
-ASSERT(crc32_iso_hdlc_bitwise(data.data(), data.size()) == 0xea698cb7);
-EV << "JANUS interval tables match the reference digest\n";
+EV << "JANUS checked 256 durations and boundaries\n";
 
 %inifile: omnetpp.ini
 [General]
@@ -36,4 +58,4 @@ network = Test
 simtime-resolution = ns
 
 %contains: stdout
-JANUS interval tables match the reference digest
+JANUS checked 256 durations and boundaries

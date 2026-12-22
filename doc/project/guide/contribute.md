@@ -43,8 +43,8 @@ and ARDORA in that order and use matching builds of both libraries.
 | `make check-models` | Checks literal parameters and signals against both NED trees and looks for ambient time and random calls |
 | `make check-manual` | Checks the manual and Sphinx references without generating API pages |
 | `make validation` | Runs six receiver comparisons described in the [research guide](../../src/researchers-guide/validation.rst) |
-| `MODE=debug tests/run-test tests/protocol/janus/JanusScheduledService.test` | Checks scheduling with assertions enabled across 24 runs |
-| `MODE=release tests/run-test tests/protocol/janus/JanusScheduledService.test` | Runs all 24 scenarios with explicit deadline checks in runs 1 and 6 |
+| `MODE=debug tests/run-test tests/protocol/janus/JanusScheduledService.test` | Checks all 27 scheduling scenarios with debug libraries |
+| `MODE=release tests/run-test tests/protocol/janus/JanusScheduledService.test` | Checks the same 27 scenarios with release libraries |
 | `make check` | Builds ARDORA and runs the three demonstration pairs |
 | `python3 tests/maritime/maritime.py select` | Lists native selections without executing them |
 | `make docs` | Rebuilds the manuals and API references, replacing `out/docs` |

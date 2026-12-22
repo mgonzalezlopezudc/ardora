@@ -1,0 +1,3 @@
+JANUS uses packet version 4
+
+JANUS nodes and the maritime gateway accept only packet version 4. Update external packet sources and CRC expectations. ANEP-87 Edition A Version 2 Annexes B and C define the interval indices. The optional single-repeat service now uses index 2 for a 9 second repeat. The private wake exchange uses reservation 18 for 3.36 seconds.

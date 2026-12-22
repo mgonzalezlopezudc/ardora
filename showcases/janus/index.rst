@@ -7,10 +7,10 @@ the start of transmission, the arrival of the first bit and the arrival
 of the last bit. The last two events are 1.1 s apart. Only then can
 the buoy check the frame for errors.
 
-JANUS (NATO ANEP-87 Edition A, Version 1) lets underwater devices
+JANUS (NATO ANEP-87 Edition A, Version 2) lets underwater devices
 exchange short messages in the 9.44–13.6 kHz band. In
 :doc:`doc/scheduling`, use the same three events to interpret a
-reservation for a repeat transmission 10 seconds later.
+reservation for a repeat transmission 9 seconds later.
 
 These showcases share the same :ned:`AcousticRadioMedium` and half-duplex
 :ned:`JanusNode` stack operating on the original JANUS band with 64-bit

@@ -55,7 +55,7 @@ void MarineJanusEventMapper::handleMessage(cMessage *message)
     emit(baselineReceivedSignal, packet.get());
     // The connected JanusMac has already checked protocol, packet integrity, version and CRC.
     auto header = janus::decodeJanusHeader(*packet);
-    if (header == nullptr || header->getVersion() != 3 || header->getMobilityFlag() ||
+    if (header == nullptr || header->getVersion() != janus::janusPacketVersion || header->getMobilityFlag() ||
         header->getScheduleFlag() || !header->getTxRxFlag() || header->getForwardingFlag() ||
         header->getClassUserId() != 1 || header->getApplicationType() != 0 ||
         header->getApplicationData() != 0x200000000ULL) {

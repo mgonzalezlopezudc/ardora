@@ -29,6 +29,9 @@ const ITransmission *JanusTransmitter::createTransmission(const IRadio *radio, c
     auto protocol = packet->findTag<PacketProtocolTag>();
     if (packet->getDataLength() != b(64) || protocol == nullptr || protocol->getProtocol() != &janus::janusProtocol)
         throw cRuntimeError("JANUS transmitter requires a tagged 64-bit baseline packet");
+    auto header = janus::decodeJanusHeader(*packet);
+    if (!header || header->getVersion() != janus::janusPacketVersion)
+        throw cRuntimeError("JANUS transmitter requires packet version %d", janus::janusPacketVersion);
     const auto mobility = radio->getAntenna()->getMobility();
     const auto position = mobility->getCurrentPosition();
     const auto orientation = mobility->getCurrentAngularPosition();

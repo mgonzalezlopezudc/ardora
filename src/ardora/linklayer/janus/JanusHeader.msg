@@ -5,10 +5,14 @@ import inet.common.packet.chunk.Chunk;
 
 namespace inet::janus;
 
+cplusplus {{
+inline constexpr uint8_t janusPacketVersion = 4;
+}}
+
 class JanusHeader extends FieldsChunk
 {
     chunkLength = b(64);
-    uint8_t version @bit(4) = 3;
+    uint8_t version @bit(4) = janusPacketVersion;
     bool mobilityFlag = false;
     bool scheduleFlag = false;
     bool txRxFlag = true;

@@ -5,6 +5,9 @@ by powering off the sink radio. Require a complete exchange after power returns.
 %extraargs: -r 0..2 --check-signals=true
 
 %file: observer.cc
+#include "inet/common/Simsignals.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 
 using namespace inet;
@@ -17,8 +20,21 @@ class InterruptedWakeProbe : public cSimpleModule, public cListener
     cMessage *power = nullptr;
     int wakes = 0, announcements = 0, deliveries = 0;
 
+    int transmitted = 0;
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        auto header = janus::decodeJanusHeader(*tx->getPacket());
+        if (!header || header->getVersion() != 4 || header->getCrc() != janus::computeJanusCrc(*header))
+            throw cRuntimeError("Invalid transmitted JANUS baseline");
+        transmitted++;
+    }
+
     void initialize() override
     {
+        for (auto source : {"first", "second"})
+            getParentModule()->getSubmodule(source)->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
         auto sink = getParentModule()->getSubmodule("sink");
         radio = check_and_cast<IRadio *>(sink->getSubmodule("radio"));
         power = new cMessage("toggle receiver");
@@ -66,6 +82,8 @@ class InterruptedWakeProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        if (transmitted != 6)
+            throw cRuntimeError("Unexpected baseline count %d", transmitted);
         if (wakes != 1 || announcements != 1 || deliveries != 1)
             throw cRuntimeError("Expected one complete exchange after restoring receiver power");
     }

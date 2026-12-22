@@ -5,16 +5,17 @@ An underwater vehicle needs to alert a buoy. How long must the channel
 stay clear for one short message, and when can another vehicle transmit?
 
 **JANUS** gives devices from different manufacturers a common way to
-announce their presence and send alerts. The baseline defined in NATO
-ANEP-87 (Edition A, Version 1) uses frequency-hopped binary frequency
-shift keying (FH-BFSK) in the 9.44–13.6 kHz band. To predict when the
+announce their presence and send alerts. NATO ANEP-87 (Edition A, Version 2)
+defines the current JANUS baseline. The example uses frequency-hopped
+binary frequency shift keying (FH-BFSK) in Band A, 9.44–13.6 kHz. To predict when the
 buoy can act on an alert, start with the duration of a complete frame.
 
 How JANUS structures frames and channel access
 ----------------------------------------------
 
-A JANUS baseline packet carries **64 logical bits** (56 payload bits plus an
-8-bit CRC) and occupies a fixed **1.100 s** on the acoustic channel:
+At the Band A baseline rate, a JANUS packet without wake-up tones or cargo
+carries **64 logical bits** (56 bits of fields plus an 8-bit CRC) and
+occupies **1.100 s** on the acoustic channel:
 
 * **0.200 s preamble** for detection and synchronization.
 * **0.900 s encoded data block** carrying 64 bits including the CRC.
@@ -29,10 +30,14 @@ on top of that 1.1 s frame:
 2. **2.2 s initial listen:** Before ordinary transmission, a sender listens for
    at least 2.2 seconds (two full baseline frame durations) and applies guard
    time and backoff contention whenever the channel is busy.
-3. **Repeat reservations:** A baseline packet can announce a scheduled repeat
-   occurring **10.0 s** after the announcement starts. Every node that decodes
-   the announcement marks that future interval locally busy—even though the
-   water is completely silent during the intervening seconds.
+3. **Repeat reservations:** A decoded announcement marks a future slot busy.
+   The channel can remain available between the announcement and the repeat.
+
+ARDORA sends and accepts **packet version 4** only. ANEP-87 Edition A
+Version 2 defines the packet layout in Table I. With scheduling enabled,
+Annex B specifies reservation durations and Annex C gives repeat intervals.
+The example uses repeat index 2 for a 9 s interval. Index 35 would schedule
+the next transmission 720 s later.
 
 .. figure:: maritime/janus-timeline.svg
    :width: 100%
@@ -125,7 +130,7 @@ Single-repeat reservations and emergency preemption
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Enabling ``singleRepeatService`` on an original-band sender with fixed
-background sensing grants one scheduled follow-up opportunity exactly **10.0 s**
+background sensing grants one scheduled follow-up opportunity exactly **9 s**
 after its baseline announcement starts. The reservation expires automatically
 if access is busy at that instant or if the matching follow-up frame is absent.
 If an **emergency** packet sits at the head of the FIFO queue while the radio
@@ -134,7 +139,7 @@ emergency queued *behind* another packet still waits its turn in FIFO order.
 
 In ``examples/janus``, run ``SingleRepeat`` with seed 0.
 ``announceSingleRepeat`` queues the announcement and its follow-up.
-The departures occur at 2.2 s and 12.2 s. Measure the 10 s gap from
+The departures occur at 2.2 s and 11.2 s. Measure the 9 s gap from
 the **start** of the announcement. Compare the radio events with
 ``channelPower``, ``energyBusy`` and ``accessBusy`` to explain a deferral.
 

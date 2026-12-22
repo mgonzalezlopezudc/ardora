@@ -14,6 +14,8 @@ def classify(source):
     # A success banner can follow disabled assertions. Count it only as output.
     assertions = len(re.findall(r"\bASSERT2?\s*\(", source))
     throws = len(re.findall(r"\bthrow\s+(?:omnetpp::)?cRuntimeError\s*\(", source))
+    # JanusCheck.h throws cRuntimeError in both debug and release builds.
+    throws += len(re.findall(r"\bJANUS_CHECK\s*\(", source))
     targets = set(re.findall(r"^%(?:not-)?contains(?:-regex)?:\s*([^\s]+)", source, re.M))
     checks = []
     if throws:

@@ -66,9 +66,9 @@ keeps both interferers and restores background noise. Its maximum was
 
 ## Strength of the evidence
 
-The [static inventory](fixtures.csv) finds assertion calls in 20 of 39
-unit, 47 of 84 module and 80 of 241 protocol fixtures. Among these 147
-files, 86 have only a standard-output match among the other checks
+The [static inventory](fixtures.csv) finds assertion calls in 16 of 39
+unit, 45 of 84 module and 73 of 241 protocol fixtures. Among these 134
+files, 79 have only a standard-output match among the other checks
 recognized by the scanner. Inspect the actual output and helper code
 before relying on release coverage. An exception can guard setup and
 a success banner can follow disabled assertions. Refresh the inventory

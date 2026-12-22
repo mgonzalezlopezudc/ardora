@@ -13,8 +13,8 @@ inline constexpr int userClass = 255;
 inline constexpr int wake = 61;
 inline constexpr int announcement = 62;
 inline constexpr int cargo = 63;
-// At 4160 Hz a fresh 2.2 s observation plus a 1.1 s baseline fits index 73.
-inline constexpr uint64_t reservation = 73ULL << 26;
+// At 4160 Hz a fresh 2.2 s observation plus a 1.1 s baseline fits Annex B index 18 (3.36 s).
+inline constexpr uint64_t reservation = 18ULL << 26;
 
 inline bool isWakeMarker(const JanusHeader& header)
 {

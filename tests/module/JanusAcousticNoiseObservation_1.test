@@ -3,6 +3,7 @@ Compare an ordinary pending JANUS frame under flat and analytical acoustic
 background. Check the actual channel-power and busy signals of the MAC.
 
 %file: probe.cc
+#include "../protocol/janus/JanusCheck.h"
 #include "inet/common/Simsignals.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 
@@ -31,23 +32,23 @@ class JanusAcousticNoiseProbe : public cSimpleModule, public cListener
 
     virtual void receiveSignal(cComponent *, simsignal_t id, double value, cObject *) override
     {
-        ASSERT(id == channelPower);
+        JANUS_CHECK(id == channelPower);
         if (observed == 0)
-            ASSERT(simTime() == SimTime(1.1));
+            JANUS_CHECK(simTime() == SimTime(1.1));
         const double expected = par("analytical").boolValue() ? 8.703815221511301e-11 : 1e-12;
-        ASSERT(std::abs(value / expected - 1) < 1e-8);
+        JANUS_CHECK(std::abs(value / expected - 1) < 1e-8);
         observed++;
     }
 
     virtual void receiveSignal(cComponent *, simsignal_t id, bool value, cObject *) override
     {
-        ASSERT(id == energyBusy && value == par("analytical").boolValue());
+        JANUS_CHECK(id == energyBusy && value == par("analytical").boolValue());
         busy += value;
     }
 
     virtual void receiveSignal(cComponent *, simsignal_t id, cObject *, cObject *) override
     {
-        ASSERT(id == baselineReceived);
+        JANUS_CHECK(id == baselineReceived);
         deliveries++;
     }
 
@@ -55,9 +56,9 @@ class JanusAcousticNoiseProbe : public cSimpleModule, public cListener
     virtual void finish() override
     {
         if (par("analytical").boolValue())
-            ASSERT(observed >= 22 && busy == observed && deliveries == 0);
+            JANUS_CHECK(observed >= 22 && busy == observed && deliveries == 0);
         else
-            ASSERT(observed == 22 && busy == 0 && deliveries == 1);
+            JANUS_CHECK(observed == 22 && busy == 0 && deliveries == 1);
         EV << "JANUS acoustic background observation verified\n";
     }
 

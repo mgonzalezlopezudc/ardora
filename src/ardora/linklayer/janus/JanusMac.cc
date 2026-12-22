@@ -23,8 +23,6 @@ using namespace units::values;
 
 namespace {
 constexpr uint64_t observationMask = (1ULL << 26) - 1;
-constexpr uint64_t repeatEncoding = (0x80ULL + 35) << 26;
-constexpr int repeatIntervalSeconds = 10;
 }
 
 Define_Module(JanusMac);
@@ -237,47 +235,42 @@ void JanusMac::acquirePacket()
     }
     if (phase != IDLE)
         return;
-    if (singleRepeatService) {
-        if (radio->getRadioMode() != IRadio::RADIO_MODE_RECEIVER || handleEligibleEmergency())
+    if (singleRepeatService && radio->getRadioMode() != IRadio::RADIO_MODE_RECEIVER)
+        return;
+    while (auto packet = provider.canPullPacket()) {
+        if (singleRepeatService && handleEligibleEmergency())
             return;
         phase = ACQUIRING;
-        while (auto packet = provider.canPullPacket()) {
-            auto request = packet->findTag<JanusScheduleReq>();
-            if (request == nullptr) {
+        auto request = packet->findTag<JanusScheduleReq>();
+        if (!singleRepeatService || !request) {
+            auto header = decodeJanusHeader(*packet);
+            if (header && header->getVersion() == janusPacketVersion) {
                 pendingPacket = provider.pullPacket();
                 break;
             }
+        }
+        else {
             if (request->getFollowUp() && isMatchingFollowUp(*packet))
                 break;
             auto header = validateScheduleRequest(*packet);
-            if (header != nullptr && !request->getFollowUp() && !singleRepeat &&
+            if (header && !request->getFollowUp() && !singleRepeat &&
                 request->getAnnouncementId() > lastAnnouncementId && header->getScheduleFlag() &&
-                (header->getApplicationData() & ~observationMask) == repeatEncoding) {
+                (header->getApplicationData() & ~observationMask) == singleRepeatEncoding) {
                 lastAnnouncementId = request->getAnnouncementId();
                 singleRepeat = SingleRepeat{lastAnnouncementId, header->getApplicationData() & observationMask,
-                    header->getClassUserId(), header->getApplicationType(), SIMTIME_ZERO, std::nullopt};
+                    header->getClassUserId(), header->getApplicationType(), *decodeJanusSchedule(*header), SIMTIME_ZERO, std::nullopt};
                 pendingPacket = provider.pullPacket();
                 break;
             }
-            auto invalidPacket = provider.pullPacket();
-            take(invalidPacket);
-            discardPacket(invalidPacket, OTHER_PACKET_DROP);
-            // A discarded head may expose an emergency for an armed repeat.
-            phase = IDLE;
-            if (handleEligibleEmergency())
-                return;
-            phase = ACQUIRING;
         }
-        if (pendingPacket == nullptr) {
-            phase = IDLE;
-            return;
-        }
+        auto invalid = provider.pullPacket();
+        take(invalid);
+        discardPacket(invalid, OTHER_PACKET_DROP);
+        phase = IDLE;
     }
-    else {
-        if (!provider.canPullSomePacket())
-            return;
-        phase = ACQUIRING;
-        pendingPacket = provider.pullPacket();
+    if (!pendingPacket) {
+        phase = IDLE;
+        return;
     }
     take(pendingPacket);
     startOrdinaryAccess();
@@ -386,7 +379,7 @@ Ptr<const JanusHeader> JanusMac::validateScheduleRequest(const Packet& packet) c
     if (protocol == nullptr || protocol->getProtocol() != &janusProtocol)
         return nullptr;
     auto header = decodeJanusHeader(packet);
-    return header != nullptr && header->getVersion() == 3 && computeJanusCrc(*header) == header->getCrc() ? header : nullptr;
+    return header != nullptr && header->getVersion() == janusPacketVersion && computeJanusCrc(*header) == header->getCrc() ? header : nullptr;
 }
 
 bool JanusMac::isMatchingFollowUp(const Packet& packet) const
@@ -418,6 +411,9 @@ bool JanusMac::handleEligibleEmergency()
     auto packet = provider.canPullPacket();
     if (packet == nullptr || packet->findTag<JanusEmergencyReq>() == nullptr ||
         packet->findTag<JanusScheduleReq>() != nullptr)
+        return false;
+    auto header = decodeJanusHeader(*packet);
+    if (!header || header->getVersion() != janusPacketVersion)
         return false;
     if (phase == REPEAT_OBSERVATION)
         cancelEvent(observationTimer);
@@ -490,7 +486,7 @@ void JanusMac::transmitPendingPacket()
 {
     if (singleRepeatService) {
         if (singleRepeat && !singleRepeat->departure) {
-            if (SimTime(repeatIntervalSeconds) + baselineDuration > SimTime::getMaxTime() - simTime()) {
+            if (!singleRepeat->schedule.occupancy(simTime(), simTime() + baselineDuration, baselineDuration)) {
                 singleRepeat.reset();
                 auto packet = pendingPacket;
                 pendingPacket = nullptr;
@@ -519,7 +515,7 @@ void JanusMac::receiveSignal(cComponent *, simsignal_t signal, cObject *value, c
         auto transmission = check_and_cast<const ITransmission *>(value);
         if (transmission->getStartTime() != singleRepeat->dispatchTime || transmission->getDuration() != baselineDuration)
             throw cRuntimeError("JANUS single-repeat service requires a zero-delay baseline transmission");
-        singleRepeat->departure = transmission->getStartTime() + SimTime(repeatIntervalSeconds);
+        singleRepeat->departure = transmission->getStartTime() + singleRepeat->schedule.interval;
         scheduleAt(*singleRepeat->departure - initialObservationChips / observationChips * windowDuration, repeatTimer);
     }
     else if (signal == transmissionEndedSignal && phase == TRANSMITTING) {
@@ -566,7 +562,7 @@ void JanusMac::handleReceivedPacket(Packet *packet)
         return;
     }
     auto header = decodeJanusHeader(*packet);
-    if (header == nullptr || header->getVersion() != 3 || computeJanusCrc(*header) != header->getCrc()) {
+    if (header == nullptr || header->getVersion() != janusPacketVersion || computeJanusCrc(*header) != header->getCrc()) {
         discardPacket(packet, INCORRECTLY_RECEIVED);
         return;
     }
@@ -589,7 +585,7 @@ void JanusMac::discardPacket(Packet *packet, PacketDropReason reason)
 bool JanusMac::overlapsOccupancy(simtime_t begin, simtime_t end) const
 {
     return std::any_of(occupiedIntervals.begin(), occupiedIntervals.end(), [=](const auto& interval) {
-        return interval.begin < end && begin < interval.end;
+        return interval.overlaps(begin, end);
     });
 }
 
@@ -611,16 +607,8 @@ void JanusMac::recordOccupancy(const Packet& packet, const JanusHeader& header)
         throw cRuntimeError("A JANUS schedule requires receive timestamps");
     if (phase == IDLE || phase == TRANSMITTING)
         removeExpiredOccupancy();
-    const simtime_t maxTime = SimTime::getMaxTime();
-    simtime_t begin = schedule->repeat ? timing->getStartTime() : timing->getEndTime();
-    if (schedule->interval > maxTime - begin)
-        throw cRuntimeError("JANUS schedule exceeds the simulation time range");
-    if (schedule->repeat)
-        begin += schedule->interval;
-    simtime_t duration = schedule->repeat ? baselineDuration : schedule->interval;
-    if (duration > maxTime - begin)
-        throw cRuntimeError("JANUS schedule exceeds the simulation time range");
-    occupiedIntervals.push_back({begin, begin + duration});
+    if (auto slot = schedule->occupancy(timing->getStartTime(), timing->getEndTime(), baselineDuration))
+        occupiedIntervals.push_back(*slot);
 }
 
 } // namespace inet::janus

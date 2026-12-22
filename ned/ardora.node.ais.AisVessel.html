@@ -136,7 +136,7 @@ reporting: AisReporting {
         mmsi = parent.mmsi;
         utcEpoch = parent.utcEpoch;
         @display(&quot;p=280,85&quot;);
-}" coords="250,103,315,172">
+}" coords="250,105,315,170">
 <area shape="rect" href="ardora.applications.ais.AisVesselTracker.html" title="tracker : AisVesselTracker
 
 Tracks vessels using reports decoded at this station.
@@ -151,7 +151,7 @@ Tracks vessels using reports decoded at this station.
 Source:
 tracker: AisVesselTracker if enableTracker {
     @display(&quot;p=415,85&quot;);
-}" coords="393,103,443,172">
+}" coords="393,105,441,170">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" title="app : like IApp
 
 IApp [from inet] ↗: Generic application interface.
@@ -185,7 +185,7 @@ mac: AisMac {
     parameters:
         utcEpoch = parent.utcEpoch;
         @display(&quot;p=415,235&quot;);
-}" coords="395,253,443,322">
+}" coords="397,255,441,320">
 <area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
 
 Connects one transmitter and two listening radios to the AIS MAC.
@@ -407,7 +407,7 @@ application is the sole client of the MAC service.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>i=maritime/cargo</td>
+      <td>i=ardora/detailed/cargo</td>
       <td></td>
    </tr>
 </table>
@@ -688,7 +688,7 @@ application is the sole client of the MAC service.</p>
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">profile</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@enum</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;classA&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;classBSo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;classBCs&quot;</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;classA&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Station access profile controlling report scheduling and channel use.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; ">mac</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">profile</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">profile</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">carrierSense</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">profile</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">&quot;classBCs&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
 }
 </span></pre>
 File: <a href="src-ardora-node-ais-AisVessel.ned.html">src/ardora/node/ais/AisVessel.ned</a>

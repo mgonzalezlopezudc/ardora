@@ -89,7 +89,7 @@ Dimensional medium for direct-path underwater acoustic links.
 Source:
 radioMedium: AcousticRadioMedium {
     @display(&quot;p=80,60&quot;);
-}" coords="36,78,129,147">
+}" coords="36,80,129,145">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" title="visualizer : like IIntegratedVisualizer
 
 IIntegratedVisualizer [from inet] ↗: Interface allows configuring different ~IIntegratedVisualizer submodules from INI files.
@@ -110,26 +110,22 @@ visualizer: &lt;default(firstAvailableOrEmpty(&quot;IntegratedCanvasVisualizer&q
 Half-duplex JANUS node with an unbounded FIFO by default.
 
 Source:
-node[numNodes]: JanusNode {
-    @display(&quot;i=maritime/sensor&quot;);
-}" alt="node[numNodes] : JanusNode
+node[numNodes]: JanusNode;" alt="node[numNodes] : JanusNode
 
 Half-duplex JANUS node with an unbounded FIFO by default.
 
 Source:
-node[numNodes]: JanusNode {
-    @display(&quot;i=maritime/sensor&quot;);
-}" coords="256,243,377,308">
+node[numNodes]: JanusNode;" coords="256,238,377,313">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.examples.janus.JanusNetwork-usage.png" width="472" height="114" usemap="#ardora.examples.janus.JanusNetwork-usage"/>
 <map id="ardora.examples.janus.JanusNetwork-usage" name="ardora.examples.janus.JanusNetwork-usage">
-<area shape="rect" id="node1" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="176,6,287,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" target="_parent" title="Module Interface IIntegratedVisualizer [from inet] ↗" alt="" coords="6,81,162,109"/>
-<area shape="rect" id="node3" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="187,81,277,109"/>
-<area shape="rect" id="node4" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="301,81,467,109"/>
+<area shape="rect" id="node1" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="147,6,258,33"/>
+<area shape="rect" id="node2" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="6,81,96,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="120,81,286,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" target="_parent" title="Module Interface IIntegratedVisualizer [from inet] ↗" alt="" coords="310,81,466,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -422,9 +418,7 @@ station has its own supply and the receiver radio represents the detector.</p>
         </span><span style="color: #1a1a1a; ">visualizer</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">firstAvailableOrEmpty</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;IntegratedCanvasVisualizer&quot;</span><span style="color: #1a1a1a; font-style: italic; ">))&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IIntegratedVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> != </span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=200,60&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
-        </span><span style="color: #1a1a1a; ">node</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">numNodes</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">JanusNode</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
-        }
+        </span><span style="color: #1a1a1a; ">node</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">numNodes</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">JanusNode</span><span style="color: #1a1a1a; font-style: italic; ">;
 }
 </span></pre>
 File: <a href="examples-janus-JanusNetwork.ned.html">examples/janus/JanusNetwork.ned</a>

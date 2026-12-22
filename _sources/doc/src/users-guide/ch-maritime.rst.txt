@@ -3,7 +3,7 @@
 Maritime networks
 =================
 
-.. image:: ../../../images/maritime/svg/ARDORA-emblem.svg
+.. image:: ../../../images/brand/ARDORA-emblem.svg
    :align: right
    :width: 128px
    :alt: ARDORA
@@ -157,6 +157,12 @@ compares the underlying channel and networking models.
    color under the center of each label, so a buoy near the surface and a
    sensor in deep water can have different text colors. Changing the palette
    also updates the scene captions.
+
+   Next to it, :menuselection:`View --> ARDORA icon style` switches physical
+   node icons live between **Detailed 3D** (``ardora/detailed/``, the default),
+   **Vector 3D** (``ardora/vector/``), and **Flat** (``ardora/flat/``) and
+   remembers the choice across runs. Internal module blocks
+   (``ardora/block/``) stay in the dark-tile block style.
 
 Choose a row and open its directory from the ARDORA root. Replace
 ``NAME`` in ``ardora --release -u Qtenv -c NAME -r 0`` with the configuration

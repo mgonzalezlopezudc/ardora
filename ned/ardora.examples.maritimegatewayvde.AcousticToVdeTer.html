@@ -110,7 +110,7 @@ Dimensional medium for direct-path underwater acoustic links.
 Source:
 acousticMedium: AcousticRadioMedium {
     @display(&quot;p=275,44;is=s&quot;);
-}" coords="221,69,334,124">
+}" coords="221,72,334,121">
 <area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" title="radioMedium : VdesRadioMedium
 
 Provides a shared VHF medium for AIS, ASM and VDE.
@@ -125,7 +125,7 @@ Provides a shared VHF medium for AIS, ASM and VDE.
 Source:
 radioMedium: VdesRadioMedium {
     @display(&quot;p=415,44;is=s&quot;);
-}" coords="371,69,464,124">
+}" coords="371,72,464,121">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -150,7 +150,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 sensor: StandardHost {
-    @display(&quot;p=105,260;i=maritime/sensor&quot;);
+    @display(&quot;p=105,260;i=ardora/detailed/sensor&quot;);
 }" alt="sensor : StandardHost
 [from inet] ↗
 
@@ -158,8 +158,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 sensor: StandardHost {
-    @display(&quot;p=105,260;i=maritime/sensor&quot;);
-}" coords="84,278,130,347">
+    @display(&quot;p=105,260;i=ardora/detailed/sensor&quot;);
+}" coords="84,273,132,352">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="buoy : StandardHost
 [from inet] ↗
 
@@ -167,7 +167,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 buoy: StandardHost {
-    @display(&quot;p=205,175;i=maritime/buoy&quot;);
+    @display(&quot;p=205,175;i=ardora/detailed/buoy&quot;);
 }" alt="buoy : StandardHost
 [from inet] ↗
 
@@ -175,8 +175,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 buoy: StandardHost {
-    @display(&quot;p=205,175;i=maritime/buoy&quot;);
-}" coords="190,193,224,262">
+    @display(&quot;p=205,175;i=ardora/detailed/buoy&quot;);
+}" coords="190,187,226,268">
 <area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -187,7 +187,7 @@ ship: VdesVessel {
     utcEpochSeconds = 946684800;
     enableTer = true;
     hasTerApp = true;
-    @display(&quot;p=295,122;i=maritime/cargo&quot;);
+    @display(&quot;p=295,122;i=ardora/detailed/cargo&quot;);
 }" alt="ship : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -198,8 +198,8 @@ ship: VdesVessel {
     utcEpochSeconds = 946684800;
     enableTer = true;
     hasTerApp = true;
-    @display(&quot;p=295,122;i=maritime/cargo&quot;);
-}" coords="270,155,328,195">
+    @display(&quot;p=295,122;i=ardora/detailed/cargo&quot;);
+}" coords="263,149,335,201">
 <area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="baseStation : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -210,7 +210,7 @@ baseStation: VdesShoreStation {
     utcEpochSeconds = 946684800;
     enableTer = true;
     hasTerApp = true;
-    @display(&quot;p=420,185;i=maritime/coaststation&quot;);
+    @display(&quot;p=420,185;i=ardora/detailed/coaststation&quot;);
 }" alt="baseStation : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -221,8 +221,8 @@ baseStation: VdesShoreStation {
     utcEpochSeconds = 946684800;
     enableTer = true;
     hasTerApp = true;
-    @display(&quot;p=420,185;i=maritime/coaststation&quot;);
-}" coords="382,203,462,272">
+    @display(&quot;p=420,185;i=ardora/detailed/coaststation&quot;);
+}" coords="382,197,462,278">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="shoreBridge : StandardHost
 [from inet] ↗
 
@@ -230,7 +230,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 shoreBridge: StandardHost {
-    @display(&quot;p=505,185;i=maritime/bridge&quot;);
+    @display(&quot;p=505,185;i=ardora/detailed/bridge&quot;);
 }" alt="shoreBridge : StandardHost
 [from inet] ↗
 
@@ -238,8 +238,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 shoreBridge: StandardHost {
-    @display(&quot;p=505,185;i=maritime/bridge&quot;);
-}" coords="465,209,550,266">
+    @display(&quot;p=505,185;i=ardora/detailed/bridge&quot;);
+}" coords="465,206,550,269">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="shore : StandardHost
 [from inet] ↗
 
@@ -247,7 +247,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 shore: StandardHost {
-    @display(&quot;p=600,185;i=maritime/shore&quot;);
+    @display(&quot;p=600,185;i=ardora/detailed/shore&quot;);
 }" alt="shore : StandardHost
 [from inet] ↗
 
@@ -255,23 +255,23 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 shore: StandardHost {
-    @display(&quot;p=600,185;i=maritime/shore&quot;);
-}" coords="581,203,627,272">
+    @display(&quot;p=600,185;i=ardora/detailed/shore&quot;);
+}" coords="577,199,631,276">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.examples.maritimegatewayvde.AcousticToVdeTer-usage.png" width="1438" height="114" usemap="#ardora.examples.maritimegatewayvde.AcousticToVdeTer-usage"/>
+<img src="ardora.examples.maritimegatewayvde.AcousticToVdeTer-usage.png" width="1439" height="114" usemap="#ardora.examples.maritimegatewayvde.AcousticToVdeTer-usage"/>
 <map id="ardora.examples.maritimegatewayvde.AcousticToVdeTer-usage" name="ardora.examples.maritimegatewayvde.AcousticToVdeTer-usage">
-<area shape="rect" id="node1" href="ardora.examples.maritimegatewayvde.AcousticToVdeTer.html" target="_parent" title="Network AcousticToVdeTer" alt="" coords="771,6,905,33"/>
-<area shape="rect" id="node2" href="ardora.node.vdes.VdesShoreStation.html" target="_parent" title="Compound Module VdesShoreStation" alt="" coords="6,81,142,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="166,81,486,109"/>
-<area shape="rect" id="node4" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" target="_parent" title="Compound Module VdesRadioMedium" alt="" coords="510,81,653,109"/>
-<area shape="rect" id="node5" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="677,81,844,109"/>
-<area shape="rect" id="node6" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="867,81,963,109"/>
-<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="987,81,1091,109"/>
-<area shape="rect" id="node8" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="1115,81,1224,109"/>
-<area shape="rect" id="node9" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="1248,81,1433,109"/>
+<area shape="rect" id="node1" href="ardora.examples.maritimegatewayvde.AcousticToVdeTer.html" target="_parent" title="Network AcousticToVdeTer" alt="" coords="799,6,933,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="6,81,326,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="350,81,534,109"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="559,81,725,109"/>
+<area shape="rect" id="node5" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="749,81,844,109"/>
+<area shape="rect" id="node6" href="ardora.node.vdes.VdesShoreStation.html" target="_parent" title="Compound Module VdesShoreStation" alt="" coords="868,81,1005,109"/>
+<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="1028,81,1138,109"/>
+<area shape="rect" id="node8" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" target="_parent" title="Compound Module VdesRadioMedium" alt="" coords="1162,81,1305,109"/>
+<area shape="rect" id="node9" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="1330,81,1433,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -4095,30 +4095,30 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=555,44;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=105,260;i=maritime/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=105,260;i=ardora/detailed/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">buoy</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=205,175;i=maritime/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=205,175;i=ardora/detailed/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">ship</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">VdesVessel</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001001</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">utcEpochSeconds</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">946684800</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">enableTer</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">hasTerApp</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=295,122;i=maritime/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=295,122;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">baseStation</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">VdesShoreStation</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244000001</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">utcEpochSeconds</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">946684800</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">enableTer</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">hasTerApp</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=420,185;i=maritime/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=420,185;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">shoreBridge</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=505,185;i=maritime/bridge&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=505,185;i=ardora/detailed/bridge&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=600,185;i=maritime/shore&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=600,185;i=ardora/detailed/shore&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">shoreBridge</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">EthernetLink</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++;

@@ -150,7 +150,7 @@ coordinator: VdesTransmissionCoordinator {
     satMacModule = parent.enableSat ? &quot;^.satMac&quot; : &quot;&quot;;
     historyRetention = default(parent.enableSat ? 2400ms : 134ms);
     @display(&quot;p=100,340;is=s&quot;);
-}" coords="35,275,116,330">
+}" coords="35,278,116,327">
 <area shape="rect" href="ardora.applications.ais.AisReporting.html" title="reporting : AisReporting
 
 Builds AIS reports from vessel identity and current motion.
@@ -173,7 +173,7 @@ reporting: AisReporting {
     mmsi = parent.mmsi;
     utcEpoch = parent.utcEpochSeconds * 1s;
     @display(&quot;p=260,65&quot;);
-}" coords="161,65,226,134">
+}" coords="161,67,226,132">
 <area shape="rect" href="ardora.applications.ais.AisVesselTracker.html" title="tracker : AisVesselTracker
 
 Tracks vessels using reports decoded at this station.
@@ -188,7 +188,7 @@ Tracks vessels using reports decoded at this station.
 Source:
 tracker: AisVesselTracker if enableTracker {
     @display(&quot;p=260,135&quot;);
-}" coords="169,117,219,186">
+}" coords="169,119,217,184">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" title="aisApp : like IApp
 
 IApp [from inet] ↗: Generic application interface.
@@ -269,7 +269,7 @@ aisMac: AisMac {
     utcEpoch = parent.utcEpochSeconds * 1s;
     transmissionCoordinatorModule = default(&quot;^.coordinator&quot;);
     @display(&quot;p=390,260&quot;);
-}" coords="266,209,315,278">
+}" coords="266,211,313,276">
 <area shape="rect" href="ardora.linklayer.vdes.asm.AsmMac.html" title="asmMac : AsmMac
 
 Schedules application-specific messages on the enabled ASM channels.
@@ -296,7 +296,7 @@ asmMac: AsmMac {
     reportingModule = default(&quot;^.reporting&quot;);
     transmissionCoordinatorModule = &quot;^.coordinator&quot;;
     @display(&quot;p=580,260&quot;);
-}" coords="402,209,459,278">
+}" coords="402,211,459,276">
 <area shape="rect" href="ardora.linklayer.vdes.ter.VdeTerMac.html" title="terMac : VdeTerMac
 
 Runs the terrestrial VDE service at a ship or shore station.
@@ -319,7 +319,7 @@ terMac: VdeTerMac if enableTer {
         stationId = parent.mmsi;
         utcEpochSeconds = parent.utcEpochSeconds;
         reportingModule = default(&quot;^.reporting&quot;);
-        transmissionCoordinatorModule = &quot;^.coordina..." coords="547,209,596,278">
+        transmissionCoordinatorModule = &quot;^.coordina..." coords="547,211,594,276">
 <area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
 
 Connects one transmitter and two listening radios to the AIS MAC.
@@ -367,7 +367,7 @@ satMac: VdeSatMac if enableSat {
     transmissionCoordinatorModule = &quot;^.coordinator&quot;;
     enableSharing = parent.enableSatSharing;
     @display(&quot;p=960,260&quot;);
-}" coords="686,209,736,278">
+}" coords="686,211,734,276">
 <area shape="rect" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html" title="satRadio : VdeSatRadioPort
 
 Selects uplink or downlink listening frequencies according to the station role.
@@ -441,28 +441,28 @@ terRadio: VdeTerRadioPort if enableTer {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.node.vdes.VdesVessel-usage.png" width="2106" height="190" usemap="#ardora.node.vdes.VdesVessel-usage"/>
+<img src="ardora.node.vdes.VdesVessel-usage.png" width="2107" height="190" usemap="#ardora.node.vdes.VdesVessel-usage"/>
 <map id="ardora.node.vdes.VdesVessel-usage" name="ardora.node.vdes.VdesVessel-usage">
-<area shape="rect" id="node1" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="1087,81,1183,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html" target="_parent" title="Simple Module NodeStatus [from inet] ↗" alt="" coords="6,157,102,185"/>
-<area shape="rect" id="node3" href="ardora.linklayer.vdes.VdesTransmissionCoordinator.html" target="_parent" title="Simple Module VdesTransmissionCoordinator" alt="" coords="127,157,341,185"/>
-<area shape="rect" id="node4" href="ardora.applications.ais.AisVesselTracker.html" target="_parent" title="Simple Module AisVesselTracker" alt="" coords="365,157,494,185"/>
-<area shape="rect" id="node5" href="ardora.linklayer.vdes.asm.AsmMac.html" target="_parent" title="Simple Module AsmMac" alt="" coords="519,157,596,185"/>
-<area shape="rect" id="node6" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="621,157,727,185"/>
-<area shape="rect" id="node7" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html" target="_parent" title="Compound Module VdeTerRadioPort" alt="" coords="751,157,879,185"/>
-<area shape="rect" id="node8" href="ardora.linklayer.vdes.ter.VdeTerMac.html" target="_parent" title="Simple Module VdeTerMac" alt="" coords="904,157,996,185"/>
-<area shape="rect" id="node9" href="ardora.linklayer.vdes.sat.VdeSatMac.html" target="_parent" title="Simple Module VdeSatMac" alt="" coords="1020,157,1114,185"/>
-<area shape="rect" id="node10" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html" target="_parent" title="Compound Module VdeSatRadioPort" alt="" coords="1138,157,1268,185"/>
-<area shape="rect" id="node11" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="1292,157,1370,185"/>
-<area shape="rect" id="node12" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="1394,157,1466,185"/>
-<area shape="rect" id="node13" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="1490,157,1594,185"/>
-<area shape="rect" id="node14" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="1618,157,1690,185"/>
-<area shape="rect" id="node15" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="1714,157,1818,185"/>
-<area shape="rect" id="node16" href="ardora.physicallayer.wireless.vdes.AsmRadioPort.html" target="_parent" title="Compound Module AsmRadioPort" alt="" coords="1842,157,1956,185"/>
-<area shape="rect" id="node17" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.contract.IEnergyStorage.html" target="_parent" title="Module Interface IEnergyStorage [from inet] ↗" alt="" coords="1980,157,2101,185"/>
-<area shape="rect" id="node18" href="ardora.examples.maritimegatewayvde.AcousticToVdeTer.html" target="_parent" title="Network AcousticToVdeTer" alt="" coords="928,6,1062,33"/>
-<area shape="rect" id="node19" href="ardora.examples.vdes.VdesHarbor.html" target="_parent" title="Network VdesHarbor" alt="" coords="1086,6,1184,33"/>
-<area shape="rect" id="node20" href="ardora.examples.vdes.VdesSatelliteHarbor.html" target="_parent" title="Network VdesSatelliteHarbor" alt="" coords="1207,6,1359,33"/>
+<area shape="rect" id="node1" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="934,81,1029,109"/>
+<area shape="rect" id="node2" href="ardora.linklayer.vdes.asm.AsmMac.html" target="_parent" title="Simple Module AsmMac" alt="" coords="6,157,83,185"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html" target="_parent" title="Compound Module VdeTerRadioPort" alt="" coords="107,157,235,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="260,157,338,185"/>
+<area shape="rect" id="node5" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="362,157,468,185"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="492,157,596,185"/>
+<area shape="rect" id="node7" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html" target="_parent" title="Compound Module VdeSatRadioPort" alt="" coords="620,157,751,185"/>
+<area shape="rect" id="node8" href="ardora.linklayer.vdes.ter.VdeTerMac.html" target="_parent" title="Simple Module VdeTerMac" alt="" coords="775,157,868,185"/>
+<area shape="rect" id="node9" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="892,157,964,185"/>
+<area shape="rect" id="node10" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html" target="_parent" title="Simple Module NodeStatus [from inet] ↗" alt="" coords="988,157,1084,185"/>
+<area shape="rect" id="node11" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" target="_parent" title="Module Interface IApp [from inet] ↗" alt="" coords="1108,157,1180,185"/>
+<area shape="rect" id="node12" href="ardora.linklayer.vdes.sat.VdeSatMac.html" target="_parent" title="Simple Module VdeSatMac" alt="" coords="1204,157,1298,185"/>
+<area shape="rect" id="node13" href="ardora.applications.ais.AisVesselTracker.html" target="_parent" title="Simple Module AisVesselTracker" alt="" coords="1322,157,1452,185"/>
+<area shape="rect" id="node14" href="ardora.linklayer.vdes.VdesTransmissionCoordinator.html" target="_parent" title="Simple Module VdesTransmissionCoordinator" alt="" coords="1476,157,1690,185"/>
+<area shape="rect" id="node15" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="1715,157,1819,185"/>
+<area shape="rect" id="node16" href="ardora.physicallayer.wireless.vdes.AsmRadioPort.html" target="_parent" title="Compound Module AsmRadioPort" alt="" coords="1844,157,1957,185"/>
+<area shape="rect" id="node17" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.contract.IEnergyStorage.html" target="_parent" title="Module Interface IEnergyStorage [from inet] ↗" alt="" coords="1981,157,2102,185"/>
+<area shape="rect" id="node18" href="ardora.examples.maritimegatewayvde.AcousticToVdeTer.html" target="_parent" title="Network AcousticToVdeTer" alt="" coords="774,6,909,33"/>
+<area shape="rect" id="node19" href="ardora.examples.vdes.VdesHarbor.html" target="_parent" title="Network VdesHarbor" alt="" coords="933,6,1030,33"/>
+<area shape="rect" id="node20" href="ardora.examples.vdes.VdesSatelliteHarbor.html" target="_parent" title="Network VdesSatelliteHarbor" alt="" coords="1054,6,1205,33"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -679,7 +679,7 @@ on terMac.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=1080,520;i=maritime/cargo</td>
+      <td>bgb=1080,520;i=ardora/detailed/cargo</td>
       <td></td>
    </tr>
 </table>
@@ -1433,7 +1433,7 @@ on terMac.</p>
         </span><span style="color: #1a1a1a; ">satRadio</span><span style="color: #1a1a1a; font-style: italic; ">.*.</span><span style="color: #1a1a1a; ">energySourceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;^.^.energyStorage&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; ">asmRadio</span><span style="color: #1a1a1a; font-style: italic; ">.*.</span><span style="color: #1a1a1a; ">energySourceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;^.^.energyStorage&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1080,520;i=maritime/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=1080,520;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">applicationLayer</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">200</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">15</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">860</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">155</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">808080</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">ffff00</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">08</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">applicationLayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">title</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">1055</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">20</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">ne</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;application layer&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">linkLayer</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">200</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">190</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">860</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">140</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">808080</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">0080</span><span style="color: #1a1a1a; ">ff</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">08</span><span style="color: #1a1a1a; font-style: italic; ">);

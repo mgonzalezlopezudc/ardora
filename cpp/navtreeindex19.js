@@ -1,5 +1,6 @@
 var NAVTREEINDEX19 =
 {
+"structinet_1_1dtn_1_1BundleContactRouting_1_1Contact.html#a5c2684267d1ec8387959183d9af51375":[0,0,7,0,0,0],
 "structinet_1_1dtn_1_1BundleContactRouting_1_1Contact.html#a5e397786e1381b9924c965205744ba9c":[0,0,7,0,0,4],
 "structinet_1_1dtn_1_1BundleContactRouting_1_1Contact.html#a824a98eda815568f48399436272eacb0":[0,0,7,0,0,1],
 "structinet_1_1dtn_1_1BundleContactRouting_1_1Route.html":[0,0,7,0,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX19 =
 "structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#a5c48725dc0f7d7a0bc59d3d288e75d21":[0,0,1,1,6,3],
 "structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#a9913a8bec2f54232218678138522bc0d":[0,0,1,1,6,2],
 "structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#aa52d44b6414761cd42aa2263d2e80917":[0,0,1,1,6,0],
-"structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#ab49ba3477390d48ff184080bb4ef93bf":[0,0,1,1,6,1],
-"structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#adeb60ff8bd67510a119be305a0eab054":[0,0,1,1,6,5]
+"structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#ab49ba3477390d48ff184080bb4ef93bf":[0,0,1,1,6,1]
 };

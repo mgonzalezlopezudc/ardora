@@ -1,5 +1,6 @@
 var NAVTREEINDEX20 =
 {
+"structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#adeb60ff8bd67510a119be305a0eab054":[0,0,1,1,6,5],
 "structinet_1_1vdes_1_1sat_1_1VdeSatChannelPair.html#af33af317fa89270c5fb8cfae672347d3":[0,0,1,1,6,4],
 "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html":[0,0,1,1,3],
 "structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#a075cd1adcb3e55841fbe409338e627ad":[0,0,1,1,3,14],
@@ -248,6 +249,5 @@ var NAVTREEINDEX20 =
 "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnCustodyBeacon.html#a187f55f473735bab90780eebab568543":[2,0,0,12,2,4,3],
 "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnCustodyBeacon.html#a51c09fc0e734c9c037a7bb6a868835fe":[1,0,0,19,4,4,0],
 "structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnCustodyBeacon.html#a51c09fc0e734c9c037a7bb6a868835fe":[2,0,0,12,2,4,0],
-"structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnCustodyBeacon.html#a7aece445ec813660de4ea4337f43f64a":[1,0,0,19,4,4,2],
-"structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnCustodyBeacon.html#a7aece445ec813660de4ea4337f43f64a":[2,0,0,12,2,4,2]
+"structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnCustodyBeacon.html#a7aece445ec813660de4ea4337f43f64a":[1,0,0,19,4,4,2]
 };

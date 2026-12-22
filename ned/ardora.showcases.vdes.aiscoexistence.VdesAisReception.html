@@ -109,7 +109,7 @@ Provides a shared VHF medium for AIS, ASM and VDE.
 Source:
 radioMedium: VdesRadioMedium {
     @display(&quot;p=150,35&quot;);
-}" coords="85,48,178,117">
+}" coords="85,50,178,115">
 <area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -117,7 +117,7 @@ Specializes VdesVessel for a stationary shore station.
 Source:
 shore: VdesShoreStation {
     mmsi = 244000001;
-    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
+    @display(&quot;p=240,140;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -125,8 +125,8 @@ Specializes VdesVessel for a stationary shore station.
 Source:
 shore: VdesShoreStation {
     mmsi = 244000001;
-    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
-}" coords="190,139,229,208">
+    @display(&quot;p=240,140;i=ardora/detailed/coaststation&quot;);
+}" coords="189,133,233,214">
 <area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship[fleetSize] : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -134,7 +134,7 @@ Combines AIS and ASM with optional terrestrial and satellite VDE on shared equip
 Source:
 ship[fleetSize]: VdesVessel {
     mmsi = 244001001 + index;
-    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
+    @display(&quot;p=300,295,row,65;i=ardora/detailed/cargo&quot;);
 }" alt="ship[fleetSize] : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -142,8 +142,8 @@ Combines AIS and ASM with optional terrestrial and satellite VDE on shared equip
 Source:
 ship[fleetSize]: VdesVessel {
     mmsi = 244001001 + index;
-    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
-}" coords="213,288,309,328">
+    @display(&quot;p=300,295,row,65;i=ardora/detailed/cargo&quot;);
+}" coords="213,282,309,334">
 <area shape="rect" href="ardora.node.ais.AisVessel.html" title="legacy : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -151,7 +151,7 @@ Models a vessel reporting its motion over AIS.
 Source:
 legacy: AisVessel if hasLegacyVessel {
     mmsi = 244001900;
-    @display(&quot;p=195,345;i=maritime/fishing&quot;);
+    @display(&quot;p=195,345;i=ardora/detailed/fishing&quot;);
 }" alt="legacy : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -159,8 +159,8 @@ Models a vessel reporting its motion over AIS.
 Source:
 legacy: AisVessel if hasLegacyVessel {
     mmsi = 244001900;
-    @display(&quot;p=195,345;i=maritime/fishing&quot;);
-}" coords="143,328,201,373">
+    @display(&quot;p=195,345;i=ardora/detailed/fishing&quot;);
+}" coords="138,327,206,375">
 <area shape="rect" href="ardora.node.ais.AisVessel.html" title="hidden : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -168,7 +168,7 @@ Models a vessel reporting its motion over AIS.
 Source:
 hidden: AisVessel if hiddenPair {
     mmsi = 244001901;
-    @display(&quot;p=520,235;i=maritime/cargo&quot;);
+    @display(&quot;p=520,235;i=ardora/detailed/cargo&quot;);
 }" alt="hidden : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -176,8 +176,8 @@ Models a vessel reporting its motion over AIS.
 Source:
 hidden: AisVessel if hiddenPair {
     mmsi = 244001901;
-    @display(&quot;p=520,235;i=maritime/cargo&quot;);
-}" coords="425,236,483,276">
+    @display(&quot;p=520,235;i=ardora/detailed/cargo&quot;);
+}" coords="418,230,490,282">
 <area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
@@ -198,7 +198,7 @@ measurement: AisMeasurementObserver {
     receivers = &quot;ship[0]&quot;;
     trackingSources = &quot;legacy&quot;;
     @display(&quot;p=485,35;is=s&quot;);
-}" coords="373,55,469,110">
+}" coords="373,58,469,107">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -2325,7 +2325,7 @@ lets the scenario include legacy channel use.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">hidden</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisVessel</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">hiddenPair</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001901</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=520,235;i=maritime/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=520,235;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">measurement</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisMeasurementObserver</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">includeVdes</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;

@@ -1,19 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="358" viewBox="0 0 800 358" font-family="Inter, Lato, 'Noto Sans', sans-serif" font-size="17" text-anchor="middle">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="358" viewBox="0 0 800 358" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" text-anchor="middle">
   <title>Shore receives the observation before the ship receives confirmation</title>
   <desc>In ObservatoryVdeTer run 0, the base station forwards the first record to the bridge. The sink receives it at 12.825853 seconds. A separate radio acknowledgement completes the ship's request at 13.465834 seconds.</desc>
+<defs id="mm-theme-defs">
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e5f4fc" />
+    <stop offset="65%" stop-color="#cce7f6" />
+    <stop offset="100%" stop-color="#b6dcf0" />
+  </linearGradient>
+  <linearGradient id="mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0f6488" />
+    <stop offset="45%" stop-color="#0b4664" />
+    <stop offset="100%" stop-color="#06283d" />
+  </linearGradient>
+  <linearGradient id="mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#b8dfd0" />
+    <stop offset="100%" stop-color="#7bb6a1" />
+  </linearGradient>
+  <linearGradient id="mm-card-blue" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f6fafe" />
+    <stop offset="100%" stop-color="#e8f2fb" />
+  </linearGradient>
+  <linearGradient id="mm-card-teal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f1fbf8" />
+    <stop offset="100%" stop-color="#e0f4ee" />
+  </linearGradient>
+  <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3568ba" />
+    <stop offset="100%" stop-color="#204a91" />
+  </linearGradient>
+  <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0d9488" />
+    <stop offset="100%" stop-color="#076e66" />
+  </linearGradient>
+  <linearGradient id="mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#29b17c" />
+    <stop offset="100%" stop-color="#1b835b" />
+  </linearGradient>
+  <linearGradient id="mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#7e5cb2" />
+    <stop offset="100%" stop-color="#5d3f8f" />
+  </linearGradient>
+  <linearGradient id="mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#f09b28" />
+    <stop offset="100%" stop-color="#cf7610" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+  </filter>
+  <filter id="mm-shadow-sm" x="-10%" y="-14%" width="120%" height="136%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0b2942" flood-opacity="0.11" />
+  </filter>
+  <filter id="mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#051c2e" flood-opacity="0.22" />
+  </filter>
+</defs>
   <defs>
-    <marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#007668" d="M0 0 10 5 0 10Z"/></marker>
-    <marker id="ack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#155998" d="M0 0 10 5 0 10Z"/></marker>
+    <marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#00776f" d="M0 0 10 5 0 10Z"/></marker>
+    <marker id="ack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#2856a1" d="M0 0 10 5 0 10Z"/></marker>
   </defs>
-  <rect width="800" height="358" rx="14" fill="#f3f8fc"/>
-  <g fill="#123653" font-weight="600">
+  <rect x="0.75" y="0.75" width="798.5" height="358" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25"/>
+  <g fill="#0c2d48" font-weight="600">
     <text x="100" y="35">Ship</text>
     <text x="300" y="35">Base station</text>
     <text x="500" y="35">Shore bridge</text>
     <text x="700" y="35">Shore sink</text>
   </g>
   <path d="M100 48V287 M300 48V287 M500 48V287 M700 48V287" stroke="#9bb6c9" stroke-width="1.5" stroke-dasharray="5 5"/>
-  <g stroke="#007668" stroke-width="2.5" marker-end="url(#data)">
+  <g stroke="#00776f" stroke-width="2.5" marker-end="url(#data)">
     <path d="M100 90H300"/><path d="M300 142H500"/><path d="M500 194H700"/>
   </g>
   <g fill="#006657">
@@ -22,8 +79,8 @@
     <text x="600" y="183">UDP to port 3000</text>
     <text x="700" y="220" font-weight="600">12.825853 s</text>
   </g>
-  <path d="M300 246H100" stroke="#155998" stroke-width="2.5" stroke-dasharray="8 4" marker-end="url(#ack)"/>
-  <g fill="#155998">
+  <path d="M300 246H100" stroke="#2856a1" stroke-width="2.5" stroke-dasharray="8 4" marker-end="url(#ack)"/>
+  <g fill="#2856a1">
     <text x="200" y="234">Acknowledgement</text>
     <text x="100" y="272" font-weight="600">13.465834 s</text>
   </g>

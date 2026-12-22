@@ -148,7 +148,7 @@ coordinator: VdesTransmissionCoordinator {
     satMacModule = parent.enableSat ? &quot;^.satMac&quot; : &quot;&quot;;
     historyRetention = default(parent.enableSat ? 2400ms : 134ms);
     @display(&quot;p=100,340;is=s&quot;);
-}" coords="35,275,116,330">
+}" coords="35,278,116,327">
 <area shape="rect" href="ardora.applications.ais.AisReporting.html" title="reporting : AisReporting
 
 Builds AIS reports from vessel identity and current motion.
@@ -171,7 +171,7 @@ reporting: AisReporting {
     mmsi = parent.mmsi;
     utcEpoch = parent.utcEpochSeconds * 1s;
     @display(&quot;p=260,65&quot;);
-}" coords="161,65,226,134">
+}" coords="161,67,226,132">
 <area shape="rect" href="ardora.applications.ais.AisVesselTracker.html" title="tracker : AisVesselTracker
 
 Tracks vessels using reports decoded at this station.
@@ -186,7 +186,7 @@ Tracks vessels using reports decoded at this station.
 Source:
 tracker: AisVesselTracker if enableTracker {
     @display(&quot;p=260,135&quot;);
-}" coords="169,117,219,186">
+}" coords="169,119,217,184">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" title="aisApp : like IApp
 
 IApp [from inet] ↗: Generic application interface.
@@ -267,7 +267,7 @@ aisMac: AisMac {
     utcEpoch = parent.utcEpochSeconds * 1s;
     transmissionCoordinatorModule = default(&quot;^.coordinator&quot;);
     @display(&quot;p=390,260&quot;);
-}" coords="266,209,315,278">
+}" coords="266,211,313,276">
 <area shape="rect" href="ardora.linklayer.vdes.asm.AsmMac.html" title="asmMac : AsmMac
 
 Schedules application-specific messages on the enabled ASM channels.
@@ -294,7 +294,7 @@ asmMac: AsmMac {
     reportingModule = default(&quot;^.reporting&quot;);
     transmissionCoordinatorModule = &quot;^.coordinator&quot;;
     @display(&quot;p=580,260&quot;);
-}" coords="402,209,459,278">
+}" coords="402,211,459,276">
 <area shape="rect" href="ardora.linklayer.vdes.ter.VdeTerMac.html" title="terMac : VdeTerMac
 
 Runs the terrestrial VDE service at a ship or shore station.
@@ -317,7 +317,7 @@ terMac: VdeTerMac if enableTer {
         stationId = parent.mmsi;
         utcEpochSeconds = parent.utcEpochSeconds;
         reportingModule = default(&quot;^.reporting&quot;);
-        transmissionCoordinatorModule = &quot;^.coordina..." coords="547,209,596,278">
+        transmissionCoordinatorModule = &quot;^.coordina..." coords="547,211,594,276">
 <area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
 
 Connects one transmitter and two listening radios to the AIS MAC.
@@ -365,7 +365,7 @@ satMac: VdeSatMac if enableSat {
     transmissionCoordinatorModule = &quot;^.coordinator&quot;;
     enableSharing = parent.enableSatSharing;
     @display(&quot;p=960,260&quot;);
-}" coords="686,209,736,278">
+}" coords="686,211,734,276">
 <area shape="rect" href="ardora.physicallayer.wireless.vdes.VdeSatRadioPort.html" title="satRadio : VdeSatRadioPort
 
 Selects uplink or downlink listening frequencies according to the station role.
@@ -639,7 +639,7 @@ participating stations.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=1080,520;i=maritime/cargo</td>
+      <td>bgb=1080,520;i=ardora/detailed/cargo</td>
       <td></td>
    </tr>
 </table>

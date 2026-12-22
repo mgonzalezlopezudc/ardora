@@ -74,7 +74,7 @@
 
 <p>Varies the number of reporting vessels sharing two AIS channels. Enable detailed
 measurements to relate receiver observations to individual transmissions.</p>
-<img src="ardora.showcases.ais.trafficdensity.AisTrafficDensity-type.png" width="442" height="331" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.ais.trafficdensity.AisTrafficDensity-type.png" width="442" height="339" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
 
 Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
@@ -108,7 +108,7 @@ Provides a shared scalar medium for AIS stations.
 Source:
 radioMedium: AisRadioMedium {
     @display(&quot;p=180,35&quot;);
-}" coords="136,53,229,122">
+}" coords="136,55,229,120">
 <area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficShore.html" title="shore : TrafficShore
 
 Allows the receiving antenna position to differ from the position reported by the shore station.
@@ -117,7 +117,7 @@ Source:
 shore: TrafficShore {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation&quot;);
+        @display(&quot;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : TrafficShore
 
 Allows the receiving antenna position to differ from the position reported by the shore station.
@@ -126,8 +126,8 @@ Source:
 shore: TrafficShore {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation&quot;);
-}" coords="401,255,440,320">
+        @display(&quot;i=ardora/detailed/coaststation&quot;);
+}" coords="400,249,440,326">
 <area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" title="ship[fleetSize] : TrafficVessel
 
 Allows a vessel's antenna to follow a separate trajectory from the mobility used to generate AIS...
@@ -144,7 +144,7 @@ Source:
 ship[fleetSize]: TrafficVessel {
     parameters:
         mmsi = 244001001 + index;
-}" coords="194,157,290,185">
+}" coords="194,154,290,187">
 <area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
@@ -159,19 +159,19 @@ Records borrowed AIS and radio signal data for offline experiment analysis.
 Source:
 measurement: AisMeasurementObserver if detailed {
     @display(&quot;p=300,35&quot;);
-}" coords="254,53,350,122">
+}" coords="254,55,350,120">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.ais.trafficdensity.AisTrafficDensity-usage.png" width="849" height="114" usemap="#ardora.showcases.ais.trafficdensity.AisTrafficDensity-usage"/>
 <map id="ardora.showcases.ais.trafficdensity.AisTrafficDensity-usage" name="ardora.showcases.ais.trafficdensity.AisTrafficDensity-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.trafficdensity.AisTrafficDensity.html" target="_parent" title="Network AisTrafficDensity" alt="" coords="298,6,429,33"/>
-<area shape="rect" id="node2" href="ardora.showcases.ais.trafficdensity.TrafficShore.html" target="_parent" title="Compound Module TrafficShore" alt="" coords="6,81,103,109"/>
-<area shape="rect" id="node3" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" target="_parent" title="Compound Module TrafficVessel" alt="" coords="127,81,229,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="254,81,473,109"/>
-<area shape="rect" id="node5" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="498,81,688,109"/>
-<area shape="rect" id="node6" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="713,81,844,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.ais.trafficdensity.AisTrafficDensity.html" target="_parent" title="Network AisTrafficDensity" alt="" coords="359,6,490,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="6,81,225,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" target="_parent" title="Compound Module TrafficVessel" alt="" coords="249,81,352,109"/>
+<area shape="rect" id="node4" href="ardora.showcases.ais.trafficdensity.TrafficShore.html" target="_parent" title="Compound Module TrafficShore" alt="" coords="376,81,473,109"/>
+<area shape="rect" id="node5" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="497,81,688,109"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="712,81,844,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -855,7 +855,7 @@ the fleet change over time.</p>
         </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">TrafficShore</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1234500</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">ship</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">TrafficVessel</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:

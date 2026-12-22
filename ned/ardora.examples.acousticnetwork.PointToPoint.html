@@ -74,7 +74,7 @@
 
 <p>Sends traffic from a sensor to a sink over a single acoustic link. Use this topology to
 isolate propagation and packet timing.</p>
-<img src="ardora.examples.acousticnetwork.PointToPoint-type.png" width="610" height="461" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.examples.acousticnetwork.PointToPoint-type.png" width="610" height="459" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="radioMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
@@ -85,7 +85,7 @@ radioMedium: AcousticRadioMedium;" alt="radioMedium : AcousticRadioMedium
 Dimensional medium for direct-path underwater acoustic links.
 
 Source:
-radioMedium: AcousticRadioMedium;" coords="388,317,481,382">
+radioMedium: AcousticRadioMedium;" coords="388,319,481,380">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -106,7 +106,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 sensor: StandardHost {
-    @display(&quot;p=150,200;i=maritime/sensor&quot;);
+    @display(&quot;p=150,200;i=ardora/detailed/sensor&quot;);
 }" alt="sensor : StandardHost
 [from inet] ↗
 
@@ -114,8 +114,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 sensor: StandardHost {
-    @display(&quot;p=150,200;i=maritime/sensor&quot;);
-}" coords="129,218,175,287">
+    @display(&quot;p=150,200;i=ardora/detailed/sensor&quot;);
+}" coords="129,213,177,292">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="sink : StandardHost
 [from inet] ↗
 
@@ -123,7 +123,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 sink: StandardHost {
-    @display(&quot;p=400,200;i=maritime/buoy&quot;);
+    @display(&quot;p=400,200;i=ardora/detailed/buoy&quot;);
 }" alt="sink : StandardHost
 [from inet] ↗
 
@@ -131,18 +131,18 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 sink: StandardHost {
-    @display(&quot;p=400,200;i=maritime/buoy&quot;);
-}" coords="388,218,418,287">
+    @display(&quot;p=400,200;i=ardora/detailed/buoy&quot;);
+}" coords="387,212,421,293">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.examples.acousticnetwork.PointToPoint-usage.png" width="518" height="114" usemap="#ardora.examples.acousticnetwork.PointToPoint-usage"/>
+<img src="ardora.examples.acousticnetwork.PointToPoint-usage.png" width="519" height="114" usemap="#ardora.examples.acousticnetwork.PointToPoint-usage"/>
 <map id="ardora.examples.acousticnetwork.PointToPoint-usage" name="ardora.examples.acousticnetwork.PointToPoint-usage">
-<area shape="rect" id="node1" href="ardora.examples.acousticnetwork.PointToPoint.html" target="_parent" title="Network PointToPoint" alt="" coords="199,6,301,33"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="195,81,305,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="329,81,513,109"/>
+<area shape="rect" id="node1" href="ardora.examples.acousticnetwork.PointToPoint.html" target="_parent" title="Network PointToPoint" alt="" coords="247,6,348,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="215,81,381,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="404,81,514,109"/>
 </map>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
@@ -1391,10 +1391,10 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
         </span><span style="color: #1a1a1a; ">radioMedium</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AcousticRadioMedium</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">configurator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">Ipv4NetworkConfigurator</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=150,200;i=maritime/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=150,200;i=ardora/detailed/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=400,200;i=maritime/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=400,200;i=ardora/detailed/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

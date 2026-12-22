@@ -108,7 +108,7 @@ Provides a shared VHF medium for AIS, ASM and VDE.
 Source:
 radioMedium: VdesRadioMedium {
     @display(&quot;p=150,35&quot;);
-}" coords="56,41,149,110">
+}" coords="56,43,149,108">
 <area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -116,7 +116,7 @@ Specializes VdesVessel for a stationary shore station.
 Source:
 shore: VdesShoreStation {
     mmsi = 244000001;
-    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
+    @display(&quot;p=240,140;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -124,8 +124,8 @@ Specializes VdesVessel for a stationary shore station.
 Source:
 shore: VdesShoreStation {
     mmsi = 244000001;
-    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
-}" coords="144,112,183,181">
+    @display(&quot;p=240,140;i=ardora/detailed/coaststation&quot;);
+}" coords="143,106,187,187">
 <area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship[fleetSize] : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -133,7 +133,7 @@ Combines AIS and ASM with optional terrestrial and satellite VDE on shared equip
 Source:
 ship[fleetSize]: VdesVessel {
     mmsi = 244001001 + index;
-    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
+    @display(&quot;p=300,295,row,65;i=ardora/detailed/cargo&quot;);
 }" alt="ship[fleetSize] : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -141,8 +141,8 @@ Combines AIS and ASM with optional terrestrial and satellite VDE on shared equip
 Source:
 ship[fleetSize]: VdesVessel {
     mmsi = 244001001 + index;
-    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
-}" coords="155,231,251,271">
+    @display(&quot;p=300,295,row,65;i=ardora/detailed/cargo&quot;);
+}" coords="155,225,251,277">
 <area shape="rect" href="ardora.node.ais.AisVessel.html" title="legacy : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -150,7 +150,7 @@ Models a vessel reporting its motion over AIS.
 Source:
 legacy: AisVessel if hasLegacyVessel {
     mmsi = 244001900;
-    @display(&quot;p=195,345;i=maritime/fishing&quot;);
+    @display(&quot;p=195,345;i=ardora/detailed/fishing&quot;);
 }" alt="legacy : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -158,8 +158,8 @@ Models a vessel reporting its motion over AIS.
 Source:
 legacy: AisVessel if hasLegacyVessel {
     mmsi = 244001900;
-    @display(&quot;p=195,345;i=maritime/fishing&quot;);
-}" coords="106,261,164,306">
+    @display(&quot;p=195,345;i=ardora/detailed/fishing&quot;);
+}" coords="101,260,169,308">
 <area shape="rect" href="ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html" title="visualizer : MaritimeCanvasVisualizer
 
 Orthographic water column on a dedicated 1100 x 740 canvas.
@@ -186,7 +186,7 @@ visualizer: MaritimeCanvasVisualizer {
     sensorFilter = default(&quot;**.shore.mobility&quot;);
     minX = default(-300m);
     minY = default(-240m);
-    ex..." coords="312,41,376,110">
+    ex..." coords="312,43,376,108">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.

@@ -135,7 +135,7 @@ reporting: AisReporting {
         mmsi = parent.mmsi;
         utcEpoch = parent.utcEpoch;
         @display(&quot;p=280,85&quot;);
-}" coords="250,103,315,172">
+}" coords="250,105,315,170">
 <area shape="rect" href="ardora.applications.ais.AisVesselTracker.html" title="tracker : AisVesselTracker
 
 Tracks vessels using reports decoded at this station.
@@ -150,7 +150,7 @@ Tracks vessels using reports decoded at this station.
 Source:
 tracker: AisVesselTracker if enableTracker {
     @display(&quot;p=415,85&quot;);
-}" coords="393,103,443,172">
+}" coords="393,105,441,170">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" title="app : like IApp
 
 IApp [from inet] ↗: Generic application interface.
@@ -184,7 +184,7 @@ mac: AisMac {
     parameters:
         utcEpoch = parent.utcEpoch;
         @display(&quot;p=415,235&quot;);
-}" coords="395,253,443,322">
+}" coords="397,255,441,320">
 <area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
 
 Connects one transmitter and two listening radios to the AIS MAC.
@@ -371,7 +371,7 @@ received from other vessels.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>i=maritime/cargo;is=vs</td>
+      <td>i=ardora/detailed/cargo;is=vs</td>
       <td></td>
    </tr>
 </table>
@@ -650,7 +650,7 @@ received from other vessels.</p>
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">independentAntenna</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Add a separate mobility model for the antenna.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">horizontalTrajectory</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Horizontal track specification for the vessel scenario.
-</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/cargo;is=vs&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/cargo;is=vs&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">antennaMobility</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;StationaryMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IMobility</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">independentAntenna</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,240;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);

@@ -74,7 +74,7 @@
 
 <p>Uses scheduled scenario events to exercise tracking as the receiver's observations of
 the fleet change over time.</p>
-<img src="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-type.png" width="644" height="384" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.showcases.ais.vesseltracking.AisVesselTrackingShowcase-type.png" width="644" height="386" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : like IGeographicCoordinateSystem
 
 Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗: Provides an accurate geographic coordinate system: the scene coordinate frame is a local tangent...
@@ -108,7 +108,7 @@ Provides a shared scalar medium for AIS stations.
 Source:
 radioMedium: AisRadioMedium {
     @display(&quot;p=180,35&quot;);
-}" coords="136,53,229,122">
+}" coords="136,55,229,120">
 <area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficShore.html" title="shore : TrafficShore
 
 Allows the receiving antenna position to differ from the position reported by the shore station.
@@ -117,7 +117,7 @@ Source:
 shore: TrafficShore {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation&quot;);
+        @display(&quot;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : TrafficShore
 
 Allows the receiving antenna position to differ from the position reported by the shore station.
@@ -126,8 +126,8 @@ Source:
 shore: TrafficShore {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation&quot;);
-}" coords="401,255,440,320">
+        @display(&quot;i=ardora/detailed/coaststation&quot;);
+}" coords="400,249,440,326">
 <area shape="rect" href="ardora.showcases.ais.trafficdensity.TrafficVessel.html" title="ship[fleetSize] : TrafficVessel
 
 Allows a vessel's antenna to follow a separate trajectory from the mobility used to generate AIS...
@@ -144,7 +144,7 @@ Source:
 ship[fleetSize]: TrafficVessel {
     parameters:
         mmsi = 244001001 + index;
-}" coords="194,157,290,185">
+}" coords="194,154,290,187">
 <area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
@@ -159,7 +159,7 @@ Records borrowed AIS and radio signal data for offline experiment analysis.
 Source:
 measurement: AisMeasurementObserver if detailed {
     @display(&quot;p=300,35&quot;);
-}" coords="254,53,350,122">
+}" coords="254,55,350,120">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.scenario.ScenarioManager.html" title="scenarioManager : ScenarioManager
 [from inet] ↗
 

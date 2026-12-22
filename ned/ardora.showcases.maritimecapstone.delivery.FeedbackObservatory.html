@@ -106,7 +106,7 @@ Extends the shared VDES medium with satellite path loss.
 Source:
 radioMedium: VdesSatelliteRadioMedium {
     @display(&quot;p=200,50;is=s&quot;);
-}" coords="156,75,249,130">
+}" coords="156,78,249,127">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -138,7 +138,7 @@ Renders the ship and shore stations of VdesRoadstead.
 Source:
 visualizer: VdesOsgVisualizer if enable3d {
     @display(&quot;p=320,50;is=s&quot;);
-}" coords="290,75,354,130">
+}" coords="290,78,354,127">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationSatellite.html" title="sat[numSatellites] : ConstellationSatellite
 
 Satellite forwarding validated observations to a ground DTN relay.
@@ -159,7 +159,7 @@ sat[numSatellites]: ConstellationSatellite {
     utcEpochSeconds = parent.utcEpochSeconds;
     hasSatApp = true;
     mobility.typename = &quot;VdesSatelliteTrajectory&quot;;
-    @display(&quot;p=380,60,r,140;..." coords="321,88,444,137">
+    @display(&quot;p=380,60,r,140;..." coords="321,83,444,142">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationVessel.html" title="ship[2] : ConstellationVessel
 
 Source:
@@ -182,64 +182,76 @@ ship[2]: ConstellationVessel {
     hasSatApp = !externalSat;
     aisProfile = &quot;scripted&quot;;
     mobility.initialX = 6378137m;
-    mobility.initia..." coords="155,253,213,293">
+    mobility.initia..." coords="148,247,220,299">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html" title="groundRelay : ConstellationGroundRelay
 
 Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satellite-downlinked...
 
 Source:
 groundRelay: ConstellationGroundRelay {
-    @display(&quot;p=480,220;i=maritime/ground_station&quot;);
+    @display(&quot;p=480,220;i=ardora/detailed/ground_station&quot;);
 }" alt="groundRelay : ConstellationGroundRelay
 
 Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satellite-downlinked...
 
 Source:
 groundRelay: ConstellationGroundRelay {
-    @display(&quot;p=480,220;i=maritime/ground_station&quot;);
-}" coords="439,238,526,307">
+    @display(&quot;p=480,220;i=ardora/detailed/ground_station&quot;);
+}" coords="439,233,526,312">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="source : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-source: StandardHost if observationMode;" alt="source : StandardHost
+source: StandardHost if observationMode {
+    @display(&quot;p=100,310;i=ardora/detailed/sensor&quot;);
+}" alt="source : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-source: StandardHost if observationMode;" coords="200,181,246,242">
+source: StandardHost if observationMode {
+    @display(&quot;p=100,310;i=ardora/detailed/sensor&quot;);
+}" coords="79,323,127,402">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGateway.html" title="gateway : ConstellationGateway
 
 Source:
-gateway: ConstellationGateway if observationMode;" alt="gateway : ConstellationGateway
+gateway: ConstellationGateway if observationMode {
+    @display(&quot;p=220,310;i=ardora/detailed/buoy&quot;);
+}" alt="gateway : ConstellationGateway
 
 Source:
-gateway: ConstellationGateway if observationMode;" coords="229,212,286,273">
+gateway: ConstellationGateway if observationMode {
+    @display(&quot;p=220,310;i=ardora/detailed/buoy&quot;);
+}" coords="194,322,251,403">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundIngress.html" title="groundIngress : ConstellationGroundIngress
 
 Source:
-groundIngress: ConstellationGroundIngress if observationMode;" alt="groundIngress : ConstellationGroundIngress
+groundIngress: ConstellationGroundIngress if observationMode {
+    @display(&quot;p=480,310;i=ardora/detailed/bridge&quot;);
+}" alt="groundIngress : ConstellationGroundIngress
 
 Source:
-groundIngress: ConstellationGroundIngress if observationMode;" coords="325,166,427,227">
+groundIngress: ConstellationGroundIngress if observationMode {
+    @display(&quot;p=480,310;i=ardora/detailed/bridge&quot;);
+}" coords="431,331,533,394">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationShore.html" title="shore : ConstellationShore
 
 Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
 
 Source:
 shore: ConstellationShore {
-    @display(&quot;p=620,220;i=maritime/dtn_server&quot;);
+    @display(&quot;p=620,220;i=ardora/detailed/dtn_server&quot;);
 }" alt="shore : ConstellationShore
 
 Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
 
 Source:
 shore: ConstellationShore {
-    @display(&quot;p=620,220;i=maritime/dtn_server&quot;);
-}" coords="600,238,648,307">
+    @display(&quot;p=620,220;i=ardora/detailed/dtn_server&quot;);
+}" coords="602,234,646,311">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
@@ -250,7 +262,7 @@ acousticMedium: AcousticRadioMedium;" alt="acousticMedium : AcousticRadioMedium
 Dimensional medium for direct-path underwater acoustic links.
 
 Source:
-acousticMedium: AcousticRadioMedium;" coords="577,140,690,205">
+acousticMedium: AcousticRadioMedium;" coords="225,255,338,316">
 <area shape="rect" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" title="opticalMedium : OpticalRadioMedium
 
 Combines constant-speed propagation through water and directional optical path loss.
@@ -261,7 +273,7 @@ opticalMedium: OpticalRadioMedium;" alt="opticalMedium : OpticalRadioMedium
 Combines constant-speed propagation through water and directional optical path loss.
 
 Source:
-opticalMedium: OpticalRadioMedium;" coords="314,305,417,370">
+opticalMedium: OpticalRadioMedium;" coords="91,54,194,115">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="auv : StandardHost
 [from inet] ↗
 
@@ -269,7 +281,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 auv: StandardHost {
-    @display(&quot;p=120,310;i=maritime/auv&quot;);
+    @display(&quot;p=120,310;i=ardora/detailed/auv&quot;);
 }" alt="auv : StandardHost
 [from inet] ↗
 
@@ -277,8 +289,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 auv: StandardHost {
-    @display(&quot;p=120,310;i=maritime/auv&quot;);
-}" coords="95,340,153,385">
+    @display(&quot;p=120,310;i=ardora/detailed/auv&quot;);
+}" coords="90,339,158,387">
 <area shape="rect" href="ardora.applications.maritime.MarineObservationRecorder.html" title="recorder : MarineObservationRecorder
 
 Records observation packet signals and independent totals for one final sink.
@@ -297,7 +309,7 @@ recorder: MarineObservationRecorder if capture {
     sourceModules = &quot;^.source.app[0] ^.auv.app[0]&quot;;
     sinkModule = &quot;^.shore.app[1]&quot;;
     relayModules = &quot;^.gateway.app[0] ^.sat[0].satApp ^.groundIngress.app[1] ^.groundRelay.app[1]&quot;;
-}" coords="3,52,62,117">
+}" coords="352,350,411,411">
 <area shape="rect" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html" title="reportSource : MarineDeliveryFeedback
 
 Experimental reverse notification over explicitly connected links.
@@ -318,7 +330,7 @@ reportSource: MarineDeliveryFeedback {
     agentModule = &quot;^.groundRelay.agent&quot;;
     gates:
         out[1];
-}" coords="-10,166,80,231">
+}" coords="371,177,461,238">
 <area shape="rect" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html" title="reportBuoy : MarineDeliveryFeedback
 
 Experimental reverse notification over explicitly connected links.
@@ -337,7 +349,7 @@ reportBuoy: MarineDeliveryFeedback {
     role = &quot;relay&quot;;
     gates:
         out[2];
-}" coords="37,189,115,254">
+}" coords="338,202,416,263">
 <area shape="rect" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html" title="reportSensor : MarineDeliveryFeedback
 
 Experimental reverse notification over explicitly connected links.
@@ -354,7 +366,7 @@ Source:
 reportSensor: MarineDeliveryFeedback {
     role = &quot;endpoint&quot;;
     sourceId = 42;
-}" coords="72,165,162,230">
+}" coords="295,174,385,235">
 <area shape="rect" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html" title="reportAuv : MarineDeliveryFeedback
 
 Experimental reverse notification over explicitly connected links.
@@ -371,16 +383,16 @@ Source:
 reportAuv: MarineDeliveryFeedback {
     role = &quot;endpoint&quot;;
     sourceId = 202;
-}" coords="42,236,110,301">
+}" coords="347,249,415,310">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.maritimecapstone.delivery.FeedbackObservatory-usage.png" width="331" height="114" usemap="#ardora.showcases.maritimecapstone.delivery.FeedbackObservatory-usage"/>
 <map id="ardora.showcases.maritimecapstone.delivery.FeedbackObservatory-usage" name="ardora.showcases.maritimecapstone.delivery.FeedbackObservatory-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimecapstone.delivery.FeedbackObservatory.html" target="_parent" title="Network FeedbackObservatory" alt="" coords="101,6,264,33"/>
-<area shape="rect" id="node2" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html" target="_parent" title="Simple Module MarineDeliveryFeedback" alt="" coords="6,81,189,109"/>
-<area shape="rect" id="node3" href="ned.DelayChannel.html" target="_parent" title="Channel DelayChannel" alt="" coords="213,81,325,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimecapstone.delivery.FeedbackObservatory.html" target="_parent" title="Network FeedbackObservatory" alt="" coords="65,6,229,33"/>
+<area shape="rect" id="node2" href="ned.DelayChannel.html" target="_parent" title="Channel DelayChannel" alt="" coords="6,81,118,109"/>
+<area shape="rect" id="node3" href="ardora.applications.maritimedtn.MarineDeliveryFeedback.html" target="_parent" title="Simple Module MarineDeliveryFeedback" alt="" coords="142,81,325,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.

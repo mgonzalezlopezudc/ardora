@@ -1,5 +1,6 @@
 var NAVTREEINDEX16 =
 {
+"namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html#abe50b3579a2aabef3b9381a442b6095b":[1,0,0,8,1],
 "namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html#af3d72fe0e1f9d4ff18d81587128b66b9":[1,0,0,8,0],
 "namespaceinet_1_1anonymous__namespace_02RuntimePositionAdapter_8cc_03.html":[1,0,0,10],
 "namespaceinet_1_1anonymous__namespace_02RuntimePositionAdapter_8cc_03.html#a06dc6d8e4839d2e9d709226509c57f80":[1,0,0,10,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX16 =
 "namespaceinet_1_1vdes.html":[1,0,0,15],
 "namespaceinet_1_1vdes.html#a4e5806c2463b9e8c8c8d1b2e8f214344":[1,0,0,15,5],
 "namespaceinet_1_1vdes_1_1asm__.html":[1,0,0,15,0],
-"namespaceinet_1_1vdes_1_1asm__.html#a05e4295656de1ec265d209187e56df47":[1,0,0,15,0,33],
-"namespaceinet_1_1vdes_1_1asm__.html#a1fa09f7a5d6012de0b8ac5e0f50649e5":[1,0,0,15,0,20]
+"namespaceinet_1_1vdes_1_1asm__.html#a05e4295656de1ec265d209187e56df47":[1,0,0,15,0,33]
 };

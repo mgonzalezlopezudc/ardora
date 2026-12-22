@@ -74,7 +74,7 @@
 
 <p>Drives vessel motion from an external controller and records AIS observations. An
 optional extra vessel provides a source of reports for the controlled station.</p>
-<img src="ardora.examples.aiscosimulation.AisClosedLoop-type.png" width="722" height="399" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.examples.aiscosimulation.AisClosedLoop-type.png" width="729" height="403" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" title="geographicCoordinateSystem : Wgs84AnchoredGeographicCoordinateSystem
 [from inet] ↗
 
@@ -98,7 +98,7 @@ radioMedium: AisRadioMedium;" alt="radioMedium : AisRadioMedium
 Provides a shared scalar medium for AIS stations.
 
 Source:
-radioMedium: AisRadioMedium;" coords="121,52,214,117">
+radioMedium: AisRadioMedium;" coords="121,54,214,115">
 <area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="shore : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -107,7 +107,7 @@ Source:
 shore: AisShoreStation {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation&quot;);
+        @display(&quot;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -116,8 +116,8 @@ Source:
 shore: AisShoreStation {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation&quot;);
-}" coords="495,259,534,324">
+        @display(&quot;i=ardora/detailed/coaststation&quot;);
+}" coords="494,253,534,330">
 <area shape="rect" href="ardora.node.ais.AisVessel.html" title="ship[2] : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -126,7 +126,7 @@ Source:
 ship[2]: AisVessel {
     parameters:
         mmsi = 244001001 + index;
-        @display(&quot;i=maritime/cargo&quot;);
+        @display(&quot;i=ardora/detailed/cargo&quot;);
 }" alt="ship[2] : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -135,8 +135,8 @@ Source:
 ship[2]: AisVessel {
     parameters:
         mmsi = 244001001 + index;
-        @display(&quot;i=maritime/cargo&quot;);
-}" coords="666,176,720,212">
+        @display(&quot;i=ardora/detailed/cargo&quot;);
+}" coords="659,170,727,218">
 <area shape="rect" href="ardora.node.ais.AisVessel.html" title="source : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -145,7 +145,7 @@ Source:
 source: AisVessel if hasSource {
     parameters:
         mmsi = 244001003;
-        @display(&quot;i=maritime/fishing&quot;);
+        @display(&quot;i=ardora/detailed/fishing&quot;);
 }" alt="source : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -154,8 +154,8 @@ Source:
 source: AisVessel if hasSource {
     parameters:
         mmsi = 244001003;
-        @display(&quot;i=maritime/fishing&quot;);
-}" coords="353,348,407,389">
+        @display(&quot;i=ardora/detailed/fishing&quot;);
+}" coords="348,347,412,391">
 <area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
@@ -166,7 +166,7 @@ measurement: AisMeasurementObserver;" alt="measurement : AisMeasurementObserver
 Records borrowed AIS and radio signal data for offline experiment analysis.
 
 Source:
-measurement: AisMeasurementObserver;" coords="-16,54,80,119">
+measurement: AisMeasurementObserver;" coords="-16,56,80,117">
 <area shape="rect" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html" title="coordinator : MaritimeCoSimulationCoordinator
 
 Exchanges vessel states and motion commands with an external controller over a loopback connection.
@@ -177,20 +177,20 @@ coordinator: MaritimeCoSimulationCoordinator;" alt="coordinator : MaritimeCoSimu
 Exchanges vessel states and motion commands with an external controller over a loopback connection.
 
 Source:
-coordinator: MaritimeCoSimulationCoordinator;" coords="375,239,456,304">
+coordinator: MaritimeCoSimulationCoordinator;" coords="375,241,456,302">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.examples.aiscosimulation.AisClosedLoop-usage.png" width="1225" height="114" usemap="#ardora.examples.aiscosimulation.AisClosedLoop-usage"/>
+<img src="ardora.examples.aiscosimulation.AisClosedLoop-usage.png" width="1226" height="114" usemap="#ardora.examples.aiscosimulation.AisClosedLoop-usage"/>
 <map id="ardora.examples.aiscosimulation.AisClosedLoop-usage" name="ardora.examples.aiscosimulation.AisClosedLoop-usage">
-<area shape="rect" id="node1" href="ardora.examples.aiscosimulation.AisClosedLoop.html" target="_parent" title="Network AisClosedLoop" alt="" coords="516,6,632,33"/>
-<area shape="rect" id="node2" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="6,81,89,109"/>
-<area shape="rect" id="node3" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="113,81,237,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="262,81,582,109"/>
-<area shape="rect" id="node5" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html" target="_parent" title="Simple Module MaritimeCoSimulationCoordinator" alt="" coords="606,81,849,109"/>
-<area shape="rect" id="node6" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="873,81,1064,109"/>
-<area shape="rect" id="node7" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="1088,81,1220,109"/>
+<area shape="rect" id="node1" href="ardora.examples.aiscosimulation.AisClosedLoop.html" target="_parent" title="Network AisClosedLoop" alt="" coords="656,6,772,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="6,81,326,109"/>
+<area shape="rect" id="node3" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="350,81,475,109"/>
+<area shape="rect" id="node4" href="ardora.applications.aiscosimulation.MaritimeCoSimulationCoordinator.html" target="_parent" title="Simple Module MaritimeCoSimulationCoordinator" alt="" coords="499,81,742,109"/>
+<area shape="rect" id="node5" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="767,81,850,109"/>
+<area shape="rect" id="node6" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="875,81,1065,109"/>
+<area shape="rect" id="node7" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="1089,81,1221,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
@@ -1204,17 +1204,17 @@ Unresolved types are missing from the diagram.</p>
         </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisShoreStation</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1234500</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">ship</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">AisVessel</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001001</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisVessel</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">hasSource</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001003</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/fishing&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/fishing&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">measurement</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisMeasurementObserver</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">coordinator</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">MaritimeCoSimulationCoordinator</span><span style="color: #1a1a1a; font-style: italic; ">;

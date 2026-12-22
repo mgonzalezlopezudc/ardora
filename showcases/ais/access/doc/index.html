@@ -465,9 +465,9 @@ starts at slot 12, spans five consecutive slots, and repeats every 25 slots,
 setting aside <span class="math notranslate nohighlight">\(5/25 = 20\%\)</span> of the advertised channel while active.
 Nearby vessels learn of this reservation from Message 20 and avoid those slots
 even if the base station leaves a particular occurrence silent.</p>
-<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.shore.mac.preferReservedBroadcastAccess</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">**.app.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"AisBinaryBroadcastApp"</span>
+<span class="na">*.shore.mac.preferReservedBroadcastAccess</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 <span class="na">*.shore.mac.shoreReservations = xml("&lt;reservations&gt;&lt;block channel</span><span class="o">=</span><span class="s">'A'</span><span class="w"> </span><span class="na">slot</span><span class="o">=</span><span class="s">'12'</span><span class="w"> </span><span class="na">count</span><span class="o">=</span><span class="s">'5'</span><span class="w"> </span><span class="na">increment</span><span class="o">=</span><span class="s">'25'</span><span class="w"> </span><span class="na">lifetime</span><span class="o">=</span><span class="s">'7'</span><span class="na">/&gt;&lt;/reservations&gt;")</span>
-<span class="na">*.shore.app.sendTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">121s</span>
 </pre></div>
 </div>
 <p><strong>Incremental access (ITDMA).</strong> A Class B self-organizing (SO) vessel embeds

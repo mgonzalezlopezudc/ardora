@@ -107,7 +107,7 @@ Extends the shared VDES medium with satellite path loss.
 Source:
 radioMedium: VdesSatelliteRadioMedium {
     @display(&quot;p=200,50;is=s&quot;);
-}" coords="156,75,249,130">
+}" coords="156,78,249,127">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -139,7 +139,7 @@ Renders the ship and shore stations of VdesRoadstead.
 Source:
 visualizer: VdesOsgVisualizer if enable3d {
     @display(&quot;p=320,50;is=s&quot;);
-}" coords="290,75,354,130">
+}" coords="290,78,354,127">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationSatellite.html" title="sat[numSatellites] : ConstellationSatellite
 
 Satellite forwarding validated observations to a ground DTN relay.
@@ -160,7 +160,7 @@ sat[numSatellites]: ConstellationSatellite {
     utcEpochSeconds = parent.utcEpochSeconds;
     hasSatApp = true;
     mobility.typename = &quot;VdesSatelliteTrajectory&quot;;
-    @display(&quot;p=380,60,r,140;..." coords="321,88,444,137">
+    @display(&quot;p=380,60,r,140;..." coords="321,83,444,142">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationVessel.html" title="ship[2] : ConstellationVessel
 
 Source:
@@ -183,85 +183,97 @@ ship[2]: ConstellationVessel {
     hasSatApp = !externalSat;
     aisProfile = &quot;scripted&quot;;
     mobility.initialX = 6378137m;
-    mobility.initia..." coords="155,253,213,293">
+    mobility.initia..." coords="148,247,220,299">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html" title="groundRelay : ConstellationGroundRelay
 
 Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satellite-downlinked...
 
 Source:
 groundRelay: ConstellationGroundRelay {
-    @display(&quot;p=480,220;i=maritime/ground_station&quot;);
+    @display(&quot;p=480,220;i=ardora/detailed/ground_station&quot;);
 }" alt="groundRelay : ConstellationGroundRelay
 
 Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satellite-downlinked...
 
 Source:
 groundRelay: ConstellationGroundRelay {
-    @display(&quot;p=480,220;i=maritime/ground_station&quot;);
-}" coords="439,238,526,307">
+    @display(&quot;p=480,220;i=ardora/detailed/ground_station&quot;);
+}" coords="439,233,526,312">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="source : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-source: StandardHost if observationMode;" alt="source : StandardHost
+source: StandardHost if observationMode {
+    @display(&quot;p=100,310;i=ardora/detailed/sensor&quot;);
+}" alt="source : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-source: StandardHost if observationMode;" coords="225,185,271,246">
+source: StandardHost if observationMode {
+    @display(&quot;p=100,310;i=ardora/detailed/sensor&quot;);
+}" coords="79,323,127,402">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGateway.html" title="gateway : ConstellationGateway
 
 Source:
-gateway: ConstellationGateway if observationMode;" alt="gateway : ConstellationGateway
+gateway: ConstellationGateway if observationMode {
+    @display(&quot;p=220,310;i=ardora/detailed/buoy&quot;);
+}" alt="gateway : ConstellationGateway
 
 Source:
-gateway: ConstellationGateway if observationMode;" coords="186,215,243,276">
+gateway: ConstellationGateway if observationMode {
+    @display(&quot;p=220,310;i=ardora/detailed/buoy&quot;);
+}" coords="194,322,251,403">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundIngress.html" title="groundIngress : ConstellationGroundIngress
 
 Source:
-groundIngress: ConstellationGroundIngress if observationMode;" alt="groundIngress : ConstellationGroundIngress
+groundIngress: ConstellationGroundIngress if observationMode {
+    @display(&quot;p=480,310;i=ardora/detailed/bridge&quot;);
+}" alt="groundIngress : ConstellationGroundIngress
 
 Source:
-groundIngress: ConstellationGroundIngress if observationMode;" coords="371,148,473,209">
+groundIngress: ConstellationGroundIngress if observationMode {
+    @display(&quot;p=480,310;i=ardora/detailed/bridge&quot;);
+}" coords="431,331,533,394">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationShore.html" title="shore : ConstellationShore
 
 Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
 
 Source:
 shore: ConstellationShore {
-    @display(&quot;p=620,220;i=maritime/dtn_server&quot;);
+    @display(&quot;p=620,220;i=ardora/detailed/dtn_server&quot;);
 }" alt="shore : ConstellationShore
 
 Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
 
 Source:
 shore: ConstellationShore {
-    @display(&quot;p=620,220;i=maritime/dtn_server&quot;);
-}" coords="600,238,648,307">
+    @display(&quot;p=620,220;i=ardora/detailed/dtn_server&quot;);
+}" coords="602,234,646,311">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.vdes.constellation.VdesConstellationDtn-usage.png" width="2579" height="114" usemap="#ardora.showcases.vdes.constellation.VdesConstellationDtn-usage"/>
 <map id="ardora.showcases.vdes.constellation.VdesConstellationDtn-usage" name="ardora.showcases.vdes.constellation.VdesConstellationDtn-usage">
-<area shape="rect" id="node1" href="ardora.showcases.vdes.constellation.VdesConstellationDtn.html" target="_parent" title="Network VdesConstellationDtn" alt="" coords="1292,6,1455,33"/>
-<area shape="rect" id="node2" href="ardora.showcases.vdes.constellation.ConstellationVessel.html" target="_parent" title="Compound Module ConstellationVessel" alt="" coords="6,81,155,109"/>
-<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="179,81,285,109"/>
-<area shape="rect" id="node4" href="ardora.showcases.vdes.constellation.ConstellationGateway.html" target="_parent" title="Compound Module ConstellationGateway" alt="" coords="310,81,475,109"/>
-<area shape="rect" id="node5" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html" target="_parent" title="Compound Module ConstellationGroundRelay" alt="" coords="499,81,691,109"/>
-<area shape="rect" id="node6" href="ardora.showcases.vdes.constellation.ConstellationGroundIngress.html" target="_parent" title="Compound Module ConstellationGroundIngress" alt="" coords="714,81,916,109"/>
-<area shape="rect" id="node7" href="ardora.visualizer.osg.scene.VdesOsgVisualizer.html" target="_parent" title="Simple Module VdesOsgVisualizer" alt="" coords="940,81,1082,109"/>
-<area shape="rect" id="node8" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84EcefGeographicCoordinateSystem [from inet] ↗" alt="" coords="1106,81,1393,109"/>
-<area shape="rect" id="node9" href="ardora.showcases.vdes.constellation.ConstellationSatellite.html" target="_parent" title="Compound Module ConstellationSatellite" alt="" coords="1417,81,1578,109"/>
-<area shape="rect" id="node10" href="ardora.showcases.vdes.constellation.ConstellationShore.html" target="_parent" title="Compound Module ConstellationShore" alt="" coords="1603,81,1747,109"/>
-<area shape="rect" id="node11" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html" target="_parent" title="Compound Module VdesSatelliteRadioMedium" alt="" coords="1771,81,1968,109"/>
-<area shape="rect" id="node12" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="1993,81,2096,109"/>
-<area shape="rect" id="node13" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="2120,81,2230,109"/>
-<area shape="rect" id="node14" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="2253,81,2438,109"/>
-<area shape="rect" id="node15" href="ned.DelayChannel.html" target="_parent" title="Channel DelayChannel" alt="" coords="2461,81,2574,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.vdes.constellation.VdesConstellationDtn.html" target="_parent" title="Network VdesConstellationDtn" alt="" coords="1214,6,1376,33"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html" target="_parent" title="Compound Module VdesSatelliteRadioMedium" alt="" coords="6,81,203,109"/>
+<area shape="rect" id="node3" href="ardora.visualizer.osg.scene.VdesOsgVisualizer.html" target="_parent" title="Simple Module VdesOsgVisualizer" alt="" coords="226,81,369,109"/>
+<area shape="rect" id="node4" href="ardora.showcases.vdes.constellation.ConstellationGroundIngress.html" target="_parent" title="Compound Module ConstellationGroundIngress" alt="" coords="393,81,594,109"/>
+<area shape="rect" id="node5" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="618,81,724,109"/>
+<area shape="rect" id="node6" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html" target="_parent" title="Compound Module ConstellationGroundRelay" alt="" coords="749,81,940,109"/>
+<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="964,81,1148,109"/>
+<area shape="rect" id="node8" href="ned.DelayChannel.html" target="_parent" title="Channel DelayChannel" alt="" coords="1172,81,1284,109"/>
+<area shape="rect" id="node9" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="1308,81,1418,109"/>
+<area shape="rect" id="node10" href="ardora.showcases.vdes.constellation.ConstellationSatellite.html" target="_parent" title="Compound Module ConstellationSatellite" alt="" coords="1442,81,1604,109"/>
+<area shape="rect" id="node11" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84EcefGeographicCoordinateSystem [from inet] ↗" alt="" coords="1627,81,1915,109"/>
+<area shape="rect" id="node12" href="ardora.showcases.vdes.constellation.ConstellationShore.html" target="_parent" title="Compound Module ConstellationShore" alt="" coords="1939,81,2083,109"/>
+<area shape="rect" id="node13" href="ardora.showcases.vdes.constellation.ConstellationGateway.html" target="_parent" title="Compound Module ConstellationGateway" alt="" coords="2107,81,2272,109"/>
+<area shape="rect" id="node14" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html" target="_parent" title="Channel EthernetLink [from inet] ↗" alt="" coords="2297,81,2400,109"/>
+<area shape="rect" id="node15" href="ardora.showcases.vdes.constellation.ConstellationVessel.html" target="_parent" title="Compound Module ConstellationVessel" alt="" coords="2424,81,2574,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -5509,7 +5521,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
             </span><span style="color: #1a1a1a; ">utcEpochSeconds</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">utcEpochSeconds</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">hasSatApp</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;VdesSatelliteTrajectory&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=380,60,r,140;i=maritime/satellite&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=380,60,r,140;i=ardora/detailed/satellite&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">ship</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">ConstellationVessel</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001001</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; ">;
@@ -5520,16 +5532,22 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
             </span><span style="color: #1a1a1a; ">aisProfile</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;scripted&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">initialX</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">6378137</span><span style="color: #1a1a1a; ">m</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">initialY</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> * </span><span style="color: #006400; ">120</span><span style="color: #1a1a1a; ">m</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=180,220,r,120;i=maritime/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=180,220,r,120;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">groundRelay</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ConstellationGroundRelay</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=480,220;i=maritime/ground_station&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=480,220;i=ardora/detailed/ground_station&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
-        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">observationMode</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">gateway</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ConstellationGateway</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">observationMode</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; ">groundIngress</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ConstellationGroundIngress</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">observationMode</span><span style="color: #1a1a1a; font-style: italic; ">;
+        </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">observationMode</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,310;i=ardora/detailed/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">gateway</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ConstellationGateway</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">observationMode</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=220,310;i=ardora/detailed/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+        </span><span style="color: #1a1a1a; ">groundIngress</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ConstellationGroundIngress</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">observationMode</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=480,310;i=ardora/detailed/bridge&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
         </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ConstellationShore</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=620,220;i=maritime/dtn_server&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=620,220;i=ardora/detailed/dtn_server&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">groundRelay</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++ </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">EthernetLink</span><span style="color: #1a1a1a; font-style: italic; "> {  </span><span style="color: #1a1a1a; ">datarate</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">Mbps</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">delay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">; } </span><span style="color: #8b0000; font-weight: bold; ">&lt;--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">ethg</span><span style="color: #1a1a1a; font-style: italic; ">++;

@@ -1,5 +1,6 @@
 var NAVTREEINDEX2 =
 {
+"classDockingPeerApp.html":[2,0,14],
 "classFieldsChunkSerializer.html":[2,0,15],
 "classFreeSpacePathLoss.html":[2,0,16],
 "classFunctionBase.html":[2,0,17],
@@ -248,6 +249,5 @@ var NAVTREEINDEX2 =
 "classinet_1_1CooperativeAvoidanceApp.html#ad7e14df473395b7c7417db3efd40a6d2":[1,0,0,71,6],
 "classinet_1_1CooperativeAvoidanceApp.html#ad7e14df473395b7c7417db3efd40a6d2":[2,0,0,64,6],
 "classinet_1_1CooperativeAvoidanceApp.html#ae0dc6d140cc958c01529630d46a98ce6":[1,0,0,71,4],
-"classinet_1_1CooperativeAvoidanceApp.html#ae0dc6d140cc958c01529630d46a98ce6":[2,0,0,64,4],
-"classinet_1_1CooperativeAvoidanceApp.html#ae5cdfc528d8d3ed73f89a417d7824f7a":[1,0,0,71,16]
+"classinet_1_1CooperativeAvoidanceApp.html#ae0dc6d140cc958c01529630d46a98ce6":[2,0,0,64,4]
 };

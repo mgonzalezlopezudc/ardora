@@ -104,7 +104,7 @@ Dimensional medium for direct-path underwater acoustic links.
 Source:
 radioMedium: AcousticRadioMedium {
     @display(&quot;p=490,40;is=s&quot;);
-}" coords="446,65,539,120">
+}" coords="446,68,539,117">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="first : StandardHost
 [from inet] ↗
 
@@ -112,7 +112,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 first: StandardHost {
-    @display(&quot;p=160,180;i=maritime/auv&quot;);
+    @display(&quot;p=160,180;i=ardora/detailed/auv&quot;);
 }" alt="first : StandardHost
 [from inet] ↗
 
@@ -120,8 +120,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 first: StandardHost {
-    @display(&quot;p=160,180;i=maritime/auv&quot;);
-}" coords="135,210,193,255">
+    @display(&quot;p=160,180;i=ardora/detailed/auv&quot;);
+}" coords="130,209,198,257">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="second : StandardHost
 [from inet] ↗
 
@@ -129,7 +129,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 second: StandardHost {
-    @display(&quot;p=400,180;i=maritime/auv&quot;);
+    @display(&quot;p=400,180;i=ardora/detailed/auv&quot;);
 }" alt="second : StandardHost
 [from inet] ↗
 
@@ -137,8 +137,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 second: StandardHost {
-    @display(&quot;p=400,180;i=maritime/auv&quot;);
-}" coords="375,210,433,255">
+    @display(&quot;p=400,180;i=ardora/detailed/auv&quot;);
+}" coords="370,209,438,257">
 <area shape="rect" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" title="probe : CooperativePositionProbe
 
 Sample vehicle trajectories and separation independently of the controllers.
@@ -157,7 +157,7 @@ probe: CooperativePositionProbe {
     firstMobility = &quot;^.first.mobility&quot;;
     secondMobility = &quot;^.second.mobility&quot;;
     @display(&quot;p=280,70&quot;);
-}" coords="260,88,308,157">
+}" coords="262,90,306,155">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.scenario.ScenarioManager.html" title="scenario : ScenarioManager
 [from inet] ↗
 
@@ -181,12 +181,12 @@ scenario: ScenarioManager if lifecycleScenario {
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.maritimecooperation.CooperativeVehicles-usage.png" width="890" height="114" usemap="#ardora.showcases.maritimecooperation.CooperativeVehicles-usage"/>
 <map id="ardora.showcases.maritimecooperation.CooperativeVehicles-usage" name="ardora.showcases.maritimecooperation.CooperativeVehicles-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimecooperation.CooperativeVehicles.html" target="_parent" title="Network CooperativeVehicles" alt="" coords="399,6,553,33"/>
-<area shape="rect" id="node2" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" target="_parent" title="Simple Module CooperativePositionProbe" alt="" coords="6,81,195,109"/>
-<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="218,81,385,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="409,81,543,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="567,81,676,109"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="700,81,884,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimecooperation.CooperativeVehicles.html" target="_parent" title="Network CooperativeVehicles" alt="" coords="422,6,576,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="215,81,381,109"/>
+<area shape="rect" id="node4" href="ardora.applications.underwatercooperation.CooperativePositionProbe.html" target="_parent" title="Simple Module CooperativePositionProbe" alt="" coords="404,81,594,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="618,81,727,109"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="751,81,885,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
@@ -1489,10 +1489,10 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=490,40;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">first</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=160,180;i=maritime/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=160,180;i=ardora/detailed/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">second</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=400,180;i=maritime/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=400,180;i=ardora/detailed/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">probe</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">CooperativePositionProbe</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">firstMobility</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.first.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;

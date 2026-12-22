@@ -117,7 +117,7 @@ This radio is part of the generic radio architecture.
 Source:
 radio: GenericRadio {
     antenna.mobilityModule = &quot;^.^.mobility&quot;;
-    @display(&quot;p=300,240;i=block/wrxtx&quot;);
+    @display(&quot;p=300,240;i=ardora/block/acoustic_radio&quot;);
 }" alt="radio : GenericRadio
 [from inet] ↗
 
@@ -126,7 +126,7 @@ This radio is part of the generic radio architecture.
 Source:
 radio: GenericRadio {
     antenna.mobilityModule = &quot;^.^.mobility&quot;;
-    @display(&quot;p=300,240;i=block/wrxtx&quot;);
+    @display(&quot;p=300,240;i=ardora/block/acoustic_radio&quot;);
 }" coords="282,260,326,325">
 <area shape="rect" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" title="endpoint : SyntheticRangingEndpoint
 
@@ -144,21 +144,21 @@ Source:
 endpoint: SyntheticRangingEndpoint {
     responderId = parent.anchorId;
     @display(&quot;p=300,100&quot;);
-}" coords="271,118,333,187">
+}" coords="271,120,333,185">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.underwaterranging.RuntimeRangingAnchor-usage.png" width="767" height="190" usemap="#ardora.showcases.underwaterranging.RuntimeRangingAnchor-usage"/>
+<img src="ardora.showcases.underwaterranging.RuntimeRangingAnchor-usage.png" width="768" height="190" usemap="#ardora.showcases.underwaterranging.RuntimeRangingAnchor-usage"/>
 <map id="ardora.showcases.underwaterranging.RuntimeRangingAnchor-usage" name="ardora.showcases.underwaterranging.RuntimeRangingAnchor-usage">
-<area shape="rect" id="node1" href="ardora.showcases.underwaterranging.RuntimeRangingAnchor.html" target="_parent" title="Compound Module RuntimeRangingAnchor" alt="" coords="353,81,527,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="6,157,147,185"/>
-<area shape="rect" id="node3" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" target="_parent" title="Simple Module SyntheticRangingEndpoint" alt="" coords="171,157,363,185"/>
-<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="387,157,493,185"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="518,157,626,185"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.clock.model.SettableClock.html" target="_parent" title="Compound Module SettableClock [from inet] ↗" alt="" coords="650,157,761,185"/>
-<area shape="rect" id="node7" href="ardora.showcases.underwaterranging.AcousticFusionStudy.html" target="_parent" title="Network AcousticFusionStudy" alt="" coords="280,6,435,33"/>
-<area shape="rect" id="node8" href="ardora.showcases.underwaterranging.RuntimeRouting.html" target="_parent" title="Network RuntimeRouting" alt="" coords="460,6,586,33"/>
+<area shape="rect" id="node1" href="ardora.showcases.underwaterranging.RuntimeRangingAnchor.html" target="_parent" title="Compound Module RuntimeRangingAnchor" alt="" coords="255,81,430,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.clock.model.SettableClock.html" target="_parent" title="Compound Module SettableClock [from inet] ↗" alt="" coords="6,157,117,185"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="141,157,248,185"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="272,157,413,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="438,157,546,185"/>
+<area shape="rect" id="node6" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" target="_parent" title="Simple Module SyntheticRangingEndpoint" alt="" coords="570,157,763,185"/>
+<area shape="rect" id="node7" href="ardora.showcases.underwaterranging.AcousticFusionStudy.html" target="_parent" title="Network AcousticFusionStudy" alt="" coords="182,6,338,33"/>
+<area shape="rect" id="node8" href="ardora.showcases.underwaterranging.RuntimeRouting.html" target="_parent" title="Network RuntimeRouting" alt="" coords="362,6,488,33"/>
 </map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
@@ -212,7 +212,7 @@ acoustic media carry observations and ranging traffic.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=440,340;i=maritime/anchor</td>
+      <td>bgb=440,340;i=ardora/detailed/anchor</td>
       <td></td>
    </tr>
 </table>
@@ -629,7 +629,7 @@ acoustic media carry observations and ranging traffic.</p>
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">anchorId</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Responder identifier used to associate replies with this anchor.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=440,340;i=maritime/anchor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=440,340;i=ardora/detailed/anchor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StationaryMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,90;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
@@ -639,7 +639,7 @@ acoustic media carry observations and ranging traffic.</p>
         }
         </span><span style="color: #1a1a1a; ">radio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,240;i=block/wrxtx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,240;i=ardora/block/acoustic_radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SyntheticRangingEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">responderId</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">parent</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">anchorId</span><span style="color: #1a1a1a; font-style: italic; ">;

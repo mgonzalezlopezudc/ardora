@@ -49,8 +49,9 @@ var searchData=
   ['maritimecosimulationcoordinator_2eh_46',['MaritimeCoSimulationCoordinator.h',['../MaritimeCoSimulationCoordinator_8h.html',1,'']]],
   ['maritimeosgvisualizer_2ecc_47',['MaritimeOsgVisualizer.cc',['../MaritimeOsgVisualizer_8cc.html',1,'']]],
   ['maritimeosgvisualizer_2eh_48',['MaritimeOsgVisualizer.h',['../MaritimeOsgVisualizer_8h.html',1,'']]],
-  ['maritimevisualizerbase_2ecc_49',['MaritimeVisualizerBase.cc',['../MaritimeVisualizerBase_8cc.html',1,'']]],
-  ['maritimevisualizerbase_2eh_50',['MaritimeVisualizerBase.h',['../MaritimeVisualizerBase_8h.html',1,'']]],
-  ['mobileacousticmobility_2ecc_51',['MobileAcousticMobility.cc',['../MobileAcousticMobility_8cc.html',1,'']]],
-  ['mobileacousticmobility_2eh_52',['MobileAcousticMobility.h',['../MobileAcousticMobility_8h.html',1,'']]]
+  ['maritimepalette_2ecc_49',['MaritimePalette.cc',['../MaritimePalette_8cc.html',1,'']]],
+  ['maritimevisualizerbase_2ecc_50',['MaritimeVisualizerBase.cc',['../MaritimeVisualizerBase_8cc.html',1,'']]],
+  ['maritimevisualizerbase_2eh_51',['MaritimeVisualizerBase.h',['../MaritimeVisualizerBase_8h.html',1,'']]],
+  ['mobileacousticmobility_2ecc_52',['MobileAcousticMobility.cc',['../MobileAcousticMobility_8cc.html',1,'']]],
+  ['mobileacousticmobility_2eh_53',['MobileAcousticMobility.h',['../MobileAcousticMobility_8h.html',1,'']]]
 ];

@@ -112,7 +112,7 @@ Source:
 radioMedium: AisRadioMedium {
     parameters:
         @display(&quot;p=150,30&quot;);
-}" coords="88,44,181,113">
+}" coords="88,46,181,111">
 <area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="shore : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -121,7 +121,7 @@ Source:
 shore: AisShoreStation {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation&quot;);
+        @display(&quot;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -130,8 +130,8 @@ Source:
 shore: AisShoreStation {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation&quot;);
-}" coords="350,246,389,311">
+        @display(&quot;i=ardora/detailed/coaststation&quot;);
+}" coords="349,240,389,317">
 <area shape="rect" href="ardora.node.ais.AisVessel.html" title="ship[fleetSize] : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -140,7 +140,7 @@ Source:
 ship[fleetSize]: AisVessel {
     parameters:
         mmsi = 244001001 + index;
-        @display(&quot;i=maritime/cargo&quot;);
+        @display(&quot;i=ardora/detailed/cargo&quot;);
 }" alt="ship[fleetSize] : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -149,8 +149,8 @@ Source:
 ship[fleetSize]: AisVessel {
     parameters:
         mmsi = 244001001 + index;
-        @display(&quot;i=maritime/cargo&quot;);
-}" coords="172,90,268,126">
+        @display(&quot;i=ardora/detailed/cargo&quot;);
+}" coords="172,84,268,132">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" title="sceneVisualizer : SceneCanvasVisualizer
 [from inet] ↗
 
@@ -1281,12 +1281,6 @@ geographic coordinate system maps vessel motion to reported positions.</p>
       <td></td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.mapVisualizer</td>
-      <td>string</td>
-      <td></td>
-      <td></td>
-   </tr>
-   <tr>
       <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.visualizationTargetModule</td>
       <td>string</td>
       <td></td>
@@ -1294,6 +1288,12 @@ geographic coordinate system maps vessel motion to reported positions.</p>
    </tr>
    <tr>
       <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.mapVisualizer</td>
       <td>string</td>
       <td></td>
       <td></td>

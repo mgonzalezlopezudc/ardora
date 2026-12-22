@@ -114,7 +114,7 @@ Source:
 radioMedium: AisRadioMedium {
     parameters:
         @display(&quot;p=107,215;is=vs&quot;);
-}" coords="63,245,156,290">
+}" coords="63,247,156,288">
 <area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="source : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -123,7 +123,7 @@ Source:
 source: AisShoreStation {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation,#8ae0fc,35&quot;);
+        @display(&quot;i=ardora/detailed/coaststation,#8ae0fc,35&quot;);
 }" alt="source : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -132,8 +132,8 @@ Source:
 source: AisShoreStation {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation,#8ae0fc,35&quot;);
-}" coords="253,139,299,204">
+        @display(&quot;i=ardora/detailed/coaststation,#8ae0fc,35&quot;);
+}" coords="253,133,299,210">
 <area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="interferer : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -142,7 +142,7 @@ Source:
 interferer: AisShoreStation if hasInterferer {
     parameters:
         mmsi = 1234501;
-        @display(&quot;i=maritime/coaststation,#ffb362,35&quot;);
+        @display(&quot;i=ardora/detailed/coaststation,#ffb362,35&quot;);
 }" alt="interferer : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -151,8 +151,8 @@ Source:
 interferer: AisShoreStation if hasInterferer {
     parameters:
         mmsi = 1234501;
-        @display(&quot;i=maritime/coaststation,#ffb362,35&quot;);
-}" coords="118,60,183,125">
+        @display(&quot;i=ardora/detailed/coaststation,#ffb362,35&quot;);
+}" coords="118,54,183,131">
 <area shape="rect" href="ardora.showcases.ais.phy.AisPhyMonitor.html" title="monitor : AisPhyMonitor
 
 A shore receiver which listens on both AIS channels without scheduling transmissions.
@@ -163,7 +163,7 @@ monitor: AisPhyMonitor;" alt="monitor : AisPhyMonitor
 A shore receiver which listens on both AIS channels without scheduling transmissions.
 
 Source:
-monitor: AisPhyMonitor;" coords="370,179,426,244">
+monitor: AisPhyMonitor;" coords="370,173,426,250">
 <area shape="rect" href="ardora.showcases.ais.phy.AisPhyVisualization.html" title="visualizer : AisPhyVisualization
 
 Displays radio activity and report counts for the AIS reception experiment.
@@ -171,7 +171,7 @@ Displays radio activity and report counts for the AIS reception experiment.
 Source:
 visualizer: AisPhyVisualization {
     parameters:
-        @display(&quot;p=505,215;i=block/app;is=vs&quot;);
+        @display(&quot;p=505,215;i=ardora/block/canvas_visualizer;is=vs&quot;);
 }" alt="visualizer : AisPhyVisualization
 
 Displays radio activity and report counts for the AIS reception experiment.
@@ -179,20 +179,20 @@ Displays radio activity and report counts for the AIS reception experiment.
 Source:
 visualizer: AisPhyVisualization {
     parameters:
-        @display(&quot;p=505,215;i=block/app;is=vs&quot;);
+        @display(&quot;p=505,215;i=ardora/block/canvas_visualizer;is=vs&quot;);
 }" coords="475,247,539,288">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.ais.phy.AisPhyShowcase-usage.png" width="947" height="114" usemap="#ardora.showcases.ais.phy.AisPhyShowcase-usage"/>
+<img src="ardora.showcases.ais.phy.AisPhyShowcase-usage.png" width="948" height="114" usemap="#ardora.showcases.ais.phy.AisPhyShowcase-usage"/>
 <map id="ardora.showcases.ais.phy.AisPhyShowcase-usage" name="ardora.showcases.ais.phy.AisPhyShowcase-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.phy.AisPhyShowcase.html" target="_parent" title="Network AisPhyShowcase" alt="" coords="491,6,621,33"/>
-<area shape="rect" id="node2" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="6,81,130,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="154,81,475,109"/>
-<area shape="rect" id="node4" href="ardora.showcases.ais.phy.AisPhyMonitor.html" target="_parent" title="Compound Module AisPhyMonitor" alt="" coords="498,81,613,109"/>
-<area shape="rect" id="node5" href="ardora.showcases.ais.phy.AisPhyVisualization.html" target="_parent" title="Compound Module AisPhyVisualization" alt="" coords="637,81,786,109"/>
-<area shape="rect" id="node6" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="810,81,941,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.ais.phy.AisPhyShowcase.html" target="_parent" title="Network AisPhyShowcase" alt="" coords="491,6,622,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="6,81,326,109"/>
+<area shape="rect" id="node3" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="350,81,475,109"/>
+<area shape="rect" id="node4" href="ardora.showcases.ais.phy.AisPhyMonitor.html" target="_parent" title="Compound Module AisPhyMonitor" alt="" coords="499,81,614,109"/>
+<area shape="rect" id="node5" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="639,81,770,109"/>
+<area shape="rect" id="node6" href="ardora.showcases.ais.phy.AisPhyVisualization.html" target="_parent" title="Compound Module AisPhyVisualization" alt="" coords="794,81,943,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
@@ -2251,17 +2251,17 @@ Unresolved types are missing from the diagram.</p>
         </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisShoreStation</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1234500</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/coaststation,#8ae0fc,35&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/coaststation,#8ae0fc,35&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">interferer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisShoreStation</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">hasInterferer</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1234501</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/coaststation,#ffb362,35&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/coaststation,#ffb362,35&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">monitor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisPhyMonitor</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">visualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisPhyVisualization</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=505,215;i=block/app;is=vs&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=505,215;i=ardora/block/canvas_visualizer;is=vs&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

@@ -111,7 +111,7 @@ radioMedium: VdesSatelliteRadioMedium;" alt="radioMedium : VdesSatelliteRadioMed
 Extends the shared VDES medium with satellite path loss.
 
 Source:
-radioMedium: VdesSatelliteRadioMedium;" coords="401,271,494,336">
+radioMedium: VdesSatelliteRadioMedium;" coords="401,273,494,334">
 <area shape="rect" href="ardora.node.vdes.VdesSatellite.html" title="satellite : VdesSatellite
 
 Models a satellite with a VDE radio port and a satellite-role MAC.
@@ -130,7 +130,7 @@ satellite: VdesSatellite {
     utcEpochSeconds = parent.utcEpochSeconds;
     mobility.typename = default(&quot;VdesSatelliteTrajectory&quot;);
     mobility.trajectory = default(xml(&quot;&lt;trajectory&gt;&lt;sample time='0' x='6978137' y='0' z='0'/&gt;&lt;sample time='240' x='6978137' y='20000' z='0'/&gt;&lt;/trajectory&gt;&quot;));
-    @..." coords="586,179,639,224">
+    @..." coords="580,174,644,229">
 <area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -142,7 +142,7 @@ shore: VdesShoreStation if hasShore {
     enableTer = true;
     mobility.initialX = 6378137m;
     mobility.initialY = 500m;
-    @display(&quot;i=maritime/coaststation&quot;);
+    @display(&quot;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -154,8 +154,8 @@ shore: VdesShoreStation if hasShore {
     enableTer = true;
     mobility.initialX = 6378137m;
     mobility.initialY = 500m;
-    @display(&quot;i=maritime/coaststation&quot;);
-}" coords="328,332,367,397">
+    @display(&quot;i=ardora/detailed/coaststation&quot;);
+}" coords="327,326,367,403">
 <area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship[fleetSize] : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -167,7 +167,7 @@ ship[fleetSize]: VdesVessel {
     enableSat = true;
     mobility.initialX = 6378137m;
     mobility.initialY = index * 120m;
-    @display(&quot;i=maritime/cargo&quot;);
+    @display(&quot;i=ardora/detailed/cargo&quot;);
 }" alt="ship[fleetSize] : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -179,8 +179,8 @@ ship[fleetSize]: VdesVessel {
     enableSat = true;
     mobility.initialX = 6378137m;
     mobility.initialY = index * 120m;
-    @display(&quot;i=maritime/cargo&quot;);
-}" coords="-16,69,80,105">
+    @display(&quot;i=ardora/detailed/cargo&quot;);
+}" coords="-16,63,80,111">
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.

@@ -106,7 +106,7 @@ Dimensional medium for direct-path underwater acoustic links.
 Source:
 acousticMedium: AcousticRadioMedium {
     @display(&quot;p=485,36;is=s&quot;);
-}" coords="431,61,544,116">
+}" coords="431,64,544,113">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="rangingMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
@@ -121,7 +121,7 @@ Dimensional medium for direct-path underwater acoustic links.
 Source:
 rangingMedium: AcousticRadioMedium {
     @display(&quot;p=575,36;is=s&quot;);
-}" coords="522,61,633,116">
+}" coords="522,64,633,113">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.scenario.ScenarioManager.html" title="scenarioManager : ScenarioManager
 [from inet] ↗
 
@@ -146,7 +146,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 source: StandardHost {
-    @display(&quot;p=320,330;i=maritime/sensor&quot;);
+    @display(&quot;p=320,330;i=ardora/detailed/sensor&quot;);
 }" alt="source : StandardHost
 [from inet] ↗
 
@@ -154,23 +154,23 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 source: StandardHost {
-    @display(&quot;p=320,330;i=maritime/sensor&quot;);
-}" coords="299,348,345,417">
+    @display(&quot;p=320,330;i=ardora/detailed/sensor&quot;);
+}" coords="299,343,347,422">
 <area shape="rect" href="ardora.showcases.underwaterranging.RuntimeRangingRelay.html" title="relay : RuntimeRangingRelay
 
 Estimates its position from acoustic exchanges and can supply the resulting depth to the local...
 
 Source:
 relay: RuntimeRangingRelay {
-    @display(&quot;p=320,205;i=maritime/relay&quot;);
+    @display(&quot;p=320,205;i=ardora/detailed/relay&quot;);
 }" alt="relay : RuntimeRangingRelay
 
 Estimates its position from acoustic exchanges and can supply the resulting depth to the local...
 
 Source:
 relay: RuntimeRangingRelay {
-    @display(&quot;p=320,205;i=maritime/relay&quot;);
-}" coords="303,223,346,292">
+    @display(&quot;p=320,205;i=ardora/detailed/relay&quot;);
+}" coords="299,219,350,296">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="sink : StandardHost
 [from inet] ↗
 
@@ -178,7 +178,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 sink: StandardHost {
-    @display(&quot;p=320,74;i=maritime/buoy&quot;);
+    @display(&quot;p=320,74;i=ardora/detailed/buoy&quot;);
 }" alt="sink : StandardHost
 [from inet] ↗
 
@@ -186,23 +186,23 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 sink: StandardHost {
-    @display(&quot;p=320,74;i=maritime/buoy&quot;);
-}" coords="308,92,338,161">
+    @display(&quot;p=320,74;i=ardora/detailed/buoy&quot;);
+}" coords="307,86,341,167">
 <area shape="rect" href="ardora.showcases.underwaterranging.RuntimeRangingAnchor.html" title="anchor[4] : RuntimeRangingAnchor
 
 Replies to the relay's measurement requests using the configured anchor identity and clock.
 
 Source:
 anchor[4]: RuntimeRangingAnchor {
-    @display(&quot;p=150,145,m,2,340,130;i=maritime/anchor&quot;);
+    @display(&quot;p=150,145,m,2,340,130;i=ardora/detailed/anchor&quot;);
 }" alt="anchor[4] : RuntimeRangingAnchor
 
 Replies to the relay's measurement requests using the configured anchor identity and clock.
 
 Source:
 anchor[4]: RuntimeRangingAnchor {
-    @display(&quot;p=150,145,m,2,340,130;i=maritime/anchor&quot;);
-}" coords="119,163,185,232">
+    @display(&quot;p=150,145,m,2,340,130;i=ardora/detailed/anchor&quot;);
+}" coords="119,158,185,237">
 <area shape="rect" href="ardora.applications.ranging.recording.RuntimeRoutingRecorder.html" title="recorder : RuntimeRoutingRecorder
 
 Passive capture for the runtime ranging and DBR comparison.
@@ -223,21 +223,21 @@ recorder: RuntimeRoutingRecorder if recordCapture {
     relayModule = &quot;^.relay.app[0]&quot;;
     sinkModule = &quot;^.sink.app[0]&quot;;
     estimatorModule = &quot;^.relay.estimator&quot;;
-    rangingRadioModules = &quot;^.relay.rangingRadio ^.anchor[0].radio ^.anchor[1].radio ^.anchor[2..." coords="548,360,607,415">
+    rangingRadioModules = &quot;^.relay.rangingRadio ^.anchor[0].radio ^.anchor[1].radio ^.anchor[2..." coords="548,363,607,412">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.underwaterranging.RuntimeRouting-usage.png" width="1276" height="114" usemap="#ardora.showcases.underwaterranging.RuntimeRouting-usage"/>
+<img src="ardora.showcases.underwaterranging.RuntimeRouting-usage.png" width="1275" height="114" usemap="#ardora.showcases.underwaterranging.RuntimeRouting-usage"/>
 <map id="ardora.showcases.underwaterranging.RuntimeRouting-usage" name="ardora.showcases.underwaterranging.RuntimeRouting-usage">
-<area shape="rect" id="node1" href="ardora.showcases.underwaterranging.RuntimeRouting.html" target="_parent" title="Network RuntimeRouting" alt="" coords="624,6,751,33"/>
-<area shape="rect" id="node2" href="ardora.showcases.underwaterranging.RuntimeRangingRelay.html" target="_parent" title="Compound Module RuntimeRangingRelay" alt="" coords="6,81,172,109"/>
-<area shape="rect" id="node3" href="ardora.showcases.underwaterranging.RuntimeRangingAnchor.html" target="_parent" title="Compound Module RuntimeRangingAnchor" alt="" coords="196,81,371,109"/>
-<area shape="rect" id="node4" href="ardora.applications.ranging.recording.RuntimeRoutingRecorder.html" target="_parent" title="Simple Module RuntimeRoutingRecorder" alt="" coords="395,81,580,109"/>
-<area shape="rect" id="node5" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="604,81,771,109"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="795,81,929,109"/>
-<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="953,81,1062,109"/>
-<area shape="rect" id="node8" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="1086,81,1270,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.underwaterranging.RuntimeRouting.html" target="_parent" title="Network RuntimeRouting" alt="" coords="587,6,713,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="215,81,381,109"/>
+<area shape="rect" id="node4" href="ardora.showcases.underwaterranging.RuntimeRangingRelay.html" target="_parent" title="Compound Module RuntimeRangingRelay" alt="" coords="405,81,572,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="595,81,704,109"/>
+<area shape="rect" id="node6" href="ardora.showcases.underwaterranging.RuntimeRangingAnchor.html" target="_parent" title="Compound Module RuntimeRangingAnchor" alt="" coords="728,81,902,109"/>
+<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="927,81,1061,109"/>
+<area shape="rect" id="node8" href="ardora.applications.ranging.recording.RuntimeRoutingRecorder.html" target="_parent" title="Simple Module RuntimeRoutingRecorder" alt="" coords="1086,81,1270,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
@@ -2824,16 +2824,16 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=160,36;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,330;i=maritime/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,330;i=ardora/detailed/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">relay</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RuntimeRangingRelay</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,205;i=maritime/relay&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,205;i=ardora/detailed/relay&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">sink</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,74;i=maritime/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,74;i=ardora/detailed/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">RuntimeRangingAnchor</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=150,145,m,2,340,130;i=maritime/anchor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=150,145,m,2,340,130;i=ardora/detailed/anchor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">recorder</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">RuntimeRoutingRecorder</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">recordCapture</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">sourceModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.source.app[0]&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;

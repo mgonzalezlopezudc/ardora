@@ -73,7 +73,7 @@
 </span><div style="clear: both;"/>
 
 <p>Displays vessel tracks and stationary infrastructure on an offline maritime chart.</p>
-<img src="ardora.examples.mobility.maritime.MaritimeNetwork-type.png" width="2367" height="418" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<img src="ardora.examples.mobility.maritime.MaritimeNetwork-type.png" width="2367" height="424" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html" title="coordinateSystem : Wgs84EcefGeographicCoordinateSystem
 [from inet] ↗
 
@@ -128,7 +128,7 @@ The fundamental infrastructure for all network nodes focusing on non-communicati
 
 Source:
 coastStation: NodeBase {
-    @display(&quot;i=maritime/coaststation&quot;);
+    @display(&quot;i=ardora/detailed/coaststation&quot;);
 }" alt="coastStation : NodeBase
 [from inet] ↗
 
@@ -136,8 +136,8 @@ The fundamental infrastructure for all network nodes focusing on non-communicati
 
 Source:
 coastStation: NodeBase {
-    @display(&quot;i=maritime/coaststation&quot;);
-}" coords="433,119,517,184">
+    @display(&quot;i=ardora/detailed/coaststation&quot;);
+}" coords="433,113,517,190">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.base.NodeBase.html" title="buoy : NodeBase
 [from inet] ↗
 
@@ -145,7 +145,7 @@ The fundamental infrastructure for all network nodes focusing on non-communicati
 
 Source:
 buoy: NodeBase {
-    @display(&quot;i=maritime/buoy&quot;);
+    @display(&quot;i=ardora/detailed/buoy&quot;);
 }" alt="buoy : NodeBase
 [from inet] ↗
 
@@ -153,8 +153,8 @@ The fundamental infrastructure for all network nodes focusing on non-communicati
 
 Source:
 buoy: NodeBase {
-    @display(&quot;i=maritime/buoy&quot;);
-}" coords="1280,325,1314,390">
+    @display(&quot;i=ardora/detailed/buoy&quot;);
+}" coords="1280,319,1314,396">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
@@ -549,12 +549,6 @@ Unresolved types are missing from the diagram.</p>
       <td></td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.mapVisualizer</td>
-      <td>string</td>
-      <td></td>
-      <td></td>
-   </tr>
-   <tr>
       <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.visualizationTargetModule</td>
       <td>string</td>
       <td></td>
@@ -562,6 +556,12 @@ Unresolved types are missing from the diagram.</p>
    </tr>
    <tr>
       <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.visualizationSubjectModule</td>
+      <td>string</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.integrated.IntegratedCanvasVisualizer.html">visualizer</a>.<a class="externaltype" title="inet.visualizer.contract.IGeoHorizonVisualizer [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IGeoHorizonVisualizer.html">geoHorizonVisualizer</a>.mapVisualizer</td>
       <td>string</td>
       <td></td>
       <td></td>
@@ -776,10 +776,10 @@ Unresolved types are missing from the diagram.</p>
         }
         </span><span style="color: #1a1a1a; ">vessel</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">numVessels</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">NodeBase</span><span style="color: #1a1a1a; font-style: italic; ">;
         </span><span style="color: #1a1a1a; ">coastStation</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">NodeBase</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">buoy</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">NodeBase</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

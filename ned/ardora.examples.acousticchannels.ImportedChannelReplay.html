@@ -193,7 +193,7 @@ This radio is part of the generic radio architecture.
 Source:
 transmitter: GenericRadio {
     antenna.mobilityModule = &quot;^.^.sourcePosition&quot;;
-    @display(&quot;p=165,180;i=maritime/sensor&quot;);
+    @display(&quot;p=165,180;i=ardora/detailed/sensor&quot;);
 }" alt="transmitter : GenericRadio
 [from inet] ↗
 
@@ -202,8 +202,8 @@ This radio is part of the generic radio architecture.
 Source:
 transmitter: GenericRadio {
     antenna.mobilityModule = &quot;^.^.sourcePosition&quot;;
-    @display(&quot;p=165,180;i=maritime/sensor&quot;);
-}" coords="129,198,206,267">
+    @display(&quot;p=165,180;i=ardora/detailed/sensor&quot;);
+}" coords="129,193,206,272">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" title="receiver : GenericRadio
 [from inet] ↗
 
@@ -212,7 +212,7 @@ This radio is part of the generic radio architecture.
 Source:
 receiver: GenericRadio {
     antenna.mobilityModule = &quot;^.^.buoyPosition&quot;;
-    @display(&quot;p=455,140;i=maritime/buoy&quot;);
+    @display(&quot;p=455,140;i=ardora/detailed/buoy&quot;);
 }" alt="receiver : GenericRadio
 [from inet] ↗
 
@@ -221,8 +221,8 @@ This radio is part of the generic radio architecture.
 Source:
 receiver: GenericRadio {
     antenna.mobilityModule = &quot;^.^.buoyPosition&quot;;
-    @display(&quot;p=455,140;i=maritime/buoy&quot;);
-}" coords="430,158,484,227">
+    @display(&quot;p=455,140;i=ardora/detailed/buoy&quot;);
+}" coords="430,152,484,233">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" title="thirdRadio : GenericRadio
 [from inet] ↗
 
@@ -231,7 +231,7 @@ This radio is part of the generic radio architecture.
 Source:
 thirdRadio: GenericRadio {
     antenna.mobilityModule = &quot;^.^.thirdPosition&quot;;
-    @display(&quot;p=320,175;i=maritime/relay&quot;);
+    @display(&quot;p=320,175;i=ardora/detailed/relay&quot;);
 }" alt="thirdRadio : GenericRadio
 [from inet] ↗
 
@@ -240,21 +240,21 @@ This radio is part of the generic radio architecture.
 Source:
 thirdRadio: GenericRadio {
     antenna.mobilityModule = &quot;^.^.thirdPosition&quot;;
-    @display(&quot;p=320,175;i=maritime/relay&quot;);
-}" coords="286,193,358,262">
+    @display(&quot;p=320,175;i=ardora/detailed/relay&quot;);
+}" coords="286,189,358,266">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.examples.acousticchannels.ImportedChannelReplay-usage.png" width="892" height="114" usemap="#ardora.examples.acousticchannels.ImportedChannelReplay-usage"/>
+<img src="ardora.examples.acousticchannels.ImportedChannelReplay-usage.png" width="893" height="114" usemap="#ardora.examples.acousticchannels.ImportedChannelReplay-usage"/>
 <map id="ardora.examples.acousticchannels.ImportedChannelReplay-usage" name="ardora.examples.acousticchannels.ImportedChannelReplay-usage">
-<area shape="rect" id="node1" href="ardora.examples.acousticchannels.ImportedChannelReplay.html" target="_parent" title="Network ImportedChannelReplay" alt="" coords="376,6,554,33"/>
+<area shape="rect" id="node1" href="ardora.examples.acousticchannels.ImportedChannelReplay.html" target="_parent" title="Network ImportedChannelReplay" alt="" coords="371,6,549,33"/>
 <area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.queueing.sink.PassivePacketSink.html" target="_parent" title="Simple Module PassivePacketSink [from inet] ↗" alt="" coords="6,81,146,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="170,81,312,109"/>
-<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="336,81,442,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.queueing.source.ActivePacketSource.html" target="_parent" title="Simple Module ActivePacketSource [from inet] ↗" alt="" coords="467,81,615,109"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="639,81,747,109"/>
-<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.IRadioMedium.html" target="_parent" title="Module Interface IRadioMedium [from inet] ↗" alt="" coords="771,81,887,109"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="171,81,277,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.queueing.source.ActivePacketSource.html" target="_parent" title="Simple Module ActivePacketSource [from inet] ↗" alt="" coords="302,81,450,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="474,81,616,109"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="640,81,749,109"/>
+<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.IRadioMedium.html" target="_parent" title="Module Interface IRadioMedium [from inet] ↗" alt="" coords="773,81,888,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -903,15 +903,15 @@ configurations.</p>
         }
         </span><span style="color: #1a1a1a; ">transmitter</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.sourcePosition&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=165,180;i=maritime/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=165,180;i=ardora/detailed/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.buoyPosition&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=455,140;i=maritime/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=455,140;i=ardora/detailed/buoy&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">thirdRadio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.thirdPosition&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,175;i=maritime/relay&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=320,175;i=ardora/detailed/relay&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">out</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmitter</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;

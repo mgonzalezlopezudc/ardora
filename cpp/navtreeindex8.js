@@ -1,5 +1,6 @@
 var NAVTREEINDEX8 =
 {
+"classinet_1_1UnderwaterObservationIndication.html#ab6b47dc6d7bc4d4e6fd44c643554efdb":[0,0,5,8,0],
 "classinet_1_1UnderwaterObservationIndication.html#acfc72c286cab44a7ef8b11877366b3a6":[0,0,5,8,3],
 "classinet_1_1UnderwaterObservationIndication.html#ad0eea7248bfa49570fcf35d1a55bb7d7":[0,0,5,8,5],
 "classinet_1_1UnderwaterPositionFusion.html":[1,0,0,59],
@@ -248,6 +249,5 @@ var NAVTREEINDEX8 =
 "classinet_1_1ais_1_1IAisTransmissionCoordinator.html#ab7cfad9fb77b6c90c45e9c9f2e9b9784":[0,0,0,21,1],
 "classinet_1_1ais_1_1IAisTransmissionCoordinator.html#ac358ac3b82580435fcf0a026f4fcf2e0":[0,0,0,21,0],
 "classinet_1_1ais_1_1anonymous__namespace_02AisFrameCodec_8cc_03_1_1AisVhfFrameSerializer.html":[0,0,0,10],
-"classinet_1_1ais_1_1anonymous__namespace_02AisFrameCodec_8cc_03_1_1AisVhfFrameSerializer.html#ab849014b2e411326952413684fb31885":[0,0,0,10,0],
-"classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaHeaderSerializer.html":[0,0,3,3]
+"classinet_1_1ais_1_1anonymous__namespace_02AisFrameCodec_8cc_03_1_1AisVhfFrameSerializer.html#ab849014b2e411326952413684fb31885":[0,0,0,10,0]
 };

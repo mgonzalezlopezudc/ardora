@@ -95,7 +95,7 @@ propulsion: SurveyPropulsionEnergyConsumer {
     movingPower = 4W;
     dwellPower = 1W;
     @display(&quot;p=205,48;is=s&quot;);
-}" coords="170,73,245,128">
+}" coords="170,76,245,125">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html" title="energyStorage : SimpleEpEnergyStorage
 [from inet] ↗
 
@@ -141,7 +141,7 @@ survey: UnderwaterMissionMobility {
     samplePosition = [70, 50, -10];
     completedPosition = [70, 60, -10];
     timedOutPosition = [70, 40, -10];
-    approachDuration = 10s;..." coords="25,80,83,125">
+    approachDuration = 10s;..." coords="20,79,88,127">
 <area shape="rect" href="ardora.showcases.underwatermobility.livepropulsion.UnderwaterSampleCompletionTimer.html" title="sampler : UnderwaterSampleCompletionTimer
 
 Answers a sampling request after a configured delay so the mission can leave the sampling waypoint...
@@ -165,11 +165,11 @@ sampler: UnderwaterSampleCompletionTimer if completeEarly {
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey-usage.png" width="965" height="114" usemap="#ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey-usage"/>
 <map id="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey-usage" name="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey-usage">
-<area shape="rect" id="node1" href="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey.html" target="_parent" title="Network LivePropulsionSurvey" alt="" coords="383,6,544,33"/>
+<area shape="rect" id="node1" href="ardora.showcases.underwatermobility.livepropulsion.LivePropulsionSurvey.html" target="_parent" title="Network LivePropulsionSurvey" alt="" coords="394,6,555,33"/>
 <area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html" target="_parent" title="Simple Module SimpleEpEnergyStorage [from inet] ↗" alt="" coords="6,81,183,109"/>
 <area shape="rect" id="node3" href="ardora.showcases.underwatermobility.livepropulsion.UnderwaterSampleCompletionTimer.html" target="_parent" title="Simple Module UnderwaterSampleCompletionTimer" alt="" coords="207,81,467,109"/>
-<area shape="rect" id="node4" href="ardora.mobility.single.UnderwaterMissionMobility.html" target="_parent" title="Simple Module UnderwaterMissionMobility" alt="" coords="490,81,690,109"/>
-<area shape="rect" id="node5" href="ardora.power.consumer.SurveyPropulsionEnergyConsumer.html" target="_parent" title="Simple Module SurveyPropulsionEnergyConsumer" alt="" coords="714,81,960,109"/>
+<area shape="rect" id="node4" href="ardora.power.consumer.SurveyPropulsionEnergyConsumer.html" target="_parent" title="Simple Module SurveyPropulsionEnergyConsumer" alt="" coords="490,81,736,109"/>
+<area shape="rect" id="node5" href="ardora.mobility.single.UnderwaterMissionMobility.html" target="_parent" title="Simple Module UnderwaterMissionMobility" alt="" coords="759,81,960,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
@@ -354,7 +354,7 @@ Unresolved types are missing from the diagram.</p>
             </span><span style="color: #1a1a1a; ">completedLegDuration</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">timedOutLegDuration</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; font-weight: bold; ">@statistic</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">missionPhase</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">source</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">underwaterMissionPhaseChanged</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">record</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">vector</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">interpolationmode</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">sample</span><span style="color: #1a1a1a; font-style: italic; ">-</span><span style="color: #1a1a1a; ">hold</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Mission phase held until the next transition, from approach through parking.
-</span><span style="color: #1a1a1a; font-style: italic; ">            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/auv;p=50,50&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+</span><span style="color: #1a1a1a; font-style: italic; ">            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/auv;p=50,50&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">sampler</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">UnderwaterSampleCompletionTimer</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">completeEarly</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">completionDelay</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">;

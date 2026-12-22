@@ -113,7 +113,7 @@ reporting: AisReporting {
     mobilityModule = &quot;^.mobility&quot;;
     geographicCoordinateSystemModule = &quot;&quot;;
     @display(&quot;p=320,85&quot;);
-}" coords="290,103,355,172">
+}" coords="290,105,355,170">
 <area shape="rect" href="ardora.linklayer.ais.AisMac.html" title="mac : AisMac
 
 Schedules AIS position reports, reservations and binary broadcasts on two VHF channels.
@@ -130,7 +130,7 @@ Source:
 mac: AisMac {
     profile = &quot;scripted&quot;;
     @display(&quot;p=320,225&quot;);
-}" coords="300,243,348,312">
+}" coords="302,245,346,310">
 <area shape="rect" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" title="radio : AisRadioPort
 
 Connects one transmitter and two listening radios to the AIS MAC.
@@ -154,15 +154,15 @@ radio: AisRadioPort {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.ais.space.AisFootprintMonitor-usage.png" width="573" height="190" usemap="#ardora.showcases.ais.space.AisFootprintMonitor-usage"/>
+<img src="ardora.showcases.ais.space.AisFootprintMonitor-usage.png" width="571" height="190" usemap="#ardora.showcases.ais.space.AisFootprintMonitor-usage"/>
 <map id="ardora.showcases.ais.space.AisFootprintMonitor-usage" name="ardora.showcases.ais.space.AisFootprintMonitor-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="210,81,359,109"/>
-<area shape="rect" id="node2" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="6,157,78,185"/>
-<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="102,157,208,185"/>
-<area shape="rect" id="node4" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="232,157,336,185"/>
-<area shape="rect" id="node5" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="360,157,464,185"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="489,157,567,185"/>
-<area shape="rect" id="node7" href="ardora.showcases.ais.space.AisFootprint.html" target="_parent" title="Network AisFootprint" alt="" coords="235,6,334,33"/>
+<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="215,81,365,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="6,157,84,185"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="108,157,214,185"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="238,157,342,185"/>
+<area shape="rect" id="node5" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="366,157,470,185"/>
+<area shape="rect" id="node6" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="494,157,566,185"/>
+<area shape="rect" id="node7" href="ardora.showcases.ais.space.AisFootprint.html" target="_parent" title="Network AisFootprint" alt="" coords="240,6,340,33"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -233,7 +233,7 @@ Unresolved types are missing from the diagram.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=500,450;i=maritime/coaststation</td>
+      <td>bgb=500,450;i=ardora/detailed/coaststation</td>
       <td></td>
    </tr>
 </table>
@@ -446,7 +446,7 @@ Unresolved types are missing from the diagram.</p>
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Identifies this listener in the observation file.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=500,450;i=maritime/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=500,450;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">mobility</span><span style="color: #1a1a1a; font-style: italic; ">: &lt;</span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;StationaryMobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">)&gt; </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">IMobility</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,100;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);

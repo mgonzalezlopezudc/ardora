@@ -106,7 +106,7 @@ Dimensional medium for direct-path underwater acoustic links.
 Source:
 radioMedium: AcousticRadioMedium {
     @display(&quot;p=445,30;is=s&quot;);
-}" coords="401,55,494,110">
+}" coords="401,58,494,107">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="sensor : StandardHost
 [from inet] ↗
 
@@ -114,7 +114,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 sensor: StandardHost {
-    @display(&quot;p=360,220;i=maritime/sensor&quot;);
+    @display(&quot;p=360,220;i=ardora/detailed/sensor&quot;);
 }" alt="sensor : StandardHost
 [from inet] ↗
 
@@ -122,8 +122,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 sensor: StandardHost {
-    @display(&quot;p=360,220;i=maritime/sensor&quot;);
-}" coords="339,238,385,307">
+    @display(&quot;p=360,220;i=ardora/detailed/sensor&quot;);
+}" coords="339,233,387,312">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="survey : StandardHost
 [from inet] ↗
 
@@ -131,7 +131,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 survey: StandardHost {
-    @display(&quot;p=150,130;i=maritime/auv&quot;);
+    @display(&quot;p=150,130;i=ardora/detailed/auv&quot;);
 }" alt="survey : StandardHost
 [from inet] ↗
 
@@ -139,18 +139,18 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 survey: StandardHost {
-    @display(&quot;p=150,130;i=maritime/auv&quot;);
-}" coords="125,160,183,205">
+    @display(&quot;p=150,130;i=ardora/detailed/auv&quot;);
+}" coords="120,159,188,207">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.maritimegateway.SurveyCollection-usage.png" width="518" height="114" usemap="#ardora.showcases.maritimegateway.SurveyCollection-usage"/>
+<img src="ardora.showcases.maritimegateway.SurveyCollection-usage.png" width="519" height="114" usemap="#ardora.showcases.maritimegateway.SurveyCollection-usage"/>
 <map id="ardora.showcases.maritimegateway.SurveyCollection-usage" name="ardora.showcases.maritimegateway.SurveyCollection-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimegateway.SurveyCollection.html" target="_parent" title="Network SurveyCollection" alt="" coords="184,6,316,33"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="195,81,305,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="329,81,513,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimegateway.SurveyCollection.html" target="_parent" title="Network SurveyCollection" alt="" coords="232,6,363,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" target="_parent" title="Simple Module Ipv4NetworkConfigurator [from inet] ↗" alt="" coords="6,81,190,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="215,81,381,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" target="_parent" title="Compound Module StandardHost [from inet] ↗" alt="" coords="404,81,514,109"/>
 </map>
 <h3 class="subtitle">Properties</h3>
 <table class="propertiestable">
@@ -1415,10 +1415,10 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=445,30;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">sensor</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=360,220;i=maritime/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=360,220;i=ardora/detailed/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">survey</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">StandardHost</span><span style="color: #1a1a1a; font-style: italic; "> {
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=150,130;i=maritime/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=150,130;i=ardora/detailed/auv&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

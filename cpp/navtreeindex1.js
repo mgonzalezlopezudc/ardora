@@ -73,6 +73,7 @@ var NAVTREEINDEX1 =
 "MaritimeOsgVisualizer_8cc.html":[3,0,0,6,2,0,0],
 "MaritimeOsgVisualizer_8h.html":[3,0,0,6,2,0,1],
 "MaritimeOsgVisualizer_8h_source.html":[3,0,0,6,2,0,1],
+"MaritimePalette_8cc.html":[3,0,0,6,1,1,2],
 "MaritimeVisualizerBase_8cc.html":[3,0,0,6,0,0],
 "MaritimeVisualizerBase_8h.html":[3,0,0,6,0,1],
 "MaritimeVisualizerBase_8h_source.html":[3,0,0,6,0,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX1 =
 "classBonnMotionMobility.html":[2,0,6],
 "classConstantSpeedPropagation.html":[2,0,10],
 "classCooperativePeerApp.html":[2,0,11],
-"classDimensionalMediumAnalogModel.html":[2,0,13],
-"classDockingPeerApp.html":[2,0,14]
+"classDimensionalMediumAnalogModel.html":[2,0,13]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX15 =
 {
+"group__maritime__sat.html#gga15c2d7d5eac7eba592914f95f1b4b5f0ae7dc3bb05cbf9cf0aebc54d9d5061195":[0,0,1,1,12,2],
 "group__maritime__surface.html":[0,0,2],
 "group__maritime__ter.html":[0,0,1,0],
 "group__maritime__ter.html#ga0dcd7500bb366375836baee51913d629":[0,0,1,0,17],
@@ -248,6 +249,5 @@ var NAVTREEINDEX15 =
 "namespaceinet_1_1anonymous__namespace_02MarineBulkObservation_8cc_03.html#aed8a82729303f4cf8591077b91c0d774":[1,0,0,5,5],
 "namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html":[1,0,0,8],
 "namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html#a345641f11382ddd566c915b43ee6be7a":[1,0,0,8,3],
-"namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html#a5bddb8ae315b4a1b85e2cdf04f737eb3":[1,0,0,8,2],
-"namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html#abe50b3579a2aabef3b9381a442b6095b":[1,0,0,8,1]
+"namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html#a5bddb8ae315b4a1b85e2cdf04f737eb3":[1,0,0,8,2]
 };

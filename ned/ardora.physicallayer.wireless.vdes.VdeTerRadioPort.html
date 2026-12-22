@@ -84,7 +84,7 @@ transmitter: VdesRadio {
     initialRadioMode = &quot;transmitter&quot;;
     receiver.analogModel.defaultCenterFrequency = 157.200MHz;
     receiver.analogModel.defaultBandwidth = 25kHz;
-    @display(&quot;p=100,120;i=block/wtx&quot;);
+    @display(&quot;p=100,120;i=ardora/block/rf_tx&quot;);
 }" alt="transmitter : VdesRadio
 
 Pairs the VDES transmitter and receiver on a scalar radio.
@@ -94,7 +94,7 @@ transmitter: VdesRadio {
     initialRadioMode = &quot;transmitter&quot;;
     receiver.analogModel.defaultCenterFrequency = 157.200MHz;
     receiver.analogModel.defaultBandwidth = 25kHz;
-    @display(&quot;p=100,120;i=block/wtx&quot;);
+    @display(&quot;p=100,120;i=ardora/block/rf_tx&quot;);
 }" coords="64,140,141,205">
 <area shape="rect" href="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio.html" title="receiver[4] : VdesCoSiteRadio
 
@@ -125,11 +125,11 @@ receiver[4]: VdesCoSiteRadio {
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage.png" width="389" height="190" usemap="#ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage"/>
 <map id="ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage" name="ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage">
-<area shape="rect" id="node1" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html" target="_parent" title="Compound Module VdeTerRadioPort" alt="" coords="152,81,280,109"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio.html" target="_parent" title="Compound Module VdesCoSiteRadio" alt="" coords="6,157,138,185"/>
-<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="163,157,269,185"/>
-<area shape="rect" id="node4" href="ardora.physicallayer.wireless.vdes.VdesRadio.html" target="_parent" title="Compound Module VdesRadio" alt="" coords="293,157,384,185"/>
-<area shape="rect" id="node5" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="168,6,263,33"/>
+<area shape="rect" id="node1" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html" target="_parent" title="Compound Module VdeTerRadioPort" alt="" coords="117,81,246,109"/>
+<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.vdes.VdesRadio.html" target="_parent" title="Compound Module VdesRadio" alt="" coords="136,157,227,185"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio.html" target="_parent" title="Compound Module VdesCoSiteRadio" alt="" coords="251,157,384,185"/>
+<area shape="rect" id="node5" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="134,6,229,33"/>
 </map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
@@ -199,7 +199,7 @@ participating stations.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=660,240;i=block/wrxtx</td>
+      <td>bgb=660,240;i=ardora/block/rf_radio</td>
       <td></td>
    </tr>
 </table>
@@ -244,7 +244,7 @@ participating stations.</p>
         *.</span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; ">;
         *.</span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">energyDetection</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">sensitivity</span><span style="color: #1a1a1a; font-style: italic; ">;
         *.</span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">analogModel</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">defaultSensitivity</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">this</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">sensitivity</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=660,240;i=block/wrxtx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=660,240;i=ardora/block/rf_radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmitIn</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Frames from the MAC for transmission.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">receiveOut</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; ">]; </span><span style="color: #a9a9a9; font-style: italic; ">// Lower and upper bulletin paths at 0 and 1, lower and upper data paths at 2 and 3.
@@ -253,7 +253,7 @@ participating stations.</p>
             </span><span style="color: #1a1a1a; ">initialRadioMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;transmitter&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">analogModel</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">defaultCenterFrequency</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">157</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">200</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">analogModel</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">defaultBandwidth</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; ">kHz</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,120;i=block/wtx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=100,120;i=ardora/block/rf_tx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">4</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">VdesCoSiteRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">initialRadioMode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">3</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">&quot;sleep&quot;</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">&quot;receiver&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
@@ -264,7 +264,7 @@ participating stations.</p>
             </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">analogModel</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">defaultCenterFrequency</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">157</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">200</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">161</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">800</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; "> :
                 </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">157</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">2375</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">161</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">8375</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">analogModel</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">defaultBandwidth</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> &gt;= </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">kHz</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; ">kHz</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=230,120,row,110;i=block/wrx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=230,120,row,110;i=ardora/block/rf_rx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
     </span><span style="color: #8b0000; font-weight: bold; ">connections</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">allowunconnected</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #1a1a1a; ">transmitIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">--&gt;</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmitter</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">upperLayerIn</span><span style="color: #1a1a1a; font-style: italic; ">;

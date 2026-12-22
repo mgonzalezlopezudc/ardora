@@ -99,7 +99,7 @@ observer: AcousticToneObserver {
     pilotCount = parent.pilotCount;
     localPilotIndex = parent.localPilotIndex;
     pilotBaseFrequency = parent.pilotBaseFrequency;
-    pilotSpacin..." coords="132,108,192,177">
+    pilotSpacin..." coords="132,110,192,175">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" title="radio : GenericRadio
 [from inet] ↗
 
@@ -131,11 +131,11 @@ radio: GenericRadio {
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.physicallayer.wireless.acoustictone.AcousticTonePort-usage.png" width="440" height="190" usemap="#ardora.physicallayer.wireless.acoustictone.AcousticTonePort-usage"/>
 <map id="ardora.physicallayer.wireless.acoustictone.AcousticTonePort-usage" name="ardora.physicallayer.wireless.acoustictone.AcousticTonePort-usage">
-<area shape="rect" id="node1" href="ardora.physicallayer.wireless.acoustictone.AcousticTonePort.html" target="_parent" title="Compound Module AcousticTonePort" alt="" coords="182,81,314,109"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustictone.AcousticToneObserver.html" target="_parent" title="Simple Module AcousticToneObserver" alt="" coords="6,157,171,185"/>
-<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="195,157,301,185"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="326,157,434,185"/>
-<area shape="rect" id="node5" href="ardora.linklayer.acoustictlohi.AcousticToneAccessInterface.html" target="_parent" title="Compound Module AcousticToneAccessInterface" alt="" coords="144,6,353,33"/>
+<area shape="rect" id="node1" href="ardora.physicallayer.wireless.acoustictone.AcousticTonePort.html" target="_parent" title="Compound Module AcousticTonePort" alt="" coords="125,81,257,109"/>
+<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="137,157,245,185"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.acoustictone.AcousticToneObserver.html" target="_parent" title="Simple Module AcousticToneObserver" alt="" coords="269,157,435,185"/>
+<area shape="rect" id="node5" href="ardora.linklayer.acoustictlohi.AcousticToneAccessInterface.html" target="_parent" title="Compound Module AcousticToneAccessInterface" alt="" coords="86,6,295,33"/>
 </map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
@@ -283,7 +283,7 @@ Configure one-way delay in [10ms, 100ms] and verify symmetric tone detectability
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=320,300;i=maritime/acoustic_radio</td>
+      <td>bgb=320,300;i=ardora/block/acoustic_radio</td>
       <td></td>
    </tr>
 </table>
@@ -333,7 +333,7 @@ Configure one-way delay in [10ms, 100ms] and verify symmetric tone detectability
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">pilotBaseFrequency</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">Hz</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10000</span><span style="color: #1a1a1a; ">Hz</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Center frequency of pilot bin 0.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">pilotSpacing</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">Hz</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">400</span><span style="color: #1a1a1a; ">Hz</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frequency spacing between adjacent pilot bins.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">pilotBandwidth</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">Hz</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">200</span><span style="color: #1a1a1a; ">Hz</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Bandwidth of each pilot bin.
-</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=320,300;i=maritime/acoustic_radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=320,300;i=ardora/block/acoustic_radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">roundIn</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@directIn</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Start a tone contention round.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">roundOut</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Report the outcome of tone contention.

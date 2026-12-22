@@ -99,7 +99,7 @@ agent: BundleProtocolAgent {
     localServiceEids = parent.serviceEid;
     udpClaModule = &quot;^.cla&quot;;
     @display(&quot;p=260,150&quot;);
-}" coords="240,168,288,237">
+}" coords="242,170,286,235">
 <area shape="rect" href="ardora.applications.dtn.BundleUdpCla.html" title="cla : BundleUdpCla
 
 Sends one serialized bundle per UDP datagram during eligible contacts.
@@ -124,7 +124,7 @@ cla: BundleUdpCla {
     contacts = parent.contacts;
     localPort = parent.localPort;
     @display(&quot;p=390,150&quot;);
-}" coords="370,168,418,237">
+}" coords="372,170,416,235">
 <area shape="rect" href="ardora.applications.dtn.BundleExampleEndpoint.html" title="endpoint : BundleExampleEndpoint
 
 Generates or consumes opaque synthetic records in the wired bundle example.
@@ -143,18 +143,18 @@ endpoint: BundleExampleEndpoint {
     role = parent.role;
     lifetimeMs = parent.lifetimeMs;
     @display(&quot;p=120,150&quot;);
-}" coords="91,168,153,237">
+}" coords="91,170,153,235">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.dtncollection.DtnCollectionApp-usage.png" width="642" height="114" usemap="#ardora.showcases.dtncollection.DtnCollectionApp-usage"/>
 <map id="ardora.showcases.dtncollection.DtnCollectionApp-usage" name="ardora.showcases.dtncollection.DtnCollectionApp-usage">
-<area shape="rect" id="node1" href="ardora.showcases.dtncollection.DtnCollectionApp.html" target="_parent" title="Compound Module DtnCollectionApp" alt="" coords="256,6,390,33"/>
-<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,81,112,109"/>
-<area shape="rect" id="node3" href="ardora.applications.dtn.BundleExampleEndpoint.html" target="_parent" title="Simple Module BundleExampleEndpoint" alt="" coords="137,81,317,109"/>
-<area shape="rect" id="node4" href="ardora.applications.dtn.BundleProtocolAgent.html" target="_parent" title="Simple Module BundleProtocolAgent" alt="" coords="341,81,499,109"/>
-<area shape="rect" id="node5" href="ardora.applications.dtn.BundleUdpCla.html" target="_parent" title="Simple Module BundleUdpCla" alt="" coords="523,81,637,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.dtncollection.DtnCollectionApp.html" target="_parent" title="Compound Module DtnCollectionApp" alt="" coords="232,6,367,33"/>
+<area shape="rect" id="node2" href="ardora.applications.dtn.BundleUdpCla.html" target="_parent" title="Simple Module BundleUdpCla" alt="" coords="6,81,119,109"/>
+<area shape="rect" id="node3" href="ardora.applications.dtn.BundleProtocolAgent.html" target="_parent" title="Simple Module BundleProtocolAgent" alt="" coords="144,81,301,109"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="325,81,431,109"/>
+<area shape="rect" id="node5" href="ardora.applications.dtn.BundleExampleEndpoint.html" target="_parent" title="Simple Module BundleExampleEndpoint" alt="" coords="456,81,636,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -246,7 +246,7 @@ Unresolved types are missing from the diagram.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=460,300;i=block/app</td>
+      <td>bgb=460,300;i=ardora/block/dtn_agent</td>
       <td></td>
    </tr>
 </table>
@@ -724,7 +724,7 @@ Unresolved types are missing from the diagram.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">contacts</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Peer index, opening time and closing time triples in decimal seconds.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">localPort</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// UDP port bound by the convergence layer.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">lifetimeMs</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">40000</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Lifetime in milliseconds from bundle creation.
-</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=460,300;i=block/app&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=460,300;i=ardora/block/dtn_agent&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
     </span><span style="color: #8b0000; font-weight: bold; ">gates</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">input</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketIn</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Incoming UDP datagrams and service indications.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">output</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">socketOut</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Outgoing UDP datagrams and socket requests.

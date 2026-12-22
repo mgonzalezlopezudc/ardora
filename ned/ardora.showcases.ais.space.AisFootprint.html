@@ -126,7 +126,7 @@ Provides a shared scalar medium for AIS stations.
 Source:
 radioMedium: AisRadioMedium {
     @display(&quot;p=410,45;is=s&quot;);
-}" coords="366,70,459,125">
+}" coords="366,73,459,122">
 <area shape="rect" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" title="satellite : AisSatelliteMonitor
 
 The marker enables WGS84 visibility checks in VdeSatellitePathLoss.
@@ -143,7 +143,7 @@ Source:
 satellite: AisSatelliteMonitor if hasSatellite {
     mmsi = 244000003;
     @display(&quot;p=285,100&quot;);
-}" coords="261,128,314,177">
+}" coords="255,122,323,183">
 <area shape="rect" href="ardora.showcases.ais.space.AisFootprintMonitor.html" title="coast[2] : AisFootprintMonitor
 
 Listen on both AIS channels without scheduling any transmissions.
@@ -160,7 +160,7 @@ Source:
 coast[2]: AisFootprintMonitor {
     mmsi = 244000001 + index;
     @display(&quot;p=120,180,row,330&quot;);
-}" coords="95,198,149,267">
+}" coords="95,192,149,273">
 <area shape="rect" href="ardora.node.ais.AisVessel.html" title="ship[shipCount] : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -168,7 +168,7 @@ Models a vessel reporting its motion over AIS.
 Source:
 ship[shipCount]: AisVessel {
     mmsi = 244001001 + index;
-    @display(&quot;p=145,270,row,280;i=maritime/cargo&quot;);
+    @display(&quot;p=145,270,row,280;i=ardora/detailed/cargo&quot;);
 }" alt="ship[shipCount] : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -176,8 +176,8 @@ Models a vessel reporting its motion over AIS.
 Source:
 ship[shipCount]: AisVessel {
     mmsi = 244001001 + index;
-    @display(&quot;p=145,270,row,280;i=maritime/cargo&quot;);
-}" coords="93,303,202,343">
+    @display(&quot;p=145,270,row,280;i=ardora/detailed/cargo&quot;);
+}" coords="93,297,202,349">
 <area shape="rect" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" title="measurement : AisMeasurementObserver
 
 Records borrowed AIS and radio signal data for offline experiment analysis.
@@ -192,21 +192,21 @@ Records borrowed AIS and radio signal data for offline experiment analysis.
 Source:
 measurement: AisMeasurementObserver {
     @display(&quot;p=520,45;is=s&quot;);
-}" coords="474,70,570,125">
+}" coords="474,73,570,122">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.ais.space.AisFootprint-usage.png" width="1237" height="114" usemap="#ardora.showcases.ais.space.AisFootprint-usage"/>
 <map id="ardora.showcases.ais.space.AisFootprint-usage" name="ardora.showcases.ais.space.AisFootprint-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprint.html" target="_parent" title="Network AisFootprint" alt="" coords="487,6,586,33"/>
-<area shape="rect" id="node2" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="6,81,89,109"/>
-<area shape="rect" id="node3" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="113,81,262,109"/>
-<area shape="rect" id="node4" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" target="_parent" title="Compound Module AisSatelliteMonitor" alt="" coords="287,81,432,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.environment.contract.IPhysicalEnvironment.html" target="_parent" title="Module Interface IPhysicalEnvironment [from inet] ↗" alt="" coords="455,81,618,109"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="642,81,861,109"/>
-<area shape="rect" id="node7" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="885,81,1076,109"/>
-<area shape="rect" id="node8" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="1100,81,1232,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprint.html" target="_parent" title="Network AisFootprint" alt="" coords="558,6,657,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="6,81,225,109"/>
+<area shape="rect" id="node3" href="ardora.showcases.ais.space.AisSatelliteMonitor.html" target="_parent" title="Compound Module AisSatelliteMonitor" alt="" coords="249,81,395,109"/>
+<area shape="rect" id="node4" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="419,81,502,109"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.environment.contract.IPhysicalEnvironment.html" target="_parent" title="Module Interface IPhysicalEnvironment [from inet] ↗" alt="" coords="526,81,688,109"/>
+<area shape="rect" id="node6" href="ardora.applications.ais.measurement.AisMeasurementObserver.html" target="_parent" title="Simple Module AisMeasurementObserver" alt="" coords="712,81,902,109"/>
+<area shape="rect" id="node7" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="927,81,1058,109"/>
+<area shape="rect" id="node8" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="1082,81,1231,109"/>
 </map>
 <h3 class="subtitle">Parameters</h3>
 <table class="paramstable">
@@ -1008,7 +1008,7 @@ Unresolved types are missing from the diagram.</p>
         }
         </span><span style="color: #1a1a1a; ">ship</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">shipCount</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">AisVessel</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001001</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=145,270,row,280;i=maritime/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=145,270,row,280;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">measurement</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisMeasurementObserver</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=520,45;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);

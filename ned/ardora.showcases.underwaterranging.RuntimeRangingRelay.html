@@ -662,7 +662,7 @@ This radio is part of the generic radio architecture.
 Source:
 rangingRadio: GenericRadio {
     antenna.mobilityModule = &quot;^.^.mobility&quot;;
-    @display(&quot;p=1100,375;i=block/wrxtx&quot;);
+    @display(&quot;p=1100,375;i=ardora/block/acoustic_radio&quot;);
 }" alt="rangingRadio : GenericRadio
 [from inet] ↗
 
@@ -671,7 +671,7 @@ This radio is part of the generic radio architecture.
 Source:
 rangingRadio: GenericRadio {
     antenna.mobilityModule = &quot;^.^.mobility&quot;;
-    @display(&quot;p=1100,375;i=block/wrxtx&quot;);
+    @display(&quot;p=1100,375;i=ardora/block/acoustic_radio&quot;);
 }" coords="443,186,536,251">
 <area shape="rect" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" title="endpoint : SyntheticRangingEndpoint
 
@@ -693,7 +693,7 @@ endpoint: SyntheticRangingEndpoint {
     acquisitionMode = &quot;sequential&quot;;
     estimatorModule = &quot;^.estimator&quot;;
     @display(&quot;p=1100,275&quot;);
-}" coords="458,139,520,208">
+}" coords="458,141,520,206">
 <area shape="rect" href="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html" title="estimator : RuntimeRangePositionEstimator
 
 Static laboratory position from range measurements in one configured frame.
@@ -710,7 +710,7 @@ Source:
 estimator: RuntimeRangePositionEstimator {
     producerModule = &quot;^.endpoint&quot;;
     @display(&quot;p=1100,175&quot;);
-}" coords="456,95,522,164">
+}" coords="456,97,522,162">
 <area shape="rect" href="ardora.applications.ranging.runtime.RuntimeDepthAdapter.html" title="adapter : RuntimeDepthAdapter
 
 Forwards a same-node estimated depth to a live DBR relay.
@@ -729,21 +729,21 @@ adapter: RuntimeDepthAdapter if liveDepth {
     estimatorModule = &quot;^.estimator&quot;;
     forwarderModule = &quot;^.app[0]&quot;;
     @display(&quot;p=1100,75&quot;);
-}" coords="463,51,516,120">
+}" coords="463,53,516,118">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.underwaterranging.RuntimeRangingRelay-usage.png" width="1049" height="190" usemap="#ardora.showcases.underwaterranging.RuntimeRangingRelay-usage"/>
+<img src="ardora.showcases.underwaterranging.RuntimeRangingRelay-usage.png" width="1048" height="190" usemap="#ardora.showcases.underwaterranging.RuntimeRangingRelay-usage"/>
 <map id="ardora.showcases.underwaterranging.RuntimeRangingRelay-usage" name="ardora.showcases.underwaterranging.RuntimeRangingRelay-usage">
-<area shape="rect" id="node1" href="ardora.showcases.underwaterranging.RuntimeRangingRelay.html" target="_parent" title="Compound Module RuntimeRangingRelay" alt="" coords="553,81,720,109"/>
-<area shape="rect" id="node2" href="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html" target="_parent" title="Simple Module RuntimeRangePositionEstimator" alt="" coords="6,157,238,185"/>
-<area shape="rect" id="node3" href="ardora.applications.ranging.runtime.RuntimeDepthAdapter.html" target="_parent" title="Simple Module RuntimeDepthAdapter" alt="" coords="263,157,429,185"/>
-<area shape="rect" id="node4" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" target="_parent" title="Simple Module SyntheticRangingEndpoint" alt="" coords="454,157,646,185"/>
-<area shape="rect" id="node5" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="670,157,776,185"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="801,157,909,185"/>
-<area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.clock.model.SettableClock.html" target="_parent" title="Compound Module SettableClock [from inet] ↗" alt="" coords="933,157,1044,185"/>
-<area shape="rect" id="node8" href="ardora.showcases.underwaterranging.RuntimeRouting.html" target="_parent" title="Network RuntimeRouting" alt="" coords="573,6,700,33"/>
+<area shape="rect" id="node1" href="ardora.showcases.underwaterranging.RuntimeRangingRelay.html" target="_parent" title="Compound Module RuntimeRangingRelay" alt="" coords="351,81,518,109"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.clock.model.SettableClock.html" target="_parent" title="Compound Module SettableClock [from inet] ↗" alt="" coords="6,157,117,185"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="141,157,248,185"/>
+<area shape="rect" id="node4" href="ardora.applications.ranging.runtime.RuntimeDepthAdapter.html" target="_parent" title="Simple Module RuntimeDepthAdapter" alt="" coords="271,157,438,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html" target="_parent" title="Compound Module GenericRadio [from inet] ↗" alt="" coords="462,157,570,185"/>
+<area shape="rect" id="node6" href="ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html" target="_parent" title="Simple Module RuntimeRangePositionEstimator" alt="" coords="594,157,827,185"/>
+<area shape="rect" id="node7" href="ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html" target="_parent" title="Simple Module SyntheticRangingEndpoint" alt="" coords="850,157,1043,185"/>
+<area shape="rect" id="node8" href="ardora.showcases.underwaterranging.RuntimeRouting.html" target="_parent" title="Network RuntimeRouting" alt="" coords="371,6,498,33"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -1919,7 +1919,7 @@ currently available: "inet::AckingMacToEthernetPcapRecorderHelper",
         }
         </span><span style="color: #1a1a1a; ">rangingRadio</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">GenericRadio</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">antenna</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">mobilityModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;^.^.mobility&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=1100,375;i=block/wrxtx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=1100,375;i=ardora/block/acoustic_radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">endpoint</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SyntheticRangingEndpoint</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">initiator</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">;

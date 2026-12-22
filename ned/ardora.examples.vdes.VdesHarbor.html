@@ -110,7 +110,7 @@ Provides a shared VHF medium for AIS, ASM and VDE.
 Source:
 radioMedium: VdesRadioMedium {
     @display(&quot;p=150,35&quot;);
-}" coords="85,48,178,117">
+}" coords="85,50,178,115">
 <area shape="rect" href="ardora.node.vdes.VdesShoreStation.html" title="shore : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -118,7 +118,7 @@ Specializes VdesVessel for a stationary shore station.
 Source:
 shore: VdesShoreStation {
     mmsi = 244000001;
-    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
+    @display(&quot;p=240,140;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : VdesShoreStation
 
 Specializes VdesVessel for a stationary shore station.
@@ -126,8 +126,8 @@ Specializes VdesVessel for a stationary shore station.
 Source:
 shore: VdesShoreStation {
     mmsi = 244000001;
-    @display(&quot;p=240,140;i=maritime/coaststation&quot;);
-}" coords="190,139,229,208">
+    @display(&quot;p=240,140;i=ardora/detailed/coaststation&quot;);
+}" coords="189,133,233,214">
 <area shape="rect" href="ardora.node.vdes.VdesVessel.html" title="ship[fleetSize] : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -135,7 +135,7 @@ Combines AIS and ASM with optional terrestrial and satellite VDE on shared equip
 Source:
 ship[fleetSize]: VdesVessel {
     mmsi = 244001001 + index;
-    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
+    @display(&quot;p=300,295,row,65;i=ardora/detailed/cargo&quot;);
 }" alt="ship[fleetSize] : VdesVessel
 
 Combines AIS and ASM with optional terrestrial and satellite VDE on shared equipment.
@@ -143,8 +143,8 @@ Combines AIS and ASM with optional terrestrial and satellite VDE on shared equip
 Source:
 ship[fleetSize]: VdesVessel {
     mmsi = 244001001 + index;
-    @display(&quot;p=300,295,row,65;i=maritime/cargo&quot;);
-}" coords="213,288,309,328">
+    @display(&quot;p=300,295,row,65;i=ardora/detailed/cargo&quot;);
+}" coords="213,282,309,334">
 <area shape="rect" href="ardora.node.ais.AisVessel.html" title="legacy : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -152,7 +152,7 @@ Models a vessel reporting its motion over AIS.
 Source:
 legacy: AisVessel if hasLegacyVessel {
     mmsi = 244001900;
-    @display(&quot;p=195,345;i=maritime/fishing&quot;);
+    @display(&quot;p=195,345;i=ardora/detailed/fishing&quot;);
 }" alt="legacy : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -160,20 +160,20 @@ Models a vessel reporting its motion over AIS.
 Source:
 legacy: AisVessel if hasLegacyVessel {
     mmsi = 244001900;
-    @display(&quot;p=195,345;i=maritime/fishing&quot;);
-}" coords="143,328,201,373">
+    @display(&quot;p=195,345;i=ardora/detailed/fishing&quot;);
+}" coords="138,327,206,375">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.examples.vdes.VdesHarbor-usage.png" width="885" height="114" usemap="#ardora.examples.vdes.VdesHarbor-usage"/>
 <map id="ardora.examples.vdes.VdesHarbor-usage" name="ardora.examples.vdes.VdesHarbor-usage">
-<area shape="rect" id="node1" href="ardora.examples.vdes.VdesHarbor.html" target="_parent" title="Network VdesHarbor" alt="" coords="384,6,481,33"/>
-<area shape="rect" id="node2" href="ardora.node.vdes.VdesShoreStation.html" target="_parent" title="Compound Module VdesShoreStation" alt="" coords="6,81,142,109"/>
-<area shape="rect" id="node3" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="165,81,249,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="272,81,593,109"/>
-<area shape="rect" id="node5" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" target="_parent" title="Compound Module VdesRadioMedium" alt="" coords="617,81,760,109"/>
-<area shape="rect" id="node6" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="785,81,880,109"/>
+<area shape="rect" id="node1" href="ardora.examples.vdes.VdesHarbor.html" target="_parent" title="Network VdesHarbor" alt="" coords="489,6,586,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem.html" target="_parent" title="Simple Module Wgs84AnchoredGeographicCoordinateSystem [from inet] ↗" alt="" coords="6,81,326,109"/>
+<area shape="rect" id="node3" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="350,81,445,109"/>
+<area shape="rect" id="node4" href="ardora.node.vdes.VdesShoreStation.html" target="_parent" title="Compound Module VdesShoreStation" alt="" coords="470,81,606,109"/>
+<area shape="rect" id="node5" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="629,81,713,109"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.vdes.VdesRadioMedium.html" target="_parent" title="Compound Module VdesRadioMedium" alt="" coords="737,81,880,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -2022,15 +2022,15 @@ Disable the scene for a matched run with the same nodes and applications.</p>
         }
         </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">VdesShoreStation</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244000001</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=240,140;i=maritime/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=240,140;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">ship</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">VdesVessel</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001001</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,295,row,65;i=maritime/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=300,295,row,65;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">legacy</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisVessel</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">if</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">hasLegacyVessel</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001900</span><span style="color: #1a1a1a; font-style: italic; ">;
-            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=195,345;i=maritime/fishing&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=195,345;i=ardora/detailed/fishing&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
 }
 </span></pre>

@@ -112,7 +112,7 @@ Source:
 radioMedium: AisRadioMedium {
     parameters:
         @display(&quot;p=150,30&quot;);
-}" coords="88,44,181,113">
+}" coords="88,46,181,111">
 <area shape="rect" href="ardora.node.ais.AisShoreStation.html" title="shore : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -121,7 +121,7 @@ Source:
 shore: AisShoreStation {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation&quot;);
+        @display(&quot;i=ardora/detailed/coaststation&quot;);
 }" alt="shore : AisShoreStation
 
 Models a stationary AIS shore station with a reporting module, MAC and two receive channels.
@@ -130,8 +130,8 @@ Source:
 shore: AisShoreStation {
     parameters:
         mmsi = 1234500;
-        @display(&quot;i=maritime/coaststation&quot;);
-}" coords="350,246,389,311">
+        @display(&quot;i=ardora/detailed/coaststation&quot;);
+}" coords="349,240,389,317">
 <area shape="rect" href="ardora.node.ais.AisVessel.html" title="ship[fleetSize] : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -140,7 +140,7 @@ Source:
 ship[fleetSize]: AisVessel {
     parameters:
         mmsi = 244001001 + index;
-        @display(&quot;i=maritime/cargo&quot;);
+        @display(&quot;i=ardora/detailed/cargo&quot;);
 }" alt="ship[fleetSize] : AisVessel
 
 Models a vessel reporting its motion over AIS.
@@ -149,8 +149,8 @@ Source:
 ship[fleetSize]: AisVessel {
     parameters:
         mmsi = 244001001 + index;
-        @display(&quot;i=maritime/cargo&quot;);
-}" coords="172,90,268,126">
+        @display(&quot;i=ardora/detailed/cargo&quot;);
+}" coords="172,84,268,132">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" title="sceneVisualizer : SceneCanvasVisualizer
 [from inet] ↗
 
@@ -178,13 +178,13 @@ sceneVisualizer: SceneCanvasVisualizer {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.examples.ais.AisHarbor-usage.png" width="838" height="114" usemap="#ardora.examples.ais.AisHarbor-usage"/>
+<img src="ardora.examples.ais.AisHarbor-usage.png" width="839" height="114" usemap="#ardora.examples.ais.AisHarbor-usage"/>
 <map id="ardora.examples.ais.AisHarbor-usage" name="ardora.examples.ais.AisHarbor-usage">
-<area shape="rect" id="node1" href="ardora.examples.ais.AisHarbor.html" target="_parent" title="Network AisHarbor" alt="" coords="305,6,390,33"/>
-<area shape="rect" id="node2" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="6,81,89,109"/>
-<area shape="rect" id="node3" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="113,81,237,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" target="_parent" title="Simple Module SceneCanvasVisualizer [from inet] ↗" alt="" coords="261,81,433,109"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="458,81,677,109"/>
+<area shape="rect" id="node1" href="ardora.examples.ais.AisHarbor.html" target="_parent" title="Network AisHarbor" alt="" coords="441,6,526,33"/>
+<area shape="rect" id="node2" href="ardora.node.ais.AisShoreStation.html" target="_parent" title="Compound Module AisShoreStation" alt="" coords="6,81,130,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.IGeographicCoordinateSystem.html" target="_parent" title="Module Interface IGeographicCoordinateSystem [from inet] ↗" alt="" coords="154,81,373,109"/>
+<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.canvas.scene.SceneCanvasVisualizer.html" target="_parent" title="Simple Module SceneCanvasVisualizer [from inet] ↗" alt="" coords="398,81,570,109"/>
+<area shape="rect" id="node5" href="ardora.node.ais.AisVessel.html" target="_parent" title="Compound Module AisVessel" alt="" coords="594,81,677,109"/>
 <area shape="rect" id="node6" href="ardora.physicallayer.wireless.ais.AisRadioMedium.html" target="_parent" title="Compound Module AisRadioMedium" alt="" coords="702,81,833,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
@@ -959,12 +959,12 @@ against the scene.</p>
         </span><span style="color: #1a1a1a; ">shore</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">AisShoreStation</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">1234500</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/coaststation&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #1a1a1a; ">ship</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">fleetSize</span><span style="color: #1a1a1a; font-style: italic; ">]: </span><span style="color: #1a1a1a; ">AisVessel</span><span style="color: #1a1a1a; font-style: italic; "> {
             </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
                 </span><span style="color: #1a1a1a; ">mmsi</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">244001001</span><span style="color: #1a1a1a; font-style: italic; "> + </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; ">;
-                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=maritime/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+                </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/detailed/cargo&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         }
         </span><span style="color: #a9a9a9; font-style: italic; ">// Keep the radio nodes' RNG group creation order.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; ">sceneVisualizer</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">SceneCanvasVisualizer</span><span style="color: #1a1a1a; font-style: italic; "> {

@@ -104,7 +104,7 @@ Extends the shared VDES medium with satellite path loss.
 Source:
 radioMedium: VdesSatelliteRadioMedium {
     @display(&quot;p=200,50;is=s&quot;);
-}" coords="156,75,249,130">
+}" coords="156,78,249,127">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
 [from inet] ↗
 
@@ -136,7 +136,7 @@ Renders the ship and shore stations of VdesRoadstead.
 Source:
 visualizer: VdesOsgVisualizer if enable3d {
     @display(&quot;p=320,50;is=s&quot;);
-}" coords="290,75,354,130">
+}" coords="290,78,354,127">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationSatellite.html" title="sat[numSatellites] : ConstellationSatellite
 
 Satellite forwarding validated observations to a ground DTN relay.
@@ -157,7 +157,7 @@ sat[numSatellites]: ConstellationSatellite {
     utcEpochSeconds = parent.utcEpochSeconds;
     hasSatApp = true;
     mobility.typename = &quot;VdesSatelliteTrajectory&quot;;
-    @display(&quot;p=380,60,r,140;..." coords="321,88,444,137">
+    @display(&quot;p=380,60,r,140;..." coords="321,83,444,142">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationVessel.html" title="ship[2] : ConstellationVessel
 
 Source:
@@ -180,64 +180,76 @@ ship[2]: ConstellationVessel {
     hasSatApp = !externalSat;
     aisProfile = &quot;scripted&quot;;
     mobility.initialX = 6378137m;
-    mobility.initia..." coords="155,253,213,293">
+    mobility.initia..." coords="148,247,220,299">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundRelay.html" title="groundRelay : ConstellationGroundRelay
 
 Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satellite-downlinked...
 
 Source:
 groundRelay: ConstellationGroundRelay {
-    @display(&quot;p=480,220;i=maritime/ground_station&quot;);
+    @display(&quot;p=480,220;i=ardora/detailed/ground_station&quot;);
 }" alt="groundRelay : ConstellationGroundRelay
 
 Ground station hosting a BPv7 BundleProtocolAgent and UDP CLA that buffers satellite-downlinked...
 
 Source:
 groundRelay: ConstellationGroundRelay {
-    @display(&quot;p=480,220;i=maritime/ground_station&quot;);
-}" coords="439,238,526,307">
+    @display(&quot;p=480,220;i=ardora/detailed/ground_station&quot;);
+}" coords="439,233,526,312">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="source : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-source: StandardHost if observationMode;" alt="source : StandardHost
+source: StandardHost if observationMode {
+    @display(&quot;p=100,310;i=ardora/detailed/sensor&quot;);
+}" alt="source : StandardHost
 [from inet] ↗
 
 A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
 
 Source:
-source: StandardHost if observationMode;" coords="200,181,246,242">
+source: StandardHost if observationMode {
+    @display(&quot;p=100,310;i=ardora/detailed/sensor&quot;);
+}" coords="79,323,127,402">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGateway.html" title="gateway : ConstellationGateway
 
 Source:
-gateway: ConstellationGateway if observationMode;" alt="gateway : ConstellationGateway
+gateway: ConstellationGateway if observationMode {
+    @display(&quot;p=220,310;i=ardora/detailed/buoy&quot;);
+}" alt="gateway : ConstellationGateway
 
 Source:
-gateway: ConstellationGateway if observationMode;" coords="229,212,286,273">
+gateway: ConstellationGateway if observationMode {
+    @display(&quot;p=220,310;i=ardora/detailed/buoy&quot;);
+}" coords="194,322,251,403">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationGroundIngress.html" title="groundIngress : ConstellationGroundIngress
 
 Source:
-groundIngress: ConstellationGroundIngress if observationMode;" alt="groundIngress : ConstellationGroundIngress
+groundIngress: ConstellationGroundIngress if observationMode {
+    @display(&quot;p=480,310;i=ardora/detailed/bridge&quot;);
+}" alt="groundIngress : ConstellationGroundIngress
 
 Source:
-groundIngress: ConstellationGroundIngress if observationMode;" coords="325,166,427,227">
+groundIngress: ConstellationGroundIngress if observationMode {
+    @display(&quot;p=480,310;i=ardora/detailed/bridge&quot;);
+}" coords="431,331,533,394">
 <area shape="rect" href="ardora.showcases.vdes.constellation.ConstellationShore.html" title="shore : ConstellationShore
 
 Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
 
 Source:
 shore: ConstellationShore {
-    @display(&quot;p=620,220;i=maritime/dtn_server&quot;);
+    @display(&quot;p=620,220;i=ardora/detailed/dtn_server&quot;);
 }" alt="shore : ConstellationShore
 
 Coastal shore host hosting a BPv7 BundleProtocolAgent and MarineDtnObservationSink.
 
 Source:
 shore: ConstellationShore {
-    @display(&quot;p=620,220;i=maritime/dtn_server&quot;);
-}" coords="600,238,648,307">
+    @display(&quot;p=620,220;i=ardora/detailed/dtn_server&quot;);
+}" coords="602,234,646,311">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
@@ -248,7 +260,7 @@ acousticMedium: AcousticRadioMedium;" alt="acousticMedium : AcousticRadioMedium
 Dimensional medium for direct-path underwater acoustic links.
 
 Source:
-acousticMedium: AcousticRadioMedium;" coords="577,140,690,205">
+acousticMedium: AcousticRadioMedium;" coords="238,197,351,258">
 <area shape="rect" href="ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html" title="opticalMedium : OpticalRadioMedium
 
 Combines constant-speed propagation through water and directional optical path loss.
@@ -259,7 +271,7 @@ opticalMedium: OpticalRadioMedium;" alt="opticalMedium : OpticalRadioMedium
 Combines constant-speed propagation through water and directional optical path loss.
 
 Source:
-opticalMedium: OpticalRadioMedium;" coords="283,352,386,417">
+opticalMedium: OpticalRadioMedium;" coords="91,54,194,115">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html" title="auv : StandardHost
 [from inet] ↗
 
@@ -267,7 +279,7 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 auv: StandardHost {
-    @display(&quot;p=120,310;i=maritime/auv&quot;);
+    @display(&quot;p=120,310;i=ardora/detailed/auv&quot;);
 }" alt="auv : StandardHost
 [from inet] ↗
 
@@ -275,8 +287,8 @@ A comprehensive model of an IPv4/IPv6 host that provides a complete network stac
 
 Source:
 auv: StandardHost {
-    @display(&quot;p=120,310;i=maritime/auv&quot;);
-}" coords="95,340,153,385">
+    @display(&quot;p=120,310;i=ardora/detailed/auv&quot;);
+}" coords="90,339,158,387">
 <area shape="rect" href="ardora.applications.maritime.MarineObservationRecorder.html" title="recorder : MarineObservationRecorder
 
 Records observation packet signals and independent totals for one final sink.
@@ -295,7 +307,7 @@ recorder: MarineObservationRecorder if capture {
     sourceModules = &quot;^.source.app[0] ^.auv.app[0]&quot;;
     sinkModule = &quot;^.shore.app[1]&quot;;
     relayModules = &quot;^.gateway.app[0] ^.sat[0].satApp ^.groundIngress.app[1] ^.groundRelay.app[1]&quot;;
-}" coords="3,52,62,117">
+}" coords="352,248,411,309">
 <area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="primaryMedium : AcousticRadioMedium
 
 Dimensional medium for direct-path underwater acoustic links.
@@ -306,7 +318,7 @@ primaryMedium: AcousticRadioMedium;" alt="primaryMedium : AcousticRadioMedium
 Dimensional medium for direct-path underwater acoustic links.
 
 Source:
-primaryMedium: AcousticRadioMedium;" coords="329,264,440,329">
+primaryMedium: AcousticRadioMedium;" coords="578,142,689,203">
 <area shape="rect" href="ardora.applications.ranging.AdaptiveAcousticAccess.html" title="controller : AdaptiveAcousticAccess
 
 Chooses a local interface from source sends and sink admissions in each epoch.
@@ -323,16 +335,16 @@ Source:
 controller: AdaptiveAcousticAccess {
     sourceModule = &quot;^.source.app[0]&quot;;
     sinkModule = &quot;^.gateway.app[0]&quot;;
-}" coords="3,167,70,232">
+}" coords="298,336,365,397">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.maritimecapstone.access.AdaptiveAccess-usage.png" width="381" height="114" usemap="#ardora.showcases.maritimecapstone.access.AdaptiveAccess-usage"/>
 <map id="ardora.showcases.maritimecapstone.access.AdaptiveAccess-usage" name="ardora.showcases.maritimecapstone.access.AdaptiveAccess-usage">
-<area shape="rect" id="node1" href="ardora.showcases.maritimecapstone.access.AdaptiveAccess.html" target="_parent" title="Network AdaptiveAccess" alt="" coords="132,6,256,33"/>
-<area shape="rect" id="node2" href="ardora.applications.ranging.AdaptiveAcousticAccess.html" target="_parent" title="Simple Module AdaptiveAcousticAccess" alt="" coords="6,81,185,109"/>
-<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="209,81,376,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.maritimecapstone.access.AdaptiveAccess.html" target="_parent" title="Network AdaptiveAccess" alt="" coords="125,6,250,33"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
+<area shape="rect" id="node3" href="ardora.applications.ranging.AdaptiveAcousticAccess.html" target="_parent" title="Simple Module AdaptiveAcousticAccess" alt="" coords="196,81,376,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.

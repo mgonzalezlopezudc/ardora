@@ -111,7 +111,7 @@ mapper: MarineJanusEventMapper {
         sourceId = parent.sourceId;
         forwarderModule = parent.forwarderModule;
         @display(&quot;p=355,85&quot;);
-}" coords="330,103,384,172">
+}" coords="330,105,384,170">
 <area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.queueing.queue.PacketQueue.html" title="queue : PacketQueue
 [from inet] ↗
 
@@ -147,7 +147,7 @@ Half-duplex JANUS access with fixed or adaptive in-band background estimation.
 Source:
 mac: JanusMac {
     @display(&quot;p=415,235&quot;);
-}" coords="395,253,443,322">
+}" coords="397,255,441,320">
 <area shape="rect" href="ardora.physicallayer.wireless.janus.JanusRadio.html" title="radio : JanusRadio
 
 Abstract radio for the original JANUS band and an unextended baseline packet.
@@ -168,21 +168,21 @@ radio: JanusRadio {
         radioMediumModule = parent.radioMediumModule;
         antenna.mobilityModule = &quot;^.^.mobility&quot;;
         @display(&quot;p=415,385&quot;);
-}" coords="395,403,443,472">
+}" coords="397,405,441,470">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.node.maritimejanus.MarineJanusReceiver-usage.png" width="848" height="190" usemap="#ardora.node.maritimejanus.MarineJanusReceiver-usage"/>
 <map id="ardora.node.maritimejanus.MarineJanusReceiver-usage" name="ardora.node.maritimejanus.MarineJanusReceiver-usage">
-<area shape="rect" id="node1" href="ardora.node.maritimejanus.MarineJanusReceiver.html" target="_parent" title="Compound Module MarineJanusReceiver" alt="" coords="411,81,569,109"/>
+<area shape="rect" id="node1" href="ardora.node.maritimejanus.MarineJanusReceiver.html" target="_parent" title="Compound Module MarineJanusReceiver" alt="" coords="385,81,544,109"/>
 <area shape="rect" id="node2" href="ardora.applications.maritimejanus.MarineJanusEventMapper.html" target="_parent" title="Simple Module MarineJanusEventMapper" alt="" coords="6,157,193,185"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="217,157,358,185"/>
-<area shape="rect" id="node4" href="ardora.physicallayer.wireless.janus.JanusRadio.html" target="_parent" title="Compound Module JanusRadio" alt="" coords="382,157,475,185"/>
-<area shape="rect" id="node5" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="499,157,606,185"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="217,157,323,185"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.janus.JanusRadio.html" target="_parent" title="Compound Module JanusRadio" alt="" coords="347,157,441,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" target="_parent" title="Simple Module StationaryMobility [from inet] ↗" alt="" coords="465,157,606,185"/>
 <area shape="rect" id="node6" href="ardora.linklayer.janus.JanusMac.html" target="_parent" title="Simple Module JanusMac" alt="" coords="630,157,713,185"/>
 <area shape="rect" id="node7" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.queueing.queue.PacketQueue.html" target="_parent" title="Simple Module PacketQueue [from inet] ↗" alt="" coords="737,157,843,185"/>
-<area shape="rect" id="node8" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html" target="_parent" title="Network JanusObservationGateway" alt="" coords="393,6,587,33"/>
+<area shape="rect" id="node8" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html" target="_parent" title="Network JanusObservationGateway" alt="" coords="368,6,561,33"/>
 </map>
 <h3 class="subtitle">Used in</h3>
 <table class="typestable">
@@ -247,7 +247,7 @@ the shore sink.</p>
    </tr>
    <tr>
       <td>display</td>
-      <td>bgb=540,470;i=maritime/sensor</td>
+      <td>bgb=540,470;i=ardora/detailed/sensor</td>
       <td></td>
    </tr>
 </table>
@@ -580,7 +580,7 @@ the shore sink.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">forwarderModule</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Relative to the mapper submodule.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sourceId</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Source identifier carried in the observation header.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@networkNode</span><span style="color: #1a1a1a; font-style: italic; ">;
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=540,470;i=maritime/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;bgb=540,470;i=ardora/detailed/sensor&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">applicationLayer</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">190</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">15</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">330</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">130</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">808080</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #1a1a1a; ">ffff00</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">08</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">applicationLayer</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">title</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">515</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">20</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">anchor</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">ne</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">&quot;application layer&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@figure</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">linkLayer</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">rectangle</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">pos</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">190</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">165</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">size</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">330</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">130</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">lineColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">808080</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">cornerRadius</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillColor</span><span style="color: #1a1a1a; font-style: italic; ">=#</span><span style="color: #006400; ">0080</span><span style="color: #1a1a1a; ">ff</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #1a1a1a; ">fillOpacity</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">08</span><span style="color: #1a1a1a; font-style: italic; ">);

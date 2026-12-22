@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block body -%}
+{{ super() }}
+{% include "partials/icons.html" %}
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-paintbrush" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+      d="M18.37 2.63a2.12 2.12 0 0 1 3 3L14 13l-4 1 1-4 7.37-7.37zM9 14.5A3.5 3.5 0 0 0 5.5 18c0 1.24-.8 2-2 2 .92 1.22 2.49 2 4 2a4 4 0 0 0 4-4 3.5 3.5 0 0 0-2.5-3.5z" />
+  </symbol>
+  <symbol id="svg-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"></circle>
+    <line x1="20" y1="20" x2="16.2" y2="16.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></line>
+  </symbol>
+  <symbol id="svg-print" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+      d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" />
+  </symbol>
+  <symbol id="svg-github" viewBox="0 0 24 24">
+    <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"
+      d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.25C22 6.59 17.52 2 12 2z" />
+  </symbol>
+  <symbol id="svg-close" viewBox="0 0 24 24">
+    <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+  </symbol>
+  <symbol id="svg-check" viewBox="0 0 24 24">
+    <polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">
+  {%- trans -%}
+  Skip to content
+  {%- endtrans -%}
+</a>
+
+{% if theme_announcement -%}
+<div class="announcement">
+  <aside class="announcement-content">
+    {% block announcement %} {{ theme_announcement }} {% endblock announcement %}
+  </aside>
+</div>
+{%- endif %}
+
+<div class="page">
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      {% block left_sidebar %}
+      <div class="sidebar-sticky">
+        {%- for sidebar_section in sidebars %}
+          {%- include sidebar_section %}
+        {%- endfor %}
+      </div>
+      {% endblock left_sidebar %}
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="ardora-topbar">
+      <div class="ardora-topbar-left">
+        <button type="button" id="ardora-sidebar-toggle" class="ardora-icon-btn"
+          aria-label="Toggle table of contents" title="Toggle table of contents (T)">
+          <svg><use href="#svg-menu"></use></svg>
+        </button>
+
+        <div class="ardora-theme-picker">
+          <button type="button" id="ardora-style-toggle" class="ardora-icon-btn"
+            aria-label="Change look and feel" title="Change look and feel"
+            aria-haspopup="menu" aria-expanded="false" aria-controls="ardora-style-menu">
+            <svg><use href="#svg-paintbrush"></use></svg>
+          </button>
+          <ul id="ardora-style-menu" class="ardora-style-menu" role="menu" aria-label="Documentation look and feel" hidden>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="atlas" aria-checked="true">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#FAFDFE"></span>
+                  <span style="background:#005F8A"></span>
+                  <span style="background:#07131E"></span>
+                  <span style="background:#38D9F5"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Bioluminescent Atlas</span>
+                  <span class="ardora-style-sub">Plus Jakarta Sans · Inter</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="observatory" aria-checked="false">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#FCFBF8"></span>
+                  <span style="background:#144673"></span>
+                  <span style="background:#0F141B"></span>
+                  <span style="background:#E09652"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Nautical Observatory</span>
+                  <span class="ardora-style-sub">Newsreader · IBM Plex Sans</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="telemetry" aria-checked="false">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#FFFFFF"></span>
+                  <span style="background:#0B5CAD"></span>
+                  <span style="background:#0B0F17"></span>
+                  <span style="background:#FB7185"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Nordic Telemetry</span>
+                  <span class="ardora-style-sub">Space Grotesk · Inter</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="pelagic" aria-checked="false">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#F9FCFB"></span>
+                  <span style="background:#0B6E69"></span>
+                  <span style="background:#071517"></span>
+                  <span style="background:#2DD4BF"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Pelagic Emerald</span>
+                  <span class="ardora-style-sub">Sora · DM Sans</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="theme-toggle-container ardora-mode-toggle">
+          <button class="theme-toggle ardora-icon-btn" aria-label="Toggle Light / Dark / Auto color theme" title="Toggle Light / Dark / Auto">
+            <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+            <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+            <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+            <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+          </button>
+        </div>
+
+        <button type="button" id="ardora-search-toggle" class="ardora-icon-btn"
+          aria-label="Search this documentation" title="Search (/ or S)"
+          aria-expanded="false" aria-controls="ardora-searchbar">
+          <svg><use href="#svg-search"></use></svg>
+        </button>
+      </div>
+
+      <div class="ardora-topbar-center">
+        <a class="ardora-topbar-title" href="{{ pathto(master_doc) }}">
+          {{ docstitle if docstitle else project }}
+        </a>
+      </div>
+
+      <div class="ardora-topbar-right">
+        {% if not furo_hide_toc %}
+        <label class="ardora-icon-btn ardora-toc-trigger" for="__toc"
+          aria-label="On this page" title="On this page">
+          <svg><use href="#svg-toc"></use></svg>
+        </label>
+        {% endif %}
+        <button type="button" id="ardora-print-btn" class="ardora-icon-btn"
+          aria-label="Print this page" title="Print this page">
+          <svg><use href="#svg-print"></use></svg>
+        </button>
+        <a class="ardora-icon-btn" href="https://github.com/mgonzalezlopezudc/ardora"
+          target="_blank" rel="noopener" aria-label="ARDORA on GitHub" title="GitHub repository">
+          <svg><use href="#svg-github"></use></svg>
+        </a>
+      </div>
+    </header>
+
+    <div id="ardora-searchbar" class="ardora-searchbar" hidden>
+      <form class="ardora-search-form" method="get" action="{{ pathto('search') }}" role="search">
+        <svg class="ardora-search-lead-icon" aria-hidden="true"><use href="#svg-search"></use></svg>
+        <input id="ardora-search-input" class="ardora-search-input" type="search" name="q"
+          placeholder="Search ARDORA documentation…" aria-label="Search ARDORA documentation" autocomplete="off">
+        <input type="hidden" name="check_keywords" value="yes">
+        <input type="hidden" name="area" value="default">
+        <button type="button" id="ardora-search-close" class="ardora-search-close" aria-label="Close search" title="Close (Esc)">
+          <svg><use href="#svg-close"></use></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>{% trans %}Back to top{% endtrans %}</span>
+        </a>
+        <article role="main" id="furo-main-content">
+          {% block content %}{{ body }}{% endblock %}
+        </article>
+      </div>
+      <footer>
+        {% block footer %}
+        <div class="related-pages">
+          {% if next -%}
+            <a class="next-page" href="{{ next.link }}">
+              <div class="page-info">
+                <div class="context">
+                  <span>{{ _("Next") }}</span>
+                </div>
+                <div class="title">{{ next.title }}</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          {%- endif %}
+          {% if prev -%}
+            <a class="prev-page" href="{{ prev.link }}">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>{{ _("Previous") }}</span>
+                </div>
+                {% if prev.link == pathto(master_doc) %}
+                <div class="title">{{ _("Home") }}</div>
+                {% else %}
+                <div class="title">{{ prev.title }}</div>
+                {% endif %}
+              </div>
+            </a>
+          {%- endif %}
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            {%- if show_copyright %}
+            <div class="copyright">
+              {%- if hasdoc('copyright') %}
+                {% trans path=pathto('copyright'), copyright=copyright|e -%}
+                  <a href="{{ path }}">Copyright</a> &#169; {{ copyright }}
+                {%- endtrans %}
+              {%- else %}
+                {% trans copyright=copyright|e -%}
+                  Copyright &#169; {{ copyright }}
+                {%- endtrans %}
+              {%- endif %}
+            </div>
+            {%- endif %}
+            {%- if show_sphinx %}
+            {% trans sphinx_version=sphinx_version|e -%}
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            {% endtrans %}
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            {%- endif %}
+            {%- if last_updated %}
+            <div class="last-updated">
+              {% trans last_updated=last_updated|e -%}
+                Last updated on {{ last_updated }}
+              {%- endtrans %}
+            </div>
+            {%- endif %}
+          </div>
+          <div class="right-details">
+            <a class="muted-link" href="https://github.com/mgonzalezlopezudc/ardora" target="_blank" rel="noopener">ARDORA on GitHub</a>
+          </div>
+        </div>
+        {% endblock footer %}
+      </footer>
+    </div>
+
+    <aside class="toc-drawer{% if furo_hide_toc %} no-toc{% endif %}">
+      {% block right_sidebar %}
+      {% if not furo_hide_toc %}
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container ardora-toc-header">
+          <span class="toc-title">
+            {{ _("On this page") }}
+          </span>
+          <label class="ardora-toc-close" for="__toc" aria-label="Close table of contents">
+            <svg><use href="#svg-close"></use></svg>
+          </label>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            {{ toc }}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      {% endblock right_sidebar %}
+    </aside>
+  </div>
+</div>
+{%- endblock %}

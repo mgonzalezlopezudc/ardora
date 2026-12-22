@@ -1,0 +1,30 @@
+{% extends "!base.html" %}
+
+{% block extrahead %}
+{{ super() }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<script>
+  try {
+    if (localStorage.getItem("ardora-sidebar") === "hidden") {
+      document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+  } catch (e) {}
+</script>
+{% endblock %}
+
+{% block body %}
+{{ super() }}
+<script>
+  try {
+    var savedStyle = localStorage.getItem("ardora-style") || "atlas";
+    if (["atlas", "observatory", "telemetry", "pelagic"].indexOf(savedStyle) === -1) {
+      savedStyle = "atlas";
+    }
+    document.body.dataset.style = savedStyle;
+  } catch (e) {
+    document.body.dataset.style = "atlas";
+  }
+</script>
+{% endblock %}

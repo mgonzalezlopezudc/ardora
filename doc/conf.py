@@ -15,15 +15,28 @@ include_patterns = ["index.rst", "install.md", "COMPATIBILITY.md", "doc/src/api.
                     "doc/project/domain/*.md", "doc/project/requirement/*.md",
                     "showcases/**/*.rst", "tutorials/**/*.rst"]
 html_theme = "furo"
+templates_path = ["_templates"]
 html_static_path = ["_static"]
-html_css_files = ["ardora.css"]
+html_css_files = ["ardora.css", "ardora-book.css"]
+html_js_files = ["ardora-ui.js"]
+html_sidebars = {
+    "**": [
+        "sidebar/brand.html",
+        "sidebar/scroll-start.html",
+        "sidebar/navigation.html",
+        "sidebar/scroll-end.html",
+    ]
+}
 html_title = "ARDORA documentation"
 html_logo = "../images/brand/ARDORA-wordmark-bioluminescence.svg"
 html_favicon = "../images/brand/ARDORA-emblem.svg"
+pygments_style = "friendly"
+pygments_dark_style = "nord"
 html_theme_options = {
     "sidebar_hide_name": True,
-    "light_css_variables": {"color-brand-primary": "#005c88", "color-brand-content": "#006a85"},
-    "dark_css_variables": {"color-brand-primary": "#52dbef", "color-brand-content": "#74dfee"},
+    "top_of_page_buttons": [],
+    "light_css_variables": {"color-brand-primary": "#005F8A", "color-brand-content": "#007693"},
+    "dark_css_variables": {"color-brand-primary": "#38D9F5", "color-brand-content": "#67E8F9"},
 }
 graphviz_output_format = "svg"
 

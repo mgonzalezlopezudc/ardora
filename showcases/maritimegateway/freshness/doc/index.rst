@@ -86,10 +86,10 @@ Reading the First Drop in the Plot
 ----------------------------------
 
 On the wired path, the reading sampled at 1 s reaches shore at roughly 8 s,
-initializing the displayed age at :math:`\Delta \approx 7\text{ s}`. Just 1 s
+initializing the displayed age at Δ ≈ 7 s. Just 1 s
 later, the reading sampled at 6 s arrives. Immediately prior to that arrival,
 the displayed value was 8 s old; afterward it is 3 s old. That 5 s vertical
-drop equals the spacing between generation timestamps (:math:`6 - 1 = 5\text{ s}`),
+drop equals the spacing between generation timestamps (6 − 1 = 5 s),
 even though only 1 s separated the two arrivals at shore.
 
 On the VDE-TER path, the first receipt does not arrive until 12.825853 s—a

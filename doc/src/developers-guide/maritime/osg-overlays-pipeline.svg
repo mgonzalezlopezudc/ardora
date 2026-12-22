@@ -103,37 +103,37 @@
   </linearGradient>
 </defs>
 <rect x="1" y="1" width="838" height="484" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7"/>
-<text x="24" y="38" text-anchor="start" font-size="24" fill="#0c2d48" letter-spacing="-0.015em" font-weight="700">How simulation events reach the 3D view</text>
+<text x="24" y="38" text-anchor="start" font-size="17" fill="#0c2d48" letter-spacing="-0.015em" font-weight="700">How simulation events reach the 3D view</text>
 <rect x="22" y="56" width="796" height="74" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)"/>
 <rect x="22" y="56" width="8" height="74" rx="4" fill="#2856a1" stroke="#2856a1"/>
 <use href="#icon-sensor" transform="translate(38 64) scale(1.208)"/>
-<text x="106" y="100" text-anchor="start" font-size="19" fill="#2856a1" font-weight="700">Acoustic medium</text>
-<text x="316" y="86" text-anchor="start" font-size="18" fill="#103550" font-weight="700">signalAdded and reception events</text>
-<text x="316" y="111" text-anchor="start" font-size="18" fill="#4b6b82">Turquoise wavefronts and reception halos</text>
+<text x="106" y="100" text-anchor="start" font-size="13.5" fill="#2856a1" font-weight="700">Acoustic medium</text>
+<text x="316" y="89.4" text-anchor="start" font-size="12.5" fill="#103550" font-weight="700">signalAdded and reception events</text>
+<text x="316" y="107.6" text-anchor="start" font-size="12.5" fill="#4b6b82">Turquoise wavefronts and reception halos</text>
 <rect x="22" y="140" width="796" height="74" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)"/>
 <rect x="22" y="140" width="8" height="74" rx="4" fill="#00776f" stroke="#00776f"/>
 <use href="#icon-auv" transform="translate(38 148) scale(1.208)"/>
-<text x="106" y="184" text-anchor="start" font-size="19" fill="#00776f" font-weight="700">Optical medium</text>
-<text x="316" y="170" text-anchor="start" font-size="18" fill="#103550" font-weight="700">signalAdded on the optical medium</text>
-<text x="316" y="195" text-anchor="start" font-size="18" fill="#4b6b82">Blue-green cones show the beam direction.</text>
+<text x="106" y="184" text-anchor="start" font-size="13.5" fill="#00776f" font-weight="700">Optical medium</text>
+<text x="316" y="173.4" text-anchor="start" font-size="12.5" fill="#103550" font-weight="700">signalAdded on the optical medium</text>
+<text x="316" y="191.6" text-anchor="start" font-size="12.5" fill="#4b6b82">Blue-green cones show the beam direction.</text>
 <rect x="22" y="224" width="796" height="74" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)"/>
 <rect x="22" y="224" width="8" height="74" rx="4" fill="#ad501d" stroke="#ad501d"/>
 <use href="#icon-buoy" transform="translate(38 232) scale(1.208)"/>
-<text x="106" y="268" text-anchor="start" font-size="19" fill="#ad501d" font-weight="700">BPv7 agent</text>
-<text x="316" y="254" text-anchor="start" font-size="18" fill="#103550" font-weight="700">dtnHandoff and bundle events</text>
-<text x="316" y="279" text-anchor="start" font-size="18" fill="#4b6b82">Amber rings and arcs show local and link events.</text>
+<text x="106" y="268" text-anchor="start" font-size="13.5" fill="#ad501d" font-weight="700">BPv7 agent</text>
+<text x="316" y="257.4" text-anchor="start" font-size="12.5" fill="#103550" font-weight="700">dtnHandoff and bundle events</text>
+<text x="316" y="275.6" text-anchor="start" font-size="12.5" fill="#4b6b82">Amber rings and arcs show local and link events.</text>
 <rect x="22" y="308" width="796" height="74" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)"/>
 <rect x="22" y="308" width="8" height="74" rx="4" fill="#6d4c9e" stroke="#6d4c9e"/>
 <use href="#icon-anchor" transform="translate(38 316) scale(1.208)"/>
-<text x="106" y="352" text-anchor="start" font-size="19" fill="#6d4c9e" font-weight="700">Position estimator</text>
-<text x="316" y="338" text-anchor="start" font-size="18" fill="#103550" font-weight="700">positionEstimateChanged</text>
-<text x="316" y="363" text-anchor="start" font-size="18" fill="#4b6b82">Violet markers show the fix and its error.</text>
+<text x="106" y="352" text-anchor="start" font-size="13.5" fill="#6d4c9e" font-weight="700">Position estimator</text>
+<text x="316" y="341.4" text-anchor="start" font-size="12.5" fill="#103550" font-weight="700">positionEstimateChanged</text>
+<text x="316" y="359.6" text-anchor="start" font-size="12.5" fill="#4b6b82">Violet markers show the fix and its error.</text>
 <rect x="22" y="392" width="796" height="74" rx="9" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)"/>
 <rect x="22" y="392" width="8" height="74" rx="4" fill="#2856a1" stroke="#2856a1"/>
 <use href="#icon-asv" transform="translate(38 400) scale(1.208)"/>
-<text x="106" y="436" text-anchor="start" font-size="19" fill="#2856a1" font-weight="700">Scene refresh</text>
-<text x="316" y="422" text-anchor="start" font-size="18" fill="#103550" font-weight="700">refreshDisplay() updates the scene in GUI mode.</text>
-<text x="316" y="447" text-anchor="start" font-size="18" fill="#4b6b82">The HUD draws the legend and three-line event log.</text>
+<text x="106" y="436" text-anchor="start" font-size="13.5" fill="#2856a1" font-weight="700">Scene refresh</text>
+<text x="316" y="425.4" text-anchor="start" font-size="12.5" fill="#103550" font-weight="700">refreshDisplay() updates the scene in GUI mode.</text>
+<text x="316" y="443.6" text-anchor="start" font-size="12.5" fill="#4b6b82">The HUD draws the legend and three-line event log.</text>
 <defs>
 
 <g id="icon-anchor">

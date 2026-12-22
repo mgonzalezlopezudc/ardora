@@ -9,7 +9,7 @@ mobility along a charted survey track.
 
 .. figure:: media/qtenv-maritimegateway.png
    :align: center
-   :width: 580px
+   :width: 82%
    :alt: Survey track, fixed sensor and buoy with an Ethernet link to shore.
 
    ``ChartedMobility`` at initialization in Qtenv. The black line shows the

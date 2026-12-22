@@ -69,8 +69,8 @@ version 7 encodes header fields in Concise Binary Object Representation
 
 Values up to 23 fit directly into the 5-bit additional-information field of the
 initial CBOR byte, whereas 24 requires a separate trailing argument byte.
-Incrementing the Hop Count from :math:`23 \to 24` therefore expands the
-serialized bundle by :math:`\Delta S = +1\text{ B}`, turning the 207-byte
+Incrementing the Hop Count from 23 → 24 therefore expands the
+serialized bundle by ΔS = +1 B, turning the 207-byte
 incoming bundle into a 208-byte outgoing bundle even though the application
 payload is still a single byte.
 
@@ -98,7 +98,7 @@ reading the counters in order:
 
 * **Case 1 (Outgoing MTU boundary).** The relay accepts the 207-byte incoming
   bundle, but its outgoing submission limit is also 207 bytes. After the
-  :math:`23 \to 24` hop-count increment, the 208-byte bundle exceeds the limit
+  23 → 24 hop-count increment, the 208-byte bundle exceeds the limit
   before any frame hits the wire—look for ``refusedSize 1`` at the outgoing
   convergence layer.
 * **Case 7 (Storage residence expiry).** A 100 ms residence limit expires well

@@ -14,9 +14,9 @@ receiver against the calibrated packet-level GMSK receiver.
    digraph ais_phy {
        rankdir=LR;
        graph [bgcolor="#f5f9fb", pad=0.25];
-       node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=13,
+       node [shape=box, style="rounded,filled", fontname="Inter, Lato, Noto Sans, sans-serif", fontsize=13,
              color="#00756f", fillcolor="#cfede8", fontcolor="#12334c", margin="0.18,0.12"];
-       edge [fontname="DejaVu Sans", fontsize=12, color="#2856a1", fontcolor="#12334c",
+       edge [fontname="Inter, Lato, Noto Sans, sans-serif", fontsize=12, color="#2856a1", fontcolor="#12334c",
              penwidth=1.8, arrowsize=0.8];
        source [label="Source\nMMSI 001234500"];
        interferer [label="Interferer\nMMSI 001234501"];
@@ -36,7 +36,7 @@ repeated overlaps.
 From a burst to a decoding decision
 -----------------------------------
 
-Received radio power in dBm expresses power relative to :math:`1\;\text{mW}`
+Received radio power in dBm expresses power relative to 1 mW
 on a logarithmic scale, :math:`P_{\text{mW}} = 10^{P_{\text{dBm}}/10}`, so a
 3 dB difference corresponds to roughly a factor of two in linear power. During
 a same-channel overlap, thermal noise :math:`N` and interfering power

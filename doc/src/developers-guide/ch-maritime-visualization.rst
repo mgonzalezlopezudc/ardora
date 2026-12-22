@@ -115,6 +115,15 @@ header uses the two signal times, independent of the displayed distance.
 See ``tests/module/MaritimeCanvasVisualizer_2.test`` for the one-to-five
 comparison and a rotation after the sender pulse expires.
 
+.. figure:: maritime/visualizer-coordinate-pipeline.svg
+   :width: 100%
+   :align: center
+   :alt: Top panel traces OceanSurvey.vehicle[0].mobility from IMobility signal (66, 93, -43) m through unit-cube normalization and cached Track deque to refreshDisplay scene coordinates (-84, -57, -43) m. Bottom panel compares Canvas Application Mode vs. Radio Mode pairing.
+
+   Worked coordinate flow from ``IMobility`` notification to rendered contact
+   (top) and the two signal-pairing modes supported by
+   :ned:`MaritimeCanvasVisualizer` (bottom).
+
 Draw a transmission
 -------------------
 

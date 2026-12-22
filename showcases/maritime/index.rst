@@ -295,9 +295,9 @@ measurable intervals—**waiting** (:math:`T_{\text{wait}}`), **transmission**
 
    T_{\text{total}} = T_{\text{wait}} + T_{\text{tx}} + T_{\text{prop}}
 
-For instance, a :math:`1.0\text{ s}` acoustic frame that waits :math:`2.0\text{ s}`
-before crossing a :math:`150\text{ m}` link at :math:`1{,}500\text{ m/s}`
-(:math:`T_{\text{prop}} = 0.1\text{ s}`) finishes arriving at :math:`3.1\text{ s}`.
-Doubling the modem bit rate saves at most :math:`0.5\text{ s}`; eliminating the
+For instance, a 1.0 s acoustic frame that waits 2.0 s
+before crossing a 150 m link at 1,500 m/s
+(:math:`T_{\text{prop}} = 0.1\text{ s}`) finishes arriving at 3.1 s.
+Doubling the modem bit rate saves at most 0.5 s; eliminating the
 access wait saves four times as much. Each showcase asks which of those clocks
 you can actually control—and what it costs to shrink it.

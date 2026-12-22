@@ -41,7 +41,7 @@ architecture:
 
 Because a single ship shares onboard radio hardware across these services, its
 equipment coordinator arbitrates simultaneous transmission requests using the
-priority hierarchy :math:`\text{AIS} > \text{ASM} > \text{VDE-TER} > \text{VDE-SAT}`,
+priority hierarchy AIS > ASM > VDE-TER > VDE-SAT,
 ensuring that routine safety reports retain precedence over lower-priority data
 transfers.
 

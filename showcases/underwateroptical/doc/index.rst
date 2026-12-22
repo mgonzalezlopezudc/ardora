@@ -33,10 +33,10 @@ distance :math:`d` yields a circular footprint of radius
 
    r = d \tan\theta.
 
-At :math:`d = 10\text{ m}` with :math:`\theta = 20^\circ`, the beam radius is
+At d = 10 m with θ = 20°, the beam radius is
 only :math:`r = 10 \tan(20^\circ) \approx 3.64\text{ m}`. Reaching a logger
 displaced 10 m laterally at that same axial distance would require a
-:math:`45^\circ` half-angle—meaning vehicle heading matters just as much as
+45° half-angle—meaning vehicle heading matters just as much as
 range.
 
 Geometric alignment is only the first gate. Inside the illuminated cone, water
@@ -72,7 +72,7 @@ expression selects the logger address belonging to the chosen interface.
 
 .. figure:: media/qtenv-underwateroptical.png
    :align: center
-   :width: 480px
+   :width: 82%
    :alt: Qtenv view of the OpticalAcousticSurvey network showing surveyor, logger, configurator, radioMedium, and acousticMedium.
 
    The :ned:`OpticalAcousticSurvey` network in Qtenv. The dual-interface
@@ -101,10 +101,10 @@ horizontal origin while the logger sits 10 m east looking back along the
 the optical beam pointing strictly east throughout the lateral excursion.
 
 At 4 s, the separation vector from surveyor to logger is
-:math:`(10, -10, 0)\text{ m}`, giving a slant range of
+(10, -10, 0) m, giving a slant range of
 :math:`d = \sqrt{10^2 + (-10)^2} \approx 14.14\text{ m}` and an off-axis angle
-of :math:`45^\circ`. Because both the transmitter's beam and the receiver's
-field of view have :math:`20^\circ` half-angles, the :math:`45^\circ` offset
+of 45°. Because both the transmitter's beam and the receiver's
+field of view have 20° half-angles, the 45° offset
 violates both angular constraints simultaneously—rotating only the transmitter
 toward the logger would still leave the receiver looking away. To test the two
 cones independently, widen one half-angle first and then both, and recheck

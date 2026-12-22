@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="398" viewBox="0 0 840 398" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>Maritime Visualizer Pipeline: Mobility Signal to Scene Coordinates and Exchange Pairing</title>
+<defs>
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="396.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Maritime Visualizer Pipeline: Mobility Signal to Rendered Contact &amp; Exchange Pairing</text>
+
+<!-- TOP CARD: Mobility Notification -> Normalized Cube -> Rendered Contact -->
+<rect x="24" y="52" width="792" height="172" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="24" y="52" width="792" height="30" rx="10" fill="#e8f2fb" />
+<rect x="24" y="70" width="792" height="12" fill="#e8f2fb" />
+<text x="40" y="72" fill="#204a91" font-size="12.5" font-weight="700">1. Worked Coordinate Pipeline (OceanSurvey.vehicle[0].mobility: simulation → unit cube → scene)</text>
+
+<!-- Step 1 -->
+<rect x="38" y="96" width="174" height="84" rx="8" fill="#f7fbfe" stroke="#2856a1" stroke-width="1.4" />
+<text x="125" y="117" fill="#204a91" font-size="12" font-weight="700" text-anchor="middle">IMobility Signal</text>
+<text x="125" y="136" fill="#103550" font-size="11.5" text-anchor="middle">mobilityStateChanged</text>
+<text x="125" y="153" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">(66, 93, −43) m</text>
+<text x="125" y="170" fill="#4b6b82" font-size="10.5" text-anchor="middle">Read getCurrentPosition() once</text>
+
+<line x1="212" y1="138" x2="236" y2="138" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)" />
+
+<!-- Step 2 -->
+<rect x="240" y="96" width="174" height="84" rx="8" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.4" />
+<text x="327" y="117" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">Normalize to [0, 1]³</text>
+<text x="327" y="136" fill="#103550" font-size="11.5" text-anchor="middle">Subtract origin, flip Z</text>
+<text x="327" y="153" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">(0.22, 0.31, 43/120)</text>
+<text x="327" y="170" fill="#4b6b82" font-size="10.5" text-anchor="middle">Outside cube clears deque</text>
+
+<line x1="414" y1="138" x2="438" y2="138" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)" />
+
+<!-- Step 3 -->
+<rect x="442" y="96" width="166" height="84" rx="8" fill="#fff7ea" stroke="#d98218" stroke-width="1.4" />
+<text x="525" y="117" fill="#ad501d" font-size="12" font-weight="700" text-anchor="middle">Cached Track Deque</text>
+<text x="525" y="136" fill="#103550" font-size="11.5" text-anchor="middle">Keyed by component ID</text>
+<text x="525" y="153" fill="#103550" font-size="11.5" text-anchor="middle">≤ max(1, trailLength)</text>
+<text x="525" y="170" fill="#ad501d" font-size="10.5" font-weight="600" text-anchor="middle">Marks track dirty</text>
+
+<line x1="608" y1="138" x2="632" y2="138" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)" />
+
+<!-- Step 4 -->
+<rect x="636" y="96" width="166" height="84" rx="8" fill="#f2ecfa" stroke="#6d4c9e" stroke-width="1.4" />
+<text x="719" y="117" fill="#6d4c9e" font-size="12" font-weight="700" text-anchor="middle">refreshDisplay()</text>
+<text x="719" y="136" fill="#103550" font-size="11.5" text-anchor="middle">Scene position():</text>
+<text x="719" y="153" fill="#6d4c9e" font-size="11.5" font-weight="700" text-anchor="middle">(−84, −57, −43) m</text>
+<text x="719" y="170" fill="#4b6b82" font-size="10.5" text-anchor="middle">Trail stays outside pose</text>
+
+<text x="40" y="206" fill="#c0392b" font-size="11.5" font-weight="600">Invariant: Never poll IMobility inside refreshDisplay() — pausing &amp; orbiting must never advance motion or emit new signals.</text>
+
+<!-- BOTTOM CARD: Canvas Exchange Pairing Modes -->
+<rect x="24" y="238" width="792" height="140" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="24" y="238" width="792" height="30" rx="10" fill="#e1f5f2" />
+<rect x="24" y="256" width="792" height="12" fill="#e1f5f2" />
+<text x="40" y="258" fill="#00776f" font-size="12.5" font-weight="700">2. Pairing Senders &amp; Receivers on the 2D Canvas (MaritimeCanvasVisualizer)</text>
+
+<!-- Mode A: Application Mode -->
+<rect x="38" y="282" width="372" height="82" rx="8" fill="#f7fbfe" stroke="#2856a1" stroke-width="1.4" />
+<text x="54" y="303" fill="#204a91" font-size="12.5" font-weight="700">Application Mode  (packetSent ↔ packetReceived)</text>
+<text x="54" y="322" fill="#103550" font-size="11.5">• Paired by packet tree ID across application gates</text>
+<text x="54" y="339" fill="#103550" font-size="11.5">• Shows only packets accepted by destination apps</text>
+<text x="54" y="355" fill="#4b6b82" font-size="11">• Hides MAC-filtered frames &amp; overheard traffic</text>
+
+<!-- Mode B: Radio Mode -->
+<rect x="430" y="282" width="372" height="82" rx="8" fill="#f1fbf8" stroke="#0d9488" stroke-width="1.4" />
+<text x="446" y="303" fill="#00776f" font-size="12.5" font-weight="700">Radio Mode  (transmissionStarted ↔ receptionEnded)</text>
+<text x="446" y="322" fill="#103550" font-size="11.5">• Paired by transmission ID; inspects bit-error flag</text>
+<text x="446" y="339" fill="#103550" font-size="11.5">• Shows physical RF reception even if MAC drops it</text>
+<text x="446" y="355" fill="#4b6b82" font-size="11">• Header delay uses signal timestamps (not canvas dist.)</text>
+</svg>

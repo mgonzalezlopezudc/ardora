@@ -2,6 +2,7 @@
 from pathlib import Path
 from functools import cache
 import re
+import statistics
 
 from docutils import nodes
 from sphinx.util.docutils import SphinxRole
@@ -74,6 +75,130 @@ def check_ned_roles(app, doctree):
             logging.getLogger(__name__).warning("Unrendered NED reference: %s", node.astext(), location=node.parent)
 
 
+@cache
+def svg_normalized_width(svg_path):
+    """Compute a display width (px) so SVG labels render consistently near 13.5px."""
+    try:
+        text = Path(svg_path).read_text(errors="ignore")
+    except OSError:
+        return None
+    vb = re.search(r'<svg[^>]*\bviewBox=["\']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)', text)
+    if not vb:
+        return None
+    vw, vh = float(vb.group(1)), float(vb.group(2))
+    if vw <= 0 or vh <= 0:
+        return None
+    sizes = [float(x) for x in re.findall(r'font-size\s*[:=]\s*["\']?\s*([\d.]+)', text)]
+    if not sizes:
+        # Path-outlined SVGs (no <text> font-size): keep near native width, capped.
+        return f"{round(min(max(vw, 520), 820))}px"
+    median_fs = statistics.median(sizes)
+    if median_fs <= 0:
+        return None
+    raw_width = vw * (13.5 / median_fs)
+    ntext = text.count("<text")
+    if vh > vw * 1.15:
+        max_width = 620
+    elif ntext < 12:
+        max_width = 760
+    else:
+        max_width = 940
+    return f"{round(max(480, min(max_width, raw_width)))}px"
+
+
+@cache
+def svg_needs_light_surface(svg_path):
+    """Return True if an SVG has a transparent canvas with dark text (needs light backing in Dark Mode)."""
+    try:
+        text = Path(svg_path).read_text(errors="ignore")
+    except OSError:
+        return False
+    has_bg = bool(
+        re.search(r'<rect[^>]*width=["\'](?:100%|[\d.]+)["\'][^>]*fill=["\'](?:#[fFeEdD]|url\(#mm-canvas|white)', text)
+        or re.search(r'<rect[^>]*fill=["\'](?:#[fFeEdD]|url\(#mm-canvas|white)["\'][^>]*width=["\'](?:100%|[\d.]+)', text)
+    )
+    has_dark_text = bool(
+        re.search(r'fill[:=]\s*["\']?\s*(?:#103550|#12334c|#0d2538|#000|#111|#222|#333|#48657a)', text, re.I)
+    )
+    return (not has_bg) and has_dark_text
+
+
+def normalize_svg_figure_widths(app, doctree):
+    """Scale SVG diagrams/plots so their text size harmonizes with body text."""
+    docname = app.env.current_document.docname
+    for node in doctree.findall(nodes.image):
+        uri = node.get("uri", "")
+        if not uri or "://" in uri or uri.startswith("data:") or not uri.lower().endswith(".svg"):
+            continue
+        if Path(uri).name.startswith("ARDORA-"):
+            continue
+        _, full_path = app.env.relfn2path(uri, docname)
+        if not Path(full_path).is_file():
+            continue
+        if svg_needs_light_surface(full_path) and "ardora-svg-light-surface" not in node.get("classes", []):
+            node["classes"].append("ardora-svg-light-surface")
+        existing = str(node.get("width", "")).strip()
+        # Preserve explicit pixel widths (e.g. small inline marks); normalize % or unset widths.
+        if existing and not existing.endswith("%"):
+            continue
+        computed = svg_normalized_width(full_path)
+        if computed:
+            node["width"] = computed
+
+
+def _is_pairable_figure(app, fig, docname):
+    """Allow automatic side-by-side pairing only when legibility is preserved."""
+    imgs = list(fig.findall(nodes.image))
+    if not imgs:
+        return False
+    uri = imgs[0].get("uri", "")
+    name = Path(uri).name.lower()
+    # Never squeeze Qtenv/OSG UI captures or wide raster plots into narrow columns.
+    if "qtenv" in name or not name.endswith(".svg"):
+        return False
+    _, full_path = app.env.relfn2path(uri, docname)
+    try:
+        text = Path(full_path).read_text(errors="ignore")
+    except OSError:
+        return False
+    vb = re.search(r'<svg[^>]*\bviewBox=["\']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)', text)
+    if not vb:
+        return False
+    vw = float(vb.group(1))
+    sizes = [float(x) for x in re.findall(r'font-size\s*[:=]\s*["\']?\s*([\d.]+)', text)]
+    if not sizes:
+        return False
+    # At ~460px per column, keep median label size >= 10.5px.
+    return statistics.median(sizes) * (460.0 / vw) >= 10.5
+
+
+def group_adjacent_figures(app, doctree):
+    """Place directly adjacent compact SVG figures into responsive side-by-side rows."""
+    docname = app.env.current_document.docname
+    for container in list(doctree.findall(lambda n: isinstance(n, (nodes.section, nodes.container)))):
+        if "ardora-figure-row" in container.get("classes", []):
+            continue
+        children = list(container.children)
+        i = 0
+        while i < len(children):
+            if isinstance(children[i], nodes.figure) and _is_pairable_figure(app, children[i], docname):
+                j = i + 1
+                while j < len(children) and isinstance(children[j], nodes.figure) and _is_pairable_figure(app, children[j], docname):
+                    j += 1
+                if j - i >= 2:
+                    count = j - i
+                    row_cls = "ardora-figure-row-3" if count >= 3 else "ardora-figure-row-2"
+                    wrapper = nodes.container(classes=["ardora-figure-row", row_cls])
+                    insert_at = container.index(children[i])
+                    for fig in children[i:j]:
+                        container.remove(fig)
+                        wrapper += fig
+                    container.insert(insert_at, wrapper)
+                i = j
+            else:
+                i += 1
+
+
 def add_dark_images(app, doctree):
     """Pair images that have a sibling ``*-dark.*`` capture for Furo's color schemes."""
     docname = app.env.current_document.docname
@@ -100,5 +225,7 @@ def add_dark_images(app, doctree):
 
 def setup(app):
     app.add_role("ned", NedRole())
+    app.connect("doctree-read", normalize_svg_figure_widths, priority=350)
     app.connect("doctree-read", add_dark_images, priority=400)
+    app.connect("doctree-read", group_adjacent_figures, priority=450)
     app.connect("doctree-read", check_ned_roles)

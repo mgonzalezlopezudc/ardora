@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="404" viewBox="0 0 840 404" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>Composing Underwater Acoustic Channel and Reception Models in ARDORA</title>
+<defs>
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="402.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Composing Underwater Acoustic Channel and Reception Models</text>
+
+<!-- LEFT COLUMN: Channel & Propagation Layer -->
+<rect x="24" y="52" width="380" height="330" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="24" y="52" width="380" height="32" rx="10" fill="#e8f2fb" />
+<rect x="24" y="72" width="380" height="12" fill="#e8f2fb" />
+<text x="40" y="73" fill="#204a91" font-size="13" font-weight="700">1. Choose the Channel Model (Gain, Delay &amp; Noise)</text>
+
+<!-- Channel Card 1 -->
+<rect x="38" y="96" width="352" height="84" rx="8" fill="#f7fbfe" stroke="#2856a1" stroke-width="1.4" />
+<text x="52" y="117" fill="#204a91" font-size="12.5" font-weight="700">Analytical Path (AcousticPathLoss)</text>
+<text x="52" y="136" fill="#103550" font-size="11.5">Spreading + Thorp absorption; flat or Wenz ambient noise</text>
+<text x="52" y="153" fill="#4b6b82" font-size="11">Center-frequency or 10-band FrequencyResolved integration</text>
+<text x="52" y="170" fill="#00776f" font-size="11" font-weight="600">Best for: parameter sweeps (range, frequency, wind, shipping)</text>
+
+<!-- Channel Card 2 -->
+<rect x="38" y="192" width="352" height="84" rx="8" fill="#f1fbf8" stroke="#0d9488" stroke-width="1.4" />
+<text x="52" y="213" fill="#00776f" font-size="12.5" font-weight="700">Imported Stationary (TimeIndexedChannel)</text>
+<text x="52" y="232" fill="#103550" font-size="11.5">Replays ordered endpoint gain &amp; delay snapshots over time</text>
+<text x="52" y="249" fill="#4b6b82" font-size="11">endpointBindings maps dataset IDs to every INET radio</text>
+<text x="52" y="266" fill="#00776f" font-size="11" font-weight="600">Best for: sea-trial logs or time-varying fixed moorings</text>
+
+<!-- Channel Card 3 -->
+<rect x="38" y="288" width="352" height="82" rx="8" fill="#f2ecfa" stroke="#6d4c9e" stroke-width="1.4" />
+<text x="52" y="309" fill="#6d4c9e" font-size="12.5" font-weight="700">Mobile Replay &amp; BELLHOP Ray Tracing</text>
+<text x="52" y="328" fill="#103550" font-size="11.5">ImportedAcousticRadioMedium + MobileAcousticMobility</text>
+<text x="52" y="345" fill="#4b6b82" font-size="11">First arrival sets transit time; delay spread summarizes multipath</text>
+<text x="52" y="362" fill="#6d4c9e" font-size="11" font-weight="600">Best for: depth-dependent refraction &amp; moving AUV tracks</text>
+
+<!-- Connecting center bridge -->
+<path d="M 404 218 H 432" stroke="#00776f" stroke-width="3" marker-end="url(#arr-teal)" />
+
+<!-- RIGHT COLUMN: Reception Decision Layer -->
+<rect x="436" y="52" width="380" height="330" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="436" y="52" width="380" height="32" rx="10" fill="#e1f5f2" />
+<rect x="436" y="72" width="380" height="12" fill="#e1f5f2" />
+<text x="452" y="73" fill="#00776f" font-size="13" font-weight="700">2. Pair with a Reception Model (Packet Outcome)</text>
+
+<!-- Reception Card 1 -->
+<rect x="450" y="96" width="352" height="84" rx="8" fill="#f7fbfe" stroke="#2856a1" stroke-width="1.4" />
+<text x="464" y="117" fill="#204a91" font-size="12.5" font-weight="700">Dimensional Threshold (AcousticThreshold)</text>
+<text x="464" y="136" fill="#103550" font-size="11.5">Deterministic decode from sensitivity &amp; SNIR threshold</text>
+<text x="464" y="153" fill="#4b6b82" font-size="11">Integrates signal, interference &amp; noise in linear watts</text>
+<text x="464" y="170" fill="#204a91" font-size="11" font-weight="600">Best for: interference, collision &amp; power-budget studies</text>
+
+<!-- Reception Card 2 -->
+<rect x="450" y="192" width="352" height="84" rx="8" fill="#fff7ea" stroke="#d98218" stroke-width="1.4" />
+<text x="464" y="213" fill="#ad501d" font-size="12.5" font-weight="700">Fixed Modem Timing (FixedAcousticModemRadio)</text>
+<text x="464" y="232" fill="#103550" font-size="11.5">Models hardware airtime (e.g. 3.9 s for 32 B service unit)</text>
+<text x="464" y="249" fill="#4b6b82" font-size="11">No generic PHY header; cycle interval sits outside burst</text>
+<text x="464" y="266" fill="#ad501d" font-size="11" font-weight="600">Best for: MAC timing, latency &amp; duty-cycle scheduling</text>
+
+<!-- Reception Card 3 -->
+<rect x="450" y="288" width="352" height="82" rx="8" fill="#f1fbf8" stroke="#0d9488" stroke-width="1.4" />
+<text x="464" y="309" fill="#00776f" font-size="12.5" font-weight="700">Sampled PER Table (AcousticPer / ImportedPer)</text>
+<text x="464" y="328" fill="#103550" font-size="11.5">Looks up PER from frame-min or frame-mean linear SNIR</text>
+<text x="464" y="345" fill="#4b6b82" font-size="11">Must match length, carrier, bandwidth &amp; profile ID</text>
+<text x="464" y="362" fill="#00776f" font-size="11" font-weight="600">Best for: empirical sea-trial curves &amp; probabilistic loss</text>
+</svg>

@@ -37,7 +37,7 @@ Its trailing edge then crosses 300 m of water at 1,500 m/s in
 
 Even with continuous back-to-back transmissions and zero packet loss, sending
 32 bytes every 3.9 s caps useful throughput at
-:math:`(32 \times 8) / 3.9 \approx 66\text{ bit/s}`. Bringing the receiver
+(32 × 8) / 3.9 ≈ 66 bit/s. Bringing the receiver
 closer trims the 0.2 s travel time, but leaves that 66 bit/s service ceiling
 completely unchanged.
 
@@ -53,10 +53,10 @@ signal power, the packet succeeds if and only if the background noise power
    N_{\max} = \frac{P_{\mathrm{rx}}}{\gamma_{\mathrm{th}}}
    \approx \frac{173.23\text{ pW}}{25.12} \approx 6.896\text{ pW}.
 
-The entire ``Quiet`` noise interval lies below :math:`6.896\text{ pW}`
+The entire ``Quiet`` noise interval lies below 6.896 pW
 (guaranteed delivery), while the entire ``Noisy`` interval lies above it
 (guaranteed loss). In the ``Transition`` configuration, noise power is drawn
-uniformly across :math:`[1, 10]\text{ pW}`, so the theoretical delivery
+uniformly across [1, 10] pW, so the theoretical delivery
 probability is the fraction of that interval below :math:`N_{\max}`:
 
 .. math::
@@ -122,7 +122,7 @@ could both succeed and fail at the very same SNIR.
 
 **Try a different population.** Keeping the receiver unchanged, raise the lower
 bound of the transition noise interval from 1 to 5 pW. Only
-:math:`(6.896 - 5) / (10 - 5) \approx 38\%` of the new interval now falls below
+(6.896 − 5) / (10 − 5) ≈ 38% of the new interval now falls below
 the threshold, while each attempt still occupies 3.9 s on the channel—a
 prediction you can verify directly with a fresh sweep.
 

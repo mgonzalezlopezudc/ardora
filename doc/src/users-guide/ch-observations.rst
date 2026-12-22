@@ -65,10 +65,11 @@ Which reading is freshest, and which link should carry it?
 
 .. figure:: maritime/aoi-and-bearers.svg
    :width: 100%
-   :alt: Top: Age of Information sawtooth showing linear growth between fresh samples and why duplicates do not reset age. Bottom: Delay and energy utility bar comparison for acoustic versus optical bearers with hysteresis rule.
+   :align: center
+   :alt: Left: Age of Information sawtooth showing linear growth between fresh samples and why duplicates do not reset age. Right: Delay and energy utility bar comparison for acoustic versus optical bearers with hysteresis rule.
 
-   In the upper plot, only a fresher ``(sourceId, sequence)`` resets the age
-   of the reading displayed at shore. The lower plot compares delay and
+   In the left plot, only a fresher ``(sourceId, sequence)`` resets the age
+   of the reading displayed at shore. The right plot compares delay and
    energy scores for the acoustic and optical links in the example below.
 
 Choose what the sensor reports
@@ -82,11 +83,11 @@ absolute ``timeNs`` and ``valueC`` readings:
 
 * **Change-threshold reporting** compares each incoming sample against the
   *last value that actually generated a report*, so gradual drift accumulates
-  naturally. Starting from a reported :math:`12.0\,^\circ\text{C}`, subsequent
-  samples of :math:`12.4`, :math:`12.8`, and :math:`13.2\,^\circ\text{C}` each
-  step by only :math:`0.4\,^\circ\text{C}`—yet with a :math:`1.0\,^\circ\text{C}`
+  naturally. Starting from a reported 12.0 °C, subsequent
+  samples of 12.4, 12.8, and 13.2 °C each
+  step by only 0.4 °C—yet with a 1.0 °C
   threshold, the third sample crosses the threshold relative to
-  :math:`12.0\,^\circ\text{C}` and triggers a report.
+  12.0 °C and triggers a report.
 * **Silence watchdog (``maxSilence``)** forces a heartbeat report if too much
   time has elapsed since the last transmission, evaluated whenever a new sample
   is read (with no samples at all, ``maxSilence`` cannot invent one).
@@ -188,6 +189,16 @@ Which record goes next, and which link carries it?
 The gateway makes two decisions. First it chooses a queued record.
 Then it compares the services that could carry that record.
 
+.. figure:: maritime/gateway-queue-pipeline.svg
+   :width: 100%
+   :align: center
+   :alt: Top panel compares wire-size payload budgets across 256 B acoustic IPv4 and 217 B VDE-TER short links. Bottom panel shows gateway queue admission, EDF/oldest-first record picking, bearer readiness filtering, and utility ranking.
+
+   Cross-link wire-size budget (top) and the two-stage decision pipeline inside
+   :ned:`MarineMultiBearerGateway` and :ned:`MarineSatMultiBearerGateway`
+   (bottom). Always check the narrowest payload limit along the route before
+   tuning queue sizes or bearer scores.
+
 On :ned:`MarineMultiBearerGateway`, set ``exactRecordSelection = true``
 to compare UDP and terrestrial VDE (VDE-TER) for the same record.
 By default, the oldest queue entry goes first. With a positive
@@ -217,8 +228,8 @@ Which link wins if both are available? Sound has the higher estimated
 delivery probability, 0.9 versus 0.8. Light takes less time and energy.
 
 * With ``bearerUtilityMetric = "delay"``, divide probability by delay.
-  Sound scores :math:`0.9 / 2 = 0.45` per second. Light scores
-  :math:`0.8 / 1 = 0.80` per second.
+  Sound scores 0.9 / 2 = 0.45 per second. Light scores
+  0.8 / 1 = 0.80 per second.
 * With ``bearerUtilityMetric = "energy"``, divide probability by energy
   per attempt, subject to ``bearerEnergyFloor``. With the floor below
   both estimates, sound scores 0.90 per joule and light scores 4.00.

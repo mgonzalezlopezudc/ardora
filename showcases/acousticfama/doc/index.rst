@@ -47,9 +47,9 @@ RTS and CTS spend 200 ms simply in flight, on top of both control-frame
 durations and any wait for the next slot boundary.
 
 **What happens to the next observation?** With two sensors each generating a
-packet every 2 s, the aggregate offered rate is :math:`\lambda = 1\text{ packet/s}`.
+packet every 2 s, the aggregate offered rate is λ = 1 packet/s.
 Whenever the mean time :math:`T_{\text{service}}` required to complete a
-reservation-plus-data exchange exceeds :math:`1/\lambda = 1\text{ s}`, the
+reservation-plus-data exchange exceeds 1/λ = 1 s, the
 channel operates above its sustainable service rate and queues steadily grow.
 The sink can still receive a high fraction of packets—especially if the
 simulation includes a post-generation drain period—but only at the cost of

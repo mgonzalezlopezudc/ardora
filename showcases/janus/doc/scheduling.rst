@@ -47,7 +47,7 @@ strictly from the **actual departure** of the first frame
 Because the sender must complete a fresh 2.2 s channel observation (22 windows
 of 100 ms) *before* transmitting the follow-up, it must begin listening
 :math:`T_{\text{listen}} = 2.2\text{ s}` ahead of target departure—at
-:math:`11.2 - 2.2 = 9.0\text{ s}`. Waiting until 11.2 s to start listening
+11.2 − 2.2 = 9.0 s. Waiting until 11.2 s to start listening
 would push the repeat late by an entire 2.2 s observation interval.
 
 At the buoy, comparing the leading edges of both receptions confirms that the

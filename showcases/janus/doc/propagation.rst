@@ -54,7 +54,7 @@ at 1.1 s, confirming that the physical-layer waveform did not change.
 Inside a JANUS transmission
 ---------------------------
 
-At :math:`t = 0\text{ s}`, the sensor queues an eight-byte NATO JANUS ANEP-87
+At t = 0 s, the sensor queues an eight-byte NATO JANUS ANEP-87
 baseline packet in the original acoustic frequency band. Both stations operate
 in half-duplex mode: each listens before transmitting to verify an idle
 channel, and neither can receive while its own transducer is active.
@@ -84,7 +84,7 @@ Before emitting its first packet, a JANUS ANEP-87 MAC performs an initial
 channel observation of 22 consecutive 100 ms windows, totaling
 :math:`T_{\text{listen}} = 2.2\text{ s}` on an idle channel. The baseline frame
 then occupies :math:`T_{\text{tx}} = 1.1\text{ s}` on the air, and its leading
-edge reaches the buoy after :math:`\tau = 0.1\text{ s}`. Consequently, the
+edge reaches the buoy after τ = 0.1 s. Consequently, the
 complete delivery time of the first packet decomposes cleanly as
 
 .. math::

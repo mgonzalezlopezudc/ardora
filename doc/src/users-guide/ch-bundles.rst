@@ -125,6 +125,15 @@ second contact arrives too late—compare ``submittedBytes`` on
      - 1 / 1
      - **0 B** (declines doomed hop)
 
+.. figure:: maritime/dtn-forwarding-policies.svg
+   :width: 100%
+   :align: center
+   :alt: Timeline of a bundle created at 1 s that expires at 41.001 s before Contact 2 opens at 42 s, comparing static, blind, spray, and scheduled DTN policies.
+
+   In the ``Late`` scenario, only ``CollectionScheduled`` inspects the onward
+   contact plan before transmitting at 5 s—declining the doomed first hop and
+   saving 100% of sensor transmission energy.
+
 Only the scheduled policy uses the second contact's timing to save the
 sensor from sending a doomed bundle. Remember that a contact plan
 predicts an opportunity—it does not reserve exclusive capacity at the

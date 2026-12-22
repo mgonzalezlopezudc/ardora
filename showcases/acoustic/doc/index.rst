@@ -36,7 +36,7 @@ signal-to-noise-and-interference ratio (SNIR) is
 
 Powers must always be summed in linear units (watts) before converting the ratio
 to decibels. Because only one transmitter is active in this experiment,
-:math:`I = 0`.
+I = 0.
 
 Ambient ocean noise is specified as a power spectral density (PSD),
 :math:`S_N(f)`, measured in watts per hertz. The total noise power admitted by a

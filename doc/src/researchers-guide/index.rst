@@ -10,6 +10,15 @@ decisive.
 This guide shows how to design, qualify, and report simulation studies in
 ARDORA so another researcher can judge both the effect size and its limits.
 
+.. figure:: study-lifecycle.svg
+   :width: 100%
+   :align: center
+   :alt: Three-stage workflow diagram: 1. Compare Protocols on matched paired workloads, 2. Qualify the Model against six reference checks, 3. Report and Package reproducible artifacts.
+
+   The three stages of a defensible ARDORA simulation study—moving from
+   matched paired protocol comparisons through receiver/PHY qualification to a
+   reproducible evidence package.
+
 .. list-table:: Three stages of a defensible study
    :header-rows: 1
    :widths: 26 42 32

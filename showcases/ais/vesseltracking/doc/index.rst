@@ -42,14 +42,14 @@ reckoning advances that fix forward along the reported velocity
 
    \hat{\mathbf{p}}(t) = \mathbf{p}_0 + \mathbf{v}_0 (t - t_0).
 
-At :math:`v = 5\;\text{m/s}`, a ship covers :math:`100\;\text{m}` in
-:math:`20\;\text{s}`—so on a steady straight leg, dead reckoning removes
+At v = 5 m/s, a ship covers 100 m in
+20 s—so on a steady straight leg, dead reckoning removes
 nearly all of the reporting lag.
 
 Now suppose the vessel executes a 90° turn immediately after transmitting its
-report while maintaining the same speed. After :math:`\Delta t = 20\;\text{s}`,
-the extrapolated point lies :math:`v\Delta t = 100\;\text{m}` along the old
-heading while the real vessel lies :math:`100\;\text{m}` along the new one,
+report while maintaining the same speed. After Δt = 20 s,
+the extrapolated point lies vΔt = 100 m along the old
+heading while the real vessel lies 100 m along the new one,
 yielding a Euclidean error of
 
 .. math::
@@ -57,7 +57,7 @@ yielding a Euclidean error of
    e_{\text{DR}} = \sqrt{(v\Delta t)^2 + (v\Delta t)^2} = \sqrt{2}\,v\Delta t \approx 141\;\text{m}.
 
 Simply holding the last reported position would have missed by only
-:math:`100\;\text{m}`. Extrapolation therefore degrades as a report ages
+100 m. Extrapolation therefore degrades as a report ages
 whenever maneuvers are possible.
 
 An age limit caps how long the constant-velocity assumption is trusted.

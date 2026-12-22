@@ -66,8 +66,8 @@ vessel states together with all AIS reports received during the preceding
 interval, and waits for the controller to return velocity and heading commands
 that govern motion until the next barrier.
 
-This configuration uses a :math:`1\;\mu\text{s}` simulation tick and
-:math:`1{,}000{,}000` ticks (:math:`1\;\text{s}`) per step. Consequently, the
+This configuration uses a 1 µs simulation tick and
+1,000,000 ticks (1 s) per step. Consequently, the
 report delivered at tick 60,157,503 (60.157503 s) is queued for the barrier
 exchange at 61 s, leaving v1 to continue east for another
 
@@ -80,12 +80,12 @@ controller once per simulated second—it reflects the co-simulation barrier
 period, not wall-clock latency on the local TCP socket.
 
 You can predict both final positions before opening any logs. Vessel v1
-travels east for 61 s at 1 m/s (:math:`x = 61\;\text{m}`), then heads south
-for :math:`150 - 61 = 89\;\text{s}` at 2 m/s, adding :math:`178\;\text{m}` to
+travels east for 61 s at 1 m/s (x = 61 m), then heads south
+for 150 − 61 = 89 s at 2 m/s, adding 178 m to
 its local :math:`y` coordinate. Meanwhile, v2 travels 150 m east along
-:math:`y = 100\;\text{m}`. Although the two paths cross on the map, v2 passes
-:math:`x = 61\;\text{m}` at 61 s while v1 does not reach
-:math:`y = 100\;\text{m}` until 111 s—a reminder that intersecting 2D tracks
+y = 100 m. Although the two paths cross on the map, v2 passes
+x = 61 m at 61 s while v1 does not reach
+y = 100 m until 111 s—a reminder that intersecting 2D tracks
 alone never prove simultaneous occupancy.
 
 Record and replay the experiment
@@ -121,9 +121,9 @@ Read three independent pieces of evidence
    Message 3 at tick 60,157,503. Always filter by both sender and receiver,
    since a single broadcast can generate rows for multiple listening stations.
 2. **Control decision at the barrier.** Open ``record/exchanges.jsonl`` at
-   step 61. Vessel v1 enters at :math:`(61, 0)\;\text{m}` and receives a reply
-   changing its velocity from :math:`(1, 0)` to :math:`(0, 2)\;\text{m/s}`,
-   producing :math:`(61, 2)\;\text{m}` at the next step—while v2's command
+   step 61. Vessel v1 enters at (61, 0) m and receives a reply
+   changing its velocity from (1, 0) to (0, 2) m/s,
+   producing (61, 2) m at the next step—while v2's command
    remains unchanged.
 3. **Downstream observation at shore.** Return to ``deliveries.csv`` and find
    the first subsequent report from **244001001** received by **shore**. At

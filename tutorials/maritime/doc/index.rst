@@ -200,7 +200,7 @@ the energy left in each battery with an acoustic-only run.
 
 :ned:`Step3HybridOpticalAcoustic` adds :ned:`OpticalRadioMedium` (520 nm, 20° beam
 half-angle) and places ``sensor`` and ``buoy`` 10 m apart facing each other at
-:math:`z = -5\text{ m}`:
+z = -5 m:
 
 - **Adaptive selection:** ``opticalAvailability = "0s 6s"`` keeps the optical
   link open for the first two observations (t = 1 s and t = 4 s) and closes it
@@ -295,7 +295,7 @@ The buoy now stores each observation in a Bundle Protocol version 7
 .. admonition:: Which reading expires at shore?
 
    Tighten the shore sink's ``maxRecordAge`` to 8 s while the DTN contact still
-   opens at :math:`t = 10\text{ s}`:
+   opens at t = 10 s:
 
    .. code-block:: shell
 
@@ -305,9 +305,9 @@ The buoy now stores each observation in a Bundle Protocol version 7
    **Expected result:** The buoy still admits all three bundles
    (``buoy.app[0] dtnAdmitted = 3``), but at the shore sink
    ``shore.app[1] unique = 2`` and ``expiredAtDestination = 1``. Record 0
-   (created at :math:`t = 1\text{ s}`, age ~9 s at delivery) exceeds the 8 s
-   freshness threshold, while records 1 (:math:`t = 4\text{ s}`) and 2
-   (:math:`t = 7\text{ s}`) arrive fresh.
+   (created at t = 1 s, age ~9 s at delivery) exceeds the 8 s
+   freshness threshold, while records 1 (t = 4 s) and 2
+   (t = 7 s) arrive fresh.
 
    The first record reaches shore at 10.0010116 s, so its age is
    9.0010116 s. Setting the limit to that exact age still rejects it.

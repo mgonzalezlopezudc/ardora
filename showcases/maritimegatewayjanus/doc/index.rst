@@ -50,7 +50,7 @@ any record arriving earlier incurs a deterministic gateway wait:
    W_{\text{gw}} = \max\!\left(0,\, t_{\text{open}} - t_{\text{rx}}\right)
 
 The first observation is created at :math:`t_{\text{rx},1} = 3.4\text{ s}` and
-must therefore wait at least :math:`4 - 3.4 = 0.6\text{ s}`. The second arrives
+must therefore wait at least 4 − 3.4 = 0.6 s. The second arrives
 at :math:`t_{\text{rx},2} = 9.4\text{ s}`, while the shore window is already
 open and the queue is idle, so it experiences only the local handoff and onward
 service. The 6 s interval between the two buoy receipts directly reflects their
@@ -59,7 +59,7 @@ creation spacing at the surface.
 **Reframing the measurement question.** An oceanographer who needs the elapsed
 time since a sample was *acquired* on the seabed requires either an embedded
 source timestamp or a trace-level match back to the subsea event. Simply adding
-the acoustic propagation time (:math:`150\text{ m} / 1500\text{ m/s} = 0.1\text{ s}`)
+the acoustic propagation time (150 m / 1500 m/s = 0.1 s)
 would still omit channel-access listening and frame serialization.
 
 Tracing the Protocol Boundary

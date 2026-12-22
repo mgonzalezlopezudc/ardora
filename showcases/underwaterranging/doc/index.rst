@@ -48,7 +48,7 @@ time-of-flight on its own local clock—no clock synchronization with the anchor
 is required. Subtracting the anchor's reply turnaround time and known frame
 durations from the measured round-trip time :math:`t_{\text{RTT},i}` isolates
 the two acoustic propagation legs. Assuming symmetric travel times at sound
-speed :math:`c = 1{,}500\text{ m/s}`, the estimated range to anchor :math:`i` is
+speed c = 1,500 m/s, the estimated range to anchor :math:`i` is
 
 .. math::
 

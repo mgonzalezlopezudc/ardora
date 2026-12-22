@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="396" viewBox="0 0 840 396" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>AIS External Integration: Read-Only NMEA 0183 Stream vs. Closed-Loop Co-Simulation</title>
+<defs>
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2856a1" />
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c96b14" />
+  </marker>
+  <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d4c9e" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="394.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Connecting ARDORA AIS to External Charts and Closed-Loop Controllers</text>
+
+<!-- MODE 1: Read-Only Live NMEA 0183 Feed -->
+<rect x="24" y="52" width="792" height="146" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="24" y="52" width="792" height="30" rx="10" fill="#e8f2fb" />
+<rect x="24" y="70" width="792" height="12" fill="#e8f2fb" />
+<text x="40" y="72" fill="#204a91" font-size="12.5" font-weight="700">1. Read-Only Live Chart &amp; NMEA 0183 Export (one-way observation stream)</text>
+
+<!-- Box 1 -->
+<rect x="40" y="96" width="166" height="84" rx="8" fill="#f7fbfe" stroke="#2856a1" stroke-width="1.4" />
+<text x="123" y="118" fill="#204a91" font-size="12" font-weight="700" text-anchor="middle">AisVessel / Shore</text>
+<text x="123" y="137" fill="#103550" font-size="11.5" text-anchor="middle">Decoded RX reports</text>
+<text x="123" y="153" fill="#103550" font-size="11.5" text-anchor="middle">&amp; own MAC TX</text>
+<text x="123" y="170" fill="#4b6b82" font-size="10.5" text-anchor="middle">(AIS 1 &amp; AIS 2 only)</text>
+
+<line x1="206" y1="138" x2="246" y2="138" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)" />
+
+<!-- Box 2 -->
+<rect x="250" y="96" width="186" height="84" rx="8" fill="#e1f5f2" stroke="#00776f" stroke-width="1.4" />
+<text x="343" y="118" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">AisNmeaRecorder</text>
+<text x="343" y="137" fill="#103550" font-size="11.5" text-anchor="middle">RX → !AIVDM sentences</text>
+<text x="343" y="153" fill="#103550" font-size="11.5" text-anchor="middle">TX → !AIVDO sentences</text>
+<text x="343" y="170" fill="#4b6b82" font-size="10.5" text-anchor="middle">Preserves multipart order</text>
+
+<!-- Split arrows to File and Live UDP -->
+<path d="M 436 122 H 492" stroke="#00776f" stroke-width="2" marker-end="url(#arr-teal)" />
+<path d="M 436 156 H 492" stroke="#2856a1" stroke-width="2" marker-end="url(#arr-blue)" />
+
+<!-- Box 3a: File -->
+<rect x="496" y="96" width="136" height="38" rx="6" fill="#f7fbfe" stroke="#00776f" stroke-width="1.3" />
+<text x="564" y="113" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">File Archive</text>
+<text x="564" y="128" fill="#103550" font-size="10.5" text-anchor="middle">shore.nmea / CSV</text>
+
+<!-- Box 3b: Live UDP -->
+<rect x="496" y="142" width="136" height="38" rx="6" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.3" />
+<text x="564" y="159" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">AisNmeaUdpApp</text>
+<text x="564" y="174" fill="#103550" font-size="10.5" text-anchor="middle">UDP port 40001</text>
+
+<line x1="632" y1="161" x2="664" y2="161" stroke="#2856a1" stroke-width="2" marker-end="url(#arr-blue)" />
+
+<!-- Box 4: External Chart -->
+<rect x="668" y="106" width="132" height="70" rx="8" fill="#f2ecfa" stroke="#6d4c9e" stroke-width="1.4" />
+<text x="734" y="130" fill="#6d4c9e" font-size="12" font-weight="700" text-anchor="middle">External Chart</text>
+<text x="734" y="148" fill="#103550" font-size="11" text-anchor="middle">Live display /</text>
+<text x="734" y="164" fill="#103550" font-size="11" text-anchor="middle">NMEA listener</text>
+
+<!-- MODE 2: Closed-Loop Co-Simulation -->
+<rect x="24" y="212" width="792" height="164" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="24" y="212" width="792" height="30" rx="10" fill="#fff7ea" />
+<rect x="24" y="230" width="792" height="12" fill="#fff7ea" />
+<text x="40" y="232" fill="#ad501d" font-size="12.5" font-weight="700">2. Closed-Loop Co-Simulation (AisCoSimulation: deterministic barriers + record &amp; replay)</text>
+
+<!-- OMNeT++ side -->
+<rect x="40" y="256" width="214" height="104" rx="8" fill="#e8f2fb" stroke="#2856a1" stroke-width="1.5" />
+<text x="147" y="278" fill="#204a91" font-size="12.5" font-weight="700" text-anchor="middle">OMNeT++ / ARDORA</text>
+<text x="147" y="298" fill="#103550" font-size="11.5" text-anchor="middle">AisReporting → receiveSignal()</text>
+<text x="147" y="316" fill="#103550" font-size="11.5" text-anchor="middle">ExternalSegmentMobility</text>
+<text x="147" y="334" fill="#4b6b82" font-size="11" text-anchor="middle">Advances accepted segment</text>
+<text x="147" y="350" fill="#4b6b82" font-size="11" text-anchor="middle">between fixed time barriers</text>
+
+<!-- Center Barrier / Coordinator -->
+<rect x="334" y="256" width="172" height="104" rx="8" fill="#fff7ea" stroke="#d98218" stroke-width="1.6" />
+<text x="420" y="278" fill="#ad501d" font-size="12" font-weight="700" text-anchor="middle">Sim-Time Barrier</text>
+<text x="420" y="297" fill="#103550" font-size="11" text-anchor="middle">Coordinator::exchange()</text>
+<rect x="350" y="310" width="140" height="38" rx="5" fill="#ffffff" stroke="#d98218" stroke-width="1.1" />
+<text x="420" y="326" fill="#ad501d" font-size="11" font-weight="700" text-anchor="middle">session.jsonl</text>
+<text x="420" y="341" fill="#4b6b82" font-size="10.5" text-anchor="middle">--record / --replay</text>
+
+<!-- External Controller side -->
+<rect x="586" y="256" width="214" height="104" rx="8" fill="#f1fbf8" stroke="#00776f" stroke-width="1.5" />
+<text x="693" y="278" fill="#00776f" font-size="12.5" font-weight="700" text-anchor="middle">External Controller</text>
+<text x="693" y="298" fill="#103550" font-size="11.5" text-anchor="middle">run_cosimulation.py</text>
+<text x="693" y="316" fill="#103550" font-size="11.5" text-anchor="middle">Reacts to decoded AIS</text>
+<text x="693" y="334" fill="#4b6b82" font-size="11" text-anchor="middle">Issues evasive course /</text>
+<text x="693" y="350" fill="#4b6b82" font-size="11" text-anchor="middle">speed segment commands</text>
+
+<!-- Top arrow: Observations (left -> right) -->
+<line x1="254" y1="286" x2="330" y2="286" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)" />
+<line x1="506" y1="286" x2="582" y2="286" stroke="#2856a1" stroke-width="2.2" marker-end="url(#arr-blue)" />
+<text x="292" y="278" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">AIS obs</text>
+<text x="544" y="278" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">AIS obs</text>
+
+<!-- Bottom arrow: Motion commands (right -> left) -->
+<line x1="586" y1="330" x2="510" y2="330" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)" />
+<line x1="334" y1="330" x2="258" y2="330" stroke="#00776f" stroke-width="2.2" marker-end="url(#arr-teal)" />
+<text x="546" y="346" fill="#00776f" font-size="10.5" font-weight="700" text-anchor="middle">Motion cmd</text>
+<text x="294" y="346" fill="#00776f" font-size="10.5" font-weight="700" text-anchor="middle">Motion cmd</text>
+</svg>

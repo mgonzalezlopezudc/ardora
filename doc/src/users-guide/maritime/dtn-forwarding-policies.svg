@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="418" viewBox="0 0 840 418" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>Comparing DTN Forwarding Policies When the Onward Contact Misses Expiry</title>
+<defs>
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+</defs>
+
+<!-- Outer canvas -->
+<rect x="0.75" y="0.75" width="838.5" height="416.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="36" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">DTN Forwarding Policies: Why Contact Plans Save Doomed First-Hop Energy</text>
+
+<!-- TOP TIMELINE CARD -->
+<rect x="24" y="52" width="792" height="128" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<text x="40" y="75" fill="#103550" font-size="12.5" font-weight="700">Late-contact scenario (showcases/dtncollection): bundle created at 1 s, lifetime 40 s → expires at 41.001 s</text>
+
+<!-- Time axis -->
+<line x1="56" y1="138" x2="788" y2="138" stroke="#64748b" stroke-width="2" />
+<!-- Ticks: t=0 at x=60, t=46 at x=776 => scale ~15.56 px/s -->
+<!-- t=1s => x=75.6 -->
+<circle cx="76" cy="138" r="5.5" fill="#2856a1" stroke="#ffffff" stroke-width="1.5" />
+<text x="76" y="160" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">1 s</text>
+<text x="76" y="122" fill="#204a91" font-size="11" font-weight="700" text-anchor="middle">Created</text>
+
+<!-- Contact 1: 5-10s => x=138..216 -->
+<rect x="138" y="96" width="78" height="36" rx="6" fill="#e1f5f2" stroke="#00776f" stroke-width="1.5" />
+<text x="177" y="112" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">Contact 1</text>
+<text x="177" y="126" fill="#103550" font-size="10.5" text-anchor="middle">Sensor→Relay</text>
+<text x="177" y="160" fill="#00776f" font-size="11.5" font-weight="700" text-anchor="middle">5–10 s</text>
+
+<!-- Lifetime span bar from 1s to 41.001s (x=76 to x=698) -->
+<line x1="224" y1="114" x2="684" y2="114" stroke="#475569" stroke-width="1.6" stroke-dasharray="4 3" />
+<rect x="366" y="102" width="176" height="22" rx="11" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1" />
+<text x="454" y="117" fill="#334155" font-size="11" font-weight="600" text-anchor="middle">Bundle ages in relay store</text>
+
+<!-- Expiry at 41.001s => x=698 -->
+<line x1="692" y1="88" x2="692" y2="146" stroke="#c0392b" stroke-width="2.4" stroke-dasharray="4 3" />
+<rect x="636" y="84" width="112" height="22" rx="5" fill="#fdecea" stroke="#c0392b" stroke-width="1.2" />
+<text x="692" y="99" fill="#c0392b" font-size="11" font-weight="700" text-anchor="middle">Expires 41.001 s</text>
+<text x="692" y="160" fill="#c0392b" font-size="11.5" font-weight="700" text-anchor="middle">41 s</text>
+
+<!-- Contact 2: 42-44s => x=714..772 -->
+<rect x="714" y="108" width="76" height="26" rx="5" fill="#fff7ea" stroke="#d98218" stroke-width="1.4" />
+<text x="752" y="125" fill="#ad501d" font-size="11" font-weight="700" text-anchor="middle">C2: 42–44 s</text>
+<text x="752" y="160" fill="#ad501d" font-size="11" font-weight="700" text-anchor="middle">Too late</text>
+
+<!-- FOUR POLICY COMPARISON CARDS -->
+<!-- Card 1: CollectionStatic -->
+<rect x="24" y="194" width="186" height="202" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="24" y="194" width="186" height="32" rx="10" fill="#f1f5f9" />
+<rect x="24" y="214" width="186" height="12" fill="#f1f5f9" />
+<text x="117" y="215" fill="#334155" font-size="12.5" font-weight="700" text-anchor="middle">CollectionStatic</text>
+
+<text x="117" y="248" fill="#103550" font-size="12" font-weight="600" text-anchor="middle">Fixed next-hop route</text>
+<text x="117" y="266" fill="#4b6b82" font-size="11.5" text-anchor="middle">Sees Contact 1 only;</text>
+<text x="117" y="283" fill="#4b6b82" font-size="11.5" text-anchor="middle">unaware of Contact 2</text>
+
+<line x1="40" y1="302" x2="194" y2="302" stroke="#e2e8f0" stroke-width="1" />
+<text x="117" y="324" fill="#c0392b" font-size="12" font-weight="700" text-anchor="middle">Sends at 5 s → Expires</text>
+<rect x="44" y="338" width="146" height="44" rx="7" fill="#fdecea" stroke="#e5a199" stroke-width="1.1" />
+<text x="117" y="357" fill="#c0392b" font-size="13" font-weight="700" text-anchor="middle">59 B submitted</text>
+<text x="117" y="374" fill="#7f1d1d" font-size="11" text-anchor="middle">0 delivered (wasted)</text>
+
+<!-- Card 2: CollectionBlind -->
+<rect x="226" y="194" width="186" height="202" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="226" y="194" width="186" height="32" rx="10" fill="#e8f2fb" />
+<rect x="226" y="214" width="186" height="12" fill="#e8f2fb" />
+<text x="319" y="215" fill="#204a91" font-size="12.5" font-weight="700" text-anchor="middle">CollectionBlind</text>
+
+<text x="319" y="248" fill="#103550" font-size="12" font-weight="600" text-anchor="middle">Epidemic replication</text>
+<text x="319" y="266" fill="#4b6b82" font-size="11.5" text-anchor="middle">Offers copy on every</text>
+<text x="319" y="283" fill="#4b6b82" font-size="11.5" text-anchor="middle">outgoing opportunity</text>
+
+<line x1="242" y1="302" x2="396" y2="302" stroke="#e2e8f0" stroke-width="1" />
+<text x="319" y="324" fill="#c0392b" font-size="12" font-weight="700" text-anchor="middle">Sends at 5 s → Expires</text>
+<rect x="246" y="338" width="146" height="44" rx="7" fill="#fdecea" stroke="#e5a199" stroke-width="1.1" />
+<text x="319" y="357" fill="#c0392b" font-size="13" font-weight="700" text-anchor="middle">59 B submitted</text>
+<text x="319" y="374" fill="#7f1d1d" font-size="11" text-anchor="middle">0 delivered (wasted)</text>
+
+<!-- Card 3: CollectionSpray -->
+<rect x="428" y="194" width="186" height="202" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+<rect x="428" y="194" width="186" height="32" rx="10" fill="#fff7ea" />
+<rect x="428" y="214" width="186" height="12" fill="#fff7ea" />
+<text x="521" y="215" fill="#ad501d" font-size="12.5" font-weight="700" text-anchor="middle">CollectionSpray</text>
+
+<text x="521" y="248" fill="#103550" font-size="12" font-weight="600" text-anchor="middle">4 copy credits (2 tries)</text>
+<text x="521" y="266" fill="#4b6b82" font-size="11.5" text-anchor="middle">Adds 24 B credit header</text>
+<text x="521" y="283" fill="#4b6b82" font-size="11.5" text-anchor="middle">to bound flooding</text>
+
+<line x1="444" y1="302" x2="598" y2="302" stroke="#e2e8f0" stroke-width="1" />
+<text x="521" y="324" fill="#c0392b" font-size="12" font-weight="700" text-anchor="middle">Sends at 5 s → Expires</text>
+<rect x="448" y="338" width="146" height="44" rx="7" fill="#fdecea" stroke="#e5a199" stroke-width="1.1" />
+<text x="521" y="357" fill="#c0392b" font-size="13" font-weight="700" text-anchor="middle">83 B submitted</text>
+<text x="521" y="374" fill="#7f1d1d" font-size="11" text-anchor="middle">59 B + 24 B header</text>
+
+<!-- Card 4: CollectionScheduled (highlighted winner) -->
+<rect x="630" y="194" width="186" height="202" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2" filter="url(#mm-shadow)" />
+<rect x="630" y="194" width="186" height="32" rx="10" fill="#0d9488" />
+<rect x="630" y="214" width="186" height="12" fill="#0d9488" />
+<text x="723" y="215" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">CollectionScheduled</text>
+
+<text x="723" y="248" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">Full contact plan (CSV)</text>
+<text x="723" y="266" fill="#103550" font-size="11.5" text-anchor="middle">Checks C1 + C2 + OWLT</text>
+<text x="723" y="283" fill="#103550" font-size="11.5" text-anchor="middle">before transmitting</text>
+
+<line x1="646" y1="302" x2="800" y2="302" stroke="#ccfbf1" stroke-width="1.2" />
+<text x="723" y="324" fill="#00776f" font-size="12" font-weight="700" text-anchor="middle">Declines doomed hop</text>
+<rect x="650" y="338" width="146" height="44" rx="7" fill="#e1f5f2" stroke="#0d9488" stroke-width="1.3" />
+<text x="723" y="357" fill="#00776f" font-size="13" font-weight="700" text-anchor="middle">0 B submitted</text>
+<text x="723" y="374" fill="#0f514b" font-size="11" text-anchor="middle">100% TX energy saved</text>
+</svg>

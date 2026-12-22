@@ -80,6 +80,16 @@ implement baseline framing and reception. :ned:`JanusPerRadio` pairs
 :ned:`JanusPerTransmitter` and :ned:`JanusPerReceiver` to keep the phased signal
 and one whole-frame error decision together.
 
+.. figure:: maritime/underwater-phy-pipeline.svg
+   :width: 100%
+   :align: center
+   :alt: Top panel shows a packet leaving at 9.95 s reading the same departure-time snapshot for delay and 10-cell band gain even though the table changes at 10.00 s. Bottom panel shows AcousticPerMedium authorizing one cached RNG-0 decision shared across MAC and observers.
+
+   Two core underwater PHY invariants: delay and gain always evaluate the
+   channel snapshot active at *departure* (top), and each stochastic PER
+   decision is committed and cached once so listeners never alter RNG streams
+   (bottom).
+
 Respect the frame boundary
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 

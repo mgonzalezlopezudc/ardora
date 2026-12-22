@@ -27,13 +27,13 @@ Draw the receive intervals
 --------------------------
 
 Each sensor sits 150 m from the buoy on opposite sides, placing the two sensors
-300 m apart. At a sound speed of :math:`c = 1{,}500\text{ m/s}`, a frame takes
-:math:`\tau = 0.1\text{ s}` to reach the buoy and :math:`\tau_{AB} = 0.2\text{ s}`
+300 m apart. At a sound speed of c = 1,500 m/s, a frame takes
+τ = 0.1 s to reach the buoy and :math:`\tau_{AB} = 0.2\text{ s}`
 to cross between the two sensors. Even for a compact 49-byte application report,
 framing headers and the acoustic preamble stretch the on-air burst to
 :math:`T_{\text{tx}} = 0.996\text{ s}`, giving a propagation-to-transmission
 ratio of :math:`\beta = \tau / T_{\text{tx}} \approx 0.10` to the buoy (and
-:math:`0.20` between sensors).
+0.20 between sensors).
 
 Under immediate ALOHA, packets ready at 1.0 s and 1.6 s produce receive
 intervals at the buoy of approximately 1.100–2.096 s and 1.700–2.696 s,

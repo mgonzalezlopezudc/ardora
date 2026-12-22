@@ -249,6 +249,14 @@ its bulletin expires, each vessel's :ned:`VdeSatMac` adopts the next rising
 satellite's bulletin, emitting ``satelliteHandover`` and recording
 ``activeSatelliteId:vector`` and ``satelliteHandovers:last``.
 
+.. figure:: maritime/vdes-ter-sat-handover.svg
+   :width: 100%
+   :align: center
+   :alt: Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules.
+
+   Coastal VDE-TER coverage regimes and rate adaptation (left) alongside
+   beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).
+
 .. tip:: Building Custom LEO Pass Schedules
 
    See :doc:`VDE-SAT LEO Constellation Pass Handover </showcases/vdes/constellation/doc/index>`

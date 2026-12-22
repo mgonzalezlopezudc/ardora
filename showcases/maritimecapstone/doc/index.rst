@@ -10,13 +10,13 @@ simulation:
    `StateBasedEpEnergyConsumer <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html>`__ / `SimpleEpEnergyStorage <https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html>`__ battery
    accounting.
 2. **Moving Survey AUV (`auv`, ``sourceId = 202``):** Autonomous underwater
-   vehicle cruising along a 1.5 m/s linear transect at :math:`z = -18\text{ m}`,
+   vehicle cruising along a 1.5 m/s linear transect at z = -18 m,
    streaming acoustic telemetry to the surface buoy while metering its own
    modem battery.
 3. **Unified DTN Multi-Bearer Surface Buoy (`buoy`):** Collects observations
    from both underwater sources, admits them into :ned:`BundleProtocolAgent` via
    :ned:`MarineDtnMultiBearerGateway` (``exactRecordSelection = true``), and retains
-   bundles until the scheduled shore pass opens at :math:`t = 18\text{ s}`.
+   bundles until the scheduled shore pass opens at t = 18 s.
 4. **Live 3D OpenSceneGraph Visualization (`Capstone3d`):** Attaches
    :ned:`MaritimeOsgVisualizer` with expanding turquoise acoustic wavefronts,
    blue-green optical beam cones, amber DTN storage beacons and transfer arcs,
@@ -51,10 +51,10 @@ launch ``Capstone3d`` in Qtenv:
 Verified Comparison Results
 ---------------------------
 
-Both ``sensor`` (4 records at :math:`t = 1, 5, 9, 13\text{ s}`) and ``auv``
-(4 records at :math:`t = 2.5, 7, 11.5, 16\text{ s}`) deliver all 8 observations
+Both ``sensor`` (4 records at t = 1, 5, 9, 13 s) and ``auv``
+(4 records at t = 2.5, 7, 11.5, 16 s) deliver all 8 observations
 through the buoy's bundle store when the scheduled shore contact opens at
-:math:`t = 18\text{ s}` (``pacingSeconds = "0.5"``).
+t = 18 s (``pacingSeconds = "0.5"``).
 
 .. list-table::
    :header-rows: 1
@@ -107,8 +107,8 @@ Multi-Hop Underwater Routing over Reservation MACs
 --------------------------------------------------
 
 :ned:`MaritimeCapstoneMultiHop` adds a two-hop underwater collection tier
-(``deepAuv`` at :math:`z = -90\text{ m}` → ``relay`` at
-:math:`z = -40\text{ m}` → ``buoy`` at :math:`z = 0\text{ m}`) running U8
+(``deepAuv`` at z = -90 m → ``relay`` at
+z = -40 m → ``buoy`` at z = 0 m) running U8
 :ned:`UnderwaterDbr` broadcast forwarding over two reservation MACs, while
 :ned:`MaritimeCapstoneLocalizedVbf` adds over-the-air 4-anchor acoustic ranging
 driving live 3D :ned:`UnderwaterForwarder` (``hhVbf``) for both stationary and
@@ -172,8 +172,8 @@ the surface buoy sink.
 --------------------------------------
 
 :ned:`MaritimeCapstoneContention` places three deep seabed sources (``srcA``,
-``srcB``, ``srcC`` at :math:`z = -90\text{ m}`) transmitting simultaneously at
-:math:`t = 1, 7, 13\text{ s}` (9 observations total) through ``relay`` to
+``srcB``, ``srcC`` at z = -90 m) transmitting simultaneously at
+t = 1, 7, 13 s (9 observations total) through ``relay`` to
 ``buoy`` via :ned:`UnderwaterDbr`:
 
 - ``ContentionUnscheduled`` (:ned:`AcousticInterface` / `AckingMac <https://inet.omnetpp.org/docs/4.7/api/types/inet.linklayer.acking.AckingMac.html>`__): **0 / 9**

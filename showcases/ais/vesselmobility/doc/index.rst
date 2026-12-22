@@ -63,9 +63,9 @@ Predict the point of closest approach
    :language: ini
    :lines: 36-49
 
-In ``OpposingTraffic``, the two vessels start at :math:`x = 200\;\text{m}` and
-:math:`x = 1{,}900\;\text{m}` and close horizontally at
-:math:`7 + 5 = 12\;\text{m/s}`. Dividing their :math:`1{,}700\;\text{m}`
+In ``OpposingTraffic``, the two vessels start at x = 200 m and
+x = 1,900 m and close horizontally at
+7 + 5 = 12 m/s. Dividing their 1,700 m
 initial separation by that closing speed predicts their point of closest
 approach at
 
@@ -73,8 +73,8 @@ approach at
 
    t_{\text{CPA}} = \frac{1{,}700\;\text{m}}{12\;\text{m/s}} \approx 141.67\;\text{s},
 
-when both ships reach :math:`x \approx 1{,}192\;\text{m}` while maintaining a
-north-south lane separation of :math:`800 - 420 = 380\;\text{m}`—a physical
+when both ships reach x ≈ 1,192 m while maintaining a
+north-south lane separation of 800 − 420 = 380 m—a physical
 clearance unaffected by icon size or chart zoom.
 
 Notice also the angular convention shift between mobility parameters and

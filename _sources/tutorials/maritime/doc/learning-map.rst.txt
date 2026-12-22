@@ -152,15 +152,15 @@ Underwater MAC Protocols
      - Throughput saturates quickly under hidden terminals and long propagation delays.
    * - :ned:`AcousticToneAccessMac` (T-Lohi)
      - Tone-based contention rounds with orthogonal frequency pilot contender counting.
-     - Contested underwater channels and U8 broadcast/multicast routing.
+     - Contested underwater channels and multi-hop broadcast/multicast routing.
      - Adds contention-round overhead proportional to max propagation delay.
    * - :ned:`AcousticFamaMac` (Slotted FAMA)
      - Slotted RTS/CTS floor acquisition with broadcast support.
-     - Moderate-to-heavy traffic with hidden terminals and multi-hop U8 forwarding.
+     - Moderate-to-heavy traffic with hidden terminals and multi-hop underwater forwarding.
      - Slot length scales with propagation delay; inefficient for tiny payloads.
 
-Underwater Multi-Hop Routing (U8)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Underwater Multi-Hop Routing
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
    :header-rows: 1
@@ -287,8 +287,8 @@ Units & Coordinate Conventions
   scenarios set nanosecond ticks (``ns``) so acoustic ranging timestamps,
   optical propagation delays, and TDMA/VDES slot boundaries remain exact without
   rounding drift.
-- **Depth & local 3D coordinates (ENU / depth-down):** In INET's local Cartesian
-  frame used by underwater scenarios and :ned:`MaritimeOsgVisualizer`, the sea
+- **Depth & local 3D coordinates (ENU / depth-down):** In the local Cartesian
+  frame used by ARDORA's underwater scenarios and :ned:`MaritimeOsgVisualizer`, the sea
   surface sits at :math:`z = 0\text{ m}` (or ``surfaceZ``) and submerged nodes
   have **negative** :math:`z` coordinates (e.g., :math:`z = -15\text{ m}` is
   15 m deep).

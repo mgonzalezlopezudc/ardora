@@ -34,9 +34,14 @@ Read `handedOff` at `baseStation.terApp`, `completedSuccess` at
 | Port 3001, unbound | 3 | 3 | 0 | 0 |
 
 The shore bridge sends to port 3001 in the control while the sink listens
-on 3000. Both runs reach the bridge three times. Only the listening port
-delivers the records. The [sequence diagram](../design/architecture.md)
-shows why the ship can receive confirmation in either case.
+on 3000. Both runs reach the bridge three times, yet only the listening port
+delivers the records. The sequence below shows why the ship's radio
+acknowledgement succeeds even when the final UDP leg fails:
+
+![Ship sends VDE-TER data to the base station, which splits into a shore bridge UDP handoff (12.825853 s) and a separate radio acknowledgement back to the ship (13.465834 s).](../design/gateway-sequence.svg)
+
+See [Who owns an event?](../design/architecture.md) for the module ownership
+behind each lifeline.
 
 ## Trace the first difference
 

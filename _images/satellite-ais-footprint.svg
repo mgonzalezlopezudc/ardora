@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="390" viewBox="0 0 840 390" role="img" aria-labelledby="title desc" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title id="title">Satellite and coastal AIS footprint geometry and slot-overlap comparison</title>
+  <desc id="desc">Two Class A ships separated by 222 km each sit 1.1 km from their local coast station and 610 km below a LEO satellite pass. Under equal MAC seeds (SatelliteOverlap) both bursts collide at the satellite (0 of 12 decoded), while separating slots (SatelliteDiversity) decodes all 12 reports at the satellite.</desc>
+  <defs id="mm-theme-defs">
+    <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fafdff" />
+      <stop offset="100%" stop-color="#ebf3f9" />
+    </linearGradient>
+    <linearGradient id="mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5f4fc" />
+      <stop offset="100%" stop-color="#c4e4f5" />
+    </linearGradient>
+    <linearGradient id="mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#14739a" />
+      <stop offset="100%" stop-color="#08354e" />
+    </linearGradient>
+    <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3568ba" />
+      <stop offset="100%" stop-color="#204a91" />
+    </linearGradient>
+    <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#076e66" />
+    </linearGradient>
+    <linearGradient id="mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#29b17c" />
+      <stop offset="100%" stop-color="#1b835b" />
+    </linearGradient>
+    <linearGradient id="mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7e5cb2" />
+      <stop offset="100%" stop-color="#5d3f8f" />
+    </linearGradient>
+    <linearGradient id="mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f09b28" />
+      <stop offset="100%" stop-color="#cf7610" />
+    </linearGradient>
+    <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+    </filter>
+    <filter id="mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#051c2e" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <rect x="0.75" y="0.75" width="838.5" height="388.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+  <text x="26" y="38" fill="#0c2d48" font-size="21" font-weight="700" letter-spacing="-0.015em">Why coastal stations hear both ships while the satellite hears none</text>
+  <text x="26" y="59" fill="#4b6b82" font-size="13.5">Wide satellite footprint merges equal-power bursts from ships 222 km apart (showcases/ais/space)</text>
+
+  <!-- Left Card: Geometry -->
+  <rect x="22" y="74" width="468" height="294" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+  <text x="40" y="99" fill="#0c2d48" font-size="15" font-weight="700">A. Pass geometry (near 600 km altitude)</text>
+
+  <!-- Subtle sky & sea bands inside card -->
+  <rect x="38" y="110" width="436" height="106" rx="8" fill="url(#mm-sky-bg)" opacity="0.55" />
+  <rect x="38" y="216" width="436" height="50" fill="#d9eef8" opacity="0.6" />
+  <rect x="38" y="266" width="436" height="86" rx="8" fill="#ebf5f0" opacity="0.7" />
+  <line x1="38" y1="216" x2="474" y2="216" stroke="#7fb3d0" stroke-width="1.4" stroke-dasharray="5 4" />
+
+  <!-- Slant paths from ships to satellite -->
+  <line x1="142" y1="226" x2="246" y2="150" stroke="#7e5cb2" stroke-width="2.4" stroke-dasharray="6 4" />
+  <line x1="370" y1="226" x2="266" y2="150" stroke="#7e5cb2" stroke-width="2.4" stroke-dasharray="6 4" />
+  <text x="166" y="176" fill="#5d3f8f" font-size="12" font-weight="700" text-anchor="end">610 km</text>
+  <text x="346" y="176" fill="#5d3f8f" font-size="12" font-weight="700" text-anchor="start">610 km</text>
+
+  <!-- Ship-to-ship separation -->
+  <line x1="176" y1="242" x2="336" y2="242" stroke="#204a91" stroke-width="1.8" />
+  <polygon points="172,242 180,238 180,246" fill="#204a91" />
+  <polygon points="340,242 332,238 332,246" fill="#204a91" />
+  <text x="256" y="236" fill="#204a91" font-size="12" font-weight="700" text-anchor="middle">222 km (−1° to +1°)</text>
+
+  <!-- Ship-to-coast links -->
+  <line x1="142" y1="262" x2="142" y2="292" stroke="#0d9488" stroke-width="2.4" />
+  <line x1="370" y1="262" x2="370" y2="292" stroke="#0d9488" stroke-width="2.4" />
+  <text x="150" y="282" fill="#076e66" font-size="11.5" font-weight="700">1.1 km</text>
+  <text x="378" y="282" fill="#076e66" font-size="11.5" font-weight="700">1.1 km</text>
+
+  <!-- ARDORA Icons -->
+  <g filter="url(#mm-icon-shadow)">
+    <use href="#icon-satellite" transform="translate(232 114) scale(1.0)" />
+    <use href="#icon-cargo" transform="translate(118 218) scale(1.0)" />
+    <use href="#icon-cargo" transform="translate(346 218) scale(1.0)" />
+    <use href="#icon-coaststation" transform="translate(120 292) scale(0.95)" />
+    <use href="#icon-coaststation" transform="translate(348 292) scale(0.95)" />
+  </g>
+
+  <!-- Node labels -->
+  <text x="292" y="138" fill="#0c2d48" font-size="12.5" font-weight="700">LEO Satellite</text>
+  <text x="292" y="153" fill="#4b6b82" font-size="11">≤ 3,000 km WGS84</text>
+  <text x="80" y="247" fill="#103550" font-size="12.5" font-weight="700" text-anchor="middle">Ship 0</text>
+  <text x="432" y="247" fill="#103550" font-size="12.5" font-weight="700" text-anchor="middle">Ship 1</text>
+  <text x="76" y="320" fill="#076e66" font-size="12" font-weight="700" text-anchor="middle">Coast 0</text>
+  <text x="436" y="320" fill="#076e66" font-size="12" font-weight="700" text-anchor="middle">Coast 1</text>
+  <text x="256" y="344" fill="#4b6b82" font-size="11" text-anchor="middle">−75 dBm coastal cutoff keeps Coast 0 and Coast 1 isolated</text>
+
+  <!-- Right Card: Outcomes -->
+  <rect x="506" y="74" width="312" height="294" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+  <text x="524" y="99" fill="#0c2d48" font-size="15" font-weight="700">B. Decoded reports (12 offered)</text>
+
+  <!-- Case 1: Overlap -->
+  <rect x="524" y="114" width="276" height="72" rx="8" fill="#fdf4f2" stroke="#e4b3a8" stroke-width="1.2" />
+  <text x="538" y="135" fill="#b3361c" font-size="13" font-weight="700">1. SatelliteOverlap (same MAC seed)</text>
+  <text x="538" y="154" fill="#103550" font-size="11.5">Coast 0: 6  ·  Coast 1: 6  ·  <tspan font-weight="700" fill="#b3361c">Satellite: 0</tspan></text>
+  <text x="538" y="172" fill="#7a2c1c" font-size="11">Both 610 km signals collide at equal power.</text>
+
+  <!-- Case 2: Diversity -->
+  <rect x="524" y="198" width="276" height="72" rx="8" fill="#eff9f6" stroke="#9fd8c9" stroke-width="1.2" />
+  <text x="538" y="219" fill="#076e66" font-size="13" font-weight="700">2. SatelliteDiversity (seed 42 vs 31)</text>
+  <text x="538" y="238" fill="#103550" font-size="11.5">Coast 0: 6  ·  Coast 1: 6  ·  <tspan font-weight="700" fill="#076e66">Satellite: 12</tspan></text>
+  <text x="538" y="256" fill="#0c4f48" font-size="11">Separated slots yield 12 unique + 12 duplicates.</text>
+
+  <!-- Case 3: Occulted -->
+  <rect x="524" y="282" width="276" height="72" rx="8" fill="#f4f8fd" stroke="#bfd4ec" stroke-width="1.2" />
+  <text x="538" y="303" fill="#204a91" font-size="13" font-weight="700">3. SatelliteOcculted (behind Earth)</text>
+  <text x="538" y="322" fill="#103550" font-size="11.5">Coast 0: 6  ·  Coast 1: 6  ·  <tspan font-weight="700" fill="#204a91">Satellite: 0</tspan></text>
+  <text x="538" y="340" fill="#4b6b82" font-size="11">2,896 km range blocked by WGS84 ellipsoid.</text>
+
+  <defs>
+<linearGradient id="flt-satellite-mi-sat-wing" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#3b82f6"/>
+    <stop offset="100%" stop-color="#1e3a8a"/>
+  </linearGradient>
+  <linearGradient id="flt-satellite-mi-sat-bus" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#fde68a"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+<linearGradient id="flt-cargo-mi-cargo-hull" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2b4c6f"/>
+    <stop offset="50%" stop-color="#18324d"/>
+    <stop offset="100%" stop-color="#0d1e31"/>
+  </linearGradient>
+  <linearGradient id="flt-cargo-mi-cargo-deck" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#486885"/>
+    <stop offset="100%" stop-color="#2c4863"/>
+  </linearGradient>
+  <linearGradient id="flt-cargo-mi-cargo-bridge" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#c9dae8"/>
+  </linearGradient>
+<linearGradient id="flt-coaststation-mi-cs-tower" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="55%" stop-color="#64748b"/>
+    <stop offset="100%" stop-color="#334155"/>
+  </linearGradient>
+<g id="icon-satellite">
+  <g transform="rotate(-18 24 24)">
+    <!-- Twin solar wings -->
+    <rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#flt-satellite-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1"/>
+    <line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8"/>
+    <rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#flt-satellite-mi-sat-wing)" stroke="#0f172a" stroke-width="1.1"/>
+    <line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8"/>
+    <line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8"/>
+    <!-- Gold-foil bus -->
+    <rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#flt-satellite-mi-sat-bus)" stroke="#78350f" stroke-width="1.2"/>
+    <rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65"/>
+    <!-- Nadir dish -->
+    <path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
+    <line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3"/>
+  </g>
+</g>
+<g id="icon-cargo">
+  <path d="M3 16 Q3 14 5 14 H33 Q40 14 45 24 Q40 34 33 34 H5 Q3 34 3 32 Z" fill="url(#flt-cargo-mi-cargo-hull)" stroke="#0a1929" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M5.5 16.5 H32.5 Q38.5 16.5 42.2 24 Q38.5 31.5 32.5 31.5 H5.5 Z" fill="url(#flt-cargo-mi-cargo-deck)"/>
+  <!-- Aft bridge -->
+  <rect x="6.5" y="17.5" width="7" height="13" rx="1.6" fill="url(#flt-cargo-mi-cargo-bridge)" stroke="#24425c" stroke-width="0.9"/>
+  <rect x="11.2" y="19.2" width="1.8" height="9.6" rx="0.6" fill="#18324d"/>
+  <rect x="8.2" y="21.5" width="2" height="5" rx="0.6" fill="#d97706"/>
+  <!-- Container stacks -->
+  <rect x="15.5" y="18" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6"/>
+  <rect x="15.5" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6"/>
+  <rect x="15.5" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6"/>
+  <rect x="21.6" y="18" width="5.2" height="3.5" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6"/>
+  <rect x="21.6" y="22.2" width="5.2" height="3.5" rx="0.7" fill="#e05a3a" stroke="#7a2410" stroke-width="0.6"/>
+  <rect x="21.6" y="26.4" width="5.2" height="3.5" rx="0.7" fill="#14968c" stroke="#0a4f49" stroke-width="0.6"/>
+  <rect x="27.7" y="18.3" width="5.2" height="3.4" rx="0.7" fill="#3168b8" stroke="#183666" stroke-width="0.6"/>
+  <rect x="27.7" y="22.3" width="5.2" height="3.4" rx="0.7" fill="#eba026" stroke="#855208" stroke-width="0.6"/>
+  <rect x="27.7" y="26.3" width="5.2" height="3.4" rx="0.7" fill="#2aa376" stroke="#12543b" stroke-width="0.6"/>
+  <!-- Bow highlight -->
+  <path d="M35 24 H40.5" stroke="#a6cde8" stroke-width="1.3" stroke-linecap="round"/>
+  <circle cx="36.2" cy="24" r="1.4" fill="#d7eaf8"/>
+</g>
+<g id="icon-coaststation">
+  <!-- RF arcs -->
+  <path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  <path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/>
+  <!-- Steel lattice tower -->
+  <path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#flt-coaststation-mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4"/>
+  <!-- Equipment hut -->
+  <rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1"/>
+  <rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af"/>
+  <!-- Beacon -->
+  <circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <circle cx="23" cy="11" r="1.1" fill="#fef3c7"/>
+</g>
+  </defs>
+</svg>

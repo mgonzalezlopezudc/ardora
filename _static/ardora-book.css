@@ -1,0 +1,1320 @@
+/* ==========================================================================
+   ARDORA Book Layout (Rust Book / mdBook structure) + 4 Curated Light/Dark Themes
+   ========================================================================== */
+
+:root {
+  --ardora-sidebar-width: 18.75rem;
+  --ardora-topbar-height: 3.125rem;
+  --ardora-content-max-width: 48.75rem;
+  --ardora-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ardora-heading-weight: 700;
+  --ardora-heading-tracking: -0.025em;
+}
+
+/* --------------------------------------------------------------------------
+   1. Theme Palettes & Typography (4 alternatives × Light & Dark)
+   -------------------------------------------------------------------------- */
+
+/* --- Theme 1: Bioluminescent Atlas (Default) --- */
+html body,
+html body[data-style="atlas"] {
+  --font-stack: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-stack--headings: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-stack--monospace: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ardora-heading-weight: 700;
+  --ardora-heading-tracking: -0.025em;
+
+  --color-background-primary: #FAFDFE;
+  --color-background-secondary: #EFF6FA;
+  --color-background-hover: #E2EFF7;
+  --color-background-hover--transparent: rgba(226, 239, 247, 0);
+  --color-background-border: #D4E4EE;
+  --color-background-item: #E6F1F7;
+  --color-background-muted: #E9F3F9;
+
+  --color-foreground-primary: #0D2538;
+  --color-foreground-secondary: #48657A;
+  --color-foreground-muted: #627D90;
+  --color-foreground-border: #B8CFE0;
+
+  --color-brand-primary: #005F8A;
+  --color-brand-content: #007693;
+  --color-brand-visited: #004C70;
+
+  --color-sidebar-background: #EFF6FA;
+  --color-sidebar-background-border: #D4E4EE;
+  --color-sidebar-item-background--hover: #E2EFF7;
+  --color-sidebar-item-background--current: #E0F0F8;
+  --color-sidebar-link-text: #27455B;
+  --color-sidebar-link-text--top-level: #0D2538;
+  --color-sidebar-caption-text: #48657A;
+
+  --color-code-background: #F1F7FB;
+  --color-code-foreground: #0D2538;
+  --color-inline-code-background: #E6F1F7;
+
+  --color-admonition-background: #F2F9FC;
+  --color-admonition-title-background--note: #E2F2FA;
+  --color-admonition-title--note: #005F8A;
+  --color-admonition-title-background--tip: #E3F6F3;
+  --color-admonition-title--tip: #0D9488;
+  --color-admonition-title-background--important: #E3F6F3;
+  --color-admonition-title--important: #0D9488;
+  --color-admonition-title-background--warning: #FEF3E2;
+  --color-admonition-title--warning: #B45309;
+
+  --ardora-accent: #0D9488;
+  --ardora-table-head: #E9F3F9;
+  --ardora-topbar-bg: rgba(250, 253, 254, 0.92);
+  --ardora-menu-bg: #FFFFFF;
+  --ardora-menu-shadow: 0 12px 30px rgba(13, 37, 56, 0.14), 0 2px 6px rgba(13, 37, 56, 0.06);
+  --ardora-logo-bg: #FFFFFF;
+  --ardora-logo-border: #D4E4EE;
+}
+
+@media not print {
+  html body[data-theme="dark"],
+  html body[data-style="atlas"][data-theme="dark"] {
+    --color-background-primary: #07131E;
+    --color-background-secondary: #0B1C2B;
+    --color-background-hover: #122A40;
+    --color-background-hover--transparent: rgba(18, 42, 64, 0);
+    --color-background-border: #18344B;
+    --color-background-item: #11293E;
+    --color-background-muted: #0E2234;
+
+    --color-foreground-primary: #E6F2F8;
+    --color-foreground-secondary: #9CBBD0;
+    --color-foreground-muted: #7C9CB3;
+    --color-foreground-border: #254866;
+
+    --color-brand-primary: #38D9F5;
+    --color-brand-content: #67E8F9;
+    --color-brand-visited: #5CC8E6;
+
+    --color-sidebar-background: #0B1C2B;
+    --color-sidebar-background-border: #18344B;
+    --color-sidebar-item-background--hover: #11293E;
+    --color-sidebar-item-background--current: #133049;
+    --color-sidebar-link-text: #BDD5E4;
+    --color-sidebar-link-text--top-level: #E6F2F8;
+    --color-sidebar-caption-text: #7FA3BC;
+
+    --color-code-background: #0C2032;
+    --color-code-foreground: #E6F2F8;
+    --color-inline-code-background: #11293E;
+
+    --color-admonition-background: #0B2031;
+    --color-admonition-title-background--note: #10324B;
+    --color-admonition-title--note: #38D9F5;
+    --color-admonition-title-background--tip: #0A2E33;
+    --color-admonition-title--tip: #2DD4BF;
+    --color-admonition-title-background--important: #0A2E33;
+    --color-admonition-title--important: #2DD4BF;
+    --color-admonition-title-background--warning: #2E2212;
+    --color-admonition-title--warning: #FBBF24;
+
+    --ardora-accent: #2DD4BF;
+    --ardora-table-head: #0E2234;
+    --ardora-topbar-bg: rgba(7, 19, 30, 0.90);
+    --ardora-menu-bg: #0D2133;
+    --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    --ardora-logo-bg: rgba(240, 248, 255, 0.95);
+    --ardora-logo-border: rgba(56, 217, 245, 0.32);
+  }
+}
+
+@media not print {
+  @media (prefers-color-scheme: dark) {
+    html body:not([data-theme="light"]),
+    html body[data-style="atlas"]:not([data-theme="light"]) {
+      --color-background-primary: #07131E;
+      --color-background-secondary: #0B1C2B;
+      --color-background-hover: #122A40;
+      --color-background-hover--transparent: rgba(18, 42, 64, 0);
+      --color-background-border: #18344B;
+      --color-background-item: #11293E;
+      --color-background-muted: #0E2234;
+
+      --color-foreground-primary: #E6F2F8;
+      --color-foreground-secondary: #9CBBD0;
+      --color-foreground-muted: #7C9CB3;
+      --color-foreground-border: #254866;
+
+      --color-brand-primary: #38D9F5;
+      --color-brand-content: #67E8F9;
+      --color-brand-visited: #5CC8E6;
+
+      --color-sidebar-background: #0B1C2B;
+      --color-sidebar-background-border: #18344B;
+      --color-sidebar-item-background--hover: #11293E;
+      --color-sidebar-item-background--current: #133049;
+      --color-sidebar-link-text: #BDD5E4;
+      --color-sidebar-link-text--top-level: #E6F2F8;
+      --color-sidebar-caption-text: #7FA3BC;
+
+      --color-code-background: #0C2032;
+      --color-code-foreground: #E6F2F8;
+      --color-inline-code-background: #11293E;
+
+      --color-admonition-background: #0B2031;
+      --color-admonition-title-background--note: #10324B;
+      --color-admonition-title--note: #38D9F5;
+      --color-admonition-title-background--tip: #0A2E33;
+      --color-admonition-title--tip: #2DD4BF;
+      --color-admonition-title-background--important: #0A2E33;
+      --color-admonition-title--important: #2DD4BF;
+      --color-admonition-title-background--warning: #2E2212;
+      --color-admonition-title--warning: #FBBF24;
+
+      --ardora-accent: #2DD4BF;
+      --ardora-table-head: #0E2234;
+      --ardora-topbar-bg: rgba(7, 19, 30, 0.90);
+      --ardora-menu-bg: #0D2133;
+      --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      --ardora-logo-bg: rgba(240, 248, 255, 0.95);
+      --ardora-logo-border: rgba(56, 217, 245, 0.32);
+    }
+  }
+}
+
+/* --- Theme 2: Nautical Observatory --- */
+html body[data-style="observatory"] {
+  --font-stack: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-stack--headings: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-stack--monospace: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ardora-heading-weight: 600;
+  --ardora-heading-tracking: -0.015em;
+
+  --color-background-primary: #FCFBF8;
+  --color-background-secondary: #F4F1EA;
+  --color-background-hover: #EAE5DA;
+  --color-background-hover--transparent: rgba(234, 229, 218, 0);
+  --color-background-border: #E2DDD2;
+  --color-background-item: #EAE5DA;
+  --color-background-muted: #EFEBE2;
+
+  --color-foreground-primary: #162432;
+  --color-foreground-secondary: #52606C;
+  --color-foreground-muted: #6E7A85;
+  --color-foreground-border: #CFC8BA;
+
+  --color-brand-primary: #144673;
+  --color-brand-content: #0F5E78;
+  --color-brand-visited: #1E3A5F;
+
+  --color-sidebar-background: #F4F1EA;
+  --color-sidebar-background-border: #E2DDD2;
+  --color-sidebar-item-background--hover: #EAE5DA;
+  --color-sidebar-item-background--current: #E7E1D4;
+  --color-sidebar-link-text: #2F3E4E;
+  --color-sidebar-link-text--top-level: #162432;
+  --color-sidebar-caption-text: #656E76;
+
+  --color-code-background: #F3F0E8;
+  --color-code-foreground: #162432;
+  --color-inline-code-background: #EAE5DA;
+
+  --color-admonition-background: #F9F5EE;
+  --color-admonition-title-background--note: #E8F0F7;
+  --color-admonition-title--note: #144673;
+  --color-admonition-title-background--tip: #FBF1E8;
+  --color-admonition-title--tip: #B45B22;
+  --color-admonition-title-background--important: #FBF1E8;
+  --color-admonition-title--important: #B45B22;
+  --color-admonition-title-background--warning: #FDEEE2;
+  --color-admonition-title--warning: #B45B22;
+
+  --ardora-accent: #B45B22;
+  --ardora-table-head: #EFEBE2;
+  --ardora-topbar-bg: rgba(252, 251, 248, 0.92);
+  --ardora-menu-bg: #FFFDF9;
+  --ardora-menu-shadow: 0 12px 30px rgba(22, 36, 50, 0.13), 0 2px 6px rgba(22, 36, 50, 0.06);
+  --ardora-logo-bg: #FFFFFF;
+  --ardora-logo-border: #E2DDD2;
+}
+
+@media not print {
+  html body[data-style="observatory"][data-theme="dark"] {
+    --color-background-primary: #0F141B;
+    --color-background-secondary: #151C25;
+    --color-background-hover: #1E2836;
+    --color-background-hover--transparent: rgba(30, 40, 54, 0);
+    --color-background-border: #263140;
+    --color-background-item: #1E2937;
+    --color-background-muted: #19222E;
+
+    --color-foreground-primary: #ECE9E1;
+    --color-foreground-secondary: #A6B1BD;
+    --color-foreground-muted: #84919F;
+    --color-foreground-border: #364559;
+
+    --color-brand-primary: #64B5E5;
+    --color-brand-content: #7CCBE8;
+    --color-brand-visited: #87B9D9;
+
+    --color-sidebar-background: #151C25;
+    --color-sidebar-background-border: #263140;
+    --color-sidebar-item-background--hover: #1E2836;
+    --color-sidebar-item-background--current: #222E3D;
+    --color-sidebar-link-text: #C7CFD8;
+    --color-sidebar-link-text--top-level: #ECE9E1;
+    --color-sidebar-caption-text: #8D99A7;
+
+    --color-code-background: #17202B;
+    --color-code-foreground: #ECE9E1;
+    --color-inline-code-background: #1E2937;
+
+    --color-admonition-background: #161E28;
+    --color-admonition-title-background--note: #1B2C3E;
+    --color-admonition-title--note: #64B5E5;
+    --color-admonition-title-background--tip: #282018;
+    --color-admonition-title--tip: #E09652;
+    --color-admonition-title-background--important: #282018;
+    --color-admonition-title--important: #E09652;
+    --color-admonition-title-background--warning: #2D2116;
+    --color-admonition-title--warning: #E09652;
+
+    --ardora-accent: #E09652;
+    --ardora-table-head: #19222E;
+    --ardora-topbar-bg: rgba(15, 20, 27, 0.90);
+    --ardora-menu-bg: #17202B;
+    --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    --ardora-logo-bg: rgba(246, 244, 238, 0.95);
+    --ardora-logo-border: rgba(224, 150, 82, 0.30);
+  }
+}
+
+@media not print {
+  @media (prefers-color-scheme: dark) {
+    html body[data-style="observatory"]:not([data-theme="light"]) {
+      --color-background-primary: #0F141B;
+      --color-background-secondary: #151C25;
+      --color-background-hover: #1E2836;
+      --color-background-hover--transparent: rgba(30, 40, 54, 0);
+      --color-background-border: #263140;
+      --color-background-item: #1E2937;
+      --color-background-muted: #19222E;
+
+      --color-foreground-primary: #ECE9E1;
+      --color-foreground-secondary: #A6B1BD;
+      --color-foreground-muted: #84919F;
+      --color-foreground-border: #364559;
+
+      --color-brand-primary: #64B5E5;
+      --color-brand-content: #7CCBE8;
+      --color-brand-visited: #87B9D9;
+
+      --color-sidebar-background: #151C25;
+      --color-sidebar-background-border: #263140;
+      --color-sidebar-item-background--hover: #1E2836;
+      --color-sidebar-item-background--current: #222E3D;
+      --color-sidebar-link-text: #C7CFD8;
+      --color-sidebar-link-text--top-level: #ECE9E1;
+      --color-sidebar-caption-text: #8D99A7;
+
+      --color-code-background: #17202B;
+      --color-code-foreground: #ECE9E1;
+      --color-inline-code-background: #1E2937;
+
+      --color-admonition-background: #161E28;
+      --color-admonition-title-background--note: #1B2C3E;
+      --color-admonition-title--note: #64B5E5;
+      --color-admonition-title-background--tip: #282018;
+      --color-admonition-title--tip: #E09652;
+      --color-admonition-title-background--important: #282018;
+      --color-admonition-title--important: #E09652;
+      --color-admonition-title-background--warning: #2D2116;
+      --color-admonition-title--warning: #E09652;
+
+      --ardora-accent: #E09652;
+      --ardora-table-head: #19222E;
+      --ardora-topbar-bg: rgba(15, 20, 27, 0.90);
+      --ardora-menu-bg: #17202B;
+      --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      --ardora-logo-bg: rgba(246, 244, 238, 0.95);
+      --ardora-logo-border: rgba(224, 150, 82, 0.30);
+    }
+  }
+}
+
+/* --- Theme 3: Nordic Telemetry --- */
+html body[data-style="telemetry"] {
+  --font-stack: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-stack--headings: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-stack--monospace: "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --ardora-heading-weight: 700;
+  --ardora-heading-tracking: -0.03em;
+
+  --color-background-primary: #FFFFFF;
+  --color-background-secondary: #F5F7FA;
+  --color-background-hover: #E9EFF6;
+  --color-background-hover--transparent: rgba(233, 239, 246, 0);
+  --color-background-border: #E2E8F0;
+  --color-background-item: #E8EEF5;
+  --color-background-muted: #F1F5F9;
+
+  --color-foreground-primary: #0F172A;
+  --color-foreground-secondary: #475569;
+  --color-foreground-muted: #64748B;
+  --color-foreground-border: #CBD5E1;
+
+  --color-brand-primary: #0B5CAD;
+  --color-brand-content: #0273B5;
+  --color-brand-visited: #1D4ED8;
+
+  --color-sidebar-background: #F5F7FA;
+  --color-sidebar-background-border: #E2E8F0;
+  --color-sidebar-item-background--hover: #E9EFF6;
+  --color-sidebar-item-background--current: #E4EDF8;
+  --color-sidebar-link-text: #334155;
+  --color-sidebar-link-text--top-level: #0F172A;
+  --color-sidebar-caption-text: #64748B;
+
+  --color-code-background: #F1F5F9;
+  --color-code-foreground: #0F172A;
+  --color-inline-code-background: #E8EEF5;
+
+  --color-admonition-background: #F8FAFC;
+  --color-admonition-title-background--note: #E8F2FC;
+  --color-admonition-title--note: #0B5CAD;
+  --color-admonition-title-background--tip: #E8F6F3;
+  --color-admonition-title--tip: #0F766E;
+  --color-admonition-title-background--important: #FEF2F2;
+  --color-admonition-title--important: #C94038;
+  --color-admonition-title-background--warning: #FEF2F2;
+  --color-admonition-title--warning: #C94038;
+
+  --ardora-accent: #C94038;
+  --ardora-table-head: #F1F5F9;
+  --ardora-topbar-bg: rgba(255, 255, 255, 0.92);
+  --ardora-menu-bg: #FFFFFF;
+  --ardora-menu-shadow: 0 12px 30px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --ardora-logo-bg: #FFFFFF;
+  --ardora-logo-border: #E2E8F0;
+}
+
+@media not print {
+  html body[data-style="telemetry"][data-theme="dark"] {
+    --color-background-primary: #0B0F17;
+    --color-background-secondary: #111827;
+    --color-background-hover: #1A2436;
+    --color-background-hover--transparent: rgba(26, 36, 54, 0);
+    --color-background-border: #1F2937;
+    --color-background-item: #1B2638;
+    --color-background-muted: #141D2E;
+
+    --color-foreground-primary: #F1F5F9;
+    --color-foreground-secondary: #94A3B8;
+    --color-foreground-muted: #7C8DA4;
+    --color-foreground-border: #334155;
+
+    --color-brand-primary: #38BDF8;
+    --color-brand-content: #60A5FA;
+    --color-brand-visited: #7DD3FC;
+
+    --color-sidebar-background: #111827;
+    --color-sidebar-background-border: #1F2937;
+    --color-sidebar-item-background--hover: #1A2436;
+    --color-sidebar-item-background--current: #1D2B42;
+    --color-sidebar-link-text: #CBD5E1;
+    --color-sidebar-link-text--top-level: #F1F5F9;
+    --color-sidebar-caption-text: #94A3B8;
+
+    --color-code-background: #131C2B;
+    --color-code-foreground: #F1F5F9;
+    --color-inline-code-background: #1B2638;
+
+    --color-admonition-background: #111A28;
+    --color-admonition-title-background--note: #142B42;
+    --color-admonition-title--note: #38BDF8;
+    --color-admonition-title-background--tip: #112C29;
+    --color-admonition-title--tip: #34D399;
+    --color-admonition-title-background--important: #2B151D;
+    --color-admonition-title--important: #FB7185;
+    --color-admonition-title-background--warning: #2B151D;
+    --color-admonition-title--warning: #FB7185;
+
+    --ardora-accent: #FB7185;
+    --ardora-table-head: #141D2E;
+    --ardora-topbar-bg: rgba(11, 15, 23, 0.90);
+    --ardora-menu-bg: #131C2B;
+    --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    --ardora-logo-bg: rgba(244, 248, 252, 0.95);
+    --ardora-logo-border: rgba(56, 189, 248, 0.30);
+  }
+}
+
+@media not print {
+  @media (prefers-color-scheme: dark) {
+    html body[data-style="telemetry"]:not([data-theme="light"]) {
+      --color-background-primary: #0B0F17;
+      --color-background-secondary: #111827;
+      --color-background-hover: #1A2436;
+      --color-background-hover--transparent: rgba(26, 36, 54, 0);
+      --color-background-border: #1F2937;
+      --color-background-item: #1B2638;
+      --color-background-muted: #141D2E;
+
+      --color-foreground-primary: #F1F5F9;
+      --color-foreground-secondary: #94A3B8;
+      --color-foreground-muted: #7C8DA4;
+      --color-foreground-border: #334155;
+
+      --color-brand-primary: #38BDF8;
+      --color-brand-content: #60A5FA;
+      --color-brand-visited: #7DD3FC;
+
+      --color-sidebar-background: #111827;
+      --color-sidebar-background-border: #1F2937;
+      --color-sidebar-item-background--hover: #1A2436;
+      --color-sidebar-item-background--current: #1D2B42;
+      --color-sidebar-link-text: #CBD5E1;
+      --color-sidebar-link-text--top-level: #F1F5F9;
+      --color-sidebar-caption-text: #94A3B8;
+
+      --color-code-background: #131C2B;
+      --color-code-foreground: #F1F5F9;
+      --color-inline-code-background: #1B2638;
+
+      --color-admonition-background: #111A28;
+      --color-admonition-title-background--note: #142B42;
+      --color-admonition-title--note: #38BDF8;
+      --color-admonition-title-background--tip: #112C29;
+      --color-admonition-title--tip: #34D399;
+      --color-admonition-title-background--important: #2B151D;
+      --color-admonition-title--important: #FB7185;
+      --color-admonition-title-background--warning: #2B151D;
+      --color-admonition-title--warning: #FB7185;
+
+      --ardora-accent: #FB7185;
+      --ardora-table-head: #141D2E;
+      --ardora-topbar-bg: rgba(11, 15, 23, 0.90);
+      --ardora-menu-bg: #131C2B;
+      --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      --ardora-logo-bg: rgba(244, 248, 252, 0.95);
+      --ardora-logo-border: rgba(56, 189, 248, 0.30);
+    }
+  }
+}
+
+/* --- Theme 4: Pelagic Emerald --- */
+html body[data-style="pelagic"] {
+  --font-stack: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-stack--headings: "Sora", "Avenir", "Segoe UI", sans-serif;
+  --font-stack--monospace: "Fira Code", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --ardora-heading-weight: 600;
+  --ardora-heading-tracking: -0.02em;
+
+  --color-background-primary: #F9FCFB;
+  --color-background-secondary: #EEF5F3;
+  --color-background-hover: #E1EEEA;
+  --color-background-hover--transparent: rgba(225, 238, 234, 0);
+  --color-background-border: #D3E4DF;
+  --color-background-item: #E3EFED;
+  --color-background-muted: #E7F1EE;
+
+  --color-foreground-primary: #102A2E;
+  --color-foreground-secondary: #48666B;
+  --color-foreground-muted: #617F84;
+  --color-foreground-border: #B5CEC8;
+
+  --color-brand-primary: #0B6E69;
+  --color-brand-content: #0D6E85;
+  --color-brand-visited: #095652;
+
+  --color-sidebar-background: #EEF5F3;
+  --color-sidebar-background-border: #D3E4DF;
+  --color-sidebar-item-background--hover: #E1EEEA;
+  --color-sidebar-item-background--current: #DCECE8;
+  --color-sidebar-link-text: #27484D;
+  --color-sidebar-link-text--top-level: #102A2E;
+  --color-sidebar-caption-text: #4D6C71;
+
+  --color-code-background: #EFF6F5;
+  --color-code-foreground: #102A2E;
+  --color-inline-code-background: #E3EFED;
+
+  --color-admonition-background: #F1F8F6;
+  --color-admonition-title-background--note: #E2F2F0;
+  --color-admonition-title--note: #0B6E69;
+  --color-admonition-title-background--tip: #F1ECFB;
+  --color-admonition-title--tip: #6246B2;
+  --color-admonition-title-background--important: #F1ECFB;
+  --color-admonition-title--important: #6246B2;
+  --color-admonition-title-background--warning: #FEF3E2;
+  --color-admonition-title--warning: #B45309;
+
+  --ardora-accent: #6246B2;
+  --ardora-table-head: #E7F1EE;
+  --ardora-topbar-bg: rgba(249, 252, 251, 0.92);
+  --ardora-menu-bg: #FFFFFF;
+  --ardora-menu-shadow: 0 12px 30px rgba(16, 42, 46, 0.14), 0 2px 6px rgba(16, 42, 46, 0.06);
+  --ardora-logo-bg: #FFFFFF;
+  --ardora-logo-border: #D3E4DF;
+}
+
+@media not print {
+  html body[data-style="pelagic"][data-theme="dark"] {
+    --color-background-primary: #071517;
+    --color-background-secondary: #0C2023;
+    --color-background-hover: #132F34;
+    --color-background-hover--transparent: rgba(19, 47, 52, 0);
+    --color-background-border: #1A393E;
+    --color-background-item: #132E33;
+    --color-background-muted: #0F262A;
+
+    --color-foreground-primary: #E4F3F1;
+    --color-foreground-secondary: #98BCBF;
+    --color-foreground-muted: #769C9F;
+    --color-foreground-border: #275057;
+
+    --color-brand-primary: #2DD4BF;
+    --color-brand-content: #5EEAD4;
+    --color-brand-visited: #52C4B6;
+
+    --color-sidebar-background: #0C2023;
+    --color-sidebar-background-border: #1A393E;
+    --color-sidebar-item-background--hover: #132F34;
+    --color-sidebar-item-background--current: #15363C;
+    --color-sidebar-link-text: #BEDAD8;
+    --color-sidebar-link-text--top-level: #E4F3F1;
+    --color-sidebar-caption-text: #7EA5A8;
+
+    --color-code-background: #0E2428;
+    --color-code-foreground: #E4F3F1;
+    --color-inline-code-background: #132E33;
+
+    --color-admonition-background: #0C2125;
+    --color-admonition-title-background--note: #103237;
+    --color-admonition-title--note: #2DD4BF;
+    --color-admonition-title-background--tip: #1C1836;
+    --color-admonition-title--tip: #A78BFA;
+    --color-admonition-title-background--important: #1C1836;
+    --color-admonition-title--important: #A78BFA;
+    --color-admonition-title-background--warning: #2C2213;
+    --color-admonition-title--warning: #FBBF24;
+
+    --ardora-accent: #A78BFA;
+    --ardora-table-head: #0F262A;
+    --ardora-topbar-bg: rgba(7, 21, 23, 0.90);
+    --ardora-menu-bg: #0E2428;
+    --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    --ardora-logo-bg: rgba(240, 250, 249, 0.95);
+    --ardora-logo-border: rgba(45, 212, 191, 0.30);
+  }
+}
+
+@media not print {
+  @media (prefers-color-scheme: dark) {
+    html body[data-style="pelagic"]:not([data-theme="light"]) {
+      --color-background-primary: #071517;
+      --color-background-secondary: #0C2023;
+      --color-background-hover: #132F34;
+      --color-background-hover--transparent: rgba(19, 47, 52, 0);
+      --color-background-border: #1A393E;
+      --color-background-item: #132E33;
+      --color-background-muted: #0F262A;
+
+      --color-foreground-primary: #E4F3F1;
+      --color-foreground-secondary: #98BCBF;
+      --color-foreground-muted: #769C9F;
+      --color-foreground-border: #275057;
+
+      --color-brand-primary: #2DD4BF;
+      --color-brand-content: #5EEAD4;
+      --color-brand-visited: #52C4B6;
+
+      --color-sidebar-background: #0C2023;
+      --color-sidebar-background-border: #1A393E;
+      --color-sidebar-item-background--hover: #132F34;
+      --color-sidebar-item-background--current: #15363C;
+      --color-sidebar-link-text: #BEDAD8;
+      --color-sidebar-link-text--top-level: #E4F3F1;
+      --color-sidebar-caption-text: #7EA5A8;
+
+      --color-code-background: #0E2428;
+      --color-code-foreground: #E4F3F1;
+      --color-inline-code-background: #132E33;
+
+      --color-admonition-background: #0C2125;
+      --color-admonition-title-background--note: #103237;
+      --color-admonition-title--note: #2DD4BF;
+      --color-admonition-title-background--tip: #1C1836;
+      --color-admonition-title--tip: #A78BFA;
+      --color-admonition-title-background--important: #1C1836;
+      --color-admonition-title--important: #A78BFA;
+      --color-admonition-title-background--warning: #2C2213;
+      --color-admonition-title--warning: #FBBF24;
+
+      --ardora-accent: #A78BFA;
+      --ardora-table-head: #0F262A;
+      --ardora-topbar-bg: rgba(7, 21, 23, 0.90);
+      --ardora-menu-bg: #0E2428;
+      --ardora-menu-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      --ardora-logo-bg: rgba(240, 250, 249, 0.95);
+      --ardora-logo-border: rgba(45, 212, 191, 0.30);
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Rust Book (mdBook) Layout Structure
+   -------------------------------------------------------------------------- */
+
+html {
+  scroll-padding-top: calc(var(--ardora-topbar-height) + 1.25rem);
+}
+
+.page {
+  display: flex;
+  flex-direction: row;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--color-background-primary);
+}
+
+/* Left collapsible book sidebar */
+.sidebar-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--ardora-sidebar-width);
+  min-width: 0;
+  height: 100vh;
+  z-index: 35;
+  display: flex;
+  justify-content: flex-start;
+  background: var(--color-sidebar-background);
+  border-right: 1px solid var(--color-sidebar-background-border);
+  transform: translateX(0);
+  transition: transform 0.24s var(--ardora-ease), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sidebar-container {
+  width: 100%;
+  height: 100%;
+}
+
+.sidebar-sticky {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-brand {
+  padding: 1rem 1rem 0.75rem;
+}
+
+.sidebar-logo-container {
+  background: var(--ardora-logo-bg);
+  border: 1px solid var(--ardora-logo-border);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.sidebar-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-bottom: 1.5rem;
+}
+
+.sidebar-tree .caption {
+  font-family: var(--font-stack--headings);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-top: 1.15rem;
+}
+
+.sidebar-tree .reference {
+  border-radius: 0.4rem;
+  margin: 0.08rem 0.65rem;
+  padding: 0.36rem 0.65rem;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.sidebar-tree .current-page > .reference {
+  font-weight: 600;
+  color: var(--color-brand-primary);
+  background: var(--color-sidebar-item-background--current);
+}
+
+/* Main reading pane (shifts smoothly with desktop sidebar) */
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 100vh;
+  padding-left: var(--ardora-sidebar-width);
+  transition: padding-left 0.24s var(--ardora-ease);
+}
+
+@media (min-width: 67.01em) {
+  html.ardora-sidebar-hidden .sidebar-drawer {
+    transform: translateX(-100%);
+  }
+  html.ardora-sidebar-hidden .main {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 67em) {
+  .main {
+    padding-left: 0;
+  }
+  .sidebar-drawer {
+    width: min(var(--ardora-sidebar-width), 85vw);
+    left: calc(-1 * min(var(--ardora-sidebar-width), 85vw));
+    transform: none;
+    transition: left 0.24s var(--ardora-ease);
+    z-index: 45;
+  }
+  #__navigation:checked ~ .page .sidebar-drawer {
+    left: 0;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.22);
+  }
+  .sidebar-overlay {
+    z-index: 40;
+  }
+}
+
+/* Sticky Rust-Book-style Top Bar */
+.ardora-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  height: var(--ardora-topbar-height);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.85rem;
+  background: var(--ardora-topbar-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
+}
+
+.ardora-topbar.scrolled {
+  border-bottom-color: var(--color-background-border);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.ardora-topbar-left,
+.ardora-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.ardora-topbar-right {
+  justify-content: flex-end;
+}
+
+.ardora-topbar-center {
+  min-width: 0;
+  text-align: center;
+}
+
+.ardora-topbar-title {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-stack--headings);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-foreground-secondary);
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.4rem;
+  transition: color 0.15s ease;
+}
+
+.ardora-topbar-title:hover {
+  color: var(--color-foreground-primary);
+}
+
+.ardora-icon-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--color-foreground-secondary);
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+  border-radius: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ardora-icon-btn:hover,
+.ardora-icon-btn[aria-expanded="true"] {
+  background: var(--color-background-hover);
+  color: var(--color-brand-primary);
+}
+
+.ardora-icon-btn:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.ardora-icon-btn svg {
+  width: 1.18rem;
+  height: 1.18rem;
+}
+
+/* Override Furo's default theme-toggle sizing inside the top bar */
+.ardora-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ardora-mode-toggle .theme-toggle {
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+}
+
+.ardora-mode-toggle .theme-toggle svg {
+  width: 1.18rem;
+  height: 1.18rem;
+}
+
+/* Paintbrush Theme Picker Dropdown (mdBook style) */
+.ardora-theme-picker {
+  position: relative;
+}
+
+.ardora-style-menu {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  z-index: 60;
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem;
+  min-width: 16.5rem;
+  background: var(--ardora-menu-bg);
+  border: 1px solid var(--color-background-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--ardora-menu-shadow);
+}
+
+.ardora-style-menu[hidden] {
+  display: none;
+}
+
+.ardora-style-option {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--color-foreground-primary);
+  font-family: var(--font-stack);
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.ardora-style-option:hover,
+.ardora-style-option:focus-visible {
+  background: var(--color-background-hover);
+  outline: none;
+}
+
+.ardora-style-option[aria-checked="true"] {
+  background: var(--color-sidebar-item-background--current);
+}
+
+.ardora-style-dots {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.ardora-style-dots span {
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  margin-left: -0.22rem;
+}
+
+.ardora-style-dots span:first-child {
+  margin-left: 0;
+}
+
+.ardora-style-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ardora-style-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ardora-style-sub {
+  font-size: 0.72rem;
+  color: var(--color-foreground-muted);
+  line-height: 1.25;
+  margin-top: 0.1rem;
+}
+
+.ardora-style-check {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--color-brand-primary);
+  opacity: 0;
+}
+
+.ardora-style-option[aria-checked="true"] .ardora-style-check {
+  opacity: 1;
+}
+
+/* Slide-down Rust Book Search Bar */
+.ardora-searchbar {
+  position: sticky;
+  top: var(--ardora-topbar-height);
+  z-index: 24;
+  padding: 0.65rem 1.25rem;
+  background: var(--color-background-secondary);
+  border-bottom: 1px solid var(--color-background-border);
+}
+
+.ardora-searchbar[hidden] {
+  display: none;
+}
+
+.ardora-search-form {
+  max-width: var(--ardora-content-max-width);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.65rem;
+  background: var(--color-background-primary);
+  border: 1px solid var(--color-foreground-border);
+  border-radius: 0.6rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ardora-search-form:focus-within {
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-primary) 18%, transparent);
+}
+
+.ardora-search-lead-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--color-foreground-muted);
+  flex-shrink: 0;
+}
+
+.ardora-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-foreground-primary);
+  font-family: var(--font-stack);
+  font-size: 0.92rem;
+  padding: 0.25rem 0;
+  outline: none;
+}
+
+.ardora-search-input::placeholder {
+  color: var(--color-foreground-muted);
+}
+
+.ardora-search-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--color-foreground-muted);
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ardora-search-close:hover {
+  background: var(--color-background-hover);
+  color: var(--color-foreground-primary);
+}
+
+.ardora-search-close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Single Centered Reading Column (Rust Book measure) */
+.content {
+  width: 100%;
+  max-width: var(--ardora-content-max-width);
+  margin: 0 auto;
+  padding: 1.75rem 2rem 3rem;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+@media (max-width: 48em) {
+  .content {
+    padding: 1.25rem 1.1rem 2.5rem;
+  }
+  .ardora-topbar-title {
+    font-size: 0.88rem;
+  }
+}
+
+.article-container {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Position Furo's Back-to-top pill cleanly below our sticky top bar */
+a.back-to-top {
+  top: calc(var(--ardora-topbar-height) + 0.65rem);
+}
+
+/* On-demand Right-Hand TOC Slide-Over Drawer (never reserves desktop column space) */
+.toc-drawer {
+  position: fixed;
+  top: 0;
+  right: -19rem;
+  width: min(19rem, 85vw);
+  height: 100vh;
+  z-index: 50;
+  background: var(--color-background-secondary);
+  border-left: 1px solid var(--color-background-border);
+  padding: 0;
+  transition: right 0.24s var(--ardora-ease);
+}
+
+.toc-drawer.no-toc {
+  display: none;
+}
+
+#__toc:checked ~ .page .toc-drawer {
+  right: 0;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.2);
+}
+
+.toc-overlay {
+  z-index: 45;
+}
+
+.ardora-toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem 0.7rem 1.25rem;
+  border-bottom: 1px solid var(--color-background-border);
+}
+
+.ardora-toc-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.4rem;
+  color: var(--color-foreground-secondary);
+  cursor: pointer;
+}
+
+.ardora-toc-close:hover {
+  background: var(--color-background-hover);
+  color: var(--color-foreground-primary);
+}
+
+.ardora-toc-close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.toc-sticky {
+  height: 100vh;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.toc-tree-container {
+  padding: 0.85rem 1rem 1.5rem 0.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. Refined Typography, Content Elements & Bottom Previous/Next Links
+   -------------------------------------------------------------------------- */
+
+article[role="main"] {
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+article[role="main"] h1,
+article[role="main"] h2,
+article[role="main"] h3,
+article[role="main"] h4 {
+  font-family: var(--font-stack--headings);
+  font-weight: var(--ardora-heading-weight);
+  letter-spacing: var(--ardora-heading-tracking);
+  color: var(--color-foreground-primary);
+}
+
+article[role="main"] h1 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.2;
+  margin-bottom: 1.25rem;
+}
+
+article[role="main"] h2 {
+  font-size: clamp(1.32rem, 2.1vw, 1.55rem);
+  margin-top: 2.25rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--color-background-border);
+}
+
+article[role="main"] a {
+  text-underline-offset: 0.18em;
+}
+
+/* Code blocks & inline code */
+html body div.highlight,
+html body[data-style] div.highlight {
+  border: 1px solid var(--color-background-border);
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background: var(--color-code-background);
+}
+
+html body div.highlight pre,
+html body[data-style] div.highlight pre {
+  font-family: var(--font-stack--monospace);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  background: transparent;
+}
+
+code.literal,
+code.docutils.literal {
+  font-family: var(--font-stack--monospace);
+  border: 1px solid var(--color-background-border);
+  border-radius: 0.35rem;
+  padding: 0.1em 0.35em;
+  font-size: 0.86em;
+}
+
+/* Admonitions */
+.admonition {
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-background-border);
+  border-left-width: 0.25rem;
+  box-shadow: none;
+}
+
+.admonition-title {
+  font-family: var(--font-stack--headings);
+  font-weight: 600;
+}
+
+/* Tables */
+table.docutils {
+  border-radius: 0.6rem;
+  overflow: hidden;
+  border: 1px solid var(--color-background-border);
+  box-shadow: none;
+}
+
+table.docutils thead th {
+  background: var(--ardora-table-head);
+  color: var(--color-foreground-primary);
+  font-family: var(--font-stack--headings);
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-background-border);
+}
+
+/* Bottom Previous / Next Navigation (preserved ARDORA/Furo style, refined) */
+footer {
+  margin-top: 3rem;
+}
+
+.related-pages {
+  border-top: 1px solid var(--color-background-border);
+  padding-top: 1.25rem;
+  margin-top: 0;
+  gap: 0.75rem;
+}
+
+.related-pages a {
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.6rem;
+  border: 1px solid transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.related-pages a:hover {
+  border-color: var(--color-background-border);
+  background: var(--color-background-secondary);
+}
+
+.related-pages .title {
+  font-family: var(--font-stack--headings);
+  font-weight: 600;
+}
+
+.bottom-of-page {
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-background-border);
+}
+
+/* --------------------------------------------------------------------------
+   4. Print Cleanliness
+   -------------------------------------------------------------------------- */
+@media print {
+  .ardora-topbar,
+  .ardora-searchbar,
+  .sidebar-drawer,
+  .toc-drawer,
+  .sidebar-overlay,
+  .toc-overlay,
+  .related-pages,
+  a.back-to-top {
+    display: none !important;
+  }
+  .main {
+    padding-left: 0 !important;
+  }
+  .content {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+}

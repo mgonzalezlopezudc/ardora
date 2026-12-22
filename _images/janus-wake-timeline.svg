@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="404" viewBox="0 0 840 404" role="img" aria-labelledby="title desc" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title id="title">JANUS decoder duty-cycling timeline and battery startup comparison</title>
+  <desc id="desc">Timeline of three JANUS frames over a 150 m underwater link arriving at 3.4 s (marker), 6.7 s (announcement), and 10.0 s (follow-up 0x1234). A 7 s awake window captures all three frames (0.705 J), while a 4 s ShortWake closes at 7.4 s before the follow-up completes, and a 2.3 s startup delay in BatteryLate misses the announcement.</desc>
+  <defs id="mm-theme-defs">
+    <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fafdff" />
+      <stop offset="100%" stop-color="#ebf3f9" />
+    </linearGradient>
+    <linearGradient id="mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5f4fc" />
+      <stop offset="100%" stop-color="#c4e4f5" />
+    </linearGradient>
+    <linearGradient id="mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#14739a" />
+      <stop offset="100%" stop-color="#08354e" />
+    </linearGradient>
+    <linearGradient id="mm-accent-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3568ba" />
+      <stop offset="100%" stop-color="#204a91" />
+    </linearGradient>
+    <linearGradient id="mm-accent-teal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#076e66" />
+    </linearGradient>
+    <linearGradient id="mm-accent-emerald" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#29b17c" />
+      <stop offset="100%" stop-color="#1b835b" />
+    </linearGradient>
+    <linearGradient id="mm-accent-purple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7e5cb2" />
+      <stop offset="100%" stop-color="#5d3f8f" />
+    </linearGradient>
+    <linearGradient id="mm-accent-amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f09b28" />
+      <stop offset="100%" stop-color="#cf7610" />
+    </linearGradient>
+    <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0b2942" flood-opacity="0.09" />
+    </filter>
+    <filter id="mm-icon-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#051c2e" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <rect x="0.75" y="0.75" width="838.5" height="402.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+  <text x="26" y="38" fill="#0c2d48" font-size="21" font-weight="700" letter-spacing="-0.015em">How long must a JANUS decoder stay awake to catch 0x1234?</text>
+  <text x="26" y="59" fill="#4b6b82" font-size="13.5">150 m link (2.2 s listen + 1.1 s frame + 0.1 s travel per baseline packet) over a 12 s run</text>
+
+  <!-- Header ARDORA Icons -->
+  <g filter="url(#mm-icon-shadow)">
+    <use href="#icon-sensor" transform="translate(692 12) scale(0.92)" />
+    <path d="M742 36 L760 36" stroke="#0d9488" stroke-width="2.2" stroke-dasharray="3 2" />
+    <polygon points="764,36 757,32 757,40" fill="#0d9488" />
+    <use href="#icon-buoy" transform="translate(768 12) scale(0.92)" />
+  </g>
+
+  <!-- Main Timeline Card -->
+  <rect x="22" y="74" width="796" height="308" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)" />
+
+  <!-- Time axis x-scale: t in [0, 12] s -> x in [156, 780] => 52 px per second -->
+  <!-- t=2.3 -> 275.6, t=3.4 -> 332.8, t=5.6 -> 447.2, t=6.7 -> 504.4, t=7.4 -> 540.8, t=8.9 -> 618.8, t=10.0 -> 676.0, t=10.191 -> 685.9, t=10.4 -> 696.8, t=12.0 -> 780 -->
+
+  <!-- Vertical guides at 3.4, 6.7, 10.0 s -->
+  <path d="M332.8 102 L332.8 332 M504.4 102 L504.4 332 M676.0 102 L676.0 332" stroke="#d1e0ec" stroke-width="1.4" stroke-dasharray="4 4" />
+
+  <!-- Row 1: Arriving frames at receiver -->
+  <text x="40" y="130" fill="#0c2d48" font-size="13" font-weight="700">Rx frames</text>
+  <text x="40" y="146" fill="#4b6b82" font-size="11">(1.1 s each)</text>
+
+  <!-- Marker: 2.3..3.4 -->
+  <rect x="275.6" y="114" width="57.2" height="28" rx="5" fill="url(#mm-accent-blue)" />
+  <text x="304.2" y="132" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">Marker</text>
+  <text x="332.8" y="106" fill="#204a91" font-size="11.5" font-weight="700" text-anchor="middle">3.4 s</text>
+
+  <!-- Announcement: 5.6..6.7 -->
+  <rect x="447.2" y="114" width="57.2" height="28" rx="5" fill="url(#mm-accent-teal)" />
+  <text x="475.8" y="132" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="middle">Announce</text>
+  <text x="504.4" y="106" fill="#076e66" font-size="11.5" font-weight="700" text-anchor="middle">6.7 s</text>
+
+  <!-- Follow-up 0x1234: 8.9..10.0 -->
+  <rect x="618.8" y="114" width="57.2" height="28" rx="5" fill="url(#mm-accent-emerald)" />
+  <text x="647.4" y="132" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">0x1234</text>
+  <text x="676.0" y="106" fill="#1b835b" font-size="11.5" font-weight="700" text-anchor="middle">10.0 s</text>
+
+  <!-- Row 2: Reservation window (6.7 .. 10.191 s) -->
+  <text x="40" y="176" fill="#0c2d48" font-size="12.5" font-weight="700">Reservation</text>
+  <rect x="504.4" y="159" width="181.5" height="24" rx="5" fill="#f3eefb" stroke="#b39bd4" stroke-width="1.2" />
+  <text x="595.1" y="175" fill="#5d3f8f" font-size="11.5" font-weight="700" text-anchor="middle">Valid window: 3.491 s (index 73)</text>
+
+  <!-- Row 3: WakeExchange (7 s awake: 3.4 .. 10.4) -->
+  <text x="40" y="218" fill="#076e66" font-size="12.5" font-weight="700">WakeExchange</text>
+  <text x="40" y="233" fill="#4b6b82" font-size="11">7 s hold · 0.705 J</text>
+  <rect x="332.8" y="201" width="364.0" height="28" rx="5" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.4" />
+  <text x="514.8" y="219" fill="#076e66" font-size="12" font-weight="700" text-anchor="middle">Awake 7.0 s (3.4 → 10.4 s) · Captures both frames ✓</text>
+
+  <!-- Row 4: ShortWake (4 s awake: 3.4 .. 7.4) -->
+  <text x="40" y="264" fill="#ad501d" font-size="12.5" font-weight="700">ShortWake</text>
+  <text x="40" y="279" fill="#4b6b82" font-size="11">4 s hold · 0.408 J</text>
+  <rect x="332.8" y="247" width="208.0" height="28" rx="5" fill="#fef4e6" stroke="#d97706" stroke-width="1.4" />
+  <text x="436.8" y="265" fill="#9a4b0b" font-size="11.5" font-weight="700" text-anchor="middle">Awake 4.0 s → sleeps at 7.4 s</text>
+  <rect x="546.0" y="247" width="136.0" height="28" rx="5" fill="#fdf1ed" stroke="#c84b31" stroke-width="1.2" stroke-dasharray="4 3" />
+  <text x="614.0" y="265" fill="#b3361c" font-size="11" font-weight="700" text-anchor="middle">0x1234 missed ✗</text>
+
+  <!-- Row 5: Battery vs BatteryLate startup -->
+  <text x="40" y="310" fill="#204a91" font-size="12.5" font-weight="700">BatteryLate</text>
+  <text x="40" y="325" fill="#4b6b82" font-size="11">2.3 s startup</text>
+  <!-- Startup 3.4 .. 5.7 (119.6 px) overlaps Announcement start (5.6 s)! -->
+  <rect x="332.8" y="293" width="119.6" height="28" rx="5" fill="#f9d8cf" stroke="#c84b31" stroke-width="1.3" />
+  <text x="392.6" y="311" fill="#992812" font-size="11" font-weight="700" text-anchor="middle">Startup 2.3 s</text>
+  <rect x="454.0" y="293" width="242.8" height="28" rx="5" fill="#eef4fc" stroke="#8bb1de" stroke-width="1.2" />
+  <text x="575.4" y="311" fill="#204a91" font-size="11" font-weight="600" text-anchor="middle">Ready at 5.7 s — missed 5.6 s start ✗</text>
+
+  <!-- Time Axis -->
+  <line x1="156" y1="340" x2="780" y2="340" stroke="#638299" stroke-width="1.6" />
+  <g fill="#103550" font-size="11.5" font-weight="600" text-anchor="middle">
+    <text x="156" y="358">0 s</text>
+    <text x="260" y="358">2 s</text>
+    <text x="364" y="358">4 s</text>
+    <text x="468" y="358">6 s</text>
+    <text x="572" y="358">8 s</text>
+    <text x="676" y="358">10 s</text>
+    <text x="780" y="358">12 s</text>
+  </g>
+  <text x="468" y="374" fill="#4b6b82" font-size="11" text-anchor="middle">Receiver simulation time (frame must fit completely inside a continuous ready/awake interval)</text>
+
+  <defs>
+<linearGradient id="flt-sensor-mi-sens-body" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#e2edf5"/>
+    <stop offset="50%" stop-color="#9fb8cc"/>
+    <stop offset="100%" stop-color="#53728c"/>
+  </linearGradient>
+  <radialGradient id="flt-sensor-mi-sens-dome" cx="38%" cy="32%" r="65%">
+    <stop offset="0%" stop-color="#a5f3fc"/>
+    <stop offset="55%" stop-color="#14b8a6"/>
+    <stop offset="100%" stop-color="#0f5c5c"/>
+  </radialGradient>
+<linearGradient id="flt-buoy-mi-buoy-float" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#ffe066"/>
+    <stop offset="50%" stop-color="#f59e0b"/>
+    <stop offset="100%" stop-color="#b45309"/>
+  </linearGradient>
+  <linearGradient id="flt-buoy-mi-buoy-mast" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="100%" stop-color="#64748b"/>
+  </linearGradient>
+<g id="icon-sensor">
+  <!-- Acoustic wave arcs -->
+  <path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+  <path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Tripod legs -->
+  <path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1"/>
+  <!-- Pressure cylinder -->
+  <rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#flt-sensor-mi-sens-body)" stroke="#243b53" stroke-width="1.2"/>
+  <line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1"/>
+  <line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1"/>
+  <!-- Glowing transducer dome -->
+  <path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#flt-sensor-mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1"/>
+</g>
+<g id="icon-buoy">
+  <!-- Floating hull -->
+  <ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#flt-buoy-mi-buoy-float)" stroke="#78350f" stroke-width="1.3"/>
+  <ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9"/>
+  <ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7"/>
+  <!-- Lattice tower -->
+  <path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1"/>
+  <!-- Solar panel -->
+  <polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9"/>
+  <!-- Beacon lantern -->
+  <rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9"/>
+  <circle cx="24" cy="9.5" r="1.6" fill="#fef08a"/>
+  <line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round"/>
+</g>
+  </defs>
+</svg>

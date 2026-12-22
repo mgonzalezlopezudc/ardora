@@ -68,8 +68,15 @@ of `attenuateWithCenterFrequency` with overlapping receptions.
 
 ## Choose the smallest sufficient test
 
-Use a unit test for an isolated conversion, a module fixture for radio
-behavior and a protocol fixture for an exchange. Add a scenario comparison
-when the claim crosses several owners. Keep the failing input when a test
-exposes a discrepancy. Resolve whether the model, documented contract or
-expectation is wrong before changing a reference result.
+Pick the narrowest test layer that can genuinely falsify your claim:
+
+| Test layer | Scope | Use it when… |
+|---|---|---|
+| **Unit test** | Isolated conversion, clock, or equation | Verifying framing math, unit scaling, or boundary ticks |
+| **Module fixture** | One radio, channel, or mobility model | Verifying SNIR, overlap, sensitivity cutoff, or track playback |
+| **Protocol fixture** | Peer-to-peer message exchange | Verifying timing, reservations, state transitions, and rejections |
+| **Scenario comparison** | Multi-owner end-to-end network | Verifying claims spanning gateways, routing, energy, or missions |
+
+Keep the failing input whenever a test exposes a discrepancy, and resolve
+whether the model, documented contract, or expectation is wrong before
+updating any reference result.

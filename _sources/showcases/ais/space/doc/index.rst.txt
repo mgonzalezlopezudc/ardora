@@ -1,23 +1,26 @@
 Satellite and coastal AIS reception
 ===================================
 
-Two Class A ships transmit **12 position reports** in a 121 s experiment.
-Each coastal receiver decodes the six reports from the nearer ship.
-At the satellite the same six pairs of transmissions arrive at almost
-equal power. In the overlap case **none** of the 12 can be decoded.
-Separating the slots lets the satellite decode all 12.
+Why can two coastal stations decode every report from their local ships while
+a low-Earth-orbit (LEO) satellite overhead decodes **none**?
 
-.. code-block:: text
+In this 121 s experiment, two Class A ships 222 km apart transmit **12 position
+reports** in total. Each coast station sits just 1.1 km from its local vessel,
+so it decodes all six reports cleanly while the distant vessel stays below its
+sensitivity cutoff. The satellite sees *both* vessels across a 610 km slant
+path at nearly equal power. When both ships pick the same time slots
+(``SatelliteOverlap``), every pair collides at the satellite and **0 of 12**
+decode. Separating their slots (``SatelliteDiversity``) lets the satellite
+decode **all 12**.
 
-                        Satellite
-                      /           \
-                610 km             610 km     near pass centre
-                  /                   \
-          Ship 0 ---- 222 km -------- Ship 1
-            |                            |
-         1.1 km                       1.1 km
-            |                            |
-         Coast 0                     Coast 1
+.. figure:: satellite-ais-footprint.svg
+   :width: 100%
+   :align: center
+   :alt: Two ships separated by 222 km each sit 1.1 km from a coast station and 610 km below a LEO satellite. Equal MAC seeds cause 0 satellite decodes in SatelliteOverlap, while separate seeds decode all 12 in SatelliteDiversity, and Earth occultation blocks all 12 in SatelliteOcculted.
+
+   Pass geometry (left) and reception counts across the three satellite controls
+   (right). A wide spaceborne footprint turns two vessels that are invisible to
+   each other's coastal receivers into equal-power co-channel interferers.
 
 Reproduce the comparison
 ------------------------

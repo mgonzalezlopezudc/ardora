@@ -187,6 +187,14 @@ In :ned:`CooperativeVehicles`, the vehicle starts at (0, 4, −10) m with
 30 J in a 100 J battery. It must visit (20, 4, −10) m and return.
 A station at (10, 0, −10) m can supply 8 W for 6 s.
 
+.. figure:: /showcases/maritimecooperation/doc/dock-scenario.svg
+   :width: 100%
+   :alt: An autonomous underwater vehicle reserves a seabed charging dock before departing toward the survey point.
+
+   Geometry of the charging stop: detouring to reserve and charge at the dock
+   adds transit time up front, but supplies the 48 J needed to complete the
+   round trip.
+
 **Predict** whether skipping the dock saves enough time to finish.
 At 2 m/s, the direct 40 m round trip needs 20 s of motion. Propulsion
 alone draws 2 W. Check for mission completion (vehicle state 12)

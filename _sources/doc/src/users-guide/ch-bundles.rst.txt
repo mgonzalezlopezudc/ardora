@@ -95,19 +95,40 @@ contact stays at 5–10 s. The second moves from 25–30 s to 42–44 s.
   before expiry.
 
 In run 0, the receiver's agent reports ``delivered = 1`` for every
-on-time case and ``delivered = 0`` for every late case. Did all four
-policies make the same decision?
+on-time case and ``delivered = 0`` for every late case. Yet the four
+policies make very different energy decisions at the sensor when the
+second contact arrives too late—compare ``submittedBytes`` on
+``sensor.app[0].cla``:
 
-Check ``submittedBytes`` on ``sensor.app[0].cla`` in the **late** runs.
-Static and blind forwarding each submit 59 bytes. Spray submits
-83 bytes including its credit header. Scheduled forwarding submits
-**zero bytes**. Only the scheduled policy uses the second contact's
-timing to avoid the first transmission. These counts exclude UDP, IP
-and link headers.
+.. list-table:: Comparing forwarding policies when the onward contact misses expiry
+   :header-rows: 1
+   :widths: 24 34 18 24
 
-The plan predicts an opportunity. It does not reserve capacity at
-the relay. With several sources, their bundles can still compete
-for the same contact.
+   * - Policy
+     - Routing knowledge at sensor
+     - On-time delivery
+     - Late-run ``submittedBytes`` (excl. UDP/IP)
+   * - ``CollectionStatic``
+     - Fixed next hop only
+     - 1 / 1
+     - 59 B (wasted first hop)
+   * - ``CollectionBlind``
+     - Offers copy to every outgoing peer
+     - 1 / 1
+     - 59 B (wasted first hop)
+   * - ``CollectionSpray``
+     - 4 copy credits (+24 B credit header)
+     - 1 / 1
+     - 83 B (wasted first hop)
+   * - ``CollectionScheduled``
+     - Full contact plan along the route
+     - 1 / 1
+     - **0 B** (declines doomed hop)
+
+Only the scheduled policy uses the second contact's timing to save the
+sensor from sending a doomed bundle. Remember that a contact plan
+predicts an opportunity—it does not reserve exclusive capacity at the
+relay, so multiple sources can still compete for the same window.
 
 Scheduled bundle forwarding with a contact plan
 -----------------------------------------------

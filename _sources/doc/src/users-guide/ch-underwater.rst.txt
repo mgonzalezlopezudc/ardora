@@ -309,19 +309,32 @@ In ``showcases/underwaterranging``, the source is physically 120 m deep
 but deliberately advertises **34 m** in each packet. The relay is
 90 m deep. Depth-based routing (DBR) compares the advertised depth
 with the relay's own depth. Predict whether the relay sees upward
-progress before you run each configuration.
+progress before checking the three outcomes below:
 
-* ``DbrIdeal`` uses the relay's true depth. The computed progress is
-  34 − 90 = −56 m. The relay declines to forward all four packets.
-* ``DbrReplayBias`` supplies a constant estimate of 4 m. Now the
-  progress is 34 − 4 = +30 m. All four readings reach the sink.
-* ``DbrLive`` shifts the surveyed anchors 86 m upward. The live
-  estimate is again 4 m, but only while enough ranges are available.
-  The sink receives readings 1 and 3.
+.. list-table:: Why delivery counts alone can reward a bad depth estimate
+   :header-rows: 1
+   :widths: 20 24 22 34
+
+   * - Configuration
+     - Relay depth input
+     - Computed progress (:math:`\Delta d`)
+     - Sink outcome (4 packets offered)
+   * - ``DbrIdeal``
+     - True depth (90 m)
+     - 34 − 90 = **−56 m** (downward)
+     - **0 / 4** delivered — relay correctly declines
+   * - ``DbrReplayBias``
+     - Constant biased estimate (4 m)
+     - 34 − 4 = **+30 m** (upward)
+     - **4 / 4** delivered — bias masks bad source depth
+   * - ``DbrLive``
+     - Live ranging (anchors shifted 86 m up → 4 m)
+     - 34 − 4 = **+30 m** while fix is valid
+     - **2 / 4** delivered (readings 1 & 3; fix missing for 0 & 2)
 
 The apparent advantage of the biased estimate comes from the source's
-deliberately inconsistent depth. Measure position error and delivery
-separately. A delivery count alone would favor the wrong survey.
+deliberately inconsistent depth. Always measure position error and delivery
+separately—a delivery count alone would favor the wrong survey.
 
 To connect the live estimate, use the relay settings from ``DbrLive``.
 

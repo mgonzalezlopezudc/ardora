@@ -8,48 +8,74 @@
 
     <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Qualify a receiver model - ARDORA documentation</title>
-      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=ee2acfd8" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=5039f7c0" />
     
     
 
 
 <style>
   body {
-    --color-code-background: #f2f2f2;
-  --color-code-foreground: #1e1e1e;
-  --color-brand-primary: #005c88;
-  --color-brand-content: #006a85;
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  --color-brand-primary: #005F8A;
+  --color-brand-content: #007693;
   
   }
   @media not print {
     body[data-theme="dark"] {
-      --color-code-background: #202020;
-  --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #52dbef;
-  --color-brand-content: #74dfee;
+      --color-code-background: #2E3440;
+  --color-code-foreground: #d8dee9;
+  --color-brand-primary: #38D9F5;
+  --color-brand-content: #67E8F9;
   
     }
     @media (prefers-color-scheme: dark) {
       body:not([data-theme="light"]) {
-        --color-code-background: #202020;
-  --color-code-foreground: #d0d0d0;
-  --color-brand-primary: #52dbef;
-  --color-brand-content: #74dfee;
+        --color-code-background: #2E3440;
+  --color-code-foreground: #d8dee9;
+  --color-brand-primary: #38D9F5;
+  --color-brand-content: #67E8F9;
   
       }
     }
   }
-</style></head>
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<script>
+  try {
+    if (localStorage.getItem("ardora-sidebar") === "hidden") {
+      document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+  } catch (e) {}
+</script>
+</head>
   <body>
     
+
     <script>
       document.body.dataset.theme = localStorage.getItem("theme") || "auto";
     </script>
     
+<script>
+  try {
+    var savedStyle = localStorage.getItem("ardora-style") || "atlas";
+    if (["atlas", "observatory", "telemetry", "pelagic"].indexOf(savedStyle) === -1) {
+      savedStyle = "atlas";
+    }
+    document.body.dataset.style = savedStyle;
+  } catch (e) {
+    document.body.dataset.style = "atlas";
+  }
+</script>
+
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
   <symbol id="svg-toc" viewBox="0 0 24 24">
@@ -153,6 +179,32 @@
   </symbol>
 </svg>
 
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-paintbrush" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+      d="M18.37 2.63a2.12 2.12 0 0 1 3 3L14 13l-4 1 1-4 7.37-7.37zM9 14.5A3.5 3.5 0 0 0 5.5 18c0 1.24-.8 2-2 2 .92 1.22 2.49 2 4 2a4 4 0 0 0 4-4 3.5 3.5 0 0 0-2.5-3.5z" />
+  </symbol>
+  <symbol id="svg-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"></circle>
+    <line x1="20" y1="20" x2="16.2" y2="16.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></line>
+  </symbol>
+  <symbol id="svg-print" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+      d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" />
+  </symbol>
+  <symbol id="svg-github" viewBox="0 0 24 24">
+    <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"
+      d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.25C22 6.59 17.52 2 12 2z" />
+  </symbol>
+  <symbol id="svg-close" viewBox="0 0 24 24">
+    <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+  </symbol>
+  <symbol id="svg-check" viewBox="0 0 24 24">
+    <polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+  </symbol>
+</svg>
+
 <input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
 <input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
 <label class="overlay sidebar-overlay" for="__navigation"></label>
@@ -163,29 +215,6 @@
 
 
 <div class="page">
-  <header class="mobile-header">
-    <div class="header-left">
-      <label class="nav-overlay-icon" for="__navigation">
-        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
-      </label>
-    </div>
-    <div class="header-center">
-      <a href="../../../index.html"><div class="brand">ARDORA documentation</div></a>
-    </div>
-    <div class="header-right">
-      <div class="theme-toggle-container theme-toggle-header">
-        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
-          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
-          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
-          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
-          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
-        </button>
-      </div>
-      <label class="toc-overlay-icon toc-header-icon" for="__toc">
-        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
-      </label>
-    </div>
-  </header>
   <aside class="sidebar-drawer">
     <div class="sidebar-container">
       
@@ -195,12 +224,7 @@
   </div>
   
   
-</a><form class="sidebar-search-container" method="get" action="../../../search.html" role="search">
-  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
-  <input type="hidden" name="check_keywords" value="yes">
-  <input type="hidden" name="area" value="default">
-</form>
-<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+</a><div class="sidebar-scroll"><div class="sidebar-tree">
   <p class="caption" role="heading"><span class="caption-text">Get started</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../../../install.html">Build and run on Linux</a></li>
@@ -374,14 +398,143 @@
 <li class="toctree-l1"><a class="reference internal" href="../api.html">Model and C++ references</a></li>
 </ul>
 
-</div>
-</div>
-
+</div></div>
       </div>
       
     </div>
   </aside>
+
   <div class="main">
+    <header class="ardora-topbar">
+      <div class="ardora-topbar-left">
+        <button type="button" id="ardora-sidebar-toggle" class="ardora-icon-btn"
+          aria-label="Toggle table of contents" title="Toggle table of contents (T)">
+          <svg><use href="#svg-menu"></use></svg>
+        </button>
+
+        <div class="ardora-theme-picker">
+          <button type="button" id="ardora-style-toggle" class="ardora-icon-btn"
+            aria-label="Change look and feel" title="Change look and feel"
+            aria-haspopup="menu" aria-expanded="false" aria-controls="ardora-style-menu">
+            <svg><use href="#svg-paintbrush"></use></svg>
+          </button>
+          <ul id="ardora-style-menu" class="ardora-style-menu" role="menu" aria-label="Documentation look and feel" hidden>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="atlas" aria-checked="true">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#FAFDFE"></span>
+                  <span style="background:#005F8A"></span>
+                  <span style="background:#07131E"></span>
+                  <span style="background:#38D9F5"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Bioluminescent Atlas</span>
+                  <span class="ardora-style-sub">Plus Jakarta Sans · Inter</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="observatory" aria-checked="false">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#FCFBF8"></span>
+                  <span style="background:#144673"></span>
+                  <span style="background:#0F141B"></span>
+                  <span style="background:#E09652"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Nautical Observatory</span>
+                  <span class="ardora-style-sub">Newsreader · IBM Plex Sans</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="telemetry" aria-checked="false">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#FFFFFF"></span>
+                  <span style="background:#0B5CAD"></span>
+                  <span style="background:#0B0F17"></span>
+                  <span style="background:#FB7185"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Nordic Telemetry</span>
+                  <span class="ardora-style-sub">Space Grotesk · Inter</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="pelagic" aria-checked="false">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#F9FCFB"></span>
+                  <span style="background:#0B6E69"></span>
+                  <span style="background:#071517"></span>
+                  <span style="background:#2DD4BF"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Pelagic Emerald</span>
+                  <span class="ardora-style-sub">Sora · DM Sans</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="theme-toggle-container ardora-mode-toggle">
+          <button class="theme-toggle ardora-icon-btn" aria-label="Toggle Light / Dark / Auto color theme" title="Toggle Light / Dark / Auto">
+            <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+            <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+            <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+            <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+          </button>
+        </div>
+
+        <button type="button" id="ardora-search-toggle" class="ardora-icon-btn"
+          aria-label="Search this documentation" title="Search (/ or S)"
+          aria-expanded="false" aria-controls="ardora-searchbar">
+          <svg><use href="#svg-search"></use></svg>
+        </button>
+      </div>
+
+      <div class="ardora-topbar-center">
+        <a class="ardora-topbar-title" href="../../../index.html">
+          ARDORA documentation
+        </a>
+      </div>
+
+      <div class="ardora-topbar-right">
+        
+        <label class="ardora-icon-btn ardora-toc-trigger" for="__toc"
+          aria-label="On this page" title="On this page">
+          <svg><use href="#svg-toc"></use></svg>
+        </label>
+        
+        <button type="button" id="ardora-print-btn" class="ardora-icon-btn"
+          aria-label="Print this page" title="Print this page">
+          <svg><use href="#svg-print"></use></svg>
+        </button>
+        <a class="ardora-icon-btn" href="https://github.com/mgonzalezlopezudc/ardora"
+          target="_blank" rel="noopener" aria-label="ARDORA on GitHub" title="GitHub repository">
+          <svg><use href="#svg-github"></use></svg>
+        </a>
+      </div>
+    </header>
+
+    <div id="ardora-searchbar" class="ardora-searchbar" hidden>
+      <form class="ardora-search-form" method="get" action="../../../search.html" role="search">
+        <svg class="ardora-search-lead-icon" aria-hidden="true"><use href="#svg-search"></use></svg>
+        <input id="ardora-search-input" class="ardora-search-input" type="search" name="q"
+          placeholder="Search ARDORA documentation…" aria-label="Search ARDORA documentation" autocomplete="off">
+        <input type="hidden" name="check_keywords" value="yes">
+        <input type="hidden" name="area" value="default">
+        <button type="button" id="ardora-search-close" class="ardora-search-close" aria-label="Close search" title="Close (Esc)">
+          <svg><use href="#svg-close"></use></svg>
+        </button>
+      </form>
+    </div>
+
     <div class="content">
       <div class="article-container">
         <a href="#" class="back-to-top muted-link">
@@ -390,43 +543,30 @@
           </svg>
           <span>Back to top</span>
         </a>
-        <div class="content-icon-container">
-          <div class="view-this-page">
-  <a class="muted-link" href="../../../_sources/doc/src/researchers-guide/validation.rst.txt" title="View this page">
-    <svg><use href="#svg-eye"></use></svg>
-    <span class="visually-hidden">View this page</span>
-  </a>
-</div>
-<div class="theme-toggle-container theme-toggle-content">
-            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
-              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
-              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
-              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
-              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
-            </button>
-          </div>
-          <label class="toc-overlay-icon toc-content-icon" for="__toc">
-            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
-          </label>
-        </div>
         <article role="main" id="furo-main-content">
           <section id="qualify-a-receiver-model">
 <h1>Qualify a receiver model<a class="headerlink" href="#qualify-a-receiver-model" title="Link to this heading">¶</a></h1>
-<p>Choose a reference independent of the code being checked. Sampling a
-synthetic probability table tests the receiver’s random decisions.
-Checking the received power against a link budget tests a physical
-calculation. Neither establishes accuracy for a deployed modem.</p>
+<p>Before trusting a protocol comparison, verify the physical layer against an
+<strong>independent reference</strong> rather than against the code itself. Sampling a
+synthetic probability table verifies that the receiver draws random outcomes
+correctly; checking received power against an analytical link budget verifies a
+propagation equation. Neither check establishes field accuracy for a deployed
+modem—each qualifies a distinct layer of the model.</p>
 <section id="run-six-reference-cases">
 <h2>Run six reference cases<a class="headerlink" href="#run-six-reference-cases" title="Link to this heading">¶</a></h2>
+<p>The built-in validation suite checks three stochastic packet-error-rate (PER)
+profiles and three over-water radio propagation budgets in one pass:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">work</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 make<span class="w"> </span>validation<span class="w"> </span><span class="nv">OUTPUT</span><span class="o">=</span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/validation"</span>
 python3<span class="w"> </span>-m<span class="w"> </span>json.tool<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/validation/report.json"</span>
 </pre></div>
 </div>
-<p>Omit <code class="docutils literal notranslate"><span class="pre">OUTPUT</span></code> for a fresh temporary directory. To use matching debug
-builds, add <code class="docutils literal notranslate"><span class="pre">MODE=debug</span></code>. A named destination must be new to avoid
-mixing runs. Keep the report, input snapshots, simulation logs and raw
-results together.</p>
+<p>Omit <code class="docutils literal notranslate"><span class="pre">OUTPUT</span></code> to write to a fresh temporary directory, or add <code class="docutils literal notranslate"><span class="pre">MODE=debug</span></code>
+for matching debug builds. Always pass a new destination directory so runs from
+different builds never mix, and archive the report, input snapshots, logs, and
+raw results together.</p>
+<section id="check-stochastic-packet-drops">
+<h3>1. Check stochastic packet drops<a class="headerlink" href="#check-stochastic-packet-drops" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper docutils container" id="id1">
 <table class="docutils align-default" id="id1">
 <caption><span class="caption-text">Synthetic packet error rate (PER), run 0, seed set 42</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
@@ -438,17 +578,17 @@ results together.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>SyntheticPer01</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SyntheticPer01</span></code></p></td>
 <td><p>0.1</p></td>
 <td><p>1,022</p></td>
 <td><p>913–1,089</p></td>
 </tr>
-<tr class="row-odd"><td><p>SyntheticPer05</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SyntheticPer05</span></code></p></td>
 <td><p>0.5</p></td>
 <td><p>5,011</p></td>
 <td><p>4,853–5,147</p></td>
 </tr>
-<tr class="row-even"><td><p>SyntheticPer09</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SyntheticPer09</span></code></p></td>
 <td><p>0.9</p></td>
 <td><p>8,994</p></td>
 <td><p>8,911–9,087</p></td>
@@ -456,12 +596,16 @@ results together.</p>
 </tbody>
 </table>
 </div>
-<p>Each receiver must report 10,000 attempts and zero out-of-table queries.
-Use <code class="docutils literal notranslate"><span class="pre">receiver.receiver</span></code>. The transmitter’s receiver also reports these
-counters. A packet rejected before eligibility contributes to neither
-attempts nor PER failures. The historical two-sided binomial bounds divide
-a total significance level of 0.01 across three profiles. A different
-seed can give a different count inside the same bounds.</p>
+<p>Each receiver must record <strong>10,000 attempts</strong> and <strong>zero out-of-table queries</strong>.
+Read counters on <code class="docutils literal notranslate"><span class="pre">receiver.receiver</span></code> (the transmitter’s radio also exposes
+these counters). Notice an important boundary: a signal rejected before
+eligibility—for instance, below sensitivity—increments neither attempts nor PER
+failures. The two-sided binomial bounds split a family-wise significance level
+of 0.01 across the three profiles; changing the seed shifts the exact count
+inside those bounds without invalidating the sampling model.</p>
+</section>
+<section id="check-analytical-link-budgets">
+<h3>2. Check analytical link budgets<a class="headerlink" href="#check-analytical-link-budgets" title="Link to this heading">¶</a></h3>
 <div class="table-wrapper docutils container" id="id2">
 <table class="docutils align-default" id="id2">
 <caption><span class="caption-text">Desired signal power, run 0, seed set 0</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
@@ -472,45 +616,63 @@ seed can give a different count inside the same bounds.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>FreeSpace</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FreeSpace</span></code></p></td>
 <td><p>−46.639</p></td>
 <td><p>2</p></td>
 </tr>
-<tr class="row-odd"><td><p>LossyFlatSea</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LossyFlatSea</span></code></p></td>
 <td><p>−51.598</p></td>
 <td><p>2</p></td>
 </tr>
-<tr class="row-even"><td><p>SphericalEarth</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SphericalEarth</span></code></p></td>
 <td><p>−119.660</p></td>
 <td><p>2</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The runner converts each positive watt sample using
-<code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">log₁₀(P</span> <span class="pre">in</span> <span class="pre">watts)</span> <span class="pre">+</span> <span class="pre">30</span></code>. The tolerance of 0.0005 dB is half
-the last published decimal place. This compares against the recorded
-<a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html"><span class="doc">link budgets</span></a>.
-The two samples repeat a stationary link. They are not independent
-measurements of sea conditions.</p>
+<p>The runner converts each positive watt sample via
+<span class="math notranslate nohighlight">\(10\log_{10}(P_{\text{W}}) + 30\)</span> and checks agreement within <strong>0.0005 dB</strong>
+(half the last published decimal place) against the recorded
+<a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html"><span class="doc">link budgets</span></a>. The two
+samples repeat a stationary link; they check determinism, not independent sea
+states.</p>
+</section>
 </section>
 <section id="separate-travel-time-from-packet-delay">
 <h2>Separate travel time from packet delay<a class="headerlink" href="#separate-travel-time-from-packet-delay" title="Link to this heading">¶</a></h2>
+<p>A single delivery-delay measurement mixes two physical effects: acoustic travel
+time across the water and fixed serialization/processing overhead inside the
+modem. To verify both independently—and to confirm that a sensitivity cutoff
+drops packets cleanly—run the 12-cell sensitivity grid:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">work</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 python3<span class="w"> </span>tests/maritime/research.py<span class="w"> </span>sensitivity<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/grid"</span>
 </pre></div>
 </div>
-<p>The 12 cells cross horizontal ranges of 20, 1,000 and 3,000 m, speeds
-of sound of 1,450 and 1,550 m/s and sensitivity thresholds of −130 and
-−80 dBm. These synthetic choices exercise a cutoff. At 3,000 m, the
-higher threshold loses all three datagrams at both speeds in the example.
-The lower threshold delivers all three at every range and speed.</p>
-<p>For those six full-delivery controls, compute the slant range from the
-horizontal distance and 15 m depth. Divide by sound speed and subtract
-that travel time from application delay. The remaining serialization and
-processing time should stay constant to within 10 ns across the grid.
-Inspect <code class="docutils literal notranslate"><span class="pre">delay_offset_span_s</span></code> in <code class="docutils literal notranslate"><span class="pre">sensitivity.json</span></code>. Keep missing
-delays undefined when delivery is zero.</p>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="../../../_images/validation-grid.svg"><img alt="Twelve-cell sensitivity matrix across three ranges, two sound speeds, and two thresholds, alongside a bar chart showing constant 188.8 ms frame overhead plus slant-range travel time." src="../../../_images/validation-grid.svg" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Left: delivery counts and mean delays across all 12 cells (two 3,000 m cells
+at −80 dBm fall below sensitivity and leave delay undefined). Right:
+subtracting slant-range travel time leaves a fixed overhead constant to
+within 10 ns across all six full-delivery controls.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>The 12 cells cross horizontal ranges of <strong>20, 1,000, and 3,000 m</strong>, sound
+speeds of <strong>1,450 and 1,550 m/s</strong>, and sensitivity thresholds of <strong>−130 and
+−80 dBm</strong> with a 15 m vertical depth offset.</p>
+<ul class="simple">
+<li><p><strong>Cutoff check:</strong> At 3,000 m, the −80 dBm threshold drops all three datagrams
+at both sound speeds, while −130 dBm delivers all three at every range and
+speed. Keep mean delay <strong>undefined</strong> in zero-delivery cells—substituting zero
+would make a broken link look instantaneous.</p></li>
+<li><p><strong>Overhead invariance check:</strong> For the six full-delivery controls, compute
+slant range <span class="math notranslate nohighlight">\(d = \sqrt{x^2 + 15^2}\)</span>, divide by sound speed <span class="math notranslate nohighlight">\(c\)</span>,
+and subtract that travel time from application delay. The residual
+serialization and processing time stays constant to within <strong>10 ns</strong> across
+the entire grid—verify <code class="docutils literal notranslate"><span class="pre">delay_offset_span_s</span></code> in <code class="docutils literal notranslate"><span class="pre">sensitivity.json</span></code>.</p></li>
+</ul>
 </section>
 </section>
 
@@ -548,29 +710,36 @@ delays undefined when delivery is zero.</p>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
-            
           </div>
           <div class="right-details">
-            
+            <a class="muted-link" href="https://github.com/mgonzalezlopezudc/ardora" target="_blank" rel="noopener">ARDORA on GitHub</a>
           </div>
         </div>
         
       </footer>
     </div>
+
     <aside class="toc-drawer">
       
       
       <div class="toc-sticky toc-scroll">
-        <div class="toc-title-container">
+        <div class="toc-title-container ardora-toc-header">
           <span class="toc-title">
             On this page
           </span>
+          <label class="ardora-toc-close" for="__toc" aria-label="Close table of contents">
+            <svg><use href="#svg-close"></use></svg>
+          </label>
         </div>
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Qualify a receiver model</a><ul>
-<li><a class="reference internal" href="#run-six-reference-cases">Run six reference cases</a></li>
+<li><a class="reference internal" href="#run-six-reference-cases">Run six reference cases</a><ul>
+<li><a class="reference internal" href="#check-stochastic-packet-drops">1. Check stochastic packet drops</a></li>
+<li><a class="reference internal" href="#check-analytical-link-budgets">2. Check analytical link budgets</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#separate-travel-time-from-packet-delay">Separate travel time from packet delay</a></li>
 </ul>
 </li>
@@ -587,5 +756,7 @@ delays undefined when delivery is zero.</p>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/ardora-ui.js?v=eafd8a14"></script>
     </body>
 </html>

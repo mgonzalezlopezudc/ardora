@@ -1,32 +1,41 @@
 Decoder duty cycling and a private two-byte exchange
 ====================================================
 
-How long must an underwater decoder stay awake after detecting a marker?
-On this 150 m link the receiver needs 6.6 s to recover both the announcement
-and follow-up. Reducing the hold to 4 s preserves the announcement but loses
-the two-byte value. The experiment uses three ordinary JANUS baselines to
-study these decisions. It makes no claim to implement standardized wake-up
-tones, contiguous JANUS cargo or a calibrated modem.
+How long must an underwater decoder stay awake after detecting a wake marker?
+On this 150 m acoustic link, three consecutive JANUS baseline packets—the
+marker, the announcement, and the two-byte follow-up ``0x1234``—arrive at
+**3.4 s**, **6.7 s**, and **10.0 s**. Staying awake for 7 s captures both data
+frames; trimming the hold to 4 s saves energy while quietly losing the
+two-byte payload.
 
-Run the five controls from ``showcases/janus`` with the ARDORA environment loaded.
+.. note:: Modeling scope
+
+   This showcase uses three ordinary JANUS baseline packets to study decoder
+   duty-cycling and battery trade-offs. It does not model standardized wake-up
+   tones, contiguous JANUS cargo, or a hardware-calibrated modem.
+
+Run the five wake controls from ``showcases/janus`` with the ARDORA
+environment loaded:
 
 .. code-block:: sh
 
    ardora --release -u Cmdenv -c WakeExchange -r 0
    python3 check-wake.py --mode release
 
-Inspect the receiver's ``experimentWake``, ``experimentAnnouncement`` and
-``experimentDelivery`` vectors. Each frame has its own channel access,
-1.1 s transmission, 0.1 s propagation and CRC. In the absence of competing
-traffic, each initial channel observation takes 2.2 s.
+Inspect the receiver's ``experimentWake``, ``experimentAnnouncement``, and
+``experimentDelivery`` vectors. Without competing traffic, each baseline packet
+spends **2.2 s** listening before transmission, **1.1 s** on the channel, and
+**0.1 s** crossing 150 m of water—placing frame completions 3.3 s apart.
 
-.. code-block:: text
+.. figure:: janus-wake-timeline.svg
+   :width: 100%
+   :align: center
+   :alt: Timeline of three JANUS frames completing at 3.4 s (marker), 6.7 s (announcement), and 10.0 s (0x1234), comparing the 3.491 s reservation window, 7 s WakeExchange hold, 4 s ShortWake cutoff, and 2.3 s BatteryLate startup delay.
 
-   Receiver time       3.4 s                6.7 s               10.0 s
-                         |                    |                    |
-   Completed frame     marker            announcement           0x1234
-   Decoder               [============== awake for 7 s ===============)
-   Reservation                                [==== 3.491 s =========)
+   Timing of the three-frame exchange from the receiver's perspective. A frame
+   decodes only if it fits completely inside a continuous ready/awake interval,
+   so both sleeping early (``ShortWake``) and booting slowly (``BatteryLate``)
+   break delivery for different reasons.
 
 The sender's ``experimentRole`` is ``sender``. It sends once, using
 ``applicationData`` as a transaction ID unique among all senders in the

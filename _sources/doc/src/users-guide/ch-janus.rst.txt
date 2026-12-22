@@ -5,16 +5,17 @@ An underwater vehicle needs to alert a buoy. How long must the channel
 stay clear for one short message, and when can another vehicle transmit?
 
 **JANUS** gives devices from different manufacturers a common way to
-announce their presence and send alerts. The baseline defined in NATO
-ANEP-87 (Edition A, Version 1) uses frequency-hopped binary frequency
-shift keying (FH-BFSK) in the 9.44–13.6 kHz band. To predict when the
+announce their presence and send alerts. NATO ANEP-87 (Edition A, Version 2)
+defines the current JANUS baseline. The example uses frequency-hopped
+binary frequency shift keying (FH-BFSK) in Band A, 9.44–13.6 kHz. To predict when the
 buoy can act on an alert, start with the duration of a complete frame.
 
 How JANUS structures frames and channel access
 ----------------------------------------------
 
-A JANUS baseline packet carries **64 logical bits** (56 payload bits plus an
-8-bit CRC) and occupies a fixed **1.100 s** on the acoustic channel:
+At the Band A baseline rate, a JANUS packet without wake-up tones or cargo
+carries **64 logical bits** (56 bits of fields plus an 8-bit CRC) and
+occupies **1.100 s** on the acoustic channel:
 
 * **0.200 s preamble** for detection and synchronization.
 * **0.900 s encoded data block** carrying 64 bits including the CRC.
@@ -29,10 +30,15 @@ on top of that 1.1 s frame:
 2. **2.2 s initial listen:** Before ordinary transmission, a sender listens for
    at least 2.2 seconds (two full baseline frame durations) and applies guard
    time and backoff contention whenever the channel is busy.
-3. **Repeat reservations:** A baseline packet can announce a scheduled repeat
-   occurring **10.0 s** after the announcement starts. Every node that decodes
-   the announcement marks that future interval locally busy—even though the
-   water is completely silent during the intervening seconds.
+3. **Repeat reservations:** A decoded announcement marks a future slot busy.
+   The channel can remain available between the announcement and the repeat.
+
+The publication version and the packet version are separate. Table I of
+ANEP-87 Edition A Version 2 specifies **packet version 4**. ARDORA's
+single-repeat example uses **packet version 3 timing** from Annex E.
+At repeat index 35 this gives a 10 s interval. The same index in a version 4
+packet gives 720 s under Annex C. The example illustrates the earlier timing
+and does not demonstrate version 4 support.
 
 .. figure:: maritime/janus-timeline.svg
    :width: 100%
@@ -90,15 +96,26 @@ Predicting a real modem's range requires separate calibration.
 Distinguish measured energy from logical reservations
 -----------------------------------------------------
 
-The node is waiting, yet you see no incoming frame. Compare two
-signals from the same 100 ms observation window.
+Suppose a node defers transmission even though no incoming frame is visible on
+the timeline. Read two boolean signals from the same 100 ms observation window
+to pinpoint the cause immediately:
 
-* If ``energyBusy`` is true, the average in-band power exceeded the
-  threshold. Noise or overlapping signals can cause this even when
-  the receiver decodes nothing.
-* If ``energyBusy`` is false but ``accessBusy`` is true, the window
-  overlaps a reservation. Look back for a decoded repeat announcement.
-  The node can defer even while the measured power is low.
+.. list-table:: Diagnosing a JANUS MAC deferral in one 100 ms window
+   :header-rows: 1
+   :widths: 18 18 64
+
+   * - ``energyBusy``
+     - ``accessBusy``
+     - What is happening in the water and inside the MAC
+   * - ``false``
+     - ``false``
+     - Channel is clear and unreserved; the node may proceed once initial listen finishes.
+   * - ``true``
+     - ``true``
+     - Measured in-band power exceeded the threshold (signal, collision, or elevated noise—even if nothing decoded).
+   * - ``false``
+     - ``true``
+     - Water is quiet, but the window overlaps a **logical reservation** from an earlier decoded repeat announcement.
 
 By default, :ned:`JanusMac` compares its 100 ms power average against a fixed
 background estimate; make sure that estimate matches the integrated in-band

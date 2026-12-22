@@ -80,7 +80,7 @@ shared-acknowledgment timeline reconstructs exact RF transmission intervals.
    python plot-sharing.py traces sharing/doc/shared-acknowledgment.png
 
 Each plotted condition represents a single run. To inspect the Qtenv scenes
-captured in OMNeT++ 6.5.0, launch ``inet -u Qtenv`` with the configuration and
+captured in OMNeT++ 6.5.0, launch ``ardora -u Qtenv`` with the configuration and
 run number noted in each figure caption. Remember that canvas icons are
 schematic—actual radio propagation always uses the configured geographic
 coordinates and trajectories.

@@ -1,47 +1,71 @@
 Report a reproducible result
 ============================
 
-State the decision, the measured effect and the strongest limitation
-together. For the :doc:`paired example <comparisons>`, report the five
-seed-level differences and the interval alongside the mean. A claim
-about a moving fleet would need new geometries and traffic distributions.
+A trustworthy simulation claim pairs three items in the same paragraph: the
+**decision**, the **measured effect with uncertainty**, and the **strongest
+limitation**. For the :doc:`paired example <comparisons>`, report all five
+seed-level differences and the 95% interval alongside the 30-point mean—and
+state explicitly that generalizing to a moving fleet requires new geometries
+and traffic distributions.
 
-Prepare the evidence
---------------------
+.. figure:: evidence-pipeline.svg
+   :width: 100%
+   :align: center
+   :alt: Top panel lists five evidence tiers from Synthetic to Field-validated. Bottom panel contrasts leaky random packet splits against session-grouped holdouts.
 
-#. Save the exact command, revisions, local changes, both library digests,
-   optional features and package versions. Record the simulation horizon,
-   warm-up, event window and seed mapping.
-#. Preserve inputs and conversion scripts. Record units, reference frames,
-   missing-data policy and usage rights. The manifest commands in
-   ``tests/maritime/research.md`` help detect changed files.
-#. Define eligibility, numerator, denominator and weighting. Separate
-   per-packet estimates from equally weighted per-run estimates. Include
-   zero-delivery runs in the delivery fraction and report their absent
-   delay samples separately.
-#. Keep raw results, exclusions, failed commands and a script that
-   reproduces each reported table. Check at least one row independently
-   from the original scalar or vector.
+   Qualify each claim according to its evidence tier (top), and hold out entire
+   recording sessions—not random subsets of packets—when validating a fitted
+   channel or modem model (bottom).
 
 Separate calibration from validation
--------------------------------------
+------------------------------------
 
-When fitting a modem table, group packets from the same recording
-session together. Hold out entire sessions before fitting or choosing
-a model. Compare candidates on identical held-out outcomes and preserve
-the previous model as a control. Report residuals by range, packet size
-and signal quality, including conditions with too few observations.
+Suppose you record three sea-trial sessions and randomly assign 80% of packets
+to fit a PER table and 20% to test it. Your test score will look impressively
+low—not because the model generalizes, but because packets from the same
+session share weather, geometry, and multipath.
 
-The :doc:`evidence categories </doc/project/rule/scientific-modelling>`
-apply to individual claims. Record unsupported conditions in the
-qualification record even if the simulator accepts those parameters.
+Instead, **group packets by recording session** and hold out entire sessions
+before fitting or selecting any model:
 
-Prepare a figure
-----------------
+* Compare every candidate on the exact same held-out sessions, keeping the
+  previous model as a control.
+* Report residuals stratified by range, packet size, and signal quality—and
+  flag any regime with too few observations.
+* Apply the :doc:`five evidence categories </doc/project/rule/scientific-modelling>`
+  to each sub-claim individually. Record unsupported parameter regions in your
+  qualification note even when the simulator accepts them without error.
 
-Label axes with units and identify the population, time window, sample
-count and interval method in the caption. Show paired differences when
-pairing drives the analysis. Keep the same axis limits between comparable
-panels. For a sensitivity grid, show every level and label missing cells.
-Use the same reduced data for figures and tables. A change to a published
-expectation follows the :doc:`reference review </doc/project/guide/change-a-baseline>`.
+Package the reproducibility artifact
+------------------------------------
+
+Another investigator should be able to rerun your reduction from raw files
+without guessing hidden state. Preserve four items together:
+
+1. **Execution provenance:** Exact command line, INET and ARDORA revisions,
+   local patches, both library digests, optional features, Python/SciPy
+   versions, simulation horizon, warm-up, event window, and seed mapping.
+2. **Inputs and conventions:** Conversion scripts, units, coordinate frames,
+   missing-data policy, and usage rights. Use the manifest commands in
+   ``tests/maritime/research.md`` to catch accidental file drift.
+3. **Metric definitions:** Eligibility rule, numerator, denominator, and
+   weighting. Keep per-packet averages separate from equally weighted per-run
+   means. Include zero-delivery runs in delivery fractions while reporting
+   their absent delay samples separately.
+4. **Raw data and verification:** Raw scalar/vector outputs, exclusions, failed
+   commands, and the script that generates every table and plot. Spot-check at
+   least one published table row directly from the raw ``.sca`` or ``.vec``
+   file.
+
+Design figures that clarify uncertainty
+---------------------------------------
+
+* Label every axis with explicit physical units and state the population,
+  time window, sample count, and interval method in the caption.
+* Plot **paired differences** whenever pairing drives the analysis (as in
+  :doc:`comparisons`), and keep identical axis limits across comparable panels.
+* For a sensitivity grid, display every tested level and explicitly label
+  missing or cutoff cells (as in :doc:`validation`).
+* Drive figures and tables from the exact same reduced dataset. Any update to a
+  published expectation follows the
+  :doc:`reference review process </doc/project/guide/change-a-baseline>`.

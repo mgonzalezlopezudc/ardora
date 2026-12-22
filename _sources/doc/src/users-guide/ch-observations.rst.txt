@@ -161,16 +161,26 @@ segments. :ned:`MarineBulkObservationSink` needs both segments and a
 valid checksum before the deadline.
 
 Run each configuration with ``-f bulk-observatory.ini`` and run number 0.
-The ship reports ``completedSuccess = 2`` in all three runs. Look at
-``shore.app[0]`` to distinguish the outcomes.
+The ship reports ``completedSuccess = 2`` in all three runs, yet shore
+outcomes diverge completely—showing why sender success cannot stand in
+for end-to-end delivery:
 
-* In ``BulkTer``, ``completedObjects = 1`` and ``completedObjectBytes = 320``.
-* In ``BulkTerShoreExpiry``, the sink's 12 s age limit expires the
-  incomplete object. The sink records ``expiredObjects = 1`` and
-  ``expiredSegments = 1``.
-* In ``BulkTerUnboundShorePort``, the bridge sends to UDP port 3001,
-  where no application is listening. The sink records neither a
-  completion nor an expiry.
+.. list-table:: Same sender count, three different shore outcomes (``bulk-observatory.ini``)
+   :header-rows: 1
+   :widths: 28 18 54
+
+   * - Configuration
+     - Ship ``completedSuccess``
+     - Outcome at ``shore.app[0]``
+   * - ``BulkTer``
+     - 2
+     - ``completedObjects = 1``, ``completedObjectBytes = 320`` (complete object)
+   * - ``BulkTerShoreExpiry``
+     - 2
+     - ``expiredObjects = 1``, ``expiredSegments = 1`` (12 s age limit exceeded)
+   * - ``BulkTerUnboundShorePort``
+     - 2
+     - Neither completion nor expiry (bridge sent to unbound UDP port 3001)
 
 Which record goes next, and which link carries it?
 --------------------------------------------------

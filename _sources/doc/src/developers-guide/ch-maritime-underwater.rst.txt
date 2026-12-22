@@ -175,10 +175,20 @@ Trace an estimate to a waypoint decision
 ----------------------------------------
 
 Start with :ref:`the two waypoint runs <ug:underwater:guidance>`.
-In ``InformationWaypoint``, one position update can change the next
-movement command and the next acoustic exchange. To change one decision,
-first identify which listener owns it. The files below are in
-``src/ardora/applications/ranging/exchange``.
+In ``InformationWaypoint``, one position update drives two independent
+decisions at once: where the vehicle moves next, and which acoustic anchor it
+polls next. Before editing either policy, trace which module owns each signal
+in ``src/ardora/applications/ranging/exchange``.
+
+.. figure:: maritime/fusion-guidance-loop.svg
+   :width: 100%
+   :align: center
+   :alt: Closed-loop diagram from UnderwaterNavigationSensor through UnderwaterPositionFusion into UnderwaterWaypointController and SyntheticRangingEndpoint, with the worked 12.75 s waypoint acceptance check.
+
+   Closed-loop signal flow in ``InformationWaypoint``. The fusion filter always
+   subscribes to :ned:`UnderwaterNavigationSensor` rather than directly to
+   :ned:`SyntheticRangingEndpoint` so synthetic sensor errors are never
+   bypassed.
 
 1. **Sample.** In ``UnderwaterSensorFusion.cc``,
    :ned:`UnderwaterNavigationSensor` reads simulated motion and emits

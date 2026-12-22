@@ -105,10 +105,20 @@ Preview a service decision before removing a record
 ---------------------------------------------------
 
 Suppose the service timer fires with a record due to expire in 2 s.
-The satellite link is ready, but the predicted transfer takes 3 s.
+The satellite link is ready, but its predicted transfer takes 3 s.
 The link passes the readiness check and fails the deadline check.
-Removing the record as soon as the link became ready would prevent
-another service from delivering it in time.
+If the gateway popped the record the moment the link looked ready, no faster
+link could rescue it—the record would be lost prematurely.
+
+.. figure:: maritime/bearer-preview-commit.svg
+   :width: 100%
+   :align: center
+   :alt: Top panel shows the four-step preview-then-commit pipeline in MarineMultiBearerGateway. Bottom panel contrasts observation expiry at 10.000 s against a 4,999 ms BPv7 bundle lifetime.
+
+   Top: ``previewExactService()`` leaves the queued entry untouched until a
+   timely bearer wins ``selectBearer()``. Bottom: subtracting 1 ms in
+   ``computeDtnLifetimeMillis()`` aligns BPv7's strict whole-millisecond expiry
+   rule with the observation's deadline.
 
 :ned:`MarineObservationGateway` tracks queue limits, expiry and pacing.
 Its timer must wake at expiry even if all links stay closed.

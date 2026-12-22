@@ -13,11 +13,21 @@ Find these events in the log.
 3. At **121.749167 s**, the shore radio finishes transmitting.
 4. At **121.749171 s**, ``ship[0].app`` logs ``Received Message 8``.
 
-Most of the wait came before transmission. The burst itself took
-about 96 ms. Only a few microseconds separated the end of transmission
-from reception at the ship. To change the payload, follow the
-application code below. To change that initial wait, inspect the
-station's slot choices.
+Most of the wait came before transmission: 653.3 ms waiting for the shore
+FATDMA slot, 95.8 ms for the radio burst itself, and only 4 µs of RF
+propagation to the ship. Notice that local success (event 2) fires when the
+radio *starts* transmitting—nearly 96 ms before the ship can decode the
+payload. To change the payload, follow the application code below. To change
+that initial wait, inspect the station's slot choices.
+
+.. figure:: maritime/radio-architecture.svg
+   :width: 100%
+   :align: center
+   :alt: Top panel maps AIS, ASM, and VDE applications through typed sockets, MACs, the VdesTransmissionCoordinator priority gate, and radio ports. Bottom panel plots the four BinaryBroadcastFatdma events from 121.000 s to 121.749171 s.
+
+   Module boundaries inside an AIS/VDES station (top) and the worked four-event
+   timeline of ``BinaryBroadcastFatdma`` (bottom). Keep local request
+   completion separate from remote application receipt.
 
 How the station builds and schedules reports
 --------------------------------------------
@@ -178,6 +188,18 @@ for noise integrated over the listening band. Changing the bandwidth changes
 the integrated background even with a fixed spectral density. On satellite
 paths check the prescribed :ned:`VdesSatelliteTrajectory` and the visibility and
 range calculation in :ned:`VdeSatellitePathLoss` before changing the decoder.
+
+.. tip:: Key socket and coordinator invariants
+
+   * **Borrowed references:** ``broadcastReceived(message, frequency)`` passes
+     a message owned by the socket during ``processMessage()``. Copy any fields
+     you need before returning.
+   * **Probing never reserves:** Calling
+     ``VdesTransmissionCoordinator::canAccess()`` inspects availability without
+     locking the front end; only ``admit()`` commits the radio.
+   * **Antenna versus navigation mobility:** All radio chains inherit the mast
+     mobility provider for RF geometry, while :ned:`AisReporting` keeps reading
+     vessel position and motion from navigation mobility.
 
 For a scheduling change start with ``M20922VdesTerSatelliteSharing.test`` in
 ``tests/protocol/vdes``. In the shared-channel showcase, record the satellite

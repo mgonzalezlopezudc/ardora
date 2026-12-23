@@ -46,6 +46,11 @@ for (auto pair : board->pairs) {
         for (auto offset : {120, 211, 719})
             requireBulletin(custom->at(first + offset).function == F::GUARD &&
                 custom->at(first + offset).length == 1, "Missing changeover slot");
+        // A Link ID 20 burst can start anywhere in the 177-slot RAC
+        // only if all five slots fit. Slot 719 belongs to the guard.
+        for (int offset = 541; offset <= 719; ++offset)
+            requireBulletin(custom->fits(first + offset, 5, F::RAC) == (offset >= 542 && offset <= 714),
+                "Incorrect five-slot access across a guard or a channel boundary");
         requireBulletin(custom->at(first + 119).function == F::DSCH && custom->at(first + 121).function == F::DC &&
             custom->at(first + 210).function == F::DC && custom->at(first + 212).function == F::ASC &&
             custom->at(first + 542).function == F::RAC && custom->at(first + 542).length == 177 &&

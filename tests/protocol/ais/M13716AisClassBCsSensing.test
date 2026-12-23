@@ -5,7 +5,7 @@ The interferer stops before each carrier-sense decision and before the next nomi
 Runs 2–7 change the vessel dimensions and observe unscheduled Message 24B
 on a clear channel, after brief interference and with all ten candidates busy.
 
-%extraargs: -r 0..26
+%extraargs: -r 0..28
 
 %includes:
 #include "AisCheck.h"
@@ -55,7 +55,9 @@ class Observer : public GmskObservationProbe
         station("monitor")->subscribe(registerSignal("receptionStarted"), this);
         pulse = new cMessage("short RF burst");
         scenario = par("scenario").intValue();
-        if (scenario == SCHEDULED)
+        if (par("busyPrefix").intValue() < -1)
+            scheduleAt(aisBitTime(2150 * AIS_BITS_PER_SLOT), pulse);
+        else if (scenario == SCHEDULED)
             scheduleAt(pulseTime(), pulse);
         else {
             update = new cMessage("change vessel dimensions");
@@ -100,6 +102,27 @@ class Observer : public GmskObservationProbe
             return;
         }
         const int prefix = par("busyPrefix").intValue();
+        if (prefix < -1) {
+            // Reserve the first seeded candidate, or one slot outside the
+            // selection interval. Leave the channel silent during sensing.
+            auto report = makeShared<AisDataLinkManagement>();
+            report->setMmsi(250000009);
+            report->setChunkLength(b(72));
+            report->setReservationsArraySize(1);
+            AisReservation entry;
+            entry.offset = (prefix == -2 ? 2268 : 2664) - 2150;
+            entry.slotCount = 1;
+            entry.timeoutMinutes = 1;
+            report->setReservations(0, entry);
+            auto packet = new Packet("Silent reservation", encodeAisFrame(report));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
+            auto band = packet->addTag<SignalBandReq>();
+            band->setCenterFrequency(Hz(AIS1));
+            band->setBandwidth(Hz(25000));
+            packet->addTag<SignalPowerReq>()->setPower(W(2));
+            sendDirect(packet, getParentModule()->getSubmodule("emitter")->getSubmodule("radio")->gate("transmitIn"));
+            return;
+        }
         if (prefix >= 0 && busy >= prefix)
             return;
         auto packet = new Packet("sensing energy", makeShared<BitsChunk>(std::vector<bool>(5)));
@@ -163,6 +186,19 @@ class Observer : public GmskObservationProbe
             return;
         }
         const int prefix = par("busyPrefix").intValue();
+        if (prefix < -1) {
+            const auto orders = select("ship", false, 20, 20);
+            const auto received = select("monitor", false, 18, 18);
+            AIS_CHECK(orders.size() == 1 && orders.front().frequency == AIS1 && orders.front().frameEnd < SimTime(60));
+            const auto order = dynamicPtrCast<const AisDataLinkManagement>(orders.front().report);
+            AIS_CHECK(order && order->getReservationsArraySize() == 1 && order->getReservations(0).offset == (prefix == -2 ? 118 : 514));
+            AIS_CHECK(busy == 0 && !tx.empty() && !received.empty() && received.front().report->getMmsi() == 244001001);
+            const auto slot = int64_t(tx.front().time.dbl() * 37.5);
+            AIS_CHECK(slot >= 2250 && slot < 2625 && (slot == 2268) == (prefix == -3));
+            AIS_CHECK(tx.front().frequency == AIS1 && received.front().frequency == AIS1 &&
+                received.front().frameStart >= tx.front().time && received.front().frameStart < tx.front().time + SimTime(1, SIMTIME_MS));
+            return;
+        }
         if (prefix >= 0) {
             AIS_CHECK(busy == prefix);
             std::ofstream row("sensing.txt", std::ios::app);
@@ -306,15 +342,15 @@ network AisSensingTest
 
 [General]
 network = AisSensingTest
-*.observer.scenario = ${case=0,0,1,1,2,2,3,3,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
-*.observer.busyPrefix = ${prefix=10,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1,2,3,4,5,6,7,8,9 ! case}
-*.observer.pulseOffset = ${offset=0,0,0,0,0,0,0,0,-6,-4,18,20,0,-833,833,-1979,1979,0,0,0,0,0,0,0,0,0,0 ! case}
+*.observer.scenario = ${case=0,0,1,1,2,2,3,3,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
+*.observer.busyPrefix = ${prefix=10,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1,2,3,4,5,6,7,8,9,-2,-3 ! case}
+*.observer.pulseOffset = ${offset=0,0,0,0,0,0,0,0,-6,-4,18,20,0,-833,833,-1979,1979,0,0,0,0,0,0,0,0,0,0,0,0 ! case}
 sim-time-limit = ${case} == 0 ? 252s : ${updateTime} == 178 ? 210s : 175s
-*.observer.updateTime = ${updateTime=132,132,132,132,132,132,132,132,132,132,132,132,178,132,132,132,132,132,132,132,132,132,132,132,132,132,132 ! case}
+*.observer.updateTime = ${updateTime=132,132,132,132,132,132,132,132,132,132,132,132,178,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132 ! case}
 cmdenv-event-banners = false
 seed-set = 0
 num-rngs = 5
-*.ship.radio.receptionModel = ${mode="threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold" ! case}
+*.ship.radio.receptionModel = ${mode="threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold" ! case}
 *.monitor.radio.receptionModel = ${mode}
 *.ship.radio.receiver[*].receiver.typename = "ObservedAisReceiver"
 *.monitor.radio.receiver[*].receiver.typename = "ObservedAisReceiver"
@@ -333,7 +369,7 @@ num-rngs = 5
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 27, successful 27
+Run statistics: total 29, successful 29
 
 %postrun-command: python3 check.py
 

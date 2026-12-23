@@ -1,7 +1,10 @@
 %description:
 Compare Class A and Class B SO single-slot Message 8 access when the fourth candidate is free, reusable, unavailable, distance-classified free, or lost after initialization.
 
-%extraargs: -r 0..14
+Runs 15 and 19 isolate the open addressed reuse finding. Run each
+separately with audit/conformance-current/check-a23.
+
+%extraargs: -r 0..14,16..18,20..22
 
 %includes:
 #include "AisCheck.h"
@@ -218,6 +221,8 @@ class Observer : public inet::aistest::ObservationProbe
             const auto state = report->getCommunicationState();
             AIS_CHECK(reception.frequency == ais1 && slotAt(reception.frameStart) == announcement.at);
             AIS_CHECK(report->getMmsi() == mmsiFor(announcement.position));
+            if (announcement.position == NEAR)
+                AIS_CHECK(report->getLatitude() == 31300000 && report->getLongitude() == 2700000);
             if (announcement.position == DISTANT)
                 AIS_CHECK(report->getLatitude() == 32600000 && report->getLongitude() == 2700000);
             AIS_CHECK(announcement.at + (state >> 4) == unsigned(announcement.target));
@@ -250,6 +255,11 @@ class Observer : public inet::aistest::ObservationProbe
             expected.emplace(4954, 0);
         else if (variation == REUSE && !classB)
             expected.emplace(4954, 2);
+        // M.1371-6 A2-3.3.1.2 recommends free slots for Class B SO
+        // Messages 6, 8, 12 and 14. Three free slots remain in this case.
+        if (classB && variation == REUSE && !rfSlots.empty() && rfSlots.front() == 4954)
+            throw cRuntimeError("Class B SO Message %d used externally allocated slot 4954 with free slots 4951-4953",
+                int(par("messageId").intValue()));
         AIS_CHECK(evaluations.front().priorities == expected);
 
         if (variation == LOSS) {
@@ -257,10 +267,13 @@ class Observer : public inet::aistest::ObservationProbe
             expected = {{4953, 0}, {4955, 0}};
             if (!classB)
                 expected.emplace(4956, 2);
-            AIS_CHECK(evaluations.size() == 2 && evaluations.back().first == 4952 && evaluations.back().last == 5099);
-            AIS_CHECK(evaluations.back().priorities == expected);
+            if (par("messageId").intValue() == 8) {
+                AIS_CHECK(evaluations.size() == 2 && evaluations.back().first == 4952 && evaluations.back().last == 5099);
+                AIS_CHECK(evaluations.back().priorities == expected);
+            }
         }
-        const bool refused = variation == EXHAUSTED || variation == UNAVAILABLE || (variation == REUSE && classB);
+        const bool refused = variation == EXHAUSTED ||
+            (par("messageId").intValue() == 8 && (variation == UNAVAILABLE || (variation == REUSE && classB)));
         AIS_CHECK(application->outcome == (refused ? AIS_NO_ACCESS : par("messageId").intValue() == 8 ? AIS_SUCCESS : AIS_EXPIRED));
         AIS_CHECK(rfSlots.size() == (refused ? 0 : 1));
         if (!refused) {
@@ -332,9 +345,9 @@ sim-time-limit = 285s
 cmdenv-express-mode = true
 cmdenv-log-finalization = true
 seed-set = 5
-*.vessel.profile = "${profile=classA,classA,classA,classA,classA,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo}"
-*.observer.variation = ${variation=0,1,2,3,4,0,1,2,3,4,5,0,5,0,5 ! profile}
-*.observer.messageId = ${messageId=8,8,8,8,8,8,8,8,8,8,8,6,6,12,12 ! profile}
+*.vessel.profile = "${profile=classA,classA,classA,classA,classA,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo}"
+*.observer.variation = ${variation=0,1,2,3,4,0,1,2,3,4,5,0,5,0,5,1,2,3,4,1,2,3,4 ! profile}
+*.observer.messageId = ${messageId=8,8,8,8,8,8,8,8,8,8,8,6,6,12,12,6,6,6,6,12,12,12,12 ! profile}
 *.vessel.app.messageId = ${messageId}
 *.vessel.app.typename = "AccessApp"
 *.vessel.reporting.navigationStatus = 5
@@ -345,3 +358,6 @@ seed-set = 5
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 21, successful 21

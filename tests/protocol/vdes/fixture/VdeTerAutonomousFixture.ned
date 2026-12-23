@@ -29,6 +29,7 @@ simple VdeTerAutonomousProbe
 network VdeTerAutonomousFixture
 {
     parameters:
+        bool boundaryReuse = default(false);
         bool controlled = default(false);
         bool duplex = default(false);
         int bulletinMinutes = default(1);

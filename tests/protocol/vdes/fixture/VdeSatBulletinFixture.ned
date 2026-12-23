@@ -1,4 +1,6 @@
 import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import inet.queueing.sink.PassivePacketSink;
 import ardora.node.vdes.VdesSatellite;
 import ardora.node.vdes.VdesVessel;
 import ardora.node.vdes.VdesShoreStation;
@@ -29,6 +31,8 @@ network VdeSatBulletinFixture
         bool fourRadios = default(false);
         bool terrestrial = default(false);
         int extraVessels = default(0);
+        bool monitorTer = default(false);
+        double monitorFrequency @unit(Hz) = default(161837500Hz);
         bool sharing = default(false);
         int shoreCount = default(0);
         double altitude @unit(m) = default(600000m);
@@ -93,17 +97,34 @@ network VdeSatBulletinFixture
             mobilityModule = "^.^.^.satellite.mobility";
         }
         third: VdeSatRadioPort if fourRadios {
+            transmitter.transmitter.satelliteSpreadingCode = 0;
             satellite = true;
             listen = false;
             radioMediumModule = "^.^.radioMedium";
             mobilityModule = "^.^.^.satellite.mobility";
         }
         fourth: VdeSatRadioPort if fourRadios {
+            transmitter.transmitter.satelliteSpreadingCode = 1;
             satellite = true;
             listen = false;
             radioMediumModule = "^.^.radioMedium";
             mobilityModule = "^.^.^.satellite.mobility";
         }
+        monitorSite: StationaryMobility if monitorTer {
+            subjectModule = "";
+            initialX = 6378137m;
+            initialY = 1000m;
+            initialZ = 0m;
+        }
+        monitorRadio: VdesRadio if monitorTer {
+            initialRadioMode = "receiver";
+            antenna.mobilityModule = "^.^.monitorSite";
+            receiver.energyDetection = -109dBm;
+            receiver.analogModel.defaultCenterFrequency = parent.monitorFrequency;
+            receiver.analogModel.defaultBandwidth = 100kHz;
+            receiver.analogModel.defaultSensitivity = -109dBm;
+        }
+        monitorSink: PassivePacketSink if monitorTer;
         terrestrialRadio: VdesRadio if sharing {
             initialRadioMode = "transmitter";
             antenna.mobilityModule = "^.^.vessel.mobility";
@@ -119,5 +140,6 @@ network VdeSatBulletinFixture
         probe.interfering --> downlink.transmitIn;
         probe.third --> third.transmitIn if fourRadios;
         probe.fourth --> fourth.transmitIn if fourRadios;
+        monitorRadio.upperLayerOut --> monitorSink.in if monitorTer;
         probe.terrestrialOut --> terrestrialRadio.upperLayerIn if sharing;
 }

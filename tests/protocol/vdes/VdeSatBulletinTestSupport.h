@@ -45,10 +45,10 @@ struct RacDrawObservation {
     int index = -1;
 };
 
-inline VdeSatBulletin makeBulletin(int version, int start, int lifetime)
+inline VdeSatBulletin makeBulletin(int version, int start, int lifetime, int satelliteId = 1)
 {
     auto value = makeShared<VdeSatSbbStart>();
-    value->setSatelliteId(1);
+    value->setSatelliteId(satelliteId);
     value->setPrimaryNetworkId(2);
     value->setRoamingNetworkId(3);
     value->setVersion(version);
@@ -172,8 +172,12 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     std::vector<simtime_t> sharedAcks;
     std::vector<simtime_t> shortReplyEnds;
     std::vector<simtime_t> sharedData;
+    std::vector<simtime_t> receivedTer;
     std::vector<intval_t> acquisitions;
     std::map<int, std::set<int>> trainingSources;
+    std::map<std::vector<uint8_t>, int> trainingBlocks;
+    simtime_t lastQueryEnd;
+    std::map<int, std::set<int>> decodedTraining;
     std::vector<std::vector<uint8_t>> sharedFrames;
     int pagingQueriesChecked = 0;
     int pagingResponsesChecked = 0;
@@ -397,7 +401,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
 
     int rolloverRenewal() const
     {
-        constexpr std::array<int, 7> subframes{7, 7, 6, 12, 13, 7, 8};
+        constexpr std::array<int, 10> subframes{7, 7, 6, 12, 13, 7, 8, 9, 10, 11};
         return subframes.at(variant);
     }
 
@@ -958,6 +962,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         else if (scenario == "shared" || scenario == "sharedInterference" || scenario == "sharedOutside") {
             const auto outside = scenario == "sharedOutside";
             const auto interference = scenario == "sharedInterference";
+            if (interference)
+                getParentModule()->getSubmodule("monitorRadio")->subscribe("packetSentToUpper", this);
             const bool duplex = variant >= 11;
             const auto up = outside || (variant >= 5 && !duplex);
             const auto destination = up ? 10 : shipId;
@@ -1128,6 +1134,11 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     if (interference) {
                         const auto ack = std::find_if(uplinks.begin(), uplinks.end(), [](const auto& tx) { return tx.type == 29; });
                         const int expected = variant == 0 ? 2 : 1;
+                        if (receivedTer.size() != 89)
+                            throw cRuntimeError("Terrestrial monitor received %zu frames for variant %d", receivedTer.size(), variant);
+                        for (size_t i = 0; i < receivedTer.size(); ++i)
+                            requireBulletin(receivedTer[i] > terrestrial.at(i) && receivedTer[i] < terrestrial.at(i) + SimTime(2) / 75,
+                                "Terrestrial reception outside the corresponding slot");
                         requireBulletin(terrestrial.size() == 89 && sharedFrames.size() == expected &&
                             terrestrial.front() == sharedData.front() + SimTime(3, SIMTIME_MS) &&
                             terrestrial.back() < sharedData.front() + SimTime(2392, SIMTIME_MS) &&
@@ -1456,33 +1467,43 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         if (scenario == "training") {
             auto receiver = ship->getSubmodule("satRadio")->getSubmodule("receiver");
             receiver->subscribe("bulletinCodes", this);
+            if (variant >= 3)
+                receiver->subscribe("packetSentToUpper", this);
             const auto first = makeBulletin(1, 0, 5).encode().front();
-            const auto second = makeBulletin(2, 0, 5).encode().front();
+            const auto second = makeBulletin(2, 0, 5, 2).encode().front();
             at(SimTime(1), [=] { transmit(first, 32); });
             at(SimTime(2), [=] { transmit(second, 32, "interfering"); });
             at(SimTime(3), [=] {
                 transmit(first, 32);
                 transmit(second, 32, "interfering");
             });
-            if (variant == 3) {
-                const auto third = makeBulletin(3, 0, 5).encode().front();
-                const auto fourth = makeBulletin(4, 0, 5).encode().front();
+            if (variant >= 3) {
+                const auto third = makeBulletin(3, 0, 5, 3).encode().front();
+                const auto fourth = makeBulletin(4, 0, 5, 4).encode().front();
                 at(SimTime(4), [=] { transmit(third, 32, "third"); });
                 at(SimTime(5), [=] { transmit(fourth, 32, "fourth"); });
-                at(SimTime(6), [=] {
-                    transmit(first, 32);
-                    transmit(second, 32, "interfering");
-                    transmit(third, 32, "third");
-                    transmit(fourth, 32, "fourth");
-                });
+                // Keep the four 390 ms bursts overlapping, with distinct start times in the last run.
+                const auto step = SimTime(variant == 4 ? 1 : 0, SIMTIME_MS);
+                at(SimTime(6), [=] { transmit(first, 32); });
+                at(SimTime(6) + step, [=] { transmit(second, 32, "interfering"); });
+                at(SimTime(6) + 2 * step, [=] { transmit(third, 32, "third"); });
+                at(SimTime(6) + 3 * step, [=] { transmit(fourth, 32, "fourth"); });
                 at(SimTime(7), [this] {
-                    // With identical delays, each reused code is observable
-                    // only once. Count physical transmitters independently.
-                    requireBulletin(trainingSources.size() == 6 && trainingSources.at(6).size() == 4 &&
-                        acquisitions == std::vector<intval_t>{1, 2, 3, 1, 2, 3}, "Four-radio training comparison failed");
+                    std::set<int> isolated;
+                    for (int t : {1, 2, 4, 5}) {
+                        requireBulletin(trainingSources.at(t).size() == 1, "Missing isolated radio control");
+                        isolated.insert(*trainingSources.at(t).begin());
+                    }
+                    requireBulletin(trainingSources.size() == 6 && isolated.size() == 4 && trainingSources.at(6) == isolated &&
+                        trainingSources.at(3) == std::set<int>{*trainingSources.at(1).begin(), *trainingSources.at(2).begin()},
+                        "Unexpected training radio identities");
+                    requireBulletin(trainingBlocks.size() == 4, "Expected four distinct bulletin blocks");
                     for (int t : {1, 2, 4, 5})
-                        requireBulletin(trainingSources.at(t).size() == 1 &&
-                            trainingSources.at(6).count(*trainingSources.at(t).begin()), "Missing isolated radio control");
+                        requireBulletin(decodedTraining[t] == trainingSources.at(t), "Missing isolated bulletin at the ship");
+                    // Report overlap separately. The acquisition mask identifies codes, not decoded payloads.
+                    EV_INFO << "Decoded overlapping bulletins: " << decodedTraining[3].size() << "/2 and "
+                            << decodedTraining[6].size() << "/4\n";
+                    requireBulletin(acquisitions == std::vector<intval_t>{1, 2, 3, 1, 2, 3}, "Four-radio training comparison failed");
                     EV_INFO << "Satellite training passed\n";
                 });
                 return;
@@ -1576,15 +1597,32 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     virtual void receiveSignal(cComponent *, simsignal_t signal, intval_t value, cObject *) override
     {
         if (signal == registerSignal("bulletinCodes")) {
-            const auto sent = SimTime(1 + int(acquisitions.size()));
+            const auto sent = SimTime(1 + std::min(5, int(acquisitions.size())));
             requireBulletin(simTime() > sent + SimTime(390, SIMTIME_MS) && simTime() < sent + SimTime(400, SIMTIME_MS),
                 "Acquisition did not coincide with the end of the received Link ID 32 burst");
             acquisitions.push_back(value);
         }
     }
 
-    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
     {
+        if (signal == registerSignal("packetSentToUpper")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            if (scenario == "training" && !packet->hasBitError()) {
+                const auto block = packet->peekDataAsBytes()->getBytes();
+                const int second = simTime().inUnit(SIMTIME_S);
+                requireBulletin(trainingBlocks.count(block) && trainingSources.at(second).count(trainingBlocks.at(block)),
+                    "Received a training block from the wrong transmitter");
+                requireBulletin(decodedTraining[second].insert(trainingBlocks.at(block)).second, "Duplicate training block");
+            }
+            if (packet->isName("Scripted TER shared-band burst") && !packet->hasBitError()) {
+                const auto frame = dynamicPtrCast<const VdeTerAcknowledgment>(decodeVdeTerFrame(*packet));
+                requireBulletin(frame && frame->getSourceId() == 244000005 && frame->getDestinationId() == 244001009,
+                    "Unexpected terrestrial acknowledgment at the monitor");
+                receivedTer.push_back(simTime());
+            }
+            return;
+        }
         Enter_Method_Silent();
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto packet = tx->getPacket();
@@ -1606,9 +1644,15 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         if (const auto downlink = decodeVdeSatFrame(downlinkMode, *packet)) {
             requireBulletin(band->getCenterFrequency() == Hz(downlinkMode == 28 ? 161837500 : 161912500) &&
                 band->getBandwidth() == Hz(downlinkMode == 28 ? 100000 : 50000), "Satellite downlink used the wrong signaling band");
-            if (scenario == "training" && variant == 3) {
+            if (scenario == "training" && variant >= 3) {
                 const int second = tx->getStartTime().inUnit(SIMTIME_S);
-                requireBulletin(tx->getStartTime() == SimTime(second) && downlinkMode == 32 &&
+                const auto bytes = packet->peekDataAsBytes()->getBytes();
+                if (second == 3 || second == 6)
+                    requireBulletin(trainingBlocks.at(bytes) == tx->getTransmitterRadioId(), "Changed training source or block");
+                else
+                    requireBulletin(trainingBlocks.emplace(bytes, tx->getTransmitterRadioId()).second, "Repeated isolated training block");
+                requireBulletin(tx->getStartTime() == SimTime(second) +
+                    SimTime(variant == 4 && second == 6 ? int(trainingSources[second].size()) : 0, SIMTIME_MS) && downlinkMode == 32 &&
                     trainingSources[second].insert(tx->getTransmitterRadioId()).second, "Unexpected training transmitter");
             }
             if (scenario == "version")
@@ -1630,6 +1674,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     const std::vector<uint8_t> header{11, 0, 32, 0x0e, 0x8b, 0x28, 0xe9};
                     requireBulletin(bytes.size() == 39 && std::equal(header.begin(), header.end(), bytes.begin()) &&
                         std::all_of(bytes.begin() + 7, bytes.begin() + 35, [](uint8_t b) { return b == 0; }), "Paging query targeted the wrong terminal");
+                    lastQueryEnd = tx->getEndTime();
                     pagingQueriesChecked++;
                 }
             }
@@ -1701,9 +1746,13 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                         (uplinkMode == 20 || (scenario == "version" && variant >= 3 && decoded->getMessageType() == 23 && uplinkMode == 21)),
                         "Unassigned uplink or response missed RAC or crossed its final guard");
                     if (decoded->getMessageType() == 21) {
-                        if (scenario == "paging")
-                            requireBulletin(pagingQueriesChecked == pagingResponsesChecked + 1,
-                                "Paging response without a distinct preceding query");
+                        if (scenario == "paging") {
+                            const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
+                            requireBulletin(radio && radio->getParentModule() == getParentModule()->getSubmodule("vessel")->getSubmodule("satRadio") &&
+                                pagingQueriesChecked == pagingResponsesChecked + 1 &&
+                                tx->getStartTime() >= lastQueryEnd + SimTime(600000. / 299792458),
+                                "Response from a non-target radio or before the paging query arrived");
+                        }
                         const auto bytes = packet->peekDataAsBytes()->getBytes();
                         const std::vector<uint8_t> header{21, 0x0e, 0x8b, 0x28, 0xe9, 0x20};
                         requireBulletin(bytes.size() == 12 && std::equal(header.begin(), header.end(), bytes.begin()),
@@ -1738,11 +1787,18 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     const auto range = arrival->getStartPosition().distance(tx->getStartPosition());
                     requireBulletin(std::abs((arrival->getStartTime() - tx->getStartTime()).dbl() - range / 299792458) < 1e-10,
                         "Pair-C acknowledgment arrival did not follow one-way propagation");
+                    if (scenario == "sharedInterference") {
+                        const auto ack = staticPtrCast<const VdeSatDownlinkAck>(decoded);
+                        const auto bytes = packet->peekDataAsBytes()->getBytes();
+                        const uint8_t expected = variant == 0 && sharedAcks.empty() ? 0xff : 0xfe;
+                        requireBulletin(ack->getShipId() == shipId && ack->getSatelliteId() == 1 && bytes.size() == 12 &&
+                            bytes[9] == expected && ack->getLoss(2) == expected, "Incorrect shared-band ACK endpoint or current loss mask");
+                    }
                     sharedAcks.push_back(tx->getStartTime());
                 }
                 intercept(*tx, decoded, true);
             }
-            if (par("scenario").stdstringValue() == "guard") {
+            if (scenario == "guard") {
                 const VdesSlotClock clock;
                 const auto start = clock.slotAt(tx->getStartTime());
                 const auto arrival = medium->getArrival(satelliteReceiver, tx);

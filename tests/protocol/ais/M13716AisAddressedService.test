@@ -2,7 +2,7 @@
 Exercise addressed binary and safety delivery, incorrect acknowledgement sequences,
 retransmission timing, retry exhaustion, and the Class B SO exception over AIS radios.
 
-%extraargs: -r 0..13
+%extraargs: -r 0..15
 
 %includes:
 #include "AisCheck.h"
@@ -39,11 +39,16 @@ class Sender : public cSimpleModule, public AisSocket::Callback
     void socketBound(AisServiceResult result) override
     {
         AIS_CHECK(result == AIS_SUCCESS);
+        submit(par("sequential").boolValue() ? 1 : 2);
+    }
+
+    void submit(int sequence)
+    {
         const auto destination = par("automatic").boolValue() ? 244001003 : 244001002;
         if (par("binary").boolValue())
-            requestId = socket.addressedBinary(destination, 2, 1, 0, {0xa5});
+            requestId = socket.addressedBinary(destination, sequence, 1, 0, {0xa5});
         else
-            requestId = socket.addressedSafety(destination, 2, "TEST");
+            requestId = socket.addressedSafety(destination, sequence, "TEST");
     }
     void socketClosed() override {}
     void broadcastCompleted(uint64_t, AisServiceResult) override {}
@@ -54,14 +59,20 @@ class Sender : public cSimpleModule, public AisSocket::Callback
         AIS_CHECK(result == (par("success").boolValue() ? AIS_SUCCESS : AIS_EXPIRED));
         completedAt = simTime();
         ++outcomes;
+        if (par("sequential").boolValue() && outcomes == 1) {
+            firstCompletedAt = simTime();
+            submit(2);
+            AIS_CHECK(requestId != id);
+        }
     }
 
     void finish() override
     {
-        AIS_CHECK(outcomes == 1);
+        AIS_CHECK(outcomes == (par("sequential").boolValue() ? 2 : 1));
     }
 
   public:
+    simtime_t firstCompletedAt;
     simtime_t completedAt;
     ~Sender() { cancelAndDelete(start); }
 };
@@ -89,6 +100,11 @@ class Observer : public inet::aistest::ObservationProbe
         const auto& event = observations.back();
         const auto message = dynamicPtrCast<const AisAddressedMessage>(event.report);
         if (!event.transmit && event.station == "peer" && message && message->getDestination() == 244001002) {
+            if (par("fault").intValue() == 4 && message->getSequence() == 1) {
+                channel = event.frequency == 161975000 ? 0 : 1;
+                scheduleAt(simTime() + SimTime(1), reply);
+                return;
+            }
             ++attempts;
             channel = event.frequency == 161975000 ? 0 : 1;
             if (attempts == 1 || (attempts == 2 && par("success").boolValue())) {
@@ -110,7 +126,7 @@ class Observer : public inet::aistest::ObservationProbe
         ack->setAcknowledgementsArraySize(1);
         AisAcknowledgedMessage entry;
         entry.destination = !correct && par("fault").intValue() == 2 ? 244001005 : 244001001;
-        entry.sequence = correct || par("fault").intValue() != 0 ? 2 : 1;
+        entry.sequence = correct || (par("fault").intValue() != 0 && par("fault").intValue() != 4) ? 2 : 1;
         ack->setAcknowledgements(0, entry);
         auto packet = new Packet("scripted acknowledgement", ack);
         packet->setKind(channel);
@@ -120,14 +136,31 @@ class Observer : public inet::aistest::ObservationProbe
     void verify() const override
     {
         const auto id = par("binary").boolValue() ? 6 : 12;
-        const auto tx = select("ship", true, id, id);
+        auto tx = select("ship", true, id, id);
         const bool automatic = par("automatic").boolValue();
         const bool noRetry = par("noRetry").boolValue();
         const bool success = par("success").boolValue();
         const size_t expected = automatic || noRetry ? 1 : success ? 2 : 4;
-        AIS_CHECK(tx.size() == expected);
-        const auto rx = select(automatic ? "automaticPeer" : "peer", false, id, id);
-        AIS_CHECK(rx.size() == expected);
+
+        auto rx = select(automatic ? "automaticPeer" : "peer", false, id, id);
+        auto acks = select("ship", false, id + 1, id + 1);
+        auto sender = check_and_cast<Sender *>(getParentModule()->getSubmodule("ship")->getSubmodule("app"));
+        if (par("fault").intValue() == 4) {
+            // Complete sequence 1, replay its ACK while sequence 2 is outstanding,
+            // then provide the matching ACK only after the retry.
+            AIS_CHECK(tx.size() == 3 && rx.size() == 3 && acks.size() == 3);
+            const auto prior = dynamicPtrCast<const AisAddressedMessage>(rx.front().report);
+            AIS_CHECK(prior && prior->getSequence() == 1 && !prior->getRetransmit());
+            AIS_CHECK(acks[0].frameStart > rx[0].frameEnd && acks[0].frameEnd <= sender->firstCompletedAt &&
+                sender->firstCompletedAt <= tx[1].time && acks[1].frameStart > rx[1].frameEnd && acks[1].frameEnd < tx[2].time);
+            const auto ack = dynamicPtrCast<const AisAcknowledgement>(acks[0].report);
+            AIS_CHECK(ack && ack->getMmsi() == 244001002 && ack->getAcknowledgementsArraySize() == 1 &&
+                ack->getAcknowledgements(0).destination == 244001001 && ack->getAcknowledgements(0).sequence == 1);
+            tx.erase(tx.begin());
+            rx.erase(rx.begin());
+            acks.erase(acks.begin());
+        }
+        AIS_CHECK(tx.size() == expected && rx.size() == expected);
         for (size_t i = 0; i < tx.size(); ++i) {
             auto addressed = dynamicPtrCast<const AisAddressedMessage>(rx[i].report);
             AIS_CHECK(addressed && addressed->getRetransmit() == (i > 0) && addressed->getSequence() == 2);
@@ -143,7 +176,6 @@ class Observer : public inet::aistest::ObservationProbe
             else
                 AIS_CHECK(std::string(staticPtrCast<const AisSafetyAddressed>(addressed)->getText()) == "TEST");
         }
-        auto acks = select("ship", false, id + 1, id + 1);
         if (par("fault").intValue() == 3) {
             AIS_CHECK(acks.size() == 2 && acks.front().time < SimTime(130));
             const auto stale = dynamicPtrCast<const AisAcknowledgement>(acks.front().report);
@@ -161,7 +193,6 @@ class Observer : public inet::aistest::ObservationProbe
         }
         const size_t expectedAcks = automatic || noRetry || !success || par("fault").intValue() == 3 ? 1 : 2;
         AIS_CHECK(acks.size() == expectedAcks);
-        auto sender = check_and_cast<Sender *>(getParentModule()->getSubmodule("ship")->getSubmodule("app"));
         if (success) {
             // Reporting and the app callback can run in either order at
             // the same simulation time. Compare against physical reception.
@@ -176,7 +207,7 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK(ack->getMmsi() == (automatic ? 244001003 : fault == 1 ? 244001004 : 244001002));
             AIS_CHECK(ack->getAcknowledgementsArraySize() == 1);
             AIS_CHECK(ack->getAcknowledgements(0).destination == (fault == 2 ? 244001005 : 244001001));
-            AIS_CHECK(ack->getAcknowledgements(0).sequence == (fault == 0 ? 1 : 2));
+            AIS_CHECK(ack->getAcknowledgements(0).sequence == (fault == 0 || fault == 4 ? 1 : 2));
             AIS_CHECK(acks[i].frequency == tx[par("fault").intValue() == 3 ? 1 : i].frequency);
         }
     }
@@ -204,6 +235,7 @@ simple Sender like IApp
 {
     parameters:
         bool binary;
+        bool sequential;
         bool success;
         bool automatic;
     gates:
@@ -273,13 +305,14 @@ cmdenv-event-banners = false
 *.automaticPeer.mobility.initialY = 0m
 *.ship.reporting.navigationStatus = 0
 *.ship.mobility.typename = "StationaryMobility"
-*.ship.profile = ${scenario="classA","classA","classA","classBSo","classA","classA","classA"}
+*.ship.profile = ${scenario="classA","classA","classA","classBSo","classA","classA","classA","classA"}
 *.ship.app.typename = "Sender"
-*.observer.fault = ${fault=0,0,0,0,1,2,3 ! scenario}
+*.observer.fault = ${fault=0,0,0,0,1,2,3,4 ! scenario}
 *.observer.binary = ${binary=true,false}
-*.observer.success = ${success=true,false,true,false,true,true,true ! scenario}
-*.observer.automatic = ${automatic=false,false,true,false,false,false,false ! scenario}
-*.observer.noRetry = ${noRetry=false,false,false,true,false,false,false ! scenario}
+*.observer.success = ${success=true,false,true,false,true,true,true,true ! scenario}
+*.observer.automatic = ${automatic=false,false,true,false,false,false,false,false ! scenario}
+*.observer.noRetry = ${noRetry=false,false,false,true,false,false,false,false ! scenario}
+*.ship.app.sequential = ${fault} == 4
 *.ship.app.binary = ${binary}
 *.ship.app.success = ${success}
 *.ship.app.automatic = ${automatic}
@@ -287,4 +320,4 @@ cmdenv-event-banners = false
 %contains: stdout
 AIS protocol observations passed
 %contains: stdout
-Run statistics: total 14, successful 14
+Run statistics: total 16, successful 16

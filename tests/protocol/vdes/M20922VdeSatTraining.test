@@ -1,6 +1,7 @@
 %description:
 Observe SS0 and SS1 acquisition at the ship radio with isolated and
-simultaneous pair A arrivals. Repeat with code reuse and a high threshold.
+simultaneous pair A arrivals. Repeat with code reuse and a high threshold. Check four isolated
+bulletins by payload before comparing aligned and staggered overlap.
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -8,7 +9,7 @@ simultaneous pair A arrivals. Repeat with code reuse and a high threshold.
 %activity:
 EV << "Satellite training fixture compiled\n";
 
-%extraargs: -r 0..3
+%extraargs: -r 0..4
 
 %inifile: omnetpp.ini
 [General]
@@ -17,11 +18,9 @@ ned-path = ../../fixture
 sim-time-limit = 8s
 cmdenv-event-banners = false
 *.scripted = true
-*.fourRadios = ${case} == 3
-*.third.transmitter.transmitter.satelliteSpreadingCode = 0
-*.fourth.transmitter.transmitter.satelliteSpreadingCode = 1
+*.fourRadios = ${case} >= 3
 *.probe.scenario = "training"
-*.probe.variant = ${case=0,1,2,3}
+*.probe.variant = ${case=0,1,2,3,4}
 *.downlink.transmitter.transmitter.satelliteSpreadingCode = ${case} == 1 ? 0 : 1
 *.vessel.satRadio.receiver.bulletinCorrelation = ${case} == 2 ? 0.9 : 0.45
 **.mobility.initFromDisplayString = false
@@ -30,4 +29,4 @@ cmdenv-event-banners = false
 Satellite training passed
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 5, successful 5

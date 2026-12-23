@@ -1,5 +1,6 @@
 %description:
 Check Hop Count and unsupported block deletion reports over independent UDP contacts.
+Cases 17–20 isolate the block reporting flag, local reporting switch and CRC corruption.
 Cases 12–16 vary private-extension processing flags and CRC with otherwise identical report-requesting subjects.
 
 %file: HopLimitProbe.cc
@@ -49,7 +50,16 @@ static std::vector<uint8_t> subject(int scenario, bool acceptable, uint64_t sequ
             "8618c002000241ab440c69a2f8",
             "8618c002100241ab4479623127",
             "8618c002040241ab44d2a660cb",
-            "8618c002100241ab4479623126"
+            "8618c002100241ab4479623126",
+            // Only the private block requests reception reporting. Compare the clear
+            // control, reporting enabled and disabled, then damage the clear control.
+            // Case 18 records current suppression as a local regression. RFC 9171
+            // section 5.6 step 4 recommends a reception report with reason 11.
+            // Update the counts and wire checks if the relay adopts that behavior.
+            "8618c002000241ab440c69a2f8",
+            "8618c002020241ab44e1f87899",
+            "8618c002020241ab44e1f87899",
+            "8618c002000241ab440c69a2f9"
         };
         const auto block = fromHex(blocks[scenario - 12]);
         wire.insert(wire.begin() + decoded.primaryEnd, block.begin(), block.end());
@@ -125,6 +135,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
     cMessage *snapshot = nullptr;
     bool checkedRecord = false;
 
+    bool forwardPrivate() const { return scenario == 13 || scenario == 14 || (scenario >= 17 && scenario <= 19); }
     bool expectsReport() const { return scenario == 0 || scenario == 6 || scenario == 8 || scenario == 9 || scenario == 12 || scenario == 15; }
 
     void initialize() override
@@ -150,7 +161,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
         if (msg == snapshot) {
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
             const bool retained = agent->getForwardingRecords().count({"dtn://sensor/", 1000, 0, std::nullopt});
-            if (retained != (scenario == 13 || scenario == 14))
+            if (retained != forwardPrivate())
                 throw cRuntimeError("Unexpected subject before contact in case %d", scenario);
             checkedRecord = true;
             return;
@@ -178,7 +189,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
             ++reports;
         }
         else if (auto delivery = dynamic_cast<BundleDelivery *>(msg)) {
-            if (!((role == 1 && scenario == 1) || (role == 2 && (scenario == 6 || scenario == 13 || scenario == 14))) ||
+            if (!((role == 1 && scenario == 1) || (role == 2 && (scenario == 6 || forwardPrivate()))) ||
                 delivery->getAduArraySize() != 1 || delivery->getAdu(0) != 0xaa)
                 throw cRuntimeError("Unexpected local bundle delivery");
             ++deliveries;
@@ -214,8 +225,9 @@ class HopLimitProbe : public cSimpleModule, public cListener
                                         static_cast<unsigned long long>(*decoded.statusReport->statusTimeMs) : 0ULL);
             ++reportSubmissions;
         }
-        else if (scenario == 13 || scenario == 14) {
-            const auto expected = fromHex(std::string("9f89071a000400440282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201692f2f73656e736f722f821903e8001907d044a1715582") +
+        else if (forwardPrivate()) {
+            const auto expected = scenario >= 17 ? subject(scenario, false) :
+                fromHex(std::string("9f89071a000400440282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201692f2f73656e736f722f821903e8001907d044a1715582") +
                 (scenario == 13 ? "8618c002000241ab440c69a2f8" : "") + "860101000241aa446c831d64ff");
             if (++dataSubmissions != 1 || simTime() != SimTime(800, SIMTIME_MS) || data != expected)
                 throw cRuntimeError("Unexpected extension retain/remove forwarding bytes");
@@ -228,10 +240,10 @@ class HopLimitProbe : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override
     {
-        if (role == 1 && ((snapshot && (!checkedRecord || observedIngress != 1)) || dataSubmissions != (scenario == 6 || scenario == 13 || scenario == 14)))
+        if (role == 1 && ((snapshot && (!checkedRecord || observedIngress != 1)) || dataSubmissions != (scenario == 6 || forwardPrivate())))
             throw cRuntimeError("Wrong private-extension ingress or data submission count");
         const int expectedReports = expectsReport() ? 1 : 0;
-        const int expectedDeliveries = (role == 1 && scenario == 1) || (role == 2 && (scenario == 6 || scenario == 13 || scenario == 14));
+        const int expectedDeliveries = (role == 1 && scenario == 1) || (role == 2 && (scenario == 6 || forwardPrivate()));
         if (reports != (role == 0 ? expectedReports : 0) ||
             reportSubmissions != (role == 1 ? expectedReports : 0) ||
             deliveries != expectedDeliveries)
@@ -344,7 +356,7 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[1].typename = "HopLimitSender"
 *.relay.app[0].typename = "HopLimitApp"
 *.receiver.app[0].typename = "HopLimitApp"
-**.app[*].scenario = ${case=0..16}
+**.app[*].scenario = ${case=0..20}
 *.sensor.app[0].role = 0
 *.relay.app[0].role = 1
 *.receiver.app[0].role = 2
@@ -369,15 +381,15 @@ output-scalar-file = "case-${case}.sca"
 *.relay.app[0].cla.pacingSeconds = "0.1"
 *.relay.app[0].agent.forwardHopCount = ${case} != 11
 *.relay.app[0].agent.enableDeletionReports = ${case} != 3
-*.relay.app[0].agent.enableReceptionReports = ${case} == 0
+*.relay.app[0].agent.enableReceptionReports = ${case} == 0 || ${case} == 17 || ${case} == 18 || ${case} == 20
 *.relay.app[0].agent.enableForwardingReports = ${case} == 0
 *.sensor.app[0].agent.enableDeletionReports = true
 *.relay.app[0].agent.maxHopLimitReportSubjects = ${case} == 7 ? 0 : ${case} == 8 ? 1 : 128
 seed-set = 0
 
-%extraargs: -r 0..16
+%extraargs: -r 0..20
 %contains: stdout
-Run statistics: total 17, successful 17
+Run statistics: total 21, successful 21
 %contains: case-0.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
 %contains: case-0.sca
@@ -405,3 +417,15 @@ scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
 %contains: case-16.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
+%contains: case-17.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent receptionReportsGenerated 0
+%contains: case-18.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent receptionReportsGenerated 0
+%contains: case-19.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent refused 0
+%contains: case-20.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent receptionReportsGenerated 0
+%contains: case-20.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
+%contains: case-20.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent refused 1

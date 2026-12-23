@@ -723,6 +723,9 @@ for (unsigned mask = 1; mask < 16; ++mask) {
         // This profile represents one assertion. A combined report must
         // never be silently reduced to the first or last true item.
         if (mask & (mask - 1)) {
+            const auto fragmentReport = statusVector(items, deletion, true);
+            if (fragmentReport.status != BundleDecodeStatus::UNSUPPORTED || fragmentReport.statusReport)
+                throw cRuntimeError("Partial combined fragment report for mask %u, timed %d", mask, timed);
             if (result.status != BundleDecodeStatus::UNSUPPORTED || result.statusReport)
                 throw cRuntimeError("Unexpected combined status disposition for mask %u, timed %d", mask, timed);
             continue;
@@ -744,11 +747,6 @@ if (unintelligible.statusReport || unintelligible.status == BundleDecodeStatus::
 const auto zeroTime = statusVector("8482f50081f481f481f4", false);
 if (zeroTime.status != BundleDecodeStatus::ACCEPTED || !zeroTime.statusReport || zeroTime.statusReport->statusTimeMs != 0)
     throw cRuntimeError("Explicit DTN time zero was lost");
-for (const auto items : {"8481f581f581f481f4", "8482f5190bb982f5190bba81f481f4"}) {
-    const auto combined = statusVector(items, false, true);
-    if (combined.status != BundleDecodeStatus::UNSUPPORTED || combined.statusReport)
-        throw cRuntimeError("Combined fragment report was reduced to a single assertion");
-}
 const struct { const char *label; const char *items; } invalidItems[] = {
     {"Only three status items", "8381f581f481f4"},
     {"Empty status item", "848081f481f481f4"},

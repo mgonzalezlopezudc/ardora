@@ -1,6 +1,8 @@
 %description:
 Follow finite MITDMA reservations over the actual ASM radio and verify the reassembled application bytes.
 
+%extraargs: -r 0..7
+
 %includes:
 #include "AsmMitdmaTestSupport.h"
 
@@ -15,7 +17,7 @@ ned-path = ../../fixture
 sim-time-limit = 115s
 cmdenv-event-banners = false
 seed-set = 0
-*.probe.scenario = ${variant=0..3} < 2 ? "chain" : "queued"
+*.probe.scenario = ${variant=0..7} < 2 ? "chain" : ${variant} < 4 ? "queued" : ${variant} < 6 ? "contested" : "opening"
 *.probe.coded = ${variant} % 2 == 1
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
@@ -26,9 +28,10 @@ seed-set = 0
 *.scriptedMobility.initialX = 100m
 *.scriptedMobility.initialY = 0m
 *.scriptedMobility.initialZ = 0m
+*.radioMedium.backgroundNoise.power = -118.94dBm
 
 %contains: stdout
 ASM MITDMA observations passed
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 8, successful 8

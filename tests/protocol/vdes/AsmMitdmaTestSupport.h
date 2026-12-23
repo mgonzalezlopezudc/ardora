@@ -40,6 +40,7 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
     std::array<Endpoint, 2> endpoints;
     std::vector<Burst> bursts;
     std::string scenario;
+    int reservedSlot = 0;
     cMessage *action = nullptr;
     cMessage *followup = nullptr;
     int step = 0;
@@ -123,7 +124,12 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         }
         action = new cMessage("submit MITDMA");
         followup = new cMessage("observe MITDMA");
-        if (par("loadSlots").intValue() > 0)
+        reservedSlot = scenario == "contested" ? 2443 : scenario == "opening" ? 2250 : 0;
+        if (reservedSlot) {
+            scenario = "chain";
+            scheduleAt(clock.atSlot(2210), followup);
+        }
+        else if (par("loadSlots").intValue() > 0)
             scheduleAt(clock.atSlot(1450), followup);
         scheduleAt(scenario == "periodic" ? SimTime(119) : scenario == "expiry" ? SimTime(60) : SimTime(59), action);
     }
@@ -132,6 +138,21 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
     {
         auto& socket = endpoints[0].socket;
         if (message == followup) {
+            if (reservedSlot) {
+                // In the clear run the opening uses 2250 and the first
+                // three-slot continuation uses 2442–2444. Block one slot.
+                auto frame = makeShared<AsmMitdmaMessage>();
+                frame->setSourceId(244002000);
+                frame->setSessionId(1);
+                frame->setBlockCounter(0);
+                frame->setApplicationBitsArraySize(24);
+                AsmMitdmaReservation next;
+                next.increment = reservedSlot - 2210;
+                next.slots = 1;
+                frame->setReservations(1, next);
+                submitScripted(encodeAsmMitdmaFrame(1, frame), Hz(161950000));
+                return;
+            }
             if (loadSent < par("loadSlots").intValue()) {
                 auto ordinary = makeShared<AsmBroadcastMessage>();
                 ordinary->setSourceId(244001004);
@@ -158,6 +179,9 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             endpoints.at(message->getArrivalGate()->getIndex()).socket.processMessage(message);
             return;
         }
+        if (reservedSlot)
+            ASM_CHECK(!mac(0)->isMitdmaExcluded(reservedSlot - 1) && mac(0)->isMitdmaExcluded(reservedSlot) &&
+                !mac(0)->isMitdmaExcluded(reservedSlot + 1));
         const auto index = step++;
         if (scenario == "periodic") {
             socket.scheduledBroadcast(0x7476, {uint8_t(index)}, 0, SIMTIME_ZERO, false, true);
@@ -267,8 +291,8 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         const auto& deliveries = endpoints[1].deliveries;
         const auto& outcomes = endpoints[0].outcomes;
         if (scenario == "chain") {
-            if (deliveries.size() != 1 || bursts.size() != 15 || outcomes.size() != 2)
-                throw cRuntimeError("Expected one delivery and 15 bursts, got %zu deliveries, %zu bursts, %zu outcomes (coded=%d)",
+            if (deliveries.size() != (reservedSlot ? 2 : 1) || bursts.size() != 15 || outcomes.size() != 2)
+                throw cRuntimeError("Expected a complete 15-burst chain, got %zu deliveries, %zu bursts, %zu outcomes (coded=%d)",
                     deliveries.size(), bursts.size(), outcomes.size(), par("coded").boolValue());
             ASM_CHECK(outcomes[0].first == 2 && outcomes[0].second == ASM_FRAME_TOO_LONG);
             ASM_CHECK(outcomes[1].first == 1 && outcomes[1].second == ASM_SUCCESS);
@@ -277,6 +301,13 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             ASM_CHECK(bursts.back().message->getBlockCounter() == 1 && bursts.back().message->getBlockId() + 1 == bursts.size());
             ASM_CHECK(bursts.front().linkId == (par("coded").boolValue() ? 5 : 1));
             ASM_CHECK(bursts[1].linkId == (par("coded").boolValue() ? 7 : 3));
+            ASM_CHECK(bursts.front().slot == (reservedSlot == 2250 ? 2251 : 2250) && bursts.front().frequency == Hz(161950000));
+            if (reservedSlot) {
+                for (const auto& burst : bursts)
+                    ASM_CHECK(burst.slot > reservedSlot || burst.end <= clock.atSlot(reservedSlot));
+            }
+            else
+                ASM_CHECK(bursts[1].slot == 2442);
             // Every announced reservation must identify the corresponding later RF burst.
             for (size_t i = 0; i < bursts.size(); ++i) {
                 const auto& burst = bursts[i];
@@ -296,11 +327,17 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
                         ASM_CHECK(reservation.increment == 0 && reservation.slots == 0);
                 }
             }
-            verifyPayload(*deliveries[0], 0x3c7d, payload);
+            if (reservedSlot)
+                verifyPayload(*deliveries.front(), 0, {0});
+            verifyPayload(*deliveries.back(), 0x3c7d, payload);
         }
         else if (scenario == "queued") {
             ASM_CHECK(deliveries.size() == 2 && outcomes.size() == 2 && bursts.size() == 4);
             ASM_CHECK(bursts[2].slot > bursts[1].slot);
+            const auto& booking = bursts[1].message->getReservations(0);
+            if (booking.increment != 0 || booking.slots != 0)
+                ASM_CHECK(bursts[1].slot + booking.increment == bursts[2].slot && booking.slots == 1 &&
+                    bursts[1].frequency == bursts[2].frequency);
             for (int i = 0; i < 2; ++i) {
                 ASM_CHECK(outcomes[i].first == i + 1 && outcomes[i].second == ASM_SUCCESS);
                 const auto& start = bursts[2 * i];

@@ -1,7 +1,7 @@
 %description:
 Verify receive-only startup, queued expiry and subsequent first RF.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..2
 
 %includes:
 #include "AsmAccessTestSupport.h"
@@ -17,7 +17,8 @@ ned-path = ../../fixture
 sim-time-limit = 75s
 seed-set = 0
 cmdenv-event-banners = false
-*.probe.scenario = ${variant=0,1} == 0 ? "entry" : "entryLearned"
+*.probe.scenario = ${variant=0,1,2} == 0 ? "entry" : "entryLearned"
+*.probe.accessPattern = ${variant} == 2 ? 1 : 0
 *.station[0].scenario = ${variant} == 0 ? "entry" : "entryLearned"
 **.mac.asm2Enabled = ${variant} == 0
 **.mobility.initFromDisplayString = false
@@ -35,4 +36,4 @@ cmdenv-event-banners = false
 ASM access observations passed
 
 %contains: stdout
-Run statistics: total 2, successful 2
+Run statistics: total 3, successful 3

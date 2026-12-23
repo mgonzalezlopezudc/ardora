@@ -2,7 +2,7 @@
 Verify that a base requires two observations within 40 seconds and that a
 Class A vessel acquires a replacement base after losing that qualification.
 
-%extraargs: -r 0..3
+%extraargs: -r 0..4
 
 %includes:
 #include "AisCheck.h"
@@ -87,6 +87,9 @@ class Observer : public inet::aistest::ObservationProbe
         if (variant == 0)
             stimuli = {{2625, 2, 1234500, 2, 10}, {3375, 2, 1234500, 2, 10},
                        {4875, 11, 1234501, 2, 20}, {5250, 11, 1234501, 2, 20}};
+        else if (variant == 4)
+            stimuli = {{2625, 2, 1234500, 2, 10}, {3375, 2, 1234500, 2, 10},
+                       {4875, 2, 1234500, 2, 10}, {5625, 2, 1234500, 2, 10}};
         else
             stimuli = {{2625, 2, 1234500, 2, 10}, {4125, 2, 1234500, 2, 10, 0, variant - 2},
                        {4875, 2, 1234500, 2, 10}};
@@ -98,6 +101,14 @@ class Observer : public inet::aistest::ObservationProbe
     {
         const auto clocks = select("ship", false, 4, 4);
         const int variant = par("variant");
+        if (variant == 4) {
+            AIS_CHECK(clocks.size() == 4 && clocks[2].time - clocks[1].time == SimTime(40));
+            verifyState(clocks[1].time, clocks[0].time + SimTime(40), 2, 1234500);
+            verifyState(clocks[0].time + SimTime(40), clocks[2].time, 3);
+            verifyState(clocks[2].time + SimTime::fromRaw(1), clocks[3].time, 3);
+            verifyState(clocks[3].time, clocks[2].time + SimTime(40), 2, 1234500);
+            return;
+        }
         if (variant != 0) {
             AIS_CHECK(clocks.size() == 3);
             // Same waveform, same source and stationary receiver: the
@@ -205,10 +216,13 @@ cmdenv-event-banners = false
 sim-time-limit = 171s
 *.ship.mac.directUtc = false
 *.ship.mac.initialPhase = 6ms
-*.observer.variant = ${variant=0..3}
-*.ship.mobility.typename = "${mobility=LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility ! variant}"
+*.observer.variant = ${variant=0..4}
+*.ship.mobility.typename = "${mobility=LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility ! variant}"
 *.ship.mobility.initialMovementHeading = 0deg
 *.ship.mobility.speed = 5mps
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 5, successful 5

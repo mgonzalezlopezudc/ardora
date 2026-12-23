@@ -3,7 +3,7 @@ Announce minimum and maximum ITDMA increments and allocation spans over RF.
 Check the receiving vessel excludes the complete announced span and then
 receives the scripted burst in those physical slots.
 
-%extraargs: -r 0..3
+%extraargs: -r 0..6
 
 %includes:
 #include "AisCheck.h"
@@ -55,8 +55,9 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback, public cList
 
     int increment() const { return getParentModule()->getParentModule()->par("maximum").boolValue() ? 8191 : crossing() ? 10 : 1; }
     bool crossing() const { return getParentModule()->getParentModule()->par("crossing").boolValue(); }
-    int span() const { return crossing() || increment() != 1 ? 5 : 1; }
-    int64_t target() const { return crossing() ? 4499 : 4499 + increment(); }
+    int extendedSpan() const { return getSimulation()->getSystemModule()->par("extendedSpan").intValue(); }
+    int span() const { return extendedSpan() ? extendedSpan() : crossing() || increment() != 1 ? 5 : 1; }
+    int64_t target() const { return crossing() ? 4499 : 4499 + increment() + (extendedSpan() ? 8192 : 0); }
 
     void initialize() override
     {
@@ -126,14 +127,15 @@ class Observer : public inet::aistest::ObservationProbe
     bool announced = false;
     bool crossing() const { return getParentModule()->par("crossing").boolValue(); }
     int increment() const { return getParentModule()->par("maximum").boolValue() ? 8191 : crossing() ? 10 : 1; }
-    int span() const { return crossing() || increment() != 1 ? 5 : 1; }
-    int64_t target() const { return crossing() ? 4499 : 4499 + increment(); }
+    int extendedSpan() const { return getSimulation()->getSystemModule()->par("extendedSpan").intValue(); }
+    int span() const { return extendedSpan() ? extendedSpan() : crossing() || increment() != 1 ? 5 : 1; }
+    int64_t target() const { return crossing() ? 4499 : 4499 + increment() + (extendedSpan() ? 8192 : 0); }
 
     void initialize() override
     {
         ObservationProbe::initialize();
         timer = new cMessage("ITDMA allocation and burst");
-        scheduleAt(aisBitTime((target() - increment()) * 256), timer);
+        scheduleAt(aisBitTime((target() - increment() - (extendedSpan() ? 8192 : 0)) * 256), timer);
     }
     void handleMessage(cMessage *message) override
     {
@@ -142,13 +144,13 @@ class Observer : public inet::aistest::ObservationProbe
         if (!announced) {
             auto allocation = makeShared<AisClassAPositionReport>();
             allocation->setMessageId(3);
-            allocation->setCommunicationState((increment() << 4) | ((span() - 1) << 1));
+            allocation->setCommunicationState((increment() << 4) | ((span() - 1 + (extendedSpan() ? 5 : 0)) << 1));
             report = allocation;
         }
         else {
             auto data = makeShared<AisBinaryBroadcast>();
             data->setFi(19);
-            const int count = span() == 1 ? 1 : 119;
+            const int count = span() == 1 ? 1 : span() == 2 ? 40 : span() == 3 ? 70 : 119;
             data->setChunkLength(b(56 + 8 * count));
             data->setApplicationDataArraySize(count);
             report = data;
@@ -175,7 +177,7 @@ class Observer : public inet::aistest::ObservationProbe
         const auto allocation = dynamicPtrCast<const AisClassAPositionReport>(allocations.front().report);
         AIS_CHECK(allocation->getMmsi() == 250000009);
         const auto state = allocation->getCommunicationState();
-        AIS_CHECK(((state >> 4) & 8191) == unsigned(increment()) && 1 + ((state >> 1) & 7) == unsigned(span()));
+        AIS_CHECK(((state >> 4) & 8191) == unsigned(increment()) && ((state >> 1) & 7) == unsigned(span() - 1 + (extendedSpan() ? 5 : 0)));
         if (getParentModule()->par("silent").boolValue()) {
             AIS_CHECK(data.empty());
             return;
@@ -220,6 +222,7 @@ simple Observer
 network ClassBSoAccess
 {
     parameters:
+        int extendedSpan;
         bool maximum;
         bool crossing;
         bool silent;
@@ -229,7 +232,7 @@ network ClassBSoAccess
             sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium;
-        vessel: AisVessel { mmsi = 250000001; hasApp = parent.maximum || parent.crossing; }
+        vessel: AisVessel { mmsi = 250000001; hasApp = parent.maximum || parent.crossing || parent.extendedSpan > 0; }
         injector: AisRadioPort {
             mobilityModule = "^.^.^.vessel.mobility";
             radioMediumModule = "^.^.radioMedium";
@@ -245,10 +248,11 @@ network ClassBSoAccess
 %inifile: omnetpp.ini
 [General]
 network = ClassBSoAccess
-*.maximum = ${maximum=false,true,false,false}
-*.crossing = ${crossing=false,false,true,true ! maximum}
-*.silent = ${silent=false,false,false,true ! maximum}
-sim-time-limit = ${maximum} ? 350s : 130s
+*.maximum = ${maximum=false,true,false,false,false,false,false}
+*.crossing = ${crossing=false,false,true,true,false,false,false ! maximum}
+*.silent = ${silent=false,false,false,true,false,false,false ! maximum}
+*.extendedSpan = ${extended=0,0,0,0,1,2,3 ! maximum}
+sim-time-limit = ${maximum} || ${extended} > 0 ? 350s : 130s
 cmdenv-express-mode = true
 cmdenv-log-finalization = true
 seed-set = 5
@@ -267,4 +271,4 @@ rng-class = "M13716AisItdmaAllocationEdges::ZeroDrawRng"
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 7, successful 7

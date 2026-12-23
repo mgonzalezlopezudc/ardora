@@ -20,6 +20,9 @@ seed-set = 0
 *.probe.scenario = "sharedInterference"
 *.probe.variant = ${case=0,1}
 *.sharing = true
+*.monitorTer = true
+*.monitorFrequency = ${case} == 0 ? 161837500Hz : 161637500Hz
+*.monitorSite.initFromDisplayString = false
 *.altitude = 1200000m
 *.shoreCount = 0
 *.terrestrial = false

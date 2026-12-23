@@ -610,7 +610,11 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 }
                 if (scenario == "reuse" && !firstGrant) {
                     firstGrant = observed;
-                    scheduleAt(tx->getEndTime() + SimTime(1, SIMTIME_MS), check);
+                    const auto submitTime = getParentModule()->par("boundaryReuse").boolValue() ?
+                        clock.atSlot(VdeTerSlot::toAbsoluteSlot(activation, 0, 0)) - SimTime::fromRaw(1) :
+                        tx->getEndTime() + SimTime(1, SIMTIME_MS);
+                    require(submitTime > tx->getEndTime(), "No pending interval for the observed grant");
+                    scheduleAt(submitTime, check);
                 }
                 if (scenario == "addressed" && variant == 1)
                     scheduleAt(simTime() + SimTime::fromRaw(1), script);

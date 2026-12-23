@@ -27,7 +27,13 @@ const char *correct = "110011001100110011001100111111101001010110000101111100010
 const char *badFcs = "110011001100110011001100111111101001010110000101111100010110001010011001010101010101010111101010001111110100011101010110101100010110110101001101010101010101010101010101010101010101010101010101010101010100010110001000011111110";
 Packet input("Independent frame", levels(correct));
 const auto payload = decodeAisFrame(input);
-AIS_CHECK(payload && payload->getMmsi() == 123456789);
+// Independent vector fields after reversing the bit order in each octet.
+// Longitude is a signed 28-bit value, latitude a signed 27-bit value.
+const auto position = dynamicPtrCast<const AisClassAPositionReport>(payload);
+AIS_CHECK(position && position->getMessageId() == 1 && position->getMmsi() == 123456789);
+AIS_CHECK(position->getLongitude() == -600000 && position->getLatitude() == 54600000 &&
+    position->getSpeedOverGround() == 0 && position->getCourseOverGround() == 0 &&
+    position->getTrueHeading() == 0 && position->getCommunicationState() == 0);
 AIS_CHECK(encodeAisFrame(payload)->getBits() == levels(correct)->getBits());
 // A2-2.5 permits the opposite training phase. Twelve NRZI transitions
 // leave the encoded flags and the rest of the frame at the original polarity.

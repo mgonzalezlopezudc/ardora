@@ -447,6 +447,10 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
                 const auto start = std::llround(rf.start.dbl() * 37.5);
                 AIS_CHECK(rf.frequency == guardFrequency() && (start <= 4950 || start >= 4955));
             }
+            if (variant() == 7) {
+                const auto start = std::llround(rf.start.dbl() * 37.5);
+                AIS_CHECK(tx.span == 2 && (start + 2 <= 4952 || start > 4952));
+            }
             if (variant() == 20) {
                 const auto slot = std::llround(rf.start.dbl() * 37.5);
                 AIS_CHECK(slot >= 6745 && slot <= 6748 && rf.end <= SimTime(180));

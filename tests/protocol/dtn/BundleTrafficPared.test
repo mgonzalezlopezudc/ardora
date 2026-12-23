@@ -140,6 +140,8 @@ class TrafficParedProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("Unexpected subject retention in case %d at %s", scenario, simTime().str().c_str());
             if (++snapshots == 1)
                 scheduleAt(SimTime(302, SIMTIME_MS), retention);
+            else if (scenario == 0 && snapshots <= 3)
+                scheduleAt(SimTime(snapshots == 2 ? 402 : 2202, SIMTIME_MS), retention);
             return;
         }
         if (msg == postDeletion) {
@@ -248,7 +250,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         if (role == 1) {
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
             const uint64_t creation = scenario >= 9 ? 0 : 1000;
-            if ((retention && snapshots != 2) || ingress != (scenario == 0 ? 4 : scenario != 6) || agent->getForwardingRecords().count({"dtn://sensor/", creation, 0, std::nullopt}) != 0)
+            if ((retention && snapshots != (scenario == 0 ? 4 : 2)) || ingress != (scenario == 0 ? 4 : scenario != 6) || agent->getForwardingRecords().count({"dtn://sensor/", creation, 0, std::nullopt}) != 0)
                 throw cRuntimeError("Unexpected ingress count or residual forwarding record");
         }
         if (reports != (role == 0 && expectsReport()) ||

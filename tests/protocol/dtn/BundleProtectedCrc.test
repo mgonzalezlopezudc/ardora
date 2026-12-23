@@ -1,10 +1,12 @@
 %description:
-Exercise the primary CRC exception with a real BPSec verifier. The eight cases
+Exercise the primary CRC exception with a real BPSec verifier. The eleven cases
 use independent RFC 9171/9172/9173 vectors: valid two-target BIB, missing
 primary target, corrupted authenticated primary, corrupted authenticated
 payload, CRC-less primary without a BIB, and an ordinary CRC-bearing control.
 Repeat the missing-BIB case with verification enabled. Omit just the payload
 CRC in the ordinary control to isolate the plain profile restriction.
+Pair a CRC-32C primary with a CRC-16 payload and mismatch the canonical
+array length and checksum type in two additional negative controls.
 
 %file: ProtectedCrcProbe.cc
 #include "BundleDeliveryProbe.h"
@@ -33,9 +35,16 @@ const char *vectors[] = {
 
 std::vector<uint8_t> bytesFor(int scenario)
 {
-    std::string hex = vectors[scenario == 6 ? 4 : scenario == 7 ? 5 : scenario];
-    if (scenario == 7)
-        hex.replace(hex.find("860101000241aa446c831d64ff"), std::string::npos, "850101000041aaff");
+    std::string hex = vectors[scenario == 6 ? 4 : scenario >= 7 ? 5 : scenario];
+    if (scenario >= 7) {
+        const char *payloads[] = {
+            "850101000041aaff",            // Plain CRC type zero
+            "860101000141aa42e60eff",      // Valid CRC-16
+            "850101000141aaff",            // Missing required CRC
+            "860101000041aa42e60eff"       // Extra CRC with type zero
+        };
+        hex.replace(hex.find("860101000241aa446c831d64ff"), std::string::npos, payloads[scenario - 7]);
+    }
     std::vector<uint8_t> bytes;
     for (size_t i = 0; i < hex.size(); i += 2)
         bytes.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
@@ -197,11 +206,11 @@ simtime-resolution = ns
 **.numApps = 1
 *.sensor.app[0].typename = "ProtectedCrcSender"
 *.receiver.app[0].typename = "ProtectedCrcApp"
-*.sensor.app[0].scenario = ${case=0..7}
+*.sensor.app[0].scenario = ${case=0..10}
 *.receiver.app[0].arrival.scenario = ${case}
 *.receiver.app[0].protectedMode = ${case} <= 3 || ${case} == 6
-*.receiver.app[0].delivery.expected = ${case} == 0 || ${case} == 5 ? 1 : 0
+*.receiver.app[0].delivery.expected = ${case} == 0 || ${case} == 5 || ${case} == 8 ? 1 : 0
 
-%extraargs: -r 0..7
+%extraargs: -r 0..10
 %contains: stdout
-Run statistics: total 8, successful 8
+Run statistics: total 11, successful 11

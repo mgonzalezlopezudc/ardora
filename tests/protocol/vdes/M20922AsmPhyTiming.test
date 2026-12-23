@@ -2,6 +2,8 @@
 Check actual RF intervals and decoded capacity for the single-slot and multi-slot ASM modes.
 Observe consecutive Link ID 1 bursts in slot 2249 and slot 0 of the next minute.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "AsmPhyTestSupport.h"
 
@@ -23,6 +25,7 @@ simple Probe
 {
     parameters:
         bool timing;
+        int timingChannel;
     gates:
         output sendOut[2];
         input receiveIn[6];
@@ -75,6 +78,7 @@ network AsmPhyTest
 
 [General]
 network = AsmPhyTest
+*.probe.timingChannel = ${channel=0,1}
 sim-time-limit = 60.1s
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
@@ -91,3 +95,6 @@ cmdenv-event-banners = false
 
 %contains: stdout
 ASM PHY observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

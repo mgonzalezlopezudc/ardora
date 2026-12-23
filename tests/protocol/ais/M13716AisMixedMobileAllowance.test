@@ -2,6 +2,8 @@
 Mix single-slot addressed binary and safety requests with two- and three-slot
 binary broadcasts, observe the 20-slot limit and access after frame rollover.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "AisCheck.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
@@ -24,8 +26,12 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
     bool refused = false;
     bool resumed = false;
 
-    static int span(unsigned phase)
+    int span(unsigned phase) const
     {
+        if (par("oneLeft").boolValue() && phase == 6)
+            return 1;
+        if (par("oneLeft").boolValue() && phase == 9)
+            return 2;
         if (phase < 4 || phase == 10)
             return 3;
         return phase < 7 ? 2 : 1;
@@ -65,7 +71,7 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
         const auto report = decodeAisFrame(*tx->getPacket());
         AIS_CHECK(report && report->getMmsi() == 244001001);
         const auto id = report->getMessageId();
-        if (id != 6 && id != 8 && id != 12)
+        if (id != 6 && id != 8 && id != 12 && id != 14)
             return;
         AIS_CHECK(requestId && phase != 9);
         AIS_CHECK(id == (phase == 7 ? 6 : phase == 8 ? 12 : 8));
@@ -111,7 +117,7 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
         AIS_CHECK(id == requestId);
         requestId = 0;
         if (phase == 9) {
-            AIS_CHECK(result == AIS_ALLOWANCE_EXHAUSTED && simTime() < SimTime(179) && rfSlots == 20);
+            AIS_CHECK(result == AIS_ALLOWANCE_EXHAUSTED && simTime() < SimTime(179) && rfSlots == (par("oneLeft").boolValue() ? 19 : 20));
             refused = true;
             ++phase;
             scheduleAt(SimTime(179), timer);
@@ -145,7 +151,7 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
 
     void finish() override
     {
-        AIS_CHECK(refused && resumed && rfSlots == 20 && rfBursts == 10 && addressed == 2 && !requestId);
+        AIS_CHECK(refused && resumed && rfSlots == (par("oneLeft").boolValue() ? 19 : 20) && rfBursts == 10 && addressed == 2 && !requestId);
         EV << "Mixed mobile allowance verified\n";
     }
 
@@ -167,6 +173,8 @@ import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 simple Sender like IApp
 {
+    parameters:
+        bool oneLeft;
     gates:
         input socketIn;
         output socketOut;
@@ -190,6 +198,7 @@ network = AllowanceNetwork
 sim-time-limit = 190s
 seed-set = 1
 cmdenv-event-banners = false
+*.ship.app.oneLeft = ${oneLeft=false,true}
 *.ship.app.typename = "Sender"
 *.ship.reporting.navigationStatus = 1
 **.mobility.initFromDisplayString = false
@@ -200,3 +209,6 @@ cmdenv-event-banners = false
 
 %contains: stdout
 Mixed mobile allowance verified
+
+%contains: stdout
+Run statistics: total 2, successful 2

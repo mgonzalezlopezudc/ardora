@@ -223,8 +223,12 @@ class Observer : public inet::aistest::ObservationProbe
             if (variant == 12)
                 verifyCadence(SimTime(75), SimTime(108), SimTime(9), SimTime(11));
             else {
-                verifyCadence(SimTime(80), SimTime(100), SimTime(1.85), SimTime(2.3));
-                verifyCadence(SimTime(260), SimTime(285), SimTime(1.85), SimTime(2.3));
+                // M.1371-6 Table 16. Each end of a nominal 75-slot
+                // interval can move by seven whole slots within its SI.
+                const auto shortest = aisBitTime((75 - 2 * 7) * AIS_BITS_PER_SLOT);
+                const auto longest = aisBitTime((75 + 2 * 7) * AIS_BITS_PER_SLOT);
+                verifyCadence(SimTime(80), SimTime(100), shortest, longest);
+                verifyCadence(SimTime(260), SimTime(285), shortest, longest);
                 verifyCadence(SimTime(306), SimTime(344), SimTime(8), SimTime(12), true);
             }
         }

@@ -82,6 +82,10 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     int preloadRequestCount() const { return preloadCount() ? preloadCount() - (classA() ? 0 : 1) : 0; }
     int64_t slotAt(simtime_t time) const { return std::llround(time.dbl() * 37.5); }
 
+    // Seed 1, variant 0. Check the control on air before relying on its
+    // last constituent as the conflict target in variant 8.
+    int controlIncrement() const { return classA() ? 132 : 141; }
+
     void submitPreload()
     {
         const auto cadence = classA() ? SimTime(10) : SimTime(30);
@@ -134,7 +138,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     void handleMessage(cMessage *message) override
     {
         if (message == faultTimer) {
-            const auto conflict = variant() == 9 ? slotAt(carrierTime) : classA() ? 12910 : 16138;
+            const auto conflict = variant() == 9 ? slotAt(carrierTime) : slotAt(carrierTime) + controlIncrement() + 1;
             auto reservation = makeShared<AisDataLinkManagement>();
             reservation->setMmsi(1234500);
             reservation->setChunkLength(b(72));
@@ -197,8 +201,8 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
                     AIS_CHECK(classA());
                     auto reporting = check_and_cast<AisReporting *>(getParentModule()->getSubmodule("reporting"));
                     reporting->par("navigationStatus").setIntValue(15);
-                    reporting->par("rateOfTurn").setIntValue(-117);
-                    const auto proposed = encodeAisFrame(reporting->makeReport(3, 0, (51 << 4) | 2, true, false, false, false));
+                    reporting->par("rateOfTurn").setIntValue(58);
+                    const auto proposed = encodeAisFrame(reporting->makeReport(3, 0, (controlIncrement() << 4) | 2, true, false, false, false));
                     AIS_CHECK(proposed->getChunkLength() == b(229) && !fitsAisSlots(proposed->getChunkLength(), 1, false));
                     for (int offset : {0, 2250, 2251, 2252, 2253, 2254, 2255, 2256, 2257, 2258}) {
                         const auto ordinary = encodeAisFrame(reporting->makeReport(1, 0, offset, false, false, false, false));
@@ -432,7 +436,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
                 if (variant() != 1 && variant() != 3 && variant() != 9 && variant() != 10)
                     AIS_CHECK(carrierObserved && simTime() == announcedTime && frequency == announcedFrequency);
                 if (variant() == 8) {
-                    const auto conflict = classA() ? 12910 : 16138;
+                    const auto conflict = slotAt(carrierTime) + controlIncrement() + 1;
                     AIS_CHECK(slotAt(simTime()) > conflict || slotAt(simTime()) + 2 <= conflict);
                 }
             }
@@ -512,6 +516,8 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             AIS_CHECK(itdma && frequency == desiredFrequency);
             const auto increment = (state >> 4) & 0x1FFF;
             const auto spanCode = (state >> 1) & 7;
+            if (variant() == 0)
+                AIS_CHECK(increment == unsigned(controlIncrement()));
             AIS_CHECK(increment > 0 && spanCode == 1 && (state & 1) == 0);
             carrierObserved = true;
             announcedFrequency = frequency;

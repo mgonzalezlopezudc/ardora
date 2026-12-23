@@ -23,6 +23,24 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: make check-project check-manual
 
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - name: Test showcase analysis and replay
+        run: make check-showcases
+      - name: Measure script CPU time and peak memory
+        run: |
+          if [ ! -x /usr/bin/time ]; then sudo apt-get install -y time; fi
+          make benchmark-scripts OUTPUT="$RUNNER_TEMP/script-benchmarks.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: script-benchmarks
+          path: ${{ runner.temp }}/script-benchmarks.json
+          if-no-files-found: error
+
   simulation:
     runs-on: ubuntu-24.04
     timeout-minutes: 120

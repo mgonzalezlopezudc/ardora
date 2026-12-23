@@ -520,6 +520,16 @@ def load_study_bundle(root, name, groups, mode):
     return directories, runs, inputs, environments[0]
 
 
+def validate_navigation_replay(folder, inputs, env):
+    """Keep the saved route and numerical environment compatible with replay."""
+    route = f"showcases/{folder}/fusion-route.txt"
+    validate_inputs(inputs, {route: digest(ROOT / route)}, [route])
+    packages = env["packages"]
+    numpy_version = (packages.get("numpy") if isinstance(packages, dict) else
+                     next((p.split("==", 1)[1] for p in packages if p.lower().startswith("numpy==")), None))
+    require(numpy_version == package_metadata.version("numpy"), "Incompatible NumPy replay version")
+
+
 def compare_studies(args):
     require(not sys.flags.optimize and not os.environ.get("PYTHONOPTIMIZE"), "Study checkers require Python assertions")
     left, right = args.reference.resolve(), args.candidate.resolve()
@@ -558,13 +568,8 @@ def compare_studies(args):
                       and Path(path).suffix in {".ini", ".ned", ".xml", ".txt", ".csv", ".json"}}
             validate_inputs(a_inputs, b_inputs, inputs)
             if suite == "navigation":
-                route = prefix + "fusion-route.txt"
-                validate_inputs(a_inputs, {route: digest(ROOT / route)}, [route])
-                for env in (a_env, b_env):
-                    packages = env["packages"]
-                    numpy_version = (packages.get("numpy") if isinstance(packages, dict) else
-                                     next((p.split("==", 1)[1] for p in packages if p.lower().startswith("numpy==")), None))
-                    require(numpy_version == package_metadata.version("numpy"), "Incompatible NumPy replay version")
+                validate_navigation_replay(folder, a_inputs, a_env)
+                validate_navigation_replay(folder, b_inputs, b_env)
             scripts = sorted((ROOT / "showcases" / folder).glob("check*.py"))
             print(f"{name}: replay checker hashes {json.dumps({p.name: digest(p) for p in scripts})}", flush=True)
             for key, directory in a.items():

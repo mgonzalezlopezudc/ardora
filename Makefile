@@ -31,7 +31,7 @@ docs:
 publish-docs:
 	bash doc/publish.sh
 
-.PHONY: check-project check-models check-manual check-standards
+.PHONY: check-project check-models check-manual check-standards check-showcases benchmark-scripts
 check-standards: check-project
 	python3 doc/project/enforcement/check_standards.py
 
@@ -46,6 +46,19 @@ check-models:
 
 check-manual:
 	uv run --python '>=3.13' --with-requirements doc/requirements.txt python doc/build.py --check
+
+# Keep the numerical checks on the same NumPy as the recorded maritime studies.
+SHOWCASE_PYTHON = uv run --python 3.14 --with numpy==2.5.5 python
+
+check-showcases:
+	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/ais/analysis
+	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/maritimecooperation
+	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/underwaterranging
+	$(SHOWCASE_PYTHON) -m unittest discover -s showcases/vdes/constellation -p test_network_study.py
+	$(SHOWCASE_PYTHON) -m unittest discover -s tests/maritime -p test_benchmark_scripts.py
+
+benchmark-scripts:
+	$(SHOWCASE_PYTHON) tests/maritime/benchmark_scripts.py $(if $(OUTPUT),--output "$(OUTPUT)") $(if $(BASELINE),--baseline "$(BASELINE)")
 
 .PHONY: validation
 validation:

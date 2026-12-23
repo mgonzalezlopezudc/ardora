@@ -40,14 +40,16 @@ in design or model records, and user instructions in the manuals.
 
 ## Check a change
 
-Run these checks at the ARDORA root. Use uv for the project and manual
-checks. Point `INET_ROOT` at the upstream checkout for model checks.
+Run these checks at the ARDORA root. Use uv for the project, manual and
+showcase checks. Point `INET_ROOT` at the upstream checkout for model checks.
 
 | Command | Scope |
 |---|---|
 | `make check-project` | Local Markdown links and headings, example paths in current guidance, NED packages, explicit imports and includes with local counterparts, fixture inventory and checker tests |
 | `make check-models` | Literal C++ parameter and signal lookups against the combined NED vocabulary and common calls to wall clocks and external random sources |
 | `make check-manual` | Sphinx structure and references without a simulator |
+| `make check-showcases` | Python regression tests for AIS analysis, vehicle cooperation, underwater ranging, VDES network studies and benchmark comparisons |
+| `make benchmark-scripts` | [CPU time, elapsed time and peak memory](../../tests/maritime/README.md#benchmark-the-python-scripts) for AIS analysis and the VDES fleet study on Linux |
 | `make docs` | Local HTML manuals and generated NED and C++ reference |
 | `make validation` | Six receiver comparisons with logs, input snapshots and a JSON report |
 
@@ -57,8 +59,9 @@ carries the declared type or what a dynamically constructed name resolves
 to. Verify those properties with the model running.
 
 The [verification workflow](../../.github/workflows/verification.yml)
-runs the project, manual and model checks, receiver comparisons and six
-native fixtures for pull requests and pushes to main. Select `native`
+runs the project, manual, model and showcase checks, receiver comparisons and six
+native fixtures for pull requests and pushes to main. The Python job saves
+the benchmark report as the `script-benchmarks` artifact. Select `native`
 on a manual run for the full selection in both build modes. Review the
 [measured costs and limits](audit/verification.md) before increasing the
 default workload.

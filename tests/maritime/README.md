@@ -68,6 +68,7 @@ The tutorial uses its published rounding precision for mean delay and battery en
 | Change | Local command from the ARDORA root |
 |---|---|
 | Maritime runner or metric interpretation | `python3 -m unittest discover -s tests/maritime` |
+| Python analysis of AIS, VDES, cooperation or ranging | `make check-showcases` |
 | Acoustic tutorial | `python3 tests/maritime/maritime.py tutorial --mode release` |
 | Ranging, fusion, anchor selection or guidance | `python3 tests/maritime/maritime.py navigation --mode release --jobs 4` |
 | Vehicle cooperation, fleet or docking | `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4` |
@@ -76,6 +77,52 @@ The tutorial uses its published rounding precision for mean delay and battery en
 For model changes, also select applicable native tests and existing domain checks from the suite table. Serialize native invocations per checkout. A cross-mode study comparison requires separately built release and debug libraries and saved outputs from both modes. Keep Python assertions enabled. NumPy is required by the navigation checkers, SciPy by the paired statistical analysis, and SimPy is optional for the separate external-model comparison. A missing required package fails the relevant command; review the checker log. The optional SimPy case reports an explicit skip.
 
 The [consolidation evidence](../../plan/evidence/maritime-consolidation.md) and [hosted pilot results](../../plan/evidence/maritime-ci-pilot.md) describe the original integrated branch. ARDORA has a separate build and test environment.
+
+## Benchmark the Python scripts
+
+Use `make benchmark-scripts` to measure analysis costs without building the simulator. The command needs Linux, Git, uv and GNU `/usr/bin/time`. It runs Python 3.14 with NumPy 2.5.5 and writes `results/script-benchmarks.json` by default. GitHub Actions saves the same report as the `script-benchmarks` artifact. Timing varies across runners, so the job checks successful execution and repeatable output without imposing speed thresholds.
+
+Run the first command on the reference revision and the second on the candidate, on the same machine under similar load. Keep the report paths outside both checkouts.
+
+```sh
+make benchmark-scripts OUTPUT="$HOME/ardora-before.json"
+make benchmark-scripts BASELINE="$HOME/ardora-before.json" OUTPUT="$HOME/ardora-after.json"
+```
+
+The [driver](benchmark_scripts.py) runs each command once to warm caches, then records three new processes. It measures user plus system CPU time for the command and its children, elapsed time including startup, and peak resident memory (RSS) of the largest process. The JSON retains all samples, their medians, the Git revision, working tree status and environment. A CPU change of −20% means the candidate used one fifth less CPU time. Review memory separately. The driver excludes fixture decompression, input hashing and campaign validation from the timings.
+
+Comparison requires the same workloads, input hashes and byte-identical standard output. A change to the Python or host environment produces a warning. Reuse the same recordings across revisions. Even a new run identifier changes the AIS output. Run `make check-showcases` as well, since summary output covers only part of the behavior.
+
+The two default workloads are synthetic.
+
+* **AIS** analyzes the [101-vessel recording](data/CompareLowLoad-0.csv.xz) with same-channel overlap enabled. It counts 1,841 transmissions from 60 s to just before 239 s, leaving the last second for reception. The [traffic-density configuration](../../showcases/ais/trafficdensity/omnetpp.ini) was `CompareLowLoad`, run and seed 0, with a 240 s time limit. The release build used ARDORA `74e9ffd8`, INET `fc85ff93b4` and OMNeT++ 6.5.0 `66ab32fb91`. The [regression test](test_benchmark_scripts.py) pins the uncompressed CSV digest and checks both receivers.
+* **VDES** runs the [fleet study](../../showcases/vdes/constellation/fleet_study.py) with 8 and 16 satellites, four ground stations and a 240 s horizon. The input hash includes the scenario generator and its arguments.
+
+For larger workloads, save results once using the activated release build and the same NumPy version. To regenerate the small AIS recording, substitute `CompareLowLoad` for `CompareHighLoad`.
+
+```sh
+work=$(mktemp -d)
+mkdir "$work/ais"
+(
+    cd showcases/ais/trafficdensity || exit 1
+    ardora --release -u Cmdenv -c CompareHighLoad -r 0 --result-dir="$work/ais"
+)
+python3 tests/maritime/maritime.py navigation cooperation --mode release --jobs 4 --output "$work/studies"
+```
+
+Replay the same directory with each revision. Each option is independent.
+
+* `--ais` adds a complete recording with arrivals.
+* `--studies` validates the saved integrated suites and runs the current checkers on their vectors. With both suites, that covers 171 navigation and 94 cooperation runs.
+* `--standards` requires the [local archive and lookup tools](../../doc/project/evidence/standard/archive.md). The input hash covers the source pins and requested clauses. Keep the archive and tools fixed when comparing changes to ARDORA.
+
+```sh
+uv run --python 3.14 --with numpy==2.5.5 python tests/maritime/benchmark_scripts.py \
+    --ais "$work/ais/CompareHighLoad-0.csv" --studies "$work/studies" \
+    --repeat 5 --output "$work/before.json"
+```
+
+On the candidate, use `--baseline "$work/before.json" --output "$work/after.json"` in place of the first output option.
 
 ## Compare workloads and resource use
 

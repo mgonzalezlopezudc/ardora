@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from network_study import available, earth_clear, position, received_power_dbm, simulate
 from fleet_study import scenario
@@ -33,6 +34,23 @@ class NetworkStudyTest(unittest.TestCase):
         self.assertEqual(result["discarded"]["asm"], "queue_full")
         transmissions = [e for e in result["events"] if e["event"] == "transmitted"]
         self.assertEqual(len([e for e in transmissions if e["time_s"] == 2]), 1)
+
+    def test_forecast_reuses_contacts_without_reserving_slots(self):
+        # Both packets see the same first window. Only one can use its first slot.
+        self.config["packets"] = self.config["packets"][1:3]
+        coast = self.config["links"][4]
+        coast["windows"] = [[2, 4]]
+        with patch("network_study.position", wraps=position) as positions, \
+                patch("network_study.available", wraps=available) as contacts:
+            result = simulate(self.config)
+        forecasts = [e["forecast_arrival_s"] for e in result["events"] if e["event"] == "route_selected"]
+        self.assertEqual(forecasts, [3, 3])
+        self.assertEqual(result["delivered"], {"ais": 3, "asm": 4})
+        self.assertEqual([call.args[2] for call in contacts.call_args_list], [0, 1, 2, 3])
+        self.assertEqual(sum(call.args[1] == 2 for call in positions.call_args_list), len(self.config["nodes"]))
+
+        coast["windows"] = []
+        self.assertEqual(simulate(self.config)["delivered"], {})
 
     def test_loss_budget_and_bad_route(self):
         self.assertAlmostEqual(received_power_dbm(1000, 162e6, 30) -

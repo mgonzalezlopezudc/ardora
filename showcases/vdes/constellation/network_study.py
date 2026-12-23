@@ -4,6 +4,7 @@
 
 import argparse
 from collections import defaultdict
+from functools import cache
 import json
 import math
 from pathlib import Path
@@ -82,16 +83,30 @@ def available(link, nodes, time, positions):
     return power >= link["sensitivity_dbm"]
 
 
-def forecast(route, packet, lookup, nodes, duration):
+def slot_contacts(nodes, lookup, time):
+    """Share geometry and directed link budgets for one second of one scenario."""
+    positions = {name: position(node, time) for name, node in nodes.items()}
+
+    @cache
+    def link_available(source, target):
+        return available(lookup[source, target], nodes, time, positions)
+
+    return link_available
+
+
+def forecast(route, packet, lookup, nodes, duration, *, contacts=None):
     """Earliest arrival on an explicit route, ignoring contention and queueing."""
+    if contacts is None:
+        contacts = {}
     time = packet["created_s"]
     for source, target in zip(route, route[1:]):
         edge = lookup[source, target]
         if packet["bytes"] > edge["bytes_per_slot"]:
             return None
         while time < min(duration, packet["deadline_s"]):
-            pos = {name: position(node, time) for name, node in nodes.items()}
-            if available(edge, nodes, time, pos):
+            if time not in contacts:
+                contacts[time] = slot_contacts(nodes, lookup, time)
+            if contacts[time](source, target):
                 time += 1
                 break
             time += 1
@@ -146,6 +161,7 @@ def simulate(config):
         if any(not (isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= duration)
                for start, end in edge["windows"]):
             raise ValueError("invalid contact window")
+    contacts = {}
     queues = {node: [] for node in nodes}
     arrivals = defaultdict(list)
     events = []
@@ -166,7 +182,7 @@ def simulate(config):
                 isinstance(packet["bytes"], int) and packet["bytes"] > 0):
             raise ValueError("invalid packet times or size")
         forecasts = [(value, index, route) for index, route in enumerate(routes)
-                     if (value := forecast(route, packet, lookup, nodes, duration)) is not None]
+                     if (value := forecast(route, packet, lookup, nodes, duration, contacts=contacts)) is not None]
         # Keep the first route as a control even if the forecast sees no contact.
         packet["route"] = min(forecasts)[2] if forecasts else routes[0]
         events.append(dict(time_s=packet["created_s"], packet=identity, event="route_selected",
@@ -199,14 +215,16 @@ def simulate(config):
                 else:
                     alive.append((packet, hop))
             queues[node] = alive
-        pos = {name: position(node, time) for name, node in nodes.items()}
+        # No later transfer can use this slot. Only physical eligibility is
+        # reusable, since contention and interference depend on the queues.
+        link_available = contacts.pop(time, None) or slot_contacts(nodes, lookup, time)
         remaining = dict(capacities)
         used_links = set()
         candidates = []
         for node, queue in queues.items():
             for packet, hop in queue:
                 edge = lookup[node, packet["route"][hop + 1]]
-                if packet["bytes"] <= edge["bytes_per_slot"] and available(edge, nodes, time, pos):
+                if packet["bytes"] <= edge["bytes_per_slot"] and link_available(node, edge["to"]):
                     priority = config.get("priorities", {}).get(packet["class"], 0)
                     candidates.append((-priority, packet["created_s"], packet["id"], node, packet, hop, edge))
         selected = []

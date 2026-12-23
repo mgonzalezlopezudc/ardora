@@ -88,6 +88,80 @@ def series(vectors, module, *names):
     return rows[0][:, 0], np.column_stack([row[:, 1] for row in rows])
 
 
+def replay(config, t, motion, depth, arrival, measurements, anchors):
+    """Reconstruct each output from the initial prior and observations available by that tick."""
+    use_motion = config not in ("RangeDepth", "RangesOnly")
+    use_depth = config not in ("DeadReckoning", "RangesOnly")
+    use_ranges = config not in ("DeadReckoning", "MotionDepth")
+    estimate_bias = config != "NoRangeBiasEstimation"
+    gate = np.inf if config == "OutlierUngated" else 16
+    max_age = 0.05 if config == "StaleRanges" else 4
+    initial = np.array([5.7, 4.3, -11, 0, 0, 0, 0])
+    initial_cov = np.diag([4.] * 3 + ([0.09] * 3 if use_motion else [0] * 3)
+                          + [int(estimate_bias)])
+    # A delayed range belongs to its measurement frame, but can only affect
+    # outputs from the first tick that sees its arrival.
+    frames = [[] for _ in t]
+    discarded = 0
+    cursor = 0
+    for first, timestamp in enumerate(t):
+        while cursor < len(arrival) and arrival[cursor] <= timestamp:
+            stamp, anchor, value, valid = measurements[cursor]
+            if use_ranges:
+                if valid and stamp >= 0 and timestamp - stamp <= max_age:
+                    index = int(np.argmin(np.abs(t[:first + 1] - stamp)))
+                    frames[index].append((first, stamp, int(anchor), value))
+                else:
+                    discarded += 1
+            cursor += 1
+
+    # Row k replays frames 0..k independently of the C++ history pruning.
+    # Advancing frame i in one batch leaves all earlier outputs untouched.
+    states = np.tile(initial, (len(t), 1))
+    covariances = np.tile(initial_cov, (len(t), 1, 1))
+    diagnostics = [[] for _ in t]
+
+    def correct(first, h, residual, variance):
+        x, p = states[first:], covariances[first:]
+        # Depth has a common direction. Range directions vary by replay.
+        cross = (p @ h[..., None])[..., 0]
+        s = (h * cross).sum(axis=1) + variance
+        nis = residual**2 / s
+        accepted = nis <= gate
+        # Equivalent covariance reduction, independent of the C++ Joseph form.
+        cross = cross[accepted]
+        x[accepted] += cross * residual[accepted, None] / s[accepted, None]
+        p[accepted] -= cross[:, :, None] * cross[:, None, :] / s[accepted, None, None]
+        return nis
+
+    for i, frame in enumerate(frames):
+        dt = 0 if i == 0 else t[i] - t[i - 1]
+        f = np.eye(7)
+        if use_motion:
+            f[:3, 3:6] = -dt * np.eye(3)
+            states[i:] = states[i:] @ f.T
+            states[i:, :3] += motion[i]
+        q = np.diag([(.12 * dt)**2 if use_motion else .8**2 * dt] * 3
+                    + [.005**2 * dt if use_motion else 0] * 3
+                    + [.005**2 * dt if estimate_bias else 0])
+        covariances[i:] = f @ covariances[i:] @ f.T + q
+        if use_depth:
+            h = np.array([0, 0, 1, 0, 0, 0, 0])
+            correct(i, h, -depth[i, 0] - states[i:, 2], .3**2)
+        for first, stamp, anchor, value in frame:
+            relative = states[first:, :3] - anchors[anchor]
+            distance = np.linalg.norm(relative, axis=1)
+            h = np.zeros((len(distance), 7))
+            h[:, :3] = relative / distance[:, None]
+            h[:, 6] = int(estimate_bias)
+            residual = value - distance - states[first:, 6]
+            variance = .3**2 + (1.5 * abs(stamp - t[i]))**2
+            nis = correct(first, h, residual, variance)
+            # Publish the innovation on first receipt only, in frame order within that tick.
+            diagnostics[first].append((t[first], nis[0] <= gate, residual[0], nis[0], t[first] - stamp))
+    return states, covariances[:, :3, :3], [row for tick in diagnostics for row in tick], discarded
+
+
 def verify(config, vectors, anchors=ANCHORS):
     t, truth = series(vectors, "sensor", "truthX", "truthY", "truthZ")
     _, motion = series(vectors, "sensor", "deltaX", "deltaY", "deltaZ")
@@ -109,70 +183,7 @@ def verify(config, vectors, anchors=ANCHORS):
     np.testing.assert_allclose(t, np.arange(161) / 4)
     np.testing.assert_allclose(truth, np.column_stack([
         np.interp(t, ROUTE[:, 0], ROUTE[:, i]) for i in (1, 2, 3)]), atol=1e-9)
-    use_motion = config not in ("RangeDepth", "RangesOnly")
-    use_depth = config not in ("DeadReckoning", "RangesOnly")
-    use_ranges = config not in ("DeadReckoning", "MotionDepth")
-    estimate_bias = config != "NoRangeBiasEstimation"
-    gate = np.inf if config == "OutlierUngated" else 16
-    max_age = 0.05 if config == "StaleRanges" else 4
-    initial = np.array([5.7, 4.3, -11, 0, 0, 0, 0])
-    initial_cov = np.diag([4] * 3 + ([0.09] * 3 if use_motion else [0] * 3)
-                          + [int(estimate_bias)])
-    frames = [[] for _ in t]
-    expected, covariances, diagnostics = [], [], []
-    discarded = 0
-
-    def correct(x, p, h, residual, variance):
-        cross = p @ h
-        s = h @ cross + variance
-        nis = residual**2 / s
-        if nis <= gate:
-            # Equivalent covariance reduction, independent of the C++ Joseph form.
-            return x + cross * residual / s, p - np.outer(cross, cross) / s, nis
-        return x, p, nis
-
-    # Recompute from the initial prior on each tick, without the C++ history
-    # pruning or incremental replay optimization.
-    cursor = 0
-    for now, timestamp in enumerate(t):
-        fresh = set()
-        while cursor < len(arrival) and arrival[cursor] <= timestamp:
-            stamp, anchor, value, valid = measurements[cursor]
-            if use_ranges:
-                if valid and stamp >= 0 and timestamp - stamp <= max_age:
-                    index = int(np.argmin(np.abs(t[:now + 1] - stamp)))
-                    frames[index].append((cursor, stamp, int(anchor), value))
-                    fresh.add(cursor)
-                else:
-                    discarded += 1
-            cursor += 1
-        x, p = initial.copy(), initial_cov.copy()
-        for i in range(now + 1):
-            dt = 0 if i == 0 else t[i] - t[i - 1]
-            f = np.eye(7)
-            if use_motion:
-                f[:3, 3:6] = -dt * np.eye(3)
-                x = f @ x
-                x[:3] += motion[i]
-            q = np.diag([(.12 * dt)**2 if use_motion else .8**2 * dt] * 3
-                        + [.005**2 * dt if use_motion else 0] * 3
-                        + [.005**2 * dt if estimate_bias else 0])
-            p = f @ p @ f.T + q
-            if use_depth:
-                h = np.array([0, 0, 1, 0, 0, 0, 0])
-                x, p, _ = correct(x, p, h, -depth[i, 0] - x[2], .3**2)
-            for identity, stamp, anchor, value in frames[i]:
-                relative = x[:3] - anchors[anchor]
-                distance = np.linalg.norm(relative)
-                h = np.r_[relative / distance, 0, 0, 0, int(estimate_bias)]
-                residual = value - distance - x[6]
-                variance = .3**2 + (1.5 * abs(stamp - t[i]))**2
-                x, p, nis = correct(x, p, h, residual, variance)
-                if identity in fresh:
-                    diagnostics.append((timestamp, nis <= gate, residual, nis, timestamp - stamp))
-        expected.append(x)
-        covariances.append(p[:3, :3])
-    covariances = np.asarray(covariances)
+    expected, covariances, diagnostics, discarded = replay(config, t, motion, depth, arrival, measurements, anchors)
     np.testing.assert_allclose(actual, expected, rtol=2e-8, atol=2e-8)
     expected_cov = np.column_stack([np.sqrt(covariances[:, i, i]) for i in range(3)]
                                    + [covariances[:, i, j] for i, j in ((0, 1), (0, 2), (1, 2))])

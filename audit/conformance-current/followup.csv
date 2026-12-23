@@ -1,0 +1,64 @@
+ID,Selection,Change,Evidence IDs,Scope or remaining gap
+V54,P1 Material,Covered,332,Ship decisions under decoded assignments. Interference power and satellite muting are separate questions.
+A04,P2 Material,Retained partial,155,Mobile cadence hold sampled in existing fixture. Exhaustive mobile transition not added.
+A06,P2 Material,Retained partial,109,Actual frame-crossing mobile burst not emitted because RATDMA candidate rules exclude it.
+A21,P2 Material,Retained partial,137,Equal-probability distribution separate.
+A25,P2 Material,Covered,145,Block the initial interval and observe RF silence until expiry. Leave only slot 2259 eligible and require that exact start.
+A26,P2 Material,Covered,145,The second source has no matching base report.
+A30,P2 Material,Covered,384,Consecutive static parts are a fixture assumption.
+A32,P2 Material,Covered,123,The edge runs observe local transmission timing. The baseline also checks monitor reception.
+A37,P2 Material,Covered,150,The observable schedule after quiet is the evidence for phase retention.
+A54,P2 Material,Retained partial,098,Stale ACK with identical service/identities/sequence during active request is indistinguishable by wire protocol.
+A56,P2 Material,Retained partial,383,Message 14 not exercised.
+B15,P2 Material,Retained partial,165 166,Reason 8 block-unintelligible deletion report outside documented reason-code profile.
+B16,P2 Material,Retained partial,165 166,Optional block-specific reception report excluded by documented profile.
+B20,P2 Material,Strengthened,168 180,Other retention constraints are not separately observable. The local indication does not establish a transmitted status report.
+V07,P2 Material,Retained partial,392,Other ordered AIS/VDE/ASM tiers remain.
+V08,P2 Material,Retained partial,392 328,Initial multi-slot candidate selection remains separate from continuation recheck.
+V11,P2 Material,Retained partial,241,Directory contents inferred via exclusion.
+V13,P2 Material,Retained partial,393,Load inferred through RF timing.
+V14,P2 Material,Covered,391 248,Selected channel and session combinations.
+V15,P2 Material,Covered,391,The upper bound is specific to the idle interval after the load stimulus.
+V16,P2 Material,Covered,249 247 248,Match five broadcasts at all peers and addressed data only at its target in a mixed run. Check ACK counts and masks with the separate delivery and loss controls.
+V19,P2 Material,Strengthened,249,Inject a separate duplicate close to the deadline to distinguish early loss of duplicate suppression state.
+V23,P2 Material,Covered,233,The repeated block boundaries use the public exclusion query.
+V36,P2 Material,Retained partial,292,Multiple simultaneous grants to same ship not newly exercised.
+V37,P2 Material,Covered,306 305,One competing tier per fallback case.
+V39,P2 Material,Retained partial,308 309,ASC congestion fallback to RAC remains.
+V55,P2 Material,Retained partial,332,The test does not measure harmful interference under every outside-coverage traffic pattern.
+A02,P3 Boundary,Retained partial,159,No transmitted report discloses a one-tick transient. A slightly shorter qualification threshold can pass.
+A05,P3 Boundary,Retained partial,160,Does not force adjacent slots 2249/0.
+A09,P3 Boundary,Retained partial,161,Modulation remains model-defined.
+A11,P3 Boundary,Retained partial,113 118,The full set of speed thresholds during a course change remains untested.
+A12,P3 Boundary,Retained partial,379,Loss of speed follows existing unit tests.
+A17,P3 Boundary,Retained partial,132,Controlled enumeration of second channel remains.
+A23,P3 Boundary,Retained partial,104,Message 14 and current-slot exception not newly exercised.
+A33,P3 Boundary,Retained partial,123,Controlled random enumeration and excluded slots untested.
+A42,P3 Boundary,Covered,144 136,Selected receiver combinations.
+A47,P3 Boundary,Retained partial,144 382 106,The extreme announcements come from a scripted station. Ordinary autonomous access does not force both extremes.
+A50,P3 Boundary,Retained partial,122 130,SO contention not added.
+B05,P3 Boundary,Retained partial,165 388,Plain zero-CRC payload is outside profile unless protected.
+B06,P3 Boundary,Retained partial,353,Anonymous origin and delivery excluded by documented profile.
+B23,P3 Boundary,Retained partial,164 353,Combined status assertions outside selected single-assertion profile.
+T11,P3 Boundary,Retained partial,179,Malformed continuation abort uses TCP RST. FIN nuance not asserted for unframeable message.
+V10,P3 Boundary,Retained partial,392,Live replenishment into spare remains.
+V12,P3 Boundary,Retained partial,241 236 240,First scheduled selection procedure inferred.
+V18,P3 Boundary,Retained partial,240,Additional queued multiblock traffic remains.
+V21,P3 Boundary,Covered,248,"Count retries across sessions in a rolling minute, including exact-limit and one-over cases. Permit 22 retry slots alongside 30 original slots."
+V22,P3 Boundary,Retained partial,230,Automated AIS repetition and configured repeat delay unsupported in selected profile.
+V24,P3 Boundary,Retained partial,398 263 272,The independent vectors cover selected message types.
+V31,P3 Boundary,Retained partial,308,Existing duplex coverage retained. Further legal direction permutations remain.
+V38,P3 Boundary,Covered,399,Draw counts corroborate the RF result.
+V42,P3 Boundary,Retained partial,286,Candidate behavior before future frame arrival indirect.
+V43,P3 Boundary,Covered,396,This checks the choice mapping and ordinary draws. No statistical uniformity claim.
+V45,P3 Boundary,Retained partial,276 275 264,Alternate RAC IDs not exercised.
+V46,P3 Boundary,Retained partial,262,No on-air short data using the optional Link ID 21.
+V47,P3 Boundary,Retained partial,254,Map checks on all six pairs. RF evidence covers a subset.
+V48,P3 Boundary,Retained partial,255,One data channel. The exact retry order is a local scheduling choice.
+V51,P3 Boundary,Retained partial,278,The live renewal stays on the same logical channel.
+V52,P3 Boundary,Strengthened,394,The index mapping alone cannot establish the distribution of ordinary random draws.
+V53,P3 Boundary,Covered,300,Sampled retention with one post-handoff data path.
+V56,P3 Boundary,Retained partial,234,Remaining reserved fields.
+V58,P3 Boundary,Retained partial,229 248,Only supported mandatory ACK mode 5.
+V62,P3 Boundary,Retained partial,264,Reduced-power simplified terminal not exercised.
+V64,Additional,Strengthened,403 404,Four ideal preambles in two known frequency bins do not establish acquisition from four independent radio systems or payload decoding.

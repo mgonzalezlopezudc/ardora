@@ -6,18 +6,18 @@ comparison for each of the 147 selections. The starting revision was
 rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
-All 403 native fixtures passed in both modes. The suite grew by 26
-fixtures. Each comparison here supplements the prior evidence in the
+All 404 native fixtures passed in both modes. The suite grew by 27
+fixtures including the [follow-up](followup.md). Each comparison here supplements the prior evidence in the
 [requirements ledger](requirements.csv). The table counts requirements,
 so a single fixture may contribute to several rows.
 
 | Selection | Reviewed | Covered within scope | Partial |
 |---|---:|---:|---:|
-| P1 | 8 | 7 | 1 |
-| P2 | 58 | 32 | 26 |
-| P3 | 78 | 43 | 35 |
+| P1 | 8 | 8 | 0 |
+| P2 | 58 | 42 | 16 |
+| P3 | 78 | 48 | 30 |
 | V64, J09, J08a | 3 | 2 | 1 |
-| Total | 147 | 84 | 63 |
+| Total | 147 | 100 | 47 |
 
 A passing fixture establishes its specified comparisons. For example,
 the three A02 runs place a second received report one tick before, on and
@@ -36,7 +36,7 @@ The exact decision at 40 seconds remains partial.
 | J14 | At each count from four through seven, force draws on opposite sides of one fifth and observe radio transmission. At eight identify the discarded packet. |
 | V06 | Compare decoded fixed reservations at 221 and 223.5 km, suppression of actual mobile traffic and recovery after expiry. An addressed VDE reply in slot 438 defers ASM until slot 745. The unopposed control uses 438. A reserved bulletin slot also defers ASM. |
 | V34 | Count requests at the receiver and repeats at the sender separately. Compare the three feedback masks with induced losses. An early abort in the two-loss case does not require the sender to spend the entire retry budget. |
-| V54 | Observe pair C uplink fragments and acknowledgments with absent, active, renewed and expired terrestrial grants. A clear control must use the contested slot. On the exclusive band the same grant leaves all seven bursts in slots 4260–4266. Coverage of competing downlink resources and other signaling assignments remains partial. |
+| V54 | Observe pair C uplink fragments and acknowledgments with absent, active, renewed and expired terrestrial grants. A clear control must use the contested slot. On the exclusive band the same grant leaves all seven bursts in slots 4260–4266. Runs 11–14 check ship reception against active and expired upper-band assignments for terrestrial data and replies. |
 
 ## Additional profiles
 
@@ -53,8 +53,9 @@ packed vectors with overlapping start times, unequal amplitudes, phases
 and frequency offsets. The controls include a single signal, silence,
 truncation and the wrong frequency hypothesis. This establishes the
 two-code case. Annex 6 §5 allows a wider set of systems depending on
-modulation and coding. The packet radio does not run this detector and
-the experiment does not establish four-system reception.
+modulation and coding. The [radio test](../../tests/protocol/vdes/M20922VdeSatTraining.test)
+checks two overlapping codes. The four-preamble detector experiment
+uses two known carrier offsets. Four-system reception remains open.
 
 ## Corrections exposed by the tests
 
@@ -98,8 +99,8 @@ branches ran.
 ## Review method
 
 Independent reviewers inspected test-only snapshots for DTN and JANUS,
-VDES, and AIS against the selected standards. The review preceded the
-last edits. Follow-up comparisons include complete TCP transfer IDs,
+VDES, and AIS against the selected standards. The [follow-up](followup.md) lists the subsequent review and
+final changes. Follow-up comparisons include complete TCP transfer IDs,
 independent coding prefixes, separate ship and session changes,
 unrequested fragment repeats, a final access opportunity, assigned slot
 progression and the occupied span of a mobile transmission. Production

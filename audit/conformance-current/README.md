@@ -1,9 +1,15 @@
 # ARDORA conformance verification
 
-**All 403 native fixtures passed in debug and release.** Of the 147
-requirements selected for this expansion, 84 are covered within scope and
-63 have partial evidence. Seven of the eight open P1 items are covered.
-V54 still lacks a competing upper-band terrestrial downlink assignment.
+**124 of 178 requirements are covered within scope.** Another 47 have
+partial evidence, six are outside the selected profile and one needs
+licensed source text. All 404 native fixtures and 19 supplemental DTN
+cases passed in each build mode.
+
+The [follow-up review](followup.md) revisits all 63 partial requirements
+at `9f4ea19e`. Sixteen now have sufficient evidence for the selected
+scenarios, including the remaining P1 item, V54. The
+[decision table](followup.csv) records the disposition of each of the 63.
+Across the 147 selections, 100 are covered and 47 remain partial.
 
 The [expansion report](expansion.md) explains the P1 results, two new
 profiles and the corrections prompted by the tests. The
@@ -64,8 +70,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 108 |
-| Partially covered | 151 | 149 | 145 | 63 |
+| Covered within scope | 18 | 20 | 24 | 124 |
+| Partially covered | 151 | 149 | 145 | 47 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -100,7 +106,8 @@ separate J08a timing and J08b symbol questions. Only J08a was selected.
 J09 uses the optional Generic Text Chat profile. J03, J04 and J07 concern
 baseline waveform processing. That broader baseline claim, J08b, legacy
 JANUS J16 and ASM coded bits V01 remain outside the selected profile.
-The V64 detector has separate chip-domain evidence for two codes.
+V64 has two-code radio evidence and a separate four-preamble experiment
+with known frequency offsets. Four-system acquisition remains open.
 
 **NMEA.** No licensed NMEA 0183 v4.30 sentence definitions were found
 in the available standards archives or connected Drive. The
@@ -122,7 +129,7 @@ traces disabled.
 
 | Selection | Debug | Release |
 |---|---:|---:|
-| Current native fixtures | 403/403 | 403/403 |
+| Current native fixtures | 404/404 | 404/404 |
 | Earlier extended entry runs | 64/64 | 64/64 |
 | [S01 two-node TLS](../../doc/project/evidence/model/dtn/verify_tcpcl_tls.py) | 8/8 | 8/8 |
 | [S02 TLS wire peer](../../doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py) | 8/8 | 8/8 |

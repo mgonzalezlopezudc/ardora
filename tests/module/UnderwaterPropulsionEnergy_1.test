@@ -2,6 +2,7 @@
 Check electrical accounting against the prescribed survey phase timeline and BonnMotion playback.
 
 %file: observer.cc
+#include "../protocol/ProtocolCheck.h"
 #include <cmath>
 #include "inet/mobility/contract/IMobility.h"
 #include "inet/power/contract/IEpEnergyStorage.h"
@@ -22,7 +23,7 @@ class UnderwaterPropulsionObserver : public cSimpleModule
 
     void handleMessage(cMessage *message) override
     {
-        ASSERT(message == sample);
+        PROTOCOL_CHECK(message == sample);
         const double seconds[] = {10, 18, 25};
         const double consumed[] = {40, 63, 63};
         const Coord positions[] = {{20, 0, -10}, {20, 10, -10}, {20, 10, -10}};
@@ -31,10 +32,10 @@ class UnderwaterPropulsionObserver : public cSimpleModule
         auto storage = check_and_cast<IEpEnergyStorage *>(scene->getSubmodule("energyStorage"));
         auto reference = check_and_cast<IEpEnergyStorage *>(scene->getSubmodule("referenceStorage"));
         double residual = 500 - consumed[step] - seconds[step];
-        ASSERT(simTime() == SimTime(seconds[step]));
-        ASSERT(mobility->getCurrentPosition().distance(positions[step]) < 1e-8);
-        ASSERT(std::abs(storage->getResidualEnergyCapacity().get() - residual) < 1e-8);
-        ASSERT(std::abs(reference->getResidualEnergyCapacity().get() - 300) < 1e-8);
+        PROTOCOL_CHECK(simTime() == SimTime(seconds[step]));
+        PROTOCOL_CHECK(mobility->getCurrentPosition().distance(positions[step]) < 1e-8);
+        PROTOCOL_CHECK(std::abs(storage->getResidualEnergyCapacity().get() - residual) < 1e-8);
+        PROTOCOL_CHECK(std::abs(reference->getResidualEnergyCapacity().get() - 300) < 1e-8);
         step++;
         if (step < 3)
             scheduleAt(SimTime(seconds[step]), sample);

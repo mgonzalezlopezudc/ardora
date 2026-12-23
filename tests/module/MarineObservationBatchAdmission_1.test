@@ -3,6 +3,7 @@ Exercise the batch sink's independent history limits, conflicts and expiry
 order with controlled UDP indications.
 
 %file: peer.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/socket/SocketTag_m.h"
 #include "inet/transportlayer/contract/udp/UdpCommand_m.h"
@@ -60,12 +61,12 @@ class ObservationBatchPeer : public cSimpleModule
     virtual void handleMessage(cMessage *message) override
     {
         if (!message->isSelfMessage()) {
-            ASSERT(message->getKind() == UDP_C_BIND);
+            PROTOCOL_CHECK(message->getKind() == UDP_C_BIND);
             sinkSocketId = check_and_cast<ITaggedObject *>(message)->getTags().getTag<SocketReq>()->getSocketId();
             delete message;
             return;
         }
-        ASSERT(sinkSocketId >= 0);
+        PROTOCOL_CHECK(sinkSocketId >= 0);
         Packet *packet = nullptr;
         int mode = par("mode").intValue();
         if (mode == 0) {
@@ -92,7 +93,7 @@ class ObservationBatchPeer : public cSimpleModule
                 case 3: packet = makeBatch(1, 5, 2, 5, false); break;
             }
         }
-        ASSERT(packet != nullptr);
+        PROTOCOL_CHECK(packet != nullptr);
         send(packet, "out");
         // An independent same-tick conflict under a new outer identity.
         if (mode == 2 && message->getKind() == 1)

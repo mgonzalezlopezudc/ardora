@@ -6,6 +6,7 @@ collision, slot-boundary displacement, foreign control and undecodable
 carrier deferral in independent runs.
 
 %file: probe.cc
+#include "../ProtocolCheck.h"
 #include <array>
 
 #include "inet/common/InitStages.h"
@@ -111,7 +112,7 @@ class SlottedFamaProbe : public cSimpleModule, public cListener
                 radio->setRadioMode(IRadio::RADIO_MODE_RECEIVER);
             return;
         }
-        ASSERT(message == interferenceTimer);
+        PROTOCOL_CHECK(message == interferenceTimer);
         if (scenario == 18 && message->getKind() == 0) {
             message->setKind(1);
             scheduleAt(SimTime(5), message);
@@ -161,14 +162,14 @@ class SlottedFamaProbe : public cSimpleModule, public cListener
             const auto tx = check_and_cast<const ITransmission *>(object);
             Packet frame("serialized departure", tx->getPacket()->peekDataAsBytes());
             const auto phy = frame.popAtFront<GenericPhyHeader>(B(12));
-            ASSERT(phy->getPayloadProtocol() == &acousticFamaProtocol);
+            PROTOCOL_CHECK(phy->getPayloadProtocol() == &acousticFamaProtocol);
             const auto header = readAcousticFamaFrame(frame);
-            ASSERT(header != nullptr);
+            PROTOCOL_CHECK(header != nullptr);
             const bool data = header->getFrameType() == ACOUSTIC_FAMA_DATA;
             const bool protectedFrame = data && par("scenario").intValue() >= 14;
-            ASSERT(tx->getDuration() == SimTime(protectedFrame ? 810 : data ? 800 : 250, SIMTIME_MS));
-            ASSERT(tx->getPacket()->getDataLength() == B(protectedFrame ? 262 : data ? 258 : 38));
-            ASSERT(header->getExchangeSequence() == 0);
+            PROTOCOL_CHECK(tx->getDuration() == SimTime(protectedFrame ? 810 : data ? 800 : 250, SIMTIME_MS));
+            PROTOCOL_CHECK(tx->getPacket()->getDataLength() == B(protectedFrame ? 262 : data ? 258 : 38));
+            PROTOCOL_CHECK(header->getExchangeSequence() == 0);
             departures.push_back({header->getFrameType(), tx->getStartTime()});
         }
         else if (id == successSignal)
@@ -193,11 +194,11 @@ class SlottedFamaProbe : public cSimpleModule, public cListener
             const int scenario = par("scenario");
             if (strcmp(packet->getName(), "injected FAMA frame") == 0 &&
                 dynamic_cast<IRadio *>(component) == nodeRadio(scenario == 10 || scenario == 20 ? "source" : "sink")) {
-                ASSERT(readAcousticFamaFrame(*packet) != nullptr);
+                PROTOCOL_CHECK(readAcousticFamaFrame(*packet) != nullptr);
                 if (scenario == 12 || scenario == 13) {
                     const auto time = packet->getTag<SignalTimeInd>();
-                    ASSERT(time->getStartTime() == SimTime(3010, SIMTIME_MS));
-                    ASSERT(time->getEndTime() - time->getStartTime() ==
+                    PROTOCOL_CHECK(time->getStartTime() == SimTime(3010, SIMTIME_MS));
+                    PROTOCOL_CHECK(time->getEndTime() - time->getStartTime() ==
                            SimTime(scenario == 12 ? 800000000 : 800000001, SIMTIME_NS));
                 }
                 injectedReceptions++;
@@ -207,9 +208,9 @@ class SlottedFamaProbe : public cSimpleModule, public cListener
             const auto packet = check_and_cast<const Packet *>(object);
             const int scenario = par("scenario");
             const int delta = scenario == 5 ? -1 : scenario == 6 ? 1 : scenario >= 14 ? 10000000 : 0;
-            ASSERT(packet->getDataLength() == B(192));
+            PROTOCOL_CHECK(packet->getDataLength() == B(192));
             const auto firstSlot = scenario == 19 ? departures.at(4).start : SimTime(startSlot(scenario));
-            ASSERT(simTime() == firstSlot + SimTime(3) + SimTime(scenario == 19 ? 10000000 : delta, SIMTIME_NS));
+            PROTOCOL_CHECK(simTime() == firstSlot + SimTime(3) + SimTime(scenario == 19 ? 10000000 : delta, SIMTIME_NS));
             deliveries++;
         }
     }
@@ -258,36 +259,36 @@ class SlottedFamaProbe : public cSimpleModule, public cListener
             return;
         }
         const bool succeeded = scenario == 0 || (scenario >= 4 && scenario <= 8);
-        ASSERT(successes == (succeeded ? 1 : 0));
-        ASSERT(failures == (scenario == 2 || scenario == 3 || scenario >= 9 ? 1 : 0));
-        ASSERT(deliveries == (succeeded || scenario == 3 ? 1 : 0));
-        ASSERT(tooBigDrops == (scenario == 1 ? 1 : 0));
+        PROTOCOL_CHECK(successes == (succeeded ? 1 : 0));
+        PROTOCOL_CHECK(failures == (scenario == 2 || scenario == 3 || scenario >= 9 ? 1 : 0));
+        PROTOCOL_CHECK(deliveries == (succeeded || scenario == 3 ? 1 : 0));
+        PROTOCOL_CHECK(tooBigDrops == (scenario == 1 ? 1 : 0));
         if (scenario == 1)
-            ASSERT(departures.empty());
+            PROTOCOL_CHECK(departures.empty());
         else if (scenario >= 9) {
-            ASSERT(departures.size() == (scenario == 9 ? 1 : 2));
-            ASSERT(departures[0].type == ACOUSTIC_FAMA_RTS && departures[0].start == SimTime(1));
+            PROTOCOL_CHECK(departures.size() == (scenario == 9 ? 1 : 2));
+            PROTOCOL_CHECK(departures[0].type == ACOUSTIC_FAMA_RTS && departures[0].start == SimTime(1));
             if (scenario != 9)
-                ASSERT(departures[1].type == ACOUSTIC_FAMA_CTS && departures[1].start == SimTime(2));
-            ASSERT(injectedReceptions == 1);
-            ASSERT(failureTime == SimTime(scenario == 9 ? 3 : 6));
+                PROTOCOL_CHECK(departures[1].type == ACOUSTIC_FAMA_CTS && departures[1].start == SimTime(2));
+            PROTOCOL_CHECK(injectedReceptions == 1);
+            PROTOCOL_CHECK(failureTime == SimTime(scenario == 9 ? 3 : 6));
         }
         else if (scenario == 2) {
-            ASSERT(departures.size() == 2);
-            ASSERT(departures[0].type == ACOUSTIC_FAMA_RTS && departures[0].start == SimTime(1));
-            ASSERT(departures[1].type == ACOUSTIC_FAMA_CTS && departures[1].start == SimTime(2));
-            ASSERT(failureTime == SimTime(3));
+            PROTOCOL_CHECK(departures.size() == 2);
+            PROTOCOL_CHECK(departures[0].type == ACOUSTIC_FAMA_RTS && departures[0].start == SimTime(1));
+            PROTOCOL_CHECK(departures[1].type == ACOUSTIC_FAMA_CTS && departures[1].start == SimTime(2));
+            PROTOCOL_CHECK(failureTime == SimTime(3));
         }
         else {
-            ASSERT(departures.size() == 4);
+            PROTOCOL_CHECK(departures.size() == 4);
             const std::array<int, 4> expected = {ACOUSTIC_FAMA_RTS, ACOUSTIC_FAMA_CTS, ACOUSTIC_FAMA_DATA, ACOUSTIC_FAMA_ACK};
             for (size_t i = 0; i < departures.size(); i++) {
-                ASSERT(departures[i].type == expected[i]);
+                PROTOCOL_CHECK(departures[i].type == expected[i]);
                 const int ackSlip = scenario == 6 && i == 3 ? 1 : 0;
-                ASSERT(departures[i].start == SimTime(static_cast<int>(i) + startSlot(scenario) + ackSlip));
+                PROTOCOL_CHECK(departures[i].start == SimTime(static_cast<int>(i) + startSlot(scenario) + ackSlip));
             }
             if (scenario == 3)
-                ASSERT(failureTime == SimTime(6));
+                PROTOCOL_CHECK(failureTime == SimTime(6));
         }
         EV << "Slotted FAMA reservation case " << scenario << " verified\n";
     }

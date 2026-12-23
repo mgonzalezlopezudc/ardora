@@ -86,7 +86,7 @@ class BroadcastStimulus : public cSimpleModule, public cListener
 
     void handleMessage(cMessage *message) override
     {
-        ASSERT(message == timer);
+        AIS_CHECK(message == timer);
         auto payload = makeShared<AisBinaryBroadcast>();
         payload->setMmsi(250000001);
         payload->setDac(42);

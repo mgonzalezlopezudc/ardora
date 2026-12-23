@@ -6,6 +6,7 @@ actual transmitted geometry and the unchanged navigation report.
 %extraargs: -r 0..2
 
 %file: test.cc
+#include "../protocol/ProtocolCheck.h"
 
 #include "ardora/applications/ais/AisReporting.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
@@ -38,26 +39,26 @@ class Probe : public cSimpleModule, public cListener
         const auto antenna = check_and_cast<const IRadio *>(source)->getAntenna();
         sharedProvider = antenna->getMobility();
         for (int channel = 0; channel < 2; ++channel)
-            ASSERT(check_and_cast<const IRadio *>(port->getSubmodule("receiver", channel))->getAntenna()->getMobility() == sharedProvider);
+            PROTOCOL_CHECK(check_and_cast<const IRadio *>(port->getSubmodule("receiver", channel))->getAntenna()->getMobility() == sharedProvider);
 
         const auto mode = getParentModule()->par("variant").intValue();
         const auto navigationPosition = navigation->getCurrentPosition();
         const auto antennaPosition = transmission->getStartPosition();
         const auto offset = antennaPosition - navigationPosition;
         if (mode == 0) {
-            ASSERT(sharedProvider == navigation);
-            ASSERT(offset == Coord::ZERO);
+            PROTOCOL_CHECK(sharedProvider == navigation);
+            PROTOCOL_CHECK(offset == Coord::ZERO);
         }
         else if (mode == 1)
-            ASSERT(offset == Coord(0, 0, 20));
+            PROTOCOL_CHECK(offset == Coord(0, 0, 20));
         else
-            ASSERT(std::abs(offset.length() - 20) < 1e-6);
+            PROTOCOL_CHECK(std::abs(offset.length() - 20) < 1e-6);
         const auto motion = reporting->getMotion();
         const auto expectedLongitude = mode == 2 ? 5396 : 5390;
         if (motion.latitude != 0 || std::abs(motion.longitude - expectedLongitude) > 1)
             throw cRuntimeError("Navigation report is (%d, %d), expected latitude 0 and longitude %d",
                                 motion.latitude, motion.longitude, expectedLongitude);
-        ASSERT(motion.speedKnots == 0);
+        PROTOCOL_CHECK(motion.speedKnots == 0);
         transmissions++;
     }
 
@@ -65,7 +66,7 @@ class Probe : public cSimpleModule, public cListener
 
     void finish() override
     {
-        ASSERT(transmissions > 0);
+        PROTOCOL_CHECK(transmissions > 0);
         EV << "AIS antenna geometry passed\n";
     }
 

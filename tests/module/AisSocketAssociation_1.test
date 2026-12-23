@@ -3,6 +3,7 @@ Check a real AIS MAC association and the socket API before bind, during bind,
 and during close. Class B CS provides the unsupported transmission control.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include "ardora/linklayer/ais/AisSocket.h"
 
 %global:
@@ -19,7 +20,7 @@ class AssociationProbe : public cSimpleModule, public cListener, public AisSocke
 
     void requireClosedForSubmission()
     {
-        ASSERT(!socket.isOpen());
+        PROTOCOL_CHECK(!socket.isOpen());
         try {
             socket.broadcast(0, 1, {0xa5});
         }
@@ -51,9 +52,9 @@ class AssociationProbe : public cSimpleModule, public cListener, public AisSocke
     {
         if (competitor.belongsToSocket(message)) {
             const auto indication = check_and_cast<AisServiceIndication *>(message);
-            ASSERT(indication->getOperation() == AIS_BIND && indication->getResult() == AIS_ALREADY_BOUND);
+            PROTOCOL_CHECK(indication->getOperation() == AIS_BIND && indication->getResult() == AIS_ALREADY_BOUND);
             competitor.processMessage(message);
-            ASSERT(!competitor.isOpen() && socket.isOpen());
+            PROTOCOL_CHECK(!competitor.isOpen() && socket.isOpen());
             requestId = socket.broadcast(0, 1, {0xa5});
         }
         else
@@ -62,13 +63,13 @@ class AssociationProbe : public cSimpleModule, public cListener, public AisSocke
 
     void socketBound(AisServiceResult result) override
     {
-        ASSERT(result == AIS_SUCCESS && socket.isOpen());
+        PROTOCOL_CHECK(result == AIS_SUCCESS && socket.isOpen());
         competitor.bind();
     }
 
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
-        ASSERT(!refused && id == requestId && result == AIS_UNSUPPORTED);
+        PROTOCOL_CHECK(!refused && id == requestId && result == AIS_UNSUPPORTED);
         refused = true;
         socket.close();
         requireClosedForSubmission();
@@ -76,7 +77,7 @@ class AssociationProbe : public cSimpleModule, public cListener, public AisSocke
 
     void socketClosed() override
     {
-        ASSERT(refused && !closed);
+        PROTOCOL_CHECK(refused && !closed);
         closed = true;
         requireClosedForSubmission();
         EV << "AIS socket association verified\n";

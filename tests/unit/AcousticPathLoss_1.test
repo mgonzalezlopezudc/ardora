@@ -2,6 +2,7 @@
 Check direct-path power gain and its inverse for the underwater acoustic model.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include "ardora/physicallayer/wireless/acoustic/AcousticPathLoss.h"
 
 %activity:
@@ -13,7 +14,7 @@ AcousticPathLoss pathLoss;
 const mps speed(1500);
 const Hz frequency(11520);
 for (double distance : {0.0, 0.1, 1.0})
-    ASSERT(pathLoss.computeDistancePathLoss(speed, frequency, m(distance)) == 1);
+    PROTOCOL_CHECK(pathLoss.computeDistancePathLoss(speed, frequency, m(distance)) == 1);
 
 // Evaluate the reference-relative spreading and the Thorp expression in dB
 // (Capacity Scaling Laws for Underwater Networks, Section 2, equations 1–2).
@@ -21,20 +22,20 @@ const double expectedGain = 2.225000101546413e-5;
 const double measuredGain = pathLoss.computeDistancePathLoss(speed, frequency, m(1000));
 if (!(std::abs(measuredGain / expectedGain - 1) < 1e-8))
     throw cRuntimeError("Unexpected acoustic gain at 1 km: %g", measuredGain);
-ASSERT(pathLoss.computeDistancePathLoss(speed, Hz(10000), m(1000)) > expectedGain);
-ASSERT(pathLoss.computeDistancePathLoss(speed, Hz(13000), m(1000)) < expectedGain);
+PROTOCOL_CHECK(pathLoss.computeDistancePathLoss(speed, Hz(10000), m(1000)) > expectedGain);
+PROTOCOL_CHECK(pathLoss.computeDistancePathLoss(speed, Hz(13000), m(1000)) < expectedGain);
 
 double previousGain = 1;
 for (double distance : {10.0, 1000.0, 10000.0}) {
     double gain = pathLoss.computeDistancePathLoss(speed, frequency, m(distance));
-    ASSERT(gain > 0 && gain < previousGain);
-    ASSERT(std::abs(pathLoss.computeRange(speed, frequency, gain).get() / distance - 1) < 1e-6);
+    PROTOCOL_CHECK(gain > 0 && gain < previousGain);
+    PROTOCOL_CHECK(std::abs(pathLoss.computeRange(speed, frequency, gain).get() / distance - 1) < 1e-6);
     previousGain = gain;
 }
-ASSERT(std::isnan(pathLoss.computeRange(speed, Hz(NaN), 0.5).get()));
-ASSERT(std::isnan(pathLoss.computeRange(speed, frequency, NaN).get()));
-ASSERT(std::isinf(pathLoss.computeRange(speed, frequency, 0).get()));
-ASSERT(pathLoss.computeRange(speed, frequency, 1) == m(1));
+PROTOCOL_CHECK(std::isnan(pathLoss.computeRange(speed, Hz(NaN), 0.5).get()));
+PROTOCOL_CHECK(std::isnan(pathLoss.computeRange(speed, frequency, NaN).get()));
+PROTOCOL_CHECK(std::isinf(pathLoss.computeRange(speed, frequency, 0).get()));
+PROTOCOL_CHECK(pathLoss.computeRange(speed, frequency, 1) == m(1));
 
 bool rejected = false;
 try {
@@ -43,7 +44,7 @@ try {
 catch (const cRuntimeError&) {
     rejected = true;
 }
-ASSERT(rejected);
+PROTOCOL_CHECK(rejected);
 EV << "Acoustic path-loss checks passed\n";
 
 %contains: stdout

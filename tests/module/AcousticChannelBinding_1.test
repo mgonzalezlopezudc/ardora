@@ -3,6 +3,7 @@ Bind a three-endpoint imported channel to stationary radio mobility and
 reject duplicate, missing, displaced, display-controlled and moving endpoints.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h"
 #include "inet/mobility/contract/IMobility.h"
@@ -18,8 +19,8 @@ class AcousticChannelBindingProbe : public cSimpleModule
         if (stage == INITSTAGE_LAST) {
             auto channel = check_and_cast<AcousticChannelData *>(getParentModule()->getSubmodule("dataset"));
             auto source = check_and_cast<IMobility *>(getParentModule()->getSubmodule("sourcePosition"));
-            ASSERT(channel->getEndpoint(source) == "sensor-a");
-            ASSERT(channel->getDataset().lookup("sensor-a", "buoy-b", SimTime(1)).delay == SimTime(100, SIMTIME_MS));
+            PROTOCOL_CHECK(channel->getEndpoint(source) == "sensor-a");
+            PROTOCOL_CHECK(channel->getDataset().lookup("sensor-a", "buoy-b", SimTime(1)).delay == SimTime(100, SIMTIME_MS));
             EV << "Channel endpoints verified\n";
         }
     }

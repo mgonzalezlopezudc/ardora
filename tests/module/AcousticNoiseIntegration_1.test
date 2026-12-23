@@ -4,6 +4,7 @@ the received SNIR with and without the visualizer spectrum query and reject
 a physical listening band outside the analytical domain.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -35,8 +36,8 @@ class AcousticNoiseIntegrationProbe : public cSimpleModule
                 BackgroundNoisePowerFunction display(medium->getBackgroundNoise());
                 const auto inBand = display.getValue({m(0), m(0), m(0), simsec(1), Hz(1005)});
                 const auto outside = display.getValue({m(0), m(0), m(0), simsec(1), GHz(1)});
-                ASSERT(std::abs(inBand.get() / 8.06816884234565e-13 - 1) < 1e-10);
-                ASSERT(outside == WpHz(0));
+                PROTOCOL_CHECK(std::abs(inBand.get() / 8.06816884234565e-13 - 1) < 1e-10);
+                PROTOCOL_CHECK(outside == WpHz(0));
             }
             auto packet = new Packet("observation", makeShared<BytesChunk>(std::vector<uint8_t>{1, 2, 3}));
             packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::unknown);
@@ -44,18 +45,18 @@ class AcousticNoiseIntegrationProbe : public cSimpleModule
         }
         else {
             std::unique_ptr<Packet> packet(check_and_cast<Packet *>(message));
-            ASSERT(!packet->hasBitError());
-            ASSERT(packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({1, 2, 3}));
+            PROTOCOL_CHECK(!packet->hasBitError());
+            PROTOCOL_CHECK(packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({1, 2, 3}));
             // Flat wanted PSD at 150 m divided by the largest in-band noise bin.
-            ASSERT(std::abs(packet->getTag<SnirInd>()->getMinimumSnir() / 4.228136016163011 - 1) < 1e-9);
-            ASSERT(simTime() == SimTime(1.184));
+            PROTOCOL_CHECK(std::abs(packet->getTag<SnirInd>()->getMinimumSnir() / 4.228136016163011 - 1) < 1e-9);
+            PROTOCOL_CHECK(simTime() == SimTime(1.184));
             delivered++;
         }
     }
 
     virtual void finish() override
     {
-        ASSERT(delivered == 1);
+        PROTOCOL_CHECK(delivered == 1);
         EV << "Acoustic background integration verified\n";
     }
 

@@ -5,6 +5,7 @@ stops or crashes. Verify fresh socket access after restart and network entry.
 %extraargs: -r 0..1
 
 %includes:
+#include "AisCheck.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/ais/AisSocket.h"
 
@@ -65,16 +66,16 @@ class RestartProbe : public cSimpleModule, public cListener, public AisSocket::C
     {
         if (signal == candidateSignal && simTime() == SimTime(132)) {
             const auto evaluation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
-            ASSERT(evaluation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
-            ASSERT(evaluation->priorities.size() >= 4);
+            AIS_CHECK(evaluation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
+            AIS_CHECK(evaluation->priorities.size() >= 4);
             activeBeforeStop = true;
         }
         if (signal == transmissionSignal) {
             const auto packet = check_and_cast<const Packet *>(value);
             auto report = packet->peekAtFront<AisMessage>();
             if (const auto binary = dynamicPtrCast<const AisBinaryBroadcast>(report)) {
-                ASSERT(simTime() >= SimTime(256));
-                ASSERT(binary->getApplicationDataArraySize() == 1 && binary->getApplicationData(0) == 0x44);
+                AIS_CHECK(simTime() >= SimTime(256));
+                AIS_CHECK(binary->getApplicationDataArraySize() == 1 && binary->getApplicationData(0) == 0x44);
                 ++transmissions;
             }
             if (simTime() > SimTime(132) && simTime() < SimTime(194))
@@ -84,11 +85,11 @@ class RestartProbe : public cSimpleModule, public cListener, public AisSocket::C
 
     void socketBound(AisServiceResult result) override
     {
-        ASSERT(result == AIS_SUCCESS);
+        AIS_CHECK(result == AIS_SUCCESS);
         if (++bindings == 1)
             scheduleAt(SimTime(132), stimulus);
         else {
-            ASSERT(bindings == 2);
+            AIS_CHECK(bindings == 2);
             earlyRequest = socket.broadcast(0, 1, {0x33});
             scheduleAt(SimTime(256), stimulus);
         }
@@ -99,11 +100,11 @@ class RestartProbe : public cSimpleModule, public cListener, public AisSocket::C
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
         if (id == earlyRequest) {
-            ASSERT(!earlyRefused && result == AIS_NOT_READY);
+            AIS_CHECK(!earlyRefused && result == AIS_NOT_READY);
             earlyRefused = true;
         }
         else {
-            ASSERT(id == freshRequest && !success && result == AIS_SUCCESS);
+            AIS_CHECK(id == freshRequest && !success && result == AIS_SUCCESS);
             success = true;
         }
     }
@@ -112,7 +113,7 @@ class RestartProbe : public cSimpleModule, public cListener, public AisSocket::C
 
     void finish() override
     {
-        ASSERT(activeBeforeStop && earlyRefused && success && bindings == 2 && transmissions == 1);
+        AIS_CHECK(activeBeforeStop && earlyRefused && success && bindings == 2 && transmissions == 1);
         EV << "AIS restart clears active and queued Message 8 requests\n";
     }
 

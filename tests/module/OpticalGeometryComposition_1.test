@@ -2,6 +2,7 @@
 Probe departure geometry using GenericRadio, StationaryMobility and the scalar medium.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include <cmath>
 #include <memory>
 #include "inet/common/packet/Packet.h"
@@ -78,11 +79,11 @@ header->setChunkLength(B(12));
 packet.insertAtFront(header);
 auto transmission = std::unique_ptr<const ITransmission>(tx->getTransmitter()->createTransmission(tx, &packet, simTime()));
 auto arrival = std::unique_ptr<const IArrival>(medium->getPropagation()->computeArrival(transmission.get(), rx->getAntenna()->getMobility()));
-ASSERT(arrival->getStartTime() - transmission->getStartTime() == SimTime(44, SIMTIME_NS));
-ASSERT(arrival->getEndTime() - transmission->getEndTime() == SimTime(44, SIMTIME_NS));
+PROTOCOL_CHECK(arrival->getStartTime() - transmission->getStartTime() == SimTime(44, SIMTIME_NS));
+PROTOCOL_CHECK(arrival->getEndTime() - transmission->getEndTime() == SimTime(44, SIMTIME_NS));
 auto reception = std::unique_ptr<const IReception>(medium->getAnalogModel()->computeReception(rx, transmission.get(), arrival.get()));
 auto analog = check_and_cast<const ScalarReceptionAnalogModel *>(reception->getAnalogModel());
-ASSERT(std::abs(analog->getPower().get() - 1.17099663e-5) < 1e-13);
+PROTOCOL_CHECK(std::abs(analog->getPower().get() - 1.17099663e-5) < 1e-13);
 EV << "Optical departure geometry probe passed\n";
 
 %contains: stdout

@@ -3,6 +3,7 @@ Exercise the production CSMA interface over the acoustic medium with a
 seeded local interferer and an energy-only carrier-sense control.
 
 %file: observer.cc
+#include "../ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/Simsignals_m.h"
@@ -58,28 +59,28 @@ class AcousticCsmaObserver : public cSimpleModule, public cListener
 
     virtual void handleMessage(cMessage *message) override
     {
-        ASSERT(message == idleCheck);
+        PROTOCOL_CHECK(message == idleCheck);
         auto mac = sensorRadio->getParentModule()->getSubmodule("mac");
         if (simTime() == SimTime(200, SIMTIME_MS)) {
             idleDraws = mac->getRNG(0)->getNumbersDrawn();
             scheduleAt(SimTime(900, SIMTIME_MS), idleCheck);
         }
         else
-            ASSERT(mac->getRNG(0)->getNumbersDrawn() == idleDraws);
+            PROTOCOL_CHECK(mac->getRNG(0)->getNumbersDrawn() == idleDraws);
     }
 
     virtual void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
     {
         if (signal == transmissionStartedSignal) {
             auto tx = check_and_cast<const ITransmission *>(value);
-            ASSERT(tx->getStartTime() == simTime());
+            PROTOCOL_CHECK(tx->getStartTime() == simTime());
             if (source == sensorRadio)
                 sensorStart.push_back(simTime());
             else
                 jammerStart.push_back(simTime());
             if (scenario == 0) {
-                ASSERT(tx->getDuration() == SimTime(1164, SIMTIME_MS));
-                ASSERT(tx->getPacket()->getDataLength() == B(133));
+                PROTOCOL_CHECK(tx->getDuration() == SimTime(1164, SIMTIME_MS));
+                PROTOCOL_CHECK(tx->getPacket()->getDataLength() == B(133));
             }
         }
         else if (signal == receptionStartedSignal) {
@@ -91,10 +92,10 @@ class AcousticCsmaObserver : public cSimpleModule, public cListener
         else if (signal == packetReceivedSignal) {
             auto packet = check_and_cast<Packet *>(value);
             auto bytes = packet->peekDataAsBytes()->getBytes();
-            ASSERT(bytes.size() == (scenario == 0 ? 72 : scenario == 9 ? 8 : 16));
-            ASSERT(bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 0 && bytes[3] == bytes.size());
+            PROTOCOL_CHECK(bytes.size() == (scenario == 0 ? 72 : scenario == 9 ? 8 : 16));
+            PROTOCOL_CHECK(bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 0 && bytes[3] == bytes.size());
             for (size_t i = 8; i < bytes.size(); i++)
-                ASSERT(bytes[i] == 63);
+                PROTOCOL_CHECK(bytes[i] == 63);
             delivered++;
         }
         else if (signal == packetDroppedSignal) {
@@ -106,7 +107,7 @@ class AcousticCsmaObserver : public cSimpleModule, public cListener
 
     virtual void receiveSignal(cComponent *source, simsignal_t signal, intval_t state, cObject *) override
     {
-        ASSERT(source == sensorRadio && signal == IRadio::receptionStateChangedSignal);
+        PROTOCOL_CHECK(source == sensorRadio && signal == IRadio::receptionStateChangedSignal);
         if (state == IRadio::RECEPTION_STATE_BUSY)
             sensorBusy.push_back(simTime());
         else if (state == IRadio::RECEPTION_STATE_IDLE)
@@ -116,55 +117,55 @@ class AcousticCsmaObserver : public cSimpleModule, public cListener
     using cListener::finish;
     virtual void finish() override
     {
-        ASSERT(sensorStart.size() == 1);
+        PROTOCOL_CHECK(sensorStart.size() == 1);
         if (scenario == 0) {
-            ASSERT(sensorStart[0] == SimTime(1300, SIMTIME_MS));
-            ASSERT(delivered == 1);
-            ASSERT(jammerStart.empty());
-            ASSERT(buoyReception == std::vector<simtime_t>({SimTime(1400, SIMTIME_MS)}));
+            PROTOCOL_CHECK(sensorStart[0] == SimTime(1300, SIMTIME_MS));
+            PROTOCOL_CHECK(delivered == 1);
+            PROTOCOL_CHECK(jammerStart.empty());
+            PROTOCOL_CHECK(buoyReception == std::vector<simtime_t>({SimTime(1400, SIMTIME_MS)}));
         }
         else if (scenario == 4) {
-            ASSERT(sensorStart[0] == SimTime(1));
-            ASSERT(jammerStart.empty() && delivered == 1);
+            PROTOCOL_CHECK(sensorStart[0] == SimTime(1));
+            PROTOCOL_CHECK(jammerStart.empty() && delivered == 1);
         }
         else if (scenario == 5) {
-            ASSERT(jammerStart == std::vector<simtime_t>({SimTime(100, SIMTIME_MS)}));
-            ASSERT(sensorBusy == std::vector<simtime_t>({SimTime(100, SIMTIME_MS)}));
-            ASSERT(std::find(sensorIdle.begin(), sensorIdle.end(), SimTime(816, SIMTIME_MS)) != sensorIdle.end());
-            ASSERT(sensorStart[0] == SimTime(1116, SIMTIME_MS));
-            ASSERT(delivered == 2);
+            PROTOCOL_CHECK(jammerStart == std::vector<simtime_t>({SimTime(100, SIMTIME_MS)}));
+            PROTOCOL_CHECK(sensorBusy == std::vector<simtime_t>({SimTime(100, SIMTIME_MS)}));
+            PROTOCOL_CHECK(std::find(sensorIdle.begin(), sensorIdle.end(), SimTime(816, SIMTIME_MS)) != sensorIdle.end());
+            PROTOCOL_CHECK(sensorStart[0] == SimTime(1116, SIMTIME_MS));
+            PROTOCOL_CHECK(delivered == 2);
         }
         else if (scenario == 9) {
-            ASSERT(delivered == 1);
+            PROTOCOL_CHECK(delivered == 1);
         }
         else if (scenario == 10) {
-            ASSERT(sensorStart[0] == SimTime(1));
-            ASSERT(jammerStart == std::vector<simtime_t>({SimTime(1)}));
-            ASSERT(delivered == 0 && incorrect >= 1);
-            ASSERT(sensorBusy.empty() || sensorBusy.front() > SimTime(1));
-            ASSERT(buoyReception == std::vector<simtime_t>({SimTime(1100, SIMTIME_MS)}));
+            PROTOCOL_CHECK(sensorStart[0] == SimTime(1));
+            PROTOCOL_CHECK(jammerStart == std::vector<simtime_t>({SimTime(1)}));
+            PROTOCOL_CHECK(delivered == 0 && incorrect >= 1);
+            PROTOCOL_CHECK(sensorBusy.empty() || sensorBusy.front() > SimTime(1));
+            PROTOCOL_CHECK(buoyReception == std::vector<simtime_t>({SimTime(1100, SIMTIME_MS)}));
         }
         else if (scenario == 11) {
-            ASSERT(sensorStart[0] == SimTime(1));
-            ASSERT(jammerStart == std::vector<simtime_t>({SimTime(100, SIMTIME_MS), SimTime(1170, SIMTIME_MS)}));
-            ASSERT(delivered == 1 && incorrect >= 1);
+            PROTOCOL_CHECK(sensorStart[0] == SimTime(1));
+            PROTOCOL_CHECK(jammerStart == std::vector<simtime_t>({SimTime(100, SIMTIME_MS), SimTime(1170, SIMTIME_MS)}));
+            PROTOCOL_CHECK(delivered == 1 && incorrect >= 1);
         }
         else {
-            ASSERT(jammerStart == std::vector<simtime_t>({SimTime(100, SIMTIME_MS), SimTime(1170, SIMTIME_MS)}));
+            PROTOCOL_CHECK(jammerStart == std::vector<simtime_t>({SimTime(100, SIMTIME_MS), SimTime(1170, SIMTIME_MS)}));
             if (scenario == 3) {
-                ASSERT(sensorStart[0] == SimTime(1300, SIMTIME_MS));
-                ASSERT(sensorBusy.empty());
+                PROTOCOL_CHECK(sensorStart[0] == SimTime(1300, SIMTIME_MS));
+                PROTOCOL_CHECK(sensorBusy.empty());
             }
             else {
-                ASSERT(sensorStart[0] == SimTime(2086, SIMTIME_MS));
+                PROTOCOL_CHECK(sensorStart[0] == SimTime(2086, SIMTIME_MS));
                 if (scenario == 1)
-                    ASSERT(std::find(sensorReception.begin(), sensorReception.end(), SimTime(1170, SIMTIME_MS)) != sensorReception.end());
+                    PROTOCOL_CHECK(std::find(sensorReception.begin(), sensorReception.end(), SimTime(1170, SIMTIME_MS)) != sensorReception.end());
                 else
-                    ASSERT(std::find(sensorBusy.begin(), sensorBusy.end(), SimTime(1170, SIMTIME_MS)) != sensorBusy.end());
-                ASSERT(std::find(sensorIdle.begin(), sensorIdle.end(), SimTime(1886, SIMTIME_MS)) != sensorIdle.end());
+                    PROTOCOL_CHECK(std::find(sensorBusy.begin(), sensorBusy.end(), SimTime(1170, SIMTIME_MS)) != sensorBusy.end());
+                PROTOCOL_CHECK(std::find(sensorIdle.begin(), sensorIdle.end(), SimTime(1886, SIMTIME_MS)) != sensorIdle.end());
                 if (scenario == 2)
-                    ASSERT(sensorReception.empty());
-                ASSERT(delivered == 3);
+                    PROTOCOL_CHECK(sensorReception.empty());
+                PROTOCOL_CHECK(delivered == 3);
             }
         }
         EV << "Acoustic CSMA scenario verified\n";

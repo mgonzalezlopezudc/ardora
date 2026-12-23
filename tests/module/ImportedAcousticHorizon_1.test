@@ -68,6 +68,7 @@ a,b,0,13600,0.001,0.125,0
 b,a,0,9440,0.001,0.125,0
 b,a,0,13600,0.001,0.125,0
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
@@ -89,7 +90,7 @@ class ImportedHorizonProbe : public cSimpleModule, public cListener
 
     virtual void initialize() override
     {
-        ASSERT(SimTime::getScaleExp() == -18);
+        PROTOCOL_CHECK(SimTime::getScaleExp() == -18);
         auto module = getParentModule()->getSubmodule("radioMedium");
         medium = check_and_cast<const IRadioMedium *>(module);
         module->subscribe(IRadioMedium::signalRemovedSignal, this);
@@ -109,11 +110,11 @@ class ImportedHorizonProbe : public cSimpleModule, public cListener
         else {
             auto packet = check_and_cast<Packet *>(message);
             auto times = packet->getTag<SignalTimeInd>();
-            ASSERT(!packet->hasBitError());
-            ASSERT(packet->getDataLength() == b(128));
-            ASSERT(times->getEndTime() == simTime());
-            ASSERT(simTime() == limit - SimTime::fromRaw(1));
-            ASSERT(times->getEndTime() - times->getStartTime() == SimTime::fromRaw(250000000000000000));
+            PROTOCOL_CHECK(!packet->hasBitError());
+            PROTOCOL_CHECK(packet->getDataLength() == b(128));
+            PROTOCOL_CHECK(times->getEndTime() == simTime());
+            PROTOCOL_CHECK(simTime() == limit - SimTime::fromRaw(1));
+            PROTOCOL_CHECK(times->getEndTime() - times->getStartTime() == SimTime::fromRaw(250000000000000000));
             arrivals++;
             delete packet;
         }
@@ -122,8 +123,8 @@ class ImportedHorizonProbe : public cSimpleModule, public cListener
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
     {
         auto transmission = check_and_cast<const ITransmission *>(value);
-        ASSERT(transmission->getDuration() == SimTime::fromRaw(250000000000000000));
-        ASSERT(simTime() == limit - SimTime::fromRaw(1) + SimTime::fromRaw(250000000000000000));
+        PROTOCOL_CHECK(transmission->getDuration() == SimTime::fromRaw(250000000000000000));
+        PROTOCOL_CHECK(simTime() == limit - SimTime::fromRaw(1) + SimTime::fromRaw(250000000000000000));
         removals++;
     }
 
@@ -131,8 +132,8 @@ class ImportedHorizonProbe : public cSimpleModule, public cListener
 
     virtual void finish() override
     {
-        ASSERT(arrivals == 1 && removals == 1);
-        ASSERT(medium->getCommunicationCache()->getNumTransmissions() == 0);
+        PROTOCOL_CHECK(arrivals == 1 && removals == 1);
+        PROTOCOL_CHECK(medium->getCommunicationCache()->getNumTransmissions() == 0);
         EV_INFO << "Exact live horizon arrival and purge verified\n";
     }
 

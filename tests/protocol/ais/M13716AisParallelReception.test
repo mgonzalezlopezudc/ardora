@@ -2,6 +2,7 @@
 Overlap two production AIS bursts in distinct bands and then in a single band.
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 
 %global:
@@ -31,8 +32,8 @@ class Observer : public inet::aistest::ObservationProbe
         if (signal == registerSignal("receptionEnded")) {
             const auto packet = check_and_cast<const Packet *>(details);
             const auto band = packet->getTag<SignalBandInd>();
-            ASSERT(band->getBandwidth() == Hz(25000));
-            ASSERT(band->getCenterFrequency() == Hz(161975000) || band->getCenterFrequency() == Hz(162025000));
+            AIS_CHECK(band->getBandwidth() == Hz(25000));
+            AIS_CHECK(band->getCenterFrequency() == Hz(161975000) || band->getCenterFrequency() == Hz(162025000));
         }
         else
             ObservationProbe::receiveSignal(source, signal, value, details);
@@ -79,12 +80,12 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto reports = select("sink", false, 1, 1);
-        ASSERT(reports.size() == 3);
-        ASSERT(collisions == 2);
-        ASSERT(reports[0].frequency != reports[1].frequency);
-        ASSERT(reports[0].bandwidth == 25000 && reports[1].bandwidth == 25000);
-        ASSERT(reports[0].time < SimTime(0.2) && reports[1].time < SimTime(0.2));
-        ASSERT(reports[2].time > SimTime(0.5) && reports[2].report->getMmsi() == 244001002);
+        AIS_CHECK(reports.size() == 3);
+        AIS_CHECK(collisions == 2);
+        AIS_CHECK(reports[0].frequency != reports[1].frequency);
+        AIS_CHECK(reports[0].bandwidth == 25000 && reports[1].bandwidth == 25000);
+        AIS_CHECK(reports[0].time < SimTime(0.2) && reports[1].time < SimTime(0.2));
+        AIS_CHECK(reports[2].time > SimTime(0.5) && reports[2].report->getMmsi() == 244001002);
     }
 
   public:

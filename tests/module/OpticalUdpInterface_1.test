@@ -2,6 +2,7 @@
 Route UDP over Ethernet and the half-duplex optical interface. Check link registration, delivery, alignment and the IPv4 no-fragmentation MTU boundary.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include <map>
 #include <string>
 #include "inet/applications/udpapp/UdpBasicApp.h"
@@ -51,26 +52,26 @@ class OpticalUdpListener : public cListener
         if (id == transmissionStartedSignal) {
             const auto packet = check_and_cast<const ITransmission *>(value)->getPacket();
             const bool transmittedLengthsInserted = transmittedLengths.emplace(packet->getName(), packet->getDataLength().get<B>()).second;
-            ASSERT(transmittedLengthsInserted);
+            PROTOCOL_CHECK(transmittedLengthsInserted);
             const auto header = packet->peekAt<Ipv4Header>(B(35), B(20));
-            ASSERT(header->getDontFragment());
+            PROTOCOL_CHECK(header->getDontFragment());
             const bool ipv4LengthsInserted = ipv4Lengths.emplace(packet->getName(), header->getTotalLengthField().get<B>()).second;
-            ASSERT(ipv4LengthsInserted);
+            PROTOCOL_CHECK(ipv4LengthsInserted);
         }
         else if (id == packetDroppedSignal) {
             const auto packet = check_and_cast<const Packet *>(value);
             const auto drop = check_and_cast<const PacketDropDetails *>(details);
             if (drop->getReason() == PACKET_TOO_BIG) {
                 const auto header = packet->peekAtFront<Ipv4Header>();
-                ASSERT(header->getDontFragment());
+                PROTOCOL_CHECK(header->getDontFragment());
                 const bool droppedLengthsInserted = droppedLengths.emplace(packet->getName(), header->getTotalLengthField().get<B>()).second;
-                ASSERT(droppedLengthsInserted);
+                PROTOCOL_CHECK(droppedLengthsInserted);
             }
         }
         else if (id == packetSentSignal) {
             const auto packet = check_and_cast<const Packet *>(value);
             const bool offeredInserted = offered.emplace(packet->getName(), packet->peekDataAsBytes()->getBytes()).second;
-            ASSERT(offeredInserted);
+            PROTOCOL_CHECK(offeredInserted);
         }
         else if (id == packetReceivedSignal) {
             if (source == misalignedApp)
@@ -78,7 +79,7 @@ class OpticalUdpListener : public cListener
             else {
                 const auto packet = check_and_cast<const Packet *>(value);
                 const bool deliveredInserted = delivered.emplace(packet->getName(), packet->peekDataAsBytes()->getBytes()).second;
-                ASSERT(deliveredInserted);
+                PROTOCOL_CHECK(deliveredInserted);
             }
         }
     }
@@ -173,9 +174,9 @@ simtime-resolution = ns
 const auto network = getParentModule();
 const auto relay = network->getSubmodule("relay");
 const auto interface = check_and_cast<const NetworkInterface *>(relay->getSubmodule("wlan", 0));
-ASSERT(interface->getInterfaceId() >= 0);
-ASSERT(interface->isWireless());
-ASSERT(interface->getMtu() == 68);
+PROTOCOL_CHECK(interface->getInterfaceId() >= 0);
+PROTOCOL_CHECK(interface->isWireless());
+PROTOCOL_CHECK(interface->getMtu() == 68);
 OpticalUdpListener probe;
 relay->getSubmodule("ipv4")->getSubmodule("ip")->subscribe(packetDroppedSignal, &probe);
 interface->getSubmodule("radio")->subscribe(transmissionStartedSignal, &probe);
@@ -186,20 +187,20 @@ probe.misalignedApp = network->getSubmodule("sink", 1)->getSubmodule("app", 0);
 probe.misalignedApp->subscribe(packetReceivedSignal, &probe);
 
 wait(4.5);
-ASSERT(probe.offered.size() == 4);
-ASSERT(probe.transmittedLengths.size() == 3);
-ASSERT(probe.transmittedLengths.at("aligned-0") == 68);
-ASSERT(probe.transmittedLengths.at("misaligned-0") == 68);
-ASSERT(probe.transmittedLengths.at("mtu-fit-0") == 103);
-ASSERT(probe.ipv4Lengths.at("aligned-0") == 33);
-ASSERT(probe.ipv4Lengths.at("misaligned-0") == 33);
-ASSERT(probe.ipv4Lengths.at("mtu-fit-0") == 68);
-ASSERT(probe.droppedLengths.size() == 1);
-ASSERT(probe.droppedLengths.at("oversize-0") == 69);
-ASSERT(probe.delivered.size() == 2);
-ASSERT(probe.delivered.at("aligned-0") == probe.offered.at("aligned-0"));
-ASSERT(probe.delivered.at("mtu-fit-0") == probe.offered.at("mtu-fit-0"));
-ASSERT(probe.misalignedDeliveries == 0);
+PROTOCOL_CHECK(probe.offered.size() == 4);
+PROTOCOL_CHECK(probe.transmittedLengths.size() == 3);
+PROTOCOL_CHECK(probe.transmittedLengths.at("aligned-0") == 68);
+PROTOCOL_CHECK(probe.transmittedLengths.at("misaligned-0") == 68);
+PROTOCOL_CHECK(probe.transmittedLengths.at("mtu-fit-0") == 103);
+PROTOCOL_CHECK(probe.ipv4Lengths.at("aligned-0") == 33);
+PROTOCOL_CHECK(probe.ipv4Lengths.at("misaligned-0") == 33);
+PROTOCOL_CHECK(probe.ipv4Lengths.at("mtu-fit-0") == 68);
+PROTOCOL_CHECK(probe.droppedLengths.size() == 1);
+PROTOCOL_CHECK(probe.droppedLengths.at("oversize-0") == 69);
+PROTOCOL_CHECK(probe.delivered.size() == 2);
+PROTOCOL_CHECK(probe.delivered.at("aligned-0") == probe.offered.at("aligned-0"));
+PROTOCOL_CHECK(probe.delivered.at("mtu-fit-0") == probe.offered.at("mtu-fit-0"));
+PROTOCOL_CHECK(probe.misalignedDeliveries == 0);
 EV << "Optical UDP interface checks passed\n";
 
 %contains: stdout

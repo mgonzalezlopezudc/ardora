@@ -64,6 +64,7 @@ snir_db,per
 100,0.5
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
@@ -124,11 +125,11 @@ class AcousticPerReceiverProbe : public cSimpleModule, public cListener
 
     void expectUnavailable()
     {
-        ASSERT(wanted != nullptr);
+        PROTOCOL_CHECK(wanted != nullptr);
         bool rejected = false;
         try { medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE); }
         catch (const cRuntimeError&) { rejected = true; }
-        ASSERT(rejected);
+        PROTOCOL_CHECK(rejected);
     }
 
     void handleMessage(cMessage *message) override
@@ -146,14 +147,14 @@ class AcousticPerReceiverProbe : public cSimpleModule, public cListener
         else {
             std::unique_ptr<Packet> packet(check_and_cast<Packet *>(message));
             packets++;
-            ASSERT(packet->getDataLength() == b(40));
-            ASSERT(packet->hasBitError() == par("expectedError").boolValue());
-            ASSERT(packet->getTag<ErrorRateInd>()->getPacketErrorRate() == par("expectedPer").doubleValue());
-            ASSERT(std::isnan(packet->getTag<ErrorRateInd>()->getBitErrorRate()));
+            PROTOCOL_CHECK(packet->getDataLength() == b(40));
+            PROTOCOL_CHECK(packet->hasBitError() == par("expectedError").boolValue());
+            PROTOCOL_CHECK(packet->getTag<ErrorRateInd>()->getPacketErrorRate() == par("expectedPer").doubleValue());
+            PROTOCOL_CHECK(std::isnan(packet->getTag<ErrorRateInd>()->getBitErrorRate()));
             if (par("expectInfinite").boolValue())
-                ASSERT(std::isinf(packet->getTag<SnirInd>()->getAverageSnir()));
+                PROTOCOL_CHECK(std::isinf(packet->getTag<SnirInd>()->getAverageSnir()));
             if (par("expectZero").boolValue())
-                ASSERT(packet->getTag<SnirInd>()->getAverageSnir() == 0);
+                PROTOCOL_CHECK(packet->getTag<SnirInd>()->getAverageSnir() == 0);
             EV << "PER packet prediction " << par("expectedPer").doubleValue() << " error " << packet->hasBitError() << "\n";
         }
     }
@@ -168,7 +169,7 @@ class AcousticPerReceiverProbe : public cSimpleModule, public cListener
                 arrivals++;
                 if (par("zeroPower").boolValue()) {
                     auto analog = check_and_cast<const INarrowbandSignalAnalogModel *>(reception->getAnalogModel());
-                    ASSERT(analog->computeMinPower(reception->getStartTime(), reception->getEndTime()) == W(0));
+                    PROTOCOL_CHECK(analog->computeMinPower(reception->getStartTime(), reception->getEndTime()) == W(0));
                     EV << "Zero received power observed\n";
                 }
                 if (aborting || mismatch || ineligible)
@@ -176,13 +177,13 @@ class AcousticPerReceiverProbe : public cSimpleModule, public cListener
                 else {
                     bool one = medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE);
                     bool two = medium->isReceptionSuccessful(receiver, wanted, IRadioSignal::SIGNAL_PART_WHOLE);
-                    ASSERT(one == two && one != par("expectedError").boolValue());
+                    PROTOCOL_CHECK(one == two && one != par("expectedError").boolValue());
                     auto per = check_and_cast<const AcousticPerReceiver *>(receiver->getReceiver());
                     auto before = per->getRNG(0)->getNumbersDrawn();
                     bool rejected = false;
                     try { per->computeReceptionDecision(nullptr, nullptr, IRadioSignal::SIGNAL_PART_WHOLE, nullptr, nullptr); }
                     catch (const cRuntimeError&) { rejected = true; }
-                    ASSERT(rejected && before == per->getRNG(0)->getNumbersDrawn());
+                    PROTOCOL_CHECK(rejected && before == per->getRNG(0)->getNumbersDrawn());
                 }
             }
         }
@@ -191,10 +192,10 @@ class AcousticPerReceiverProbe : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override
     {
-        ASSERT(arrivals == 1 && packets == (aborting || mismatch || ineligible ? 0 : 1));
+        PROTOCOL_CHECK(arrivals == 1 && packets == (aborting || mismatch || ineligible ? 0 : 1));
         auto per = check_and_cast<const AcousticPerReceiver *>(receiver->getReceiver());
         auto expectedDraws = !aborting && !mismatch && !ineligible && par("expectedPer").doubleValue() == 0.5 ? 1 : 0;
-        ASSERT(per->getRNG(0)->getNumbersDrawn() - initialDraws == expectedDraws);
+        PROTOCOL_CHECK(per->getRNG(0)->getNumbersDrawn() - initialDraws == expectedDraws);
         EV << "Acoustic PER receiver verified\n";
     }
 

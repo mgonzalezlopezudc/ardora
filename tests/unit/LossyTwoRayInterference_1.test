@@ -3,6 +3,7 @@ Check coherent flat-surface attenuation against the independent reference in
 reference/lossy_two_ray_reference.py, including the lossy vertical phase case.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include "ardora/physicallayer/wireless/common/pathloss/LossyTwoRayInterference.h"
 
 %global:
@@ -26,22 +27,22 @@ for (const auto& reference : {std::array<double, 4>{100, 0, 0, 65.613}, {100, 5,
                                {10000, 5, 1, 117.939}}) {
     const auto [distance, conductivity, vertical, expected] = reference;
     const auto gain = evaluate(distance, 5, 20, conductivity, vertical);
-    ASSERT(gain > 0 && gain <= 1);
-    ASSERT(std::abs(-10 * std::log10(gain) - expected) < 0.1);
-    ASSERT(gain == evaluate(distance, 20, 5, conductivity, vertical));
+    PROTOCOL_CHECK(gain > 0 && gain <= 1);
+    PROTOCOL_CHECK(std::abs(-10 * std::log10(gain) - expected) < 0.1);
+    PROTOCOL_CHECK(gain == evaluate(distance, 20, 5, conductivity, vertical));
 }
-ASSERT(evaluate(0, 5, 5, 5, true) == 1);
-ASSERT(evaluate(0.001, 5, 5, 5, true) == 1);
+PROTOCOL_CHECK(evaluate(0, 5, 5, 5, true) == 1);
+PROTOCOL_CHECK(evaluate(0.001, 5, 5, 5, true) == 1);
 const auto lambda = (speed / frequency).get();
-ASSERT(std::abs(10 * std::log10(evaluate(lambda * (1 - 1e-6), 5, 5, 5, true) /
+PROTOCOL_CHECK(std::abs(10 * std::log10(evaluate(lambda * (1 - 1e-6), 5, 5, 5, true) /
                                evaluate(lambda * (1 + 1e-6), 5, 5, 5, true))) < 0.01);
 const double far = 1e6;
 const double spreading = lambda / (4 * M_PI * std::hypot(far, 15));
 const double normalizedAtNull = evaluate(far, 5, 20, 5, false) / (spreading * spreading);
-ASSERT(std::abs(normalizedAtNull - 4.629977579e-7) < 1e-10);
+PROTOCOL_CHECK(std::abs(normalizedAtNull - 4.629977579e-7) < 1e-10);
 const TestModel::ReceptionPathLoss reception(speed, 1000, 5, 20, 80, 5, true);
-ASSERT(reception.computePathLoss(Hz(150e6)) != reception.computePathLoss(frequency));
-ASSERT(reception.computePathLoss(frequency) == reception.computePathLoss(frequency));
+PROTOCOL_CHECK(reception.computePathLoss(Hz(150e6)) != reception.computePathLoss(frequency));
+PROTOCOL_CHECK(reception.computePathLoss(frequency) == reception.computePathLoss(frequency));
 EV << "Lossy two-ray checks passed\n";
 
 %contains: stdout

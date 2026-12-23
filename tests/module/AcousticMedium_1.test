@@ -3,6 +3,7 @@ Exercise the generic radio through the acoustic medium at different ranges,
 depths and frequencies. Check actual arrivals, path gain and background power.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
@@ -45,7 +46,7 @@ class AcousticMediumProbe : public cSimpleModule, public cListener
             auto interference = std::unique_ptr<const IInterference>(medium->computeInterference(receiver, listening.get()));
             auto noise = std::unique_ptr<const INoise>(medium->getAnalogModel()->computeNoise(listening.get(), interference.get()));
             double expectedNoise = par("expectedNoise");
-            ASSERT(std::abs(noise->computeMaxPower(start, simTime()).get() / expectedNoise - 1) < 1e-8);
+            PROTOCOL_CHECK(std::abs(noise->computeMaxPower(start, simTime()).get() / expectedNoise - 1) < 1e-8);
 
             auto packet = new Packet("Acoustic payload");
             packet->insertAtBack(makeShared<BitCountChunk>(b(14)));
@@ -55,11 +56,11 @@ class AcousticMediumProbe : public cSimpleModule, public cListener
         else {
             auto packet = check_and_cast<Packet *>(message);
             auto times = packet->getTag<SignalTimeInd>();
-            ASSERT(std::abs((times->getStartTime() - 1 - expectedDelay).dbl()) <= 1e-9);
-            ASSERT(times->getEndTime() == simTime());
-            ASSERT(times->getEndTime() - times->getStartTime() == SimTime(1.1));
-            ASSERT(!packet->hasBitError());
-            ASSERT(packet->getDataLength() == b(14));
+            PROTOCOL_CHECK(std::abs((times->getStartTime() - 1 - expectedDelay).dbl()) <= 1e-9);
+            PROTOCOL_CHECK(times->getEndTime() == simTime());
+            PROTOCOL_CHECK(times->getEndTime() - times->getStartTime() == SimTime(1.1));
+            PROTOCOL_CHECK(!packet->hasBitError());
+            PROTOCOL_CHECK(packet->getDataLength() == b(14));
             packets++;
             delete packet;
         }
@@ -70,8 +71,8 @@ class AcousticMediumProbe : public cSimpleModule, public cListener
         auto reception = check_and_cast<const IReception *>(value);
         if (reception->getReceiverRadio() != receiver)
             return;
-        ASSERT(reception->getEndTime() == simTime());
-        ASSERT(std::isnan(medium->getMediumLimitCache()->getMaxInterferenceRange().get()));
+        PROTOCOL_CHECK(reception->getEndTime() == simTime());
+        PROTOCOL_CHECK(std::isnan(medium->getMediumLimitCache()->getMaxInterferenceRange().get()));
         auto analog = check_and_cast<const DimensionalReceptionAnalogModel *>(reception->getAnalogModel());
         auto time = simsec(reception->getStartTime() + SimTime(0.5));
         auto frequency = analog->getCenterFrequency();
@@ -80,8 +81,8 @@ class AcousticMediumProbe : public cSimpleModule, public cListener
         auto lowerPower = analog->getPower()->getValue(Point<simsec, Hz>(time, frequency - bandwidth / 4));
         auto upperPower = analog->getPower()->getValue(Point<simsec, Hz>(time, frequency + bandwidth / 4));
         auto expectedPower = W(1e-6 * expectedGain) / bandwidth;
-        ASSERT(std::abs((lowerPower / expectedPower).get() - 1) < 1e-6);
-        ASSERT(std::abs((upperPower / expectedPower).get() - 1) < 1e-6);
+        PROTOCOL_CHECK(std::abs((lowerPower / expectedPower).get() - 1) < 1e-6);
+        PROTOCOL_CHECK(std::abs((upperPower / expectedPower).get() - 1) < 1e-6);
 
         arrivals++;
     }
@@ -90,7 +91,7 @@ class AcousticMediumProbe : public cSimpleModule, public cListener
 
     virtual void finish() override
     {
-        ASSERT(packets == 1 && arrivals == 1);
+        PROTOCOL_CHECK(packets == 1 && arrivals == 1);
         EV << "Acoustic arrival, in-band power, and delivery verified\n";
     }
 

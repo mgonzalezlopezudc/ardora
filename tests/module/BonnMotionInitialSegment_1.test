@@ -4,6 +4,7 @@ vertical and horizontal segments, terminal hold, a single waypoint and 2D
 compatibility through the production BonnMotion implementation.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "ardora/mobility/single/MarineTraceMobility.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
@@ -16,17 +17,17 @@ class InstrumentedPlayback : public MarineTraceMobility
     void initializePosition() override
     {
         MarineTraceMobility::initializePosition();
-        ASSERT(std::isfinite(lastPosition.z));
-        ASSERT(std::isfinite(lastVelocity.x));
-        ASSERT(std::isfinite(lastVelocity.y));
-        ASSERT(std::isfinite(lastVelocity.z));
+        PROTOCOL_CHECK(std::isfinite(lastPosition.z));
+        PROTOCOL_CHECK(std::isfinite(lastVelocity.x));
+        PROTOCOL_CHECK(std::isfinite(lastVelocity.y));
+        PROTOCOL_CHECK(std::isfinite(lastVelocity.z));
         if (par("is3D").boolValue()) {
-            ASSERT(lastPosition == Coord(0, 0, -10));
-            ASSERT(lastVelocity == Coord::ZERO);
+            PROTOCOL_CHECK(lastPosition == Coord(0, 0, -10));
+            PROTOCOL_CHECK(lastVelocity == Coord::ZERO);
         }
         else {
-            ASSERT(lastPosition == Coord(2, 3, 0));
-            ASSERT(lastVelocity == Coord(5, 0, 0));
+            PROTOCOL_CHECK(lastPosition == Coord(2, 3, 0));
+            PROTOCOL_CHECK(lastVelocity == Coord(5, 0, 0));
         }
     }
 };
@@ -84,20 +85,20 @@ class PlaybackChecks : public cSimpleModule, public cListener
         auto position = mobility->getCurrentPosition();
         auto velocity = mobility->getCurrentVelocity();
         if (mobility->par("is3D").boolValue()) {
-            ASSERT(position == Coord(0, 0, -10));
-            ASSERT(velocity == Coord::ZERO);
+            PROTOCOL_CHECK(position == Coord(0, 0, -10));
+            PROTOCOL_CHECK(velocity == Coord::ZERO);
         }
         else {
-            ASSERT(position == Coord(2, 3, 0));
-            ASSERT(velocity == Coord(5, 0, 0));
+            PROTOCOL_CHECK(position == Coord(2, 3, 0));
+            PROTOCOL_CHECK(velocity == Coord(5, 0, 0));
         }
     }
     void handleMessage(cMessage *event) override
     {
         auto position = mobility->getCurrentPosition();
         auto velocity = mobility->getCurrentVelocity();
-        ASSERT(position.distance(positions[index]) < 1e-8);
-        ASSERT(velocity.distance(velocities[index]) < 1e-8);
+        PROTOCOL_CHECK(position.distance(positions[index]) < 1e-8);
+        PROTOCOL_CHECK(velocity.distance(velocities[index]) < 1e-8);
         if (++index < times.size())
             scheduleAt(times[index], event);
         else
@@ -106,8 +107,8 @@ class PlaybackChecks : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override
     {
-        ASSERT(index == times.size());
-        ASSERT(initialSignals == (par("scenario").intValue() == 1 ? 2 : 1));
+        PROTOCOL_CHECK(index == times.size());
+        PROTOCOL_CHECK(initialSignals == (par("scenario").intValue() == 1 ? 2 : 1));
         EV << "BonnMotion initial and final segments verified\n";
     }
   public:

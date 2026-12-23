@@ -3,6 +3,7 @@ Check live mission propulsion against electrical storage across sampling, depart
 stop, crash and restart. Replay power accounting has a separate fixture.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include <cmath>
 
 #include "inet/common/lifecycle/LifecycleController.h"
@@ -25,7 +26,7 @@ class PropulsionLifecycleController : public cSimpleModule, public LifecycleCont
         LifecycleOperation::StringMap parameters;
         operation->initialize(module, parameters);
         const bool finished = initiateOperation(operation);
-        ASSERT(finished);
+        PROTOCOL_CHECK(finished);
     }
 };
 
@@ -37,7 +38,7 @@ class PropulsionSampleListener : public cListener
     intval_t requestId = 0;
     void receiveSignal(cComponent *, simsignal_t, intval_t value, cObject *) override
     {
-        ASSERT(simTime() == SimTime(10) && requestId == 0 && value > 0);
+        PROTOCOL_CHECK(simTime() == SimTime(10) && requestId == 0 && value > 0);
         requestId = value;
     }
 };
@@ -101,11 +102,11 @@ PropulsionSampleListener listener;
 module->subscribe("sampleRequested", &listener);
 
 const auto checkPowerAndEnergy = [&](double watts, double joules) {
-    ASSERT(consumer->getPowerConsumption() == W(watts));
-    ASSERT(std::abs(storage->getResidualEnergyCapacity().get() - (500 - joules)) < 1e-8);
+    PROTOCOL_CHECK(consumer->getPowerConsumption() == W(watts));
+    PROTOCOL_CHECK(std::abs(storage->getResidualEnergyCapacity().get() - (500 - joules)) < 1e-8);
 };
 const auto completeSample = [&] {
-    ASSERT(listener.requestId > 0);
+    PROTOCOL_CHECK(listener.requestId > 0);
     auto message = new UnderwaterSampleCompletion("sample complete");
     message->setRequestId(listener.requestId);
     sendDirect(message, module->gate("sampleCompletedIn"));
@@ -124,7 +125,7 @@ if (scenario == 2 || scenario == 4) {
     lifecycle->perform(module, new ModuleStartOperation());
     wait(4);
     checkPowerAndEnergy(0, 20);
-    ASSERT(listener.requestId == 0 && mobility->getCurrentPosition() == Coord(10, 0, -10));
+    PROTOCOL_CHECK(listener.requestId == 0 && mobility->getCurrentPosition() == Coord(10, 0, -10));
 }
 else {
     wait(SimTime(10) + oneTick);
@@ -138,7 +139,7 @@ else {
         lifecycle->perform(module, new ModuleStartOperation());
         wait(5);
         checkPowerAndEnergy(0, 43);
-        ASSERT(mobility->getCurrentPosition() == Coord(20, 0, -10));
+        PROTOCOL_CHECK(mobility->getCurrentPosition() == Coord(20, 0, -10));
     }
     else {
         const auto departure = scenario == 1 ? SimTime(12) : SimTime(13);
@@ -150,7 +151,7 @@ else {
         checkPowerAndEnergy(4, atDeparture);
         wait(5);
         checkPowerAndEnergy(0, atDeparture + 20);
-        ASSERT(mobility->getCurrentPosition() == Coord(20, scenario == 1 ? 10 : -10, -10));
+        PROTOCOL_CHECK(mobility->getCurrentPosition() == Coord(20, scenario == 1 ? 10 : -10, -10));
         wait(SimTime(25) - simTime());
         checkPowerAndEnergy(0, atDeparture + 20);
     }

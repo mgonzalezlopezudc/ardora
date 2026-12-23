@@ -3,6 +3,7 @@ Verify final-knot handling at 9 seconds with attosecond resolution. The
 terminal sentinel must not participate in SimTime subtraction.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "ardora/mobility/single/MarineTraceMobility.h"
 #include "inet/common/InitStages.h"
 
@@ -27,8 +28,8 @@ class FinalChecks : public cSimpleModule
     }
     void handleMessage(cMessage *event) override
     {
-        ASSERT(mobility->getCurrentPosition() == Coord(0, 0, -20));
-        ASSERT(mobility->getCurrentVelocity() == Coord::ZERO);
+        PROTOCOL_CHECK(mobility->getCurrentPosition() == Coord(0, 0, -20));
+        PROTOCOL_CHECK(mobility->getCurrentVelocity() == Coord::ZERO);
         delete event;
         EV << "BonnMotion attosecond final hold verified\n";
     }

@@ -5,6 +5,7 @@ and duplicate completion and both stop/completion orders at the deadline.
 Repeat the scenarios with fake GUI position reads.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/mobility/contract/IMobility.h"
@@ -22,7 +23,7 @@ class MissionLifecycleController : public cSimpleModule, public LifecycleControl
         LifecycleOperation::StringMap parameters;
         operation->initialize(module, parameters);
         const bool finished = initiateOperation(operation);
-        ASSERT(finished);
+        PROTOCOL_CHECK(finished);
     }
 };
 
@@ -36,13 +37,13 @@ class UnderwaterMissionProbe : public cListener
 
     virtual void receiveSignal(cComponent *, simsignal_t, intval_t value, cObject *) override
     {
-        ASSERT(simTime() == SimTime(10) && requestId == 0 && value > 0);
+        PROTOCOL_CHECK(simTime() == SimTime(10) && requestId == 0 && value > 0);
         requestId = value;
     }
 
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
     {
-        ASSERT(dynamic_cast<IMobility *>(value) != nullptr);
+        PROTOCOL_CHECK(dynamic_cast<IMobility *>(value) != nullptr);
         motionChanges.push_back(simTime());
     }
 };
@@ -109,34 +110,34 @@ const auto lifecycleOperation = [&](LifecycleOperation *operation) {
     lifecycle->perform(module, operation);
 };
 const auto sampleAt = [&](double x, double y) {
-    ASSERT(mobility->getCurrentPosition().distance(Coord(x, y, -10)) < 1e-12);
+    PROTOCOL_CHECK(mobility->getCurrentPosition().distance(Coord(x, y, -10)) < 1e-12);
 };
 const auto completeSample = [&](int64_t requestId) {
     auto message = new UnderwaterSampleCompletion("sample complete");
     message->setRequestId(requestId);
     sendDirect(message, module->gate("sampleCompletedIn"));
 };
-ASSERT(mobility->getMaxSpeed() == 2);
+PROTOCOL_CHECK(mobility->getMaxSpeed() == 2);
 sampleAt(0, 0);
 wait(5);
 sampleAt(10, 0);
 if (scenario == 0) {
     lifecycleOperation(new ModuleStopOperation());
     sampleAt(10, 0);
-    ASSERT(mobility->getCurrentVelocity() == Coord::ZERO);
+    PROTOCOL_CHECK(mobility->getCurrentVelocity() == Coord::ZERO);
     wait(2);
     lifecycleOperation(new ModuleStartOperation());
     sampleAt(10, 0);
     wait(2);
     sampleAt(10, 0);
     wait(2);
-    ASSERT(probe.requestId == 0 && probe.motionChanges == std::vector<simtime_t>({SimTime(5)}));
+    PROTOCOL_CHECK(probe.requestId == 0 && probe.motionChanges == std::vector<simtime_t>({SimTime(5)}));
 }
 else {
     wait(5);
     sampleAt(20, 0); // Read at the approach boundary before the phase timer.
     wait(1);
-    ASSERT(probe.requestId > 0);
+    PROTOCOL_CHECK(probe.requestId > 0);
     completeSample(probe.requestId + 1);
     sampleAt(20, 0);
     if (scenario == 1) {
@@ -150,7 +151,7 @@ else {
     else {
         wait(2);
         sampleAt(20, 0); // Read before the completion callback and arbitration.
-        ASSERT(mobility->getCurrentVelocity() == Coord::ZERO);
+        PROTOCOL_CHECK(mobility->getCurrentVelocity() == Coord::ZERO);
         if (scenario == 2 || scenario == 4) {
             completeSample(probe.requestId);
             wait(SIMTIME_ZERO); // Deliver the normal-priority completion first.
@@ -160,7 +161,7 @@ else {
         if (scenario == 5)
             completeSample(probe.requestId); // Same-tick stop already delivered.
         wait(SimTime::fromRaw(1));
-        ASSERT(scenario != 2 || std::abs(mobility->getCurrentPosition().y - 2e-9) < 1e-12);
+        PROTOCOL_CHECK(scenario != 2 || std::abs(mobility->getCurrentPosition().y - 2e-9) < 1e-12);
         if (scenario >= 4)
             completeSample(probe.requestId); // Retired dwell identity.
         wait(SimTime(15) - simTime());
@@ -168,13 +169,13 @@ else {
     }
     wait(SimTime(20) - simTime());
     sampleAt(20, scenario == 3 ? -10 : scenario >= 4 ? 0 : 10);
-    ASSERT(mobility->getCurrentVelocity() == Coord::ZERO);
+    PROTOCOL_CHECK(mobility->getCurrentVelocity() == Coord::ZERO);
     if (scenario == 1)
-        ASSERT(probe.motionChanges == std::vector<simtime_t>({SimTime(10), SimTime(12), SimTime(17)}));
+        PROTOCOL_CHECK(probe.motionChanges == std::vector<simtime_t>({SimTime(10), SimTime(12), SimTime(17)}));
     else if (scenario <= 3)
-        ASSERT(probe.motionChanges == std::vector<simtime_t>({SimTime(10), SimTime(13), SimTime(18)}));
+        PROTOCOL_CHECK(probe.motionChanges == std::vector<simtime_t>({SimTime(10), SimTime(13), SimTime(18)}));
     else
-        ASSERT(probe.motionChanges == std::vector<simtime_t>({SimTime(10), SimTime(13)}));
+        PROTOCOL_CHECK(probe.motionChanges == std::vector<simtime_t>({SimTime(10), SimTime(13)}));
 }
 module->unsubscribe("sampleRequested", &probe);
 module->unsubscribe(IMobility::mobilityStateChangedSignal, &probe);

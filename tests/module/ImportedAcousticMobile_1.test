@@ -2,6 +2,7 @@
 Replay moving acoustic endpoints through real radios. Check reversed arrival order, lazy gain lookup, zero gain, and independent duration, band, position and departure limits.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include <cmath>
 #include <string>
 #include <vector>
@@ -293,53 +294,53 @@ switch (scenario) {
         break;
 }
 wait(12.5);
-ASSERT(medium->getCommunicationCache()->getNumTransmissions() == 0);
+PROTOCOL_CHECK(medium->getCommunicationCache()->getNumTransmissions() == 0);
 if (scenario == 0) {
     const std::vector<std::string> names {"second", "first"};
     const std::vector<simtime_t> starts {SimTime(10080, SIMTIME_MS), SimTime(10100, SIMTIME_MS)};
     const std::vector<simtime_t> ends {SimTime(10090, SIMTIME_MS), SimTime(10110, SIMTIME_MS)};
     const std::vector<simtime_t> retention {SimTime(10140, SIMTIME_MS), SimTime(10120, SIMTIME_MS)};
-    ASSERT(probe.frames == names && probe.arrivalStarts == starts && probe.arrivalEnds == ends);
-    ASSERT(probe.retentionEnds == retention);
-    ASSERT(probe.powers.size() == 2);
-    ASSERT(std::abs(probe.powers[0].second - 8e-11) < 1e-18);
-    ASSERT(std::abs(probe.powers[1].second - 4e-11) < 1e-18);
-    ASSERT(std::abs(probe.savedPositions[0].x - 160) < 1e-10);
-    ASSERT(std::abs(probe.savedPositions[1].x - 159.98) < 1e-10);
-    ASSERT(std::abs(probe.livePositions[0].x - 160.08) < 1e-10);
-    ASSERT(std::abs(probe.livePositions[1].x - 160.1) < 1e-10);
+    PROTOCOL_CHECK(probe.frames == names && probe.arrivalStarts == starts && probe.arrivalEnds == ends);
+    PROTOCOL_CHECK(probe.retentionEnds == retention);
+    PROTOCOL_CHECK(probe.powers.size() == 2);
+    PROTOCOL_CHECK(std::abs(probe.powers[0].second - 8e-11) < 1e-18);
+    PROTOCOL_CHECK(std::abs(probe.powers[1].second - 4e-11) < 1e-18);
+    PROTOCOL_CHECK(std::abs(probe.savedPositions[0].x - 160) < 1e-10);
+    PROTOCOL_CHECK(std::abs(probe.savedPositions[1].x - 159.98) < 1e-10);
+    PROTOCOL_CHECK(std::abs(probe.livePositions[0].x - 160.08) < 1e-10);
+    PROTOCOL_CHECK(std::abs(probe.livePositions[1].x - 160.1) < 1e-10);
 }
 else if (scenario == 8) {
-    ASSERT(probe.frames.empty() && probe.powers.empty());
-    ASSERT(probe.retentionEnds.size() == 1);
+    PROTOCOL_CHECK(probe.frames.empty() && probe.powers.empty());
+    PROTOCOL_CHECK(probe.retentionEnds.size() == 1);
 }
 else if (scenario == 13) {
-    ASSERT(probe.frames == std::vector<std::string>({"first", "second"}));
-    ASSERT(probe.arrivalStarts == std::vector<simtime_t>({SimTime(10060160, SIMTIME_US), SimTime(10080, SIMTIME_MS)}));
-    ASSERT(probe.powers.size() == 2);
-    ASSERT(std::abs(probe.powers[0].second - 7.984e-11) < 1e-18);
-    ASSERT(std::abs(probe.powers[1].second - 8e-11) < 1e-18);
+    PROTOCOL_CHECK(probe.frames == std::vector<std::string>({"first", "second"}));
+    PROTOCOL_CHECK(probe.arrivalStarts == std::vector<simtime_t>({SimTime(10060160, SIMTIME_US), SimTime(10080, SIMTIME_MS)}));
+    PROTOCOL_CHECK(probe.powers.size() == 2);
+    PROTOCOL_CHECK(std::abs(probe.powers[0].second - 7.984e-11) < 1e-18);
+    PROTOCOL_CHECK(std::abs(probe.powers[1].second - 8e-11) < 1e-18);
 }
 else {
-    ASSERT(probe.frames.size() == 1 && probe.retentionEnds.size() == 1);
+    PROTOCOL_CHECK(probe.frames.size() == 1 && probe.retentionEnds.size() == 1);
     const auto duration = SimTime(scenario >= 9 ? 10 : 20, SIMTIME_MS);
-    ASSERT(probe.arrivalEnds.front() - probe.arrivalStarts.front() == duration);
-    ASSERT(probe.retentionEnds.front() == probe.arrivalEnds.front() + SimTime(30, SIMTIME_MS));
+    PROTOCOL_CHECK(probe.arrivalEnds.front() - probe.arrivalStarts.front() == duration);
+    PROTOCOL_CHECK(probe.retentionEnds.front() == probe.arrivalEnds.front() + SimTime(30, SIMTIME_MS));
     if (scenario == 7)
-        ASSERT(probe.arrivalStarts.front() == SimTime(12080, SIMTIME_MS) - SimTime::fromRaw(1));
+        PROTOCOL_CHECK(probe.arrivalStarts.front() == SimTime(12080, SIMTIME_MS) - SimTime::fromRaw(1));
     if (scenario == 9)
-        ASSERT(probe.arrivalStarts.front() == SimTime(1110, SIMTIME_MS));
+        PROTOCOL_CHECK(probe.arrivalStarts.front() == SimTime(1110, SIMTIME_MS));
     if (scenario == 10) {
-        ASSERT(probe.arrivalStarts.front() == SimTime(5100, SIMTIME_MS) - SimTime::fromRaw(1));
-        ASSERT(std::abs(probe.powers.front().second - 1e-10) < 1e-18);
+        PROTOCOL_CHECK(probe.arrivalStarts.front() == SimTime(5100, SIMTIME_MS) - SimTime::fromRaw(1));
+        PROTOCOL_CHECK(std::abs(probe.powers.front().second - 1e-10) < 1e-18);
     }
     if (scenario == 11) {
-        ASSERT(probe.arrivalStarts.front() == SimTime(5120, SIMTIME_MS));
-        ASSERT(std::abs(probe.powers.front().second - 4e-11) < 1e-18);
+        PROTOCOL_CHECK(probe.arrivalStarts.front() == SimTime(5120, SIMTIME_MS));
+        PROTOCOL_CHECK(std::abs(probe.powers.front().second - 4e-11) < 1e-18);
     }
     if (scenario == 12) {
-        ASSERT(probe.arrivalStarts.front() == SimTime(7600, SIMTIME_MS));
-        ASSERT(std::abs(probe.powers.front().second - 6e-11) < 1e-18);
+        PROTOCOL_CHECK(probe.arrivalStarts.front() == SimTime(7600, SIMTIME_MS));
+        PROTOCOL_CHECK(std::abs(probe.powers.front().second - 6e-11) < 1e-18);
     }
 }
 EV << "Mobile acoustic scenario " << scenario << " passed\n";

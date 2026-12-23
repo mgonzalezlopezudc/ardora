@@ -4,6 +4,7 @@ notification must expose both new velocities, even when the ordinary
 mobility timers are scheduled at that same tick.
 
 %file: test.cc
+#include "../protocol/ProtocolCheck.h"
 
 #include "ardora/mobility/single/ExternalSegmentMobility.h"
 
@@ -30,32 +31,32 @@ class Probe : public cSimpleModule, public cListener
     void receiveSignal(cComponent *source, simsignal_t, cObject *, cObject *) override
     {
         if (simTime() == SimTime(5)) {
-            ASSERT(publishing);
+            PROTOCOL_CHECK(publishing);
             updates[source == mobility[0] ? 0 : 1]++;
-            ASSERT(mobility[0]->getCurrentVelocity() == Coord(0, 1, 0));
-            ASSERT(mobility[1]->getCurrentVelocity() == Coord(1, 0, 0));
+            PROTOCOL_CHECK(mobility[0]->getCurrentVelocity() == Coord(0, 1, 0));
+            PROTOCOL_CHECK(mobility[1]->getCurrentVelocity() == Coord(1, 0, 0));
         }
     }
 
     void handleMessage(cMessage *msg) override
     {
         if (simTime() == SIMTIME_ZERO) {
-            ASSERT(mobility[0]->getBoundaryState().position == Coord::ZERO);
-            ASSERT(mobility[0]->getCurrentVelocity() == Coord(2, 0, 0));
+            PROTOCOL_CHECK(mobility[0]->getBoundaryState().position == Coord::ZERO);
+            PROTOCOL_CHECK(mobility[0]->getCurrentVelocity() == Coord(2, 0, 0));
             scheduleAt(SimTime(2.5), msg);
         }
         else if (simTime() == SimTime(2.5)) {
-            ASSERT(mobility[0]->getCurrentPosition() == Coord(5, 0, 0));
+            PROTOCOL_CHECK(mobility[0]->getCurrentPosition() == Coord(5, 0, 0));
             scheduleAt(SimTime(5), msg);
         }
         else if (simTime() == SimTime(5)) {
-            ASSERT(mobility[0]->getBoundaryState().position == Coord(10, 0, 0));
+            PROTOCOL_CHECK(mobility[0]->getBoundaryState().position == Coord(10, 0, 0));
             auto first = mobility[0]->prepareSegment(Coord(0, 1, 0), 180, SimTime(2));
             auto second = mobility[1]->prepareSegment(Coord(1, 0, 0), 90, SimTime(2));
-            ASSERT(mobility[0]->getBoundaryState().velocity == Coord(2, 0, 0));
+            PROTOCOL_CHECK(mobility[0]->getBoundaryState().velocity == Coord(2, 0, 0));
             mobility[0]->installSegment(first);
             mobility[1]->installSegment(second);
-            ASSERT(updates[0] == 0 && updates[1] == 0);
+            PROTOCOL_CHECK(updates[0] == 0 && updates[1] == 0);
             publishing = true;
             mobility[0]->publishSegment();
             mobility[1]->publishSegment();
@@ -63,10 +64,10 @@ class Probe : public cSimpleModule, public cListener
             scheduleAt(SimTime(7), msg);
         }
         else {
-            ASSERT(updates[0] == 1 && updates[1] == 1);
+            PROTOCOL_CHECK(updates[0] == 1 && updates[1] == 1);
             const auto state = mobility[0]->getBoundaryState();
-            ASSERT(state.position == Coord(10, 2, 0) && state.yawDeg == 180);
-            ASSERT(mobility[0]->getCurrentAngularPosition().rotate(Coord::X_AXIS).distance(Coord(-1, 0, 0)) < 1e-12);
+            PROTOCOL_CHECK(state.position == Coord(10, 2, 0) && state.yawDeg == 180);
+            PROTOCOL_CHECK(mobility[0]->getCurrentAngularPosition().rotate(Coord::X_AXIS).distance(Coord(-1, 0, 0)) < 1e-12);
             EV << "External segment boundaries passed\n";
             endSimulation();
         }

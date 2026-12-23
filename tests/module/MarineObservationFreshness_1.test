@@ -4,6 +4,7 @@ UDP indications. Drop the second record and deliver a delayed copy of the first.
 The recorder should expose observed packet bytes and independent control totals.
 
 %file: peer.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/socket/SocketTag_m.h"
@@ -32,13 +33,13 @@ class ObservationFreshnessPeer : public cSimpleModule
                     auto endpoint = getParentModule()->getSubmodule(mode == 1 ? "sink" : "source");
                     auto signal = mode == 1 ? packetReceivedSignal : packetSentSignal;
                     auto listeners = endpoint->getLocalSignalListeners(signal);
-                    ASSERT(listeners.size() == 1);
+                    PROTOCOL_CHECK(listeners.size() == 1);
                     endpoint->unsubscribe(signal, listeners.front());
                 }
                 delete packet;
                 return;
             }
-            ASSERT(sinkSocketId >= 0);
+            PROTOCOL_CHECK(sinkSocketId >= 0);
             packet->setKind(UDP_I_DATA);
             packet->addTag<SocketInd>()->setSocketId(sinkSocketId);
             if (record == 1)
@@ -51,7 +52,7 @@ class ObservationFreshnessPeer : public cSimpleModule
 
     virtual void finish() override
     {
-        ASSERT(received == 3);
+        PROTOCOL_CHECK(received == 3);
     }
 };
 

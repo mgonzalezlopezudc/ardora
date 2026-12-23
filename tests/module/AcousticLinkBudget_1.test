@@ -3,6 +3,7 @@ Check a 20 dB reference budget through the dimensional radio medium. Widen
 the receiver band and scale the equivalent power reference consistently.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
@@ -42,7 +43,7 @@ class AcousticBudgetProbe : public cSimpleModule, public cListener
         }
         else {
             auto packet = check_and_cast<Packet *>(message);
-            ASSERT(!packet->hasBitError());
+            PROTOCOL_CHECK(!packet->hasBitError());
             deliveries++;
             delete packet;
         }

@@ -2,6 +2,7 @@
 Check bounded volatile bundle storage, tombstone retention and exact expiry.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include "ardora/applications/dtn/BundleStore.h"
 
 %activity:
@@ -20,46 +21,46 @@ auto admitSecond = [&](BundleStore& store, uint64_t now) {
 
 BundleStore store(1, 1, wire.size());
 auto admitted = admitFirst(store, 1000);
-ASSERT(admitted.outcome == Admission::ACCEPTED && admitted.acceptedIdentity);
-ASSERT(store.getRecordCount() == 1 && store.getTombstoneCount() == 1 && store.getByteCount() == wire.size());
-ASSERT(store.getNextExpiry() == 3001);
+PROTOCOL_CHECK(admitted.outcome == Admission::ACCEPTED && admitted.acceptedIdentity);
+PROTOCOL_CHECK(store.getRecordCount() == 1 && store.getTombstoneCount() == 1 && store.getByteCount() == wire.size());
+PROTOCOL_CHECK(store.getNextExpiry() == 3001);
 const auto duplicate = admitFirst(store, 1000);
-ASSERT(duplicate.outcome == Admission::DUPLICATE);
+PROTOCOL_CHECK(duplicate.outcome == Admission::DUPLICATE);
 const auto conflict = store.admit(BundleEncoding::encode(first, {0xab}), 1000);
-ASSERT(conflict.outcome == Admission::CONFLICT);
+PROTOCOL_CHECK(conflict.outcome == Admission::CONFLICT);
 const auto fullBeforeExpiry = admitSecond(store, 3000);
-ASSERT(fullBeforeExpiry.outcome == Admission::FULL);
+PROTOCOL_CHECK(fullBeforeExpiry.outcome == Admission::FULL);
 const auto afterExpiry = admitSecond(store, 3001);
-ASSERT(afterExpiry.outcome == Admission::ACCEPTED);
-ASSERT(store.getRecordCount() == 1 && store.getTombstoneCount() == 1 && store.getNextExpiry() == 3002);
+PROTOCOL_CHECK(afterExpiry.outcome == Admission::ACCEPTED);
+PROTOCOL_CHECK(store.getRecordCount() == 1 && store.getTombstoneCount() == 1 && store.getNextExpiry() == 3002);
 
 store.clear();
 const auto readmitted = admitFirst(store, 1000);
-ASSERT(readmitted.outcome == Admission::ACCEPTED);
+PROTOCOL_CHECK(readmitted.outcome == Admission::ACCEPTED);
 const auto released = store.release(*admitted.acceptedIdentity, 1000);
-ASSERT(released == wire);
-ASSERT(store.getRecordCount() == 0 && store.getTombstoneCount() == 1 && store.getByteCount() == 0);
+PROTOCOL_CHECK(released == wire);
+PROTOCOL_CHECK(store.getRecordCount() == 0 && store.getTombstoneCount() == 1 && store.getByteCount() == 0);
 const auto tombstoneDuplicate = store.admit(BundleEncoding::encode(first, {0xab}), 1000);
-ASSERT(tombstoneDuplicate.outcome == Admission::DUPLICATE);
+PROTOCOL_CHECK(tombstoneDuplicate.outcome == Admission::DUPLICATE);
 const auto fullWithTombstone = admitSecond(store, 3000);
-ASSERT(fullWithTombstone.outcome == Admission::FULL);
+PROTOCOL_CHECK(fullWithTombstone.outcome == Admission::FULL);
 const auto afterTombstone = admitSecond(store, 3001);
-ASSERT(afterTombstone.outcome == Admission::ACCEPTED);
+PROTOCOL_CHECK(afterTombstone.outcome == Admission::ACCEPTED);
 const auto expiredCount = store.expire(3002);
-ASSERT(expiredCount == 1 && !store.getNextExpiry());
+PROTOCOL_CHECK(expiredCount == 1 && !store.getNextExpiry());
 const auto expiredAdmission = admitFirst(store, 3002);
-ASSERT(expiredAdmission.wireStatus == BundleDecodeStatus::EXPIRED);
+PROTOCOL_CHECK(expiredAdmission.wireStatus == BundleDecodeStatus::EXPIRED);
 
 BundleStore byteLimited(2, 2, wire.size() - 1);
 const auto byteLimit = admitFirst(byteLimited, 1000);
-ASSERT(byteLimit.outcome == Admission::FULL);
-ASSERT(byteLimited.getTombstoneCount() == 0);
+PROTOCOL_CHECK(byteLimit.outcome == Admission::FULL);
+PROTOCOL_CHECK(byteLimited.getTombstoneCount() == 0);
 BundleStore recordLimited(1, 2, 2 * wire.size());
 const auto firstRecord = admitFirst(recordLimited, 1000);
-ASSERT(firstRecord.outcome == Admission::ACCEPTED);
+PROTOCOL_CHECK(firstRecord.outcome == Admission::ACCEPTED);
 const auto recordLimit = admitSecond(recordLimited, 1000);
-ASSERT(recordLimit.outcome == Admission::FULL);
-ASSERT(recordLimited.getTombstoneCount() == 1);
+PROTOCOL_CHECK(recordLimit.outcome == Admission::FULL);
+PROTOCOL_CHECK(recordLimited.getTombstoneCount() == 1);
 
 const std::string ageHex = "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008200001907d044827c09e186070200024100446bf35568860101000241aa446c831d64ff";
 std::vector<uint8_t> ageWire;

@@ -2,6 +2,7 @@
 Check a dimensional listening interval that crosses two noise changes.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalNoise.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IBackgroundNoise.h"
@@ -27,13 +28,13 @@ class TimedNoiseProbe : public cSimpleModule
         auto reference = check_and_cast<const DimensionalNoise *>(referenceNoise.get())->getPower();
         auto value = [&](double t) { return power->getValue(Point<simsec, Hz>(simsec(t), Hz(12000))).get(); };
         auto base = reference->getValue(Point<simsec, Hz>(simsec(1), Hz(12000))).get();
-        ASSERT(base > 0);
-        ASSERT(std::abs(value(1) / base - 1) < 1e-10);
-        ASSERT(std::abs(value(3) / base - 4) < 1e-10);
-        ASSERT(std::abs(value(7) / base - 0.5) < 1e-10);
-        ASSERT(std::abs(dynamicNoise->computeMaxPower(1, 4).get() /
+        PROTOCOL_CHECK(base > 0);
+        PROTOCOL_CHECK(std::abs(value(1) / base - 1) < 1e-10);
+        PROTOCOL_CHECK(std::abs(value(3) / base - 4) < 1e-10);
+        PROTOCOL_CHECK(std::abs(value(7) / base - 0.5) < 1e-10);
+        PROTOCOL_CHECK(std::abs(dynamicNoise->computeMaxPower(1, 4).get() /
                         referenceNoise->computeMaxPower(1, 4).get() - 4) < 1e-10);
-        ASSERT(std::abs(dynamicNoise->computeMinPower(3, 7).get() /
+        PROTOCOL_CHECK(std::abs(dynamicNoise->computeMinPower(3, 7).get() /
                         referenceNoise->computeMinPower(3, 7).get() - 0.5) < 1e-10);
         EV << "Timed acoustic noise verified\n";
     }

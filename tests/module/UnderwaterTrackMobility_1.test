@@ -4,6 +4,7 @@ Sample positions and velocities between updates, at knots, and after the
 track ends.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/mobility/contract/IMobility.h"
 
@@ -32,8 +33,8 @@ class UnderwaterTrackChecks : public cSimpleModule
     }
     void handleMessage(cMessage *event) override
     {
-        ASSERT(mobility->getCurrentPosition().distance(positions[index]) < 1e-8);
-        ASSERT(mobility->getCurrentVelocity().distance(velocities[index]) < 1e-8);
+        PROTOCOL_CHECK(mobility->getCurrentPosition().distance(positions[index]) < 1e-8);
+        PROTOCOL_CHECK(mobility->getCurrentVelocity().distance(velocities[index]) < 1e-8);
         if (++index < times.size())
             scheduleAt(times[index], event);
         else
@@ -41,7 +42,7 @@ class UnderwaterTrackChecks : public cSimpleModule
     }
     void finish() override
     {
-        ASSERT(index == times.size());
+        PROTOCOL_CHECK(index == times.size());
         EV << "Prepared underwater track playback verified\n";
     }
 };

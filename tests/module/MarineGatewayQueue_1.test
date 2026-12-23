@@ -4,6 +4,7 @@ Check admission and service at the same tick, non-head expiry, both queue
 limits, disabled expiry, a service-time overflow, and graceful shutdown.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include <map>
 #include <vector>
 
@@ -130,7 +131,7 @@ class MarineGatewayQueueProbe : public cSimpleModule, public cListener
         if (message->isSelfMessage()) {
             auto sequence = message->getKind();
             auto creation = static_cast<int>(reinterpret_cast<intptr_t>(message->getContextPointer()));
-            ASSERT(inputSocket >= 0);
+            PROTOCOL_CHECK(inputSocket >= 0);
             send(makeRecord(sequence, creation), "out");
             delete message;
             return;
@@ -144,15 +145,15 @@ class MarineGatewayQueueProbe : public cSimpleModule, public cListener
             if (bind->getLocalPort() == 2000)
                 inputSocket = socket;
             else {
-                ASSERT(bind->getLocalPort() == 2001);
+                PROTOCOL_CHECK(bind->getLocalPort() == 2001);
                 outputSocket = socket;
             }
         }
         else if (message->getKind() == UDP_C_DATA) {
-            ASSERT(socket == outputSocket);
+            PROTOCOL_CHECK(socket == outputSocket);
             auto packet = check_and_cast<Packet *>(message);
             auto bytes = packet->peekDataAsBytes()->getBytes();
-            ASSERT(bytes.size() == 26 && bytes[0] == 1 && bytes[4] == 42);
+            PROTOCOL_CHECK(bytes.size() == 26 && bytes[0] == 1 && bytes[4] == 42);
             sent.emplace_back(simTime(), bytes[12]);
         }
         else if (message->getKind() == UDP_C_CLOSE) {
@@ -176,52 +177,52 @@ class MarineGatewayQueueProbe : public cSimpleModule, public cListener
 
     virtual void finish() override
     {
-        ASSERT(inputSocket >= 0 && outputSocket >= 0 && inputSocket != outputSocket);
-        ASSERT(totals["localDrop"] == 0);
+        PROTOCOL_CHECK(inputSocket >= 0 && outputSocket >= 0 && inputSocket != outputSocket);
+        PROTOCOL_CHECK(totals["localDrop"] == 0);
         switch (scenario) {
             case 0:
-                ASSERT(totals["ingress"] == 3 && totals["accepted"] == 3);
-                ASSERT(totals["expiredInQueue"] == 1 && totals["overflow"] == 0);
-                ASSERT((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 1}, {6, 3}}));
+                PROTOCOL_CHECK(totals["ingress"] == 3 && totals["accepted"] == 3);
+                PROTOCOL_CHECK(totals["expiredInQueue"] == 1 && totals["overflow"] == 0);
+                PROTOCOL_CHECK((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 1}, {6, 3}}));
                 break;
             case 1:
-                ASSERT(totals["ingress"] == 3 && totals["accepted"] == 2 && totals["overflow"] == 1);
-                ASSERT(totals["expiredInQueue"] == 0);
-                ASSERT((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 1}, {6, 3}}));
+                PROTOCOL_CHECK(totals["ingress"] == 3 && totals["accepted"] == 2 && totals["overflow"] == 1);
+                PROTOCOL_CHECK(totals["expiredInQueue"] == 0);
+                PROTOCOL_CHECK((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 1}, {6, 3}}));
                 break;
             case 2:
-                ASSERT(totals["ingress"] == 4 && totals["accepted"] == 3 && totals["overflow"] == 1);
-                ASSERT((sent == std::vector<std::pair<simtime_t, uint64_t>>{{1, 1}, {2, 2}, {3, 4}}));
+                PROTOCOL_CHECK(totals["ingress"] == 4 && totals["accepted"] == 3 && totals["overflow"] == 1);
+                PROTOCOL_CHECK((sent == std::vector<std::pair<simtime_t, uint64_t>>{{1, 1}, {2, 2}, {3, 4}}));
                 break;
             case 3:
-                ASSERT(totals["ingress"] == 2 && totals["accepted"] == 2);
-                ASSERT(totals["expiredInQueue"] == 1);
-                ASSERT((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 1}}));
+                PROTOCOL_CHECK(totals["ingress"] == 2 && totals["accepted"] == 2);
+                PROTOCOL_CHECK(totals["expiredInQueue"] == 1);
+                PROTOCOL_CHECK((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 1}}));
                 break;
             case 4:
-                ASSERT(totals["ingress"] == 3 && totals["accepted"] == 2);
-                ASSERT(totals["expiredInQueue"] == 1 && totals["discardedOnStop"] == 1);
-                ASSERT(totals["discardedAfterStop"] == 1 && sent.empty() && closes == 2);
+                PROTOCOL_CHECK(totals["ingress"] == 3 && totals["accepted"] == 2);
+                PROTOCOL_CHECK(totals["expiredInQueue"] == 1 && totals["discardedOnStop"] == 1);
+                PROTOCOL_CHECK(totals["discardedAfterStop"] == 1 && sent.empty() && closes == 2);
                 break;
             case 5:
-                ASSERT(totals["ingress"] == 3 && totals["accepted"] == 1);
-                ASSERT(totals["malformed"] == 1 && totals["expiredOnArrival"] == 1);
-                ASSERT((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 3}}));
+                PROTOCOL_CHECK(totals["ingress"] == 3 && totals["accepted"] == 1);
+                PROTOCOL_CHECK(totals["malformed"] == 1 && totals["expiredOnArrival"] == 1);
+                PROTOCOL_CHECK((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 3}}));
                 break;
             case 6:
-                ASSERT(totals["ingress"] == 2 && totals["accepted"] == 2);
-                ASSERT(totals["expiredInQueue"] == 1);
-                ASSERT((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 2}}));
+                PROTOCOL_CHECK(totals["ingress"] == 2 && totals["accepted"] == 2);
+                PROTOCOL_CHECK(totals["expiredInQueue"] == 1);
+                PROTOCOL_CHECK((sent == std::vector<std::pair<simtime_t, uint64_t>>{{5, 2}}));
                 break;
             case 7:
-                ASSERT(totals["ingress"] == 1 && totals["accepted"] == 1);
-                ASSERT(totals["expiredInQueue"] == 0 && sent.empty());
+                PROTOCOL_CHECK(totals["ingress"] == 1 && totals["accepted"] == 1);
+                PROTOCOL_CHECK(totals["expiredInQueue"] == 0 && sent.empty());
                 break;
         }
-        ASSERT(totals["submitted"] == static_cast<long>(sent.size()));
-        ASSERT(totals["accepted"] == totals["submitted"] + totals["expiredInQueue"] +
+        PROTOCOL_CHECK(totals["submitted"] == static_cast<long>(sent.size()));
+        PROTOCOL_CHECK(totals["accepted"] == totals["submitted"] + totals["expiredInQueue"] +
                totals["discardedOnStop"] + totals["localDrop"] + (scenario == 7 ? 1 : 0));
-        ASSERT(totals["ingress"] == totals["accepted"] + totals["malformed"] +
+        PROTOCOL_CHECK(totals["ingress"] == totals["accepted"] + totals["malformed"] +
                totals["overflow"] + totals["expiredOnArrival"] + totals["discardedAfterStop"]);
         EV << "Marine gateway queue scenario " << scenario << " verified\n";
     }

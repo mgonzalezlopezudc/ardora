@@ -46,6 +46,7 @@ sensor-a,buoy-b,0,13600,0.00018,0.1,0
 sensor-a,listener-c,0,9440,0.00018,0.1,0
 sensor-a,listener-c,0,13600,0.00018,0.1,0
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
@@ -98,19 +99,19 @@ class ImportedOverlapProbe : public cSimpleModule, public cListener
             send(packet, wanted ? "firstOut" : "secondOut");
         }
         else if (message == checkPurge) {
-            ASSERT(medium->getCommunicationCache()->getNumTransmissions() == 0);
-            ASSERT(wantedPackets == (scenario == 2 ? 0 : 1));
-            ASSERT(otherPackets == (scenario == 2 ? 1 : 0));
+            PROTOCOL_CHECK(medium->getCommunicationCache()->getNumTransmissions() == 0);
+            PROTOCOL_CHECK(wantedPackets == (scenario == 2 ? 0 : 1));
+            PROTOCOL_CHECK(otherPackets == (scenario == 2 ? 1 : 0));
             std::vector<std::string> expected = scenario == 0 ? std::vector<std::string>{"primary"} :
                 scenario == 1 ? std::vector<std::string>{"primary", "secondary"} :
                 std::vector<std::string>{"secondary", "primary"};
             if (arrivalOrder != expected || wantedPackets != (scenario == 2 ? 0 : 1) ||
                 otherPackets != (scenario == 2 ? 1 : 0))
                 throw cRuntimeError("Incorrect arrival order or packet delivery in overlap scenario %d", scenario);
-            ASSERT(arrivalOrder == expected);
+            PROTOCOL_CHECK(arrivalOrder == expected);
             if (scenario == 2) {
-                ASSERT(arrivalStarts.at(0) == SimTime::parse("1.2"));
-                ASSERT(arrivalStarts.at(1) == SimTime::parse("1.4"));
+                PROTOCOL_CHECK(arrivalStarts.at(0) == SimTime::parse("1.2"));
+                PROTOCOL_CHECK(arrivalStarts.at(1) == SimTime::parse("1.4"));
             }
             EV_INFO << (frequencyResolved ? "Spectral overlap scenario " : "Imported overlap scenario ") << scenario << " verified\n";
         }
@@ -132,15 +133,15 @@ class ImportedOverlapProbe : public cSimpleModule, public cListener
         if (reception->getReceiverRadio() != receiver)
             return;
         auto transmission = reception->getTransmission();
-        ASSERT(reception->getEndTime() == simTime());
-        ASSERT(reception->getEndTime() - reception->getStartTime() == SimTime::parse("0.3"));
+        PROTOCOL_CHECK(reception->getEndTime() == simTime());
+        PROTOCOL_CHECK(reception->getEndTime() - reception->getStartTime() == SimTime::parse("0.3"));
         arrivalOrder.emplace_back(transmission->getPacket()->getName());
         arrivalStarts.push_back(reception->getStartTime());
         double expectedSnir = scenario == 2 ? 180.0 / 181 : arrivalOrder.back() == "primary" ? (frequencyResolved ? 162 : 180) : 0;
         double actualSnir = medium->getSNIR(receiver, transmission)->getMin();
         if (!(std::abs(actualSnir - expectedSnir) < 1e-8))
             throw cRuntimeError("Minimum SNIR was %g, expected %g", actualSnir, expectedSnir);
-        ASSERT(medium->getCommunicationCache()->getNumTransmissions() == (scenario == 0 ? 1 : 2));
+        PROTOCOL_CHECK(medium->getCommunicationCache()->getNumTransmissions() == (scenario == 0 ? 1 : 2));
     }
 
   public:

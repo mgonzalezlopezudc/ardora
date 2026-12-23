@@ -4,6 +4,7 @@ departures, arrivals, cached receptions, delivery and purge. Contrast the
 direct-path medium, different departure snapshots and explicit zero gain.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BitCountChunk.h"
@@ -63,20 +64,20 @@ class ImportedAcousticMediumProbe : public cSimpleModule, public cListener
         else if (message == verify) {
             int cached = 0;
             medium->getCommunicationCache()->mapTransmissions([&](const ITransmission *) { cached++; });
-            ASSERT(cached == 0);
-            ASSERT(arrivalsVerified == (scenario == 1 ? 2 : 1));
-            ASSERT(packets == (scenario == 3 ? 0 : scenario == 1 ? 2 : 1));
+            PROTOCOL_CHECK(cached == 0);
+            PROTOCOL_CHECK(arrivalsVerified == (scenario == 1 ? 2 : 1));
+            PROTOCOL_CHECK(packets == (scenario == 3 ? 0 : scenario == 1 ? 2 : 1));
             if (savedLoss)
-                ASSERT(std::abs(savedLoss->computePathLoss(Hz(11520)) - 9e-5) < 1e-14);
+                PROTOCOL_CHECK(std::abs(savedLoss->computePathLoss(Hz(11520)) - 9e-5) < 1e-14);
             EV_INFO << "Imported medium scenario " << scenario << " verified\n";
         }
         else {
             auto packet = check_and_cast<Packet *>(message);
             if (packet->getArrivalGate()->getIndex() == targetIndex() && !packet->hasBitError()) {
                 auto times = packet->getTag<SignalTimeInd>();
-                ASSERT(times->getEndTime() == simTime());
-                ASSERT(times->getEndTime() - times->getStartTime() == SimTime::parse("0.3"));
-                ASSERT(packet->getDataLength() == b(204));
+                PROTOCOL_CHECK(times->getEndTime() == simTime());
+                PROTOCOL_CHECK(times->getEndTime() - times->getStartTime() == SimTime::parse("0.3"));
+                PROTOCOL_CHECK(packet->getDataLength() == b(204));
                 packets++;
             }
             delete packet;
@@ -85,27 +86,27 @@ class ImportedAcousticMediumProbe : public cSimpleModule, public cListener
 
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
     {
-        ASSERT(scenario == 0 || scenario == 1 || scenario == 2 || scenario == 3 || scenario == 9);
+        PROTOCOL_CHECK(scenario == 0 || scenario == 1 || scenario == 2 || scenario == 3 || scenario == 9);
         auto transmission = check_and_cast<const ITransmission *>(value);
         auto target = radios[targetIndex()];
-        ASSERT(transmission->getTransmitterRadio() == radios[sourceIndex()]);
+        PROTOCOL_CHECK(transmission->getTransmitterRadio() == radios[sourceIndex()]);
         double expectedGain = scenario == 2 ? 1.8e-4 : scenario == 3 ? 0 :
             scenario == 9 ? 0.0005165263911518516 : simTime() == 10 ? 4.5e-5 : 9e-5;
         auto delay = simTime() == 10 ? SimTime::parse("0.12") : SimTime::parse("0.1");
         auto arrival = medium->getArrival(target, transmission);
-        ASSERT(arrival->getStartTime() == simTime() + delay);
-        ASSERT(arrival->getEndTime() == transmission->getEndTime() + delay);
-        ASSERT(arrival->getEndTime() - arrival->getStartTime() == SimTime::parse("0.3"));
+        PROTOCOL_CHECK(arrival->getStartTime() == simTime() + delay);
+        PROTOCOL_CHECK(arrival->getEndTime() == transmission->getEndTime() + delay);
+        PROTOCOL_CHECK(arrival->getEndTime() - arrival->getStartTime() == SimTime::parse("0.3"));
         if (scenario != 9) {
-            ASSERT(std::isnan(medium->getPathLoss()->computeDistancePathLoss(mps(1500), Hz(11520), m(150))));
-            ASSERT(std::isnan(medium->getMediumLimitCache()->getMaxInterferenceRange().get()));
-            ASSERT(check_and_cast<const cModule *>(medium)->getSubmodule("neighborCache") == nullptr);
+            PROTOCOL_CHECK(std::isnan(medium->getPathLoss()->computeDistancePathLoss(mps(1500), Hz(11520), m(150))));
+            PROTOCOL_CHECK(std::isnan(medium->getMediumLimitCache()->getMaxInterferenceRange().get()));
+            PROTOCOL_CHECK(check_and_cast<const cModule *>(medium)->getSubmodule("neighborCache") == nullptr);
         }
         auto reception = medium->getReception(target, transmission);
         auto analog = check_and_cast<const DimensionalReceptionAnalogModel *>(reception->getAnalogModel());
         auto time = simsec(arrival->getStartTime() + SimTime::parse("0.05"));
         double integrated = analog->getPower()->getValue(Point<simsec, Hz>(time, Hz(11520))).get() * 4160;
-        ASSERT(std::abs(integrated - 1e-6 * expectedGain) < 1e-18);
+        PROTOCOL_CHECK(std::abs(integrated - 1e-6 * expectedGain) < 1e-18);
         if (scenario == 0)
             savedLoss = medium->getPathLoss()->computeReceptionPathLoss(target, transmission, arrival);
         arrivalsVerified++;

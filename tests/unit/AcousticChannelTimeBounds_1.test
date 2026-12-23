@@ -8,19 +8,20 @@ domain used by live transmissions.
 simtime-resolution = as
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include "ardora/physicallayer/wireless/acousticimport/ImportedAcousticPropagation.h"
 
 %activity:
 using inet::physicallayer::ImportedAcousticPropagation;
 using omnetpp::SimTime;
-ASSERT(SimTime::getScaleExp() == -18);
+PROTOCOL_CHECK(SimTime::getScaleExp() == -18);
 auto duration = SimTime::fromRaw(300000000000000000);
 auto delay = SimTime::fromRaw(100000000000000000);
 auto tick = SimTime::fromRaw(1);
 auto maximum = SimTime::getMaxTime();
 auto lastDeparture = maximum - duration - delay - duration;
 auto lastArrival = ImportedAcousticPropagation::computeLatestArrivalEnd(lastDeparture + tick, duration, delay);
-ASSERT(lastArrival + duration == maximum);
+PROTOCOL_CHECK(lastArrival + duration == maximum);
 bool rejected = false;
 try {
     ImportedAcousticPropagation::computeLatestArrivalEnd(lastDeparture + tick + tick, duration, delay);
@@ -28,9 +29,9 @@ try {
 catch (const omnetpp::cRuntimeError& error) {
     rejected = std::string(error.what()).find("Latest cache retention time") != std::string::npos;
 }
-ASSERT(rejected);
+PROTOCOL_CHECK(rejected);
 auto earlierDeparture = SimTime::fromRaw(8700000000000000000);
-ASSERT(earlierDeparture + duration + delay == SimTime::fromRaw(9100000000000000000));
+PROTOCOL_CHECK(earlierDeparture + duration + delay == SimTime::fromRaw(9100000000000000000));
 rejected = false;
 try {
     ImportedAcousticPropagation::computeLatestArrivalEnd(earlierDeparture + tick, duration, delay);
@@ -38,7 +39,7 @@ try {
 catch (const omnetpp::cRuntimeError& error) {
     rejected = std::string(error.what()).find("Latest cache retention time") != std::string::npos;
 }
-ASSERT(rejected);
+PROTOCOL_CHECK(rejected);
 EV << "Exact imported time bounds verified\n";
 
 %contains: stdout

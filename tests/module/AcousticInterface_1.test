@@ -4,6 +4,7 @@ IPv4 MTU, queue and radio bindings, maximum unfragmented frame airtime, and
 delivery of its application payload through the acoustic medium.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
@@ -45,23 +46,23 @@ class AcousticInterfaceProbe : public cSimpleModule, public cListener
         auto source = getParentModule()->getSubmodule("source");
         auto interface = check_and_cast<NetworkInterface *>(source->getSubmodule("wlan", 0));
         auto table = check_and_cast<IInterfaceTable *>(source->getSubmodule("interfaceTable"));
-        ASSERT(interface->getInterfaceId() >= 0);
-        ASSERT(table->getInterfaceById(interface->getInterfaceId()) == interface);
-        ASSERT(interface->getMtu() == 256);
-        ASSERT(interface->getSubmodule("queue") != nullptr);
-        ASSERT(interface->getSubmodule("mac") != nullptr);
-        ASSERT(interface->getSubmodule("radio") != nullptr);
+        PROTOCOL_CHECK(interface->getInterfaceId() >= 0);
+        PROTOCOL_CHECK(table->getInterfaceById(interface->getInterfaceId()) == interface);
+        PROTOCOL_CHECK(interface->getMtu() == 256);
+        PROTOCOL_CHECK(interface->getSubmodule("queue") != nullptr);
+        PROTOCOL_CHECK(interface->getSubmodule("mac") != nullptr);
+        PROTOCOL_CHECK(interface->getSubmodule("radio") != nullptr);
         auto mac = interface->getSubmodule("mac");
         auto radio = interface->getSubmodule("radio");
-        ASSERT(mac->getNedTypeName() == std::string("inet.linklayer.acking.AckingMac"));
-        ASSERT(radio->getNedTypeName() == std::string("inet.physicallayer.wireless.generic.GenericRadio"));
-        ASSERT(!mac->par("useAck").boolValue());
-        ASSERT(!mac->par("fullDuplex").boolValue());
-        ASSERT(mac->par("headerLength").intValue() == 23);
-        ASSERT(interface->getSubmodule("queue")->par("packetCapacity").intValue() == 8);
-        ASSERT(interface->getSubmodule("queue")->gate("out")->getNextGate() ==
+        PROTOCOL_CHECK(mac->getNedTypeName() == std::string("inet.linklayer.acking.AckingMac"));
+        PROTOCOL_CHECK(radio->getNedTypeName() == std::string("inet.physicallayer.wireless.generic.GenericRadio"));
+        PROTOCOL_CHECK(!mac->par("useAck").boolValue());
+        PROTOCOL_CHECK(!mac->par("fullDuplex").boolValue());
+        PROTOCOL_CHECK(mac->par("headerLength").intValue() == 23);
+        PROTOCOL_CHECK(interface->getSubmodule("queue")->par("packetCapacity").intValue() == 8);
+        PROTOCOL_CHECK(interface->getSubmodule("queue")->gate("out")->getNextGate() ==
                interface->getSubmodule("mac")->gate("upperLayerIn"));
-        ASSERT(interface->getSubmodule("mac")->gate("lowerLayerOut")->getNextGate() ==
+        PROTOCOL_CHECK(interface->getSubmodule("mac")->gate("lowerLayerOut")->getNextGate() ==
                interface->getSubmodule("radio")->gate("upperLayerIn"));
     }
 
@@ -72,27 +73,27 @@ class AcousticInterfaceProbe : public cSimpleModule, public cListener
             transmissions++;
             start = tx->getStartTime();
             end = tx->getEndTime();
-            ASSERT(tx->getPacket()->getDataLength() == B(291));
+            PROTOCOL_CHECK(tx->getPacket()->getDataLength() == B(291));
             Packet wire("wire");
             wire.insertAtBack(tx->getPacket()->peekDataAsBytes());
             auto phyHeader = wire.popAtFront<GenericPhyHeader>(B(12));
-            ASSERT(phyHeader->getPayloadProtocol() == &Protocol::ackingMac);
+            PROTOCOL_CHECK(phyHeader->getPayloadProtocol() == &Protocol::ackingMac);
             auto macHeader = wire.popAtFront<AckingMacHeader>(B(23));
             auto source = check_and_cast<NetworkInterface *>(getParentModule()->getSubmodule("source")->getSubmodule("wlan", 0));
             auto sink = check_and_cast<NetworkInterface *>(getParentModule()->getSubmodule("sink")->getSubmodule("wlan", 0));
-            ASSERT(macHeader->getSrc() == source->getMacAddress());
-            ASSERT(macHeader->getDest() == sink->getMacAddress());
-            ASSERT(macHeader->getNetworkProtocol() == 0x0800);
-            ASSERT(wire.getDataLength() == B(256));
+            PROTOCOL_CHECK(macHeader->getSrc() == source->getMacAddress());
+            PROTOCOL_CHECK(macHeader->getDest() == sink->getMacAddress());
+            PROTOCOL_CHECK(macHeader->getNetworkProtocol() == 0x0800);
+            PROTOCOL_CHECK(wire.getDataLength() == B(256));
         }
         else if (signal == packetReceivedSignal) {
             auto packet = check_and_cast<Packet *>(value);
-            ASSERT(packet->getDataLength() == B(228));
+            PROTOCOL_CHECK(packet->getDataLength() == B(228));
             auto bytes = packet->peekDataAsBytes()->getBytes();
-            ASSERT(bytes.size() == 228);
-            ASSERT(bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 0 && bytes[3] == 228);
+            PROTOCOL_CHECK(bytes.size() == 228);
+            PROTOCOL_CHECK(bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 0 && bytes[3] == 228);
             for (size_t i = 8; i < bytes.size(); i++)
-                ASSERT(bytes[i] == 63);
+                PROTOCOL_CHECK(bytes[i] == 63);
             deliveries++;
         }
     }
@@ -100,10 +101,10 @@ class AcousticInterfaceProbe : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override
     {
-        ASSERT(transmissions == 1);
-        ASSERT(deliveries == 1);
-        ASSERT(start == SimTime(1));
-        ASSERT(end - start == SimTime(2428, SIMTIME_MS));
+        PROTOCOL_CHECK(transmissions == 1);
+        PROTOCOL_CHECK(deliveries == 1);
+        PROTOCOL_CHECK(start == SimTime(1));
+        PROTOCOL_CHECK(end - start == SimTime(2428, SIMTIME_MS));
         EV << "Acoustic interface maximum frame verified\n";
     }
 

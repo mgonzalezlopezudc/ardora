@@ -4,6 +4,7 @@ the residual energy of independent finite storage modules. One receiver
 decodes, one senses undecodable energy, and one remains idle.
 
 %file: observer.cc
+#include "../protocol/ProtocolCheck.h"
 #include <cmath>
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
@@ -53,22 +54,22 @@ class AcousticEnergyObserver : public cSimpleModule, public cListener
 
     virtual void handleMessage(cMessage *message) override
     {
-        ASSERT(message == check);
+        PROTOCOL_CHECK(message == check);
         auto capacity = [this](const char *name) {
             auto storage = check_and_cast<IEpEnergyStorage *>(getParentModule()->getSubmodule(name)->getSubmodule("energyStorage"));
             return storage->getResidualEnergyCapacity().get();
         };
-        ASSERT(std::abs(capacity("source") - 98.438) < 1e-8);
-        ASSERT(std::abs(capacity("receiver") - 99.382) < 1e-8);
-        ASSERT(std::abs(capacity("busy") - 99.264) < 1e-8);
-        ASSERT(std::abs(capacity("idle") - 99.5) < 1e-8);
-        ASSERT(sourceTransmitting && receiverReceiving && energyBusy && !busyReceiving && idleStayedIdle);
-        ASSERT(txStart == SimTime(1) && txEnd == SimTime(2180, SIMTIME_MS));
-        ASSERT(receiveStart == SimTime(1100, SIMTIME_MS) && receiveEnd == SimTime(2280, SIMTIME_MS));
-        ASSERT(busyStart == SimTime(1100, SIMTIME_MS) && busyEnd == SimTime(2280, SIMTIME_MS));
-        ASSERT(check_and_cast<IRadio *>(sourceRadio)->getRadioMode() == IRadio::RADIO_MODE_RECEIVER);
-        ASSERT(check_and_cast<IRadio *>(idleRadio)->getReceptionState() == IRadio::RECEPTION_STATE_IDLE);
-        ASSERT(deliveries == 1);
+        PROTOCOL_CHECK(std::abs(capacity("source") - 98.438) < 1e-8);
+        PROTOCOL_CHECK(std::abs(capacity("receiver") - 99.382) < 1e-8);
+        PROTOCOL_CHECK(std::abs(capacity("busy") - 99.264) < 1e-8);
+        PROTOCOL_CHECK(std::abs(capacity("idle") - 99.5) < 1e-8);
+        PROTOCOL_CHECK(sourceTransmitting && receiverReceiving && energyBusy && !busyReceiving && idleStayedIdle);
+        PROTOCOL_CHECK(txStart == SimTime(1) && txEnd == SimTime(2180, SIMTIME_MS));
+        PROTOCOL_CHECK(receiveStart == SimTime(1100, SIMTIME_MS) && receiveEnd == SimTime(2280, SIMTIME_MS));
+        PROTOCOL_CHECK(busyStart == SimTime(1100, SIMTIME_MS) && busyEnd == SimTime(2280, SIMTIME_MS));
+        PROTOCOL_CHECK(check_and_cast<IRadio *>(sourceRadio)->getRadioMode() == IRadio::RADIO_MODE_RECEIVER);
+        PROTOCOL_CHECK(check_and_cast<IRadio *>(idleRadio)->getReceptionState() == IRadio::RECEPTION_STATE_IDLE);
+        PROTOCOL_CHECK(deliveries == 1);
         EV << "Acoustic modem electrical energy verified\n";
     }
 
@@ -106,7 +107,7 @@ class AcousticEnergyObserver : public cSimpleModule, public cListener
 
     virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *, cObject *) override
     {
-        ASSERT(signal == packetReceivedSignal);
+        PROTOCOL_CHECK(signal == packetReceivedSignal);
         deliveries++;
     }
 

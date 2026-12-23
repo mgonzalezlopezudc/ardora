@@ -2,6 +2,7 @@
 Check the exact batch bytes and reject invalid size, encoding, identity and time.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include "ardora/applications/maritime/MarineObservationBatch.h"
 
 %global:
@@ -23,37 +24,37 @@ auto makeItem = [](uint64_t sequence) {
 };
 auto item = makeItem(1);
 auto encoded = MarineObservationBatch::encode({item}, 1000000000, 6, 194);
-ASSERT(encoded && *encoded == reference);
+PROTOCOL_CHECK(encoded && *encoded == reference);
 auto parse = [](const std::vector<uint8_t>& bytes, uint64_t outerTime = 1000000000) {
     return MarineObservationBatch::decode(bytes.data(), bytes.size(), outerTime, 6, 194);
 };
 auto decoded = parse(reference);
-ASSERT(decoded && decoded->size() == 1 && (*decoded)[0].reading == item.reading);
-ASSERT((*decoded)[0].sampleSequence == 1 && (*decoded)[0].generationNs == 1000000000);
-ASSERT(!parse(reference, 999999999));
+PROTOCOL_CHECK(decoded && decoded->size() == 1 && (*decoded)[0].reading == item.reading);
+PROTOCOL_CHECK((*decoded)[0].sampleSequence == 1 && (*decoded)[0].generationNs == 1000000000);
+PROTOCOL_CHECK(!parse(reference, 999999999));
 auto malformed = reference;
 malformed.pop_back();
-ASSERT(!parse(malformed));
+PROTOCOL_CHECK(!parse(malformed));
 malformed = reference;
 malformed[20] = 17;
-ASSERT(!parse(malformed));
+PROTOCOL_CHECK(!parse(malformed));
 malformed = reference;
 malformed[10] = 2;
-ASSERT(!parse(malformed));
+PROTOCOL_CHECK(!parse(malformed));
 std::vector<MarineObservationBatch::Item> items{item};
 for (uint64_t i = 2; i <= 5; ++i)
     items.push_back(makeItem(i));
 auto five = MarineObservationBatch::encode(items, 1000000000, 6, 194);
-ASSERT(five && five->size() == 183 && parse(*five)->size() == 5);
+PROTOCOL_CHECK(five && five->size() == 183 && parse(*five)->size() == 5);
 items.push_back(makeItem(6));
-ASSERT(!MarineObservationBatch::encode(items, 1000000000, 6, 194));
+PROTOCOL_CHECK(!MarineObservationBatch::encode(items, 1000000000, 6, 194));
 auto six = MarineObservationBatch::encode(items, 1000000000, 6, 219);
-ASSERT(six && six->size() == 219 && !parse(*six));
-ASSERT(!MarineObservationBatch::encode({item, item}, 1000000000, 6, 194));
+PROTOCOL_CHECK(six && six->size() == 219 && !parse(*six));
+PROTOCOL_CHECK(!MarineObservationBatch::encode({item, item}, 1000000000, 6, 194));
 malformed = reference;
 malformed[2] = 2;
 malformed.insert(malformed.end(), reference.begin() + 3, reference.end());
-ASSERT(!parse(malformed));
+PROTOCOL_CHECK(!parse(malformed));
 EV << "Observation batch wire checks passed\n";
 
 %contains: stdout

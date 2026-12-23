@@ -2,6 +2,7 @@
 Check the private Slotted FAMA MAC frame bytes, CRC, and admission checks.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include "inet/features.h"
 
 #ifdef INET_WITH_ACOUSTICRESERVATIONMAC
@@ -25,7 +26,7 @@ const std::vector<uint8_t> dataBytes = {
     0x01, 0x03, 0x02, 0, 0, 0, 0, 1, 0x02, 0, 0, 0, 0, 2,
     0x12, 0x34, 0x56, 0x78, 0, 2, 0x08, 0, 0xde, 0xad, 0x36, 0xdb, 0xe0, 0x16
 };
-ASSERT(Protocol::getProtocol("acousticFama") == &acousticFamaProtocol);
+PROTOCOL_CHECK(Protocol::getProtocol("acousticFama") == &acousticFamaProtocol);
 
 auto header = makeShared<AcousticFamaHeader>();
 header->setSourceAddress(MacAddress("02:00:00:00:00:01"));
@@ -33,7 +34,7 @@ header->setDestinationAddress(MacAddress("02:00:00:00:00:02"));
 header->setExchangeSequence(1);
 Packet rts("RTS", header);
 appendAcousticFamaFcs(rts);
-ASSERT(rts.peekAtBack<AcousticFamaTrailer>(B(4))->getFcs() == 0xa1163e41);
+PROTOCOL_CHECK(rts.peekAtBack<AcousticFamaTrailer>(B(4))->getFcs() == 0xa1163e41);
 
 auto phyHeader = makeShared<GenericPhyHeader>();
 phyHeader->setChunkLength(B(12));
@@ -42,19 +43,19 @@ Packet phyFrame(rts);
 phyFrame.insertAtFront(phyHeader);
 Packet receivePhyFrame("PHY wire bytes", phyFrame.peekDataAsBytes());
 const auto receivedPhyHeader = receivePhyFrame.popAtFront<GenericPhyHeader>(B(12));
-ASSERT(receivedPhyHeader->getPayloadProtocol() == &acousticFamaProtocol);
-ASSERT(receivePhyFrame.peekDataAsBytes()->getBytes() == rtsBytes);
-ASSERT(readAcousticFamaFrame(receivePhyFrame) != nullptr);
+PROTOCOL_CHECK(receivedPhyHeader->getPayloadProtocol() == &acousticFamaProtocol);
+PROTOCOL_CHECK(receivePhyFrame.peekDataAsBytes()->getBytes() == rtsBytes);
+PROTOCOL_CHECK(readAcousticFamaFrame(receivePhyFrame) != nullptr);
 
 auto receiveRts = Packet("serialized RTS", makeShared<BytesChunk>(rtsBytes));
 const auto rtsHeader = readAcousticFamaFrame(receiveRts);
 if (!rtsHeader || rts.peekDataAsBytes()->getBytes() != rtsBytes)
     throw cRuntimeError("RTS frame failed the reference byte comparison or decoding");
-ASSERT(rtsHeader->getFrameType() == ACOUSTIC_FAMA_RTS);
-ASSERT(rtsHeader->getSourceAddress() == MacAddress("02:00:00:00:00:01"));
-ASSERT(rtsHeader->getDestinationAddress() == MacAddress("02:00:00:00:00:02"));
-ASSERT(rtsHeader->getExchangeSequence() == 1);
-ASSERT(receiveRts.getDataLength() == B(26));
+PROTOCOL_CHECK(rtsHeader->getFrameType() == ACOUSTIC_FAMA_RTS);
+PROTOCOL_CHECK(rtsHeader->getSourceAddress() == MacAddress("02:00:00:00:00:01"));
+PROTOCOL_CHECK(rtsHeader->getDestinationAddress() == MacAddress("02:00:00:00:00:02"));
+PROTOCOL_CHECK(rtsHeader->getExchangeSequence() == 1);
+PROTOCOL_CHECK(receiveRts.getDataLength() == B(26));
 
 Packet data("DATA", makeShared<BytesChunk>(std::vector<uint8_t>{0xde, 0xad}));
 auto dataHeader = makeShared<AcousticFamaHeader>();
@@ -70,10 +71,10 @@ Packet receiveData("serialized DATA", makeShared<BytesChunk>(dataBytes));
 const auto decoded = readAcousticFamaFrame(receiveData);
 if (!decoded || data.peekDataAsBytes()->getBytes() != dataBytes)
     throw cRuntimeError("DATA frame failed the reference byte comparison or decoding");
-ASSERT(decoded->getFrameType() == ACOUSTIC_FAMA_DATA);
-ASSERT(decoded->getPayloadLength() == 2);
-ASSERT(decoded->getEtherType() == 0x0800);
-ASSERT(decoded->getExchangeSequence() == 0x12345678);
+PROTOCOL_CHECK(decoded->getFrameType() == ACOUSTIC_FAMA_DATA);
+PROTOCOL_CHECK(decoded->getPayloadLength() == 2);
+PROTOCOL_CHECK(decoded->getEtherType() == 0x0800);
+PROTOCOL_CHECK(decoded->getExchangeSequence() == 0x12345678);
 
 auto reject = [](const std::vector<uint8_t>& bytes) {
     Packet invalid("rejected frame", makeShared<BytesChunk>(bytes));
@@ -129,8 +130,8 @@ for (auto frameType : {ACOUSTIC_FAMA_CTS, ACOUSTIC_FAMA_ACK}) {
     rewriteFcs(bad);
     Packet received("serialized control", makeShared<BytesChunk>(bad));
     const auto control = readAcousticFamaFrame(received);
-    ASSERT(control != nullptr);
-    ASSERT(control->getFrameType() == frameType);
+    PROTOCOL_CHECK(control != nullptr);
+    PROTOCOL_CHECK(control->getFrameType() == frameType);
 }
 EV << "Acoustic FAMA framing verified\n";
 #else

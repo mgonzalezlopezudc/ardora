@@ -6,6 +6,7 @@ explicit release of obsolete reservations.
 %extraargs: -r 0..3
 
 %includes:
+#include "AisCheck.h"
 #include <map>
 #include <set>
 
@@ -39,7 +40,7 @@ class MigrationObserver : public inet::aistest::ObservationProbe
 
     void receiveSignal(cComponent *, simsignal_t signal, bool congested, cObject *) override
     {
-        ASSERT(signal == congestionSignal);
+        AIS_CHECK(signal == congestionSignal);
         congestionChanges.emplace_back(simTime(), congested);
     }
 

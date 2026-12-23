@@ -4,6 +4,7 @@ chains produce unit attenuation, the medium range is unspecified, and the
 separate shore station decodes reports.
 
 %file: test.cc
+#include "../protocol/ProtocolCheck.h"
 
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
@@ -40,11 +41,11 @@ class Probe : public cSimpleModule, public cListener
         const auto transmission = check_and_cast<const ITransmission *>(value);
         if (transmission->getTransmitterRadioId() != transmitter->getId())
             return;
-        ASSERT(std::isnan(medium->getMediumLimitCache()->getMaxInterferenceRange().get()));
+        PROTOCOL_CHECK(std::isnan(medium->getMediumLimitCache()->getMaxInterferenceRange().get()));
         const auto arrival = medium->getArrival(receiver, transmission);
-        ASSERT(arrival && transmission->getStartPosition() == arrival->getStartPosition());
+        PROTOCOL_CHECK(arrival && transmission->getStartPosition() == arrival->getStartPosition());
         const auto pathLoss = medium->getPathLoss()->computeReceptionPathLoss(receiver, transmission, arrival);
-        ASSERT(pathLoss->computePathLoss(Hz(162e6)) == 1);
+        PROTOCOL_CHECK(pathLoss->computePathLoss(Hz(162e6)) == 1);
         transmissions++;
     }
 
@@ -52,7 +53,7 @@ class Probe : public cSimpleModule, public cListener
 
     void finish() override
     {
-        ASSERT(transmissions > 0 && deliveries > 0);
+        PROTOCOL_CHECK(transmissions > 0 && deliveries > 0);
         EV << "Reception path checks passed\n";
     }
 

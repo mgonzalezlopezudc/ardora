@@ -4,6 +4,7 @@ sources to a surface receiver. Movement is sampled by the transmitter at the
 start of transmission.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
@@ -38,26 +39,26 @@ class UnderwaterPropagationChecks : public cSimpleModule, public cListener
     {
         if (signal == transmissionStartedSignal) {
             auto transmission = check_and_cast<const ITransmission *>(value);
-            ASSERT(transmission->getStartTime() == SimTime(1));
-            ASSERT(std::abs(transmission->getStartPosition().z - (moving ? -140 : -150)) < 1e-8);
+            PROTOCOL_CHECK(transmission->getStartTime() == SimTime(1));
+            PROTOCOL_CHECK(std::abs(transmission->getStartPosition().z - (moving ? -140 : -150)) < 1e-8);
             transmissions++;
         }
         else if (signal == receptionStartedSignal) {
             auto reception = check_and_cast<const IReception *>(value);
             auto shift = reception->getStartTime() - reception->getTransmission()->getStartTime();
-            ASSERT(shift == (moving ? SimTime(93333333, SIMTIME_NS) : SimTime(100, SIMTIME_MS)));
+            PROTOCOL_CHECK(shift == (moving ? SimTime(93333333, SIMTIME_NS) : SimTime(100, SIMTIME_MS)));
             receptions++;
         }
         else if (signal == packetReceivedSignal) {
             auto packet = check_and_cast<Packet *>(value);
-            ASSERT(packet->getDataLength() == B(16));
+            PROTOCOL_CHECK(packet->getDataLength() == B(16));
             deliveries++;
         }
     }
     using cListener::finish;
     void finish() override
     {
-        ASSERT(transmissions == 1 && receptions == 1 && deliveries == 1);
+        PROTOCOL_CHECK(transmissions == 1 && receptions == 1 && deliveries == 1);
         EV << "Underwater track acoustic propagation verified\n";
     }
   public:

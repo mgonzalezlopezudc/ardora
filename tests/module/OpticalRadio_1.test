@@ -2,6 +2,7 @@
 Check whole-frame optical arrival, positive-power threshold and half-open overlap on the paired radio and medium.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include <cmath>
 #include <string>
 #include <vector>
@@ -43,14 +44,14 @@ class OpticalProbeListener : public cListener
     {
         const auto packet = check_and_cast<const Packet *>(value);
         const auto timing = packet->getTag<SignalTimeInd>();
-        ASSERT(timing->getEndTime() == simTime());
-        ASSERT(timing->getEndTime() - timing->getStartTime() == 1);
-        ASSERT(packet->getDataLength() == B(116));
-        ASSERT(!packet->hasBitError());
-        ASSERT(packet->getTag<PacketProtocolTag>()->getProtocol() == &Protocol::ethernetMac);
-        ASSERT(packet->findTag<SnirInd>() == nullptr);
-        ASSERT(packet->findTag<ErrorRateInd>() == nullptr);
-        ASSERT(std::abs(packet->getTag<SignalPowerInd>()->getPower().get() - expectedPower) < 1e-13);
+        PROTOCOL_CHECK(timing->getEndTime() == simTime());
+        PROTOCOL_CHECK(timing->getEndTime() - timing->getStartTime() == 1);
+        PROTOCOL_CHECK(packet->getDataLength() == B(116));
+        PROTOCOL_CHECK(!packet->hasBitError());
+        PROTOCOL_CHECK(packet->getTag<PacketProtocolTag>()->getProtocol() == &Protocol::ethernetMac);
+        PROTOCOL_CHECK(packet->findTag<SnirInd>() == nullptr);
+        PROTOCOL_CHECK(packet->findTag<ErrorRateInd>() == nullptr);
+        PROTOCOL_CHECK(std::abs(packet->getTag<SignalPowerInd>()->getPower().get() - expectedPower) < 1e-13);
         deliveries.push_back(simTime());
     }
 };
@@ -192,7 +193,7 @@ offer(network->getSubmodule("eqTx"), 2);
 
 wait(1.25);
 const auto attempted = rx->getReceptionsInProgress();
-ASSERT(attempted.size() == 1);
+PROTOCOL_CHECK(attempted.size() == 1);
 const auto opticalMedium = check_and_cast<IRadioMedium *>(medium);
 const auto transmission = attempted.front();
 bool earlyDecisionRefused = false;
@@ -202,7 +203,7 @@ try {
 catch (const cRuntimeError&) {
     earlyDecisionRefused = true;
 }
-ASSERT(earlyDecisionRefused && probe.dispositions.empty());
+PROTOCOL_CHECK(earlyDecisionRefused && probe.dispositions.empty());
 wait(18);
 rx->setRadioMode(IRadio::RADIO_MODE_TRANSMITTER);
 wait(0.25);
@@ -217,16 +218,16 @@ const Dispositions expected {
     {14, "received"}, {14.5, "outside-beam"},
     {17, "received"}, {22, "below-sensitivity"}, {23.5, "received"}
 };
-ASSERT(probe.dispositions == expected);
+PROTOCOL_CHECK(probe.dispositions == expected);
 const std::vector<simtime_t> deliveries {8, 9, 14, 17, 23.5};
-ASSERT(probe.deliveries == deliveries);
+PROTOCOL_CHECK(probe.deliveries == deliveries);
 const Dispositions equalityExpected {{3, "received"}};
 const std::vector<simtime_t> equalityDeliveries {3};
-ASSERT(equality.dispositions == equalityExpected);
-ASSERT(equality.deliveries == equalityDeliveries);
+PROTOCOL_CHECK(equality.dispositions == equalityExpected);
+PROTOCOL_CHECK(equality.deliveries == equalityDeliveries);
 const Dispositions zeroExpected {{SimTime(3) - SimTime(26, SIMTIME_NS), "near-field"}};
-ASSERT(zero.dispositions == zeroExpected);
-ASSERT(zero.deliveries.empty());
+PROTOCOL_CHECK(zero.dispositions == zeroExpected);
+PROTOCOL_CHECK(zero.deliveries.empty());
 medium->unsubscribe("opticalReceptionDisposition", &probe);
 testMedium->unsubscribe("opticalReceptionDisposition", &equality);
 testMedium->unsubscribe("opticalReceptionDisposition", &zero);

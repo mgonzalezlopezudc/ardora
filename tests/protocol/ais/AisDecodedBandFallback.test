@@ -10,6 +10,7 @@ assert Path("fallback.nmea").read_bytes() == b""
 assert 'scalar AisFallbackTest.recorder unsupportedBandReports 1' in Path("fallback.sca").read_text()
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
@@ -49,11 +50,11 @@ class Observer : public inet::aistest::ObservationProbe
     void verify() const override
     {
         auto reports = select("station", false, 1, 1);
-        ASSERT(reports.size() == 1);
-        ASSERT(reports.front().frequency == 161975000);
-        ASSERT(std::isnan(reports.front().bandwidth));
-        ASSERT(reports.front().frameStart == SimTime(0.09));
-        ASSERT(reports.front().frameEnd == SimTime(0.1));
+        AIS_CHECK(reports.size() == 1);
+        AIS_CHECK(reports.front().frequency == 161975000);
+        AIS_CHECK(std::isnan(reports.front().bandwidth));
+        AIS_CHECK(reports.front().frameStart == SimTime(0.09));
+        AIS_CHECK(reports.front().frameEnd == SimTime(0.1));
     }
 
   public:

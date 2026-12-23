@@ -2,6 +2,7 @@
 Check a synthetic half-duplex electrical profile independently of modem timing qualification.
 
 %file: observer.cc
+#include "../protocol/ProtocolCheck.h"
 #include <cmath>
 #include "inet/common/InitStages.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
@@ -49,11 +50,11 @@ class ModemEnergyProfileObserver : public cSimpleModule, public cListener
 
     void handleMessage(cMessage *message) override
     {
-        ASSERT(message == check);
-        ASSERT(txStart == SimTime(1) && txEnd == SimTime(4900, SIMTIME_MS));
-        ASSERT(rxStart == SimTime(6100, SIMTIME_MS) && rxEnd == SimTime(8100, SIMTIME_MS));
+        PROTOCOL_CHECK(message == check);
+        PROTOCOL_CHECK(txStart == SimTime(1) && txEnd == SimTime(4900, SIMTIME_MS));
+        PROTOCOL_CHECK(rxStart == SimTime(6100, SIMTIME_MS) && rxEnd == SimTime(8100, SIMTIME_MS));
         auto storage = check_and_cast<IEpEnergyStorage *>(modem->getSubmodule("energyStorage"));
-        ASSERT(std::abs(storage->getResidualEnergyCapacity().get() - par("expectedResidual").doubleValue()) < 1e-8);
+        PROTOCOL_CHECK(std::abs(storage->getResidualEnergyCapacity().get() - par("expectedResidual").doubleValue()) < 1e-8);
         EV << "Synthetic modem state energy verified\n";
     }
 

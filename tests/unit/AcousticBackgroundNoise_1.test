@@ -3,6 +3,7 @@ Check the acoustic background grid against independent Python fixtures,
 including partial bins, both wind limits and the display spectrum boundaries.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalNoise.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IBackgroundNoise.h"
@@ -33,9 +34,9 @@ class AcousticBackgroundNoiseProbe : public cSimpleModule
             std::unique_ptr<const INoise> noise(model->computeNoise(&testBand));
             return noise->computeMaxPower(0.25, 1.75).get();
         };
-        ASSERT(std::abs(measureBand(1453, 1557) / values[0] - 1) < 1e-10);
-        ASSERT(std::abs(measureBand(9440, 13600) / values[1] - 1) < 1e-10);
-        ASSERT(std::abs((measureBand(10000, 12000) + measureBand(12000, 14000)) /
+        PROTOCOL_CHECK(std::abs(measureBand(1453, 1557) / values[0] - 1) < 1e-10);
+        PROTOCOL_CHECK(std::abs(measureBand(9440, 13600) / values[1] - 1) < 1e-10);
+        PROTOCOL_CHECK(std::abs((measureBand(10000, 12000) + measureBand(12000, 14000)) /
                         measureBand(10000, 14000) - 1) < 1e-10);
         BandListening display(nullptr, 0, 2, Coord::ZERO, Coord::ZERO, GHz(5), GHz(10));
         std::unique_ptr<const INoise> displayNoise(model->computeNoise(&display));
@@ -43,8 +44,8 @@ class AcousticBackgroundNoiseProbe : public cSimpleModule
         auto valueAt = [&](double frequency) {
             return spectrum->getValue(Point<simsec, Hz>(simsec(1), Hz(frequency))).get();
         };
-        ASSERT(std::abs(valueAt(1005) / values[2] - 1) < 1e-10);
-        ASSERT(valueAt(0) == 0 && valueAt(999) == 0 && valueAt(50000) == 0 && valueAt(1e9) == 0);
+        PROTOCOL_CHECK(std::abs(valueAt(1005) / values[2] - 1) < 1e-10);
+        PROTOCOL_CHECK(valueAt(0) == 0 && valueAt(999) == 0 && valueAt(50000) == 0 && valueAt(1e9) == 0);
         EV << "Acoustic background grid verified\n";
     }
 

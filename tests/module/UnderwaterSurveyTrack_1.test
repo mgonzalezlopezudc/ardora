@@ -3,6 +3,7 @@ Check the generated civilian survey in BonnMotion with ordinary Cmdenv and
 with fake GUI animation enabled. Check position only through IMobility.
 
 %file: check.cc
+#include "../protocol/ProtocolCheck.h"
 #include <array>
 
 #include "inet/mobility/contract/IMobility.h"
@@ -31,15 +32,15 @@ class SurveyTrackChecks : public cSimpleModule
 
     void handleMessage(cMessage *message) override
     {
-        ASSERT(message == sampleTimer);
-        ASSERT(mobility->getCurrentPosition().distance(positions[index]) < 1e-10);
+        PROTOCOL_CHECK(message == sampleTimer);
+        PROTOCOL_CHECK(mobility->getCurrentPosition().distance(positions[index]) < 1e-10);
         if (++index < times.size())
             scheduleAt(SimTime(times[index]), sampleTimer);
     }
 
     void finish() override
     {
-        ASSERT(index == times.size());
+        PROTOCOL_CHECK(index == times.size());
         recordScalar("verifiedPositions", index);
         EV << "Survey track and final hold verified\n";
     }

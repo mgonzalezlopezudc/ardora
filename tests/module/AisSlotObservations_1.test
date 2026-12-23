@@ -3,6 +3,7 @@ Check the MAC's observable selection purpose, priorities, and previous-frame
 occupancy for a Class B SO station without reading its private slot map.
 
 %file: test.cc
+#include "../protocol/ProtocolCheck.h"
 #include "../protocol/ais/AisCheck.h"
 
 #include "ardora/linklayer/ais/AisMac.h"
@@ -29,17 +30,17 @@ class Probe : public cSimpleModule, public cListener
     void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override
     {
         const auto observation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
-        ASSERT(observation->frequency == 161975000 || observation->frequency == 162025000);
+        PROTOCOL_CHECK(observation->frequency == 161975000 || observation->frequency == 162025000);
         for (const auto& [slot, priority] : observation->priorities) {
-            ASSERT(observation->first <= slot && slot <= observation->last);
-            ASSERT(0 <= priority && priority <= 5);
+            PROTOCOL_CHECK(observation->first <= slot && slot <= observation->last);
+            PROTOCOL_CHECK(0 <= priority && priority <= 5);
         }
         if (observation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS) {
-            ASSERT(!observation->selectedSlot);
+            PROTOCOL_CHECK(!observation->selectedSlot);
             candidateRequests++;
         }
         else if (observation->selectedSlot) {
-            ASSERT(observation->priorities.count(*observation->selectedSlot));
+            PROTOCOL_CHECK(observation->priorities.count(*observation->selectedSlot));
             currentSelections += observation->purpose == AisMac::SelectionPurpose::CURRENT_REPORT;
             reservations += observation->purpose == AisMac::SelectionPurpose::FUTURE_RESERVATION;
         }

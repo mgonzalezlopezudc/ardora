@@ -3,6 +3,7 @@ Exercise IPv4, UDP and the acoustic ALOHA interface through real radios. Observe
 the transmitted MAC and IPv4 headers, radio timing, queue drops and UDP bytes.
 
 %file: observer.cc
+#include "../ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
@@ -54,7 +55,7 @@ class AcousticTestSender : public cSimpleModule, public UdpSocket::ICallback
         if (par("broadcast").boolValue()) {
             auto table = check_and_cast<IInterfaceTable *>(getParentModule()->getSubmodule("interfaceTable"));
             auto interface = table->findInterfaceByName("wlan0");
-            ASSERT(interface != nullptr);
+            PROTOCOL_CHECK(interface != nullptr);
             packet->addTag<InterfaceReq>()->setInterfaceId(interface->getInterfaceId());
         }
         socket.sendTo(packet, L3AddressResolver().resolve(par("destination").stringValue()), 5000);
@@ -128,8 +129,8 @@ class AcousticTestObserver : public cSimpleModule, public cListener
                 sensorTx++;
                 sensorStart.push_back(simTime());
                 if (scenario == 1) {
-                    ASSERT(transmission->getDuration() == SimTime(732, SIMTIME_MS));
-                    ASSERT(transmission->getPacket()->getDataLength() == B(79));
+                    PROTOCOL_CHECK(transmission->getDuration() == SimTime(732, SIMTIME_MS));
+                    PROTOCOL_CHECK(transmission->getPacket()->getDataLength() == B(79));
                 }
             }
             else if (node == jammer)
@@ -140,16 +141,16 @@ class AcousticTestObserver : public cSimpleModule, public cListener
             if (node == buoy) {
                 buoyRx++;
                 buoyStart.push_back(simTime());
-                ASSERT(reception->getStartTime() - reception->getTransmission()->getStartTime() == SimTime(100, SIMTIME_MS));
+                PROTOCOL_CHECK(reception->getStartTime() - reception->getTransmission()->getStartTime() == SimTime(100, SIMTIME_MS));
             }
             else if (node == jammer)
                 jammerRx++;
             else if (node == sensor && scenario == 3 && simTime() == SimTime(1804, SIMTIME_MS)) {
-                ASSERT(reception->getEndTime() == SimTime(2408, SIMTIME_MS));
+                PROTOCOL_CHECK(reception->getEndTime() == SimTime(2408, SIMTIME_MS));
                 interruptedReception = true;
             }
             else if (node == sensor && scenario == 9 && simTime() == SimTime(1100, SIMTIME_MS)) {
-                ASSERT(reception->getEndTime() == SimTime(1832, SIMTIME_MS));
+                PROTOCOL_CHECK(reception->getEndTime() == SimTime(1832, SIMTIME_MS));
                 queuedReceptionStarted = true;
             }
         }
@@ -161,17 +162,17 @@ class AcousticTestObserver : public cSimpleModule, public cListener
             if (node == buoy && (scenario == 1 || scenario == 2 || scenario == 8)) {
                 auto packet = check_and_cast<Packet *>(details);
                 buoySnir = packet->getTag<SnirInd>()->getMinimumSnir();
-                ASSERT(packet->getTag<SignalPowerInd>()->getPower().get<W>() > 1e-15);
+                PROTOCOL_CHECK(packet->getTag<SignalPowerInd>()->getPower().get<W>() > 1e-15);
             }
         }
         else if (signal == packetSentToLowerSignal && node == sensor &&
                  source->getFullPath().find(".wlan[0].mac") != std::string::npos) {
             auto packet = check_and_cast<Packet *>(value);
             auto mac = packet->peekAtFront<AckingMacHeader>();
-            ASSERT(mac->getChunkLength() == B(23));
+            PROTOCOL_CHECK(mac->getChunkLength() == B(23));
             auto sensorNic = check_and_cast<NetworkInterface *>(sensor->getSubmodule("wlan", 0));
             auto buoyNic = check_and_cast<NetworkInterface *>(buoy->getSubmodule("wlan", 0));
-            ASSERT(mac->getSrc() == sensorNic->getMacAddress());
+            PROTOCOL_CHECK(mac->getSrc() == sensorNic->getMacAddress());
             if (mac->getNetworkProtocol() == 0x0806)
                 sensorArp++;
             else if (mac->getNetworkProtocol() == 0x0800) {
@@ -181,9 +182,9 @@ class AcousticTestObserver : public cSimpleModule, public cListener
                 offsets.push_back(ip->getFragmentOffset());
                 more.push_back(ip->getMoreFragments());
                 if (scenario == 7)
-                    ASSERT(mac->getDest().isBroadcast());
+                    PROTOCOL_CHECK(mac->getDest().isBroadcast());
                 else
-                    ASSERT(mac->getDest() == buoyNic->getMacAddress());
+                    PROTOCOL_CHECK(mac->getDest() == buoyNic->getMacAddress());
             }
         }
         else if (signal == packetSentToLowerSignal && node == buoy &&
@@ -193,8 +194,8 @@ class AcousticTestObserver : public cSimpleModule, public cListener
             if (mac->getNetworkProtocol() == 0x0806) {
                 auto sensorNic = check_and_cast<NetworkInterface *>(sensor->getSubmodule("wlan", 0));
                 auto buoyNic = check_and_cast<NetworkInterface *>(buoy->getSubmodule("wlan", 0));
-                ASSERT(mac->getSrc() == buoyNic->getMacAddress());
-                ASSERT(mac->getDest() == sensorNic->getMacAddress());
+                PROTOCOL_CHECK(mac->getSrc() == buoyNic->getMacAddress());
+                PROTOCOL_CHECK(mac->getDest() == sensorNic->getMacAddress());
                 buoyArp++;
             }
         }
@@ -204,8 +205,8 @@ class AcousticTestObserver : public cSimpleModule, public cListener
             if (strcmp(packet->getName(), "observation") == 0) {
                 ipInput++;
                 if (scenario == 5) {
-                    ASSERT(packet->getDataLength() == B(408));
-                    ASSERT(packet->getTag<FragmentationReq>()->getDontFragment());
+                    PROTOCOL_CHECK(packet->getDataLength() == B(408));
+                    PROTOCOL_CHECK(packet->getTag<FragmentationReq>()->getDontFragment());
                 }
             }
         }
@@ -226,7 +227,7 @@ class AcousticTestObserver : public cSimpleModule, public cListener
         else if (signal == packetPushEndedSignal && node == sensor && scenario == 9 &&
                  source->getFullPath().find(".wlan[0].queue") != std::string::npos &&
                  simTime() == SimTime(1210, SIMTIME_MS)) {
-            ASSERT(check_and_cast<queueing::IPacketQueue *>(source)->getNumPackets() == 1);
+            PROTOCOL_CHECK(check_and_cast<queueing::IPacketQueue *>(source)->getNumPackets() == 1);
             packetQueued = true;
         }
         else if (signal == appSignal) {
@@ -236,7 +237,7 @@ class AcousticTestObserver : public cSimpleModule, public cListener
                  (node == buoy && check_and_cast<cModule *>(source)->getIndex() == 0) ||
                  (node == jammer && check_and_cast<cModule *>(source)->getIndex() == 1))) {
                 auto bytes = packet->peekDataAsBytes()->getBytes();
-                ASSERT(bytes == std::vector<uint8_t>(scenario == 4 ? 400 : 16, 0x5a));
+                PROTOCOL_CHECK(bytes == std::vector<uint8_t>(scenario == 4 ? 400 : 16, 0x5a));
                 if (node == buoy)
                     buoyDelivery++;
                 else if (node == sensor)
@@ -263,43 +264,43 @@ class AcousticTestObserver : public cSimpleModule, public cListener
         EV << " more=";
         for (auto v : more) EV << v << ",";
         EV << "\n";
-        ASSERT(sensorTx >= 1 || scenario == 5 || scenario == 8);
+        PROTOCOL_CHECK(sensorTx >= 1 || scenario == 5 || scenario == 8);
         if (scenario == 0) {
-            ASSERT(sensorArp == 1 && buoyArp == 1 && sensorData == 1 && buoyDelivery == 1);
+            PROTOCOL_CHECK(sensorArp == 1 && buoyArp == 1 && sensorData == 1 && buoyDelivery == 1);
         }
         else if (scenario == 1) {
-            ASSERT(sensorTx == 1 && sensorData == 1 && buoyDelivery == 1);
-            ASSERT(buoySnir > 1.995262);
-            ASSERT(sensorStart[0] == SimTime(1) && buoyStart[0] == SimTime(1100, SIMTIME_MS));
-            ASSERT(jammerRx == 1 && jammerDelivery == 0 && filtered == 1);
+            PROTOCOL_CHECK(sensorTx == 1 && sensorData == 1 && buoyDelivery == 1);
+            PROTOCOL_CHECK(buoySnir > 1.995262);
+            PROTOCOL_CHECK(sensorStart[0] == SimTime(1) && buoyStart[0] == SimTime(1100, SIMTIME_MS));
+            PROTOCOL_CHECK(jammerRx == 1 && jammerDelivery == 0 && filtered == 1);
         }
         else if (scenario == 2) {
-            ASSERT(sensorTx == 1 && jammerTx == 1 && buoyRx >= 1 && buoyDelivery == 0 && incorrect == 1);
-            ASSERT(buoySnir <= 1);
+            PROTOCOL_CHECK(sensorTx == 1 && jammerTx == 1 && buoyRx >= 1 && buoyDelivery == 0 && incorrect == 1);
+            PROTOCOL_CHECK(buoySnir <= 1);
         }
         else if (scenario == 3) {
-            ASSERT(sensorArp == 3 && sensorData == 1 && buoyDelivery == 1);
-            ASSERT(interruptedReception && !endedInterruptedReception);
-            ASSERT(sensorStart[1] == SimTime(2));
+            PROTOCOL_CHECK(sensorArp == 3 && sensorData == 1 && buoyDelivery == 1);
+            PROTOCOL_CHECK(interruptedReception && !endedInterruptedReception);
+            PROTOCOL_CHECK(sensorStart[1] == SimTime(2));
         }
         else if (scenario == 4) {
-            ASSERT(sensorData == 2 && buoyDelivery == 1);
-            ASSERT(sizes == std::vector<int>({252, 196}));
-            ASSERT(offsets == std::vector<int>({0, 232}) && more == std::vector<bool>({true, false}));
+            PROTOCOL_CHECK(sensorData == 2 && buoyDelivery == 1);
+            PROTOCOL_CHECK(sizes == std::vector<int>({252, 196}));
+            PROTOCOL_CHECK(offsets == std::vector<int>({0, 232}) && more == std::vector<bool>({true, false}));
         }
         else if (scenario == 5)
-            ASSERT(ipInput == 1 && oversizedDrop == 1 && sensorData == 0 && buoyDelivery == 0);
+            PROTOCOL_CHECK(ipInput == 1 && oversizedDrop == 1 && sensorData == 0 && buoyDelivery == 0);
         else if (scenario == 6)
-            ASSERT(ipInput == 8 && sensorData == 2 && queueDrops == 6 && buoyDelivery == 2);
+            PROTOCOL_CHECK(ipInput == 8 && sensorData == 2 && queueDrops == 6 && buoyDelivery == 2);
         else if (scenario == 7)
-            ASSERT(sensorData == 1 && buoyDelivery == 1 && jammerDelivery == 1);
+            PROTOCOL_CHECK(sensorData == 1 && buoyDelivery == 1 && jammerDelivery == 1);
         else if (scenario == 8)
-            ASSERT(jammerTx == 1 && buoyRx == 1 && buoyDelivery == 1 && buoySnir > 1.995262);
+            PROTOCOL_CHECK(jammerTx == 1 && buoyRx == 1 && buoyDelivery == 1 && buoySnir > 1.995262);
         else if (scenario == 9) {
-            ASSERT(jammerTx == 1 && sensorTx == 2 && sensorData == 2);
-            ASSERT(queuedReceptionStarted && !queuedReceptionEnded && packetQueued && sensorDelivery == 0);
-            ASSERT(sensorStart == std::vector<simtime_t>({SimTime(1200, SIMTIME_MS), SimTime(1932, SIMTIME_MS)}));
-            ASSERT(rxRestored && buoyDelivery == 1);
+            PROTOCOL_CHECK(jammerTx == 1 && sensorTx == 2 && sensorData == 2);
+            PROTOCOL_CHECK(queuedReceptionStarted && !queuedReceptionEnded && packetQueued && sensorDelivery == 0);
+            PROTOCOL_CHECK(sensorStart == std::vector<simtime_t>({SimTime(1200, SIMTIME_MS), SimTime(1932, SIMTIME_MS)}));
+            PROTOCOL_CHECK(rxRestored && buoyDelivery == 1);
         }
         EV << "Acoustic ALOHA scenario verified\n";
     }

@@ -4,6 +4,7 @@ Check Class B SO congestion at exactly 50% and immediately below it, and recover
 %extraargs: -r 0..1
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
@@ -101,7 +102,7 @@ class Observer : public inet::aistest::ObservationProbe
 
     void receiveSignal(cComponent *, simsignal_t signal, bool value, cObject *) override
     {
-        ASSERT(signal == stateSignal);
+        AIS_CHECK(signal == stateSignal);
         transitions.emplace_back(frame, value);
     }
 

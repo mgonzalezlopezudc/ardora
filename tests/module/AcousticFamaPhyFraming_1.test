@@ -7,6 +7,7 @@ Measure the minimum SNIR over the candidate MAC identity interval separately.
 Also compare the production protected prefix under late and complete overlap.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include <cmath>
 #include "inet/common/Simsignals.h"
 #include "inet/features.h"
@@ -129,22 +130,22 @@ class AcousticFamaPhyFramingProbe : public cSimpleModule, public cListener
             }
             if (par("overlapFrame").intValue() == 3 && data)
                 throw cRuntimeError("DATA reached the MAC in the late split-part interference case");
-            ASSERT(time->getStartTime() == SimTime(data ? 3200 : 1200, SIMTIME_MS));
-            ASSERT(time->getEndTime() == SimTime(data ? 4000 : 1450, SIMTIME_MS));
-            ASSERT(time->getEndTime() == simTime());
-            ASSERT(packet->getTag<PacketProtocolTag>()->getProtocol() == &acousticFamaProtocol);
+            PROTOCOL_CHECK(time->getStartTime() == SimTime(data ? 3200 : 1200, SIMTIME_MS));
+            PROTOCOL_CHECK(time->getEndTime() == SimTime(data ? 4000 : 1450, SIMTIME_MS));
+            PROTOCOL_CHECK(time->getEndTime() == simTime());
+            PROTOCOL_CHECK(packet->getTag<PacketProtocolTag>()->getProtocol() == &acousticFamaProtocol);
             if (packet->hasBitError()) {
-                ASSERT(readAcousticFamaFrame(*packet) == nullptr);
-                ASSERT(par("overlapFrame").intValue() == (data ? 2 : 1));
+                PROTOCOL_CHECK(readAcousticFamaFrame(*packet) == nullptr);
+                PROTOCOL_CHECK(par("overlapFrame").intValue() == (data ? 2 : 1));
                 if (data)
                     EV << "Corrupted acoustic FAMA DATA carries no validated identity\n";
                 badFrames++;
             }
             else {
                 const auto header = readAcousticFamaFrame(*packet);
-                ASSERT(header != nullptr);
-                ASSERT(header->getFrameType() == (data ? ACOUSTIC_FAMA_DATA : ACOUSTIC_FAMA_RTS));
-                ASSERT(header->getPayloadLength() == (data ? 220 : 0));
+                PROTOCOL_CHECK(header != nullptr);
+                PROTOCOL_CHECK(header->getFrameType() == (data ? ACOUSTIC_FAMA_DATA : ACOUSTIC_FAMA_RTS));
+                PROTOCOL_CHECK(header->getPayloadLength() == (data ? 220 : 0));
                 goodFrames++;
             }
         }
@@ -157,16 +158,16 @@ class AcousticFamaPhyFramingProbe : public cSimpleModule, public cListener
         if (data)
             dataTransmission = tx;
         const bool protectedFrame = data && par("overlapFrame").intValue() >= 5;
-        ASSERT(tx->getStartTime() == SimTime(data ? 3 : 1));
-        ASSERT(tx->getDuration() == SimTime(protectedFrame ? 810 : data ? 800 : 250, SIMTIME_MS));
-        ASSERT(tx->getPacket()->getDataLength() == B(protectedFrame ? 262 : data ? 258 : 38));
-        ASSERT(tx->getPacket()->peekDataAsBytes()->getBytes().size() == (protectedFrame ? 262 : data ? 258 : 38));
+        PROTOCOL_CHECK(tx->getStartTime() == SimTime(data ? 3 : 1));
+        PROTOCOL_CHECK(tx->getDuration() == SimTime(protectedFrame ? 810 : data ? 800 : 250, SIMTIME_MS));
+        PROTOCOL_CHECK(tx->getPacket()->getDataLength() == B(protectedFrame ? 262 : data ? 258 : 38));
+        PROTOCOL_CHECK(tx->getPacket()->peekDataAsBytes()->getBytes().size() == (protectedFrame ? 262 : data ? 258 : 38));
     }
 
     using cListener::finish;
     void finish() override
     {
-        ASSERT(transmissions == 2);
+        PROTOCOL_CHECK(transmissions == 2);
         const auto mode = par("overlapFrame").intValue();
         if (mode >= 3) {
             if (goodFrames != (mode == 3 ? 1 : 2) || badFrames != 0)
@@ -175,8 +176,8 @@ class AcousticFamaPhyFramingProbe : public cSimpleModule, public cListener
                 EV << "Late interference suppresses split-part DATA delivery\n";
         }
         else {
-            ASSERT(goodFrames == (mode ? 1 : 2));
-            ASSERT(badFrames == (mode ? 1 : 0));
+            PROTOCOL_CHECK(goodFrames == (mode ? 1 : 2));
+            PROTOCOL_CHECK(badFrames == (mode ? 1 : 0));
         }
         EV << "Acoustic FAMA radio framing verified\n";
     }

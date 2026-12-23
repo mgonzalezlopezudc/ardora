@@ -3,6 +3,7 @@ Query actual tracker predictions at their exact validity boundaries and verify
 the geographical result, including stationary and antimeridian cases.
 
 %file: test.cc
+#include "../protocol/ProtocolCheck.h"
 
 #include "ardora/applications/ais/AisVesselTracker.h"
 #include "ardora/linklayer/ais/AisMessage_m.h"
@@ -48,19 +49,19 @@ class PredictionDriver : public cSimpleModule
         }
         else if (simTime() == SimTime(61)) {
             const auto east = tracker->predictPosition(*tracker->getVessel(1));
-            ASSERT(east && std::abs(east->longitude.get() - 0.0027759) < 1e-6);
-            ASSERT(std::abs(east->latitude.get()) < 1e-12);
+            PROTOCOL_CHECK(east && std::abs(east->longitude.get() - 0.0027759) < 1e-6);
+            PROTOCOL_CHECK(std::abs(east->latitude.get()) < 1e-12);
             const auto stopped = tracker->predictPosition(*tracker->getVessel(2));
-            ASSERT(stopped && stopped->longitude.get() == 0);
+            PROTOCOL_CHECK(stopped && stopped->longitude.get() == 0);
             for (int id : {3, 4, 5})
-                ASSERT(!tracker->predictPosition(*tracker->getVessel(id)));
+                PROTOCOL_CHECK(!tracker->predictPosition(*tracker->getVessel(id)));
             const auto crossing = tracker->predictPosition(*tracker->getVessel(6));
-            ASSERT(crossing && std::abs(crossing->longitude.get() - (-179.9982241)) < 1e-6);
+            PROTOCOL_CHECK(crossing && std::abs(crossing->longitude.get() - (-179.9982241)) < 1e-6);
             scheduleAt(61 + SimTime::fromRaw(1), message);
         }
         else {
             const auto retained = tracker->getVessel(1);
-            ASSERT(retained && retained->lastPosition && !tracker->predictPosition(*retained));
+            PROTOCOL_CHECK(retained && retained->lastPosition && !tracker->predictPosition(*retained));
             EV << "Tracker prediction checks passed\n";
         }
     }

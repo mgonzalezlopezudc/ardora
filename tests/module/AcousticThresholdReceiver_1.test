@@ -5,6 +5,7 @@ Compare isolated and overlapping frames, exact SNIR equality and an overridden
 threshold, energy detection below sensitivity, and reception after half-duplex TX.
 
 %file: probe.cc
+#include "../protocol/ProtocolCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
@@ -85,10 +86,10 @@ class AcousticThresholdProbe : public cSimpleModule, public cListener
         }
         else {
             std::unique_ptr<Packet> packet(check_and_cast<Packet *>(message));
-            ASSERT(packet->getDataLength() == b(40));
-            ASSERT(!strcmp(packet->getName(), par("halfDuplex").boolValue() ? "recovery" : "wanted"));
+            PROTOCOL_CHECK(packet->getDataLength() == b(40));
+            PROTOCOL_CHECK(!strcmp(packet->getName(), par("halfDuplex").boolValue() ? "recovery" : "wanted"));
             if (par("exactUnitySnir").boolValue())
-                ASSERT(packet->getTag<SnirInd>()->getMinimumSnir() == 1.0);
+                PROTOCOL_CHECK(packet->getTag<SnirInd>()->getMinimumSnir() == 1.0);
             if (packet->hasBitError())
                 badFrames++;
             else
@@ -119,13 +120,13 @@ class AcousticThresholdProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
-        ASSERT(arrivals == par("expectedArrivals").intValue());
-        ASSERT(attempts == par("expectedAttempts").intValue());
-        ASSERT(goodFrames == par("expectedGoodFrames").intValue());
-        ASSERT(badFrames == par("expectedBadFrames").intValue());
-        ASSERT(localTransmissions == (par("halfDuplex").boolValue() ? 1 : 0));
+        PROTOCOL_CHECK(arrivals == par("expectedArrivals").intValue());
+        PROTOCOL_CHECK(attempts == par("expectedAttempts").intValue());
+        PROTOCOL_CHECK(goodFrames == par("expectedGoodFrames").intValue());
+        PROTOCOL_CHECK(badFrames == par("expectedBadFrames").intValue());
+        PROTOCOL_CHECK(localTransmissions == (par("halfDuplex").boolValue() ? 1 : 0));
         if (par("checkEnergy").boolValue())
-            ASSERT(sawBusyEnergy == par("expectedBusyEnergy").boolValue());
+            PROTOCOL_CHECK(sawBusyEnergy == par("expectedBusyEnergy").boolValue());
         EV << "Acoustic threshold receiver case " << getEnvir()->getConfigEx()->getActiveRunNumber() << " verified\n";
     }
 

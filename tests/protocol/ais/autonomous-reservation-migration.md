@@ -20,15 +20,16 @@ MAC's transition signal and verifies that the ship received Message 20.
 
 For the selected seeds the observer checks the next occurrence of every
 old allocation. A later release supersedes any longer countdown. The
-first allocation anchors the slower schedule. On the Class A track the
-observer compares old allocations with alternating channel windows spaced
-375 slots apart, allowing 37 slots on each side. This anchor is a scenario
-assumption. The Class B SO migrations to 15 and 30 s retain just the anchor.
+nominal slot associated with the first allocation anchors the slower
+schedule. The earlier Class A interval was 75 slots, so the observer
+tries every integer origin within seven slots of the actual start.
+A single origin must explain the entire retained set in alternating
+channel windows spaced 375 slots apart, allowing 37 slots on each side. The Class B SO migrations to 15 and 30 s retain just the anchor.
 The low-rate schedule releases every old allocation.
 
 | Run | Old allocations | Retained | Released | New keep targets |
 |---|---:|---:|---:|---:|
-| 0 | 29 | R from observed windows, 2–5 | 29 − R | 6 − R |
+| 0 | 29 | R from feasible windows, 1–5 | 29 − R | 6 − R |
 | 1 | 11 | 1 | 10 | 3 |
 | 2 | 4 | 1 | 3 | 2 |
 | 3 | 11 | 0 | 11 | 0 |

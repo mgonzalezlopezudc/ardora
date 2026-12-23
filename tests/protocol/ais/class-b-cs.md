@@ -18,7 +18,10 @@ for the first Message 18 about 25 seconds later. The second Message 18
 uses the internal phase after the source expires. A decoded Class B CS
 peer transmission shifts the third Message 18, and the fourth returns to
 the internal phase. The fixture compares transmit timing after removing
-the 20-bit RF start offset.
+the 20-bit RF start offset. A second run compares the first two ship
+transmissions with the rolling 60-second mean from seven scripted source
+identities. The allowed jitter is three bit periods. Four earlier samples
+expire between comparisons.
 
 ## Scheduled and unscheduled access
 

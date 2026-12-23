@@ -6,6 +6,15 @@ Use the [audit](../../audit/conformance-6882c219/README.md) as the baseline. Its
 
 ## Current results
 
+The [13-finding follow-up](../../audit/conformance-recheck-follow-up/README.md)
+found incompatible nominal starts on the two AIS channels in Class A
+entry runs 3 and 9. Both builds reproduce the failure. The first open
+implementation question is how the station chooses the second channel's
+nominal start at a two-second reporting interval. The tests now require
+the Table 16 relationship between channels.
+
+## Previous recheck
+
 The [recheck](../../audit/conformance-recheck/README.md) records the two
 independent reviews, debug and release execution and remaining gaps.
 A18 now enforces the announced slot chain in ten cases per build.

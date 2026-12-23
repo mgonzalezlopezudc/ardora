@@ -16,8 +16,10 @@ The [earlier mismatch](../../../audit/conformance-full-follow-up/README.md#first
 is preserved as a baseline.
 
 Each observed slot constrains the range of possible nominal starts.
-The ranges must intersect on each channel. This comparison alone
-cannot establish that the station chose its start randomly.
+The ranges must intersect on each channel. Shifting the earlier range
+by one nominal increment must also produce an intersection with the
+later range. [Runs 3 and 9 fail this joint check](../../../audit/conformance-recheck-follow-up/README.md#why-the-two-entry-runs-fail).
+These observations cannot establish that the station chose its start randomly.
 
 The rollover case observes a five-slot reservation that crosses the minute
 boundary. The range case verifies that nearby vessels protect the same

@@ -1,15 +1,22 @@
 # ARDORA conformance verification
 
-**142 of 178 requirements are covered within scope.** Another 29 have
+**147 of 178 requirements are covered within scope.** Another 24 have
 partial evidence, six are outside the selected profile and one needs
 licensed source text. All 404 native fixtures and 19 supplemental DTN
 cases passed in each build mode.
 
-**The 23.1-knot turn now passes in both modes.** The [latest review](round34.md)
-explains why the Class A report was missing and how the timing allowance
-changed. The [34 decisions](round34.csv) and [20 fixture reviews](round34-review.csv)
-identify five requirements that gained sufficient evidence. Across the
-147 selections, 118 are covered and 29 remain partial.
+**Two separate AIS comparisons failed in both modes.** A Class B SO
+station used a nearby vessel’s reserved slot for Messages 6 and 12
+despite three free alternatives. The [latest review](round29.md)
+includes reproduction commands, the DTN reporting discrepancy and the
+limits of satellite reception. The [29 decisions](round29.csv) and
+[25 fixture reviews](round29-review.csv) identify five newly covered
+requirements. Of the 147 prioritized selections, 123 are covered and
+24 remain partial.
+
+The [previous review](round34.md) explains the 23.1-knot turn correction.
+Its [34 decisions](round34.csv) and [20 fixture reviews](round34-review.csv)
+record the results at that stage.
 
 The preceding [47 decisions](round47.md) document the original A11
 failure at that stage. The [diagnostic](check-a11) now selects the
@@ -80,8 +87,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 142 |
-| Partially covered | 151 | 149 | 145 | 29 |
+| Covered within scope | 18 | 20 | 24 | 147 |
+| Partially covered | 151 | 149 | 145 | 24 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -140,6 +147,7 @@ traces disabled.
 | Selection | Debug | Release |
 |---|---:|---:|
 | Current native fixtures | 404/404 | 404/404 |
+| [A23 separate comparisons](check-a23) | 2 failures | 2 failures |
 | A11 turn and straight controls, also in native suite | 2/2 | 2/2 |
 | Earlier extended entry runs | 64/64 | 64/64 |
 | [S01 two-node TLS](../../doc/project/evidence/model/dtn/verify_tcpcl_tls.py) | 8/8 | 8/8 |

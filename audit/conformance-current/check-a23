@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Run the free-slot comparison individually so one failure cannot hide the other.
+set -eu
+cd "$(dirname "$0")/../.."
+case ${1:-6} in
+    6) run=15 ;;
+    12) run=19 ;;
+    *) echo "Usage: $0 [6|12]" >&2; exit 2 ;;
+esac
+suite=tests/protocol/ais
+probe=$(mktemp "$suite/AisClassBSoReuseXXXXXXXX.test")
+trap 'rm -f "$probe"' EXIT
+sed -e "s/^%extraargs:.*/%extraargs: -r $run/" \
+    -e '/^%contains: stdout$/{N;/Run statistics:/d;}' \
+    "$suite/M13716AisBinary8ClassBSoAccess.test" >"$probe"
+MODE=${MODE:-debug} .agents/skills/ardora-simulation/scripts/with-ardora tests/run-test "$probe"

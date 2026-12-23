@@ -7,21 +7,22 @@ rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
 All 404 native fixtures passed in both modes. The suite grew by 27
-fixtures including the [follow-up](followup.md). The [latest review](round34.md)
-reassesses 34 items and confirms the A11 correction in both modes. Each comparison here supplements the prior evidence in the
+fixtures including the [follow-up](followup.md). The [latest review](round29.md)
+reassesses the remaining 29 partial items. Two separate A23 diagnostics
+failed in both modes. Each comparison here supplements the prior evidence in the
 [requirements ledger](requirements.csv). The table counts requirements,
 so a single fixture may contribute to several rows.
 
 | Selection | Reviewed | Covered within scope | Partial |
 |---|---:|---:|---:|
 | P1 | 8 | 8 | 0 |
-| P2 | 58 | 47 | 11 |
-| P3 | 78 | 61 | 17 |
+| P2 | 58 | 48 | 10 |
+| P3 | 78 | 65 | 13 |
 | V64, J09, J08a | 3 | 2 | 1 |
-| Total | 147 | 118 | 29 |
+| Total | 147 | 123 | 24 |
 
 A passing fixture establishes its specified comparisons. For example,
-the three A02 runs place a second received report one tick before, on and
+three of the A02 runs place a second received report one tick before, on and
 after 40 seconds. No transmission inside that one-tick interval exposes
 the transient source choice. The test checks later loss and reacquisition.
 The exact decision at 40 seconds remains partial.
@@ -55,7 +56,9 @@ and frequency offsets. The controls include a single signal, silence,
 truncation and the wrong frequency hypothesis. This establishes the
 two-code case. Annex 6 §5 allows a wider set of systems depending on
 modulation and coding. The [radio test](../../tests/protocol/vdes/M20922VdeSatTraining.test)
-checks two overlapping codes. The four-preamble detector experiment
+matches four distinct payloads in isolation. With all four overlapping,
+the receiver reported two codes and delivered zero intact bulletins
+in both the aligned and staggered cases. The four-preamble detector experiment
 now includes a search across 25 carrier bins with exact and off-grid
 signals. Four-system reception remains open.
 

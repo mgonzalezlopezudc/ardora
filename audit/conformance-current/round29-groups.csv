@@ -1,0 +1,37 @@
+ID,Fixture,Requirement,Claim,Relevance,Debug,Release,Availability,Contribution within this review,Peer groups,Finding,Severity,Confidence
+098-A54-1,098,A54,Replay the acknowledgment for completed sequence 1 during sequence 2 and verify the retry and final outcome for Messages 6 and 12.,Recommended,Effective,Effective,Debug and release,Unique,,,,
+104-A23-1,104,A23,Use a free slot when three remain. The separate comparisons fail for both addressed messages.,Recommended,Effective,Effective,Debug and release,Unique,,A23-slot,High,High
+104-A23-2,104,A23,Require Message 8 silence even with free candidates.,Local regression,Overrestrictive,Overrestrictive,Debug and release,Unique,,A23-silence,Medium,Medium
+109-A06-1,109,A06,Check that both slots of the two-slot transmission avoid the reservation at 4952.,Normative,Effective,Effective,Debug and release,Complementary,382-A06-1,,,
+123-A33-1,123,A33,Compare a decoded Message 20 reservation at candidate 2268 with one outside the interval at 2664 and check actual transmission with no competing energy.,Recommended,Effective,Effective,Debug and release,Unique,,,,
+159-A02-1,159,A02,Track synchronization state 2 to 3 and back to 2 with an already qualified source across the 40-second boundary.,Normative,Partial,Partial,Debug and release,Unique,,A02,Medium,High
+161-A09-1,161,A09,Recover signed position fields from NRZI data and check the frame checksum independently.,Recommended,Effective,Effective,Debug and release,Unique,,,,
+166-B15-1,166,B15,"Check refusal, retention and absence of forwarding after the one-bit error in case 20.",Normative,Partial,Partial,Debug and release,Unique,,B15,Medium,High
+166-B16-1,166,B16,Retain and forward an unsupported private block with neither remove nor delete set.,Normative,Effective,Effective,Debug and release,Unique,,,,
+166-B16-2,166,B16,Require zero reports when block reporting is requested and enabled.,Local regression,Overrestrictive,Overrestrictive,Debug and release,Unique,,B16-report,High,High
+180-B20-1,180,B20,Check that replay leaves no retained record at 402 ms before normal expiry or at 2202 ms after expiry.,Normative,Partial,Partial,Debug and release,Unique,,B20,Medium,High
+230-V22-1,230,V22,Match both encapsulated payloads and compare delivery with the end of the burst plus propagation at 200 and 2000 metres.,Normative,Effective,Effective,Debug and release,Unique,,,,
+230-V12-1,230,V12,Match both encapsulated payloads and compare delivery with the end of the burst plus propagation at 200 and 2000 metres.,Recommended,Effective,Effective,Debug and release,Complementary,236-V12-1 241-V12-1,,,
+236-V08-1,236,V08,Exclude a three-slot continuation intersecting the reservation at 2443.,Recommended,Effective,Effective,Debug and release,Complementary,323-V08-1,,,
+236-V12-1,236,V12,Contest the first opportunity of the 15-burst chain and the interior of a later three-slot block in separate runs.,Recommended,Effective,Effective,Debug and release,Complementary,230-V12-1 241-V12-1,,,
+236-V18-1,236,V18,Require transmission at the announced slot if the last block books the queued message.,Recommended,Partial,Partial,Debug and release,Unique,,V18,Medium,High
+241-V11-1,241,V11,Change the announcing identity at fixed occupancy and require reception before the first transmission at 2251.,Recommended,Partial,Partial,Debug and release,Unique,,V11,Medium,High
+241-V12-1,241,V12,Observe first transmission after the startup reservation.,Recommended,Effective,Effective,Debug and release,Complementary,230-V12-1 236-V12-1,,,
+243-V58-1,243,V58,"Compare all six terrestrial modes on both frequencies for 16 kHz bandwidth, 248, 504 or 760 symbols at 9600 symbols per second and every received application bit.",Normative,Effective,Effective,Debug and release,Unique,,,,
+254-V47-1,254,V47,Sweep offsets 541 through 719 in three subframes on all six maps and admit a five-slot random access burst only at 542 through 714.,Recommended,Effective,Effective,Debug and release,Unique,,,,
+263-V24-1,263,V24,Compare mixed acknowledgment masks 81/5a/24 and fe/ff/7f against separately packed bytes and checksum.,Recommended,Effective,Effective,Debug and release,Unique,,,,
+263-V48-1,263,V48,Compare mixed acknowledgment masks 81/5a/24 and fe/ff/7f against separately packed bytes and checksum.,Normative,Effective,Effective,Debug and release,Unique,,,,
+264-V62-1,264,V62,Match the responding radio to the queried vessel and require at least 600 km of propagation time after query completion.,Optional,Partial,Partial,Debug and release,Unique,,V62,Medium,High
+278-V51-1,278,V51,"Compare allocated burst positions, retransmitted bytes and acknowledgment history at the 200-burst boundary under continued allocation.",Normative,Effective,Effective,Debug and release,Unique,,,,
+286-V42-1,286,V42,Change eligibility one tick before activation and compare actual transmissions in the held frame and after the next draw.,Normative,Partial,Partial,Debug and release,Unique,,V42,Medium,High
+323-V07-1,323,V07,"Compare candidate tiers 5, 4 and 1 while reducing adjacent AIS occupancy from two slots to one and then zero.",Normative,Indirect,Indirect,Debug and release,Unique,,V07,Medium,High
+323-V08-1,323,V08,"Compare candidate tiers 5, 4 and 1 while reducing adjacent AIS occupancy from two slots to one and then zero.",Recommended,Indirect,Indirect,Debug and release,Complementary,236-V08-1,V08,Medium,High
+331-V55-1,331,V55,"Check 89 terrestrial acknowledgments at 1 km on shared and separated bands and compare satellite retry bytes, acknowledgment endpoints and current loss masks.",Recommended,Effective,Effective,Debug and release,Unique,,,,
+353-B23-1,353,B23,Check all eleven combined assertion masks with and without times on fragment reports for an unsupported result and no partial report.,Local regression,Effective,Effective,Debug and release,Unique,,,,
+382-A06-1,382,A06,"Send ITDMA codes 5, 6 and 7 with the extended increment and compare avoidance of one, two and three slots.",Normative,Effective,Effective,Debug and release,Complementary,109-A06-1,,,
+382-A47-1,382,A47,"Send ITDMA codes 5, 6 and 7 with the extended increment and compare avoidance of one, two and three slots.",Recommended,Effective,Effective,Debug and release,Unique,,,,
+383-A56-1,383,A56,"Check refusal of two more slots after 19 and one more after 20, followed by transmission after rollover.",Recommended,Effective,Effective,Debug and release,Unique,,,,
+388-B05-1,388,B05,Verify delivery with a CRC-32C primary block and CRC-16 payload and absence of delivery after ingress with two malformed field counts.,Normative,Effective,Effective,Debug and release,Unique,,,,
+393-V13-1,393,V13,Separate emitted and received bursts by channel and compare quiet time at 224 and 225 detections in the preceding 2250 slots.,Normative,Partial,Partial,Debug and release,Unique,,V13,Medium,Medium
+404-V64-1,404,V64,Identify every isolated payload by its transmitted bytes.,Profile-specific,Effective,Effective,Debug and release,Unique,,,,
+404-V64-2,404,V64,Distinguish four overlapping sources by two code bits.,Recommended,Partial,Partial,Debug and release,Unique,,V64,Medium,High

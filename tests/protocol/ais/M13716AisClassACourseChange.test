@@ -3,7 +3,7 @@ Keep the Class A regular cadence as the track crosses north, then observe
 supplemental reports during a qualifying turn and recovery in autonomous
 and assigned operation, including course-over-ground fallback.
 
-%extraargs: -r 0..6
+%extraargs: -r 0..8
 
 %includes:
 #include "AisCheck.h"
@@ -29,6 +29,7 @@ class CourseObserver : public inet::aistest::ObservationProbe
 {
     std::vector<std::pair<simtime_t, Ptr<const AisClassAPositionReport>>> positionBursts;
     std::map<simtime_t, int> airFrequencies;
+    bool sawStuffedReport = false;
 
     void initialize() override
     {
@@ -43,6 +44,15 @@ class CourseObserver : public inet::aistest::ObservationProbe
         if (!message || message->getMmsi() != 244001001)
             throw cRuntimeError("Unexpected ship frame");
         if (const auto position = dynamicPtrCast<const AisClassAPositionReport>(message)) {
+            // This reserved report needs five stuffed bits. Verify that
+            // the actual transmission still leaves at least 18 bit times.
+            if (par("speedCase").intValue() == 7 && std::llround(transmission->getStartTime().dbl() * 37.5) == 6674) {
+                AIS_CHECK(position->getMessageId() == 1 && ((position->getCommunicationState() >> 14) & 7) == 6);
+                AIS_CHECK(transmission->getPacket()->getDataLength() == b(229));
+                const auto duration = (transmission->getEndTime() - transmission->getStartTime()).dbl();
+                AIS_CHECK(std::abs(duration * 9600 - 237) < 0.0001);
+                sawStuffedReport = true;
+            }
             positionBursts.emplace_back(transmission->getStartTime(), position);
             const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(transmission->getAnalogModel());
             airFrequencies.emplace(transmission->getStartTime(), int(analog->getCenterFrequency().get()));
@@ -52,20 +62,23 @@ class CourseObserver : public inet::aistest::ObservationProbe
     void verify() const override
     {
         const int speedCase = par("speedCase").intValue();
+        AIS_CHECK(speedCase != 7 || sawStuffedReport);
         if (speedCase >= 3) {
             // Table 1. Above 23 kn a turn cannot further reduce the
             // two-second interval. Compare complete cycles in the turn.
-            const double normal = speedCase == 3 ? 10 : speedCase == 6 ? 2 : 6;
+            const double normal = speedCase == 3 ? 10 : speedCase >= 6 ? 2 : 6;
             const double fast = speedCase == 3 ? 10. / 3 : 2;
             int extra = 0, cycles = 0;
             simtime_t previous, regular;
             for (const auto& [time, report] : positionBursts) {
                 if (time < SimTime(120))
                     continue;
-                const int expected[] = {140, 141, 229, 253};
+                const int expected[] = {140, 141, 229, 253, 231, 231};
                 AIS_CHECK(std::abs(int(report->getSpeedOverGround()) - expected[speedCase - 3]) <= 1);
                 const bool turning = time >= SimTime(165) && time < SimTime(210);
-                if (turning)
+                if (turning && speedCase == 8)
+                    AIS_CHECK(report->getCourseOverGround() <= 20);
+                else if (turning)
                     AIS_CHECK(report->getCourseOverGround() >= 140 && report->getCourseOverGround() <= 160);
                 if (report->getMessageId() == 3) {
                     AIS_CHECK(turning && normal > 2);
@@ -247,8 +260,8 @@ network = CourseChangeNetwork
 sim-time-limit = 250s
 seed-set = 0
 cmdenv-event-banners = false
-*.assigned = ${variant=0..6} == 2
-*.ship.mobility.typename = "${mobility=GnssTrackMobility,GnssWithoutHeading,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility ! variant}"
+*.assigned = ${variant=0..8} == 2
+*.ship.mobility.typename = "${mobility=GnssTrackMobility,GnssWithoutHeading,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility ! variant}"
 *.ship.mobility.coordinateSystemModule = "^.^.geographicCoordinateSystem"
 *.ship.mobility.updateInterval = 1s
 *.observer.speedCase = ${variant}
@@ -258,7 +271,9 @@ cmdenv-event-banners = false
     "52,4.5,0,0\n52.00838755,4.49976220,0,130\n52.01064574,4.49982622,0,165\n52.01687880,4.50253899,0,265", \
     "52,4.5,0,0\n52.00845764,4.49976021,0,130\n52.01073470,4.49982476,0,165\n52.01701985,4.50256021,0,265", \
     "52,4.5,0,0\n52.01377287,4.49960952,0,130\n52.01748096,4.49971463,0,165\n52.02771603,4.50416918,0,265", \
-    "52,4.5,0,0\n52.01518637,4.49956944,0,130\n52.01927502,4.49968535,0,165\n52.03056050,4.50459706,0,265" ! variant}
+    "52,4.5,0,0\n52.01518637,4.49956944,0,130\n52.01927502,4.49968535,0,165\n52.03056050,4.50459706,0,265", \
+    "52,4.5,0,0\n52.01388968,4.49960620,0,130\n52.01762923,4.49971221,0,165\n52.02795111,4.50420454,0,265", \
+    "52,4.5,0,0\n52.01388968,4.49960620,0,130\n52.01762923,4.49971221,0,165\n52.02831366,4.50001510,0,265" ! variant}
 *.ship.reporting.navigationStatus = 0
 *.observer.headingAvailable = ${variant} != 1
 
@@ -266,4 +281,4 @@ cmdenv-event-banners = false
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 7, successful 7
+Run statistics: total 9, successful 9

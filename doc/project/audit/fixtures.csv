@@ -13,7 +13,7 @@ tests/unit/AcousticSspPropagation_1.test,0,4,exception+stdout
 tests/unit/AisClassACadence_1.test,0,1,exception+stdout
 tests/unit/AisClassBSoCadence_1.test,0,1,exception+stdout
 tests/unit/BundleContactRouting_1.test,0,5,exception+stdout
-tests/unit/BundleEncoding_1.test,0,56,exception+stdout
+tests/unit/BundleEncoding_1.test,0,57,exception+stdout
 tests/unit/BundleErasureCode_1.test,0,2,exception+stdout
 tests/unit/BundleStore_1.test,0,26,exception+stdout
 tests/unit/CooperativeWireCodec_1.test,0,1,exception+stdout
@@ -154,7 +154,7 @@ tests/protocol/ais/M13716AisBinary8Restart.test,0,11,exception+stdout
 tests/protocol/ais/M13716AisBinary8ShortFrame.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisClassAAnchorDrag.test,0,2,exception+stdout
 tests/protocol/ais/M13716AisClassAAssignmentPrecedence.test,0,10,exception+stdout
-tests/protocol/ais/M13716AisClassACourseChange.test,0,27,exception+stdout
+tests/protocol/ais/M13716AisClassACourseChange.test,0,32,exception+stdout
 tests/protocol/ais/M13716AisClassAEntry.test,0,10,exception+stdout
 tests/protocol/ais/M13716AisClassAReporting.test,0,9,exception+stdout
 tests/protocol/ais/M13716AisClassASpeedCadence.test,0,13,exception+stdout
@@ -163,14 +163,14 @@ tests/protocol/ais/M13716AisClassAStaticReport.test,0,18,exception+stdout
 tests/protocol/ais/M13716AisClassBCsAssignmentQuiet.test,0,3,exception+stdout
 tests/protocol/ais/M13716AisClassBCsRelativeAssignment.test,0,17,exception+stdout
 tests/protocol/ais/M13716AisClassBCsReports.test,0,20,exception+stdout
-tests/protocol/ais/M13716AisClassBCsSensing.test,0,24,exception+stdout
+tests/protocol/ais/M13716AisClassBCsSensing.test,0,30,exception+postrun+stdout
 tests/protocol/ais/M13716AisClassBCsSynchronization.test,0,14,exception+stdout
 tests/protocol/ais/M13716AisClassBCsThreshold.test,0,4,exception+stdout
 tests/protocol/ais/M13716AisClassBSoAssignment.test,0,11,exception+stdout
 tests/protocol/ais/M13716AisClassBSoCongestion.test,0,24,exception+stdout
 tests/protocol/ais/M13716AisClassBSoCongestionThreshold.test,0,10,exception+stdout
 tests/protocol/ais/M13716AisClassBSoCourseChange.test,0,14,exception+stdout
-tests/protocol/ais/M13716AisClassBSoReporting.test,0,11,exception+stdout
+tests/protocol/ais/M13716AisClassBSoReporting.test,0,14,exception+stdout
 tests/protocol/ais/M13716AisClassBSoSpeedCadence.test,0,6,exception+stdout
 tests/protocol/ais/M13716AisCrcRejectedCommands.test,0,14,exception+stdout
 tests/protocol/ais/M13716AisCsSafetyAck.test,0,14,exception+stdout
@@ -180,10 +180,10 @@ tests/protocol/ais/M13716AisGmskInterference.test,0,45,exception+stdout
 tests/protocol/ais/M13716AisGmskReception.test,0,19,exception+stdout
 tests/protocol/ais/M13716AisGmskRetune.test,0,22,exception+postrun+stdout
 tests/protocol/ais/M13716AisGroupAssignmentSelectors.test,0,15,exception+stdout
-tests/protocol/ais/M13716AisIntentionalMobileSlotReuse.test,0,20,exception+stdout
+tests/protocol/ais/M13716AisIntentionalMobileSlotReuse.test,0,21,exception+postrun+stdout
 tests/protocol/ais/M13716AisInterrogation.test,0,15,exception+stdout
 tests/protocol/ais/M13716AisInterrogationBusyRetry.test,0,16,exception+stdout
-tests/protocol/ais/M13716AisItdmaAllocationEdges.test,0,16,exception+stdout
+tests/protocol/ais/M13716AisItdmaAllocationEdges.test,0,20,exception+stdout
 tests/protocol/ais/M13716AisMessage22Regions.test,0,4,exception+stdout
 tests/protocol/ais/M13716AisMixedMobileAllowance.test,0,20,exception+stdout
 tests/protocol/ais/M13716AisMobileSynchronization.test,0,3,exception+stdout
@@ -215,7 +215,7 @@ tests/protocol/dtn/BundleBlindReplication.test,0,10,exception+file+stdout
 tests/protocol/dtn/BundleContacts.test,0,28,exception+file+stdout
 tests/protocol/dtn/BundleDeliveryReport.test,0,18,exception+file+stdout
 tests/protocol/dtn/BundleFormat.test,0,19,exception+file+stdout
-tests/protocol/dtn/BundleHopLimitReport.test,0,11,exception+file+stdout
+tests/protocol/dtn/BundleHopLimitReport.test,0,12,exception+file+stdout
 tests/protocol/dtn/BundleNoRouteReport.test,0,8,exception+file+stdout
 tests/protocol/dtn/BundleNoTimelyContactReport.test,0,7,exception+file+stdout
 tests/protocol/dtn/BundleProtectedCrc.test,0,2,exception+stdout
@@ -231,7 +231,7 @@ tests/protocol/dtn/BundleTcpPreviousNode.test,0,10,exception+file+stdout
 tests/protocol/dtn/BundleTcpReconnect.test,0,9,exception+file+stdout
 tests/protocol/dtn/BundleTcpResidenceExpiry.test,0,27,exception+file+stdout
 tests/protocol/dtn/BundleTcpSession.test,0,65,exception+file+stdout
-tests/protocol/dtn/BundleTrafficPared.test,0,12,exception+file+stdout
+tests/protocol/dtn/BundleTrafficPared.test,0,13,exception+file+stdout
 tests/protocol/dtn/MarineDeliveryFeedback.test,0,0,file
 tests/protocol/dtn/MarineDeliveryFeedbackOrder.test,0,6,exception+file
 tests/protocol/dtn/Tcpclv4Stream.test,0,8,exception+stdout
@@ -287,7 +287,7 @@ tests/protocol/vdes/M20922AsmChainQuietAndDuty.test,0,0,stdout
 tests/protocol/vdes/M20922AsmChannelSelection.test,0,0,stdout
 tests/protocol/vdes/M20922AsmDesignatedAccess.test,0,0,stdout
 tests/protocol/vdes/M20922AsmFatdma.test,0,0,stdout
-tests/protocol/vdes/M20922AsmFrameEncoding.test,0,12,exception+stdout
+tests/protocol/vdes/M20922AsmFrameEncoding.test,0,13,exception+stdout
 tests/protocol/vdes/M20922AsmGeographicalMulticast.test,0,0,stdout
 tests/protocol/vdes/M20922AsmLiveRatdma.test,0,0,stdout
 tests/protocol/vdes/M20922AsmLoadWindow.test,0,0,stdout
@@ -318,7 +318,7 @@ tests/protocol/vdes/M20922VdeSatGuardSlots.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatInterference.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatMacAccessClass.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatMacVersion.test,0,0,stdout
-tests/protocol/vdes/M20922VdeSatModes.test,0,18,exception+stdout
+tests/protocol/vdes/M20922VdeSatModes.test,0,21,exception+stdout
 tests/protocol/vdes/M20922VdeSatPaging.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatPhyTiming.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatPriority.test,0,0,stdout

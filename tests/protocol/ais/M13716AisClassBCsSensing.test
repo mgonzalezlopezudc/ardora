@@ -5,10 +5,11 @@ The interferer stops before each carrier-sense decision and before the next nomi
 Runs 2–7 change the vessel dimensions and observe unscheduled Message 24B
 on a clear channel, after brief interference and with all ten candidates busy.
 
-%extraargs: -r 0..16
+%extraargs: -r 0..26
 
 %includes:
 #include "AisCheck.h"
+#include <fstream>
 #include "AisGmskTestSupport.h"
 
 %global:
@@ -98,6 +99,9 @@ class Observer : public GmskObservationProbe
             dimensions.setIntValue(1);
             return;
         }
+        const int prefix = par("busyPrefix").intValue();
+        if (prefix >= 0 && busy >= prefix)
+            return;
         auto packet = new Packet("sensing energy", makeShared<BitsChunk>(std::vector<bool>(5)));
         packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
         auto band = packet->addTag<SignalBandReq>();
@@ -158,6 +162,30 @@ class Observer : public GmskObservationProbe
                 AIS_CHECK(tx.front().time >= SimTime(60) && tx.front().time < SimTime(71));
             return;
         }
+        const int prefix = par("busyPrefix").intValue();
+        if (prefix >= 0) {
+            AIS_CHECK(busy == prefix);
+            std::ofstream row("sensing.txt", std::ios::app);
+            row << prefix;
+            for (const auto& [slot, channel] : busySlots) {
+                AIS_CHECK(channel == 0);
+                row << " " << slot;
+            }
+            if (prefix < 10) {
+                AIS_CHECK(!tx.empty() && tx.front().frequency == AIS1);
+                const auto received = select("monitor", false, 18, 18);
+                AIS_CHECK(!received.empty() && received.front().report->getMmsi() == 244001001 &&
+                    received.front().frequency == AIS1 && received.front().frameStart >= tx.front().time &&
+                    received.front().frameStart < tx.front().time + SimTime(1, SIMTIME_MS));
+                const auto bit = tx.front().time.dbl() * 9600;
+                AIS_CHECK(std::abs(std::fmod(bit, 256) - 20) < 0.001);
+                row << " " << int64_t(bit / 256);
+            }
+            row << std::endl;
+            AIS_CHECK(row.good());
+            if (prefix < 10)
+                return;
+        }
         AIS_CHECK(busySlots.size() == 10);
         for (const auto& [slot, channel] : busySlots)
             AIS_CHECK(slot >= 2250 && slot < 2625 && channel == 0);
@@ -211,6 +239,7 @@ simple Observer
     parameters:
         int scenario;
         int pulseOffset;
+        int busyPrefix;
         int updateTime;
 }
 
@@ -277,14 +306,15 @@ network AisSensingTest
 
 [General]
 network = AisSensingTest
-*.observer.scenario = ${case=0,0,1,1,2,2,3,3,0,0,0,0,1,0,0,0,0}
-*.observer.pulseOffset = ${offset=0,0,0,0,0,0,0,0,-6,-4,18,20,0,-833,833,-1979,1979 ! case}
+*.observer.scenario = ${case=0,0,1,1,2,2,3,3,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
+*.observer.busyPrefix = ${prefix=10,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1,2,3,4,5,6,7,8,9 ! case}
+*.observer.pulseOffset = ${offset=0,0,0,0,0,0,0,0,-6,-4,18,20,0,-833,833,-1979,1979,0,0,0,0,0,0,0,0,0,0 ! case}
 sim-time-limit = ${case} == 0 ? 252s : ${updateTime} == 178 ? 210s : 175s
-*.observer.updateTime = ${updateTime=132,132,132,132,132,132,132,132,132,132,132,132,178,132,132,132,132 ! case}
+*.observer.updateTime = ${updateTime=132,132,132,132,132,132,132,132,132,132,132,132,178,132,132,132,132,132,132,132,132,132,132,132,132,132,132 ! case}
 cmdenv-event-banners = false
 seed-set = 0
 num-rngs = 5
-*.ship.radio.receptionModel = ${mode="threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold" ! case}
+*.ship.radio.receptionModel = ${mode="threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold" ! case}
 *.monitor.radio.receptionModel = ${mode}
 *.ship.radio.receiver[*].receiver.typename = "ObservedAisReceiver"
 *.monitor.radio.receiver[*].receiver.typename = "ObservedAisReceiver"
@@ -303,4 +333,18 @@ num-rngs = 5
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 17, successful 17
+Run statistics: total 27, successful 27
+
+%postrun-command: python3 check.py
+
+%file: check.py
+from pathlib import Path
+
+# The all-busy control exposes the ten candidates for this seed.
+rows = [list(map(int, line.split())) for line in Path("sensing.txt").read_text().splitlines()]
+if sorted(row[0] for row in rows) != list(range(11)):
+    raise SystemExit("Missing or repeated busy prefix")
+slots = next(row[1:] for row in rows if row[0] == 10)
+for count, *trace in rows:
+    if trace != slots[:count + 1]:
+        raise SystemExit(f"After {count} busy candidates saw {trace}, expected {slots[:count + 1]}")

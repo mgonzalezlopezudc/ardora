@@ -1,6 +1,8 @@
 %description:
 Verify receive-only startup, queued expiry and subsequent first RF.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "AsmAccessTestSupport.h"
 
@@ -31,3 +33,6 @@ cmdenv-event-banners = false
 
 %contains: stdout
 ASM access observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

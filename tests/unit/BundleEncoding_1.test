@@ -124,7 +124,8 @@ auto exact = missingAge;
 exact.insert(exact.end() - 13, exactAge.begin(), exactAge.end());
 auto tooOld = missingAge;
 tooOld.insert(tooOld.end() - 13, expiredAge.begin(), expiredAge.end());
-if (BundleEncoding::decode(exact, 1000).expiryMs != 1001 ||
+const auto onBoundary = BundleEncoding::decode(exact, 1000);
+if (onBoundary.status != BundleDecodeStatus::ACCEPTED || onBoundary.expiryMs != 1001 ||
     BundleEncoding::decode(tooOld, 1000).status != BundleDecodeStatus::EXPIRED)
     throw cRuntimeError("Bundle Age expiry must be exclusive");
 
@@ -688,10 +689,10 @@ for (const auto value : {"820000", "8219010000", "8101", "83010000", "82f500", "
 
 // RFC 9171 §6.1.1. Wrap literal status items in a checksummed administrative
 // bundle. The subject's creation time and sequence differ from the reporter's.
-const auto statusVector = [&](const std::string& items, bool deletion, bool fragment = false) {
+const auto statusVector = [&](const std::string& items, bool deletion, bool fragment = false, const char *reason = "01") {
     const auto header = checkedBlock(fromHex("89070602" + sensorEid + sinkEid + nullEid + "82191005001903e8"));
     const auto payload = fromHex(std::string(fragment ? "820186" : "820184") + items +
-        (deletion ? "01" : "00") + sensorEid + "821907d007" + (fragment ? "0203" : ""));
+        (deletion ? reason : "00") + sensorEid + "821907d007" + (fragment ? "0203" : ""));
     auto block = fromHex("860101000258");
     block.push_back(payload.size());
     block.insert(block.end(), payload.begin(), payload.end());
@@ -735,6 +736,11 @@ for (unsigned mask = 1; mask < 16; ++mask) {
             throw cRuntimeError("Wrong single status report for mask %u, timed %d", mask, timed);
     }
 }
+// Legal reason 8 is outside the reporting profile. It must not be
+// reinterpreted as a different reason or delivered as a partial report.
+const auto unintelligible = statusVector("8481f481f481f481f5", true, false, "08");
+if (unintelligible.statusReport || unintelligible.status == BundleDecodeStatus::ACCEPTED)
+    throw cRuntimeError("Unexpected report for unsupported reason 8");
 const auto zeroTime = statusVector("8482f50081f481f481f4", false);
 if (zeroTime.status != BundleDecodeStatus::ACCEPTED || !zeroTime.statusReport || zeroTime.statusReport->statusTimeMs != 0)
     throw cRuntimeError("Explicit DTN time zero was lost");

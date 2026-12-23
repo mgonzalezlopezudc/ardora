@@ -173,6 +173,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     std::vector<simtime_t> shortReplyEnds;
     std::vector<simtime_t> sharedData;
     std::vector<intval_t> acquisitions;
+    std::map<int, std::set<int>> trainingSources;
+    std::vector<std::vector<uint8_t>> sharedFrames;
     int pagingQueriesChecked = 0;
     int pagingResponsesChecked = 0;
     VdeSatSocketProbe *shipApp = nullptr;
@@ -959,7 +961,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             const bool duplex = variant >= 11;
             const auto up = outside || (variant >= 5 && !duplex);
             const auto destination = up ? 10 : shipId;
-            const auto blocked = variant == 1 || variant == 2 || variant == 3;
+            const auto blocked = !interference && (variant == 1 || variant == 2 || variant == 3);
             auto sender = up ? shipApp : satApp;
             auto recipient = up ? satApp : shipApp;
             at(SimTime(100), [=] { sender->submitSegment(destination, 500); });
@@ -1125,9 +1127,13 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                             "Clear grant control missed the contested interval");
                     if (interference) {
                         const auto ack = std::find_if(uplinks.begin(), uplinks.end(), [](const auto& tx) { return tx.type == 29; });
-                        requireBulletin(sharedData.size() == 2 && count(uplinks, 29) == 2 &&
-                            staticPtrCast<const VdeSatDownlinkAck>(ack->message)->getLoss(2) == 255,
-                            "Exact-band terrestrial RF did not cause one missing fragment and one retry");
+                        const int expected = variant == 0 ? 2 : 1;
+                        requireBulletin(terrestrial.size() == 89 && sharedFrames.size() == expected &&
+                            terrestrial.front() == sharedData.front() + SimTime(3, SIMTIME_MS) &&
+                            terrestrial.back() < sharedData.front() + SimTime(2392, SIMTIME_MS) &&
+                            sharedFrames.front() == sharedFrames.back() && count(uplinks, 29) == expected &&
+                            staticPtrCast<const VdeSatDownlinkAck>(ack->message)->getLoss(2) == (variant == 0 ? 255 : 254),
+                            "Co-channel and separated-band delivery or retransmission differed");
                     }
                 }
                 else if (outside)
@@ -1324,7 +1330,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             data->setDestinationId(244001009);
             const auto arrivalOffset = SimTime(3, SIMTIME_MS);
             for (int i = 0; i < 89; i++)
-                at(simTime() + arrivalOffset + SimTime(i * 2) / 75, [this, data] { transmitTer(data, 161837500); });
+                at(simTime() + arrivalOffset + SimTime(i * 2) / 75, [this, data] { transmitTer(data, variant == 0 ? 161837500 : 161637500); });
             return;
         }
         if (scenario == "reassign" && type == 13 && count(downlinks, 13) == 1) {
@@ -1458,6 +1464,29 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 transmit(first, 32);
                 transmit(second, 32, "interfering");
             });
+            if (variant == 3) {
+                const auto third = makeBulletin(3, 0, 5).encode().front();
+                const auto fourth = makeBulletin(4, 0, 5).encode().front();
+                at(SimTime(4), [=] { transmit(third, 32, "third"); });
+                at(SimTime(5), [=] { transmit(fourth, 32, "fourth"); });
+                at(SimTime(6), [=] {
+                    transmit(first, 32);
+                    transmit(second, 32, "interfering");
+                    transmit(third, 32, "third");
+                    transmit(fourth, 32, "fourth");
+                });
+                at(SimTime(7), [this] {
+                    // With identical delays, each reused code is observable
+                    // only once. Count physical transmitters independently.
+                    requireBulletin(trainingSources.size() == 6 && trainingSources.at(6).size() == 4 &&
+                        acquisitions == std::vector<intval_t>{1, 2, 3, 1, 2, 3}, "Four-radio training comparison failed");
+                    for (int t : {1, 2, 4, 5})
+                        requireBulletin(trainingSources.at(t).size() == 1 &&
+                            trainingSources.at(6).count(*trainingSources.at(t).begin()), "Missing isolated radio control");
+                    EV_INFO << "Satellite training passed\n";
+                });
+                return;
+            }
             at(SimTime(4), [this] {
                 const auto secondCode = variant == 1 ? 1 : 2;
                 const auto combined = variant == 2 ? 0 : (1 | secondCode);
@@ -1474,10 +1503,12 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         }
         if (scenario == "guard") {
             const VdesSlotClock clock;
-            at(clock.atSlot(800), [this] { transmitShort(); });
-            at(clock.atSlot(805), [this] { transmitShort(); });
-            at(SimTime(22), [this] {
-                requireBulletin(observedGuards == 2, "Fixture did not observe both guard-boundary transmissions");
+            for (int end : {810, 1530, 2250}) {
+                at(clock.atSlot(end - 10), [this] { transmitShort(); });
+                at(clock.atSlot(end - 5), [this] { transmitShort(); });
+            }
+            at(SimTime(60.5), [this] {
+                requireBulletin(observedGuards == 6, "Missing guard-boundary transmissions");
                 EV_INFO << "Satellite guard arrival passed\n";
             });
             return;
@@ -1558,8 +1589,14 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto packet = tx->getPacket();
         const auto protocol = packet->findTag<PacketProtocolTag>();
-        if (protocol && protocol->getProtocol() == &ter::vdeTerProtocol)
+        if (protocol && protocol->getProtocol() == &ter::vdeTerProtocol) {
+            if (scenario == "sharedInterference") {
+                const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+                requireBulletin(analog->getBandwidth() == Hz(100000) &&
+                    analog->getCenterFrequency() == Hz(variant == 0 ? 161837500 : 161637500), "Wrong interfering band");
+            }
             terrestrial.push_back(tx->getStartTime());
+        }
         if (!protocol || protocol->getProtocol() != &vdeSatProtocol)
             return;
         const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
@@ -1569,6 +1606,11 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         if (const auto downlink = decodeVdeSatFrame(downlinkMode, *packet)) {
             requireBulletin(band->getCenterFrequency() == Hz(downlinkMode == 28 ? 161837500 : 161912500) &&
                 band->getBandwidth() == Hz(downlinkMode == 28 ? 100000 : 50000), "Satellite downlink used the wrong signaling band");
+            if (scenario == "training" && variant == 3) {
+                const int second = tx->getStartTime().inUnit(SIMTIME_S);
+                requireBulletin(tx->getStartTime() == SimTime(second) && downlinkMode == 32 &&
+                    trainingSources[second].insert(tx->getTransmitterRadioId()).second, "Unexpected training transmitter");
+            }
             if (scenario == "version")
                 requireBulletin(downlinkMode == 32, "BBSC or ASC used the wrong Link ID");
             if (!scripted && (scenario == "uplink" || scenario == "downlink" || scenario == "paging") &&
@@ -1599,6 +1641,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             if (downlinkMode == 28) {
                 requireBulletin(tx->getEndTime() - tx->getStartTime() == SimTime(2392, SIMTIME_MS), "Mode 28 RF duration differed");
                 sharedData.push_back(tx->getStartTime());
+                if (scenario == "sharedInterference")
+                    sharedFrames.push_back(packet->peekDataAsBytes()->getBytes());
             }
             if (scripted && scenario == "reassign" && downlink->getMessageType() == 12) {
                 const auto grant = staticPtrCast<const VdeSatAllocation>(downlink);
@@ -1657,6 +1701,9 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                         (uplinkMode == 20 || (scenario == "version" && variant >= 3 && decoded->getMessageType() == 23 && uplinkMode == 21)),
                         "Unassigned uplink or response missed RAC or crossed its final guard");
                     if (decoded->getMessageType() == 21) {
+                        if (scenario == "paging")
+                            requireBulletin(pagingQueriesChecked == pagingResponsesChecked + 1,
+                                "Paging response without a distinct preceding query");
                         const auto bytes = packet->peekDataAsBytes()->getBytes();
                         const std::vector<uint8_t> header{21, 0x0e, 0x8b, 0x28, 0xe9, 0x20};
                         requireBulletin(bytes.size() == 12 && std::equal(header.begin(), header.end(), bytes.begin()),
@@ -1699,11 +1746,12 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 const VdesSlotClock clock;
                 const auto start = clock.slotAt(tx->getStartTime());
                 const auto arrival = medium->getArrival(satelliteReceiver, tx);
-                const auto legal = start == 800;
+                const int end = 810 + 720 * (observedGuards / 2);
+                const bool legal = observedGuards % 2 == 0;
                 const auto& map = vessel->getSlotMap();
-                requireBulletin((legal || start == 805) && std::abs((arrival->getStartTime() - tx->getStartTime()).dbl() - 0.010006922856) < 1e-10 &&
-                    map.fits(start, 5, VdeSatSlotFunction::RAC) == legal && map.at(809).function == VdeSatSlotFunction::GUARD &&
-                    (arrival->getEndTime() <= clock.atSlot(810) - SimTime(2, SIMTIME_MS)) == legal,
+                requireBulletin(start == end - (legal ? 10 : 5) && std::abs((arrival->getStartTime() - tx->getStartTime()).dbl() - 0.010006922856) < 1e-10 &&
+                    map.fits(start, 5, VdeSatSlotFunction::RAC) == legal && map.at(end - 1).function == VdeSatSlotFunction::GUARD &&
+                    (arrival->getEndTime() <= clock.atSlot(end) - SimTime(2, SIMTIME_MS)) == legal,
                     "RAC guard or slant-range arrival bound was incorrect");
                 observedGuards++;
             }

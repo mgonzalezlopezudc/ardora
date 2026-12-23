@@ -90,6 +90,8 @@ class TrafficParedProbe : public cSimpleModule, public cListener
 {
     cMessage *action = nullptr;
     cMessage *postDeletion = nullptr;
+    cMessage *retention = nullptr;
+    int snapshots = 0;
     int role = 0;
     int scenario = 0;
     int admissions = 0;
@@ -114,8 +116,12 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         scenario = par("scenario");
         if (role == 1) {
             getParentModule()->getSubmodule("cla")->subscribe("bundleSubmitted", this);
-            if (scenario >= 9)
+            if (scenario != 6)
                 getParentModule()->getSubmodule("cla")->subscribe("bundleReceived", this);
+            if (scenario == 0 || scenario == 3 || scenario == 4 || scenario == 5) {
+                retention = new cMessage("check retained subject");
+                scheduleAt(SimTime(299, SIMTIME_MS), retention);
+            }
         }
         if (role == 2 || (role == 0 && scenario == 6)) {
             action = new cMessage("register or originate");
@@ -125,6 +131,17 @@ class TrafficParedProbe : public cSimpleModule, public cListener
 
     void handleMessage(cMessage *msg) override
     {
+        if (msg == retention) {
+            // Straddle the local residence limit before ordinary expiry.
+            // In case 5 the first submission intervenes at 300 ms.
+            const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+            const bool retained = agent->getForwardingRecords().count({"dtn://sensor/", 1000, 0, std::nullopt});
+            if (retained != (snapshots == 0))
+                throw cRuntimeError("Unexpected subject retention in case %d at %s", scenario, simTime().str().c_str());
+            if (++snapshots == 1)
+                scheduleAt(SimTime(302, SIMTIME_MS), retention);
+            return;
+        }
         if (msg == postDeletion) {
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
             const uint64_t creation = scenario >= 9 ? 0 : 1000;
@@ -195,8 +212,10 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         const auto packet = check_and_cast<Packet *>(value);
         const auto data = packet->peekDataAsBytes()->getBytes();
         if (id == cComponent::registerSignal("bundleReceived")) {
-            if (data != offeredBundle(scenario) || simTime().inUnit(SIMTIME_MS) != 201)
-                throw cRuntimeError("Unexpected Age-bearing ingress vector or arrival time");
+            const int arrivals[] = {201, 251, 401, 2201};
+            if (ingress >= (scenario == 0 ? 4 : 1) || data != offeredBundle(scenario) ||
+                simTime().inUnit(SIMTIME_MS) != arrivals[ingress])
+                throw cRuntimeError("Unexpected subject bytes or arrival time");
             ++ingress;
             return;
         }
@@ -229,7 +248,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         if (role == 1) {
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
             const uint64_t creation = scenario >= 9 ? 0 : 1000;
-            if (ingress != (scenario >= 9) || agent->getForwardingRecords().count({"dtn://sensor/", creation, 0, std::nullopt}) != 0)
+            if ((retention && snapshots != 2) || ingress != (scenario == 0 ? 4 : scenario != 6) || agent->getForwardingRecords().count({"dtn://sensor/", creation, 0, std::nullopt}) != 0)
                 throw cRuntimeError("Unexpected ingress count or residual forwarding record");
         }
         if (reports != (role == 0 && expectsReport()) ||
@@ -242,7 +261,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
     }
 
   public:
-    ~TrafficParedProbe() override { unsubscribeAll(); cancelAndDelete(action); cancelAndDelete(postDeletion); }
+    ~TrafficParedProbe() override { unsubscribeAll(); cancelAndDelete(action); cancelAndDelete(postDeletion); cancelAndDelete(retention); }
 };
 
 Define_Module(TrafficParedSender);
@@ -367,7 +386,7 @@ output-scalar-file = "case-${case}.sca"
 *.relay.app[0].routes = "dtn://sensor/ 1 dtn://sink/app 2"
 *.receiver.app[0].routes = ""
 *.sensor.app[0].contacts = ""
-*.relay.app[0].contacts = ${case} >= 9 ? "2 0.5 0.6 1 0.6 0.7 2 2.5 2.7" : ${case} == 5 ? "2 0.3 0.3005 2 0.301 0.35 1 0.6 0.7" : ${case} == 1 || ${case} == 2 || ${case} == 8 ? "1 2.2 2.5" : "1 0.6 0.7"
+*.relay.app[0].contacts = ${case} >= 9 ? "2 0.5 0.6 1 0.6 0.7 2 2.5 2.7" : ${case} == 5 ? "2 0.3 0.3005 2 0.301 0.35 1 0.6 0.7" : ${case} == 1 || ${case} == 2 || ${case} == 8 ? "1 2.2 2.5" : "2 0.5 0.6 1 0.6 0.7"
 *.receiver.app[0].contacts = ""
 *.relay.app[0].cla.pacingSeconds = "0.001"
 *.relay.app[0].agent.maxDataBundleResidence = ${case} == 1 || ${case} == 9 ? 0ms : ${case} == 2 ? 1800ms : ${case} == 8 ? 1801ms : 100ms

@@ -1,6 +1,8 @@
 %description:
 Exercise Message 2 and AIS Message 8 encapsulation through socket submissions.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "AsmAccessTestSupport.h"
 
@@ -30,3 +32,6 @@ cmdenv-event-banners = false
 
 %contains: stdout
 ASM access observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

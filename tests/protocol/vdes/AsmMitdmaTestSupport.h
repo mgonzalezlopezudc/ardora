@@ -148,7 +148,7 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             else if (scenario == "chainQuiet")
                 socket.broadcast(0x2718, {0xaa});
             else {
-                const auto next = bursts.front().slot + mac(0)->par("periodicIntervalSlots").intValue();
+                const auto next = bursts.back().slot + mac(0)->par("periodicIntervalSlots").intValue();
                 ASM_CHECK(mac(1)->isMitdmaExcluded(next));
                 ASM_CHECK(!mac(1)->isMitdmaExcluded(next - 1) && !mac(1)->isMitdmaExcluded(next + 1));
             }
@@ -250,7 +250,7 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         }
         else if (scenario == "interrupt")
             scheduleAt(clock.atSlot(slot + frame->getReservations(0).increment) - SimTime(0.001), followup);
-        else if (scenario == "periodic")
+        if (scenario == "periodic")
             scheduleAt(tx->getEndTime() + SimTime(0.001), followup);
         bursts.push_back({slot, linkId, analog->getCenterFrequency(), tx->getEndTime(), frame});
         if (scenario == "chainQuiet" && frame->getBlockCounter() == 1)
@@ -355,7 +355,17 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             ASM_CHECK(deliveries.size() == 2 && bursts.size() == 2 && outcomes.size() == 2);
             const auto interval = mac(0)->par("periodicIntervalSlots").intValue();
             ASM_CHECK(bursts.back().slot - bursts.front().slot == interval);
-            ASM_CHECK(bursts[0].message->getBlockCounter() == 0 && bursts[1].message->getBlockCounter() == 0);
+            for (const auto& burst : bursts) {
+                const auto& high = burst.message->getReservations(0);
+                const auto& low = burst.message->getReservations(1);
+                const auto& unused = burst.message->getReservations(2);
+                ASM_CHECK(burst.message->getBlockCounter() == 0 && high.slots == 0 && low.slots == 1);
+                ASM_CHECK((high.increment << 8) + low.increment == interval && unused.increment == 0 && unused.slots == 0);
+            }
+            const auto third = bursts.back().slot + interval;
+            // The silent third opportunity carries no new announcement.
+            ASM_CHECK(simTime() > VdesSlotClock().atSlot(third + 1));
+            ASM_CHECK(!mac(1)->isMitdmaExcluded(third + interval));
             verifyPayload(*deliveries[0], 0x7476, {0});
             verifyPayload(*deliveries[1], 0x7476, {1});
         }

@@ -122,6 +122,8 @@ class HopLimitProbe : public cSimpleModule, public cListener
     int dataSubmissions = 0;
     int observedIngress = 0;
     cMessage *registration = nullptr;
+    cMessage *snapshot = nullptr;
+    bool checkedRecord = false;
 
     bool expectsReport() const { return scenario == 0 || scenario == 6 || scenario == 8 || scenario == 9 || scenario == 12 || scenario == 15; }
 
@@ -135,13 +137,24 @@ class HopLimitProbe : public cSimpleModule, public cListener
         }
         if (role == 1) {
             getParentModule()->getSubmodule("cla")->subscribe("bundleSubmitted", this);
-            if (scenario >= 12)
+            if (scenario >= 12 || scenario == 4) {
                 getParentModule()->getSubmodule("cla")->subscribe("bundleReceived", this);
+                snapshot = new cMessage("before forward contact");
+                scheduleAt(SimTime(500, SIMTIME_MS), snapshot);
+            }
         }
     }
 
     void handleMessage(cMessage *msg) override
     {
+        if (msg == snapshot) {
+            const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+            const bool retained = agent->getForwardingRecords().count({"dtn://sensor/", 1000, 0, std::nullopt});
+            if (retained != (scenario == 13 || scenario == 14))
+                throw cRuntimeError("Unexpected subject before contact in case %d", scenario);
+            checkedRecord = true;
+            return;
+        }
         if (msg == registration) {
             auto request = new BundleRegistration("register service");
             request->setEndpoint(role == 1 ? "dtn://relay/app" : "dtn://sink/app");
@@ -207,7 +220,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
             if (++dataSubmissions != 1 || simTime() != SimTime(800, SIMTIME_MS) || data != expected)
                 throw cRuntimeError("Unexpected extension retain/remove forwarding bytes");
         }
-        else if (scenario != 6 || decoded.primary.destination != "dtn://sink/app" ||
+        else if (scenario != 6 || ++dataSubmissions != 1 || simTime() != SimTime(800, SIMTIME_MS) || decoded.primary.destination != "dtn://sink/app" ||
                  !decoded.hopCountBlock || decoded.hopCountBlock->count != 24)
             throw cRuntimeError("Unexpected forwarded subject");
     }
@@ -215,7 +228,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override
     {
-        if (role == 1 && scenario >= 12 && (observedIngress != 1 || dataSubmissions != (scenario == 13 || scenario == 14)))
+        if (role == 1 && ((snapshot && (!checkedRecord || observedIngress != 1)) || dataSubmissions != (scenario == 6 || scenario == 13 || scenario == 14)))
             throw cRuntimeError("Wrong private-extension ingress or data submission count");
         const int expectedReports = expectsReport() ? 1 : 0;
         const int expectedDeliveries = (role == 1 && scenario == 1) || (role == 2 && (scenario == 6 || scenario == 13 || scenario == 14));
@@ -229,7 +242,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
     }
 
   public:
-    ~HopLimitProbe() override { unsubscribeAll(); cancelAndDelete(registration); }
+    ~HopLimitProbe() override { unsubscribeAll(); cancelAndDelete(registration); cancelAndDelete(snapshot); }
 };
 
 Define_Module(HopLimitSender);

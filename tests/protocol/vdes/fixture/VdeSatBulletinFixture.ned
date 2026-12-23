@@ -17,6 +17,8 @@ simple VdeSatBulletinProbe
         output uplink;
         output downlink;
         output interfering;
+        output third;
+        output fourth;
         output terrestrialOut;
 }
 
@@ -24,6 +26,7 @@ network VdeSatBulletinFixture
 {
     parameters:
         bool scripted = default(false);
+        bool fourRadios = default(false);
         bool terrestrial = default(false);
         int extraVessels = default(0);
         bool sharing = default(false);
@@ -89,6 +92,18 @@ network VdeSatBulletinFixture
             radioMediumModule = "^.^.radioMedium";
             mobilityModule = "^.^.^.satellite.mobility";
         }
+        third: VdeSatRadioPort if fourRadios {
+            satellite = true;
+            listen = false;
+            radioMediumModule = "^.^.radioMedium";
+            mobilityModule = "^.^.^.satellite.mobility";
+        }
+        fourth: VdeSatRadioPort if fourRadios {
+            satellite = true;
+            listen = false;
+            radioMediumModule = "^.^.radioMedium";
+            mobilityModule = "^.^.^.satellite.mobility";
+        }
         terrestrialRadio: VdesRadio if sharing {
             initialRadioMode = "transmitter";
             antenna.mobilityModule = "^.^.vessel.mobility";
@@ -102,5 +117,7 @@ network VdeSatBulletinFixture
         probe.uplink --> uplink.transmitIn;
         probe.downlink --> satellite.satIn;
         probe.interfering --> downlink.transmitIn;
+        probe.third --> third.transmitIn if fourRadios;
+        probe.fourth --> fourth.transmitIn if fourRadios;
         probe.terrestrialOut --> terrestrialRadio.upperLayerIn if sharing;
 }

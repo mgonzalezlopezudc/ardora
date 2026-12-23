@@ -151,6 +151,22 @@ for (unsigned bit = 0; bit < 15; ++bit) {
     replaceCrc(wire);
     checkAck(wire, mask);
 }
+// All 15 losses still leave the unused mask bit clear.
+auto allMissing = octets("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c");
+allMissing[10] |= 3;
+allMissing[11] = 0xff;
+allMissing[12] = 0xf8;
+replaceCrc(allMissing);
+checkAck(allMissing, 0x7fff);
+// Table 31 reserves the retransmit bit, high mask bit, and both
+// coding-rate bits. Strict rejection is a receiver profile choice.
+for (int bit : {4, 77, 93, 94, 103}) {
+    auto reserved = allMissing;
+    reserved[1 + bit / 8] |= 0x80 >> (bit % 8);
+    replaceCrc(reserved);
+    if (decodeAsmDeliveryFrame(Packet("Reserved ACK bit", makeShared<BytesChunk>(reserved))))
+        throw cRuntimeError("ACK accepted reserved bit %d", bit);
+}
 EV << "ASM framing vectors passed\n";
 
 %contains: stdout

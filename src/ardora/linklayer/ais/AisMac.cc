@@ -940,7 +940,15 @@ bool AisMac::tryTransmit(const Ptr<const AisMessage>& payload, int channel, int 
     const auto slot = slotAt(simTime());
     const bool switchingConflict = !isCarrierSense() && profile != SCRIPTED &&
         channel != lastOwnChannel && std::abs(slot - lastOwnSlot) <= 1;
-    if (simTime() < busyUntil || switchingConflict || !fitsAisSlots(frame->getChunkLength(), span, isCarrierSense())) {
+    // M.1371-6 A2-3.2.2.8 gives a normal stuffing allowance of four
+    // bits. A fixed position report can exceed it even with a valid FCS.
+    // For a direct UTC sender budget one bit of local timing error and
+    // three of accumulated peer error (§3.2.2.8.3). Keep the full
+    // 14-bit propagation allowance and the advertised SOTDMA countdown.
+    const bool directPosition = profile == CLASS_A && directUtc && payload->getMessageId() == 1 && span == 1;
+    const bool fits = directPosition ? frame->getChunkLength() + b(8 + 14 + 1 + 3) <= b(AIS_BITS_PER_SLOT) :
+        fitsAisSlots(frame->getChunkLength(), span, isCarrierSense());
+    if (simTime() < busyUntil || switchingConflict || !fits) {
         emit(frameRejectedSignal, intval_t(payload->getMessageId()));
         return false;
     }

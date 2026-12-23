@@ -1,5 +1,5 @@
 %description:
-Check the pair-A RAC guard boundary against actual uplink arrivals at 3,000 km.
+Check the pair-A RAC guard boundaries in all three subframes against actual uplink arrivals at 3,000 km.
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -12,7 +12,7 @@ EV << "Satellite guard fixture compiled\n";
 [General]
 network = VdeSatBulletinFixture
 ned-path = ../../fixture
-sim-time-limit = 23s
+sim-time-limit = 61s
 cmdenv-event-banners = false
 seed-set = 0
 *.scripted = true

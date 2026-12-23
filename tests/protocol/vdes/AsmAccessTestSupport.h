@@ -24,12 +24,19 @@ class FixtureAsmMac : public AsmMac
 {
   private:
     unsigned draws = 0;
+    mutable bool spareWithheld = false;
+    mutable bool spareOffered = false;
+
+  public:
+    bool observedSpare(bool offered) const { return spareWithheld && spareOffered == offered; }
 
   protected:
     virtual double drawAccessProbability() override
     {
         if (par("scenario").stdstringValue() == "liveRatdma") {
             const int pattern = par("accessPattern").intValue();
+            if (pattern >= 15)
+                return draws++ < 7 ? 99 : 0;
             if (pattern < 2 || pattern == 14)
                 return 0;
             const int trial = (pattern - 2) % 6;
@@ -70,6 +77,18 @@ class FixtureAsmMac : public AsmMac
 
     virtual bool isCandidateFree(int channel, int64_t slot) const override
     {
+        // The late reservation arrives over the radio. Control only the
+        // availability of the last spare in the original selection interval.
+        if (par("scenario").stdstringValue() == "liveRatdma" && slot == 2734 &&
+            par("accessPattern").intValue() >= 15) {
+            if (par("accessPattern").intValue() == 16 || simTime() < VdesSlotClock().atSlot(2700)) {
+                spareWithheld = true;
+                return false;
+            }
+            const bool free = AsmMac::isCandidateFree(channel, slot);
+            spareOffered |= free;
+            return free;
+        }
         if (par("scenario").stdstringValue() == "ratdma") {
             const auto pattern = par("accessPattern").intValue();
             const auto changed = simTime() >= VdesSlotClock().atSlot(2486);
@@ -133,7 +152,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     int liveBlockedSlots() const
     {
         const int pattern = par("accessPattern").intValue();
-        return pattern == 14 ? 226 : pattern == 1 ? 228 : 227;
+        return pattern >= 14 ? 226 : pattern == 1 ? 228 : 227;
     }
 
     void reserveSlots(int64_t first, int span)
@@ -381,6 +400,18 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             if (to.deliveries.size() != 2 || from.outcomes.size() != 4 ||
                 std::count_if(from.outcomes.begin(), from.outcomes.end(), [](const auto& pair) { return pair.second == ASM_SUCCESS; }) != 2)
                 throw cRuntimeError("Expected two deliveries and two successful submissions out of four");
+            const auto received = dynamicPtrCast<const AsmBroadcastMessage>(to.deliveries.back());
+            for (const auto& frame : {sent[1].frame, received}) {
+                ASM_CHECK(frame && frame->getSourceId() == 244001001 && frame->getMessageId() == 2 &&
+                    frame->getApplicationId() == 0x1234 && frame->getPayloadBitsArraySize() == 8);
+                for (int bit = 0; bit < 8; ++bit)
+                    ASM_CHECK(frame->getPayloadBits(bit) == bool(0x87 & (0x80 >> bit)));
+            }
+            ASM_CHECK(to.deliveryTimes.back() >= sent[1].end);
+            for (uint64_t id = 1; id <= 4; ++id)
+                ASM_CHECK(std::count_if(from.outcomes.begin(), from.outcomes.end(), [id](const auto& item) {
+                    return item.first == id && (item.second == ASM_SUCCESS) == (id <= 2);
+                }) == 1);
             const auto inner = dynamicPtrCast<const ais::AisBinaryBroadcast>(to.deliveries.front());
             if (!inner || inner->getDac() != (0x45ab >> 6) || inner->getFi() != (0x45ab & 63) ||
                 inner->getApplicationDataArraySize() != 2 || inner->getApplicationData(0) != 0xaa || inner->getApplicationData(1) != 0x55)
@@ -431,7 +462,13 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 from.outcomes.front().second == ASM_SUCCESS);
             const auto used = VdesSlotClock().slotAt(sent.front().start);
             const int pattern = par("accessPattern").intValue();
-            if (pattern == 14)
+            if (pattern >= 15) {
+                const auto mac = check_and_cast<FixtureAsmMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
+                ASM_CHECK(mac->observedSpare(pattern == 15));
+                if (!lateReservationChecked || (pattern == 15 ? used != 2734 : used < 2735 || used >= 2970))
+                    throw cRuntimeError("Late replacement pattern %d used slot %lld", pattern, (long long)used);
+            }
+            else if (pattern == 14)
                 ASM_CHECK(lateReservationChecked && used == 2727);
             else if (pattern == 1)
                 ASM_CHECK(used >= 2735 && used < 2970);
@@ -452,10 +489,11 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         }
         else if (scenario == "quietWindow") {
             ASM_CHECK(sent.size() == 2 && loadSent == 224 && earlyLoad);
+            ASM_CHECK(sent.front().frequency == Hz(161950000) && sent.back().frequency == Hz(162000000));
             const auto boundary = VdesSlotClock().slotAt(sent.front().end) - 2249;
             std::array<int, 2> count{};
             for (int channel = 0; channel < 2; ++channel)
-                count[channel] = std::distance(detectedLoad[channel].lower_bound(boundary), detectedLoad[channel].end());
+                count[channel] = std::distance(detectedLoad[channel].lower_bound(boundary), detectedLoad[channel].lower_bound(boundary + 2250));
             const int pattern = par("accessPattern").intValue();
             ASM_CHECK(count[0] == (pattern == 1 ? 225 : 224) && count[1] == (pattern == 2 ? 2 : 1));
             const auto deadline = sent.front().end + SimTime(count[0] >= 225 ? 2 : 1);
@@ -491,7 +529,11 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         else if (scenario == "entry") {
             ASM_CHECK(sent.size() == 1 && sent[0].frame->getApplicationId() == 11);
             ASM_CHECK(to.deliveries.size() == 2 && from.outcomes.size() == 2);
-            ASM_CHECK(from.outcomes.front().second == ASM_EXPIRED);
+            ASM_CHECK(from.outcomes.front().first == 2 && from.outcomes.front().second == ASM_EXPIRED);
+            ASM_CHECK(from.outcomes.back().first == 1 && from.outcomes.back().second == ASM_SUCCESS);
+            const auto received = dynamicPtrCast<const AsmBroadcastMessage>(to.deliveries.back());
+            ASM_CHECK(received && received->getSourceId() == 244001001 && received->getApplicationId() == 11 &&
+                to.deliveryTimes.back() >= sent.front().end);
         }
         else if (scenario == "queue") {
             ASM_CHECK(sent.size() == 3 && from.outcomes.size() == 7 && sent[0].start >= SimTime(63));

@@ -1,6 +1,8 @@
 %description:
 Observe Class B SO Message 18 and both Message 24 static parts.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "AisEntryTestSupport.h"
 
@@ -10,6 +12,27 @@ using namespace inet::ais;
 
 class Observer : public inet::aistest::EntryProbe
 {
+    static constexpr int announcement = 13610;
+    static constexpr int contested = 13898; // First Part B in the clear run.
+
+    void initialize() override
+    {
+        EntryProbe::initialize();
+        if (par("reserve").boolValue())
+            scheduleAt(aisBitTime(announcement * 256), new cMessage("reserve Part B slot"));
+    }
+
+    void handleMessage(cMessage *timer) override
+    {
+        delete timer;
+        auto reservation = makeShared<AisClassAPositionReport>();
+        reservation->setMessageId(3);
+        reservation->setMmsi(250000009);
+        reservation->setCommunicationState((contested - announcement) << 4);
+        auto packet = new Packet("nearby reservation", reservation);
+        sendDirect(packet, getParentModule()->getSubmodule("shore")->getSubmodule("mac")->gate("scriptedIn"));
+    }
+
     virtual void verify() const override
     {
         const auto positions = select("ship", true, 18, 18);
@@ -43,6 +66,18 @@ class Observer : public inet::aistest::EntryProbe
         const auto reports = select("ship", true, 24, 24);
         if (reports.size() != 4 || reports[0].frequency == reports[2].frequency)
             throw cRuntimeError("Message 24A must alternate channels");
+        const bool reserved = par("reserve").boolValue();
+        const auto allocations = select("ship", false, 3, 3);
+        if (allocations.size() != unsigned(reserved))
+            throw cRuntimeError("Unexpected reservation count");
+        if (reserved) {
+            const auto peer = dynamicPtrCast<const AisClassAPositionReport>(allocations.front().report);
+            if (!peer || peer->getMmsi() != 250000009 || allocations.front().frequency != reports[1].frequency ||
+                std::llround(allocations.front().frameStart.dbl() * 37.5) + ((peer->getCommunicationState() >> 4) & 8191) != contested)
+                throw cRuntimeError("Wrong contested slot, channel or identity");
+        }
+        if ((std::llround(reports[1].time.dbl() * 37.5) == contested) == reserved)
+            throw cRuntimeError("Part B did not distinguish occupied and clear slots");
         const auto heard = select("shore", false, 24, 24);
         if (heard.size() != reports.size())
             throw cRuntimeError("Expected two complete Message 24 pairs at shore");
@@ -85,6 +120,8 @@ import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 simple Observer
 {
+    parameters:
+        bool reserve;
 }
 
 network AisTestNet
@@ -107,6 +144,7 @@ network AisTestNet
 network = AisTestNet
 sim-time-limit = 805s
 seed-set = 0
+*.observer.reserve = ${reserve=false,true}
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 **.mobility.initialZ = 0m
@@ -118,3 +156,6 @@ cmdenv-event-banners = false
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

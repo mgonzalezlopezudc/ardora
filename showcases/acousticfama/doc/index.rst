@@ -27,24 +27,32 @@ competing signal from the other may already be traveling toward the sink. When a
 collision strikes late in a long data frame, almost the entire transmission time
 is wasted.
 
-Slotted FAMA shifts contention out of the long data phase and into a brief
-request-to-send / clear-to-send (RTS/CTS) handshake. A sender first transmits an
-RTS to request the channel floor; the sink replies with a CTS that grants the
-floor to the winner and warns neighboring listeners to defer. Aligning
-transmissions to discrete slot boundaries lets nodes agree on when a control
-reply can arrive without colliding with a newly initiated request. To guarantee
-that every RTS propagates across the network before the next slot begins, the
-slot duration must satisfy
+With Slotted FAMA the sender first asks for the floor, meaning the
+right to transmit. Its **request to send** (RTS) is short. The sink
+answers with a **clear to send** (CTS). A neighbour that missed the
+request can still hear the answer and defer. Two simultaneous requests
+can still collide.
+
+How long must the slot last? The last bit of the control frame has
+to arrive before a peer acts at the next boundary. ARDORA reserves
+a control-frame budget and a guard in addition to the longest flight.
 
 .. math::
 
-   T_{\text{slot}} \ge T_{\text{RTS}} + \tau_{\max},
+   T_{\mathrm{slot}} \ge T_{\mathrm{control}} + \tau_{\max} + T_{\mathrm{guard}}.
 
-where :math:`\tau_{\max} = d_{\max} / c` is the maximum one-way propagation
-delay. Even before a single data bit is sent, the handshake incurs a baseline
-round-trip propagation overhead of :math:`2\tau`: at 150 m and 1,500 m/s, the
-RTS and CTS spend 200 ms simply in flight, on top of both control-frame
-durations and any wait for the next slot boundary.
+Try the :ref:`access calculator <maritime-explorer-mac>` with a 150 m
+maximum path. At 1,500 m/s that is a 100 ms flight. With 250 ms each
+for control and guard, the minimum is 600 ms. The default MAC allows
+up to **500 ms** of propagation, so it requires a full second with
+those same budgets. Moving the nodes closer leaves that configured
+allowance unchanged.
+
+A long data frame can occupy multiple slots. For unicast, follow the
+request, clearance, data and acknowledgment in order. A **broadcast**
+in the :doc:`capstone </showcases/maritimecapstone/doc/index>` uses
+a different rule. With no single addressee to grant the floor, the
+broadcast can go straight into a contention slot.
 
 **What happens to the next observation?** With two sensors each generating a
 packet every 2 s, the aggregate offered rate is λ = 1 packet/s.

@@ -64,7 +64,8 @@ one receiver, then add a second transmitter and ask who should wait.
 3. Study contention and reservation MACs (ALOHA, T-Lohi, Slotted FAMA) in
    :doc:`Slotted FAMA </showcases/acousticfama/doc/index>` and
    :doc:`Underwater Scheduling </showcases/underwater/scheduling/doc/index>`.
-4. Benchmark Flooding, DBR, VBF, and HH-VBF multi-hop forwarding in
+4. Predict :doc:`when a second relay cancels </doc/src/users-guide/relay-timing>`.
+   Compare flooding, depth and position rules in
    :doc:`Underwater Routing </showcases/underwaterrouting/doc/index>`.
 5. Explore hybrid short-range blue-green optical links in
    :doc:`Underwater Optical </showcases/underwateroptical/doc/index>`.
@@ -360,14 +361,14 @@ Units & Coordinate Conventions
   :ned:`VdeSatMac` constellation scenarios map geographic latitude/longitude and
   orbital altitude onto Earth-centered coordinates for accurate elevation-angle
   and pass-handover geometry.
-- **Power vs. spectral density (``dBm`` vs. ``dBmWpMHz``):** Narrowband
+- **Power vs. spectral density** (``dBm`` vs. ``dBmWpMHz``): Narrowband
   receiver sensitivity and TX power are specified in ``dBm`` or ``W``
   (e.g., ``defaultSensitivity = -130dBm``), while wideband noise spectral
   density uses power per unit frequency (``WpHz`` / ``dBmWpMHz``). In
   :ned:`AcousticBackgroundNoise`, Stojanovic/Wenz ambient noise levels in
   dB re 1 µPa²/Hz are converted to ``WpHz`` via the seawater acoustic impedance
   reference :math:`P_{\text{ref}} = 10^{-12} / (1025 \times 1500)\text{ W/Hz}`.
-- **Optical extinction coefficient (``per_m``):** Beer-Lambert attenuation
+- **Optical extinction coefficient** (``per_m``): Beer-Lambert attenuation
   :math:`e^{-c d}` uses ``extinctionCoefficient`` :math:`c` in m⁻¹
   (typical values: ~0.05 /m in pure open-ocean water, ~0.10–0.15 /m in clear
   ocean, ~0.30–0.50 /m in coastal water, >1.0 /m in turbid harbor water).

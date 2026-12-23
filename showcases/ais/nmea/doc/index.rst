@@ -81,10 +81,10 @@ Introduce two different gaps
 Two companion configurations reproduce the most common integration failures so
 you can see how their signatures diverge across the file and the socket:
 
-* **Radio loss (``LoopbackLoss``).** Raising the receiver sensitivity threshold
+* **Radio loss** (``LoopbackLoss``). Raising the receiver sensitivity threshold
   to 100 dBm prevents any radio burst from qualifying. Both ``nmea.txt`` and
   the UDP listener remain completely empty.
-* **Bridge stops early (``LoopbackStop``).** Export halts at 0.18 s while the
+* **Bridge stops early** (``LoopbackStop``). Export halts at 0.18 s while the
   simulated radio keeps decoding. The UDP listener receives only the first
   datagram, whereas ``nmea.txt`` continues to grow—and that first sentence
   still matches byte for byte. Comparing file against socket is an immediate

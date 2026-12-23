@@ -36,11 +36,11 @@ Both satellites follow prescribed 600 km ECEF trajectories
 (:ned:`VdesSatelliteTrajectory`) and advertise non-overlapping
 1-minute bulletin windows:
 
-- **Pass 1 (``sat[0]``, ``satelliteId = 1``):** Bulletin configured for advertisement at
+- **Pass 1** (``sat[0]``, ``satelliteId = 1``): Bulletin configured for advertisement at
   t = 0 s, active during [60 s, 120 s),
   with RAC access control at t = 62 s. ``ship[0]`` submits an
   acknowledged short data request at t = 64 s.
-- **Pass 2 (``sat[1]``, ``satelliteId = 2``):** After ``sat[0]``'s bulletin
+- **Pass 2** (``sat[1]``, ``satelliteId = 2``): After ``sat[0]``'s bulletin
   expires at t = 120 s, ``sat[1]`` is configured to advertise at
   t = 125 s, active during [180 s, 240 s),
   with RAC access control at t = 182 s. ``ship[1]`` submits an

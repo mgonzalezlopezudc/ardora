@@ -290,19 +290,29 @@ A positive margin assumes the beam still reaches the aperture.
 3. DBR Holding Time & AUV Ranging
 ---------------------------------
 
-Depth-based routing (DBR) gives a relay that makes more upward
-progress a shorter wait. Increase the progress and watch the timer
-shrink. Then increase the vehicle speed. How far does it travel
-between the first and last range measurements? The midpoint estimate
-assumes straight motion at constant speed. It measures displacement
-from the midpoint, so it cannot tell you the actual positioning error.
+Use the :doc:`two-relay experiment </doc/src/users-guide/relay-timing>`
+to check the timer. Set the range to 150 m, the scale to 30 m and
+the sound speed to 1,500 m/s. Compare progress of 100 m and 70 m.
+The holds differ by 200 ms. Double the scale. How much time does
+the faster relay now have to get a copy to the slower one?
+
+Try the endpoints. With zero progress a relay declines to forward.
+With progress equal to the full range it can forward immediately.
+Only the second case has a zero-length timer. The sliders keep
+both progress and scale within the assumed range.
+
+The last two controls pose a separate navigation question. How far
+does a vehicle travel between the first and last range measurements?
+For straight motion at constant speed each endpoint is half the
+total travel from the midpoint. This displacement gives a sense of
+scale. Actual position error depends on the directions to the anchors.
 
 .. raw:: html
 
      <div class="mpe-panel" id="mpe-panel-dbr">
        <div class="mpe-grid">
          <div class="mpe-control">
-           <label for="dbr-r">DBR range (R) <span class="mpe-val" id="dbr-r-val">300 m</span></label>
+           <label for="dbr-r">Assumed DBR range (R) <span class="mpe-val" id="dbr-r-val">300 m</span></label>
            <input type="range" id="dbr-r" min="50" max="1000" step="10" value="300">
          </div>
          <div class="mpe-control">
@@ -310,7 +320,7 @@ from the midpoint, so it cannot tell you the actual positioning error.
            <input type="range" id="dbr-prog" min="0" max="300" step="5" value="150">
          </div>
          <div class="mpe-control">
-           <label for="dbr-delta">DBR delta (δ) <span class="mpe-val" id="dbr-delta-val">50 m</span></label>
+           <label for="dbr-delta">DBR timer scale (δ) <span class="mpe-val" id="dbr-delta-val">50 m</span></label>
            <input type="range" id="dbr-delta" min="10" max="200" step="5" value="50">
          </div>
          <div class="mpe-control">
@@ -332,7 +342,7 @@ from the midpoint, so it cannot tell you the actual positioning error.
            <div class="mpe-card-value" id="dbr-out-hold">—</div>
          </div>
          <div class="mpe-card">
-           <div class="mpe-card-label">Suppression window (R / c)</div>
+           <div class="mpe-card-label">One-way travel at range R</div>
            <div class="mpe-card-value" id="dbr-out-prop">—</div>
          </div>
          <div class="mpe-card">
@@ -340,14 +350,16 @@ from the midpoint, so it cannot tell you the actual positioning error.
            <div class="mpe-card-value" id="auv-out-travel">—</div>
          </div>
          <div class="mpe-card">
-           <div class="mpe-card-label">Uncompensated midpoint drift</div>
+           <div class="mpe-card-label">Distance from midpoint to either end</div>
            <div class="mpe-card-value" id="auv-out-drift">—</div>
          </div>
        </div>
        <div class="mpe-note">
-         DBR holding time uses <code>2 * R * (R - Δd) / (c * δ)</code> from
-         <code>UnderwaterForwarder::computeDbrHold</code>. Higher depth progress yields a shorter hold timer so
-         shallower relays forward first and suppress deeper copies.
+         The timer uses <code>2R(R − Δd)/(cδ)</code> for positive progress.
+         A relay cancels a pending copy only if it receives a qualifying packet
+         before sending. Allow for frame duration as well as propagation.
+         The snippet adjusts an existing DBR configuration. The packet and
+         the relay supply the two depths independently.
        </div>
      </div>
 
@@ -453,14 +465,28 @@ starts per frame time, the probability of at least one such start
 is :math:`1-e^{-2G}`. The panel uses aggregate load across all nodes.
 This is an overlap estimate. Periodic traffic, synchronized starts
 and reception of a stronger overlapping frame can change the outcome.
-The slot and tone calculations are sizing examples.
+The next two calculations answer different questions.
+
+* **Slotted FAMA.** How much room must one control frame have?
+  Add its 250 ms budget to the one-way travel time and the guard.
+  The data exchange can occupy several slots. Changing the data
+  length changes the ALOHA estimate, leaving this control bound alone.
+* **Tone access.** How long do peers listen before sending data?
+  ARDORA fixes the contention phase at 105 ms. Its slot guard must
+  be at least 205 ms. The design assumes peer flight times of 10 to
+  100 ms. Increasing the slot guard cannot make a late tone arrive
+  during the listening phase.
+
+With five stations, compare the :ref:`first contention round
+<ug:tone-round>` with this independent-traffic calculation.
+Five assigned pilots do not imply five simultaneous senders.
 
 .. raw:: html
 
      <div class="mpe-panel" id="mpe-panel-mac">
        <div class="mpe-grid">
          <div class="mpe-control">
-           <label for="mac-n">Competing nodes (N) <span class="mpe-val" id="mac-n-val">5</span></label>
+           <label for="mac-n">Nodes in each example (N) <span class="mpe-val" id="mac-n-val">5</span></label>
            <input type="range" id="mac-n" min="2" max="16" step="1" value="5">
          </div>
          <div class="mpe-control">
@@ -494,15 +520,15 @@ The slot and tone calculations are sizing examples.
            <div class="mpe-card-value" id="mac-out-prop">—</div>
          </div>
          <div class="mpe-card">
-           <div class="mpe-card-label">Pure ALOHA collision prob.</div>
+           <div class="mpe-card-label">Pure ALOHA overlap probability</div>
            <div class="mpe-card-value" id="mac-out-aloha">—</div>
          </div>
          <div class="mpe-card">
-           <div class="mpe-card-label">Slotted FAMA min slot</div>
+           <div class="mpe-card-label">FAMA control slot minimum</div>
            <div class="mpe-card-value" id="mac-out-fama">—</div>
          </div>
          <div class="mpe-card">
-           <div class="mpe-card-label">T-Lohi pilot bank</div>
+           <div class="mpe-card-label">Pilot span including gaps</div>
            <div class="mpe-card-value" id="mac-out-pilots">—</div>
          </div>
          <div class="mpe-card">
@@ -511,9 +537,13 @@ The slot and tone calculations are sizing examples.
          </div>
        </div>
        <div class="mpe-note">
-         Compares unscheduled ALOHA (<code>1 - exp(-2 N λ T_tx)</code>), Slotted FAMA slot sizing
-         (<code>τ_max + T_tx + t_g</code>), and T-Lohi orthogonal pilot-bank contention rounds
-         (<a href="../../../ned/ardora.linklayer.acoustictlohi.AcousticToneAccessInterface.html"><code>AcousticToneAccessInterface</code></a>, see the 3-source contention study in the Maritime Capstone showcase).
+         Pilot centres are 400 Hz apart. Each band is 200 Hz wide.
+         The snippet reserves at least a 120 B MTU, adds header and preamble
+         time when sizing slots, and assigns one pilot per station on a single
+         shared radio medium. At N = 5 it uses the capstone node names.
+         Otherwise it assumes a node array. Check all peer paths and
+         detectability before using these settings.
+         <strong id="mac-warning" role="status"></strong>
        </div>
      </div>
 
@@ -780,7 +810,9 @@ behind the sound channel and the power penalty.
        progInput.max = String(r);
        let prog = parseFloat(progInput.value);
        if (prog > r) { prog = r; progInput.value = String(r); }
-       const delta = parseFloat($("dbr-delta").value);
+       const scale = $("dbr-delta");
+       scale.max = String(Math.min(200, r));
+       const delta = parseFloat(scale.value);
        const c = parseFloat($("dbr-c").value);
        const v = parseFloat($("auv-v").value);
        const dt = parseFloat($("auv-dt").value);
@@ -797,21 +829,19 @@ behind the sound channel and the power penalty.
        const travel = v * dt;
        const midpointDrift = 0.5 * travel;
 
-       $("dbr-out-hold").textContent = holdSec >= 1 ? holdSec.toFixed(3) + " s" : (holdSec * 1000).toFixed(1) + " ms";
+       $("dbr-out-hold").textContent = prog === 0 ? "No relay" : holdSec >= 1 ? holdSec.toFixed(3) + " s" : (holdSec * 1000).toFixed(1) + " ms";
        $("dbr-out-prop").textContent = propMs.toFixed(1) + " ms";
        $("auv-out-travel").textContent = travel.toFixed(2) + " m";
        const driftEl = $("auv-out-drift");
-       driftEl.textContent = "±" + midpointDrift.toFixed(2) + " m";
-       driftEl.className = "mpe-card-value " + (midpointDrift <= 1.0 ? "mpe-badge-ok" : (midpointDrift <= 5.0 ? "mpe-badge-warn" : "mpe-badge-bad"));
+       driftEl.textContent = midpointDrift.toFixed(2) + " m";
 
        snippets.dbr.textContent = [
-         "# UnderwaterDbr forwarding & mobile AUV ranging parameters",
-         "**.app[0].typename = \"UnderwaterDbr\"",
+         "# Timer parameters for an existing DBR network such as DbrDense",
          "**.app[0].dbrRangeMm = " + Math.round(r * 1000),
          "**.app[0].dbrDeltaMm = " + Math.round(delta * 1000),
          "**.app[0].dbrSoundSpeed = " + c.toFixed(0) + "mps",
-         "*.auv.mobility.speed = " + v.toFixed(1) + "mps",
-         "# For Δd = " + prog.toFixed(0) + " m: hold = " + $("dbr-out-hold").textContent + ", uncompensated drift = " + driftEl.textContent
+         "# Progress " + prog + " m gives: " + $("dbr-out-hold").textContent,
+         "# Separate motion example: " + v + " m/s over " + dt + " s, midpoint offset " + driftEl.textContent
        ].join("\n");
      }
 
@@ -890,11 +920,14 @@ behind the sound channel and the power penalty.
        const propMs = (distM / 1500.0) * 1000.0;
        const G = n * lam * (txMs / 1000.0);
        const pColl = 1.0 - Math.exp(-2.0 * G);
-       const famaSlotMs = propMs + txMs + guardMs;
-       const crMs = propMs + guardMs;
+       const famaSlotMs = propMs + 250 + guardMs;
        const spacingHz = 400;
-       const totalPilotBwHz = n * spacingHz;
-       const slotSec = Math.max(0.5, Math.ceil((famaSlotMs / 1000.0) * 4) / 4);
+       const pilotSpanHz = (n - 1) * spacingHz + 200;
+       // Tone access checks the largest permitted packet, including the
+       // 23-byte MAC header, 12-byte PHY header and 100 ms preamble.
+       const mtu = Math.max(120, lenB);
+       const maxTxMs = 100 + (mtu + 35) * 8 / rateKbps;
+       const slotSec = Math.max(1, Math.ceil((maxTxMs + guardMs) / 250) / 4);
 
        $("mac-out-tx").textContent = txMs.toFixed(1) + " ms";
        $("mac-out-prop").textContent = propMs >= 1000 ? (propMs / 1000).toFixed(2) + " s" : propMs.toFixed(1) + " ms";
@@ -902,21 +935,33 @@ behind the sound channel and the power penalty.
        alohaEl.textContent = (pColl * 100).toFixed(1) + "%";
        alohaEl.className = "mpe-card-value " + (pColl < 0.15 ? "mpe-badge-ok" : (pColl < 0.4 ? "mpe-badge-warn" : "mpe-badge-bad"));
        $("mac-out-fama").textContent = famaSlotMs >= 1000 ? (famaSlotMs / 1000).toFixed(2) + " s" : famaSlotMs.toFixed(0) + " ms";
-       $("mac-out-pilots").textContent = n + " pilots (" + (totalPilotBwHz / 1000).toFixed(1) + " kHz)";
-       $("mac-out-cr").textContent = crMs >= 1000 ? (crMs / 1000).toFixed(2) + " s" : crMs.toFixed(0) + " ms";
+       $("mac-out-pilots").textContent = n + " pilots (" + (pilotSpanHz / 1000).toFixed(1) + " kHz)";
+       $("mac-out-cr").textContent = "105 ms";
+       const warnings = [];
+       if (guardMs < 205) warnings.push("Tone access needs a guard of at least 205 ms.");
+       if (propMs > 100) warnings.push("Beyond 150 m at 1,500 m/s, a tone can arrive too late.");
+       $("mac-warning").textContent = warnings.join(" ");
+       $("mpe-panel-mac").querySelector(".mpe-copy-btn").disabled = warnings.length > 0;
+       if (warnings.length) {
+         snippets.mac.textContent = "# " + warnings.join(" ");
+         return;
+       }
+       const nodes = n === 5 ? ["srcA", "srcB", "srcC", "relay", "buoy"] :
+         Array.from({length: n}, (_, i) => "node[" + i + "]");
 
        snippets.mac.textContent = [
          "# T-Lohi orthogonal-pilot reservation MAC sized for N = " + n + " nodes",
          "**.wlan[0].typename = \"AcousticToneAccessInterface\"",
          "**.wlan[0].bitrate = " + Math.round(rateKbps * 1000) + "bps",
-         "**.wlan[0].mac.mtu = " + Math.round(lenB + 20) + "B",
+         "**.wlan[0].mac.mtu = " + mtu + "B",
          "**.wlan[0].mac.slotDuration = " + slotSec.toFixed(2) + "s",
          "**.wlan[0].mac.guard = " + Math.round(guardMs) + "ms",
          "**.wlan[0].tone.pilotCount = " + n,
          "**.wlan[0].tone.pilotBaseFrequency = 10000Hz",
          "**.wlan[0].tone.pilotSpacing = " + spacingHz + "Hz",
          "**.wlan[0].tone.pilotBandwidth = 200Hz",
-         "# Pure ALOHA P_coll = " + (pColl * 100).toFixed(1) + "%, FAMA min slot = " + famaSlotMs.toFixed(0) + " ms"
+         ...nodes.map((node, i) => "*." + node + ".wlan[0].tone.localPilotIndex = " + i),
+         "# Pure ALOHA overlap probability = " + (pColl * 100).toFixed(1) + "%, FAMA min slot = " + famaSlotMs.toFixed(0) + " ms"
        ].join("\n");
      }
 

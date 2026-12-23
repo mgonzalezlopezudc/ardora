@@ -426,7 +426,7 @@ licensed sentence definitions remains open.
    streaming for live charts (top) and barrier-synchronized closed-loop
    co-simulation with deterministic ``session.jsonl`` replay (bottom).
 
-**Read-only live chart feed (``AisNmeaLive``).** Start a local UDP listener on
+**Read-only live chart feed** (``AisNmeaLive``). Start a local UDP listener on
 port ``40001`` before launching ``LoopbackNmea`` in ``examples/aisnmea``, then
 compare the streamed sentences against the recorded ``nmea.txt`` file.
 ``LoopbackStop`` demonstrates stopping the UDP stream before file recording
@@ -434,7 +434,7 @@ completes, while ``LoopbackLoss`` degrades reception so no reports decode,
 leaving both outputs empty. Note that a multi-slot binary message spans
 multiple NMEA sentences even though it represents a single decoded broadcast.
 
-**Closed-loop co-simulation (``AisCoSimulation``).** When an external vessel
+**Closed-loop co-simulation** (``AisCoSimulation``). When an external vessel
 controller or autopilot needs to *react* to decoded AIS reports, use
 ``examples/aiscosimulation/run_cosimulation.py`` with the
 ``ClosedLoopOperational`` scenario. The controller and OMNeT++ advance across

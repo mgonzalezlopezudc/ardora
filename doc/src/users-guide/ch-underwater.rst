@@ -16,9 +16,10 @@ reach the vehicle even when its estimate is too old to use for forwarding.
    :align: center
    :alt: Submerged coastal survey cross-section with Z = 0 m sea surface, bathymetric ridge, contending seabed sensors, multi-hop DBR/VBF relay, four ranging anchors around a moving AUV, surface buoy sink, and cooperative AUV fleet with seabed dock.
 
-   Running scenario across this chapter: submerged sensors, multi-hop relays,
-   four ranging anchors, and cooperative AUVs sharing one coordinate frame
-   (sea surface at Z = 0 m, height negative below the surface).
+   Start at the seabed and trace a reading toward the buoy.
+   At the moving relay, pause. Which way is up? Where was the
+   relay when it measured each distance? Both questions matter
+   even when the acoustic link is perfect.
 
 Imagine pausing the simulation and reading the vehicle's coordinates.
 That gives you a reference against which to check its navigation.
@@ -175,12 +176,56 @@ when routine payloads are short.
    ``Csma`` in ``showcases/acousticnetwork`` opened in Qtenv. The two sensors
    contend for the same buoy over the shared :ned:`AcousticRadioMedium`.
 
-Compare ``Aloha`` and ``Fama`` in ``showcases/acousticfama``. Slotted FAMA
-reserves the channel before sending data. The handshake costs time and
-energy on every attempt. It can pay off when a collision would waste a
-long data transmission. To try contention on a separate tone channel,
-run ``ToneShortRange`` and the two controls in ``tonecomparison.ini``.
-Include both radios when totaling node energy.
+When does a reservation help?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Suppose A and B can both reach a buoy but cannot hear one another.
+Each is a **hidden terminal** from the other's point of view. If A
+asks for permission and the buoy answers, B may hear the answer even
+though it missed the request. That answer lets B defer. Both requests
+can still collide, but losing a short request costs less airtime than
+losing a long measurement.
+
+This is the idea behind Slotted Floor Acquisition Multiple Access
+(FAMA). The **floor** is permission to use the channel. The request to
+send (RTS) and clear to send (CTS) cost time even when nobody else
+is waiting. Compare delay as well as delivery in the
+:doc:`reservation experiment </showcases/acousticfama/doc/index>`.
+A broadcast has no single receiver to grant permission. With
+``allowBroadcast`` enabled, ARDORA can send broadcast data directly
+in a contention slot. Two synchronized senders can still collide.
+
+.. _ug:tone-round:
+
+What can a short tone tell you?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If three instruments all try to send a large observation, let them
+announce their intentions first. In ARDORA's pilot-based variant
+of T-Lohi, a **pilot** is a short signal in a frequency band assigned
+to one station. Hearing energy in two other bands tells a sender
+that it has company. The tones carry no measurement data.
+
+.. figure:: pilots.svg
+   :width: 100%
+   :alt: Three sources use pilots at 10, 10.4 and 10.8 kHz. The relay and buoy have assigned but idle bands at 11.2 and 11.6 kHz.
+
+   Count gaps as well as bands. Five bands of 200 Hz occupy 1 kHz
+   in total. With four 200 Hz gaps the outer edges span 1.8 kHz.
+   This assignment belongs to the capstone experiment.
+
+In the :doc:`capstone </showcases/maritimecapstone/doc/index>`,
+the three sources contend at 1 s. Each detects two other pilots by
+1.105 s. Each then draws a number of slots to skip. The random
+choice breaks the symmetry that kept them transmitting together.
+Two stations can draw the same number, so they check again before
+sending. A quiet result is local evidence. A distant or weak tone
+can escape detection.
+
+Try the :ref:`access calculator <maritime-explorer-mac>`. The
+contention phase ends after 105 ms even if you increase the guard.
+A peer 300 m away takes 200 ms to hear a tone. What could it know
+by the end of that phase?
 
 Which relay should forward the packet?
 ---------------------------------------
@@ -207,12 +252,11 @@ settings fixed when you compare forwarding rules.
    :width: 100%
    :alt: Three-panel geometric diagram of Depth-Based Routing (DBR), Vector-Based Forwarding (VBF / HH-VBF), and 4-anchor 3D acoustic multilateration.
 
-   How underwater forwarding protocols avoid blind flooding and how a relay
-   acquires live depth. Left: DBR assigns shorter holding times to shallower
-   relays so the best upward candidate suppresses deeper neighbors. Center: VBF
-   and HH-VBF restrict forwarding to nodes inside a virtual cylinder (pipe) of
-   radius :math:`W`. Right: Four noncoplanar acoustic anchors solve for live
-   3D coordinates and depth via sequential two-way ranging.
+   Compare the inputs to each rule. On the left a pressure-derived
+   depth could be enough to rank relays. In the middle, two relays
+   at the same depth can lie on opposite sides of the pipe boundary.
+   On the right, the anchors supply the distances needed to estimate
+   a full position.
 
 In ``showcases/underwaterrouting``, compare the dense, sparse and void
 topologies. For each packet a relay hears, ask what information it
@@ -236,8 +280,10 @@ needs before it can forward that packet.
   each hop. A relay outside the original cylinder may now qualify.
   A gap with no eligible neighbors can still stop delivery.
 
-Configure positions in meters. Radius and range parameters ending in
-``Mm`` take millimeters.
+A shallower relay may hear the packet later than its deeper neighbour.
+The :doc:`next chapter <relay-timing>` calculates whether it can still
+win the race and prevent a duplicate. Configure positions in metres.
+Radius and range parameters ending in ``Mm`` take millimetres.
 
 .. figure:: maritime/qtenv-underwaterrouting.png
    :width: 72%
@@ -442,6 +488,24 @@ The left distance becomes 43 m, and 43 + 57 = 100 m. In three
 dimensions you need the direction of motion relative to each beacon.
 Adding 3 m to every range would be wrong.
 
+The estimator can avoid changing the measured distance. Instead,
+translate the earlier anchor by the vehicle's estimated displacement.
+At the second instant a **virtual anchor** at 3 m is still 40 m from
+the vehicle at 43 m. The real beacon stays at zero.
+
+.. figure:: virtual-anchor.svg
+   :width: 100%
+   :alt: The first 40 m range is shifted 3 m to the right. It meets the later 57 m range at x equals 43 m.
+
+   Read down the rows. The last row uses both measured distances
+   unchanged. The earlier constraint moves with the vehicle.
+
+In three dimensions the same construction shifts each anchor by a
+vector. If the vehicle moved east while the beacon lay north, the
+range need not have changed much. The vector shift preserves the
+distance constraint without assuming that motion was along the line
+of sight.
+
 The moving relay in the
 :doc:`capstone experiment </showcases/maritimecapstone/doc/index>`
 uses three settings together.
@@ -464,20 +528,21 @@ forwarding (HH-VBF) can then use the estimated 3D position.
    :alt: Four anchors locate a moving relay between a deep AUV and a buoy. With motion compensation the buoy receives all three observations. With a static estimate it receives none.
    :align: center
 
-   Four non-coplanar ranging anchors feeding a moving 1.5 m/s relay AUV via
-   midpoint timestamping, virtual-anchor motion compensation, and dead-reckoning
-   fusion to drive live 3D HH-VBF forwarding inside a 12 m virtual pipe.
+   Follow the moving relay. The dashed lines to the anchors supply
+   the measurements. The green corridor shows where a position
+   estimate can qualify the vehicle to forward. The relay can miss
+   a forwarding opportunity even when the data packet reaches it.
 
-Compare run 0 in ``showcases/maritimecapstone`` at two points.
+In ``MobileLocalizedVbf``, the relay reports ``estimateUnavailable = 0``
+and the buoy receives all three readings. In ``MobileUncompensatedVbf``
+the relay has no usable fix on three occasions and the buoy receives
+nothing. Both configurations use live positions.
 
-* In ``MobileLocalizedVbf``, the relay reports ``estimateUnavailable = 0``
-  and the buoy reports ``sinkUnique = 3``.
-* In ``MobileUncompensatedVbf``, the relay reports
-  ``estimateUnavailable = 3`` and the buoy reports ``sinkUnique = 0``.
-
-The control disables all three settings together. These two runs
-show the effect of the combination. To measure the contribution of
-one setting, vary it separately while keeping its dependencies in place.
+Which aid mattered? In the :ref:`six controlled runs
+<capstone-motion-controls>`, compensating for motion alone restores
+all three deliveries on this route. Midpoint timestamping on its own
+restores none. You would need position errors to compare the accuracy
+of the runs with equal delivery counts.
 
 For a relay, withholding a packet can be the right response to a
 missing fix. A vehicle steering between waypoints needs another option.
@@ -647,7 +712,7 @@ energy transfer. They do not model mechanical capture. For a lost grant
 with retransmission, compare the
 :doc:`reliable docking controls </showcases/maritimecooperation/doc/adaptive-reliable-dock>`.
 
-To study standardized multi-vendor underwater signaling next, continue with
-:doc:`ch-janus`; to connect surviving underwater observations across surface
-gateways and DTN links to shore, continue with :doc:`ch-bundles` and
-:doc:`ch-observations`.
+Continue with :doc:`relay-timing` to follow two relays competing
+for the same packet. Then :doc:`ch-janus` explains how modems can
+share a signalling format, and :doc:`ch-bundles` takes the reading
+across a gap in connectivity.

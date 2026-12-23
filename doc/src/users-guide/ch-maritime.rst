@@ -41,8 +41,9 @@ channel. The VHF Data Exchange System (VDES) adds a second constraint.
 Even with a free channel, the ship's transmitter may already be busy.
 
 For the temperature reading, begin with sound and light. Then let a
-vehicle relay the packet, try a common underwater signalling format
-(JANUS) and explore what happens when the buoy must store the reading.
+vehicle relay the packet and :doc:`calculate how long it should wait
+<relay-timing>`. Try a common underwater signalling format (JANUS)
+and explore what happens when the buoy must store the reading.
 The last chapter brings the two routes together when a gateway chooses
 how to reach shore.
 
@@ -54,6 +55,7 @@ how to reach shore.
    ch-vdes
    ch-acoustic
    ch-underwater
+   relay-timing
    ch-janus
    ch-bundles
    ch-observations

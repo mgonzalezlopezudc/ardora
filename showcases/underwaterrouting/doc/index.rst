@@ -1,16 +1,15 @@
 Underwater Forwarding at a Coastal Observatory
 ==============================================
 
-When an underwater sensor sits beyond single-hop acoustic range of a surface
-sink, intermediate relays must decide whether—and when—to forward each broadcast
-observation without wasting scarce acoustic airtime. In this showcase, a sensor
-at 200 m depth transmits three observations toward a sink 20 m below the surface
-across sparse, dense, and void relay topologies. We compare three stateless
-broadcast-forwarding strategies: duplicate-suppressed flooding with seeded
-jitter, Depth-Based Routing (DBR), which prioritizes upward progress toward the
-surface and suppresses redundant relays, and Vector-Based Forwarding (VBF),
-which restricts forwarding to a virtual routing pipe defined by configured
-position estimates.
+A sensor at 200 m depth sends three readings to a receiver 20 m
+below the surface. The receiver cannot decode the source directly.
+One relay could do the job. Would a second one help?
+
+Start with both relays present. Flooding lets both repeat the
+message. Depth-based routing (DBR) gives the shallower relay
+a head start. Vector-based forwarding (VBF) checks how close
+each relay is to the line from source to destination. Compare
+the number of transmissions needed for the same three readings.
 
 .. figure:: figures/dense-forwarding.svg
    :align: center
@@ -112,29 +111,29 @@ origin identifier and sequence number when relaying. Counting deliveries purely
 by payload string would collapse all three observations into one, whereas
 counting raw receptions would erroneously credit duplicate copies as new data.
 
-The initial forwarding budget allows a single relay hop, making relays A and B
-parallel alternatives rather than a two-hop chain (a multi-hop path requiring
-both relays in series would need a larger hop budget). When diagnosing behavior,
-inspect the submission vectors at relays A and B alongside the sink's delivery
-vector: under DBR, a reception at B followed by silence indicates successful
-suppression, whereas the absence of a reception at B points to a link failure
-producing the same outward silence.
+The packet permits one relay hop. A and B are alternatives. Neither
+can build a longer route through the other. Inspect ``relaySubmitted``
+and ``cancelled`` together. A silent relay could have cancelled after
+hearing a better copy, rejected the depth in the first packet or
+never decoded anything. In :doc:`/doc/src/users-guide/relay-timing`
+you can change the relative timing without moving either relay.
 
 Three controls for one forwarding decision
 ------------------------------------------
 
-Three topological controls isolate each mechanism cleanly. First, move relay B
-out of range (the sparse case): with only one candidate, suppression cannot
-occur, making this layout ideal for observing how DBR's holding time translates
-directly into end-to-end latency. Second, restore relay B (the dense case) and
-measure how many extra frames per distinct delivery each protocol generates.
-Third, move both relays out of range (the void case): verifying that the source
-still submits its three frames separates a genuine routing void from an
-application that never generated traffic.
+1. In the **sparse** layout, B has no acoustic interface or forwarding
+   application. Measure the cost of waiting at A when it is the only
+   candidate.
+2. In the **dense** layout, both relays participate. Count how many
+   extra copies the sink hears. Can B finish decoding A's copy before
+   its own timer fires?
+3. In the **void** layout, both relays have their interfaces and
+   applications disabled. Check that the source still submits three
+   frames. Changing a timer cannot restore a missing path.
 
 Note that the VBF configuration specifies its pipe radius in millimeters
 (25,000 mm = 25 m). Passing the pipe-membership check only qualifies a relay to
-contend; its desirableness score and holding timer still determine whether it
+contend; its suitability score and holding timer still determine whether it
 ultimately transmits, so do not infer pipe membership merely from which node
 transmits first.
 

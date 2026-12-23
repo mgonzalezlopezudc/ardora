@@ -4,34 +4,88 @@ optical, acoustic, and VDES vessel (TER/SAT) radio legs into SimpleEpEnergyStora
 
 %file: observer.cc
 #include <cmath>
+#include <map>
 #include "inet/power/storage/SimpleEpEnergyStorage.h"
 
 using namespace inet;
 using namespace inet::power;
 
-class HybridEnergyVerifier : public cSimpleModule
+class HybridEnergyVerifier : public cSimpleModule, public cListener
 {
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    struct Meter {
+        simtime_t last;
+        double watts = 0;
+        double joules = 0;
+
+        void update(simtime_t now, double power)
+        {
+            joules += watts * (now - last).dbl();
+            last = now;
+            watts = power;
+        }
+    };
+    std::map<cComponent *, Meter> meters;
+
+    void initialize() override
+    {
+        getParentModule()->subscribe("powerConsumptionChanged", this);
+    }
+
+    void receiveSignal(cComponent *component, simsignal_t, double watts, cObject *) override
+    {
+        if (component->isName("energyConsumer"))
+            meters[component].update(simTime(), watts);
+    }
+
+    static void checkEnergy(cComponent *component, double measured, double expected)
+    {
+        if (!std::isfinite(measured) || std::abs(measured - expected) > 1e-8)
+            throw cRuntimeError("%s consumed %.10f J, expected %.10f J", component->getFullPath().c_str(), measured, expected);
+    }
+
+    void checkRadio(const char *path, double expected)
+    {
+        auto consumer = getParentModule()->getModuleByPath(path)->getSubmodule("energyConsumer");
+        auto& meter = meters.at(consumer);
+        meter.update(simTime(), 0);
+        checkEnergy(consumer, meter.joules, expected);
+    }
+
+    void checkStorage(const char *host, double expected)
+    {
+        auto node = getParentModule()->getSubmodule(host);
+        auto storage = check_and_cast<SimpleEpEnergyStorage *>(node->getSubmodule("energyStorage"));
+        checkEnergy(storage, (storage->getNominalEnergyCapacity() - storage->getResidualEnergyCapacity()).get(), expected);
+    }
+
     void finish() override
     {
-        auto *sourceStorage = check_and_cast<SimpleEpEnergyStorage *>(getParentModule()->getSubmodule("source")->getSubmodule("energyStorage"));
-        auto *gatewayStorage = check_and_cast<SimpleEpEnergyStorage *>(getParentModule()->getSubmodule("gateway")->getSubmodule("energyStorage"));
-        auto *vesselStorage = check_and_cast<SimpleEpEnergyStorage *>(getParentModule()->getSubmodule("vessel")->getSubmodule("energyStorage"));
+        // At 10 kb/s the acoustic frames have a 100 ms preamble and 63 or 95 serialized bytes.
+        const double arp = 0.1 + 63 * 8 / 10000.0;
+        const double data = 0.1 + 95 * 8 / 10000.0;
+        const double idle = 2 - 2 * arp - data;
+        const double source = 10 * (arp + data) + 0.30 * arp + 0.10 * idle;
+        const double gateway = 10 * arp + 0.30 * (arp + data) + 0.10 * idle;
+        const double optical = 0.05 * 2;
+        checkRadio(".source.wlan[0].radio", optical);
+        checkRadio(".gateway.wlan[0].radio", optical);
+        checkRadio(".source.wlan[1].radio", source);
+        checkRadio(".gateway.wlan[1].radio", gateway);
+        checkStorage("source", optical + source);
+        checkStorage("gateway", optical + gateway);
 
-        const double sourceConsumed = (sourceStorage->getNominalEnergyCapacity() - sourceStorage->getResidualEnergyCapacity()).get();
-        const double gatewayConsumed = (gatewayStorage->getNominalEnergyCapacity() - gatewayStorage->getResidualEnergyCapacity()).get();
-        const double vesselConsumed = (vesselStorage->getNominalEnergyCapacity() - vesselStorage->getResidualEnergyCapacity()).get();
-
-        // Source has optical (0.05 W idle) + acoustic (0.10 W idle) over 2 s -> > 0.30 J with TX burst.
-        if (!(sourceConsumed > 0.30))
-            throw cRuntimeError("Expected positive optical+acoustic energy consumption at source, got %.6f J", sourceConsumed);
-        // Gateway has optical + acoustic receivers over 2 s -> > 0.30 J with RX.
-        if (!(gatewayConsumed > 0.30))
-            throw cRuntimeError("Expected positive optical+acoustic energy consumption at gateway, got %.6f J", gatewayConsumed);
-        // Vessel has TER transmitter (0.50 W idle) + 3 active TER receivers (0.50 W each) + 1 sleeping TER receiver (0.05 W)
-        // + SAT transmitter (0.40 W idle) + SAT receiver (0.40 W idle) over 2 s -> ~5.70 J.
-        if (!(vesselConsumed > 5.0))
-            throw cRuntimeError("Expected positive VDES TER/SAT energy consumption at vessel, got %.6f J", vesselConsumed);
-
+        // One terrestrial receiver sleeps throughout the two-second observation.
+        checkRadio(".vessel.terRadio.transmitter", 0.50 * 2);
+        checkRadio(".vessel.terRadio.receiver[0]", 0.50 * 2);
+        checkRadio(".vessel.terRadio.receiver[1]", 0.50 * 2);
+        checkRadio(".vessel.terRadio.receiver[2]", 0.05 * 2);
+        checkRadio(".vessel.terRadio.receiver[3]", 0.50 * 2);
+        checkRadio(".vessel.satRadio.transmitter", 0.40 * 2);
+        checkRadio(".vessel.satRadio.receiver", 0.40 * 2);
+        checkStorage("vessel", (4 * 0.50 + 0.05 + 2 * 0.40) * 2);
         EV << "Hybrid maritime energy verified\n";
     }
 };
@@ -87,6 +141,7 @@ seed-set = 0
 **.wlan[0].sensitivity = 10uW
 **.wlan[1].typename = "AcousticInterface"
 **.wlan[1].bitrate = 10kbps
+**.wlan[1].radio.transmitter.preambleDuration = 0.1s
 **.wlan[1].radio.radioMediumModule = "acousticMedium"
 **.wlan[1].radio.receiver.analogModel.defaultSensitivity = -130dBm
 *.acousticMedium.mediumLimitCache.maxTransmissionDuration = 1s

@@ -33,7 +33,7 @@ class AcousticDopplerTestDriver : public cSimpleModule
 {
     static void checkClose(double got, double expected, double tol, const char *label)
     {
-        if (std::abs(got - expected) > tol)
+        if (!std::isfinite(got) || std::abs(got - expected) > tol)
             throw cRuntimeError("%s: got %.9f, expected %.9f", label, got, expected);
     }
 

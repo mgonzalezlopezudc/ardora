@@ -28,6 +28,7 @@ for override, expected in cases:
 #include "ardora/mobility/single/ExternalSegmentMobility.h"
 
 #include <limits>
+#include <string_view>
 
 using namespace inet;
 
@@ -37,12 +38,14 @@ class Probe : public cSimpleModule
     cMessage *sample = nullptr;
 
     template<typename Operation>
-    void expectError(Operation operation)
+    void expectError(const char *reason, Operation operation)
     {
         try {
             operation();
         }
-        catch (const cRuntimeError&) {
+        catch (const cRuntimeError& error) {
+            if (std::string_view(error.what()).find(reason) == std::string_view::npos)
+                throw;
             return;
         }
         throw cRuntimeError("Expected external segment rejection");
@@ -58,21 +61,35 @@ class Probe : public cSimpleModule
     void handleMessage(cMessage *msg) override
     {
         if (simTime() == SimTime(0.5)) {
-            expectError([&] { mobility->prepareSegment(Coord::ZERO, 0, SimTime(1)); });
-            expectError([&] { mobility->getBoundaryState(); });
+            expectError("Invalid duration or boundary",
+                    [&] { mobility->prepareSegment(Coord::ZERO, 0, SimTime(1)); });
+            expectError("snapshot requires a segment boundary",
+                    [&] { mobility->getBoundaryState(); });
+            scheduleAt(SimTime(0.75), msg);
+        }
+        else if (simTime() == SimTime(0.75)) {
+            if (mobility->getCurrentPosition() != Coord(0.75, 0, 0))
+                throw cRuntimeError("Premature move changed the active segment");
             scheduleAt(SimTime(1), msg);
         }
         else if (simTime() == SimTime(1)) {
-            expectError([&] { mobility->prepareSegment(Coord::ZERO, 0, SIMTIME_ZERO); });
-            expectError([&] { mobility->prepareSegment(Coord::ZERO, 0, SimTime(-1)); });
-            expectError([&] { mobility->prepareSegment(Coord::ZERO, std::numeric_limits<double>::infinity(), SimTime(1)); });
-            expectError([&] { mobility->prepareSegment(Coord(3, 0, 0), 0, SimTime(1)); });
-            expectError([&] { mobility->prepareSegment(Coord(1, 0, 0), 0, SimTime(3)); });
-            ASSERT(mobility->getBoundaryState().position == Coord(1, 0, 0));
+            expectError("Invalid duration or boundary",
+                    [&] { mobility->prepareSegment(Coord::ZERO, 0, SIMTIME_ZERO); });
+            expectError("Invalid duration or boundary",
+                    [&] { mobility->prepareSegment(Coord::ZERO, 0, SimTime(-1)); });
+            expectError("Invalid external segment velocity or orientation",
+                    [&] { mobility->prepareSegment(Coord::ZERO, std::numeric_limits<double>::infinity(), SimTime(1)); });
+            expectError("Invalid external segment velocity or orientation",
+                    [&] { mobility->prepareSegment(Coord(3, 0, 0), 0, SimTime(1)); });
+            expectError("outside its finite mobility constraints",
+                    [&] { mobility->prepareSegment(Coord(1, 0, 0), 0, SimTime(3)); });
+            if (mobility->getBoundaryState().position != Coord(1, 0, 0))
+                throw cRuntimeError("Rejected move changed the boundary position");
             scheduleAt(SimTime(1.5), msg);
         }
         else {
-            expectError([&] { mobility->getCurrentPosition(); });
+            expectError("outside the installed external motion segment",
+                    [&] { mobility->getCurrentPosition(); });
             EV << "External segment rejections passed\n";
             endSimulation();
         }

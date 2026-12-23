@@ -1,6 +1,51 @@
 %description:
-Check a DBR observation through local UDP without a bundle agent or VDE radio.
-At the exact expiry tick, the gateway must discard the queued observation.
+Check two DBR observations through local UDP without a bundle agent or VDE radio.
+At the exact expiry tick, the gateway must discard only the expired observation.
+
+%file: observer.cc
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+using namespace inet;
+
+class UdpObservationProbe : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int admitted = 0;
+    int delivered = 0;
+
+    void initialize() override
+    {
+        auto buoy = getParentModule()->getSubmodule("buoy");
+        buoy->getSubmodule("app", 2)->subscribe("packetReceived", this);
+        buoy->getSubmodule("app", 3)->subscribe("packetReceived", this);
+    }
+
+    void receiveSignal(cComponent *component, simsignal_t, cObject *object, cObject *) override
+    {
+        const bool admission = check_and_cast<cModule *>(component)->getIndex() == 2;
+        // Both arrive before service. At 2 s only sequence zero has reached the 1 s lifetime.
+        const bool shortLifetime = par("age").intValue() == 1;
+        const int sequence = admission ? admitted++ : delivered++ + (shortLifetime ? 1 : 0);
+        const uint32_t createdNs = sequence == 0 ? 1000000000 : 1500000000;
+        // Version 1, source 42, sequence, creation time in ns, length and payload.
+        const std::vector<uint8_t> expected{
+            1, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, uint8_t(sequence),
+            0, 0, 0, 0, uint8_t(createdNs >> 24), uint8_t(createdNs >> 16),
+            uint8_t(createdNs >> 8), uint8_t(createdNs), 0, 5, 'w', 'a', 't', 'e', 'r'};
+        if (check_and_cast<const Packet *>(object)->peekDataAsBytes()->getBytes() != expected ||
+            (admission ? simTime() >= SimTime(2) : simTime() < SimTime(2)))
+            throw cRuntimeError("Wrong observation or service time at %s for sequence %d", component->getFullPath().c_str(), sequence);
+    }
+
+    void finish() override
+    {
+        if (admitted != 2 || delivered != (par("age").intValue() == 1 ? 1 : 2))
+            throw cRuntimeError("Unexpected admissions or UDP deliveries");
+    }
+};
+Define_Module(UdpObservationProbe);
 
 %file: fixture.ned
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
@@ -15,6 +60,13 @@ module MarineDbrUdpBuoy extends StandardHost
         app[0].observationOut --> app[1].observationIn;
 }
 
+simple UdpObservationProbe
+{
+    parameters:
+        int age;
+        @class(::UdpObservationProbe);
+}
+
 network MarineDbrUdpFixture
 {
     submodules:
@@ -22,6 +74,7 @@ network MarineDbrUdpFixture
         acousticMedium: AcousticRadioMedium;
         source: StandardHost;
         buoy: MarineDbrUdpBuoy;
+        probe: UdpObservationProbe;
 }
 
 %inifile: omnetpp.ini
@@ -32,6 +85,7 @@ simtime-resolution = ns
 output-scalar-file = "case-${age=1,2}.sca"
 *.configurator.addDefaultRoutes = false
 *.configurator.addStaticRoutes = false
+*.probe.age = ${age}
 *.source.numApps = 1
 *.*.numWlanInterfaces = 1
 *.*.mobility.typename = "StationaryMobility"
@@ -45,7 +99,8 @@ output-scalar-file = "case-${age=1,2}.sca"
 *.source.app[0].depth = 120m
 *.source.app[0].initialHopBudget = 1
 *.source.app[0].payload = "water"
-*.source.app[0].recordCount = 1
+*.source.app[0].recordCount = 2
+*.source.app[0].sendInterval = 0.5s
 *.source.app[0].startTime = 1s
 *.buoy.app[0].typename = "UnderwaterDbr"
 *.buoy.app[0].originId = 43
@@ -79,31 +134,31 @@ output-scalar-file = "case-${age=1,2}.sca"
 %extraargs: -r 0..1
 
 %contains: case-1.sca
-scalar MarineDbrUdpFixture.buoy.app[1] handedOff 1
+scalar MarineDbrUdpFixture.buoy.app[1] handedOff 2
 
 %contains: case-1.sca
-scalar MarineDbrUdpFixture.buoy.app[2] accepted 1
+scalar MarineDbrUdpFixture.buoy.app[2] accepted 2
 
 %contains: case-1.sca
 scalar MarineDbrUdpFixture.buoy.app[2] expiredInQueue 1
 
 %contains: case-1.sca
-scalar MarineDbrUdpFixture.buoy.app[2] submitted 0
-
-%contains: case-1.sca
-scalar MarineDbrUdpFixture.buoy.app[3] unique 0
-
-%contains: case-2.sca
-scalar MarineDbrUdpFixture.buoy.app[1] handedOff 1
-
-%contains: case-2.sca
-scalar MarineDbrUdpFixture.buoy.app[2] accepted 1
-
-%contains: case-2.sca
 scalar MarineDbrUdpFixture.buoy.app[2] submitted 1
 
-%contains: case-2.sca
+%contains: case-1.sca
 scalar MarineDbrUdpFixture.buoy.app[3] unique 1
 
 %contains: case-2.sca
-scalar MarineDbrUdpFixture.buoy.app[3] uniquePayloadBytes 5
+scalar MarineDbrUdpFixture.buoy.app[1] handedOff 2
+
+%contains: case-2.sca
+scalar MarineDbrUdpFixture.buoy.app[2] accepted 2
+
+%contains: case-2.sca
+scalar MarineDbrUdpFixture.buoy.app[2] submitted 2
+
+%contains: case-2.sca
+scalar MarineDbrUdpFixture.buoy.app[3] unique 2
+
+%contains: case-2.sca
+scalar MarineDbrUdpFixture.buoy.app[3] uniquePayloadBytes 10

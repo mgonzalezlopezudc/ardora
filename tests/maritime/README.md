@@ -25,7 +25,7 @@ The runner prints the new output directory. Set `--output /path/to/new-directory
 
 Build the selected release or debug library using the [build instructions](../../README.md#build-and-run-on-linux). Run the tutorial, navigation and cooperation commands independently or in a single invocation with an output directory. The study INIs and standalone checker commands are linked in the study reports. The [metric definitions](research.md) explain aggregate results and limitations. Missing NED types generally indicate missing features or a mismatched library; verify the feature state and mode before repeating a failed initialization. Configuration errors appear in each simulation log, and membership or checker failures in the campaign or checker logs. A missing study or failed check leaves its suite summary incomplete.
 
-Use Python 3.11 or later and the Linux shared-library build with the maritime, routing, VDES, bundles, optical, and OSG features. Use `--mode debug` for direct debug simulations and native tests. Build the matching library before each run and keep it unchanged throughout the suite. Some existing Python tests explicitly use the release or debug library regardless of this flag.
+Use Python 3.11 or later and the Linux shared-library build with the maritime, routing, VDES, bundles, optical, and OSG features. Invocations that include `native`, including `all`, default to debug so that OMNeT++ evaluates `ASSERT`. Other selections default to release. Use `--mode debug` or `--mode release` to choose one mode for the whole invocation. Build the matching library before each run and keep it unchanged throughout the suite. Some existing Python tests explicitly use the release or debug library regardless of this flag.
 
 ## Select checks
 

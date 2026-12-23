@@ -1,6 +1,6 @@
 %description:
 Verify OceanCurrentMobility depth-stratified exponential current shear, deep background flow,
-and tidal oscillation combined with commanded AUV propulsion.
+and commanded AUV propulsion at two fixed depths.
 
 %file: test.ned
 import ardora.mobility.single.OceanCurrentMobility;
@@ -60,6 +60,15 @@ class OceanCurrentTestDriver : public cSimpleModule
 {
     cMessage *timer = new cMessage("check");
 
+    static void checkPosition(const Coord& actual, const Coord& expected)
+    {
+        if (!std::isfinite(actual.x) || !std::isfinite(actual.y) || !std::isfinite(actual.z) ||
+            std::abs(actual.x - expected.x) > 1e-3 || std::abs(actual.y - expected.y) > 1e-3 ||
+            std::abs(actual.z - expected.z) > 1e-3)
+            throw cRuntimeError("Unexpected AUV position (%.4f, %.4f, %.4f) vs (%.4f, %.4f, %.4f)",
+                    actual.x, actual.y, actual.z, expected.x, expected.y, expected.z);
+    }
+
     void initialize() override
     {
         scheduleAt(SimTime(10, SIMTIME_S), timer);
@@ -74,16 +83,13 @@ class OceanCurrentTestDriver : public cSimpleModule
         const Coord pDeep = deep->getCurrentPosition();
 
         // At depth 0: vx = 1.0 + 0.5 + 0.1 = 1.6 m/s -> x(10s) = 16.0 m, vy = 0.2 -> y(10s) = 2.0 m
-        if (std::abs(pShallow.x - 16.0) > 1e-3 || std::abs(pShallow.y - 2.0) > 1e-3)
-            throw cRuntimeError("Unexpected shallow AUV position (%.4f, %.4f)", pShallow.x, pShallow.y);
+        checkPosition(pShallow, Coord(16, 2, 0));
 
         // At depth 100 m (2 e-folding depths): decay = exp(-2) = 0.135335...
         double decay = std::exp(-2.0);
         double expDeepX = (1.0 + 0.5 * decay + 0.1) * 10.0;
         double expDeepY = (0.2 * decay) * 10.0;
-        if (std::abs(pDeep.x - expDeepX) > 1e-3 || std::abs(pDeep.y - expDeepY) > 1e-3)
-            throw cRuntimeError("Unexpected deep AUV position (%.4f, %.4f) vs (%.4f, %.4f)",
-                    pDeep.x, pDeep.y, expDeepX, expDeepY);
+        checkPosition(pDeep, Coord(expDeepX, expDeepY, -100));
 
         EV << "OceanCurrentMobility test passed\n";
     }

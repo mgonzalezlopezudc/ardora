@@ -3,7 +3,8 @@
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 source "$root/setenv"
-mode=${MODE:-release}
+# Native fixtures rely on OMNeT++ ASSERT, which release builds omit.
+mode=${MODE:-debug}
 if (( !$# )); then echo "Usage: tests/run-test FILE.test ..." >&2; exit 2; fi
 for file in "$@"; do (
     cd "$(dirname "$file")"

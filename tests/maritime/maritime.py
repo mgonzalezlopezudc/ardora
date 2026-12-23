@@ -590,7 +590,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="+", choices=["all", "select", *SUITES, *STUDIES])
     parser.add_argument("--jobs", type=int, default=1, help="parallel simulations per study campaign")
-    parser.add_argument("--mode", choices=["debug", "release"], default="release")
+    parser.add_argument("--mode", choices=["debug", "release"],
+                        help="defaults to debug for suites including native tests, otherwise release")
     parser.add_argument("--output", type=Path, help="new directory, defaults to a fresh temporary directory")
     parser.add_argument("--sizes", type=int, nargs="+", default=[4, 8, 16])
     parser.add_argument("--pairs", type=int, default=5)
@@ -605,6 +606,8 @@ def main():
             or set(args.suites) >= {"native", "select"}):
         parser.error("choose distinct suites, use all alone and select separately from native")
     suites = SUITES if args.suites == ["all"] else args.suites
+    if args.mode is None:
+        args.mode = "debug" if "native" in suites else "release"
     if Path(os.environ.get("ARDORA_ROOT", "")).resolve() != ROOT or not os.environ.get("ARDORA_ROOT"):
         parser.error("source the OMNeT++, INET and ARDORA setenv scripts")
     if args.output:

@@ -4,7 +4,11 @@ case 0 over AcousticFamaInterface (allowBroadcast = true) and case 1 over
 AcousticToneAccessInterface (T-Lohi with pilot bank).
 
 %file: observer.cc
+#include <algorithm>
+#include <iostream>
 #include "inet/common/Simsignals.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
 
 using namespace inet;
 
@@ -21,8 +25,15 @@ class DbrReservationMacObserver : public cSimpleModule, public cListener
         net->getSubmodule("sink")->getSubmodule("app", 0)->subscribe(packetReceivedSignal, this);
     }
 
-    void receiveSignal(cComponent *, simsignal_t signal, cObject *, cObject *) override
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override
     {
+        const auto bytes = check_and_cast<const Packet *>(object)->peekDataAsBytes()->getBytes();
+        // Origin 42 and sequence zero occupy bytes 4–15. Depth and budget can change in transit.
+        const std::vector<uint8_t> identity{0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0};
+        const std::vector<uint8_t> body{0, 5, 'w', 'a', 't', 'e', 'r'};
+        if (bytes.size() != 35 || !std::equal(identity.begin(), identity.end(), bytes.begin() + 4) ||
+            !std::equal(body.begin(), body.end(), bytes.begin() + 28))
+            throw cRuntimeError("Wrong DBR identity or payload at %s", signal == packetSentSignal ? "relay" : "sink");
         if (signal == packetSentSignal)
             relaySent++;
         else if (signal == packetReceivedSignal)
@@ -33,7 +44,7 @@ class DbrReservationMacObserver : public cSimpleModule, public cListener
     {
         if (relaySent != 1 || sinkReceived != 1)
             throw cRuntimeError("Expected 1 relay forward and 1 sink delivery, got relay=%d sink=%d", relaySent, sinkReceived);
-        EV << "DBR over reservation MAC case " << par("scenario").intValue() << " passed\n";
+        std::cout << "DBR over reservation MAC case " << par("scenario").intValue() << " passed\n";
     }
 };
 Define_Module(DbrReservationMacObserver);
@@ -157,3 +168,15 @@ seed-set = 0
 
 %contains: stdout
 DBR over reservation MAC case 0 passed
+
+%postrun-command: python3 check-tone.py
+
+%file: check-tone.py
+import subprocess
+
+result = subprocess.run(
+    ["ardora", "-u", "Cmdenv", "-n", ".", "-l", "../probe",
+     "-c", "TLohiBroadcast", "-r", "0", "omnetpp.ini", "_defaults.ini"],
+    text=True, capture_output=True, timeout=30)
+if result.returncode or "DBR over reservation MAC case 1 passed" not in result.stdout:
+    raise RuntimeError(f"T-Lohi broadcast failed\n{result.stdout}\n{result.stderr}")

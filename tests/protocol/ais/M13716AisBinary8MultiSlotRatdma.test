@@ -143,6 +143,8 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
             return;
         if (variant() >= 3 && variant() <= 5)
             scheduleAt(SimTime(132) + duration(std::vector<uint8_t>(40)) + SimTime::fromRaw(variant() - 4), timer);
+        else if (variant() == 10)
+            scheduleAt(SimTime(131940, SIMTIME_MS), timer);
         else if (variant() == 6)
             scheduleAt(SimTime(132026600, SIMTIME_US), timer);
         else if (allowanceCase())
@@ -240,7 +242,10 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
             }
             else if (variant() == 10) {
                 AIS_CHECK(oppositeReservationSeen);
-                AIS_CHECK(!candidates.count(4951) && candidates.count(4955));
+                // Two occupied slots and a one-slot switching guard on each side of B:4953.
+                AIS_CHECK(observation->span == 2 && candidates.count(4950) && candidates.count(4955));
+                for (int start = 4951; start <= 4954; ++start)
+                    AIS_CHECK(!candidates.count(start));
                 AIS_CHECK(aisBitTime(4951 * AIS_BITS_PER_SLOT) + duration(pendingData) < aisBitTime(4953 * AIS_BITS_PER_SLOT));
             }
             else if (variant() == 13 || variant() == 14 || (allowanceCase() && phase == 2))
@@ -385,6 +390,10 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
         for (size_t i = 0; i < sent.size(); ++i) {
             const auto& rf = capture->bursts[i];
             const auto& tx = sent[i];
+            if (variant() == 10) {
+                const auto start = std::llround(rf.start.dbl() * 37.5);
+                AIS_CHECK(rf.frequency == 161975000 && (start <= 4950 || start >= 4955));
+            }
             AIS_CHECK(rf.frequency == tx.frequency && rf.encodedBits == tx.bits && rf.data == tx.data);
             AIS_CHECK(rf.start >= tx.start && rf.start - tx.start < SimTime(10, SIMTIME_US));
             AIS_CHECK(std::abs((rf.end - rf.start - duration(tx.data)).raw()) <= 1);

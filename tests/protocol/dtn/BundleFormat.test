@@ -27,7 +27,7 @@ std::vector<uint8_t> fromHex(std::string_view hex)
     return bytes;
 }
 
-std::vector<uint8_t> expectedWire(int scenario, bool afterForwarding = false)
+std::vector<uint8_t> expectedWire(int scenario, bool afterForwarding = false, int attempt = 0)
 {
     if (scenario >= 14) {
         const auto plainPrimary = "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542";
@@ -93,7 +93,9 @@ std::vector<uint8_t> expectedWire(int scenario, bool afterForwarding = false)
                        hop + "860101000241aa446c831d64ff");
     }
     if (scenario == 5) {
-        const auto age = afterForwarding ? "8607020002431901f344e9d5a551" : "86070200024100446bf35568";
+        // Independent CRC-32C vectors for 250 ms on ingress and 749/849 ms on egress.
+        const auto age = !afterForwarding ? "86070200024218fa4437a021e5" :
+            attempt == 0 ? "8607020002431902ed4498a36f9c" : "860702000243190351447ba3fd59";
         return fromHex(std::string("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008200001907d044827c09e1") +
                        age + "860101000241aa446c831d64ff");
     }
@@ -174,6 +176,7 @@ class BundleFormatProbe : public cSimpleModule, public cListener
     int role = 0;
     int scenario = 0;
     int arrivals = 0;
+    simtime_t ingress;
     int submissions = 0;
     int deliveries = 0;
 
@@ -232,15 +235,21 @@ class BundleFormatProbe : public cSimpleModule, public cListener
         const auto packet = check_and_cast<Packet *>(object);
         const auto bytes = packet->peekDataAsBytes()->getBytes();
         if (id == cComponent::registerSignal("bundleSubmitted")) {
-            const auto time = (scenario == 6 || scenario == 15) && submissions == 1 ?
+            const auto time = (scenario == 5 || scenario == 6 || scenario == 15) && submissions == 1 ?
                 SimTime(800, SIMTIME_MS) : SimTime(700, SIMTIME_MS);
             if (role != 1 || simTime() != time)
                 throw cRuntimeError("Unexpected submission time");
-            if (bytes != expectedWire(scenario, true))
+            if (scenario == 5 && (arrivals != 1 || simTime().inUnit(SIMTIME_MS) - ingress.inUnit(SIMTIME_MS) != 499 + 100 * submissions))
+                throw cRuntimeError("Unexpected age-block residence from %s", ingress.str().c_str());
+            if (bytes != expectedWire(scenario, true, submissions))
                 throw cRuntimeError("Forwarding altered the original wire encoding");
             ++submissions;
         }
         else {
+            if (scenario == 5) {
+                ++arrivals;
+                ingress = simTime();
+            }
             if (scenario >= 21) {
                 ++arrivals;
                 if (bytes != expectedWire(scenario) || arrivals != 1)
@@ -259,7 +268,7 @@ class BundleFormatProbe : public cSimpleModule, public cListener
             throw cRuntimeError("Private extension did not reach relay");
         const bool forwarded = scenario == 21 || scenario == 22 || scenario >= 25 ||
             (scenario < 17 && scenario != 7 && scenario != 8 && scenario != 10 && scenario != 12 && scenario != 13);
-        const int expectedSubmissions = role == 1 && forwarded ? (scenario == 6 || scenario == 15 ? 2 : 1) : 0;
+        const int expectedSubmissions = role == 1 && forwarded ? (scenario == 5 || scenario == 6 || scenario == 15 ? 2 : 1) : 0;
         if (submissions != expectedSubmissions || deliveries != (role == 2 && forwarded ? 1 : 0))
             throw cRuntimeError("Scenario %d role %d expected %d submissions, observed %d and %d deliveries",
                     scenario, role, expectedSubmissions, submissions, deliveries);
@@ -395,7 +404,7 @@ cmdenv-express-mode = false
 *.receiver.app[0].peers = ${case} >= 14 ? "relay%ppp1 9020 160" : (${case} >= 5 ? "relay%ppp1 9020 120" : "relay%ppp1 9020 93")
 *.relay.app[0].routes = ${case} == 4 ? "ipn:977000.100.1 1" : "dtn://sink/app 1"
 *.receiver.app[0].routes = ""
-*.relay.app[0].contacts = ${case} == 6 || ${case} == 15 ? "1 0.7 0.75 1 0.8 0.9" : "1 0.7 0.9"
+*.relay.app[0].contacts = ${case} == 5 || ${case} == 6 || ${case} == 15 ? "1 0.7 0.75 1 0.8 0.9" : "1 0.7 0.9"
 *.relay.app[0].cla.pacingSeconds = "0.1"
 *.receiver.app[0].contacts = ""
 *.relay.app[0].maxBundleBytes = ${case} == 3 ? 64B : (${case} == 10 || ${case} == 20 ? 74B : 65507B)

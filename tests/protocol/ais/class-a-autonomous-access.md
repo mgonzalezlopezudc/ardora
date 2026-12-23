@@ -23,6 +23,14 @@ Both now pass. The second channel uses the first nominal start plus one
 nominal increment. This comparison checks the geometry of the chosen
 slots. It cannot establish the probability of choosing each slot.
 
+After entry, the [migration fixture](M13716AisAutonomousReservationMigration.test)
+checks a change from two-second to ten-second reports. The old slots that
+remain in use and the new slots must fit one common schedule. Runs 4 and 5
+then restore the faster rate. Both expose [missed reservations](../../../audit/conformance-current/p1.md)
+in the following frame. For example, a keep flag in slot 15065 on channel A
+tells nearby ships to reserve slot 17315 on the same channel. Neither the
+ship nor the receiver recorded a report there.
+
 The [controlled selection fixture](M13716AisEntrySelection.test) checks
 the second radio start against the chosen nominal origin even when the
 first transmission falls on an edge. In the [range fixture](M13716AisSlotReuse.test),

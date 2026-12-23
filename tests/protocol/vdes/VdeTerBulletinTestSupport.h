@@ -139,11 +139,11 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
         });
     }
 
-    void submitAis()
+    void submitAis(bool ship = false)
     {
-        auto ais = check_and_cast<ais::AisMac *>(getParentModule()->getSubmodule("shore")->getSubmodule("aisMac"));
+        auto ais = check_and_cast<ais::AisMac *>(getParentModule()->getSubmodule(ship ? "ship" : "shore")->getSubmodule("aisMac"));
         auto message = makeShared<ais::AisBaseStationReport>();
-        message->setMmsi(244000001);
+        message->setMmsi(ship ? 244001001 : 244000001);
         message->setLatitude(31200000);
         message->setLongitude(2700000);
         sendDirect(new Packet("Competing AIS report", message), ais->gate("scriptedIn"));
@@ -247,7 +247,9 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
         else {
             if (variant == 1)
                 actions.emplace(relative.atSlot(12), [this]() { submitAis(); });
-            expect(4.9, variant == 0 ? 1 : -1, variant == 0);
+            if (variant == 2)
+                actions.emplace(relative.atSlot(20), [this]() { submitAis(true); });
+            expect(4.9, variant == 1 ? -1 : 1, variant != 1);
         }
         action = new cMessage("VDE-TER fixture action");
         scheduleAt(actions.begin()->first, action);
@@ -324,9 +326,15 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
             const auto asmBurst = std::find_if(bursts.begin(), bursts.end(), [](const Burst& burst) {
                 return burst.node == "ship" && burst.packet == "ASM broadcast";
             });
-            if (count("shore", "VDE-TER bulletin") != 4 - variant ||
-                count("shore", "AIS VHF burst") != variant ||
-                asmBurst == bursts.end() || asmBurst->start != relative.atSlot(20))
+            // The ship must first listen in slot 12. In the last run its own
+            // AIS transmission takes slot 20, leaving slot 25 for queued ASM.
+            if (variant == 2 && std::none_of(bursts.begin(), bursts.end(), [&](const Burst& burst) {
+                    return burst.node == "ship" && burst.packet == "AIS VHF burst" && burst.start == relative.atSlot(20);
+                }))
+                throw cRuntimeError("Missing local AIS competitor in slot 20");
+            if (count("shore", "VDE-TER bulletin") != (variant == 1 ? 3 : 4) ||
+                count("shore", "AIS VHF burst") != (variant == 1) || count("ship", "ASM broadcast") != 1 ||
+                asmBurst == bursts.end() || asmBurst->start != relative.atSlot(variant == 2 ? 25 : 20))
                 throw cRuntimeError("Equipment RF did not respect the bulletin and AIS intervals");
         }
         if (scenario == "authentication") {

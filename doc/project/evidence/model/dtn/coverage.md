@@ -12,8 +12,8 @@ Follow the [features](../../protocol/bpv7/features.md) to their source statement
 | BP-F-WIRE | BP-C-WIRE | [BundleEncoding_1](../../../../../tests/unit/BundleEncoding_1.test) | 0 | Primary field order, fragment extents, checksums and decoder dispositions. |
 | BP-F-WIRE | BP-C-WIRE | [BundleFormat](../../../../../tests/protocol/dtn/BundleFormat.test) | 21–26 | Private block handling, primary preservation and block numbering through relay edits. |
 | BP-F-IPN | BP-C-IPN | [BundleFormat](../../../../../tests/protocol/dtn/BundleFormat.test) | 4 | Equivalent endpoint encodings. |
-| BP-F-FORWARD | BP-C-FORWARD | [BundleFormat](../../../../../tests/protocol/dtn/BundleFormat.test) | 5–10 | Age, hop limits and encoded size. Lifetime equality remains separate. |
-| BP-F-FRAGMENTS | BP-C-FRAGMENTS | [BundleReassembly](../../../../../tests/protocol/dtn/BundleReassembly.test) | 0–13 | Isolated conflicts, refusals, CRC failures and byte-exact recovery. |
+| BP-F-FORWARD | BP-C-FORWARD | [BundleFormat](../../../../../tests/protocol/dtn/BundleFormat.test) | 5–10 | Nonzero age across two departures, hop limits and encoded size. Lifetime equality remains separate. |
+| BP-F-FRAGMENTS | BP-C-FRAGMENTS | [BundleReassembly](../../../../../tests/protocol/dtn/BundleReassembly.test) | 0–20 | Isolated conflicts, refusals, CRC failures, duplicate data around a gap, byte-exact recovery and lifetime boundaries for arrival and registration. |
 | BP-F-REPORT | BP-C-REPORT | [BundleEncoding_1](../../../../../tests/unit/BundleEncoding_1.test) | 0 | Status item combinations, optional timestamps and malformed inputs. |
 | BP-F-REPORT | BP-C-REPORT | [BundleDeliveryReport](../../../../../tests/protocol/dtn/BundleDeliveryReport.test) | 0–21 | Local and UDP reports, including paired reception and delivery requests with and without timestamps. |
 | BP-F-REPORT | BP-C-REPORT | [BundleReportDefaults](../../../../../tests/protocol/dtn/BundleReportDefaults.test) | 0–1 | UDP report requests with default and enabled policies. |

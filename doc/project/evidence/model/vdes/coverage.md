@@ -42,12 +42,13 @@ The wrapper ran from the available `opp_repl` source checkout with its Python de
 
 Follow the [features](../../protocol/vdes/features.md) to their source statements and the [checks](../../protocol/vdes/checks.md) to the expected observations. The rows identify selected cases by zero-based run number.
 
-On 2026-12-22, all five fixtures listed for VDES-C-PRIORITY, VDES-C-SHIP and VDES-C-SHARING passed through `tests/run-test` in both debug and release mode with ARDORA `6882c219` and INET `fc85ff9`. The remaining rows identify test sources only. A passing fixture supports the observations in its row within the stated limits.
+On 2026-12-22, the five fixtures then listed for VDES-C-PRIORITY, VDES-C-SHIP and VDES-C-SHARING passed through `tests/run-test` in both debug and release mode with ARDORA `6882c219` and INET `fc85ff9`. The remaining rows identify test sources only. A passing fixture supports the observations in its row within the stated limits.
 
 | Feature | Check | Fixture | Runs | Evidence boundary |
 | --- | --- | --- | --- | --- |
 | VDES-F-PRIORITY | VDES-C-PRIORITY | [M20922VdesAisAsmPriority](../../../../../tests/protocol/vdes/M20922VdesAisAsmPriority.test) | 0–2 | AIS versus ASM, including reversed arrival order. |
 | VDES-F-PRIORITY | VDES-C-PRIORITY | [M20922VdeTerPriority](../../../../../tests/protocol/vdes/M20922VdeTerPriority.test) | 0 | AIS, designated ASM and eventual terrestrial access. |
+| VDES-F-PRIORITY | VDES-C-PRIORITY | [M20922VdeTerServiceArea](../../../../../tests/protocol/vdes/M20922VdeTerServiceArea.test) | 1–3 | Queued ASM defers for bulletin reception and for a local AIS transmission before using the next free slot. |
 | VDES-F-SHIP | VDES-C-SHIP | [M20922VdeSatPriority](../../../../../tests/protocol/vdes/M20922VdeSatPriority.test) | 0 | AIS, ASM and TER commitments defer satellite access to slot 2895. Simultaneous four-way arbitration remains open. |
 | VDES-F-FRAME | VDES-C-FRAME | [M20922AsmFrameEncoding](../../../../../tests/protocol/vdes/M20922AsmFrameEncoding.test) | 0 | Message 2 and error controls. Message 0 needs separate evidence. |
 | VDES-F-TIMING | VDES-C-TIMING | [M20922AsmPhyTiming](../../../../../tests/protocol/vdes/M20922AsmPhyTiming.test) | 0 | Duration, capacity and minute rollover. Candidate exclusions remain open here. |
@@ -58,13 +59,13 @@ On 2026-12-22, all five fixtures listed for VDES-C-PRIORITY, VDES-C-SHIP and VDE
 | VDES-F-TER | VDES-C-TER | [M20922VdeTerPhyTiming](../../../../../tests/protocol/vdes/M20922VdeTerPhyTiming.test) | 0 | Link IDs 11 and 17. |
 | VDES-F-TER | VDES-C-TER | [M20922VdeTerTbbChannels](../../../../../tests/protocol/vdes/M20922VdeTerTbbChannels.test) | 0–1 | Bulletin acquisition on 1024 and 2024 followed by mobile access. Four named controls check channel bandwidth and message compatibility with Link IDs 11 and 17. |
 | VDES-F-TER | VDES-C-TER | [M20922VdeTerContinuation](../../../../../tests/protocol/vdes/M20922VdeTerContinuation.test) | 0–6 | Full-frame boundary in both directions, contention and scripted and actual EDN 3 under exhaustion. |
-| VDES-F-TER | VDES-C-TER | [M20922VdeTerAckLoss](../../../../../tests/protocol/vdes/M20922VdeTerAckLoss.test) | 0–4 | Loss and history recovery. |
+| VDES-F-TER | VDES-C-TER | [M20922VdeTerAckLoss](../../../../../tests/protocol/vdes/M20922VdeTerAckLoss.test) | 0–6 | Consecutive fragment losses, three generations of feedback and exact timeout after three missing acknowledgments. |
 | VDES-F-SAT | VDES-C-SAT | [M20922VdeSatUplinkSession](../../../../../tests/protocol/vdes/M20922VdeSatUplinkSession.test) | 0–2 | Assigned unsigned uplink only. |
 | VDES-F-SAT | VDES-C-SAT | [M20922VdeSatInterference](../../../../../tests/protocol/vdes/M20922VdeSatInterference.test) | 0–3 | Decoded bulletin starts at controlled offsets and powers. Multi-signal waveform detection is outside the profile. |
 | VDES-F-SAT | VDES-C-SAT | [M20922VdeSatShortDownlink](../../../../../tests/protocol/vdes/M20922VdeSatShortDownlink.test) | 0–4 | Reply or timeout before the second short transmission, with distinct deliveries. |
 | VDES-F-SAT | VDES-C-SAT | [M20922VdeSatDownlinkAckHistory](../../../../../tests/protocol/vdes/M20922VdeSatDownlinkAckHistory.test) | 0–6 | Message 29 mask order, recovery of one or two missing fragments and per-fragment retry limits on LC 3. |
 | VDES-F-SAT | VDES-C-SAT | [M20922VdeSatDownlinkAckLimit](../../../../../tests/protocol/vdes/M20922VdeSatDownlinkAckLimit.test) | 0–4 | Six-fragment downlink with consecutive and separated ACK losses, limits of two and three, and exact stop deadlines. |
-| VDES-F-SAT | VDES-C-SAT | [M20922VdeSatUplinkAckHistory](../../../../../tests/protocol/vdes/M20922VdeSatUplinkAckHistory.test) | 0–4 | Two concurrent uplinks, 30 and 90 positions per subframe, full message 13 masks and fragment retry limits. |
+| VDES-F-SAT | VDES-C-SAT | [M20922VdeSatUplinkAckHistory](../../../../../tests/protocol/vdes/M20922VdeSatUplinkAckHistory.test) | 0–5 | Two concurrent uplinks, 30 and 90 positions per subframe, full message 13 masks across rollover and fragment retry limits. |
 | VDES-F-SAT | VDES-C-SAT | [M20922VdeSatUplinkAckRollover](../../../../../tests/protocol/vdes/M20922VdeSatUplinkAckRollover.test) | 0–4 | Recovery after 200 allocated bursts. Native seven-subframe and scripted 6-, 12- and 13-subframe renewals, all retry payloads and timeout deadlines. |
 | VDES-F-SHARING | VDES-C-SHARING | [M20922VdesTerSatelliteSharing](../../../../../tests/protocol/vdes/M20922VdesTerSatelliteSharing.test) | 0 | Outside coverage, pair C delivery with autonomous terrestrial RF. |
-| VDES-F-SHARING | VDES-C-SHARING | [M20922VdesSharedMode28](../../../../../tests/protocol/vdes/M20922VdesSharedMode28.test) | 0–4 | The first shared acknowledgment starts before 137 s in runs 0 and 4. Terrestrial protection delays its transmission until after 137 s in runs 1–3. Shore operator coordination remains separate. |
+| VDES-F-SHARING | VDES-C-SHARING | [M20922VdesSharedMode28](../../../../../tests/protocol/vdes/M20922VdesSharedMode28.test) | 0–4 | The first shared acknowledgment starts in slot 5105 in runs 0 and 4. Terrestrial protection delays its transmission until after 137 s in runs 1–3. Shore operator coordination remains separate. |

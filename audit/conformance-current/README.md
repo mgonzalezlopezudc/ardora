@@ -1,5 +1,7 @@
 # ARDORA conformance verification
 
+The [high-priority follow-up](p1.md) found missed Class A reservations when a ship returns to high speed. The entry results below cover the earlier revision.
+
 **The Class A entry discrepancy is resolved.** Runs 3 and 9 now satisfy
 the same two-channel check that exposed the failure. Both reporting rates
 also passed an extended sweep of seeds 0–31 in debug and release.

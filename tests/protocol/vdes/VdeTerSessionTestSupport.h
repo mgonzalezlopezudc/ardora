@@ -106,6 +106,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
     VdeTerSessionResponseChannel *responseLoss = nullptr;
     std::map<int64_t, uint16_t> oldestFeedback;
     std::vector<int64_t> firstFragmentFrames;
+    std::map<int64_t, std::vector<unsigned>> ackRows;
     int64_t lostFrame = -1;
     int interferenceCount = 0;
     size_t initialLength = 0;
@@ -379,7 +380,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             if (scenario == "downlink")
                 channel->configure(firstVessel, 0, 1, 90);
             else
-                channel->configure(firstVessel, variant == 4 ? 1 : 0, variant == 3 ? 3 : variant == 5 ? 2 : 1);
+                channel->configure(firstVessel, variant == 4 ? 1 : 0, variant == 3 ? 3 : variant >= 5 ? 2 : 1);
             source->connectTo(destination, channel);
         }
         if (scenario == "shipBroadcast" && variant == 1) {
@@ -401,7 +402,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         if (scenario == "continuation")
             initialLength = variant == 0 || variant == 2 ? 3006 : 3007;
         else if (scenario == "ack" && variant > 0)
-            initialLength = variant == 3 ? 24000 : variant == 5 ? 12000 : 5000;
+            initialLength = variant == 3 ? 24000 : variant >= 5 ? 12000 : 5000;
         else if (scenario == "downlink")
             initialLength = variant == 0 ? 5000 : 800;
         else if (scenario == "shoreBroadcast" || scenario == "shipBroadcast")
@@ -521,7 +522,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             if (scenario == "concurrency")
                 submit(1, initialLength + 1, 23);
             if (scenario == "ack" || scenario == "lifecycle")
-                scheduleAt(SimTime(scenario == "lifecycle" ? 126 : variant == 5 ? 100 : 75), action);
+                scheduleAt(SimTime(scenario == "lifecycle" ? 126 : variant >= 5 ? 100 : 75), action);
         }
         else if (scenario == "continuation" && (variant == 5 || variant == 6))
             submit(1, 700, 41);
@@ -649,9 +650,16 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     jam(frame);
                 if (scenario == "shipBroadcast" && variant == 2 && !interferenceCount)
                     jam(frame);
-                if (scenario == "ack" && variant == 5 && simTime() < SimTime(100) && fragment->getFragmentNumber() == 0)
+                if (scenario == "ack" && (variant == 3 || variant >= 5)) {
+                    auto& row = ackRows[frame];
+                    require(position == row.size() + 1, "Nonconsecutive fragment position");
+                    row.push_back(fragment->getFragmentNumber());
+                }
+                if (scenario == "ack" && variant == 6 && frame == lostFrame + 1 && position == 2 && interferenceCount == 1)
+                    jam(frame);
+                if (scenario == "ack" && variant >= 5 && simTime() < SimTime(100) && fragment->getFragmentNumber() == 0)
                     firstFragmentFrames.push_back(frame);
-                if (scenario == "ack" && (variant == 2 || variant == 5) && !interferenceCount)
+                if (scenario == "ack" && (variant == 2 || variant >= 5) && !interferenceCount)
                     jam(frame);
                 if (scenario == "loss" && ((variant == 4 && (lostFrame < 0 || frame == lostFrame)) ||
                     (variant == 3 && fragment->getFragmentNumber() == 0) ||
@@ -668,7 +676,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 const auto peer = (downlink || (scenario == "relay" && ack->getDestinationId() == controller)) ?
                     ack->getSourceId() : ack->getDestinationId();
                 feedback[{peer, frame}] = ack->getNackMask(2);
-                if (scenario == "ack" && variant == 5 && peer == firstVessel)
+                if (scenario == "ack" && variant >= 5 && peer == firstVessel)
                     oldestFeedback[frame] = ack->getNackMask(0);
                 previousFeedback[{peer, frame}] = ack->getNackMask(1);
                 feedbackSlot[{peer, frame}] = clock.slotAt(tx->getStartTime());
@@ -860,14 +868,25 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     "The next actual ACK did not recover position zero from the older row");
                 verifyDelivery(firstVessel, initialLength, 17);
             }
-            else if (variant == 5) {
+            else if (variant >= 5) {
                 // M.2092-2 A4-4.9.3. Strip only the ACK from two compound responses.
                 const auto third = std::make_pair(firstVessel, lostFrame + 2);
-                require(responseLoss->pendingLosses() == 0 && interferenceCount == 1 &&
+                const unsigned secondMask = variant == 6 ? 2 : 0;
+                require(responseLoss->pendingLosses() == 0 && interferenceCount == (variant == 6 ? 2 : 1) &&
+                    feedback.at({firstVessel, lostFrame + 1}) == secondMask &&
                     feedback.at({firstVessel, lostFrame}) == 1 && previousFeedback.at({firstVessel, lostFrame + 1}) == 1,
-                    "Expected one missing first fragment and two stripped ACKs");
-                require(oldestFeedback.at(lostFrame + 2) == 1 && previousFeedback.at(third) == 0 && feedback.at(third) == 0,
-                    "Only mask 0 should carry the loss after two missed ACKs");
+                    "Unexpected consecutive losses or missing ACK suppression");
+                require(oldestFeedback.at(lostFrame + 2) == 1 && previousFeedback.at(third) == secondMask && feedback.at(third) == 0,
+                    "Losses did not advance through the three feedback masks");
+                if (variant == 6) {
+                    const auto missing = ackRows.at(lostFrame + 1).at(1);
+                    unsigned copies = 0;
+                    for (const auto& [frame, row] : ackRows)
+                        for (auto number : row)
+                            if (number == missing)
+                                require(++copies == 1 || frame == lostFrame + 3, "Second loss retried outside the next grant");
+                    require(copies == 2, "Expected exactly one retry of the second loss");
+                }
                 require(firstFragmentFrames.size() == 2 && firstFragmentFrames.front() == lostFrame &&
                     firstFragmentFrames.back() > lostFrame + 2,
                     "Expected exactly one retry of the oldest missing fragment after feedback");
@@ -883,6 +902,19 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             else {
                 require(results.at(1).first == VDE_NO_ACK && results.at(1).second == exact &&
                     counts.size() == (variant == 3 ? 4 : 2), "Missing ACK deadline or grant authorization was violated");
+                if (variant == 3) {
+                    require(responseLoss->pendingLosses() == 0 && ackRows.size() == 4, "Expected three missed ACKs and fresh data");
+                    unsigned next = 0;
+                    for (auto frame = lostFrame; frame < lostFrame + 3; ++frame) {
+                        const auto& row = ackRows.at(frame);
+                        require(row.size() == counts.at({firstVessel, frame}) && feedback.at({firstVessel, frame}) == 0,
+                            "Missing data or feedback before the ACK deadline");
+                        for (auto ordinal : row)
+                            require(ordinal == next++, "Skipped or retried data while awaiting feedback");
+                    }
+                    require(ackRows.rbegin()->first >= lostFrame + 3 && ackRows.rbegin()->second.front() == 0,
+                        "Fresh request did not restart numbering after timeout");
+                }
                 if (variant == 0)
                     verifyDelivery(firstVessel, initialLength, 17);
                 else

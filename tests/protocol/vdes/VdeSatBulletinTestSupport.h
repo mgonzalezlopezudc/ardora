@@ -913,6 +913,9 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 if (!outside) {
                     requireBulletin(!sharedAcks.empty() && (!blocked ? sharedAcks.front() < SimTime(137) :
                         sharedAcks.front() > SimTime(137)), "The shared DSCH admission did not match the terrestrial grant");
+                    if (!interference && !blocked)
+                        requireBulletin(sharedAcks.front() == VdesSlotClock().atSlot(5105),
+                            "Clear grant control missed the contested interval");
                     if (interference) {
                         const auto ack = std::find_if(uplinks.begin(), uplinks.end(), [](const auto& tx) { return tx.type == 29; });
                         requireBulletin(sharedData.size() == 2 && count(uplinks, 29) == 2 &&
@@ -1344,6 +1347,13 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 const auto decoded = decodeVdeSatFrame(uplinkMode, *packet);
                 requireBulletin(decoded != nullptr, "Invalid VDE-SAT mode-20 frame was transmitted");
                 uplinks.push_back({tx->getStartTime(), decoded->getMessageType(), decoded});
+                if (shared && scenario == "shared") {
+                    // Renewed and initial grants both protect this complete interval.
+                    const VdesSlotClock clock;
+                    const bool overlap = tx->getStartTime() < clock.atSlot(5110) && tx->getEndTime() > clock.atSlot(5105);
+                    if (overlap && variant >= 1 && variant <= 3)
+                        throw cRuntimeError("Shared uplink overlapped the terrestrial grant");
+                }
                 if (shared && uplinkMode == 21)
                     sharedData.push_back(tx->getStartTime());
                 if (shared && decoded->getMessageType() == 29) {
@@ -1457,15 +1467,26 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
 
     int uplinkRetries(int ship) const
     {
+        if (variant == 5)
+            return ship ? 2 : 3;
         constexpr std::array<int, 5> retries{0, 1, 2, 2, 3};
         return ship == 0 ? retries.at(variant) : variant == 0 ? 0 : 1;
+    }
+
+    UplinkProfile historyProfile(int ship) const
+    {
+        // After three LC 6 subframes only original positions 70..89 remain
+        // in the 200-bit history. Lose one of the retained positions.
+        if (variant == 5 && ship == 1)
+            return {6, 390, 90, 80, 72};
+        return uplinkProfiles[ship];
     }
 
     void setupUplinkHistory()
     {
         auto peer = check_and_cast<VdeSatSocketProbe *>(getParentModule()->getSubmodule("extra", 0)->getSubmodule("satApp"));
         at(slotStart(2880) - SimTime(1, SIMTIME_MS), [this] { shipApp->submitSegment(7, 170); });
-        at(slotStart(2885) - SimTime(1, SIMTIME_MS), [peer] { peer->submitSegment(7, 240, 73); });
+        at(slotStart(2885) - SimTime(1, SIMTIME_MS), [this, peer] { peer->submitSegment(7, variant == 5 ? 5800 : 240, 73); });
         at(SimTime(235), [this, peer] {
             verifyUplinkHistory();
             expectResults(*shipApp, {variant == 3 ? VDE_NO_ACK : VDE_SUCCESS});
@@ -1475,7 +1496,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 const auto delivery = std::find_if(satApp->segments.begin(), satApp->segments.end(),
                     [ship](const auto& segment) { return std::get<0>(segment) == shipId + ship; });
                 requireBulletin(delivery != satApp->segments.end(), "Missing uplink delivery");
-                expectSegmentBytes(*delivery, shipId + ship, 7, ship ? 240 : 170, ship ? 73 : 0);
+                expectSegmentBytes(*delivery, shipId + ship, 7, ship ? (variant == 5 ? 5800 : 240) : 170, ship ? 73 : 0);
             }
             EV_INFO << "Uplink ACK history passed\n";
         });
@@ -1503,8 +1524,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         if (message->getMessageType() == 31) {
             const auto frag = staticPtrCast<const VdeSatFragment>(message);
             const int ship = frag->getSourceId() == shipId ? 0 : 1;
-            const int losses = ship ? (variant == 0 ? 0 : 1) : std::min(variant, 3);
-            if (frag->getIndex() == uplinkProfiles[ship].lostIndex && droppedFragments[ship] < losses) {
+            const int losses = ship ? uplinkRetries(ship) : std::min(variant, 3);
+            if (frag->getIndex() == historyProfile(ship).lostIndex && droppedFragments[ship] < losses) {
                 suppressReception(tx, "satellite");
                 ++droppedFragments[ship];
             }
@@ -1525,12 +1546,12 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
 
             // Table 82, oldest position first. All unused and pre-grant bits
             // remain set. Each retry uses position zero of its new subframe.
-            const auto& profile = uplinkProfiles[ship];
+            const auto profile = historyProfile(ship);
             const int capacity = profile.capacity;
             const int first = 200 - (frame + 1) * capacity;
             std::array<bool, 200> received{};
             for (int index = 0; index < profile.fragments; ++index)
-                if (!retries || index != profile.lostIndex)
+                if (first + index >= 0 && (!retries || index != profile.lostIndex))
                     received.at(first + index) = true;
             if (retries && frame == retries && !(ship == 0 && variant == 3))
                 received.at(200 - capacity) = true;
@@ -1555,7 +1576,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 "Unexpected uplink sender or message");
             const int ship = frag->getSourceId() - shipId;
             const int ordinal = sent[ship]++;
-            const auto& profile = uplinkProfiles[ship];
+            const auto profile = historyProfile(ship);
             const int last = profile.fragments - 1;
             const int frame = std::max(0, ordinal - last);
             const int index = frame ? profile.lostIndex : ordinal;
@@ -1575,7 +1596,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             }
         }
         for (int ship = 0; ship < 2; ++ship)
-            requireBulletin(sent[ship] == uplinkProfiles[ship].fragments + uplinkRetries(ship) &&
+            requireBulletin(sent[ship] == historyProfile(ship).fragments + uplinkRetries(ship) &&
                 uplinkReplies[ship] == 1 + uplinkRetries(ship), "Missing uplink burst or ACK");
     }
 

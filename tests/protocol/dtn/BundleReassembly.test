@@ -2,6 +2,8 @@
 Check bounded local BPv7 fragment reassembly with independently calculated
 CRC-32C vectors, in-ADU overlap, out-of-order delivery, registration and expiry.
 Cases 6–12 isolate one input each. Case 13 offers the same intact prefix early.
+Cases 14–15 leave a one-byte gap with duplicate data. Cases 16–17 and 2
+vary prefix arrival around expiry. Cases 18–20 vary registration instead.
 
 %file: probe.cc
 #include "ardora/applications/dtn/BundleEncoding.h"
@@ -19,6 +21,10 @@ class BundleReassemblyProbe : public cSimpleModule
 
     static inline constexpr std::string_view suffix =
         "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d0020544355e219786010100024343444544d1439cffff";
+    static inline constexpr std::string_view firstByte =
+        "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d0000544e55878078601010002414144afc13411ff";
+    static inline constexpr std::string_view gapByte =
+        "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d00105448d5b54cf86010100024142449b7dffcbff";
     static inline constexpr std::string_view prefix =
         "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d0000544e558780786010100024341425a44109e2e7cff";
     static inline constexpr std::string_view conflict =
@@ -62,7 +68,9 @@ class BundleReassemblyProbe : public cSimpleModule
             auto registration = new BundleRegistration("enable delivery");
             registration->setEndpoint("dtn://sink/app");
             registration->setActive(true);
-            sendDelayed(registration, testCase == 1 ? SimTime(500, SIMTIME_MS) : SIMTIME_ZERO, "registrationOut");
+            // Creation and epoch are both 1000 ms, so lifetime equality is at t=2 s.
+            const int delayMs = testCase >= 18 ? 999 + testCase - 18 : testCase == 1 ? 500 : 0;
+            sendDelayed(registration, SimTime(delayMs, SIMTIME_MS), "registrationOut");
             submit(suffix, SimTime(10, SIMTIME_MS));
             if (testCase == 0) {
                 submit(conflict, SimTime(20, SIMTIME_MS));
@@ -80,7 +88,7 @@ class BundleReassemblyProbe : public cSimpleModule
             }
             // In the literal prefix the primary CRC occupies bytes 44–47
             // and the payload CRC occupies bytes 58–61. Case 13 is intact.
-            if (testCase >= 11)
+            if (testCase >= 11 && testCase <= 13)
                 submit(prefix, SimTime(20, SIMTIME_MS), testCase == 11 ? 60 : testCase == 12 ? 44 : 0);
             if (testCase == 5)
                 submit(competing, SimTime(300, SIMTIME_MS));
@@ -89,11 +97,23 @@ class BundleReassemblyProbe : public cSimpleModule
                                                           {'A', 'B', 'Z', 'D', 'E'});
                 sendDelayed(new Packet("complete bundle", makeShared<BytesChunk>(whole)), SimTime(100, SIMTIME_MS), "bundleOut");
             }
+            else if (testCase == 14 || testCase == 15) {
+                // CDE twice and A contain seven bytes but still lack byte 1.
+                submit(suffix, SimTime(20, SIMTIME_MS));
+                submit(firstByte, SimTime(30, SIMTIME_MS));
+                if (testCase == 14) {
+                    submit(gapByte, SimTime(100, SIMTIME_MS));
+                    submit(gapByte, SimTime(110, SIMTIME_MS));
+                }
+            }
+            else if (testCase == 16 || testCase == 17)
+                submit(prefix, SimTime(testCase == 16 ? 999 : 1000, SIMTIME_MS));
             else if (testCase != 13)
                 submit(prefix, testCase == 2 ? SimTime(1001, SIMTIME_MS) : SimTime(100, SIMTIME_MS));
         }
         else if (auto delivery = dynamic_cast<BundleDelivery *>(message)) {
-            const auto time = testCase == 1 ? SimTime(1500, SIMTIME_MS) : SimTime(testCase == 13 ? 1020 : 1100, SIMTIME_MS);
+            const auto time = testCase == 1 ? SimTime(1500, SIMTIME_MS) :
+                SimTime(testCase == 13 ? 1020 : testCase >= 16 ? 1999 + (testCase - 16) % 2 : 1100, SIMTIME_MS);
             if (simTime() != time || delivery->getAduArraySize() != 5 || delivery->getCreationMs() != 1000 ||
                 std::string_view(delivery->getSource()) != "dtn://sensor/" ||
                 std::string_view(delivery->getDestination()) != "dtn://sink/app")
@@ -109,7 +129,7 @@ class BundleReassemblyProbe : public cSimpleModule
 
     virtual void finish() override
     {
-        if (deliveries != (testCase == 2 || testCase == 3 ? 0 : 1))
+        if (deliveries != (testCase == 2 || testCase == 3 || testCase == 15 || testCase == 20 ? 0 : 1))
             throw cRuntimeError("Wrong number of completed reassembly deliveries");
     }
 };
@@ -151,13 +171,13 @@ network = BundleReassemblyFixture
 sim-time-limit = 3s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
-*.probe.testCase = ${case=0..13}
+*.probe.testCase = ${case=0..20}
 *.agent.maxReassemblyBytes = ${case} == 3 ? 0B : 8B
 *.agent.maxReassemblies = ${case} == 5 ? 1 : 32
 
-%extraargs: -r 0..13
+%extraargs: -r 0..20
 %contains: stdout
-Run statistics: total 14, successful 14
+Run statistics: total 21, successful 21
 %contains: case-0.sca
 scalar BundleReassemblyFixture.agent conflicts 1
 %contains: case-0.sca

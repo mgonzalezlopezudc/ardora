@@ -1,6 +1,8 @@
 %description:
 Cross an active bulletin boundary, deny a real shore burst with AIS and protect a ship's bulletin reception from ASM.
 
+%extraargs: -r 0..3
+
 %includes:
 #include "VdeTerBulletinTestSupport.h"
 
@@ -15,7 +17,7 @@ ned-path = ../../fixture
 sim-time-limit = 6s
 cmdenv-event-banners = false
 *.shoreBroadcast = true
-*.probe.scenario = ${case=0,1,2} == 0 ? "area" : "equipment"
+*.probe.scenario = ${case=0,1,2,3} == 0 ? "area" : "equipment"
 *.probe.variant = ${case} - 1
 *.ship.mobility.typename = "LinearMobility"
 *.ship.mobility.speed = ${case} == 0 ? 100mps : 0mps
@@ -25,9 +27,9 @@ cmdenv-event-banners = false
 *.ship.hasAsmApp = ${case} != 0
 *.ship.asmApp.typename = "AsmTrafficApp"
 *.ship.asmApp.sendTime = 0.1s
-*.ship.asmApp.applicationData = "two fixed slots"
+*.ship.asmApp.applicationData = "fixed slots"
 *.ship.asmApp.requireDesignatedAccess = true
-*.ship.asmMac.fixedSchedule = xml("<schedule><block channel='1' slot='12'/><block channel='1' slot='20'/></schedule>")
+*.ship.asmMac.fixedSchedule = xml("<schedule><block channel='1' slot='12'/><block channel='1' slot='20'/><block channel='1' slot='25'/></schedule>")
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -40,3 +42,6 @@ cmdenv-event-banners = false
 
 %contains: stdout
 VDE-TER bulletin observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

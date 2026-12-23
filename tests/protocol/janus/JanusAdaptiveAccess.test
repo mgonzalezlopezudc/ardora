@@ -2,7 +2,7 @@
 Exercise fixed and adaptive JANUS background acquisition, radio interruption,
 queued transmissions and a busy initial window through the production radio.
 
-%extraargs: -r 0..8
+%extraargs: -r 0..9
 
 %file: observer.cc
 #include "JanusCheck.h"
@@ -52,10 +52,10 @@ class JanusAdaptiveObserver : public cSimpleModule, public cListener
         mac->subscribe("accessBusy", this);
         node->getSubmodule("app")->subscribe("baselineReceived", this);
         radioModule->subscribe(transmissionStartedSignal, this);
-        if (scenario == 1 || scenario == 4 || scenario == 8) {
+        if (scenario == 1 || scenario == 4 || scenario == 8 || scenario == 9) {
             interrupt = new cMessage("interrupt reception");
             resume = new cMessage("resume reception");
-            scheduleAt(scenario == 1 ? SimTime(1) : SimTime(2.5), interrupt);
+            scheduleAt(scenario == 9 ? SimTime(2.2) - SimTime(1, SIMTIME_NS) : scenario == 1 ? SimTime(1) : SimTime(2.5), interrupt);
             scheduleAt(scenario == 1 ? SimTime(1.5) : SimTime(2.6), resume);
         }
         if (scenario == 8) {
@@ -103,8 +103,14 @@ class JanusAdaptiveObserver : public cSimpleModule, public cListener
 
     void receiveSignal(cComponent *, simsignal_t signal, double value, cObject *) override
     {
-        if (signal == registerSignal("channelPower"))
+        if (signal == registerSignal("channelPower")) {
+            if (scenario == 9) {
+                // One tick short of 352 chips. A fresh 22 complete windows must follow restoration.
+                const int endMs = powers < 21 ? (powers + 1) * 100 : 2600 + (powers - 20) * 100;
+                JANUS_CHECK(simTime() == SimTime(endMs, SIMTIME_MS));
+            }
             powers++;
+        }
         else if (signal == registerSignal("backgroundEstimate"))
             estimates.push_back(value);
         else
@@ -145,6 +151,10 @@ class JanusAdaptiveObserver : public cSimpleModule, public cListener
             JANUS_CHECK(powers == 22 && decisions.size() == 1 && estimates.size() == 1);
             JANUS_CHECK(decisions[0] == SimTime(2.2) && departures == decisions);
             JANUS_CHECK(!busy[0] && std::abs(estimates[0] / 1e-12 - 1) < 1e-8);
+        }
+        else if (scenario == 9) {
+            JANUS_CHECK(powers == 43 && estimates.size() == 1 && decisions == std::vector<simtime_t>{SimTime(4.8)});
+            JANUS_CHECK(departures == decisions && !busy.at(0));
         }
         else if (scenario == 1) {
             JANUS_CHECK(powers == 31 && decisions.size() == 1 && estimates.size() == 1);
@@ -243,13 +253,13 @@ network JanusAdaptiveFixture
 [General]
 network = JanusAdaptiveFixture
 simtime-resolution = ns
-*.observer.scenario = ${scenario=0..8}
-sim-time-limit = ${limit=3.5s,5s,6.6s,3.5s,6s,3.5s,3.5s,4s,110s ! scenario}
-*.local.mac.backgroundEstimationMode = ${mode="adaptive","adaptive","adaptive","fixed","adaptive","adaptive","adaptive","adaptive","adaptive" ! scenario}
+*.observer.scenario = ${scenario=0..9}
+sim-time-limit = ${limit=3.5s,5s,6.6s,3.5s,6s,3.5s,3.5s,4s,110s,5s ! scenario}
+*.local.mac.backgroundEstimationMode = ${mode="adaptive","adaptive","adaptive","fixed","adaptive","adaptive","adaptive","adaptive","adaptive","adaptive" ! scenario}
 *.local.app.startTime = 0s
-*.local.app.sendInterval = ${interval=30s,30s,3s,30s,30s,30s,30s,30s,120s ! scenario}
-*.local.radio.initialRadioMode = ${radioMode="receiver","receiver","receiver","receiver","receiver","receiver","receiver","off","receiver" ! scenario}
-*.radioMedium.backgroundNoise.power = ${noise=-90dBm,-90dBm,-90dBm,-90dBm,-90dBm,-90dBm,-inf dBm,-90dBm,-90dBm ! scenario}
+*.local.app.sendInterval = ${interval=30s,30s,3s,30s,30s,30s,30s,30s,120s,30s ! scenario}
+*.local.radio.initialRadioMode = ${radioMode="receiver","receiver","receiver","receiver","receiver","receiver","receiver","off","receiver","receiver" ! scenario}
+*.radioMedium.backgroundNoise.power = ${noise=-90dBm,-90dBm,-90dBm,-90dBm,-90dBm,-90dBm,-inf dBm,-90dBm,-90dBm,-90dBm ! scenario}
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 1.1s
 **.initFromDisplayString = false
 **.subjectModule = ""
@@ -263,7 +273,7 @@ sim-time-limit = ${limit=3.5s,5s,6.6s,3.5s,6s,3.5s,3.5s,4s,110s ! scenario}
 *.interferer.transmitter.preambleDuration = 0s
 *.interferer.transmitter.analogModel.centerFrequency = 11520Hz
 *.interferer.transmitter.analogModel.bandwidth = 4160Hz
-*.interferer.transmitter.analogModel.power = ${power=22pW,22pW,22pW,22pW,22pW,2pW,22pW,22pW,22pW ! scenario}
+*.interferer.transmitter.analogModel.power = ${power=22pW,22pW,22pW,22pW,22pW,2pW,22pW,22pW,22pW,22pW ! scenario}
 *.interferer.receiver.analogModel.defaultCenterFrequency = 11520Hz
 *.interferer.receiver.analogModel.defaultBandwidth = 4160Hz
 *.interferer.receiver.analogModel.defaultSensitivity = -90dBm
@@ -274,4 +284,4 @@ sim-time-limit = ${limit=3.5s,5s,6.6s,3.5s,6s,3.5s,3.5s,4s,110s ! scenario}
 *.local.radio.receiver.snirThreshold = -20dB
 
 %contains: stdout
-Run statistics: total 9, successful 9
+Run statistics: total 10, successful 10

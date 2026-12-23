@@ -23,41 +23,28 @@ keep the time when the sensor took the sample.
    :width: 100%
    :alt: A vessel reports its position directly to shore. A sensor reaches a buoy through a relay and uses a separate surface service.
 
-   Two archetypal journeys through ARDORA's maritime models. Follow the upper
-   path to study direct surface radio reporting (AIS and VDES). Follow the
-   lower path to study a seabed measurement that crosses acoustic relays,
-   buffer storage at a surface gateway, and a separate backhaul link to shore.
+   At the top, ask when the ship last reported its position. Below,
+   ask when the sensor took the sample. In both cases the observer
+   learns something about the past. The wait at the gateway can
+   make that past much more distant.
 
-**How the User’s Guide is organized.** This overview chapter introduces the
-two main maritime packet journeys, runs a minimal two-case gateway comparison
-to show how to read event logs, maps research questions to starter
-configurations, and defines delivery delay versus Age of Information (AoI).
-The seven chapters that follow form three natural reading tracks:
+If the sea is new to you, start with :doc:`at-sea`. To build the
+network one link at a time, use the
+:doc:`seabed-to-shore tutorial </tutorials/maritime/doc/index>`.
 
-* **Surface radio:** :doc:`ch-ais` → :doc:`ch-vdes`
-* **Underwater links and autonomy:** :doc:`ch-acoustic` → :doc:`ch-underwater` → :doc:`ch-janus`
-* **End-to-end storage and shore gateways:** :doc:`ch-bundles` → :doc:`ch-observations`
+Two routes through the chapters
+--------------------------------
 
-.. tip::
+For the ship, read the first two chapters together. The Automatic
+Identification System (AIS) explains how ships share time on a radio
+channel. The VHF Data Exchange System (VDES) adds a second constraint.
+Even with a free channel, the ship's transmitter may already be busy.
 
-   For a first experiment, try the two runs below. To build the network
-   one link at a time, follow the
-   :doc:`seabed-to-shore tutorial </tutorials/maritime/doc/index>`.
-   You can also :doc:`experiment with distance and signal loss </tutorials/maritime/doc/explorer>`
-   in your browser.
-
-Which part of the journey are you studying?
--------------------------------------------
-
-.. figure:: maritime/maritime-stack-layers.svg
-   :width: 100%
-   :align: center
-
-   Four-layer ARDORA maritime protocol stack spanning physical channels and
-   ocean-current mobility, acoustic/VDES/JANUS MACs, multi-hop routing and
-   BPv7 DTN gateways, and 3D OpenSceneGraph visualization.
-
-Start with the event you want to measure.
+For the temperature reading, begin with sound and light. Then let a
+vehicle relay the packet, try a common underwater signalling format
+(JANUS) and explore what happens when the buoy must store the reading.
+The last chapter brings the two routes together when a gateway chooses
+how to reach shore.
 
 .. toctree::
    :maxdepth: 1
@@ -69,19 +56,6 @@ Start with the event you want to measure.
    ch-janus
    ch-bundles
    ch-observations
-
-* **Did the coast station hear the ship?** Use :doc:`ch-ais` to trace a
-  position report from its time slot to the vessel track. See
-  :doc:`ch-vdes` when the ship also sends data to shore or a satellite.
-* **Can the buoy decode the signal?** Use :doc:`ch-acoustic` to estimate
-  travel time and received power for sound or light. See :doc:`ch-janus`
-  for acoustic signalling between devices that share a channel.
-* **Which vehicle should relay the reading?** In :doc:`ch-underwater`,
-  compare a vehicle's true position with the estimate it uses to forward
-  packets, then see how motion and channel access affect delivery.
-* **What if the link to shore is closed?** Use :doc:`ch-bundles` to
-  schedule transfers across gaps in connectivity. Use :doc:`ch-observations`
-  to count distinct readings and measure their age at shore.
 
 Run a first experiment
 ----------------------
@@ -154,35 +128,6 @@ what vehicles can agree on after exchanging packets, start with
 :doc:`maritime learning map </tutorials/maritime/doc/learning-map>`
 compares the underlying channel and networking models.
 
-.. tip::
-
-   In Qtenv, open :menuselection:`View --> ARDORA palette` after the network
-   loads. The selection takes effect immediately and Qtenv remembers it for
-   later runs. Try ``examples/maritimegatewayvde`` to see the shore, sky,
-   waterline and underwater gradient together.
-
-   **Ría Atlantic** (the default) and **Nautical Chart** use 80% depth
-   contrast. **Mar de Ardora** and **Twilight Horizon** use 100%. All four
-   preserve the underwater hue as the water darkens with depth. Overhead
-   and horizon views share one sea surface color. The shading illustrates
-   depth and has no effect on propagation.
-
-   The menu applies to the top-level 2D diagrams in the examples, showcases
-   and tutorials. Image charts, the dedicated maritime canvas renderer and
-   3D scenes keep their own artwork.
-
-   Module names and queue counts automatically switch between dark and
-   white text as their labels move across the background. Qtenv uses the
-   color under the center of each label, so a buoy near the surface and a
-   sensor in deep water can have different text colors. Changing the palette
-   also updates the scene captions.
-
-   Next to it, :menuselection:`View --> ARDORA icon style` switches physical
-   node icons live between **Detailed 3D** (``ardora/detailed/``, the default),
-   **Vector 3D** (``ardora/vector/``), and **Flat** (``ardora/flat/``) and
-   remembers the choice across runs. Internal module blocks
-   (``ardora/block/``) stay in the dark-tile block style.
-
 Choose a row and open its directory from the ARDORA root. Replace
 ``NAME`` in ``ardora --release -u Qtenv -c NAME -r 0`` with the configuration
 in that row. Switch to ``Cmdenv`` for batch runs. Check the iteration
@@ -231,10 +176,46 @@ for optional dependencies.
      - ``AdaptiveObservationShowcase``
      - ``showcases/maritimegatewayvde/adaptive``, ``ShoreSat``
 
+Read the network display
+------------------------
+
+The display observes the simulation. A line between two nodes might
+show a radio signal or a completed application transfer, depending on
+the selected overlay. Check the receiver log before counting deliveries.
+
+.. tip::
+
+   In Qtenv, open :menuselection:`View --> ARDORA palette` after the network
+   loads. The selection takes effect immediately and Qtenv remembers it for
+   later runs. Try ``examples/maritimegatewayvde`` to see the shore, sky,
+   waterline and underwater gradient together.
+
+   **Ría Atlantic** (the default) and **Nautical Chart** use 80% depth
+   contrast. **Mar de Ardora** and **Twilight Horizon** use 100%. All four
+   preserve the underwater hue as the water darkens with depth. Overhead
+   and horizon views share one sea surface color. The shading illustrates
+   depth and has no effect on propagation.
+
+   The menu applies to the top-level 2D diagrams in the examples, showcases
+   and tutorials. Image charts, the dedicated maritime canvas renderer and
+   3D scenes keep their own artwork.
+
+   Module names and queue counts automatically switch between dark and
+   white text as their labels move across the background. Qtenv uses the
+   color under the center of each label, so a buoy near the surface and a
+   sensor in deep water can have different text colors. Changing the palette
+   also updates the scene captions.
+
+   Next to it, :menuselection:`View --> ARDORA icon style` switches physical
+   node icons live between **Detailed 3D** (``ardora/detailed/``, the default),
+   **Vector 3D** (``ardora/vector/``), and **Flat** (``ardora/flat/``) and
+   remembers the choice across runs. Internal module blocks
+   (``ardora/block/``) stay in the dark-tile block style.
+
 How long did delivery take, and how old is the reading?
 -------------------------------------------------------
 
-For one successful transmission, start the clock when the packet enters
+For one successful hop with no processing delay, start the clock when the packet enters
 the queue and stop it when the last bit arrives. The elapsed time has
 three parts.
 
@@ -244,10 +225,14 @@ three parts.
 
 * **Waiting** (:math:`T_{\text{wait}}`). How long did the packet spend in
   the queue or waiting for the channel?
-* **Transmission** (:math:`T_{\text{tx}} = L/R`). How long did it take to
-  send a frame of :math:`L` bits at :math:`R` bits per second?
+* **Transmission**. Sending :math:`L` bits at :math:`R` bits per second
+  takes :math:`L/R` seconds. Add any fixed preamble sent separately.
+  In the first tutorial link this gives 88.8 + 100 = 188.8 ms.
 * **Propagation** (:math:`T_{\text{prop}} = d/c`). How long did each bit
   take to travel distance :math:`d` at speed :math:`c`?
+
+For a gateway that waits for the entire frame, repeat the calculation
+for each hop and add any processing time between hops.
 
 An operator looking at the display asks a different question. How long
 ago did the sensor take the freshest sample available here? That interval

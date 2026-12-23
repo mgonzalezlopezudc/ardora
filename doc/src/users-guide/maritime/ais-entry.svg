@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 302" font-family="sans-serif" font-size="17" fill="#143652">
+<title>Alternating AIS channels have distinct selection windows</title>
+<rect width="760" height="302" rx="14" fill="#f3f9ff"/>
+<path d="M195 48V40H645V124" stroke="#355981" fill="none" stroke-width="2"/>
+<path d="M195 40l12 -6v12zM645 40l-12 -6v12z" fill="#355981"/>
+<text x="420" y="26" text-anchor="middle" font-weight="bold">375 slots between nominal starts</text>
+<g fill="#cfe4fc"><rect x="150.6" y="87" width="88.8" height="38" rx="4"/><rect x="600.6" y="174" width="88.8" height="38" rx="4"/></g>
+<path d="M111 106H732M111 193H732" stroke="#a2b9cb"/>
+<text x="15" y="112">Channel A</text><text x="15" y="199">Channel B</text>
+<path d="M195 78V137M645 165V222" stroke="#28589a" stroke-width="3" stroke-dasharray="6 3"/>
+<g text-anchor="middle" fill="#214d82" font-weight="bold"><text x="195" y="69">100</text><text x="645" y="157">475</text></g>
+<g text-anchor="middle"><text x="150.6" y="155">63</text><text x="239.4" y="155">137</text><text x="600.6" y="239">438</text><text x="689.4" y="239">512</text></g>
+<g fill="#007466"><circle cx="231" cy="106" r="7"/><circle cx="627" cy="193" r="7"/></g>
+<path d="M231 106L270 84H283M627 193L570 216H552" stroke="#007466" stroke-width="2" fill="none"/>
+<g fill="#006658" font-weight="bold"><text x="289" y="89">Sent in slot 130</text><text x="546" y="222" text-anchor="end">Sent in slot 460</text></g>
+<path d="M231 118L627 181" stroke="#007466" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="415" y="134" text-anchor="middle" fill="#006658" transform="rotate(9 415 134)">330 slots between reports</text>
+<rect x="91" y="265" width="35" height="18" rx="3" fill="#cfe4fc"/>
+<text x="138" y="280">Selection window</text><path d="M322 261V286" stroke="#28589a" stroke-width="3" stroke-dasharray="5 3"/>
+<text x="337" y="280">Nominal slot</text><circle cx="510" cy="274" r="7" fill="#007466"/><text x="526" y="280">Chosen slot</text>
+</svg>

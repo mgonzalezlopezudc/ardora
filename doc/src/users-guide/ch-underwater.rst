@@ -18,23 +18,14 @@ reach the vehicle even when its estimate is too old to use for forwarding.
 
    Running scenario across this chapter: submerged sensors, multi-hop relays,
    four ranging anchors, and cooperative AUVs sharing one coordinate frame
-   (sea surface at Z = 0 m, depth negative downward).
+   (sea surface at Z = 0 m, height negative below the surface).
 
-**How this chapter is organized.** This chapter moves up the underwater stack
-in four connected stages so you can isolate where a packet—or an autonomous
-decision—breaks down:
-
-1. **3D motion and bathymetry:** Coordinate frame conventions (Z ≤ 0 m),
-   bathymetric tracks, and mission-driven propulsion energy.
-2. **Acoustic MACs and multi-hop routing:** Why slow sound creates CSMA blind
-   windows, how to pick among ALOHA, TDMA, FAMA, and T-Lohi, and how Flooding,
-   DBR, VBF, and HH-VBF choose relays.
-3. **Live 4-anchor ranging and mobile forwarding:** Measuring two-way ranges,
-   wiring live depth/position adapters, diagnosing depth-bias traps, and
-   compensating for relay motion.
-4. **Uncertainty-aware navigation and cooperative missions:** Using fused
-   uncertainty for waypoint arrival, anchor selection, fleet task bids,
-   avoidance, formation tracking, and shared charging docks.
+Imagine pausing the simulation and reading the vehicle's coordinates.
+That gives you a reference against which to check its navigation.
+Giving those same coordinates to the vehicle would remove the problem
+you want it to solve. First establish where the vehicle really is.
+Then ask which measurements can reach it over the shared channel,
+how long they remain useful and which decisions depend on them.
 
 Keep every depth in the same coordinate frame
 ---------------------------------------------
@@ -88,33 +79,41 @@ difference isolates the cost of one extra second of station-keeping.
 Why underwater MAC protocols differ from terrestrial Wi-Fi
 ----------------------------------------------------------
 
-In terrestrial Wi-Fi, radio waves cross 300 m in a single microsecond—orders of
-magnitude shorter than a packet—so carrier sensing tells every nearby station
-almost instantaneously whether the channel is busy. Underwater, the ratio of
-propagation delay to packet duration,
+A radio wave crosses 300 m in about a microsecond. Sound takes
+200 ms in water. To decide whether that difference matters for medium
+access control (MAC), compare the time for one sender to hear the other
+with the time each spends transmitting.
 
 .. math::
 
    \beta = \frac{\tau_{\text{prop}}}{T_{\text{tx}}}
 
-is no longer negligible. Place two seabed sensors 150 m on opposite sides of a
-surface buoy (300 m apart). At 1,500 m/s, a packet takes
-100 ms to reach the buoy and **200 ms** to reach the peer
-sensor. That means Sensor B can listen to a completely silent channel for a
-full 200 ms *after* Sensor A has already begun transmitting—transmitting right
-into the middle of A's frame at the buoy. Carrier sensing cannot eliminate a
-blind window caused by waves still in flight.
+Place two sensors 300 m apart with a receiver midway between them,
+all at the same depth. At 1,500 m/s sound reaches the receiver in
+100 ms. For a 400 ms frame the peer-to-peer ratio is 200/400 = 0.5.
+For half the frame, the other sensor has no way to detect this new
+transmission by listening. Even perfect detection cannot help yet.
 
 .. figure:: maritime/underwater-mac-timeline.svg
    :width: 100%
-   :alt: Space-time diagram comparing CSMA's 200 ms blind collision window with Slotted FAMA RTS/CTS reservation and Static TDMA slots with guard time.
+   :alt: A transmits from 0 to 400 ms and B from 150 to 550 ms. Their arrivals at the buoy overlap from 250 to 500 ms.
 
-   Three strategies for sharing a slow acoustic channel. Top: CSMA suffers
-   hidden-in-time collisions during the 200 ms peer propagation window. Bottom
-   left: Slotted FAMA aligns RTS/CTS handshakes to slots of at least
-   :math:`\tau_{\max} + T_{\text{ctrl}}` so neighbors hear the CTS and defer.
-   Bottom right: Static TDMA eliminates contention altogether by pairing each
-   assigned slot with a guard interval :math:`T_{\text{guard}} \ge \tau_{\max}`.
+   B listens at 150 ms and hears silence. A's first bit would reach B
+   at 200 ms. Shift each burst by its own travel time to find the
+   250 ms overlap at the buoy. A receiver model decides whether either
+   frame survives.
+
+Now move the receiver 75 m toward A. The arrival intervals become
+50–450 ms and 300–700 ms. Only 150 ms overlap, although **neither
+transmitter changed its behaviour**. This is why the receiver's
+timeline matters in a collision study.
+
+Carrier sense multiple access (CSMA) can still avoid transmissions
+once the other signal arrives. Reserving the channel first trades extra
+control traffic for fewer long overlaps. Assigning separate time slots
+trades unused capacity when a sender is quiet for predictable access.
+A common clock alone cannot assign slots. Two synchronized senders can
+still choose the same one.
 
 Choose an underwater access method
 ----------------------------------
@@ -159,6 +158,12 @@ before the next slot begins:
 
    T_{\text{tx}} \le T_{\text{slot}} - T_{\text{guard}}
 
+To see why a guard helps, imagine a distant sender followed by a near
+one. The distant frame is still travelling when its sender stops.
+A guard at least as large as the maximum one-way delay is conservative
+for synchronized nodes. With measured paths the relevant quantity
+at a receiver is the difference in arrival delays, plus timing uncertainty.
+
 For example, a 2.0 s slot with a 0.5 s guard time permits at most **1.5 s** of
 frame airtime. Always verify your maximum frame size against this bound even
 when routine payloads are short.
@@ -184,6 +189,15 @@ In these examples, each receiver decides whether to pass on a packet.
 The forwarding logic runs above UDP and uses its own rules to choose
 relays. The IPv4 routing table alone cannot tell you which relay will
 transmit next.
+
+Why use a relay at all? Two 500 m hops have the same total flight
+time as one straight 1 km path at constant sound speed. But each
+receiver sees less spreading and absorption on its own hop. The relay
+can decode and generate a clean new signal. It also has to receive,
+wait and transmit. If each hop succeeds independently with probability
+0.9 and there is no retry, both succeed with probability 0.81. Compare
+that with the measured success probability of the long hop before
+choosing the route.
 
 Give each participant a distinct ``originId``. At the source, set the
 payload, the maximum number of hops and the age limit. Keep these
@@ -258,6 +272,13 @@ the plane of three anchors have the same ranges to all three. A fourth
 anchor outside that plane distinguishes the two positions. If the
 vehicle moves between replies, the ranges may describe different
 positions. Test the geometry first, then introduce motion.
+
+Even four anchors can give a poor fix. Picture all four nearly
+overhead. Moving sideways changes their ranges very little, so a small
+range error can hide a large horizontal error. A small **residual**
+(the mismatch between measured ranges and ranges predicted by the
+estimated position) tells you that the solution fits the measurements.
+It cannot by itself tell you how tightly the geometry constrains it.
 
 .. figure:: maritime/sequential-ranging-trilateration.svg
    :width: 100%
@@ -408,9 +429,20 @@ the timeout and recovery on separate data and ranging channels.
 What changes when the relay moves?
 -----------------------------------
 
-At 1.5 m/s, a relay travels 3 m in just two seconds. If the first and
-last replies describe different positions, a static solver may find
-no single position that fits all four ranges. The moving relay in the
+What exactly is wrong with four individually accurate ranges?
+Picture a vehicle moving along a straight line between two beacons
+100 m apart. It is 40 m from the left beacon when measured. Two
+seconds later it has moved 3 m to the right and measures 57 m to
+the right beacon. A stationary point cannot be 40 m from one end
+and 57 m from the other. The sum is less than the distance between
+the beacons.
+
+Move both measurements to the second instant using the known motion.
+The left distance becomes 43 m, and 43 + 57 = 100 m. In three
+dimensions you need the direction of motion relative to each beacon.
+Adding 3 m to every range would be wrong.
+
+The moving relay in the
 :doc:`capstone experiment </showcases/maritimecapstone/doc/index>`
 uses three settings together.
 
@@ -447,15 +479,26 @@ The control disables all three settings together. These two runs
 show the effect of the combination. To measure the contribution of
 one setting, vary it separately while keeping its dependencies in place.
 
-Explore the :doc:`underwater networking showcases
-</showcases/underwater/networking>` to isolate each source of packet loss,
-then continue to :doc:`ch-observations` to carry surviving readings across a
-surface gateway to shore.
+For a relay, withholding a packet can be the right response to a
+missing fix. A vehicle steering between waypoints needs another option.
+It must decide how far it can safely rely on its last estimate.
 
 .. _ug:underwater:guidance:
 
 Navigate with uncertain position estimates
 ------------------------------------------
+
+A range to one beacon tells you how far away it is. It says little
+about which way to turn. A motion estimate predicts where the vehicle
+should be now. **Sensor fusion** combines that prediction with new
+measurements. The difference between the predicted and measured
+range provides a correction along the line to the beacon.
+
+Picture an estimate that is precise north to south but uncertain
+east to west. A beacon due north adds little information about the
+uncertain direction. One due east can constrain it directly. This
+is why the most useful beacon need not be the nearest. The choice
+also depends on whether a reply can arrive in time.
 
 Choose the estimator by the decision it serves. For a relay that needs
 a valid depth or position to forward a packet, use
@@ -536,10 +579,12 @@ Use ``-r 0..2`` to compare means across the three seeds.
 Choose a cooperative mission
 -----------------------------
 
-The previous section focused on a single vehicle managing its own position
-uncertainty. When multiple AUVs divide tasks, avoid collisions, hold formation,
-or share a single charging dock, coordination depends on what survives the
-acoustic channel between peers.
+Suppose three vehicles divide a survey by exchanging bids. Each
+needs the full cost table to compute the assignment. If only one
+misses a broadcast, two vehicles can start while the third waits.
+Electing a leader has a different rule. Two votes can form a majority
+of three. The same packet loss can therefore have different effects
+depending on what the group has to agree on.
 
 .. figure:: maritime/cooperative-missions-scenario.svg
    :width: 100%

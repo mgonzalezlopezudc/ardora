@@ -1,11 +1,14 @@
 Contributor’s guide
 ===================
 
-What single observation would disprove your change? A ship can report three
-successful radio transfers while the shore application receives nothing at all.
-The :doc:`gateway experiment </doc/project/guide/experiments>` reproduces both
-outcomes by changing one destination UDP port—showing why every contribution
-must be verified at the destination observable, not just at the sender.
+A ship reports three successful transfers. The shore application
+receives nothing. In the :doc:`gateway experiment </doc/project/guide/experiments>`
+you can produce this result by changing a single destination UDP port.
+
+Turn that failure into a test. Keep the sender, workload and radio
+settings fixed. Run once with the listening port and once with the
+wrong port. If both runs pass a test for end-to-end delivery, the
+test may be checking only the sender.
 
 Use the :doc:`Developer’s guide <../developers-guide/ch-maritime>` to locate
 the module and C++ files to edit. Use this guide to decide what contract to

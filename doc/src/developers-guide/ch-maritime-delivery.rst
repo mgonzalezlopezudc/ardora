@@ -19,12 +19,10 @@ you connect packets that carry the same reading.
    stage may wrap the record in a new OMNeT++ packet, while
    ``(sourceId, sequence)`` and creation time stay invariant.
 
-**How this chapter is organized.** Follow the pipeline above from left to
-right: first inspect the 23-byte observation header without consuming ownership,
-next wire heterogeneous inputs (JANUS, DBR, VDE-TER, VDE-SAT) to the owning
-gateway queue, then trace preview-then-commit bearer ranking, and finally
-inspect BPv7 bundle storage, contact routing, millisecond lifetime conversion,
-and TCPCLv4 framing.
+At each handoff ask who owns the packet and who owns the reading.
+A queue may retain the reading after the input packet is gone.
+A delayed callback must therefore identify the queued record without
+relying on a pointer to the old packet.
 
 Read the observation without consuming it
 -----------------------------------------

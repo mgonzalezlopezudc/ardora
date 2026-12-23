@@ -231,13 +231,16 @@ class Suite:
             result.check("buoy.app[0]", "expiredInQueue", 3 - count)
             result.check("shore.app[0]", "unique", count)
             result.check("shore.app[0]", "uniquePayloadBytes", 10 * count)
-        for label, params, sensor, buoy in [
-                ("Step3", [], 997.17, 999.17),
-                ("AcousticOnly", ['--*.sensor.app[0].opticalAvailability="40s 41s"'], 993.67, 998.82)]:
+        for label, params, sensor, buoy, sensor_used, buoy_used in [
+                ("Step3", [], 997.17, 999.17, 4.45408, 1.97058),
+                ("AcousticOnly", ['--*.sensor.app[0].opticalAvailability="40s 41s"'], 993.67, 998.82, 7.95096, 2.80608)]:
             result = self.run(TUTORIAL, "Step3", label, params)
             result.check("shore.app[0]", "unique", 3)
-            for node, joules in (("sensor", sensor), ("buoy", buoy)):
+            for node, joules, used in (("sensor", sensor, sensor_used), ("buoy", buoy, buoy_used)):
                 result.check(node + ".energyStorage", "residualEnergyCapacity:last", joules, 0.005)
+                # The last battery sample precedes the end of the 18 s run.
+                mean_power = result.scalar(node + ".energyStorage", "powerConsumption:timeavg")
+                require(abs(18 * mean_power - used) < 0.00001, f"{label} {node} used {18 * mean_power} J")
         # Bracket the 10 uW on-axis threshold at 10 m (about 0.3273 per metre).
         for rate, count in [(0.32, 3), (0.34, 1)]:
             result = self.run(TUTORIAL, "Step3", f"Extinction-{rate}",

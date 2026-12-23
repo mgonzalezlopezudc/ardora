@@ -4,18 +4,19 @@ An energy-aware survey mission
 A vehicle has 30 J and needs a charging stop to finish its survey. Which message
 actually starts charging?
 
-**Scenario overview.** Starting at (0, 4, −10) m with 30 J stored, the AUV must
-visit (20, 4, −10) m and return; an intermediate charging dock at (10, 0, −10) m
-can deliver 8 W for 6 s once the acoustic handshake completes. Inspect the
-mission geometry below, watch the five-message docking sequence, and compare
-``EnergyMission`` with the dock-skipping control.
+The vehicle starts at (0, 4, −10) m and must visit (20, 4, −10) m
+and return. A dock at (10, 0, −10) m can supply 8 W for 6 s.
+That adds up to 48 J, more than the starting charge. But a reservation
+only sets aside the berth. Watch for the message that tells the vehicle
+it may start drawing power.
 
 .. figure:: ../maritimecooperation/doc/dock-scenario.svg
    :width: 100%
    :align: center
    :alt: An autonomous underwater vehicle reserves a seabed charging dock before departing toward the survey point.
 
-   Charging detour and return-trip geometry in ``EnergyMission``.
+   The order of visits in ``EnergyMission``. The dock lies off the direct
+   route, so the detour also costs propulsion energy.
 
 .. video:: ../maritimecooperation/doc/energy-mission.mp4
    :width: 100%

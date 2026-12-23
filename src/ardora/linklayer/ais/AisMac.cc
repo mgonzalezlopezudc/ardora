@@ -444,6 +444,12 @@ AisMac::ReportPlan AisMac::getReportPlan(simtime_t now, std::optional<simtime_t>
             }
         }
     }
+    else if (!position && profile == CLASS_A && !assigned && positionInterval <= SimTime(30) &&
+             announcedSlots[positionChannel] > currentSlot) {
+        // Wake in time for the advertised ITDMA slot even if the intervening
+        // report on the other channel was delayed within its selection window.
+        due = atSlot(announcedSlots[positionChannel]);
+    }
     if (positionSlot >= 0)
         due = atSlot(positionSlot);
     plan.positionDue = due;
@@ -2669,13 +2675,24 @@ uint32_t AisMac::makeCommunicationState(int64_t slot, int channel, bool itdma, C
     const auto sync = uint32_t(synchronization) << 17;
     if (itdma) {
         const auto delay = std::llround(positionInterval.dbl() * 2 * AIS_SLOTS_PER_FRAME / FRAME_SECONDS);
-        const auto candidate = selectSlot(SelectionPurpose::FUTURE_RESERVATION, channel, slot + delay, slot + delay + 8, 1);
+        // M.1371-6 A2-3.3.5.3.2 and .4. Keep the occupied slot for
+        // one frame, and announce only allocations within the entry phase.
+        const bool entry = profile == CLASS_A && simTime() < entryUntil && positionInterval <= SimTime(30);
+        const auto end = entry ? std::min<int64_t>(slot + delay + 8, slotAt(entryUntil) - 1) : slot + delay + 8;
+        const auto candidate = slot + delay > end ? -1 :
+            selectSlot(SelectionPurpose::FUTURE_RESERVATION, channel, slot + delay, end, 1);
+        if (entry) {
+            const auto nextFrame = slot + AIS_SLOTS_PER_FRAME;
+            update.allocation.emplace(nextFrame, PositionAllocation{intuniform(3, 7), nextFrame});
+            if (candidate < 0)
+                return sync | 1;
+        }
         if (candidate < 0 || candidate - slot > 16383)
             return sync;
         update.announcedSlot = candidate;
         const auto offset = candidate - slot;
         const bool keep = simTime() < entryUntil && positionInterval <= SimTime(30);
-        if (keep)
+        if (keep && !entry)
             update.allocation.emplace(candidate + AIS_SLOTS_PER_FRAME,
                 PositionAllocation{intuniform(3, 7), slot + delay + AIS_SLOTS_PER_FRAME});
         return sync | ((offset & 0x1FFF) << 4) | (offset >= 8192 ? 5 << 1 : 0) | keep;

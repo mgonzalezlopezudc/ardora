@@ -46,11 +46,8 @@ class Observer : public inet::aistest::EntryProbe
                         " advertised " + std::to_string(increment) + " expected " + std::to_string(expected) + ".";
             }
         }
-        if (!mismatch.empty()) {
-            if (par("strictIncrements").boolValue())
-                throw cRuntimeError("First-frame ITDMA increment mismatch.%s", mismatch.c_str());
-            EV_WARN << "First-frame ITDMA increment mismatch." << mismatch << "\n";
-        }
+        if (!mismatch.empty())
+            throw cRuntimeError("First-frame ITDMA increment mismatch.%s", mismatch.c_str());
     }
 
     virtual void verify() const override
@@ -81,8 +78,6 @@ import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 simple Observer
 {
-    parameters:
-        bool strictIncrements = default(false);
 }
 
 network AisTestNet
@@ -112,10 +107,6 @@ cmdenv-event-banners = false
 *.shore.mobility.initialY = 0m
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
-
-
-[Config StrictFirstFrame]
-*.observer.strictIncrements = true
 
 %contains: stdout
 AIS protocol observations passed

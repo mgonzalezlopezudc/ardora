@@ -1,21 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="282" viewBox="0 0 760 282" font-family="Lato, sans-serif" font-size="17" fill="#103550">
   <title>Arrival times during TrainingOverlap on AIS 1</title>
   <desc>A shore monitor between two stations. The second burst starts later and travels farther.</desc>
-  <defs>
-    <g id="a" fill="none" stroke="#103550" stroke-width="2.8" stroke-linejoin="round">
-      <path d="M-14 56L0 0L14 56M-9 38L9 38L-5 21H5L-9 38M-14 56L9 38M-9 38L14 56"/>
-      <circle r="4" fill="#103550"/>
-    </g>
-  </defs>
   <rect width="760" height="282" rx="14" fill="#f3f8fb"/>
   <rect x="14" y="130" width="732" height="138" fill="#e1f1f7" rx="8"/>
   <g text-anchor="middle" font-weight="bold">
     <text x="100" y="36" fill="#a24416">Interferer</text><text x="410" y="36">Monitor</text>
     <text x="656" y="36" fill="#20578a">Source</text>
   </g>
-  <use href="#a" x="100" y="73"/><use href="#a" x="410" y="73"/><use href="#a" x="656" y="73"/>
-  <path d="M115 73H381" stroke="#a24416" stroke-width="3"/><path d="M395 73L379 66V80Z" fill="#a24416"/>
-  <path d="M641 73H438" stroke="#20578a" stroke-width="3"/><path d="M425 73L441 66V80Z" fill="#20578a"/>
+  <path d="M139 73H359" stroke="#a24416" stroke-width="3"/><path d="M373 73L357 66V80Z" fill="#a24416"/>
+  <path d="M617 73H461" stroke="#20578a" stroke-width="3"/><path d="M447 73L463 66V80Z" fill="#20578a"/>
   <g text-anchor="middle"><text x="255" y="61">1,258.93 m</text><text x="533" y="61">1,000 m</text>
     <text x="255" y="102" fill="#a24416">4.199 µs</text><text x="533" y="102" fill="#20578a">3.336 µs</text>
     <text x="149" y="160" font-weight="bold">Burst on AIS 1</text>
@@ -25,4 +18,10 @@
     <g fill="#a24416"><text x="149" y="241">Interfering</text><text x="396" y="241">5.416667</text><text x="626" y="241">5.420866</text></g>
   </g>
   <path d="M42 174H718" stroke="#9cbdcc"/>
+  <use href="#ardora-coaststation" x="60.5" y="45.5" width="79" height="79"/>
+  <use href="#ardora-coaststation" x="370.5" y="45.5" width="79" height="79"/>
+  <use href="#ardora-coaststation" x="616.5" y="45.5" width="79" height="79"/>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

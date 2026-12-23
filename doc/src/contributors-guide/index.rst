@@ -78,3 +78,35 @@ Find the right guide for your task
 The `project index <https://github.com/mgonzalezlopezudc/ardora/blob/main/doc/project/README.md>`_
 links the evidence, audit records and fixtures. Use ``doc/project/README.md``
 in your checkout to match your revision.
+
+Show the equipment in a diagram
+-------------------------------
+
+Use the icons in ``images/ardora/svg/flat/`` whenever a figure represents a
+ship, buoy, sensor or other object in ARDORA. Keep a short label beside the
+icon to explain its role. In the :doc:`arrival timeline <../users-guide/sharing>`,
+the two receive rows show the same buoy. The labels tell you which sensor
+sent each packet. The bars tell you when it reached the buoy.
+
+On a plot, put the icon beside the label if it would obscure a measurement.
+Keep the point or tick that marks the exact position or time.
+
+To add a buoy to an SVG, take the file name ``buoy.svg``, drop the extension
+and prefix the name with ``ardora-``. Set the position and size in the
+diagram's coordinates.
+
+.. code-block:: xml
+
+   <use href="#ardora-buoy" x="20" y="12" width="44" height="44"/>
+
+From the repository root, embed the artwork in the figure. For example,
+to refresh the icons in the slant range diagram, run
+
+.. code-block:: console
+
+   $ python3 doc/embed_icons.py doc/src/users-guide/slant-range.svg
+
+The script embeds one copy of each icon so the figure also works when
+opened on its own. Run it again after changing the icons or their source
+artwork. When regenerating a plot, keep its ``<use>`` elements and check
+the placement at the width readers will see in the manual.

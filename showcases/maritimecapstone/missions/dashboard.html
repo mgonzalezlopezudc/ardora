@@ -15,13 +15,20 @@ button,select,input{font:inherit;color:var(--ink);border:1px solid #aac5cf;borde
 button{cursor:pointer}button.primary{background:var(--ink);color:white;font-weight:650}button:hover{border-color:var(--sea)}input[type=range]{accent-color:var(--sea);padding:0;flex:1}
 .controls{margin-top:13px}.selects{display:grid;grid-template-columns:1fr 1fr;gap:9px}.selects label,.fields label{display:grid;gap:4px;font-size:12px;color:var(--muted)}select{width:100%}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.metric{border-left:3px solid #cfe3e6;padding-left:9px}.metric strong{display:block;font-size:20px}.metric small{color:var(--muted)}
-svg{width:100%;display:block}#scene{background:linear-gradient(#edfafd,#e4f2ee);border-radius:8px;touch-action:none}#energy{height:170px}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+svg{width:100%;display:block}#scene{background:linear-gradient(#edfafd,#e4f2ee);border-radius:8px;touch-action:none}#energy{height:170px}.legend svg{display:inline-block;width:28px;height:28px;vertical-align:middle}.legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 .scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,td{text-align:left;padding:7px;border-bottom:1px solid #e3edef}th{color:var(--muted)}
 .badge{padding:3px 8px;border-radius:12px;background:#e4f3ef;color:#006c5f;font-size:12px}.danger{color:#a73529}#error{color:#a73529;font-weight:650}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:12px 0}.fields input{width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf5f5;padding:10px;border-radius:8px}#designMap{background:#edf8f7;border:1px solid var(--line);border-radius:8px;touch-action:none}.draggable{cursor:grab}
 .drop{border:1px dashed #91bbc1;border-radius:8px;padding:9px;text-align:center;color:var(--muted);margin-top:12px}.drop.active{background:#ddf4ec}
 @media(max-width:850px){main{padding:14px}.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
 </style>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;margin:0"><defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-auv" viewBox="0 0 48 48"><defs><linearGradient id="mi-auv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd046" /><stop offset="45%" stop-color="#f5941d" /><stop offset="100%" stop-color="#b85706" /></linearGradient><linearGradient id="mi-auv-nose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9" /><stop offset="100%" stop-color="#0e7490" /></linearGradient></defs><g id="icon-auv"><path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" /><rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" /><path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#mi-auv-body)" stroke="#6e3204" stroke-width="1.3" /><path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /><path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#mi-auv-nose)" /><line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" /><line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" /><path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-satellite" viewBox="0 0 48 48"><defs><linearGradient id="mi-sat-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6" /><stop offset="100%" stop-color="#1e3a8a" /></linearGradient><linearGradient id="mi-sat-bus" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient></defs><g id="icon-satellite"><g transform="rotate(-18 24 24)"><rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#mi-sat-bus)" stroke="#78350f" stroke-width="1.2" /><rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65" /><path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2" /><line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3" /></g></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
 <main>
 <header><div><div class="eyebrow">INET · Offline mission explorer</div><h1>Ocean mission dashboard</h1><p class="muted">Follow observations, environmental conditions and battery levels through time.</p></div><button id="open" class="primary">Open run JSON</button><input id="file" type="file" accept=".json,application/json" hidden></header>
 <div id="drop" class="drop">Drop a mission JSON file here. Files stay in your browser.</div><p id="error" role="alert"></p>
@@ -32,7 +39,7 @@ svg{width:100%;display:block}#scene{background:linear-gradient(#edfafd,#e4f2ee);
 <div class="layout"><div class="stack">
 <article><div class="row"><div><h2>Local ocean scene</h2><p class="muted">Drag the scene or use the slider to rotate the view.</p></div><label class="controls">Rotate <input type="range" id="yaw" min="-180" max="180" value="25"></label></div>
 <svg id="scene" viewBox="0 0 760 340" role="img" aria-label="Rotatable local positions and analytical rays"></svg><div class="legend"><span><i class="dot" style="background:#276ea6"></i>Sensor</span><span><i class="dot" style="background:#057a70"></i>Gateway</span><span><i class="dot" style="background:#ba592d"></i>AUV</span><span>Dashed rays are geometric illustrations</span></div></article>
-<article><div class="row"><h2>Battery energy</h2><span class="badge">Recorded samples · run A</span></div><svg id="energy" viewBox="0 0 700 170" role="img" aria-label="Battery energy for sensor, gateway and AUV"></svg><div class="legend"><span><i class="dot" style="background:#276ea6"></i>Sensor</span><span><i class="dot" style="background:#057a70"></i>Gateway</span><span><i class="dot" style="background:#ba592d"></i>AUV</span></div></article>
+<article><div class="row"><h2>Battery energy</h2><span class="badge">Recorded samples · run A</span></div><svg id="energy" viewBox="0 0 700 170" role="img" aria-label="Battery energy for sensor, gateway and AUV"></svg><div class="legend"><span><i class="dot" style="background:#276ea6"></i><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#ardora-sensor"/></svg> Sensor</span><span><i class="dot" style="background:#057a70"></i><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#ardora-buoy"/></svg> Gateway</span><span><i class="dot" style="background:#ba592d"></i><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#ardora-auv"/></svg> AUV</span></div></article>
 <article><div class="row"><h2>Observation journey</h2><label>Record <select id="record" aria-label="Select record"></select></label></div><p class="muted">Run A events are recorded application handoffs. A local handoff does not establish shore delivery.</p><div class="scroll"><table><thead><tr><th>Time</th><th>Event</th><th>Age</th></tr></thead><tbody id="journey"></tbody></table></div></article>
 </div><div class="stack">
 <article><h2>At this time</h2><div class="metrics"><div class="metric"><small>Run A shore</small><strong id="countA">—</strong></div><div class="metric"><small>Run B shore</small><strong id="countB">—</strong></div><div class="metric"><small>Satellite A</small><strong id="sat">—</strong></div><div class="metric"><small>Ground contact A</small><strong id="contact">—</strong></div></div><p class="muted">Counts show unique recorded shore receipts by the selected time. Satellite ID comes from the simulated bulletin.</p></article>
@@ -47,6 +54,17 @@ svg{width:100%;display:block}#scene{background:linear-gradient(#edfafd,#e4f2ee);
 <script id="demo" type="application/json">null</script>
 <script>
 "use strict";
+// Keep the position marker on the measurement, even when two nodes are close.
+const artwork = {
+  source: '<use href="#ardora-sensor" width="48" height="48"/>',
+  gateway: '<use href="#ardora-buoy" width="48" height="48"/>',
+  auv: '<use href="#ardora-auv" width="48" height="48"/>',
+  satellite: '<use href="#ardora-satellite" width="48" height="48"/>'
+};
+function icon(key, x, y, size) {
+  return '<g aria-hidden="true" transform="translate('+(x-size/2)+' '+(y-size/2)+') scale('+size/48+')">'+artwork[key]+'</g>';
+}
+
 const $=id=>document.getElementById(id);
 let runs=[], timer=null, now=0;
 const colors={source:"#276ea6",gateway:"#057a70",auv:"#ba592d"};
@@ -105,8 +123,20 @@ function drawScene(r,t){
    const atSend=sample(r.positions?.auv,send.time),origin=project(...atSend.slice(1,4)),radius=(t-send.time)*estimate.speed*scale;
    out+='<ellipse cx="'+origin[0]+'" cy="'+origin[1]+'" rx="'+radius+'" ry="'+(radius*.45)+'" fill="none" stroke="#ba592d" stroke-width="2" opacity=".8"/>';
  }
- for(const [k,p] of Object.entries(pos)){const [x,y]=project(...p),dx=k==="source"?-10:10,anchor=k==="source"?"end":"start";out+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+colors[k]+'"/><text x="'+(x+dx)+'" y="'+(y-8)+'" text-anchor="'+anchor+'" fill="'+colors[k]+'" font-size="13">'+names[k]+'</text>'}
- const sat=sample(r.satellite,t)?.[1];out+='<text x="590" y="34" fill="#42697a" font-size="13">Satellite '+(sat>0?Number(sat):"—")+'</text><text x="22" y="321" fill="#547080" font-size="12">Surface and flat seabed are schematic</text>';svg.innerHTML=out;
+ // The vehicle can pass in front of both shallow nodes as the view rotates.
+ const vehicleLabel = [22,-22,55,-55,88,-88,121,-121].map(d=>v[1]+d).find(h=>
+   h>=18 && h<=289 && (h>=60 || v[0]<440) &&
+   [s,g].every(([x,y])=>Math.abs(x-v[0])>170 || h>y+19 || h<y-54));
+ for (const [k,p] of Object.entries(pos)) {
+   const [x,y]=project(...p);
+   const onLeft = k==="source" ? s[0]<=g[0] : k==="gateway" ? g[0]<s[0] : x>650;
+   const side = onLeft ? -1 : 1, h = k==="auv" ? (vehicleLabel ?? y+22) : y-22;
+   if (Math.abs(y-h)>23) out+=line([x,y],[x,h],"#ba592d");
+   out+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+colors[k]+'"/>';
+   out+=icon(k,x+side*22,h,34);
+   out+='<text x="'+(x+side*42)+'" y="'+(h+4)+'" text-anchor="'+(side<0?"end":"start")+'" fill="'+colors[k]+'" font-size="13">'+names[k]+'</text>';
+ }
+ const sat=sample(r.satellite,t)?.[1];out+=icon("satellite",564,29,42)+'<text x="590" y="34" fill="#42697a" font-size="13">Satellite '+(sat>0?Number(sat):"—")+'</text><text x="22" y="321" fill="#547080" font-size="12">Surface and flat seabed are schematic</text>';svg.innerHTML=out;
 }
 function drawEnergy(r,t){const series=Object.entries(r.energy).filter(([k,v])=>colors[k]&&v.length);const pointsAll=series.flatMap(([,v])=>v.map(s=>s[1])),max=Math.max(1,...pointsAll),min=Math.min(max-1,...pointsAll);let out='<line x1="52" y1="135" x2="680" y2="135" stroke="#bcd5dc"/>';
  for(const [key,values] of series){const points=values.map(([x,y])=>(52+628*x/r.horizon)+","+(135-110*(y-min)/(max-min))).join(" ");out+='<polyline fill="none" stroke="'+colors[key]+'" stroke-width="2" points="'+points+'"/>'}out+='<line x1="'+(52+628*t/r.horizon)+'" y1="14" x2="'+(52+628*t/r.horizon)+'" y2="140" stroke="#ba592d" stroke-dasharray="4 4"/><text x="5" y="25" fill="#547080" font-size="12">'+max.toFixed(0)+' J</text><text x="5" y="135" fill="#547080" font-size="12">'+min.toFixed(0)+' J</text><text x="52" y="160" fill="#547080" font-size="12">0 s</text><text x="625" y="160" fill="#547080" font-size="12">'+r.horizon+' s</text>';$("energy").innerHTML=out}
@@ -159,7 +189,15 @@ $("a").onchange=()=>{updateRecord();paint()};$("b").onchange=paint;$("record").o
 $("play").onclick=()=>{if(timer){clearInterval(timer);timer=null;$("play").textContent="Play";return}let last=performance.now();$("play").textContent="Pause";timer=setInterval(()=>{let current=performance.now();now+=(current-last)/1000*Number($("speed").value);last=current;if(now>=Number($("time").max)){$("play").click();now=Number($("time").max)}paint()},100)};
 let pointer=null;$("scene").onpointerdown=e=>{pointer=e.clientX;$("scene").setPointerCapture(e.pointerId)};$("scene").onpointermove=e=>{if(pointer===null)return;$("yaw").value=Math.max(-180,Math.min(180,Number($("yaw").value)+e.clientX-pointer));pointer=e.clientX;paint()};$("scene").onpointerup=()=>pointer=null;
 function design(){let out='<path d="M0 110 H400 M200 0 V220" stroke="#b8d2d3"/><text x="8" y="18" font-size="11" fill="#547080">100 m east → · north ↑</text>';
- for(const k of Object.keys(names)){let x=200+2*Number($(k+"X").value),y=110-2*Number($(k+"Y").value);out+='<g class="draggable" data-node="'+k+'"><circle cx="'+x+'" cy="'+y+'" r="11" fill="'+colors[k]+'"/><text x="'+(x+15)+'" y="'+(y+5)+'" font-size="13" fill="'+colors[k]+'">'+names[k]+'</text></g>'}$("designMap").innerHTML=out}
+ for (const k of Object.keys(names)) {
+   const x=200+2*Number($(k+"X").value),y=110-2*Number($(k+"Y").value);
+   const side=x>300 || (k==="source" && x>100) ? -1 : 1;
+   out+='<g class="draggable" data-node="'+k+'"><circle cx="'+x+'" cy="'+y+'" r="5" fill="'+colors[k]+'"/>';
+   out+=icon(k,x+side*19,y,30);
+   out+='<text x="'+(x+side*36)+'" y="'+(y+5)+'" text-anchor="'+(side<0?"end":"start")+'" font-size="13" fill="'+colors[k]+'">'+names[k]+'</text></g>';
+ }
+ $("designMap").innerHTML=out;
+}
 for(const k of Object.keys(names))for(const axis of ["X","Y"])$(k+axis).oninput=design;
 let dragged=null;$("designMap").onpointerdown=e=>{let node=e.target.closest("[data-node]");if(node){dragged=node.dataset.node;$("designMap").setPointerCapture(e.pointerId)}};
 $("designMap").onpointermove=e=>{if(!dragged)return;let p=$("designMap").createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform($("designMap").getScreenCTM().inverse());$(dragged+"X").value=((p.x-200)/2).toFixed(1);$(dragged+"Y").value=((110-p.y)/2).toFixed(1);design()};$("designMap").onpointerup=()=>dragged=null;design();

@@ -4,33 +4,41 @@
 <text x="20" y="29" text-anchor="start" font-weight="700" fill="#12334c">A vehicle travels 3 m between measurements</text>
 <text x="17" y="98" text-anchor="start" font-weight="400" fill="#12334c">First range</text>
 <path d="M150 93H650" fill="none" stroke="#526c80" stroke-width="2" stroke-dasharray="none"/>
-<rect x="146" y="85" width="8" height="16" rx="3" fill="#12334c"/>
-<rect x="646" y="85" width="8" height="16" rx="3" fill="#12334c"/>
 <rect x="150" y="90" width="200" height="6" rx="3" fill="#215394"/>
 <text x="250.0" y="81" text-anchor="middle" font-weight="700" fill="#215394">40 m</text>
-<circle cx="350" cy="93" r="8" fill="#12334c"/>
+
 <text x="350" y="120" text-anchor="middle" font-weight="400" fill="#12334c">x = 40 m</text>
 <text x="17" y="182" text-anchor="start" font-weight="400" fill="#12334c">Second range</text>
 <path d="M150 177H650" fill="none" stroke="#526c80" stroke-width="2" stroke-dasharray="none"/>
-<rect x="146" y="169" width="8" height="16" rx="3" fill="#12334c"/>
-<rect x="646" y="169" width="8" height="16" rx="3" fill="#12334c"/>
 <rect x="365" y="174" width="285" height="6" rx="3" fill="#00695e"/>
 <text x="507.5" y="165" text-anchor="middle" font-weight="700" fill="#00695e">57 m</text>
-<circle cx="365" cy="177" r="8" fill="#12334c"/>
+
 <text x="365" y="204" text-anchor="middle" font-weight="400" fill="#12334c">x = 43 m</text>
-<text x="17" y="267" text-anchor="start" font-weight="400" fill="#12334c">At the later time</text>
+<text x="12" y="267" font-size="15" text-anchor="start" font-weight="400" fill="#12334c">At the later time</text>
 <path d="M165 262H650" fill="none" stroke="#526c80" stroke-width="2" stroke-dasharray="none"/>
-<rect x="161" y="254" width="8" height="16" rx="3" fill="#12334c"/>
-<rect x="646" y="254" width="8" height="16" rx="3" fill="#12334c"/>
 <rect x="165" y="259" width="200" height="6" rx="3" fill="#215394"/>
 <text x="265.0" y="250" text-anchor="middle" font-weight="700" fill="#215394">40 m</text>
 <rect x="365" y="259" width="285" height="6" rx="3" fill="#00695e"/>
 <text x="510" y="250" text-anchor="middle" font-weight="700" fill="#00695e">57 m</text>
-<circle cx="365" cy="262" r="8" fill="#12334c"/>
+
 <text x="365" y="289" text-anchor="middle" font-weight="400" fill="#12334c">x = 43 m</text>
 <text x="150" y="65" text-anchor="middle" font-weight="400" fill="#526c80">Left • 0 m</text>
 <text x="650" y="65" text-anchor="middle" font-weight="400" fill="#526c80">Right • 100 m</text>
 <path d="M150 103V266h12" fill="none" stroke="#526c80" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="167" y="300" text-anchor="middle" font-weight="400" fill="#215394">Virtual left • 3 m</text>
 <text x="650" y="300" text-anchor="middle" font-weight="400" fill="#00695e">Right • 100 m</text>
+  <use href="#ardora-anchor" x="129" y="72" width="42" height="42"/>
+  <use href="#ardora-anchor" x="129" y="156" width="42" height="42"/>
+  <use href="#ardora-anchor" x="629" y="72" width="42" height="42"/>
+  <use href="#ardora-anchor" x="629" y="156" width="42" height="42"/>
+  <use href="#ardora-anchor" x="629" y="241" width="42" height="42"/>
+  <use href="#ardora-auv" x="324" y="67" width="52" height="52"/>
+  <use href="#ardora-auv" x="339" y="151" width="52" height="52"/>
+  <use href="#ardora-auv" x="339" y="236" width="52" height="52"/>
+  <g opacity=".65"><use href="#ardora-anchor" x="145" y="242" width="40" height="40"/></g>
+  <circle cx="165" cy="262" r="20" fill="none" stroke="#215394" stroke-dasharray="4 4"/>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-anchor" viewBox="0 0 48 48"><defs><linearGradient id="mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42"><stop offset="0%" stop-color="#dbe7f0" /><stop offset="50%" stop-color="#7c96ad" /><stop offset="100%" stop-color="#334e68" /></linearGradient></defs><g id="icon-anchor"><circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4" /><line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#mi-anch-metal)" stroke-width="3.2" stroke-linecap="round" /><line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-auv" viewBox="0 0 48 48"><defs><linearGradient id="mi-auv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd046" /><stop offset="45%" stop-color="#f5941d" /><stop offset="100%" stop-color="#b85706" /></linearGradient><linearGradient id="mi-auv-nose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9" /><stop offset="100%" stop-color="#0e7490" /></linearGradient></defs><g id="icon-auv"><path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" /><rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" /><path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#mi-auv-body)" stroke="#6e3204" stroke-width="1.3" /><path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /><path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#mi-auv-nose)" /><line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" /><line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" /><path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

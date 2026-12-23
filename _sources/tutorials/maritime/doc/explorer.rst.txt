@@ -1,10 +1,10 @@
 Interactive Maritime Physics Explorer
 =====================================
 
-Try doubling the distance between a sensor and a buoy. What happens
-to the received power? Change one input at a time and watch the result.
-Each calculator isolates part of a model. Check the assumptions in its
-panel before copying settings into ``omnetpp.ini``.
+Start with a prediction. If you double the distance, will your receiver
+lose 6 dB? Try it for sound and for light. Each panel isolates a few
+effects. Where a panel offers settings for ``omnetpp.ini``, check its
+assumptions before trying them in a simulation.
 
 .. raw:: html
 
@@ -1042,10 +1042,107 @@ behind the sound channel and the power penalty.
    })();
    </script>
 
-Related Guides
---------------
+.. _maritime-explorer-echo:
 
-- :doc:`Maritime Seabed-to-Shore Tutorial <index>` — apply these link budgets
-  and timers directly in Steps 1–5.
-- :doc:`Maritime Learning Map, Model Decision Matrix & Glossary <learning-map>` —
-  choose the right MAC, routing, channel, and backhaul models for your scenario.
+7. Can a second path make the signal weaker?
+--------------------------------------------
+
+Two instruments hang at equal depth, 150 m apart. The sea surface
+returns an inverted copy of the signal. Start at 10 m depth with
+the echo at half the direct pressure amplitude, as in
+:doc:`/doc/src/users-guide/water-column`. The curve gives power at
+each frequency relative to the direct path alone. The dashed line
+marks a ratio of one.
+
+.. raw:: html
+
+   <div class="mpe-panel" id="echo-panel">
+     <div class="mpe-grid">
+       <div class="mpe-control">
+         <label for="echo-depth">Depth of both instruments <span id="echo-depth-val" class="mpe-val"></span></label>
+         <input type="range" id="echo-depth" min="2" max="25" step="0.5" value="10">
+       </div>
+       <div class="mpe-control">
+         <label for="echo-ratio">Echo / direct pressure <span id="echo-ratio-val" class="mpe-val"></span></label>
+         <input type="range" id="echo-ratio" min="0" max="1" step="0.05" value="0.5">
+       </div>
+     </div>
+     <svg viewBox="0 0 640 258" role="img" aria-labelledby="echo-title echo-desc" style="width:100%;display:block">
+       <title id="echo-title">Received power relative to the direct path alone</title>
+       <desc id="echo-desc"></desc>
+       <g stroke="currentColor" opacity=".25"><path d="M47 24H617M47 112H617M47 200H617"/></g>
+       <path d="M47 156H617" stroke="currentColor" stroke-dasharray="6 4" stroke-width="2"/>
+       <g font-size="16" fill="currentColor" text-anchor="middle">
+         <text x="26" y="30">4</text><text x="26" y="118">2</text>
+         <text x="26" y="162">1</text><text x="26" y="206">0</text>
+         <text x="47" y="223">10</text><text x="161" y="223">10.5</text>
+         <text x="275" y="223">11</text><text x="389" y="223">11.5</text>
+         <text x="503" y="223">12</text><text x="617" y="223">12.5</text>
+         <text x="332" y="248">Frequency (kHz)</text>
+         <text x="47" y="17" text-anchor="start">Power ratio</text>
+       </g>
+       <polyline id="echo-curve" fill="none" stroke="var(--color-brand-content)" stroke-width="3"/>
+     </svg>
+     <div class="mpe-results" aria-live="polite">
+       <div class="mpe-card">
+         <div class="mpe-card-label">Excess travel time</div>
+         <div id="echo-delay" class="mpe-card-value"></div>
+       </div>
+       <div class="mpe-card">
+         <div class="mpe-card-label">Spacing of minima</div>
+         <div id="echo-period" class="mpe-card-value"></div>
+       </div>
+       <div class="mpe-card">
+         <div class="mpe-card-label">Power ratio at 12 kHz</div>
+         <div id="echo-power" class="mpe-card-value"></div>
+       </div>
+     </div>
+   </div>
+   <script>
+   (() => {
+     const get = name => document.getElementById("echo-" + name);
+     function drawEcho() {
+       const depth = get("depth").valueAsNumber;
+       const ratio = get("ratio").valueAsNumber;
+       const delay = (Math.hypot(150, 2 * depth) - 150) / 1500;
+       const power = hz => 1 + ratio ** 2 - 2 * ratio * Math.cos(2 * Math.PI * hz * delay);
+       get("depth-val").textContent = depth.toFixed(1) + " m";
+       get("ratio-val").textContent = ratio.toFixed(2);
+       get("delay").textContent = (1000 * delay).toFixed(3) + " ms";
+       get("period").textContent = ratio ? Math.round(1 / delay) + " Hz" : "No minima";
+       get("power").textContent = power(12000).toFixed(3);
+       get("curve").setAttribute("points", Array.from({length: 571}, (_, i) =>
+         (47 + i) + "," + (200 - 44 * power(10000 + 2500 * i / 570)).toFixed(2)
+       ).join(" "));
+       get("desc").textContent = ratio ?
+         "Across 10 to 12.5 kHz the two paths create a ripple with a period of " + get("period").textContent + "." :
+         "The power ratio is one at every frequency.";
+     }
+     get("panel").addEventListener("input", drawEcho);
+     drawEcho();
+   })();
+   </script>
+
+**Lower both instruments to 20 m.** The direct path stays at 150 m,
+but the reflected path has farther to travel. The echo now trails by
+about 3.49 ms. The minima move closer together, to about 286 Hz apart.
+What happens to the power at 12 kHz on the way down?
+
+**Turn the echo down to zero.** The curve becomes flat at one.
+The geometry still predicts an extra travel time, but the second
+path contributes no energy. Changing depth alone now has no effect
+on this graph.
+
+This calculation adds two pressure waves coherently. It assumes
+a flat surface, a fixed amplitude ratio and a uniform speed of
+1,500 m/s. It omits absorption, noise and receiver processing.
+The :doc:`BELLHOP example </showcases/underwater/bellhop/doc/index>`
+shows what a packet simulation can use from a ray calculation.
+
+Test a prediction
+-----------------
+
+* Compare the first calculator with the :doc:`tutorial <index>` and
+  explain why the packet arrives later than the wavefront.
+* Take a :doc:`lab <labs>` from prediction through measurement, or
+  use the :doc:`learning map <learning-map>` to choose a model.

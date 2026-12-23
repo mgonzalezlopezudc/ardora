@@ -1,5 +1,5 @@
-Maritime AIS
-============
+How ships share a channel with AIS
+==================================
 
 Two coast stations listen to the same ship. One updates its track and
 the other still shows the ship's previous position. To explain the
@@ -23,17 +23,15 @@ compare interference and reception at each station.
 What does the report tell you?
 ------------------------------
 
-Imagine looking down on a ferry crossing a tidal stream. Its bow points
-north but its track runs northeast as the current carries it sideways.
-**Heading** tells you where the bow points. **Course over ground** tells
-you the direction in which the position changes. Use course and speed
-over ground to extrapolate a track on a chart.
+Recall the :doc:`ferry crossing a tidal stream <chart>`. Its bow
+points north but its course over ground is 037°. The station uses
+course and speed over ground to predict the ferry's next position.
+Its heading tells the station which way to draw the bow.
 
-Marine speeds often appear in **knots**, or nautical miles per hour.
-At 10 knots the ferry covers 10 × 1,852 / 3,600 ≈ 5.14 m each second.
-If the last report is 30 s old, the ferry could have moved about 154 m
-at that speed. That is the distance travelled. The error of a prediction
-depends on how much the ferry changed speed or turned.
+At 10 knots a vessel covers 10 × 1,852 / 3,600 ≈ 5.14 m each second.
+If the last report is 30 s old, it could have travelled about 154 m.
+You can calculate that distance without knowing the course. To put
+a point on the chart you need a direction too.
 
 AIS is cooperative. A receiver learns what another station reports.
 A silent stretch on the chart could mean a missed broadcast. It takes
@@ -43,7 +41,7 @@ The `US Coast Guard introduction to AIS
 instruments that supply the reports on a real ship.
 
 Which equipment is on board?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Think of a **transponder** as the ship's automatic reporting station.
 A Class A station sends regular position reports. The Class B stations
@@ -72,49 +70,82 @@ That interval spans 256 bit periods at 9,600 bit/s. Only part of it
 carries the report. The transmitter needs time to ramp up, the receiver
 needs a training sequence and frame boundaries, and the burst includes
 a checksum and a guard interval. A routine position report fits in
-one slot. Multi-slot binary
-messages occupy up to three contiguous slots from a ship or up to five
-contiguous slots from a shore base station. Crucially, because a multi-slot
-burst must be **contiguous**, a vessel needing two adjacent slots cannot piece
-together two isolated free gaps.
+one slot. A longer binary broadcast in these examples can occupy
+up to three consecutive slots from a ship or five from shore. A
+sender needing two adjacent slots cannot join two isolated gaps.
 
-To coordinate access across dozens or hundreds of moving vessels, ITU-R M.1371
-defines four complementary TDMA access schemes (plus a simpler carrier-sense
-mode for small Class B craft):
+How many ships will fit?
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
-* **SOTDMA (Self-Organizing TDMA):** Used by Class A transponders and Class B
-  SO vessels for periodic position reports. Every station listens for a full
-  60-second initialization minute to build a local map of occupied slots, then
-  selects free slots and embeds reservation pointers inside its own position
-  reports so neighboring stations avoid those slots in upcoming frames.
-* **RATDMA (Random Access TDMA):** Used when a station sends its very first
-  transmission or a spontaneous unscheduled message (such as a binary
-  broadcast of up to three slots). The station picks randomly from candidate
-  slots that appear free in its local map.
-* **ITDMA (Incremental TDMA):** Allows a mobile station to announce an upcoming
-  transmission (for instance, a binary broadcast) by placing a relative slot
-  offset inside a scheduled position report. Listening stations mark the
-  announced future slot busy before the data burst arrives.
-* **FATDMA (Fixed Access TDMA):** Used by shore base stations to advertise
-  repeating reserved slot blocks (via Message 20), protecting shore schedules
-  and up to five-slot broadcasts from mobile contention.
+Take 100 ships, each sending one single-slot report every ten seconds.
+Together they need 600 slots per minute. Shared evenly between AIS 1
+and AIS 2, that is 300 of the 2,250 slots per channel, about 13%.
+At 750 ships the same calculation consumes both grids completely.
+
+Would ship 751 necessarily fail? Two groups far enough apart can
+reuse a slot without disturbing each other's local receivers. A
+high receiver with both groups in view might then hear a collision.
+Conversely, even the smaller fleet can have overlaps. This calculation
+counts demand for a fixed cadence. Real schedules include other
+messages, changing reporting rates and stations with different
+knowledge of occupied slots.
+
+Who chooses the next slot?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Read the four access methods as answers to four different requests.
+There is no harbour-wide booking office. Each listener keeps its
+own map of the slots it believes other stations will use.
+
+* **I report regularly.** With self-organizing TDMA (SOTDMA), a
+  station builds a local map, chooses opportunities near its nominal
+  times and announces future use in its reports. The autonomous
+  examples start with a minute of listening.
+* **I have an unscheduled message.** With random access TDMA
+  (RATDMA), the sender draws from the candidates in its local map.
+  Two stations can draw the same slot.
+* **I know I will need an extra transmission.** Incremental TDMA
+  (ITDMA) lets a station announce a future burst by giving a slot
+  offset in an earlier report. A listener can therefore avoid that
+  slot even if it is silent now.
+* **I need a repeating block for a shore service.** With fixed access
+  TDMA (FATDMA), a base station can advertise the allocation in a
+  Message 20. Stations that decode it can plan around the block.
 
 .. figure:: maritime/ais-tdma-slots.svg
    :width: 100%
    :alt: Diagram of the 2,250-slot AIS minute frame comparing SOTDMA, RATDMA, ITDMA, and FATDMA access schemes.
 
-   Anatomy of an AIS UTC minute and the four TDMA access schemes. Each station
-   maintains its own *local* slot map based on frames it actually decoded; a
-   missed announcement means two stations can disagree on whether a future slot
-   is free.
+   In the third row, count forward from the announcing report.
+   An offset of 28 slots means 28 × 60 / 2,250 ≈ 0.747 s. The slots
+   in between are still available for independent use.
 
-Try reading the diagram from a third ship's perspective. A headland
-separates ships A and B, yet the coast station can hear both. A announces
-a future slot. B misses the announcement and selects the same slot.
-Their bursts can now overlap at the coast station even with perfectly
-synchronized clocks. These ships are **hidden terminals**. This example
-explains the geometry. To reproduce it in a model, verify which receivers
-actually hear each sender before inferring any obstruction from a map.
+Why two good clocks can still give a collision
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ships A and B can both reach shore, but cannot hear one another.
+These ships are **hidden terminals**. Both clocks agree that the next
+slot is 104 on AIS 1. A has announced its plan to use it. Shore
+heard the announcement. What did B hear?
+
+.. figure:: maritime/slots-at-shore.svg
+   :width: 100%
+   :alt: On one channel A plans to use slot 104. B sees no reservation there and also selects it. Both bursts reach shore in slot 104.
+
+   Read down the highlighted column. First inspect the two plans,
+   then the signals that actually arrive. If one signal arrives
+   much stronger than the other, shore might still decode it.
+
+B acts on a gap in its own map. The overlap at shore tells us that
+two signals arrived together. To find out why, inspect what B had
+decoded before choosing. A headland could separate the ships in the
+real world. In a simulation, check the propagation model before
+assuming that a headland drawn on a chart blocks radio waves.
+
+Try the :doc:`satellite AIS experiment </showcases/ais/space/doc/index>`.
+The large footprint of a satellite puts many more simultaneous users
+in view. Compare the reports available to the two coast stations
+together with those decoded in orbit.
 
 Set up a harbor
 ---------------
@@ -128,18 +159,20 @@ convince you that the station knows the vessel's position?
    cd examples/ais
    ardora --release -u Qtenv -c MixedFleet -r 0
 
-Let the simulation run past **60 s**. During the first minute, the vessels
-silently listen to populate their local SOTDMA slot maps; you will see shore
-station traffic during that interval even though no ship has transmitted its
-own position report yet.
+Watch the first minute. The shore transmitter starts at 10 s.
+The vessels are listening while they learn about other stations.
+In run 0, ``ship[1]`` starts transmitting at 60.080 s, ``ship[2]``
+at 60.269 s and ``ship[0]`` at 61.013 s. Pause just as the last of
+these starts. Can shore have decoded the whole report yet?
 
-Every transmitting station carries two distinct identifiers: its **Maritime
-Mobile Service Identity (MMSI)** (the 9-digit maritime radio identifier carried
-inside AIS payloads) and its OMNeT++ **module index** (such as ``ship[0]``).
-Record both when comparing runs that vary fleet size so that individual ships
-remain unambiguously traceable.
+To follow the same vessel across logs, record both its name in the
+simulation and its **Maritime Mobile Service Identity** (MMSI).
+The nine-digit MMSI travels in the message. The module index stays
+in the simulator. Here ``ship[0]`` sends as ``244001001``. A fleet
+with a different ordering could put that identity at a different
+index.
 
-ARDORA provides three core NED building blocks for assembling an AIS network:
+Find three components in the network description.
 
 * :ned:`AisVessel` models a shipboard transponder. Its profile parameter
   selects **Class A** (``classA``), **Class B self-organizing TDMA**
@@ -189,12 +222,38 @@ transmission, you would put it at 505. That would carry a local
 scheduling adjustment into the next nominal time. Preserve the
 nominal start when reconstructing the plan from a trace.
 
-To exercise random entry timing, set
-``*.ship.mac.randomizeEntryNominalStart = true``. In this example
-the first nominal start may fall up to 375 slots after listening.
-The station can only choose among slots still ahead of it. The
-default is false to preserve existing seeded schedules. Assigned
-transmissions follow their own scheduling rules.
+Now change how the Class A station enters the network. In
+``examples/ais/omnetpp.ini``, the vessel in ``MixedFleet`` is
+``ship[0]``. Add the following setting under ``[Config MixedFleet]``
+or pass it on the command line as shown below.
+
+.. code-block:: ini
+
+   *.ship[0].mac.randomizeEntryNominalStart = true
+
+With the default value of ``false`` the first nominal start is fixed.
+With ``true`` it can fall up to 375 slots after the listening minute
+in this example. The chosen slot can fall later still. The station
+can only choose among slots still ahead of it. Assigned transmissions
+follow their own scheduling rules.
+
+From ``examples/ais``, record both runs.
+
+.. code-block:: sh
+
+   results=$(mktemp -d)
+   for entry in false true; do
+       ardora --release -u Cmdenv -c MixedFleet -r 0 \
+           "--*.ship[0].mac.randomizeEntryNominalStart=$entry" \
+           --result-dir="$results/$entry"
+   done
+
+Look for the first two transmissions in
+``ship[0].radio.transmitter``, using ``transmissionState:vector``.
+In run 0 the starts move from **61.013 and 71.227 s** to **70.187
+and 80.427 s**. These are actual transmissions in one seeded run.
+The two gaps are about 10.21 and 10.24 s. The nominal reporting
+interval is still ten seconds.
 
 Schedule reports, shore commands, and binary broadcasts
 -------------------------------------------------------
@@ -315,13 +374,16 @@ not generate baseband waveform samples.
 Shore vessel tracking and extrapolation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Setting ``enableTracker = true`` on a station activates an onboard **vessel
-tracker** that retains the most recent decoded AIS observation for each remote
-MMSI. Importantly, the tracker ages valid positions independently of newer
-reports whose position fields are marked unavailable—so an empty position fix
-never overwrites a good one. Setting ``predictionMode = "constantVelocity"``
-extrapolates each retained track forward along its reported speed over ground
-(SOG) and course over ground (COG) up to the configured prediction horizon:
+Set ``enableTracker = true`` to keep a track for each remote MMSI.
+Suppose a valid fix arrives at 10 s and the position in the report
+at 20 s is marked unavailable. At 25 s the station last heard from
+the ship five seconds ago, but its last usable position is already
+15 seconds old. The tracker ages those observations separately.
+
+With ``predictionMode = "constantVelocity"``, take the last valid
+position at time :math:`t_0`. Form the velocity vector from the
+reported speed and course over ground. Up to the prediction horizon
+the tracker projects that position forward by
 
 .. math::
 
@@ -372,17 +434,23 @@ Its ``sources`` and ``receivers`` expressions match sibling module names:
 * Set a positive ``trackerSampleInterval`` to periodically sample the shore
   tracker's estimated positions and ages.
 
-Comparing physical arrivals against decoded reports immediately reveals why a
-track went stale: a signal may have physically reached the antenna only to
-collide with another ship's burst or fall below receiver sensitivity. Only
-decoded reports carrying valid coordinates can refresh a vessel's track.
+An arrival without a decoded report narrows the search. Check its
+power against sensitivity and look for overlapping signals. If a
+report did decode, check whether it carried valid coordinates before
+expecting the track to move.
 
 For an interactive comparison between ground-truth ship motion and the last
 usable shore report, see :doc:`/showcases/ais/vesseltracking/doc/index`. For antenna
 height and coordinate conventions, see :doc:`/showcases/wireless/maritimepropagation/doc/index`.
 
-Import real tracks and export NMEA 0183 reports
------------------------------------------------
+From radio bursts to chart plotters
+------------------------------------
+
+A chart plotter usually sees a stream of text records, called
+**sentences**, from navigation equipment. NMEA 0183 specifies this
+interface. A single radio message can span several sentences. Count
+the reassembled message once when comparing the plotter with the
+receiver log.
 
 You can replay a recorded voyage as input, export the reports a station
 decodes, or compare the two to find gaps in coverage.

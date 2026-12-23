@@ -1,0 +1,801 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../../../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="Acoustic and optical links" href="ch-acoustic.html"><link rel="prev" title="When four services share one radio (VDES)" href="ch-vdes.html">
+        <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
+
+    <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>What does the water do to a signal? - ARDORA documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora.css?v=7cc71e5f" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/ardora-book.css?v=70cc1958" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f0f0f0;
+  --color-code-foreground: black;
+  --color-brand-primary: #005F8A;
+  --color-brand-content: #007693;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #2E3440;
+  --color-code-foreground: #d8dee9;
+  --color-brand-primary: #38D9F5;
+  --color-brand-content: #67E8F9;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #2E3440;
+  --color-code-foreground: #d8dee9;
+  --color-brand-primary: #38D9F5;
+  --color-brand-content: #67E8F9;
+  
+      }
+    }
+  }
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fira+Code:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sora:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<script>
+  try {
+    if (localStorage.getItem("ardora-sidebar") === "hidden") {
+      document.documentElement.classList.add("ardora-sidebar-hidden");
+    }
+    var savedWidth = parseInt(localStorage.getItem("ardora-sidebar-width"), 10);
+    if (savedWidth >= 200 && savedWidth <= 460) {
+      document.documentElement.style.setProperty("--ardora-sidebar-width", savedWidth + "px");
+    }
+  } catch (e) {}
+</script>
+</head>
+  <body>
+    
+
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+<script>
+  try {
+    var savedStyle = localStorage.getItem("ardora-style") || "atlas";
+    if (["atlas", "observatory", "telemetry", "pelagic"].indexOf(savedStyle) === -1) {
+      savedStyle = "atlas";
+    }
+    document.body.dataset.style = savedStyle;
+  } catch (e) {
+    document.body.dataset.style = "atlas";
+  }
+</script>
+
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-paintbrush" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+      d="M18.37 2.63a2.12 2.12 0 0 1 3 3L14 13l-4 1 1-4 7.37-7.37zM9 14.5A3.5 3.5 0 0 0 5.5 18c0 1.24-.8 2-2 2 .92 1.22 2.49 2 4 2a4 4 0 0 0 4-4 3.5 3.5 0 0 0-2.5-3.5z" />
+  </symbol>
+  <symbol id="svg-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"></circle>
+    <line x1="20" y1="20" x2="16.2" y2="16.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></line>
+  </symbol>
+  <symbol id="svg-print" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+      d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" />
+  </symbol>
+  <symbol id="svg-github" viewBox="0 0 24 24">
+    <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"
+      d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.25C22 6.59 17.52 2 12 2z" />
+  </symbol>
+  <symbol id="svg-close" viewBox="0 0 24 24">
+    <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+    <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+  </symbol>
+  <symbol id="svg-check" viewBox="0 0 24 24">
+    <polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="../../../_static/ARDORA-wordmark-bioluminescence.svg" alt="Logo"/>
+  </div>
+  
+  
+</a><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Read the book</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="at-sea.html">From the seabed to the chart room</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Build and run on Linux</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-ais.html">How ships share a channel with AIS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">When four services share one radio (VDES)</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">What does the water do to a signal?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="relay-timing.html">How long should a relay wait?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant bundle delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
+<li class="toctree-l2"><a class="reference internal" href="freshness.html">How long is the reading fresh enough?</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Practise and investigate</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html">Physics explorer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Three labs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Autonomous survey</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning map and glossary</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../showcases/maritime/index.html">Showcases</a><input aria-label="Toggle navigation of Showcases" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/radio.html">AIS and VDES on a shared radio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/navigation.html">Underwater navigation and packet forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/fleet.html">An autonomous fleet recovers after lost bids</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/energy.html">An energy-aware survey mission</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/observatory.html">A seabed observatory reports to shore</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/visualizer/canvas/maritime/doc/index.html">Canvas visualization</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/ais/index.html">AIS and vessel tracking</a><input aria-label="Toggle navigation of AIS and vessel tracking" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/chart/doc/index.html">From Geographic Fixes to a Maritime Scenario</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesselmobility/doc/index.html">Vessel Mobility and AIS Position Reports</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html">Maritime Propagation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/phy/doc/index.html">AIS Reception and Overlapping Bursts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/space/doc/index.html">Satellite and coastal AIS reception</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/access/doc/index.html">How Ships Reserve Radio Time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/multislot/doc/index.html">When One AIS Slot Is Too Small</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/control/doc/index.html">Controlling AIS Traffic from Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/trafficdensity/doc/index.html">AIS Traffic Density</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html">AIS Vessel Tracking and Maritime Coverage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/nmea/doc/index.html">Connecting a Simulated AIS Receiver to a Chart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/cosimulation/doc/index.html">When a Received AIS Report Changes a Vessel’s Course</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Offloading Application Data from AIS to ASM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">From Shore-Controlled VDE to Autonomous Access</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">Adapting Terrestrial VDE to Channel Quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/satellite/doc/index.html">Satellite Discovery, Paging and Data Transfer</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html">Multi-Satellite LEO Constellation and Pass Handover</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/sharing/doc/index.html">Sharing Terrestrial and Satellite VDE Resources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/integrated/doc/index.html">Four Radio Services in One Harbor</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">Underwater Mobility and Bathymetry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acoustic/doc/index.html">Analytical Acoustic Links</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/reception/doc/index.html">From Signal Quality to Packet Delivery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmodems/doc/index.html">Fixed Acoustic Modem Timing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticenergy/doc/index.html">What Does One Acoustic Report Cost?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticchannels/doc/index.html">Imported Acoustic Channel Snapshots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html">From an Ocean Profile to a Simulated Channel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Mobile Acoustic Channel Replay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Optical and Acoustic Transfer on the Same Survey</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticnetwork/doc/index.html">Acoustic ALOHA and CSMA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html">Scheduling an Underwater Network</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticfama/doc/index.html">Acoustic ALOHA and Slotted FAMA</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html">Underwater Forwarding at a Coastal Observatory</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html">When Does a Ranging Fix Change Forwarding?</a><input aria-label="Toggle navigation of When Does a Ranging Fix Change Forwarding?" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/fusion.html">Fusing motion, depth and acoustic ranges</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/adaptive-ranging.html">When should an AUV request another range?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/waypoint-navigation.html">Deciding when a waypoint is reached</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/anchor-selection.html">Which anchor should answer next?</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/index.html">Cooperative underwater vehicles</a><input aria-label="Toggle navigation of Cooperative underwater vehicles" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/task-allocation.html">Two vehicles, one preferred task</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/avoidance.html">When should a crossing vehicle yield?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/observations.html">From acoustic observations to target tracking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/formation-docking.html">Following a leader and confirming a berth</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/energy-shared-dock.html">Can the vehicle afford to return?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/fleet-autonomy.html">Fleet allocation and leader recovery</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimecooperation/doc/adaptive-reliable-dock.html">How long should a vehicle charge?</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/janus/index.html">JANUS signaling</a><input aria-label="Toggle navigation of JANUS signaling" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/propagation.html">Measuring Acoustic Propagation Delay</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/contention.html">Carrier Sensing and Simultaneous Transmissions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/mobility.html">Tracking Acoustic Delay Along a Moving Sensor’s Route</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/scheduling.html">An announced JANUS repeat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/wake.html">Decoder duty cycling and a private two-byte exchange</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/dtn.html">Delay-tolerant networking</a><input aria-label="Toggle navigation of Delay-tolerant networking" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/doc/index.html">Disconnected Bundle Collection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html">Transferring Bundles Across Intermittent TCP Connections</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/protection/doc/index.html">Protecting Data Across Maritime Relays</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/gateways.html">Maritime gateways and integration</a><input aria-label="Toggle navigation of Maritime gateways and integration" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/doc/index.html">Charted Underwater Monitoring</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayimport/doc/index.html">Fixed-Endpoint Acoustic Channel at an Observation Gateway</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayjanus/doc/index.html">JANUS Observations to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/doc/index.html">Observation Forwarding over VDE-TER</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html">When Every Reading Arrives but Some Arrive Late</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/scheduledobservation/doc/index.html">From an Underwater Sensor to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/adaptive/doc/index.html">Choosing a Path to Shore</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html">End-to-end maritime capstone</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritimeswarm/doc/index.html">AUV data-mule swarm, currents and SSP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-underwater/doc/index.html">Ocean survey in OpenSceneGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-vdes/doc/index.html">Three ships at North Light</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../researchers-guide/index.html">Researcher’s guide</a><input aria-label="Toggle navigation of Researcher’s guide" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">Compare access protocols</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Qualify a receiver model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Report a reproducible result</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Develop and migrate</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-maritime.html">Developer guide</a><input aria-label="Toggle navigation of Developer guide" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-radio.html">AIS and VDES applications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-underwater.html">Underwater radios, motion and forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-visualization.html">Rendering a maritime survey</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-delivery.html">Observation identity, queues and bundle transport</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../contributors-guide/index.html">Contributor’s guide</a><input aria-label="Toggle navigation of Contributor’s guide" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/contribute.html">Contribute a change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/requirement/scope.html">What a maritime model must preserve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/design/architecture.html">Who owns an event?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/design/decisions.html">Design decisions and their limits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/rule/engineering.html">Engineering requirements for a model change</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/rule/scientific-modelling.html">How far does the evidence reach?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/derive-tests.html">Derive tests from a claim</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/change-a-baseline.html">Change a reference result</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/experiments.html">Diagnose a missing shore delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/domain/review.html">Maritime review checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/guide/review.html">Review a change or audit a model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/domain/maritime-radio.html">Maritime radio and slot timing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/domain/underwater-communication.html">Underwater communication</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/domain/mobility-and-geography.html">Mobility and geographic coordinates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/domain/delay-tolerant-networking.html">Delay-tolerant delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/domain/gateways.html">Gateway admission and delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../project/domain/autonomy-and-energy.html">Autonomy and energy</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Using ARDORA with upstream INET</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/index.html">Migration notes</a><input aria-label="Toggle navigation of Migration notes" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-receiver-inputs.html">AIS follows receiver connections for tuning and sensing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-shore-station.html">Rename the AIS shore station type</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/asm-receiver-inputs.html">ASM identifies listening radios through MAC connections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/dtn-primary-payload-integrity.html">Bundle security providers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/fixed-acoustic-modem-timing.html">Receivers for fixed acoustic modem timing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/maritime-observation-queue.html">Update subclasses of MarineObservationGateway</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/maritimedbr-gateway-selection.html">Select the gateway for depth-based observation forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/vdes-shore-station.html">Rename the VDES shore station type</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/vdes-ter-receiver-inputs.html">Terrestrial VDES data receiver connections</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">Model and C++ references</a></li>
+</ul>
+
+</div></div>
+      </div>
+      
+    </div>
+    <div id="ardora-sidebar-resizer" class="ardora-sidebar-resizer"
+      role="separator" aria-orientation="vertical"
+      aria-label="Resize navigation sidebar"
+      aria-valuemin="200" aria-valuemax="460" aria-valuenow="300"
+      title="Drag to resize sidebar (double-click to reset)"
+      tabindex="0"></div>
+  </aside>
+
+  <div class="main">
+    <header class="ardora-topbar">
+      <div class="ardora-topbar-left">
+        <button type="button" id="ardora-sidebar-toggle" class="ardora-icon-btn"
+          aria-label="Toggle table of contents" title="Toggle table of contents (T)">
+          <svg><use href="#svg-menu"></use></svg>
+        </button>
+
+        <div class="ardora-theme-picker">
+          <button type="button" id="ardora-style-toggle" class="ardora-icon-btn"
+            aria-label="Change look and feel" title="Change look and feel"
+            aria-haspopup="menu" aria-expanded="false" aria-controls="ardora-style-menu">
+            <svg><use href="#svg-paintbrush"></use></svg>
+          </button>
+          <ul id="ardora-style-menu" class="ardora-style-menu" role="menu" aria-label="Documentation look and feel" hidden>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="atlas" aria-checked="true">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#FAFDFE"></span>
+                  <span style="background:#005F8A"></span>
+                  <span style="background:#07131E"></span>
+                  <span style="background:#38D9F5"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Bioluminescent Atlas</span>
+                  <span class="ardora-style-sub">Plus Jakarta Sans · Inter</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="observatory" aria-checked="false">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#FCFBF8"></span>
+                  <span style="background:#144673"></span>
+                  <span style="background:#0F141B"></span>
+                  <span style="background:#E09652"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Nautical Observatory</span>
+                  <span class="ardora-style-sub">Newsreader · IBM Plex Sans</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="telemetry" aria-checked="false">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#FFFFFF"></span>
+                  <span style="background:#0B5CAD"></span>
+                  <span style="background:#0B0F17"></span>
+                  <span style="background:#FB7185"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Nordic Telemetry</span>
+                  <span class="ardora-style-sub">Space Grotesk · Inter</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="ardora-style-option" role="menuitemradio" data-style-value="pelagic" aria-checked="false">
+                <span class="ardora-style-dots" aria-hidden="true">
+                  <span style="background:#F9FCFB"></span>
+                  <span style="background:#0B6E69"></span>
+                  <span style="background:#071517"></span>
+                  <span style="background:#2DD4BF"></span>
+                </span>
+                <span class="ardora-style-text">
+                  <span class="ardora-style-name">Pelagic Emerald</span>
+                  <span class="ardora-style-sub">Sora · DM Sans</span>
+                </span>
+                <svg class="ardora-style-check" aria-hidden="true"><use href="#svg-check"></use></svg>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="theme-toggle-container ardora-mode-toggle">
+          <button class="theme-toggle ardora-icon-btn" aria-label="Toggle Light / Dark / Auto color theme" title="Toggle Light / Dark / Auto">
+            <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+            <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+            <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+            <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+          </button>
+        </div>
+
+        <button type="button" id="ardora-search-toggle" class="ardora-icon-btn"
+          aria-label="Search this documentation" title="Search (/ or S)"
+          aria-expanded="false" aria-controls="ardora-searchbar">
+          <svg><use href="#svg-search"></use></svg>
+        </button>
+      </div>
+
+      <div class="ardora-topbar-center">
+        <a class="ardora-topbar-title" href="../../../index.html">
+          ARDORA documentation
+        </a>
+      </div>
+
+      <div class="ardora-topbar-right">
+        
+        <label class="ardora-icon-btn ardora-toc-trigger" for="__toc"
+          aria-label="On this page" title="On this page">
+          <svg><use href="#svg-toc"></use></svg>
+        </label>
+        
+        <button type="button" id="ardora-print-btn" class="ardora-icon-btn"
+          aria-label="Print this page" title="Print this page">
+          <svg><use href="#svg-print"></use></svg>
+        </button>
+        <a class="ardora-icon-btn" href="https://github.com/mgonzalezlopezudc/ardora"
+          target="_blank" rel="noopener" aria-label="ARDORA on GitHub" title="GitHub repository">
+          <svg><use href="#svg-github"></use></svg>
+        </a>
+      </div>
+    </header>
+
+    <div id="ardora-searchbar" class="ardora-searchbar" hidden>
+      <form class="ardora-search-form" method="get" action="../../../search.html" role="search">
+        <svg class="ardora-search-lead-icon" aria-hidden="true"><use href="#svg-search"></use></svg>
+        <input id="ardora-search-input" class="ardora-search-input" type="search" name="q"
+          placeholder="Search ARDORA documentation…" aria-label="Search ARDORA documentation" autocomplete="off">
+        <input type="hidden" name="check_keywords" value="yes">
+        <input type="hidden" name="area" value="default">
+        <button type="button" id="ardora-search-close" class="ardora-search-close" aria-label="Close search" title="Close (Esc)">
+          <svg><use href="#svg-close"></use></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <article role="main" id="furo-main-content">
+          <section id="what-does-the-water-do-to-a-signal">
+<h1>What does the water do to a signal?<a class="headerlink" href="#what-does-the-water-do-to-a-signal" title="Link to this heading">¶</a></h1>
+<p>Lower a transmitter and a hydrophone from two boats, both to 10 m
+depth. Keep the boats 150 m apart. Send one short pulse. If sound
+travels at 1,500 m/s, you expect a pulse after 100 ms. A second
+peak appears less than a millisecond later. Did the transmitter fire
+twice?</p>
+<p>There is another way for sound to reach the hydrophone. The sea
+surface acts as a reflector. To predict what that second path does
+to a message, we need three things from the oceanographer. How fast
+does sound travel along each path? How much weaker is the second
+arrival? What phase change does it bring?</p>
+<section id="one-pulse-two-paths">
+<h2>One pulse, two paths<a class="headerlink" href="#one-pulse-two-paths" title="Link to this heading">¶</a></h2>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../_images/bellhop.svg"><img alt="A 150 m direct path between two instruments at 10 m depth and a longer path reflected once at the surface." src="../../../_images/bellhop.svg" style="width: 756px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Imagine folding the line from the mirror source down along the
+waterline. The fold gives the reflection point. The two parts
+of the orange path have the same total length as the straight
+line from the mirror source to the hydrophone.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>The imaginary source is 20 m above the receiver. Its distance to
+the receiver is <span class="math notranslate nohighlight">\(\sqrt{150^2+20^2}=151.327\)</span> m. The reflected
+pulse travels just 1.327 m farther. Its <strong>excess delay</strong> relative
+to the direct pulse is about <strong>0.885 ms</strong>.</p>
+<p>Which time matters? The 100 ms determines when the first energy can
+reach the other boat. The 0.885 ms tells you how far one copy of
+the signal trails the other. At 100 symbols/s that is less than a
+tenth of a symbol. At 1,000 symbols/s the echo of the previous symbol
+lasts through much of the next one. This is how a link with ample
+received power can still suffer <strong>intersymbol interference</strong>. A modem
+may estimate the channel and equalize the received signal. Its success
+depends on the echo amplitudes, delays and how fast they change.</p>
+</section>
+<section id="an-echo-seen-in-frequency">
+<h2>An echo seen in frequency<a class="headerlink" href="#an-echo-seen-in-frequency" title="Link to this heading">¶</a></h2>
+<p>The same two paths also explain why moving the carrier a little can
+change reception. A sinusoid completes <span class="math notranslate nohighlight">\(f\Delta\tau\)</span> cycles in
+the extra travel time <span class="math notranslate nohighlight">\(\Delta\tau\)</span>. Increase the frequency by
+<span class="math notranslate nohighlight">\(1/\Delta\tau\)</span> and the relative phase makes one complete turn.
+Reinforcement and cancellation repeat roughly every <strong>1,130 Hz</strong> in
+this example.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../../../_images/echo-spectrum.svg"><img alt="With an inverted echo half as strong in pressure, received power oscillates between 0.25 and 2.25 times direct power. Two adjacent minima are about 1130 Hz apart." src="../../../_images/echo-spectrum.svg" style="width: 641px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Follow the dashed line for the direct path alone. The extra path
+sometimes reduces the total power below that line. A second path
+can help one part of a modem’s band and hurt another.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>For this sketch, give the echo half the direct pressure amplitude
+and invert its sign at the surface. Relative to the direct wave, the
+received power is</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\left|1-0.5\,e^{-j2\pi f\Delta\tau}\right|^2
+= 1.25 - \cos(2\pi f\Delta\tau).\]</div>
+</div>
+<p>At a minimum, the two pressures subtract and the power ratio is
+<span class="math notranslate nohighlight">\((1-0.5)^2=0.25\)</span>. At a maximum it is <span class="math notranslate nohighlight">\((1+0.5)^2=2.25\)</span>.
+The half-amplitude echo is a teaching choice. A rough surface, a
+moving boat and reflections from sediment would all change the curve.
+Try moving both instruments deeper in the <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-echo"><span class="std std-ref">echo experiment</span></a>. Predict which way the minima will move
+before touching the slider.</p>
+</section>
+<section id="when-the-water-itself-bends-the-path">
+<h2>When the water itself bends the path<a class="headerlink" href="#when-the-water-itself-bends-the-path" title="Link to this heading">¶</a></h2>
+<p>So far we assumed the sound speed was the same everywhere. A vertical
+slice from surface to seabed is called the <strong>water column</strong>. A survey
+may measure temperature, salinity and pressure at successive depths
+to estimate how sound speed changes through that column. The resulting
+curve is a <strong>sound-speed profile</strong>.</p>
+<p>Imagine a wavefront entering a layer obliquely. The part that enters
+slower water first falls behind. The wavefront turns and the direction
+of travel bends toward lower sound speed. A succession of such small
+turns gives a curved ray. A ray is a way of tracing the direction
+energy travels when the wavelength is small compared with the scale
+of changes in the water.</p>
+<figure class="align-default" id="id3">
+<a class="reference internal image-reference" href="../../../_images/sound-channel.svg"><img alt="Sound speed decreases toward a minimum then increases below it. A ray launched obliquely near the minimum bends back toward that depth from above and below." src="../../../_images/sound-channel.svg" style="width: 641px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Read the two panels at the same depth. Above the dashed line
+the slower water lies below the ray. Below the line it lies above.
+The ray bends back toward the minimum on both sides. The drawing
+exaggerates the bends and shows one possible launch direction.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>In the deep ocean, cooling with depth can slow the sound at first.
+Farther down, increasing pressure can dominate and speed it up again.
+A minimum between these regions can guide some rays far from the
+source. In shallow water a ray may hit a boundary before it has room
+to turn. The bottom material, tides and seasonal mixing can then
+change which paths reach the receiver. See the University of Rhode
+Island’s illustrated account of
+<a class="reference external" href="https://dosits.org/science/advanced-topics/shallow-water-propagation/">shallow-water propagation</a>.</p>
+</section>
+<section id="what-would-a-hydrophone-measure">
+<h2>What would a hydrophone measure?<a class="headerlink" href="#what-would-a-hydrophone-measure" title="Link to this heading">¶</a></h2>
+<p>A hydrophone senses pressure. A modem specification may quote a
+<strong>source level</strong> referenced to a distance of 1 m. This describes
+the sound radiated in a particular direction, often inferred from
+measurements farther away. The electrical power drawn from the battery
+is a separate quantity. See
+<a class="reference external" href="https://dosits.org/science/advanced-topics/source-level/">how source level is defined</a>.</p>
+<p>Try a one-way budget using only pressure levels. Suppose the signal at
+the hydrophone has a root-mean-square pressure of 1 Pa. Relative to
+1 micropascal its level is <span class="math notranslate nohighlight">\(20\log_{10}(10^6)=120\)</span> dB. The
+noise spectrum is flat at 60 dB relative to 1 µPa²/Hz across a
+1,000 Hz receiver band.</p>
+<ol class="arabic simple">
+<li><p>Integrate the noise. The band contains 1,000 times the mean-square
+pressure in one hertz. Add <span class="math notranslate nohighlight">\(10\log_{10}(1000)=30\)</span> dB to get
+90 dB relative to 1 µPa².</p></li>
+<li><p>The signal level expressed as mean-square pressure has the same
+numerical value, since <span class="math notranslate nohighlight">\(10\log_{10}((10^6)^2)=120\)</span>.
+Subtract the band noise to get <strong>30 dB signal-to-noise ratio</strong>.</p></li>
+<li><p>Double the listening bandwidth while keeping all the original
+signal in the band and admitting only extra noise. The ratio falls
+to about <strong>27 dB</strong>. A wider band can support faster signalling, but
+the receiver pays for listening to it.</p></li>
+</ol>
+<p>These are assumed levels. To compare with ARDORA’s watts you need the
+model’s pressure-to-power convention. An acoustic pressure level in dB
+cannot be read as dBm. The <a class="reference internal" href="ch-acoustic.html"><span class="doc">next chapter</span></a> follows
+the conversion and replaces the flat noise with a frequency-dependent
+spectrum.</p>
+</section>
+<section id="choose-what-the-simulation-should-preserve">
+<h2>Choose what the simulation should preserve<a class="headerlink" href="#choose-what-the-simulation-should-preserve" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><strong>When can a reply arrive?</strong> Begin with slant range and a constant
+speed. If depth matters, add travel times along the path through
+the measured or assumed profile.</p></li>
+<li><p><strong>Could a surface echo explain a later arrival?</strong> Compare a direct
+path with one reflected path in <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticSspPropagation.html">AcousticSspPropagation</a>. Each
+run chooses one path. Adding their received powers would lose the
+phase relationship in the sketch above.</p></li>
+<li><p><strong>How does a particular site affect the link?</strong> The
+<a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html"><span class="doc">BELLHOP exercise</span></a>
+uses a ray model to prepare channel data. Inspect the first arrival,
+effective gain and spread of arrival times separately. A packet
+replay cannot tell you whether a particular equalizer could undo
+the interference.</p></li>
+</ul>
+<p>Keep the two boats in mind when reading <a class="reference internal" href="ch-acoustic.html"><span class="doc">Acoustic and optical links</span></a>. The
+example there also spans 150 m, this time vertically. It shares the
+direct travel time. The surface-reflection geometry has changed.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="ch-acoustic.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Acoustic and optical links</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="ch-vdes.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">When four services share one radio (VDES)</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+          </div>
+          <div class="right-details">
+            <a class="muted-link" href="https://github.com/mgonzalezlopezudc/ardora" target="_blank" rel="noopener">ARDORA on GitHub</a>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container ardora-toc-header">
+          <span class="toc-title">
+            On this page
+          </span>
+          <label class="ardora-toc-close" for="__toc" aria-label="Close table of contents">
+            <svg><use href="#svg-close"></use></svg>
+          </label>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">What does the water do to a signal?</a><ul>
+<li><a class="reference internal" href="#one-pulse-two-paths">One pulse, two paths</a></li>
+<li><a class="reference internal" href="#an-echo-seen-in-frequency">An echo seen in frequency</a></li>
+<li><a class="reference internal" href="#when-the-water-itself-bends-the-path">When the water itself bends the path</a></li>
+<li><a class="reference internal" href="#what-would-a-hydrophone-measure">What would a hydrophone measure?</a></li>
+<li><a class="reference internal" href="#choose-what-the-simulation-should-preserve">Choose what the simulation should preserve</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/ardora-ui.js?v=8028830e"></script>
+    </body>
+</html>

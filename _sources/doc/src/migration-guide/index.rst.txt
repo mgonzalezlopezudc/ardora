@@ -5,6 +5,45 @@ Start with :doc:`/COMPATIBILITY` if you are moving an existing scenario from
 the standalone maritime INET branch to ARDORA, checking optional INET feature
 dependencies, or updating build flags.
 
+Find an example from an older checkout
+---------------------------------------
+
+Suppose a paper asks you to enable ``AisExamples``. ARDORA builds
+the maritime models together. Go to ``examples/ais`` and choose a
+configuration there. The table maps the old feature names to the
+:doc:`starting configurations <../users-guide/ch-maritime>`. Check
+INET's optional dependencies separately before using a 3D scene.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Former feature
+     - Directory
+   * - ``AisExamples``
+     - ``examples/ais``
+   * - ``VdesExamples``
+     - ``examples/vdes``
+   * - ``MaritimeOsgVdesShowcase``
+     - ``showcases/maritime-osg-vdes``
+   * - ``AcousticAnalyticalExamples``
+     - ``showcases/acoustic``
+   * - ``MaritimeOsgShowcase``
+     - ``showcases/maritime-osg-underwater``
+   * - ``AcousticNetworkingShowcases``
+     - ``showcases/acousticnetwork``
+   * - ``JanusExamples``
+     - ``examples/janus``
+   * - ``RuntimeRoutingShowcase``
+     - ``showcases/underwaterranging``
+   * - ``DtnCollectionShowcase``
+     - ``showcases/dtncollection``
+   * - ``AdaptiveObservationShowcase``
+     - ``showcases/maritimegatewayvde/adaptive``
+
+
+Update an existing model
+------------------------
+
 The nine notes below document earlier targeted changes to individual ARDORA
 models. Use the table to jump directly to the subsystem affected by your
 configuration or C++ extension.

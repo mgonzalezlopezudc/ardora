@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="337" viewBox="0 0 760 337" font-family="Lato, sans-serif" font-size="16" fill="#103550">
+  <title>Why a sound-speed minimum can guide a ray</title>
+  <desc>The speed profile at left and the vertical section at right share a depth axis. The ray repeatedly bends toward slower water.</desc>
+  <defs>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop stop-color="#155e7b"/><stop offset="1" stop-color="#06283d"/>
+    </linearGradient>
+    <marker id="turn" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#99ece0"/></marker>
+  </defs>
+  <rect width="760" height="337" fill="#f3f8fb" rx="14"/>
+  <text x="20" y="33" font-weight="bold">A   Sound speed →</text>
+  <text x="264" y="33" font-weight="bold">B   One ray in the water column</text>
+  <rect x="260" y="53" width="484" height="240" fill="url(#depth)"/>
+  <path d="M260 53H744" stroke="#52bcca" stroke-width="4"/>
+  <path d="M55 53V293H240" stroke="#7895a5" stroke-width="1.5" fill="none"/>
+  <text transform="translate(30 175) rotate(-90)" text-anchor="middle">← Depth</text>
+  <path d="M218 53C195 104 96 117 96 173S166 267 198 293" fill="none" stroke="#00685e" stroke-width="4"/>
+  <path d="M55 173H260" stroke="#00685e" stroke-dasharray="6 4"/>
+  <circle cx="96" cy="173" r="6" fill="#00685e"/>
+  <text x="120" y="163" fill="#00685e">Minimum</text>
+  <path d="M260 173H744" stroke="#bce9f3" stroke-dasharray="6 4" stroke-width="1.5"/>
+  <path d="M281 173C321 131 348 101 389 101S459 131 499 173S566 245 607 245S677 215 717 173" stroke="#ffca66" stroke-width="4" fill="none"/>
+  <circle cx="281" cy="173" r="6" fill="white"/>
+  <path d="M389 113V155M607 233V191" fill="none" stroke="#99ece0" stroke-width="3" marker-end="url(#turn)"/>
+  <g fill="white">
+    <text x="278" y="79">Surface</text>
+    <text x="479" y="102">Faster water above</text>
+    <text x="281" y="205">Source</text>
+    <text x="322" y="273">Faster water below</text>
+  </g>
+  <text x="502" y="320" text-anchor="middle">Horizontal distance →</text>
+</svg>

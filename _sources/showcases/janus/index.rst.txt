@@ -20,9 +20,11 @@ the OMNeT++, INET and ARDORA environments loaded:
 .. figure:: janus-frame-flow.svg
    :width: 100%
    :align: center
+   :alt: The 64-bit header includes 34 application bits. Sensing, modulation, a scheduled repeat and forwarding ashore use different parts of the system.
 
-   NATO STANAG 4748 JANUS 64-bit baseline packet layout and end-to-end channel
-   access pipeline from adaptive sensing to shore gateway ingestion.
+   Start with the 34 application bits. In an announced repeat, eight
+   of them tell the listener when to expect another frame. The four
+   examples below the header illustrate different uses of the format.
 
 .. toctree::
    :maxdepth: 1

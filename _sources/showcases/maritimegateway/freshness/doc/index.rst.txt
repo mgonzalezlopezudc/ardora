@@ -1,15 +1,12 @@
 When Every Reading Arrives but Some Arrive Late
 ===============================================
 
-A coastal observatory streams salinity measurements to shore, where operators
-need every new reading within 10 s of sampling. Both a wired UDP gateway and a
-terrestrial VHF Data Exchange (VDE-TER) gateway deliver all three readings
-without a single lost packet—yet do they provide the same operational service?
-
-This showcase contrasts per-packet *delivery delay* with *Age of Information
-(AoI)* on a continuously visible shore display. The distinction becomes
-unmistakable not only when packets arrive late, but also during the quiet
-interval after the seabed instrument stops reporting.
+Does a ten-second target mean that every reading must reach shore
+within ten seconds, or that the operator must always have a reading
+at most ten seconds old? The same log gives two different answers.
+The :doc:`worked example </doc/src/users-guide/freshness>` counts
+seconds of fresh display time. Here we recover the log and count
+individual readings that met their deadline.
 
 .. figure:: age.svg
    :width: 100%

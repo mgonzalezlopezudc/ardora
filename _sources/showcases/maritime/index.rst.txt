@@ -6,22 +6,26 @@ Maritime Networks
    :width: 42%
    :alt: ARDORA – Maritime Network Simulator
 
-Follow a position report from ship to shore, a range request from an autonomous
-underwater vehicle (AUV) to an anchor, or a temperature observation from the seabed to a buoy.
-Each demonstration shows how a packet exchange changes what happens next.
-For a first simulation, start with the :doc:`seabed-to-shore tutorial </tutorials/maritime/doc/index>`.
-To run a fleet without a GUI, try :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
-For a measured comparison, :doc:`test four survey decisions </tutorials/maritime/doc/autonomous-survey>`
-against their controls.
+Choose an exchange you can predict before pressing Play.
+
+* **A ferry changes course.** :doc:`Plot the track </doc/src/users-guide/chart>`
+  and check what the :doc:`coast station <../ais/vesseltracking/doc/index>`
+  can learn when the next report goes missing.
+* **A survey vehicle moves between replies.** Watch a :doc:`range
+  exchange <navigation>` and :doc:`test four survey decisions
+  </tutorials/maritime/doc/autonomous-survey>` against their controls.
+  For a fleet without a GUI, try :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
+* **A reading waits at the buoy.** Build the :doc:`seabed-to-shore
+  tutorial </tutorials/maritime/doc/index>`, then measure :doc:`how
+  long the reading stays useful </doc/src/users-guide/freshness>`.
 
 .. figure:: sea.svg
    :width: 100%
    :alt: A vessel broadcasts its position to a coast station. An underwater network sends data to a buoy with wired, terrestrial and satellite routes to shore.
 
-   Two archetypal journeys through the ARDORA maritime showcases. Follow the
-   dashed blue path for surface vessel reporting (AIS and VDES), or begin at
-   the seabed sensor and follow the green acoustic hops upward to a surface
-   gateway with wired, terrestrial, and satellite paths to shore.
+   Return to the chart from the opening page. This time pick one
+   route and mark each place where the data could wait. Which of
+   those waits would be visible at a receiver on shore?
 
 For a first viewing, try :doc:`observatory`. Pause as a packet
 reaches the buoy and predict what should move next. Then try

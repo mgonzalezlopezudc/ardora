@@ -11,10 +11,9 @@ prediction held and where it fell short.
    :align: center
    :alt: Three-panel scenario overview for Lab 1 (acoustic and optical link budgets), Lab 2 (three contending seabed sources and a four-anchor moving AUV), and Lab 3 (BPv7 buoy storage and two-satellite LEO pass handover).
 
-   Physical topologies and workspaces exercised across the three labs. Each lab
-   follows the same 60-minute structure: 10 minutes of analytical prediction in
-   the Physics Explorer, 35 minutes of controlled ``Cmdenv`` runs, and
-   15 minutes of quantitative grading checks.
+   In the first panel follow the light beam. In the second, look
+   for the places where transmitters can hear one another. In the
+   third, find the node that must store a reading between passes.
 
 Keep a prediction, a measurement and an explanation for each pair.
 If the receiver delivers nothing, record zero deliveries and leave
@@ -23,7 +22,7 @@ delivery delay undefined. A delay of zero would mean instant delivery.
 Follow :doc:`/install` for a release build. Start each lab in a fresh
 Bash shell at the ARDORA root with OMNeT++, INET and ARDORA loaded.
 Each lab prints the path to a new results directory.
-Keep it for the grading checks. Counts must match exactly. Round delays to
+Keep it for the comparison. Counts must match exactly. Round delays to
 four decimal places in seconds and energy to two decimal places in joules.
 
 .. contents:: Labs on this page
@@ -35,12 +34,11 @@ four decimal places in seconds and energy to two decimal places in joules.
 Lab 1: Underwater Acoustic & Optical Link Budgets (60 min)
 ----------------------------------------------------------
 
-**Learning Objectives**
-
-- Decompose underwater end-to-end delay into propagation (d / 1500 m/s),
-  frame airtime, and queueing/gateway pacing.
-- Quantify the range vs. energy trade-off between analytical underwater
-  acoustics (Thorp + Wenz) and short-range blue-green optics (Beer-Lambert).
+**Would you put a second modem on the sensor?** A short optical
+burst could save energy. But the operator needs readings at shore.
+Keep two accounts as you work, the energy spent by the sensor and
+the number of distinct readings received. A cheap transmission can
+be an expensive way to deliver data.
 
 **Preparation (10 min)**
 
@@ -50,9 +48,10 @@ Open the :ref:`acoustic <maritime-explorer-acoustic>` and
 1. Compute the acoustic propagation delay and transmission loss at
    d = 25 m vs. d = 3000 m (12 kHz,
    k = 1.5).
-2. Compute the optical received power at d = 10 m for clear
-   ocean (c = 0.10 m⁻¹) vs. turbid coastal water
-   (c = 0.60 m⁻¹).
+2. Keep the beam aligned over 10 m. Compare two illustrative
+   extinction coefficients, 0.10 and 0.60 m⁻¹. The second leaves
+   :math:`e^{-(0.60-0.10)10}` times the received power of the first.
+   Check the ratio in the explorer before inspecting the threshold.
 
 The explorer uses 12 kHz in this exercise. Step 1 uses the
 :ned:`AcousticInterface` default of 11.52 kHz and fixed background
@@ -90,30 +89,36 @@ Compare each change with its saved baseline.
    grep -E 'sensor.energyStorage powerConsumption:timeavg |shore.app\[0\] unique ' \
        "$results"/*/Step3-*.sca
 
-**Deliverables & Grading Rubric (15 min)**
+**Explain your results (15 min)**
 
-- **Check 1 (30%):** Report mean ``endToEndDelay`` at 25 m (``0.2055 s``) vs.
+- **Check 1 (30%)** Report mean ``endToEndDelay`` at 25 m (``0.2055 s``) vs.
   3000 m (``2.1888 s``) and explain why ``-80 dBm`` drops all 3 frames.
-- **Check 2 (40%):** Multiply each mean sensor power by 18 s. Explain
+- **Check 2 (40%)** Multiply each mean sensor power by 18 s. Explain
   why the hybrid run uses **4.45 J** and the acoustic control **7.95 J**.
   How would the percentage saving change if both sensors continued
   listening for another minute with no more traffic?
-- **Check 3 (30%):** Increase ``opticalMedium.pathLoss.extinctionCoefficient``
+- **Check 3 (30%)** Increase ``opticalMedium.pathLoss.extinctionCoefficient``
   from 0.32 to 0.34 per metre. Explain why three deliveries become one.
-  Check the 10 µW detection threshold in the optical calculator at 10 m. A cutoff run
-  with zero receptions has no mean delivery delay.
+  Check the 10 µW detection threshold at 10 m. Then divide sensor
+  energy by unique receipts at shore. Both sensors spend about
+  4.45 J in 18 s, so the cost rises from **1.48 to 4.45 J per
+  delivered reading**. Why can a transmitter spend the same energy
+  even if the receiver misses two bursts?
+
+The last ratio charges the sensor's entire run, including listening,
+to its successful readings. It excludes energy at the buoy and shore.
+With zero deliveries the ratio is undefined.
 
 ---
 
 Lab 2: Contention MACs & Mobile 3D Localization (60 min)
 --------------------------------------------------------
 
-**Learning Objectives**
-
-- Explain why three synchronized sensors keep colliding even on a
-  shared slot clock. Separate pilot detection from random backoff.
-- Find out which navigation aid restores forwarding on a moving relay
-  and what additional evidence would establish position accuracy.
+**What can a node learn by listening?** In the first experiment
+three sensors have data ready at the same instant. Ask which of
+them can tell that a neighbour is about to send. In the second,
+a moving relay needs a position estimate before it can forward.
+Ask whether the ranges it has collected describe the same position.
 
 **Preparation (10 min)**
 
@@ -126,6 +131,8 @@ Open :ref:`maritime-explorer-dbr` and :ref:`maritime-explorer-mac` in the explor
 2. At 1.5 m/s over three seconds the vehicle travels 4.5 m. How far
    is each endpoint from the midpoint? Explain why that distance
    alone cannot tell you the error in a range to a particular anchor.
+   Sketch a beacon ahead of the vehicle and one off to the side.
+   Check your sketch against the :ref:`range diagram <ug:underwater:guidance>`.
 
 **Experiments (35 min)**
 
@@ -152,19 +159,19 @@ To inspect the 3D scene interactively, optionally run the following command.
 
    ardora --release -u Qtenv -c MobileLocalized3d -r 0 --result-dir="$results/view"
 
-**Deliverables & Grading Rubric (15 min)**
+**Explain your results (15 min)**
 
-- **Check 1 (40%):** Explain why ``ContentionUnscheduled`` (``0 / 9``) and
+- **Check 1 (40%)** Explain why ``ContentionUnscheduled`` (``0 / 9``) and
   ``ContentionFama`` (``0 / 9``) collapse while ``ContentionTLohi`` achieves
   ``9 / 9``. Read the first backoff draws in the
   :doc:`capstone </showcases/maritimecapstone/doc/index>`. Explain
   why two instruments could still choose the same next slot.
-- **Check 2 (40%):** Contrast ``MobileLocalizedVbf`` (``estimateUnavailable = 0``,
+- **Check 2 (40%)** Contrast ``MobileLocalizedVbf`` (``estimateUnavailable = 0``,
   ``sinkUnique = 3``) against ``MobileUncompensatedVbf`` (``estimateUnavailable = 3``,
   ``sinkUnique = 0``). Both use live positions. Check the
   :ref:`motion controls <capstone-motion-controls>` before deciding
   whether fusion was necessary.
-- **Check 3 (20%):** Attach the generated ``contention_comparison.svg`` and
+- **Check 3 (20%)** Attach the generated ``contention_comparison.svg`` and
   ``multihop_comparison.svg`` plots. Check that the relay's unavailable
   estimate count and the buoy's unique delivery count match for
   ``MobileLocalized3d`` and ``MobileLocalizedVbf`` in Cmdenv.
@@ -176,12 +183,11 @@ To inspect the 3D scene interactively, optionally run the following command.
 Lab 3: DTN Storage & Multi-Satellite LEO Handover (60 min)
 ----------------------------------------------------------
 
-**Learning Objectives**
-
-- Size BPv7 contact schedules (``pacingSeconds`` and
-  ``maxRecordAge``) against intermittent satellite revisit gaps.
-- Verify multi-satellite LEO VDE-SAT pass handovers and generate custom
-  Keplerian ECEF pass schedules.
+**Is another satellite enough to save the reading?** Follow the
+record past the satellite to the ground relay. The satellite must
+come into view, the relay must have an opportunity to transmit and
+the sample must still be useful when it reaches shore. Mark these
+three events separately on a timeline.
 
 **Preparation (10 min)**
 
@@ -190,7 +196,11 @@ Open :ref:`maritime-explorer-vdesat` in the explorer:
 1. For a 600 km LEO orbit at 10° minimum elevation, compare the overhead pass
    duration and in-plane revisit gap for N = 2 vs. N = 4
    satellites.
-2. Estimate the remaining age budget after each gap. Allow extra time for delivery.
+2. Suppose a ship takes a reading just as a pass ends and the user
+   accepts readings up to 30 minutes old. Subtract each gap from
+   that allowance. What still has to happen in the time left?
+   This is a planning exercise. The simulation below uses separate,
+   much shorter time limits to make expiry easy to observe.
 
 **Experiments (35 min)**
 
@@ -226,20 +236,20 @@ generator below samples trajectories and selects visibility windows.
    ardora --release -u Cmdenv -f "$config" -c GeneratedPasses -r 0 --result-dir="$results"
    grep -F 'shore.app[1] unique ' "$results/GeneratedPasses-#0.sca"
 
-**Deliverables & Grading Rubric (15 min)**
+**Explain your results (15 min)**
 
-- **Check 1 (30%):** Explain why ``maxRecordAge = 8s`` in ``Step4`` delivers
+- **Check 1 (30%)** Explain why ``maxRecordAge = 8s`` in ``Step4`` delivers
   ``unique = 2`` and ``expiredAtDestination = 1`` while admitting all 3 bundles
   at the buoy.
-- **Check 2 (35%):** Confirm ``satelliteHandovers:last = 2`` on both vessels in
+- **Check 2 (35%)** Confirm ``satelliteHandovers:last = 2`` on both vessels in
   ``ConstellationHandover`` and describe the Pass 1 → Pass 2 bulletin expiry
-  transition for ship 0 (1 → 0 → 2 → 0, where 0 means no active board).
+  transition for ship 0 (1 → 0 → 2 → 0, where 0 means no active satellite assignment).
   Explain why the two delivery runs both acquire the second
   satellite but only one delivers the second record to shore. Expect two
   unique records for the delivery run and one for the missed contact.
   Both relays report one expiry. Which copy expired? Check your
   explanation against the :doc:`relay timeline </showcases/vdes/constellation/doc/index>`.
-- **Check 3 (35%):** Inspect the generated 4-satellite Keplerian pass windows
+- **Check 3 (35%)** Inspect the generated 4-satellite Keplerian pass windows
   and explain how ``BundleUdpCla.pacingSeconds`` limits submissions per ground
   contact. Count the opening instant and exclude the closing instant.
   The generated example delivers one unique record. Visibility alone does
@@ -249,7 +259,7 @@ Related Guides
 --------------
 
 - :doc:`Maritime Seabed-to-Shore Tutorial <index>`
-- :doc:`Maritime Learning Map, Model Decision Matrix & Glossary <learning-map>`
+- :doc:`Learning paths, model choices and glossary <learning-map>`
 - :doc:`Interactive Maritime Physics Explorer <explorer>`
 - :doc:`Maritime End-to-End Capstone Showcase </showcases/maritimecapstone/doc/index>`
 - :doc:`VDE-SAT LEO Constellation Pass Handover </showcases/vdes/constellation/doc/index>`

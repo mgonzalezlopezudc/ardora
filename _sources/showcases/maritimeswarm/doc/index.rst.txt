@@ -1,33 +1,50 @@
-AUV Data-Mule Swarm, Ocean Currents & Sound-Speed Profiles
-==========================================================
+When does a vehicle carry someone else's data?
+==============================================
 
-This showcase combines underwater propagation, current-driven mobility and
-seabed-to-shore DTN forwarding. In the baseline configurations, the sensor
-and the drifting AUV are independent observation sources; the AUV does not
-collect the sensor's records.
+A buoy receives three observations from a seabed sensor and three
+from an autonomous underwater vehicle (AUV). Did the vehicle help
+the sensor? Trace the source identifiers. In the first experiment,
+the sensor and the vehicle are **independent sources**. In the
+second, the vehicle accepts the sensor's records and stores them
+until it can pass them on. A vehicle doing this job is sometimes
+called a *data mule*.
 
 .. figure:: swarm-mission.svg
    :width: 100%
    :align: center
+   :alt: Source 601 sends two optical reports and one acoustic report directly to the buoy. Vehicle 602 sends its own three reports by sound. The buoy forwards all six during a shore contact.
 
-   Seabed-to-shore scenario combining depth-stratified ocean currents
-   (:ned:`OceanCurrentMobility`), sound-speed profiles (:ned:`AcousticSspPropagation`),
-   hybrid optical/acoustic offloading, and BPv7 delivery.
+   Follow the two paths to the buoy. The sensor has a choice of
+   links. The moving vehicle has only sound. Both must wait for the
+   same connection to shore. Distances in this drawing are schematic.
 
-1. **Depth-Dependent Sound-Speed Profiles** (:ned:`AcousticSspPropagation`):
-   Replaces constant 1500 m/s propagation with 8-point Gauss-Legendre slowness
-   integration along 3D slant paths for both a downward-refracting **linear
-   thermocline** (``DataMuleThermocline``) and the canonical deep-ocean **Munk
-   SOFAR profile** (``DataMuleMunk``).
-2. **Depth-Stratified Ocean Current Drift** (:ned:`OceanCurrentMobility`):
-   Drives the cruising AUV data mule (``dataMule``) by combining commanded
-   propulsion (1.6 m/s) with an exponentially decaying surface current
-   (``surfaceCurrentX = 0.4 m/s``, ``surfaceCurrentY = -0.15 m/s``,
-   ``currentDecayDepth = 40 m``) and deep background flow.
-3. **Optical Transmission, BPv7 DTN Forwarding & 3D OSG View:**
-   Pairs an adaptive hybrid optical/acoustic seabed sensor (``sensor``) and the
-   drifting AUV data mule with a unified :ned:`MarineDtnMultiBearerGateway` buoy
-   and :ned:`MaritimeOsgVisualizer` (``DataMule3d``).
+Two sources and one contact
+----------------------------
+
+The sensor and the buoy's receiving equipment are 10 m apart at
+5 m depth. The sensor reports at 1, 5 and 9 s. Its optical window
+ends at 8 s, so the third reading must travel by sound. The vehicle
+reports at 2.5, 7 and 11.5 s. The buoy can submit bundles to shore
+from 16 s up to 26 s.
+
+Three effects are easy to confuse in this experiment.
+
+* **Current changes position.** Recall the :doc:`ferry
+  </doc/src/users-guide/chart>`. The vehicle moves at 1.6 m/s
+  through the water along the positive x axis. At 25 m depth the
+  surface contribution in that direction is
+  :math:`0.4 e^{-25/40} \approx 0.214` m/s. Add 0.1 m/s of deep
+  current. The vehicle advances along x at about 1.914 m/s over
+  the ground. It also drifts along y.
+* **The sound-speed profile changes travel time.** In
+  ``DataMuleThermocline`` the speed decreases by 0.08 m/s per metre
+  of depth. In ``DataMuleMunk`` the speed minimum is 1,300 m down,
+  far below the instruments. Both integrate travel time along a
+  straight path. Ray bending is disabled.
+* **Storage changes delivery time.** A reading that arrives at the
+  buoy a millisecond earlier may still leave in the same scheduled
+  transfer. Compare arrival times at the buoy separately from counts
+  at shore.
 
 .. video:: maritimeswarm-packets.mp4
    :width: 100%
@@ -37,17 +54,34 @@ collect the sensor's records.
 the buoy. Watch the sensor switch from optical to acoustic transmission
 before the shore contact opens.
 
-Running the Showcase
---------------------
+Compare the same 28 seconds
+---------------------------
 
-From ``showcases/maritimeswarm/`` with your OMNeT++, INET and ARDORA environments
-loaded:
+From ``showcases/maritimeswarm``, run the two profiles. For the
+3D view add ``DataMule3d`` to the loop with INET's
+``VisualizationOsg`` feature enabled.
 
-.. code-block:: shell
+.. code-block:: bash
 
-   ardora --release -u Cmdenv -c DataMuleThermocline -r 0
-   ardora --release -u Cmdenv -c DataMuleMunk -r 0
-   ardora --release -u Cmdenv -c DataMule3d -r 0
+   results=$(mktemp -d)
+   for cfg in DataMuleThermocline DataMuleMunk; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" \
+           '--**.energyStorage.powerConsumption.result-recording-modes=+timeavg' || exit 1
+   done
+   awk '/powerConsumption:timeavg / {printf "%s %s %.3f J\n", FILENAME, $2, 28 * $NF}
+        /shore.app\[1\] unique / {print FILENAME, $NF, "delivered"}' "$results"/*.sca
+
+Each of the three configurations delivers six unique observations.
+Over 28 s the modeled radios draw **5.906 J** at the sensor,
+**8.035 J** on the vehicle and **2.921 J** at the buoy, to three
+decimal places. Propulsion is a separate expense in the later
+collection experiment.
+
+Why does subtracting the last recorded battery value from the
+initial 1,000 J give only 6.403 J for the vehicle? Its last battery
+update occurs at 11.6768 s. The radio continues listening at 0.1 W
+for 16.3232 s, drawing another 1.63232 J. Multiplying time-average
+power by the run length includes that final interval.
 
 Scheduled collection and offline planning
 -----------------------------------------
@@ -159,21 +193,6 @@ Live Qtenv 3D OpenSceneGraph recording of ``DataMule3d`` showing the
 current-drifting AUV data mule, blue-green optical offload cone, expanding
 turquoise acoustic SSP wavefront, amber DTN storage ring, and live HUD
 event ticker.
-
-Verified Results
-----------------
-
-All three configurations admit and deliver **6 / 6** observations (3 from
-``sensor``, 3 from ``dataMule``) to ``shore.app[1]`` across the scheduled
-[16 s, 26 s) BPv7 contact window:
-
-- ``DataMuleThermocline`` & ``DataMule3d`` (strictly scalar-invariant):
-  ``sensor`` uses **3.46 J** (``996.54 J`` remaining), ``dataMule`` uses
-  **6.40 J** (``993.60 J`` remaining), and ``buoy`` uses **1.21 J**
-  (``998.79 J`` remaining).
-- ``DataMuleMunk``: delivers **6 / 6** with slightly faster upper-ocean
-  propagation under the canonical Munk profile compared with the linear
-  thermocline.
 
 Related Guides
 --------------

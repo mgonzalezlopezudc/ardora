@@ -21,8 +21,9 @@ Where would you like to start?
    :align: center
    :alt: Four reading paths for networking, underwater acoustics, autonomous vehicles and maritime radio.
 
-   Four reading paths spanning physical channels, MAC/routing,
-   AUV localization, coastal VDES/LEO constellations, and BPv7 DTN.
+   Choose by the question you need to answer. A lost reading
+   calls for different evidence from a vehicle that missed its
+   waypoint, even when both depend on the same acoustic channel.
 
 Pick the track that matches your goal. To run a fleet without a GUI,
 start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
@@ -40,8 +41,9 @@ start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 4. Explore coastal marine gateways and freshness policies in
    :doc:`Maritime Gateway </showcases/maritimegateway/doc/index>` and
    :doc:`Gateway Freshness </showcases/maritimegateway/freshness/doc/index>`.
-5. Inspect store-and-forward delivery in
-   :doc:`DTN Collection </showcases/dtncollection/doc/index>`.
+5. Predict :doc:`the wait for a visit </doc/src/users-guide/ch-bundles>`,
+   inspect :doc:`DTN collection </showcases/dtncollection/doc/index>`
+   and calculate :doc:`time with a fresh reading </doc/src/users-guide/freshness>`.
 6. See all tiers working together in the
    :doc:`Maritime End-to-End Capstone Showcase </showcases/maritimecapstone/doc/index>`.
 7. Work through structured 60-minute assignments in
@@ -53,6 +55,8 @@ start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 Begin with :doc:`/doc/src/users-guide/reception`. A weak signal and a
 busy channel can both leave the sink empty. First predict what reaches
 one receiver, then add a second transmitter and ask who should wait.
+Use :doc:`/doc/src/users-guide/water-column` to work out how even a
+single transmitter can produce two arrivals.
 
 1. Compare analytical absorption and noise with ray tracing in
    :doc:`Acoustic Channels </showcases/acousticchannels/doc/index>` and
@@ -76,6 +80,8 @@ one receiver, then add a second transmitter and ask who should wait.
 An autonomous underwater vehicle (AUV) can follow a route even when
 there is no link to its operator. Keep two tracks as you work. Where
 is the vehicle, and where does its navigation system think it is?
+First :ref:`turn a reply into a distance <ug:underwater:ranging>`.
+Then predict :ref:`which beacon to ask next <ug:underwater:guidance>`.
 
 1. Model 3D AUV trajectories and moving acoustic channels in
    :doc:`Underwater Mobility </showcases/underwatermobility/doc/index>` and
@@ -95,7 +101,8 @@ is the vehicle, and where does its navigation system think it is?
 4. Reach ships from shore and space
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-First try :doc:`/doc/src/users-guide/reception`. Then read
+Begin with :doc:`the ferry's course </doc/src/users-guide/chart>`.
+Predict where the next report should put the ship. Then read
 :doc:`/doc/src/users-guide/ch-ais` and :doc:`/doc/src/users-guide/ch-vdes`.
 How does the wait for a free slot differ from the wait for a satellite
 to rise above the horizon?
@@ -119,8 +126,14 @@ to rise above the horizon?
 
 ---
 
-Which Model Should I Pick? (Decision Matrix)
---------------------------------------------
+Which model answers my question?
+---------------------------------
+
+Suppose an instrument falls silent as a ship sails away. Start with
+the simplest model that can explain the change. Path loss can explain
+a loss of coverage. It cannot tell you whether another ship used the
+same slot. For that you also need the competing transmitter and a
+model of how the receiver handles overlapping signals.
 
 Underwater Channels & Physical Layer
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -240,17 +253,21 @@ Surface & Shore Backhaul Bearers
 
 ---
 
-Maritime Glossary & Units Reference
------------------------------------
+Maritime glossary and units
+----------------------------
 
-Acronyms & Protocols
-~~~~~~~~~~~~~~~~~~~~
+Terms used in the experiments
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. glossary::
 
    AIS
       Automatic Identification System — maritime VHF broadcast system for vessel
       position, identity (MMSI), and safety messages.
+
+   Anchor
+      In acoustic ranging, a beacon whose position is known. A vehicle
+      estimates its distance to the beacon from the travel time of sound.
 
    AoI
       Age of Information — current time minus the greatest creation time
@@ -265,13 +282,13 @@ Acronyms & Protocols
       Autonomous underwater vehicle. It can follow a survey route and
       make decisions onboard while out of contact with the operator.
 
-   Bearer
-      A way to carry the data over part of the route, such as a
-      directed optical link or a satellite service.
-
    Bathymetry
       The depths and shape of the seabed. Subtract the vehicle's depth
       from the local bottom depth to obtain its vertical clearance.
+
+   Bearer
+      A way to carry the data over part of the route, such as a
+      directed optical link or a satellite service.
 
    BELLHOP
       Gaussian beam acoustic ray-tracing model used offline to generate
@@ -282,17 +299,42 @@ Acronyms & Protocols
       (RFC 9172) for delay-tolerant store-and-forward networking and
       integrity/confidentiality blocks.
 
+   Contact
+      An interval when a sender has an opportunity to transfer data to
+      a peer. A visit can end before the queue is empty.
+
+   Course over ground (COG)
+      Direction of travel relative to Earth, measured clockwise from
+      true north. A current can carry a ship sideways. See the
+      :doc:`ferry example </doc/src/users-guide/chart>`.
+
    DBR
       Depth-Based Routing — greedy underwater forwarding where shallower nodes
       use shorter holding timers to suppress deeper redundant forwarders.
+
+   Dead reckoning
+      Advancing a previous position using estimated motion. Errors in
+      speed or direction accumulate until another measurement corrects them.
 
    Elevation
       Angle above the observer's local horizon. A satellite at 10°
       elevation appears low in the sky even if it orbits hundreds of
       kilometres above Earth.
 
+   Fix
+      A position estimate for a particular time. Joining successive
+      fixes gives a track.
+
+   Heading
+      Direction in which the bow points. A ship tied to a quay has a
+      heading even when its speed over ground is zero.
+
    Hydrophone
       An underwater microphone that senses sound pressure.
+
+   JANUS
+      NATO STANAG 4748 standard digital underwater acoustic coding format for
+      interoperable baseline discovery and short telemetry.
 
    Knot
       One nautical mile per hour. A nautical mile is 1,852 m, so a
@@ -303,6 +345,15 @@ Acronyms & Protocols
       and a requirement. A margin of 3 dB allows about a factor of
       two reduction in received power before reaching the limit.
 
+   Low Earth orbit (LEO)
+      The satellite orbits close enough to Earth that a ship sees it
+      cross the sky during a short pass. Successive passes can involve
+      different satellites.
+
+   MMSI
+      Maritime Mobile Service Identity — 9-digit vessel or shore station
+      identifier used in AIS and VDES addressing (e.g., ``244000001``).
+
    Mooring
       Equipment that holds a buoy or instrument near a chosen location.
       Currents can still move a tethered instrument.
@@ -311,13 +362,9 @@ Acronyms & Protocols
       Straight-line separation in three dimensions. It includes the
       difference in height or depth.
 
-   JANUS
-      NATO STANAG 4748 standard digital underwater acoustic coding format for
-      interoperable baseline discovery and short telemetry.
-
-   MMSI
-      Maritime Mobile Service Identity — 9-digit vessel or shore station
-      identifier used in AIS and VDES addressing (e.g., ``244000001``).
+   Slotted FAMA
+      Slotted Floor Acquisition Multiple Access — RTS/CTS reservation MAC
+      synchronized to slots longer than the maximum propagation delay.
 
    SNIR
       Signal-to-noise-and-interference ratio. Divide wanted power by
@@ -325,9 +372,13 @@ Acronyms & Protocols
       Check whether a model uses a minimum or an average across the
       packet and its spectrum.
 
-   Slotted FAMA
-      Slotted Floor Acquisition Multiple Access — RTS/CTS reservation MAC
-      synchronized to slots longer than the maximum propagation delay.
+   Sound speed profile (SSP)
+      How the speed of sound changes with depth. A change in speed
+      can bend a sound path and alter the time of arrival.
+
+   Speed over ground (SOG)
+      How fast the ship moves relative to Earth. A ship drifting with
+      the tide can have zero speed through water and a positive SOG.
 
    T-Lohi
       Tone-Lohi — energy-efficient underwater reservation MAC using short
@@ -338,6 +389,11 @@ Acronyms & Protocols
       TCP Convergence-Layer Protocol version 4 (RFC 9174) for reliable BPv7
       bundle transfer over TCP with residence-time expiry.
 
+   Uplink and downlink
+      In the coastal examples the uplink goes from ship to shore
+      and the downlink from shore to ship. For a satellite link the
+      uplink goes towards the satellite.
+
    VBF / HH-VBF
       Vector-Based Forwarding / Hop-by-Hop VBF — 3D geographic underwater
       routing along a virtual cylindrical pipe toward the sink.
@@ -346,6 +402,10 @@ Acronyms & Protocols
       VHF Data Exchange System — ITU-R M.2092 maritime radio standard uniting
       AIS, ASM, terrestrial VHF data (VDE-TER), and LEO satellite data
       (VDE-SAT).
+
+   VHF
+      Very high frequency. Marine VHF radio carries voice and digital
+      services such as AIS over the water's surface.
 
 Units & Coordinate Conventions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -357,18 +417,16 @@ Units & Coordinate Conventions
   ``surfaceZ`` minus the node's z coordinate. With the surface at zero,
   z = −15 m means 15 m deep. A negative coordinate alone says nothing
   about depth until you know the surface reference.
-- **Global coordinates (WGS84 / ECEF):** :ned:`VdesOsgVisualizer` and LEO
-  :ned:`VdeSatMac` constellation scenarios map geographic latitude/longitude and
-  orbital altitude onto Earth-centered coordinates for accurate elevation-angle
-  and pass-handover geometry.
-- **Power vs. spectral density** (``dBm`` vs. ``dBmWpMHz``): Narrowband
-  receiver sensitivity and TX power are specified in ``dBm`` or ``W``
-  (e.g., ``defaultSensitivity = -130dBm``), while wideband noise spectral
-  density uses power per unit frequency (``WpHz`` / ``dBmWpMHz``). In
-  :ned:`AcousticBackgroundNoise`, Stojanovic/Wenz ambient noise levels in
-  dB re 1 µPa²/Hz are converted to ``WpHz`` via the seawater acoustic impedance
-  reference :math:`P_{\text{ref}} = 10^{-12} / (1025 \times 1500)\text{ W/Hz}`.
-- **Optical extinction coefficient** (``per_m``): Beer-Lambert attenuation
-  :math:`e^{-c d}` uses ``extinctionCoefficient`` :math:`c` in m⁻¹
-  (typical values: ~0.05 /m in pure open-ocean water, ~0.10–0.15 /m in clear
-  ocean, ~0.30–0.50 /m in coastal water, >1.0 /m in turbid harbor water).
+- **Global coordinates.** A chart uses latitude and longitude.
+  Satellite passes also need altitude. In an Earth-centred, Earth-fixed
+  (ECEF) frame, the axes rotate with Earth. A stationary shore antenna
+  keeps the same coordinates while the satellite moves across its sky.
+- **Power and spectral density.** A receiver threshold such as
+  ``-130dBm`` is a power. A noise density in ``WpHz`` is power per
+  hertz. Integrate it over the receiver band before comparing the two.
+  See :doc:`the acoustic noise example </doc/src/users-guide/ch-acoustic>`
+  for the conversion from pressure to power in this model.
+- **Optical extinction.** ARDORA writes inverse metres as ``per_m``.
+  With ``extinctionCoefficient = 0.1per_m`` a 10 m path leaves
+  :math:`e^{-0.1\times10}\approx 37\%` of the beam power before
+  geometric losses. At 20 m the fraction falls to about 14%.

@@ -26,10 +26,12 @@ whether the receiver lies inside the beam and how much light reaches it.
    seabed-to-buoy hop (A), a 10 m directional blue-green optical link (B), and
    a moving AUV under depth-varying sound speed, currents, and Doppler (C).
 
-The :doc:`first tutorial link </tutorials/maritime/doc/index>` used
-10,000 bit/s over 25 m. Here the modem is ten times slower and the
-buoy six times farther away. Keep those changes separate when you
-compare the two arrival times.
+Compare this with the :doc:`gateway experiment <ch-maritime>`.
+Both paths are 150 m long and both modems run at 1,000 bit/s.
+Here the address is already known, so a single crossing suffices.
+The packet is larger, yet it arrives sooner. Compared with the
+:doc:`first tutorial link </tutorials/maritime/doc/index>`, the
+modem is ten times slower and the buoy six times farther away.
 
 .. figure:: maritime/airtime.svg
    :width: 100%
@@ -101,10 +103,10 @@ one second of listening, adding 0.9 J to the listening baseline.
    :align: center
    :alt: Stacked bars comparing OneReport (1.180 s airtime, 1.5620 J) against TwoReports (1.784 s airtime, 2.1056 J) showing the duplicated 0.100 s preamble and 63 bytes of headers.
 
-   Framing overhead explains why small underwater packets are expensive:
-   sending two 36-byte reports carries the exact same 72 bytes of user data as
-   one report, yet pays the 0.100 s preamble and 63 bytes of protocol headers
-   twice (+0.604 s on the channel, +0.5436 J of battery).
+   Compare the purple and orange sections with the green payload.
+   Splitting the report doubles the fixed cost. It might still help
+   if a link drops long frames more often. These runs deliver both
+   halves, so they measure only the cost of the extra framing.
 
 Check ``powerConsumption:timeavg`` on ``sensor.energyStorage``. Multiply
 the mean power by the 5 s run length. For example, ``OneReport``
@@ -175,14 +177,29 @@ square micropascal per hertz. The signal power in a simulation may
 instead be expressed in watts or dBm. Subtracting these numbers directly
 would mix different physical quantities and bandwidths.
 
-:ned:`AcousticBackgroundNoise` converts the pressure spectrum to the
-model's power density. Sum the contributions in linear units and
-integrate over the receiver band to get noise power. For a flat
-spectrum, doubling the bandwidth doubles the noise power, a 3 dB
-increase. With other transmitters active, include their in-band
-interference too. Divide signal power by the sum of noise and
-interference powers to obtain the signal-to-noise-and-interference
-ratio (SNIR), :math:`S/(N+I)`.
+Follow the flat spectrum from :doc:`water-column` through
+:ned:`AcousticBackgroundNoise`. A level of 60 dB relative to
+1 µPa²/Hz corresponds to :math:`10^6\times 10^{-12}=10^{-6}` Pa²/Hz.
+For a travelling plane wave, divide mean-square pressure by the
+acoustic impedance of the water (density times sound speed) to get
+intensity. The model uses 1,025 kg/m³ and 1,500 m/s and takes the
+numerical result as its power density. Thus the example gives
+
+.. math::
+
+   N_0 = \frac{10^{-6}}{1025\times1500}
+       \approx 6.50\times10^{-13}\ \mathrm{W/Hz}.
+
+Integrating over 1,000 Hz gives about 0.650 nW, or **−61.9 dBm**.
+The conversion implicitly uses a unit area. Predicting electrical
+power at a real hydrophone would also require its response and the
+receiver electronics. The actual noise model sums the components in
+linear units in 10 Hz bins, so the spectrum can vary across the band.
+
+With other transmitters active, include their in-band interference
+too. Divide wanted power by the sum of noise and interference powers
+to obtain the signal-to-noise-and-interference ratio (SNIR),
+:math:`S/(N+I)`.
 
 Which ratio would you use if absorption varies across the band?
 Averaging the ratio in each frequency slice can give a different
@@ -225,26 +242,17 @@ Start in ``showcases/acoustic`` and inspect two controlled pairs:
   time and frequency, always compare within each matched pair (the two pairs
   use different ranges and powers).
 
-**Why might a range-only prediction fail?** Consider two instruments
-10 m below a flat surface, separated horizontally by 150 m. The direct
-path takes 100 ms. Reflect the transmitter across the surface to
-construct an imaginary source 20 m above the receiver. The reflected
-path is about 151.33 m long, so its echo arrives 0.885 ms later.
-
-.. figure:: /showcases/underwater/bellhop/doc/bellhop.svg
-   :width: 100%
-   :alt: The direct path spans 150 m. The reflected path travels via the sea surface and arrives 0.885 ms later.
-
-   The mirror construction gives the length of a single reflected ray.
-   At 1,000 symbols/s the excess delay is almost a symbol period.
-   An echo of one symbol can interfere with the next. Whether it matters
-   depends on echo strength and receiver processing.
+**Can the model reproduce the echo?** Return to the
+:doc:`two boats <water-column>`. The direct path takes 100 ms and
+the surface reflection takes 100.885 ms. A receiver expecting only
+one arrival needs a rule for choosing between them.
 
 To isolate one reflection in :ned:`AcousticSspPropagation`, use a
 constant sound speed, set ``bottomDepth`` and choose ``reflection``
 as ``"surface"`` or ``"bottom"`` with :ned:`AcousticPathLoss`.
-This replaces the direct path. The diagram shows two possible arrivals
-for comparison. This setting produces only the selected one.
+This replaces the direct path. The :ref:`echo calculator
+<maritime-explorer-echo>` superposes two arrivals. This setting
+produces only the selected one.
 
 **Imported stationary channels.** To replay a changing channel between
 fixed nodes, run ``TimeIndexedChannel`` in
@@ -341,7 +349,8 @@ exclude the effect of beam spread and receiver orientation.
    Pick a loss budget on the vertical axis and follow it horizontally.
    Where it meets each curve, read the corresponding distance below.
    The curves isolate extinction. Beam spreading further reduces the
-   range for a given receiver.
+   range for a given receiver. The water types label example
+   coefficients. Measure the local value for a site study.
 
 Now check alignment. At an axial distance :math:`d` along the beam,
 a transmitter with half-angle :math:`\theta` illuminates a circle
@@ -351,20 +360,56 @@ of radius :math:`r = d\tan\theta` in the plane perpendicular to the beam.
    :width: 100%
    :alt: A receiver inside the transmitter beam can still face away from the source.
 
-   Optical link alignment requires *two* simultaneous geometric checks: the
-   receiver aperture must lie inside the transmitter's beam cone, and the
-   arriving ray must fall within the receiver's field-of-view (FoV) cone.
+   Imagine rotating the receiver in place. It stays inside the beam
+   but can turn far enough to lose sight of the source. The receiver's
+   acceptance cone is its **field of view**.
 
-At d = 10 m with a half-angle of θ = 20°, the
-beam radius is :math:`10 \tan 20^\circ \approx 3.64\text{ m}`. A receiver
-offset by 5 m sideways falls completely outside the cone—no amount of extra
-transmit power can rescue a missed alignment. Once both orientations align,
-verify receiver aperture area, extinction coefficient, and sensitivity.
+At 10 m along the axis, a 20° half-angle gives a beam radius of
+:math:`10\tan 20^\circ\approx 3.64` m. A receiver displaced 5 m
+sideways is outside this fixed beam. More power cannot correct the
+pointing error. Widening the beam can, at a price. The same watts
+now illuminate more water.
 
-:ned:`OpticalPathLoss` models the direct beam. :ned:`OpticalRadio` handles
-transmission and reception in :ned:`OpticalInterface`. Start with ``Survey``
-in ``examples/underwateroptical``, or compare the matched ``OpticalBearer`` and
-``AcousticBearer`` pair in ``showcases/underwateroptical``.
+How much light enters the receiver?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Put the receiver back on the axis and aim it at the source. Picture
+a sphere of radius :math:`d` around the transmitter. The beam lights
+a cap on this sphere. Its area is :math:`\Omega d^2`, where the
+**solid angle** :math:`\Omega=2\pi(1-\cos\theta)` measures how much
+of the surrounding sky the cone covers, in steradians. This area
+describes the spreading of power with range. The flat circle in the
+previous calculation helped us test whether the receiver was inside
+the beam.
+
+For a uniform beam and a small, directly facing aperture of area
+:math:`A`, the receiver collects a fraction :math:`A/(\Omega d^2)`
+of the surviving power. In the far field used here,
+
+.. math::
+
+   P_{\text{rx}} = P_{\text{tx}}\,\frac{A}{\Omega d^2}\,e^{-cd}.
+
+Try the :ref:`optical calculator <maritime-explorer-optical>` with
+the settings from Step 3 of the tutorial. A 20° half-angle gives
+0.379 steradians. At 10 m the beam covers 37.9 m² on the sphere.
+The 0.01 m² aperture collects about 264 µW from a 1 W source before
+extinction. Which of the following links clears a 10 µW threshold?
+
+* At 0.32 m⁻¹ multiply by :math:`e^{-3.2}` to get **10.76 µW**.
+* At 0.34 m⁻¹ multiply by :math:`e^{-3.4}` to get **8.81 µW**.
+
+A change of less than 1 dB takes the second signal below threshold.
+In :doc:`Lab 1 </tutorials/maritime/doc/labs>` two readings use
+light and one uses sound. Predict which one still reaches shore.
+
+:ned:`OpticalPathLoss` models this direct beam. It also accounts for
+the projected area when the receiver tilts. Outside the permitted
+far field the model rejects the geometry. A zero there tells you
+the calculation is out of range, even if a real receiver at close
+quarters could detect light. For an optical link alone, run ``Survey``
+in ``examples/underwateroptical``. To compare energy use, try
+``OpticalBearer`` and ``AcousticBearer`` in ``showcases/underwateroptical``.
 
 .. figure:: maritime/qtenv-underwateroptical.png
    :width: 78%
@@ -378,10 +423,10 @@ in ``examples/underwateroptical``, or compare the matched ``OpticalBearer`` and
 Depth-dependent sound speed, ocean currents, and Doppler
 --------------------------------------------------------
 
-Water near the surface can be warm. In a **thermocline** the temperature
-falls rapidly with depth and sound often slows down. Farther down,
-increasing pressure can make it speed up again. Rays bend toward lower
-sound speed, so a minimum can guide sound over long distances. See
+The :doc:`water column <water-column>` can contain a **thermocline**,
+a layer in which temperature changes rapidly with depth. A decrease
+in temperature can slow the sound. At greater depth, rising pressure
+can increase its speed again. See
 `NOAA's explanation of the ocean sound channel
 <https://oceanservice.noaa.gov/facts/sound.html>`_.
 
@@ -421,10 +466,10 @@ environmental refinements for mobile underwater missions:
    :align: center
    :alt: Sound speed can have a minimum at depth, current decays with depth and the same radial speed produces more loss at a higher carrier.
 
-   Environmental refinements for mobile underwater missions: (A) constant,
-   linear thermocline, and canonical Munk SOFAR sound-speed profiles,
-   (B) current speed decreasing with depth, and (C) acoustic Doppler
-   SNR penalty versus radial closing speed at 12 kHz and 25 kHz.
+   In A, read across at a fixed depth to compare speeds. In B, follow
+   one current down through the water. In C, hold the closing speed
+   fixed. The higher carrier shifts farther in hertz and incurs a
+   larger loss under the assumed receiver model.
 
 Explore these formulas interactively in Section 6 of the
 :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`

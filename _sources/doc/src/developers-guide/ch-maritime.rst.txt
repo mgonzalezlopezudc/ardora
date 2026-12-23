@@ -27,6 +27,12 @@ and the receiver's log.
    before any receiver has decoded the frame. An acknowledged service
    adds feedback. Keep the receiver's application event in both traces.
 
+Compare this with the :doc:`coastal upload and download
+<../users-guide/ch-vdes>`. There, the receiver already has the data
+when the sender is still waiting for confirmation. A measurement
+called “completion time” could therefore fall on either side of
+delivery. Name the event and the node in any new statistic.
+
 Read the NED network as a wiring diagram. Start at the application
 that generated the request and follow its gates to the next module.
 Then open the C++ handler for the event you want to change. In the

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="336" viewBox="0 0 720 336" font-family="Lato, sans-serif" font-size="18" fill="#103550">
+  <title>Which anchor reveals a ten-metre error?</title>
+  <desc>Two possible vehicle positions are ten metres apart. The north anchor sees a change of only half a metre. The east anchor sees all ten metres.</desc>
+  <rect width="720" height="336" rx="14" fill="#f3f8fb"/>
+  <rect x="14" y="14" width="365" height="308" rx="10" fill="#e1f2f6"/>
+  <path d="M66 51V261H276" stroke="#176091" stroke-dasharray="6 4" stroke-width="2.5" fill="none"/>
+  <path d="M66 51L87 261H276" stroke="#00685e" stroke-width="3" fill="none"/>
+  <path d="M66 261H87" stroke="#a24416" stroke-width="4"/>
+  <circle cx="66" cy="261" r="6" fill="#fff" stroke="#176091" stroke-width="3"/>
+  <circle cx="87" cy="261" r="6" fill="#00685e"/>
+  <g fill="#103550">
+    <rect x="59" y="44" width="14" height="14" rx="2"/>
+    <rect x="269" y="254" width="14" height="14" rx="2"/>
+  </g>
+  <text x="88" y="57" font-weight="bold">North anchor</text>
+  <text x="276" y="237" text-anchor="middle" font-weight="bold">East anchor</text>
+  <text transform="translate(51 158) rotate(-90)" text-anchor="middle" fill="#176091">100 m</text>
+  <text x="92" y="160" fill="#00685e">100.5 m</text>
+  <text x="172" y="248" fill="#00685e" text-anchor="middle">90 m</text>
+  <path d="M66 275V283H87V275" stroke="#a24416" fill="none" stroke-width="2"/>
+  <text x="76" y="305" text-anchor="middle" fill="#a24416">10 m</text>
+  <text x="402" y="57" font-size="21" font-weight="bold">Change in range</text>
+  <text x="402" y="106">North</text>
+  <text x="689" y="106" text-anchor="end" font-weight="bold">+0.5 m</text>
+  <text x="402" y="181">East</text>
+  <text x="689" y="181" text-anchor="end" font-weight="bold">−10 m</text>
+  <g fill="#dbeaf2">
+    <rect x="402" y="120" width="286" height="15"/>
+    <rect x="402" y="195" width="286" height="15"/>
+  </g>
+  <g fill="#00685e">
+    <rect x="402" y="120" width="14.3" height="15"/>
+    <rect x="402" y="195" width="286" height="15"/>
+  </g>
+  <circle cx="410" cy="261" r="6" fill="#fff" stroke="#176091" stroke-width="3"/>
+  <text x="430" y="267">Predicted position</text>
+  <circle cx="410" cy="292" r="6" fill="#00685e"/>
+  <text x="430" y="298">If displaced 10 m east</text>
+</svg>

@@ -115,6 +115,7 @@ A report disappears from a receiver's log. What would you measure first?
 * **The receiver decoded the packet.** Follow its destination address
   and age. An application can discard a perfectly decoded old reading.
 
-Continue with :doc:`ch-ais` to see how ships try to avoid the overlap
-in the first place. For the instrument on the seabed, turn to
-:doc:`ch-acoustic` and calculate how the water changes its signal.
+What did the lost packet cost? A missed position report can leave
+a ferry hundreds of metres from its last known position. Turn to
+:doc:`chart` to predict where it went. For the seabed instrument,
+follow the sound through the :doc:`water-column`.

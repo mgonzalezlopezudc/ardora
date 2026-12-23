@@ -102,6 +102,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     cMessage *action = nullptr;
     cMessage *script = nullptr;
     cMessage *check = nullptr;
+    bool observedSearch = false;
     cMessage *bandProbe = nullptr;
     cMessage *reducePower = nullptr;
     cMessage *aisPriority = nullptr;
@@ -273,6 +274,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         }
         verifyReuseRecipient(apps[0], variant == 0);
         verifyReuseRecipient(apps[1], variant == 0);
+        if (getParentModule()->par("boundaryReuse").boolValue() && variant == 0)
+            require(observedSearch, "Missing RAC search at activation");
         verifyReuseRecipient(apps[2], false);
         if (variant == 1)
             verifyReuseRecipient(check_and_cast<const VdeTerSocketProbe *>(
@@ -298,6 +301,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             macs[i] = check_and_cast<VdeTerMac *>(node->getSubmodule("terMac"));
         }
         network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        if (scenario == "reuse" && network->par("boundaryReuse").boolValue() && variant == 0)
+            macs[2]->subscribe("racCandidateSearchStarted", this);
         if (scenario == "reuse" && singleReuseRequest() && network->par("reuseRank").intValue() == 68)
             network->getSubmodule("ship", 2)->subscribe("reportReceived", this);
         action = new cMessage("Autonomous service request");
@@ -833,8 +838,18 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         }
     }
 
-    virtual void receiveSignal(cComponent *, simsignal_t, intval_t state, cObject *) override
+    virtual void receiveSignal(cComponent *, simsignal_t signal, intval_t state, cObject *) override
     {
+        if (signal == registerSignal("racCandidateSearchStarted")) {
+            if (!observedSearch) {
+                require(firstGrant.has_value(), "RAC search preceded the grant");
+                const auto activation = VdeTerSlot::toAbsoluteSlot(firstGrant->frame, 0, 0);
+                require(simTime() == clock.atSlot(activation) && state == activation,
+                    "RAC search started before activation or at the wrong slot");
+                observedSearch = true;
+            }
+            return;
+        }
         if (state == static_cast<intval_t>(IRadio::RECEPTION_STATE_RECEIVING) &&
             simTime() >= SimTime(60) - SimTime(10, SIMTIME_MS) && simTime() < SimTime(60))
             oldBandAttempted = true;

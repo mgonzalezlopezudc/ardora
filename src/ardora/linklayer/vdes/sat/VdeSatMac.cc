@@ -168,6 +168,8 @@ void VdeSatMac::stop()
     cancelEvent(serviceTimer);
     resetService();
     configuredControls.clear();
+    ascQualitySubframe.reset();
+    ascQuality = {};
     partial.reset();
     advertised.reset();
     boards.clear();
@@ -363,6 +365,13 @@ void VdeSatMac::receivePacket(Packet *packet)
     if (opportunity.function == Function::BBSC)
         processBulletin(message, opportunity, slot);
     if (opportunity.function == Function::ASC) {
+        // Tables 74 and 75 use the most recently received ASC subframe.
+        if (ascQualitySubframe != opportunity.subframe) {
+            ascQualitySubframe = opportunity.subframe;
+            ascQuality = {};
+        }
+        if (const auto snir = packet->findTag<SnirInd>())
+            ascQuality.add(snir->getAverageSnir(), downlinkMode);
         if (const auto control = dynamicPtrCast<const VdeSatMacControl>(message)) {
             const auto key = keyOf(*control);
             if (boards.count(key)) {

@@ -156,6 +156,20 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     cMessage *action = nullptr;
     std::array<uint64_t, 3> queuedIds;
     int loadSlots = 0;
+    bool peerChannelChecked = false;
+
+    simtime_t encapsulationTime(int index) const
+    {
+        const int pattern = par("accessPattern").intValue();
+        if (!pattern)
+            return SimTime(index ? 70 : 61);
+        return VdesSlotClock().atSlot(index ? 2625 : 2288) + SimTime::fromRaw(pattern == 1 ? -1 : 1);
+    }
+
+    bool peerSelection() const
+    {
+        return scenario == "entryLearned" && par("accessPattern").intValue() >= 8;
+    }
     int loadSent = -2;
     int reservedSlots = 0;
     bool submitted = false;
@@ -321,7 +335,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             scheduleAt(VdesSlotClock().atSlot(pattern >= 1 && pattern <= 4 ? 2 : 0), action);
         }
         else
-            scheduleAt(scenario == "encapsulation" ? SimTime(61) : SimTime(1), action);
+            scheduleAt(scenario == "encapsulation" ? encapsulationTime(0) : SimTime(1), action);
     }
 
     virtual void handleMessage(cMessage *message) override
@@ -331,10 +345,23 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             return;
         }
         auto& socket = endpoints[0].socket;
-        if (scenario == "encapsulation") {
-            if (simTime() == SimTime(61)) {
+        if (peerSelection()) {
+            const int pattern = par("accessPattern").intValue();
+            if (simTime() == SimTime(1)) {
+                submitScripted(1, W(12.5), pattern == 11);
+                scheduleAt(VdesSlotClock().atSlot(pattern == 12 ? 2287 : 2286), action);
+            }
+            else {
+                const auto mac = check_and_cast<AsmMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
+                ASM_CHECK(!mac->heardPeer(244001003, 0) && mac->heardPeer(244001003, 1) == (pattern < 11));
+                ASM_CHECK(!mac->heardPeer(244001004, 1));
+                socket.sendAddressed(pattern == 9 ? 244001004 : 244001003, 0x3711, {0xaa});
+            }
+        }
+        else if (scenario == "encapsulation") {
+            if (simTime() == encapsulationTime(0)) {
                 socket.broadcast(0x45ab, {0xaa, 0x55}, 0, SIMTIME_ZERO, 0);
-                scheduleAt(SimTime(70), action);
+                scheduleAt(encapsulationTime(1), action);
             }
             else
                 socket.broadcast(0x72cd, {0x3c, 0x96}, 0, SIMTIME_ZERO, 0);
@@ -448,6 +475,8 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             }
             else {
                 const auto mac = check_and_cast<AsmMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
+                for (auto source : startupSources)
+                    ASM_CHECK(mac->heardPeer(source, 0) && !mac->heardPeer(source, 1));
                 ASM_CHECK(startupSources.size() == (pattern == 2 ? 2 : 1) && mac->isMitdmaExcluded(2250));
                 ASM_CHECK(mac->isMitdmaExcluded(2251) == (pattern == 2) && !mac->isMitdmaExcluded(2252));
             }
@@ -539,6 +568,19 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             for (int i = 0; i < (continuation ? 3 : 1); ++i)
                 ASM_CHECK(occupied.insert(first + i).second);
         }
+        if (peerSelection() && packet->isName("ASM Message 4") && !peerChannelChecked) {
+            const int pattern = par("accessPattern").intValue();
+            const auto frame = dynamicPtrCast<const AsmIndividualMessage>(decodeAsmDeliveryFrame(*packet));
+            const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            ASM_CHECK(tx->getStartTime() >= VdesSlotClock().atSlot(pattern == 12 ? 2287 : 2286));
+            ASM_CHECK(frame && !frame->getRetransmit() && frame->getSourceId() == 244001001 &&
+                frame->getApplicationId() == 0x3711 && frame->getPayloadBitsArraySize() == 8 &&
+                frame->getDestinationId() == (pattern == 9 ? 244001004 : 244001003));
+            ASM_CHECK(band->getCenterFrequency() == Hz(pattern == 8 ? 162000000 : 161950000));
+            for (int bit = 0; bit < 8; ++bit)
+                ASM_CHECK(frame->getPayloadBits(bit) == (bit % 2 == 0));
+            peerChannelChecked = true;
+        }
         if (!packet->isName("ASM broadcast"))
             return;
         const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
@@ -550,6 +592,11 @@ class AsmAccessProbe : public cSimpleModule, public cListener
 
     virtual void finish() override
     {
+        if (peerSelection()) {
+            ASM_CHECK(peerChannelChecked && sent.empty());
+            EV << "ASM access observations passed\n";
+            return;
+        }
         if (sent.empty() || sent.front().start < SimTime(60))
             throw cRuntimeError("Missing ASM broadcast or transmission before network entry");
         const auto& from = endpoints[0];
@@ -583,7 +630,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             const auto distance = getParentModule()->getSubmodule("station", 1)->getSubmodule("mobility")->par("initialX").doubleValueInUnit("m");
             const std::array<uint16_t, 2> identifiers{0x45ab, 0x72cd};
             const std::array<std::array<uint8_t, 2>, 2> data{{{0xaa, 0x55}, {0x3c, 0x96}}};
-            const std::array<simtime_t, 2> submitted{SimTime(61), SimTime(70)};
+            const std::array<simtime_t, 2> submitted{encapsulationTime(0), encapsulationTime(1)};
             for (size_t i = 0; i < sent.size(); ++i) {
                 // AIS Message 8: message ID, repeat, MMSI, spare, DAC/FI and application bytes.
                 std::vector<bool> bits;
@@ -602,6 +649,10 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 ASM_CHECK(burst.frame->getMessageId() == 0 && burst.frame->getSourceId() == 244001001 &&
                     burst.frame->getPayloadBitsArraySize() == bits.size() && burst.start >= submitted[i] &&
                     burst.start <= submitted[i] + SimTime(60) / 2250 && from.outcomes[i].second == ASM_SUCCESS);
+                if (par("accessPattern").intValue()) {
+                    const auto boundary = i ? 2625 : 2288;
+                    ASM_CHECK(burst.start == VdesSlotClock().atSlot(boundary + (par("accessPattern").intValue() == 2)));
+                }
                 for (size_t bit = 0; bit < bits.size(); ++bit)
                     ASM_CHECK(burst.frame->getPayloadBits(bit) == bits[bit]);
                 const auto inner = dynamicPtrCast<const ais::AisBinaryBroadcast>(to.deliveries[i]);

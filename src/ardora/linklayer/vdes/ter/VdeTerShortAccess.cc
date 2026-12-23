@@ -238,6 +238,7 @@ void VdeTerMac::processShortRac(int64_t slot)
         racAttempt.reset();
     const auto earliest = std::max(slot, nextSearchSlot);
     if (!racAttempt) {
+        emit(registerSignal("racCandidateSearchStarted"), static_cast<intval_t>(earliest));
         const auto end = earliest + getRacInterval(map);
         std::array<std::vector<int64_t>, 6> tiers;
         for (auto possible = earliest; possible < end; possible++)

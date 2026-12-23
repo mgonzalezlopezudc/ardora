@@ -12,6 +12,7 @@
 #include "ardora/linklayer/vdes/sat/VdeSatBulletin.h"
 #include "ardora/linklayer/vdes/sat/VdeSatDataSession.h"
 #include "ardora/linklayer/vdes/ter/VdeServiceRequest_m.h"
+#include "ardora/linklayer/vdes/ter/VdeTerLinkQuality.h"
 
 namespace inet::vdes {
 class VdesTransmissionCoordinator;
@@ -143,6 +144,8 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     int pagesSent = 0;
     int64_t nextAscSlot = 0;
     std::deque<RacJob> racQueue;
+    std::optional<int64_t> ascQualitySubframe;
+    ter::VdeTerLinkQuality ascQuality;
     std::deque<AscJob> ascQueue;
     std::vector<ConfiguredControl> configuredControls;
     std::deque<simtime_t> racHistory;

@@ -12,6 +12,7 @@ import inet.common.SimpleModule;
 simple VdeSatMac extends SimpleModule
 {
     parameters:
+        bool simplifiedTerminal = default(false); // Advertise the simplified terminal class independently of output power.
         bool satellite = default(false); // Act as the satellite when true or as a mobile station when false.
         bool enableBulletin = default(true); // Enable satellite bulletin transmission.
         bool enableSharing = default(false); // Enable use of the additional shared satellite channels.

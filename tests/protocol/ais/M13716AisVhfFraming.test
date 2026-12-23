@@ -25,6 +25,16 @@ static Ptr<BitsChunk> levels(const char *text)
 %activity:
 const char *correct = "110011001100110011001100111111101001010110000101111100010110001010011001010101010101010111101010001111110100011101010110101100010110110101001101010101010101010101010101010101010101010101010101010101010100010110010111100000001";
 const char *badFcs = "110011001100110011001100111111101001010110000101111100010110001010011001010101010101010111101010001111110100011101010110101100010110110101001101010101010101010101010101010101010101010101010101010101010100010110001000011111110";
+// Every individual level in the independent packet matters. A level
+// error can invert two adjacent NRZI decisions, including across a flag.
+const auto original = levels(correct)->getBits();
+for (size_t i = 0; i < original.size(); ++i) {
+    auto damaged = original;
+    damaged[i] = !damaged[i];
+    Packet altered("One changed NRZI level", makeShared<BitsChunk>(damaged));
+    if (decodeAisFrame(altered))
+        throw cRuntimeError("Accepted a changed NRZI level at %zu", i);
+}
 Packet input("Independent frame", levels(correct));
 const auto payload = decodeAisFrame(input);
 // Independent vector fields after reversing the bit order in each octet.

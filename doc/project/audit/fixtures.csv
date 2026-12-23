@@ -13,7 +13,7 @@ tests/unit/AcousticSspPropagation_1.test,0,4,exception+stdout
 tests/unit/AisClassACadence_1.test,0,1,exception+stdout
 tests/unit/AisClassBSoCadence_1.test,0,1,exception+stdout
 tests/unit/BundleContactRouting_1.test,0,5,exception+stdout
-tests/unit/BundleEncoding_1.test,0,60,exception+stdout
+tests/unit/BundleEncoding_1.test,0,63,exception+stdout
 tests/unit/BundleErasureCode_1.test,0,2,exception+stdout
 tests/unit/BundleStore_1.test,0,33,exception+stdout
 tests/unit/CooperativeWireCodec_1.test,0,1,exception+stdout
@@ -38,7 +38,7 @@ tests/unit/SphericalEarthDiffractionPathLoss_1.test,0,1,exception+stdout
 tests/unit/UnderwaterRoutingHeader_1.test,0,1,exception+stdout
 tests/unit/VbfForwarderHistory_1.test,0,1,exception+stdout
 tests/unit/VbfHop_1.test,0,1,exception+stdout
-tests/unit/VdeSatBulletinDetector_1.test,0,10,exception+stdout
+tests/unit/VdeSatBulletinDetector_1.test,0,11,exception+stdout
 tests/unit/VdesSlotClock_1.test,0,2,exception+stdout
 tests/module/AcousticChannelBinding_1.test,0,3,exception+diagnostic+postrun+stdout
 tests/module/AcousticFamaPhyFraming_1.test,0,21,exception+stdout
@@ -210,12 +210,12 @@ tests/protocol/ais/M13716AisStationRestart.test,0,3,exception+stdout
 tests/protocol/ais/M13716AisSynchronizationSourceLoss.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisSynchronizationSourceSelection.test,0,24,exception+stdout
 tests/protocol/ais/M13716AisUnusedSlotAging.test,0,14,exception+stdout
-tests/protocol/ais/M13716AisVhfFraming.test,0,25,exception+stdout
+tests/protocol/ais/M13716AisVhfFraming.test,0,26,exception+stdout
 tests/protocol/dtn/BundleBlindReplication.test,0,10,exception+file+stdout
 tests/protocol/dtn/BundleContacts.test,0,28,exception+file+stdout
 tests/protocol/dtn/BundleDeliveryReport.test,0,18,exception+file+stdout
 tests/protocol/dtn/BundleFormat.test,0,19,exception+file+stdout
-tests/protocol/dtn/BundleHopLimitReport.test,0,13,exception+file+stdout
+tests/protocol/dtn/BundleHopLimitReport.test,0,14,exception+file+stdout
 tests/protocol/dtn/BundleNoRouteReport.test,0,8,exception+file+stdout
 tests/protocol/dtn/BundleNoTimelyContactReport.test,0,7,exception+file+stdout
 tests/protocol/dtn/BundleProtectedCrc.test,0,2,exception+file+stdout
@@ -318,7 +318,7 @@ tests/protocol/vdes/M20922VdeSatGuardSlots.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatInterference.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatMacAccessClass.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatMacVersion.test,0,0,stdout
-tests/protocol/vdes/M20922VdeSatModes.test,0,29,exception+stdout
+tests/protocol/vdes/M20922VdeSatModes.test,0,31,exception+stdout
 tests/protocol/vdes/M20922VdeSatPaging.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatPhyTiming.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatPriority.test,0,0,stdout

@@ -127,6 +127,19 @@ for (double drift : {0., -0.125, 0.125}) {
             throw cRuntimeError("Disturbed scan changed subset %u at offset %g", mask, drift);
     }
 }
+// A code mask alone contains just one bit in each of these captures.
+// Four separated carriers permit four simultaneous detections even
+// when every transmitter uses the same code and training delay.
+for (int code : {0, 1}) {
+    auto capture = disturbance;
+    std::vector<Hit> expected;
+    for (int bin : {-12, -4, 4, 12}) {
+        add(capture, code, 33, 1., bin / 384.);
+        expected.emplace_back(bin, code, 33);
+    }
+    if (scan(capture) != expected)
+        throw cRuntimeError("Failed to separate four co-timed SS%d carriers", code);
+}
 EV << "Two-code bulletin acquisition passed\n";
 
 %contains: stdout

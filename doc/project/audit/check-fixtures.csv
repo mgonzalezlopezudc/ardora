@@ -7,7 +7,7 @@ ais,AIS-C-POLL,tests/protocol/ais/M13716AisInterrogationBusyRetry.test,0–7
 ais,AIS-C-POLL,tests/protocol/ais/M13716AisPollCollision.test,0
 ais,AIS-C-WIRE,tests/protocol/ais/M13716AisPayloadEncoding.test,0
 ais,AIS-C-WIRE,tests/protocol/ais/M13716AisVhfFraming.test,0
-ais,AIS-C-WIRE,tests/protocol/ais/M13716AisItdmaAllocationEdges.test,0–9
+ais,AIS-C-WIRE,tests/protocol/ais/M13716AisItdmaAllocationEdges.test,0–10
 ais,AIS-C-WIRE,tests/protocol/ais/M13716AisPositionBoundaries.test,0
 ais,AIS-C-WIRE,tests/protocol/ais/M13716AisBinary8ShortFrame.test,0
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisClassAEntry.test,0–9
@@ -65,12 +65,12 @@ vdes,VDES-C-ACCESS,tests/protocol/vdes/M20922AsmMitdmaChain.test,0–13
 vdes,VDES-C-ACCESS,tests/protocol/vdes/M20922AsmLiveRatdma.test,0–16
 vdes,VDES-C-ACCESS,tests/protocol/vdes/M20922AsmFatdma.test,0–5
 vdes,VDES-C-ACCESS,tests/protocol/vdes/M20922AsmMitdmaPeriodic.test,0–4
-vdes,VDES-C-ACCESS,tests/protocol/vdes/M20922AsmNetworkEntry.test,0–8
+vdes,VDES-C-ACCESS,tests/protocol/vdes/M20922AsmNetworkEntry.test,0–13
 vdes,VDES-C-LOAD,tests/protocol/vdes/M20922AsmQuietTime.test,0–4
 vdes,VDES-C-LOAD,tests/protocol/vdes/M20922AsmChainQuietAndDuty.test,0–3
 vdes,VDES-C-LOAD,tests/protocol/vdes/M20922AsmLoadWindow.test,0–7
 vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmAddressedDelivery.test,0–1
-vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmBroadcastDelivery.test,0–2
+vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmBroadcastDelivery.test,0–4
 vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmGeographicalMulticast.test,0–4
 vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmRetransmission.test,0–3
 vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmRetryAllowance.test,0–6
@@ -105,10 +105,10 @@ vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatUplinkAckRollover.test,0–9
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRacDraw.test,0–100
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatReallocation.test,0–2
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatChannelPairs.test,0
-vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatGuardSlots.test,0
+vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatGuardSlots.test,0–1
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatMacVersion.test,0–4
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatModes.test,0
-vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatPaging.test,0–5
+vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatPaging.test,0–8
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatSbbEncoding.test,0
 vdes,VDES-C-SHARING,tests/protocol/vdes/M20922VdesTerSatelliteSharing.test,0
 vdes,VDES-C-SHARING,tests/protocol/vdes/M20922VdesSharedMode28.test,0–14
@@ -151,7 +151,7 @@ bpv7,BP-C-REPORT,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleDeliveryReport.test,0–22
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleReportDefaults.test,0–1
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleTcpReconnect.test,0–7
-bpv7,BP-C-REPORT,tests/protocol/dtn/BundleHopLimitReport.test,0–28
+bpv7,BP-C-REPORT,tests/protocol/dtn/BundleHopLimitReport.test,0–33
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleNoTimelyContactReport.test,0–13
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleTrafficPared.test,0–13
 bpv7,BP-C-REGISTRY,Open,—

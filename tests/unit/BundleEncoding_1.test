@@ -464,7 +464,8 @@ for (const auto body : {"86010100026161", "86010100028100", "860101f40241aa",
     const auto block = checkedBlock(fromHex(body));
     bytes.insert(bytes.end(), block.begin(), block.end());
     bytes.push_back(0xff);
-    if (BundleEncoding::decode(bytes, 1000).status != BundleDecodeStatus::MALFORMED)
+    if (BundleEncoding::decode(bytes, 1000).status != BundleDecodeStatus::MALFORMED ||
+        BundleEncoding::decodeWithOptionalPayloadCrc(bytes, 1000).status != BundleDecodeStatus::MALFORMED)
         throw cRuntimeError("Expected malformed canonical payload for %s", body);
 }
 // A five-field block with type zero omits the checksum. Change
@@ -479,6 +480,12 @@ for (uint8_t type : {0, 1, 2}) {
             bytes.push_back(0x40 + size);
         bytes.insert(bytes.end(), size, 0xaa);
         bytes.push_back(0xff);
+        const auto optional = BundleEncoding::decodeWithOptionalPayloadCrc(bytes, 1000);
+        expectStatus("Optional payload CRC", optional.status,
+            type ? BundleDecodeStatus::MALFORMED : BundleDecodeStatus::ACCEPTED);
+        if (!type && (optional.payloadLength != size || optional.payloadOffset != bytes.size() - 1 - size ||
+            optional.primaryEnd != decoded.primaryEnd))
+            throw cRuntimeError("Wrong five-field payload extent");
         expectStatus("Five-field payload", BundleEncoding::decode(bytes, 1000).status,
             type ? BundleDecodeStatus::MALFORMED : BundleDecodeStatus::UNSUPPORTED);
     }
@@ -727,15 +734,26 @@ for (unsigned mask = 1; mask < 16; ++mask) {
         }
         const bool deletion = mask & 8;
         const auto result = statusVector(items, deletion);
-        // This profile represents one assertion. A combined report must
-        // never be silently reduced to the first or last true item.
-        if (mask & (mask - 1)) {
-            const auto fragmentReport = statusVector(items, deletion, true);
-            if (fragmentReport.status != BundleDecodeStatus::UNSUPPORTED || fragmentReport.statusReport)
-                throw cRuntimeError("Partial combined fragment report for mask %u, timed %d", mask, timed);
-            if (result.status != BundleDecodeStatus::UNSUPPORTED || result.statusReport)
-                throw cRuntimeError("Unexpected combined status disposition for mask %u, timed %d", mask, timed);
-            continue;
+        for (bool fragment : {false, true}) {
+            const auto checked = fragment ? statusVector(items, deletion, true) : result;
+            if (fragment && (mask & 4)) {
+                if (checked.status != BundleDecodeStatus::UNSUPPORTED || checked.statusReport)
+                    throw cRuntimeError("Accepted delivery of a fragment");
+                continue;
+            }
+            const auto& report = checked.statusReport;
+            const auto expected = fromHex(std::string(fragment ? "820186" : "820184") + items +
+                (deletion ? "01" : "00") + sensorEid + "821907d007" + (fragment ? "0203" : ""));
+            if (checked.status != BundleDecodeStatus::ACCEPTED || !report || report->assertion != assertions[asserted] ||
+                BundleEncoding::encodeStatusReport(*report) != expected)
+                throw cRuntimeError("Wrong status record for mask %u, timed %d, fragment %d", mask, timed, fragment);
+            for (unsigned i = 0; i < 4; ++i) {
+                const auto it = report->earlierAssertions.find(assertions[i]);
+                const bool present = i < asserted && (mask & (1u << i));
+                if ((it != report->earlierAssertions.end()) != present ||
+                    (present && it->second != (timed ? std::optional<uint64_t>{3001u + i} : std::nullopt)))
+                    throw cRuntimeError("Wrong assertion %u for mask %u", i, mask);
+            }
         }
         const auto& report = result.statusReport;
         const auto time = timed ? std::optional<uint64_t>{3001u + asserted} : std::nullopt;
@@ -743,7 +761,7 @@ for (unsigned mask = 1; mask < 16; ++mask) {
             report->subjectSource != "dtn://sensor/" || report->subjectCreationMs != 2000 ||
             report->subjectSequence != 7 || report->fragmentExtent || report->statusTimeMs != time ||
             report->reason != (deletion ? BundleStatusReason::LIFETIME_EXPIRED : BundleStatusReason::NO_ADDITIONAL_INFORMATION))
-            throw cRuntimeError("Wrong single status report for mask %u, timed %d", mask, timed);
+            throw cRuntimeError("Wrong status report for mask %u, timed %d", mask, timed);
     }
 }
 // RFC 9171 section 5.6 step 4. Reason 11 may accompany a reception
@@ -760,7 +778,7 @@ for (bool fragment : {false, true}) {
             (fragment && (report->fragmentExtent->first != 2 || report->fragmentExtent->second != 3)))
             throw cRuntimeError("Incorrect unsupported-block reception status");
     }
-    for (auto items : {"8481f481f581f481f4", "8481f481f481f581f4", "8481f581f481f481f5"}) {
+    for (auto items : {"8481f481f581f481f4", "8481f481f481f581f4"}) {
         const auto invalid = statusVector(items, false, fragment, "0b");
         if (invalid.status != BundleDecodeStatus::UNSUPPORTED || invalid.statusReport)
             throw cRuntimeError("Unexpected reason 11 assertion in restricted reporting profile");
@@ -768,7 +786,6 @@ for (bool fragment : {false, true}) {
 }
 // A mixed-time report is inconsistent with a single subject's status
 // time flag. Do not silently extract one assertion from it.
-// Reason 8 is legal but outside the local profile.
 for (bool fragment : {false, true}) {
     for (auto items : {"8482f5190bb981f581f481f4", "8481f582f5190bba81f481f4"}) {
         const auto mixed = statusVector(items, false, fragment);
@@ -777,9 +794,27 @@ for (bool fragment : {false, true}) {
     }
     for (auto items : {"8481f481f481f481f5", "8481f481f481f482f5190bbc"}) {
         const auto unintelligible = statusVector(items, true, fragment, "08");
-        if (unintelligible.statusReport || unintelligible.status == BundleDecodeStatus::ACCEPTED)
-            throw cRuntimeError("Unexpected report for unsupported reason 8");
+        const auto& report = unintelligible.statusReport;
+        if (unintelligible.status != BundleDecodeStatus::ACCEPTED || !report ||
+            report->reason != BundleStatusReason::BLOCK_UNINTELLIGIBLE ||
+            report->assertion != BundleStatusAssertion::DELETION || report->fragmentExtent.has_value() != fragment ||
+            report->subjectSource != "dtn://sensor/" || report->subjectCreationMs != 2000 || report->subjectSequence != 7 ||
+            (fragment && (report->fragmentExtent->first != 2 || report->fragmentExtent->second != 3)) ||
+            report->statusTimeMs != (std::string(items).size() > 18 ? std::optional<uint64_t>{3004} : std::nullopt))
+            throw cRuntimeError("Wrong reason 8 deletion report");
     }
+}
+// A deletion reason applies to the whole record even when an earlier
+// reception assertion is present. Both times must survive independently.
+for (auto reason : {"08", "0b"}) {
+    const std::string items = "8482f5190bb981f481f482f5190bbc";
+    const auto combined = statusVector(items, true, false, reason);
+    const auto& report = combined.statusReport;
+    if (combined.status != BundleDecodeStatus::ACCEPTED || !report ||
+        report->assertion != BundleStatusAssertion::DELETION || report->statusTimeMs != 3004 ||
+        report->earlierAssertions.size() != 1 || report->earlierAssertions.at(BundleStatusAssertion::RECEPTION) != 3001 ||
+        BundleEncoding::encodeStatusReport(*report) != fromHex("820184" + items + reason + sensorEid + "821907d007"))
+        throw cRuntimeError("Wrong combined reception and deletion for reason %s", reason);
 }
 const auto zeroTime = statusVector("8482f50081f481f481f4", false);
 if (zeroTime.status != BundleDecodeStatus::ACCEPTED || !zeroTime.statusReport || zeroTime.statusReport->statusTimeMs != 0)

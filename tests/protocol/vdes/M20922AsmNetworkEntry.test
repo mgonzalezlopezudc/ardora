@@ -3,7 +3,7 @@ Verify receive-only startup, queued expiry and subsequent first RF.
 Replay a completed session alongside a fresh source, first during
 startup and then across the UTC frame boundary.
 
-%extraargs: -r 0..8
+%extraargs: -r 0..13
 
 %includes:
 #include "AsmAccessTestSupport.h"
@@ -19,10 +19,13 @@ ned-path = ../../fixture
 sim-time-limit = 75s
 seed-set = 0
 cmdenv-event-banners = false
-*.probe.scenario = ${variant=0..8} == 0 ? "entry" : "entryLearned"
+*.probe.scenario = ${variant=0..13} == 0 ? "entry" : "entryLearned"
 *.probe.accessPattern = ${variant} == 0 ? 0 : ${variant} - 1
 *.station[0].scenario = ${variant} == 0 ? "entry" : "entryLearned"
-**.mac.asm2Enabled = ${variant} == 0
+# 9–13 learn the addressed peer on B, change the destination, disable
+# preference, damage the frame, or age the observation out of the directory.
+**.mac.asm2Enabled = ${variant} == 0 || ${variant} >= 9
+**.mac.preferObservedChannel = ${variant} >= 9 && ${variant} != 11
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -38,4 +41,4 @@ cmdenv-event-banners = false
 ASM access observations passed
 
 %contains: stdout
-Run statistics: total 9, successful 9
+Run statistics: total 14, successful 14

@@ -381,13 +381,17 @@ void AsmMac::receiveFrame(Packet *packet)
             const auto reception = packet->getTag<SignalTimeInd>();
             const auto slot = clock.slotAt(reception->getStartTime());
             const auto span = getVdesPhyMode(packet->peekAtFront<BytesChunk>(B(1))->getByte(0)).slots;
+            observedPeers[channel][scheduled->getSourceId()] = slot;
             receiveMitdma(scheduled, channel, slot, span);
         }
         return;
     }
     if (const auto delivery = decodeAsmDeliveryFrame(*packet)) {
-        if (delivery->getSourceId() != sourceId)
-            receiveDelivery(delivery, channel, packet->getTag<SignalTimeInd>()->getStartTime());
+        if (delivery->getSourceId() != sourceId) {
+            const auto start = packet->getTag<SignalTimeInd>()->getStartTime();
+            observedPeers[channel][delivery->getSourceId()] = clock.slotAt(start);
+            receiveDelivery(delivery, channel, start);
+        }
         return;
     }
     if (const auto management = decodeAsmFatdmaFrame(*packet)) {
@@ -398,8 +402,7 @@ void AsmMac::receiveFrame(Packet *packet)
     const auto frame = decodeAsmFrame(*packet);
     if (!frame || frame->getSourceId() == sourceId)
         return;
-    const auto nowSlot = clock.slotAt(simTime());
-    observedPeers[channel][frame->getSourceId()] = nowSlot;
+    observedPeers[channel][frame->getSourceId()] = clock.slotAt(packet->getTag<SignalTimeInd>()->getStartTime());
     if (socketId == -1 || !gate("appOut")->isConnected())
         return;
 
@@ -770,6 +773,13 @@ void AsmMac::resetAttempt()
     probability = 0;
 }
 
+bool AsmMac::heardPeer(uint32_t peer, int channel) const
+{
+    const auto& peers = observedPeers.at(channel);
+    const auto it = peers.find(peer);
+    return it != peers.end() && it->second > clock.slotAt(simTime()) - WINDOW_SLOTS;
+}
+
 void AsmMac::startInterval(const Submission& request, int64_t first, int channel)
 {
     resetAttempt();
@@ -865,8 +875,13 @@ void AsmMac::handleAccessTimer()
     auto slot = clock.slotAt(simTime());
     if (clock.atSlot(slot) < simTime())
         slot++;
-    if (attemptRequest != request->id)
-        startInterval(*request, slot, 1 - lastSentChannel);
+    if (attemptRequest != request->id) {
+        int channel = 1 - lastSentChannel;
+        if (request->destination && par("preferObservedChannel").boolValue() &&
+            !heardPeer(request->destination, channel) && heardPeer(request->destination, 1 - channel))
+            channel = 1 - channel;
+        startInterval(*request, slot, channel);
+    }
     else if (slot >= selectionEnd) {
         if (request->type == 5) {
             queue.erase(request);

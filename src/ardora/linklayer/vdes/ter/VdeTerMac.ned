@@ -53,6 +53,7 @@ simple VdeTerMac extends SimpleModule
         bool reuseFreeDataForRac = default(true); // Permit random access in eligible unoccupied data slots.
         double transmitPower @unit(W) @mutable = default(12.5W); // RF power requested for outgoing frames.
         @signal[bulletinVerification](type=bool); // Authenticated bulletin accepted or rejected. Unsigned scenario traffic emits no verdict.
+        @signal[racCandidateSearchStarted](type=long); // First absolute slot considered in a new random access search.
         @signal[relayOutcome](type=long); // VDE service result code for a relayed segment.
         @class(vdes::ter::VdeTerMac);
         @display("i=ardora/block/tdma_mac");

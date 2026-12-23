@@ -1,10 +1,15 @@
 # ARDORA conformance verification
 
-**156 of 178 requirements are covered within scope.** Another 15 have
+**162 of 178 requirements are covered within scope.** Another nine have
 partial evidence, six are outside the selected profile and one needs
 licensed source text.
 
-The [latest review](remaining19.md) closes A06, A23, A56 and V07.
+The [latest review](remaining15.md) closes B05, B15, B23, V18, V42
+and V62 within the selected profiles. B20, V11 and V55 remain the
+three partial P2 requirements. The [comparison ledger](expansion.csv)
+lists the observations needed for each open item.
+
+The [previous review](remaining19.md) closes A06, A23, A56 and V07.
 A five-slot AIS safety broadcast crosses the minute boundary. Class A
 and B SO senders enforce the shared allowance. All five ASM priorities
 compete in a single selection interval.
@@ -26,7 +31,7 @@ narrows the AIS state change to a single tick and checks queued ASM
 traffic with one and two channels. The [24 decisions](round24.csv),
 [22 fixture reviews](round24-review.csv) and [assertion groups](round24-groups.csv)
 explain the evidence and its limits. Of the 147 prioritized selections,
-132 are now covered and 15 remain partial.
+138 are now covered and nine remain partial.
 
 The [previous review](round29.md) documents the original Class B SO
 failures. Its [29 decisions](round29.csv) and [25 fixture reviews](round29-review.csv)
@@ -105,8 +110,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 156 |
-| Partially covered | 151 | 149 | 145 | 15 |
+| Covered within scope | 18 | 20 | 24 | 162 |
+| Partially covered | 151 | 149 | 145 | 9 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -157,7 +162,7 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The [latest replay](remaining19.md) covers all 404 native paths
+runs. The [latest replay](remaining15.md) covers all 404 native paths
 and 19 supplemental DTN cases per mode. The extended entry sweep is
 a historical result. TLS uses the delivery probe with both plaintext
 traces disabled.
@@ -179,7 +184,7 @@ traces disabled.
 | [S03 contact refusal](../../tests/protocol/dtn/check-tcpcl-contact-refusal) | 3/3 | 3/3 |
 
 OMNeT++ 6.5.0 loaded the matching debug and release INET libraries from
-revision `fc85ff9`. Both ARDORA libraries were rebuilt after adding AIS Message 14. Each native path
+revision `fc85ff9`. Both ARDORA libraries were rebuilt after the BP and VDES changes. Each native path
 ran separately through `tests/run-test` with its corresponding `MODE`.
 A pass requires exit zero, the named fixture pass, aggregate pass and
 zero skips. Each path counts once per mode on the final libraries.

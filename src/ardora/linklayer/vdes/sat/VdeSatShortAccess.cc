@@ -346,6 +346,7 @@ void VdeSatMac::processServiceMessage(const Ptr<const VdeSatMessage>& message, c
         for (size_t i = 0; i < page->getShipsArraySize(); i++) {
             if (page->getShips(i) == stationId) {
                 auto reply = makeShared<VdeSatPageResponse>();
+                reply->setCapabilities(par("simplifiedTerminal").boolValue() ? 0x21 : 0x20);
                 reply->setShipId(stationId);
                 racQueue.push_back({reply, subframe + 1, deadline(Function::RAC, subframe + 1), false});
                 serviceChanged();
@@ -469,8 +470,18 @@ simtime_t VdeSatMac::processRac()
         const auto slot = *job.selected;
         if (clock.atSlot(slot) > now)
             return std::min(job.expiry, clock.atSlot(slot));
+        // The job can wait across subframes. Sample feedback at transmission.
+        auto messageToSend = job.message;
+        if (type == 20 || type == 21) {
+            auto updated = job.message->dupShared();
+            if (type == 20)
+                staticPtrCast<VdeSatResourceRequest>(updated)->setDownlinkCqi(ascQuality.mean());
+            else
+                staticPtrCast<VdeSatPageResponse>(updated)->setDownlinkCqi(ascQuality.mean());
+            messageToSend = staticPtrCast<VdeSatMessage>(updated);
+        }
         if (clock.atSlot(slot) != now || quotaTime > now || now < txBusyUntil || !eligible(slot) ||
-            !transmitFrame(job.message, 20, "VDE-SAT RAC")) {
+            !transmitFrame(messageToSend, 20, "VDE-SAT RAC")) {
             job.selected.reset();
             job.attempts++;
             if (job.attempts < maximumRacAttempts)

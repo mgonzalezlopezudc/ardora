@@ -67,9 +67,13 @@ class ContactFailureProbe : public cSimpleModule, public cListener
             // window retains its record until ordinary expiry; declaring a
             // forwarding failure removes that record before the late contact.
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
-            const bool retained = agent->getForwardingRecords().count({"dtn://source/", 1200, uint64_t(scenario == 5 || scenario == 6), std::nullopt}) != 0;
+            const BundleIdentity identity{"dtn://source/", 1200, uint64_t(scenario == 5 || scenario == 6), std::nullopt};
+            const bool retained = agent->getForwardingRecords().count(identity) != 0;
+            const auto deadline = agent->getForwardingExpiry(identity);
             const bool expected = ! (scenario == 0 || scenario == 1 || scenario == 6 || scenario == 7 || scenario == 8 || scenario == 10);
-            if (retained != expected)
+            // The expiry query also requires the stored wire. A queue
+            // removal alone must not satisfy this deletion policy.
+            if (retained != expected || deadline.has_value() != expected || (deadline && *deadline != SimTime(1)))
                 throw cRuntimeError("Case %d subject retention after attempted contact differs from policy", scenario);
             ++storageChecks;
             if (storageChecks == 1)
@@ -124,7 +128,9 @@ class ContactFailureProbe : public cSimpleModule, public cListener
     void finish() override
     {
         const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
-        if (storageChecks != 2 || !agent->getForwardingRecords().empty())
+        const BundleIdentity subject{"dtn://source/", 1200, uint64_t(scenario == 5 || scenario == 6), std::nullopt};
+        if (storageChecks != 2 || !agent->getForwardingRecords().empty() || agent->getForwardingExpiry(subject) ||
+            agent->getScheduledSnapshot(subject))
             throw cRuntimeError("Deleted subject left a pending forwarding record in case %d", scenario);
         std::vector<simtime_t> expectedSubmissions;
         if (scenario == 2)

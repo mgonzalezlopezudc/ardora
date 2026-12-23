@@ -49,7 +49,8 @@ bool validStatusReason(BundleStatusAssertion assertion, uint64_t reason, bool fr
     if (assertion == BundleStatusAssertion::RECEPTION && reason == static_cast<uint8_t>(BundleStatusReason::BLOCK_UNSUPPORTED))
         return true;
     if (assertion == BundleStatusAssertion::DELETION)
-        return reason == static_cast<uint8_t>(BundleStatusReason::LIFETIME_EXPIRED) ||
+        return reason == static_cast<uint8_t>(BundleStatusReason::BLOCK_UNINTELLIGIBLE) ||
+               reason == static_cast<uint8_t>(BundleStatusReason::LIFETIME_EXPIRED) ||
                (!fragment && (reason == static_cast<uint8_t>(BundleStatusReason::NO_KNOWN_ROUTE) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::NO_TIMELY_CONTACT) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::HOP_LIMIT_EXCEEDED) ||
@@ -403,7 +404,7 @@ class BundleReader
         const auto information = startArray();
         std::optional<uint64_t> statusTime;
         std::optional<size_t> assertion;
-        bool multipleAssertions = false;
+        std::map<BundleStatusAssertion, std::optional<uint64_t>> earlier;
         for (size_t i = 0; i < 4; ++i) {
             const auto item = startArray();
             const auto boolean = readByte();
@@ -411,7 +412,9 @@ class BundleReader
                 throw BundleDecodeStatus::MALFORMED;
             const bool asserted = boolean == 0xf5;
             if (asserted) {
-                multipleAssertions |= assertion.has_value();
+                if (assertion)
+                    earlier.emplace(static_cast<BundleStatusAssertion>(*assertion), statusTime);
+                statusTime.reset();
                 assertion = i;
             }
             const bool hasTime = asserted && (item ? *item == 2 : cursor < wire.size() && wire[cursor] != BREAK);
@@ -438,12 +441,15 @@ class BundleReader
         finishArray(record, 2);
         if (cursor != wire.size())
             throw BundleDecodeStatus::MALFORMED;
-        if (multipleAssertions || !assertion || (fragmentExtent && *assertion == static_cast<size_t>(BundleStatusAssertion::DELIVERY)) ||
+        for (const auto& [kind, time] : earlier)
+            if (time.has_value() != statusTime.has_value() || (fragmentExtent && kind == BundleStatusAssertion::DELIVERY))
+                throw BundleDecodeStatus::UNSUPPORTED;
+        if (!assertion || (fragmentExtent && *assertion == static_cast<size_t>(BundleStatusAssertion::DELIVERY)) ||
             !validStatusReason(static_cast<BundleStatusAssertion>(*assertion), reason, fragmentExtent.has_value()) ||
             !BundleEncoding::isSupportedSource(source))
             throw BundleDecodeStatus::UNSUPPORTED;
         return {source, creation, sequence, statusTime, static_cast<BundleStatusAssertion>(*assertion), fragmentExtent,
-                static_cast<BundleStatusReason>(reason)};
+                static_cast<BundleStatusReason>(reason), std::move(earlier)};
     }
 
     bool unsupported = false;
@@ -529,7 +535,7 @@ class BundleReader
 
     BundleDecodeResult decode(uint64_t nowMs, bool supportFragments, const IBundleSecurity *security = nullptr,
                               std::vector<uint8_t> *plaintext = nullptr, bool waypoint = false,
-                              bool allowWaypointHopCount = false)
+                              bool allowWaypointHopCount = false, bool optionalPayloadCrc = false)
     {
         BundleDecodeResult result;
         if (readByte() != INDEFINITE_ARRAY)
@@ -696,7 +702,21 @@ class BundleReader
                 seenBib |= type == 11;
                 unvalidated = true;
             }
-            finishBlock(count, 5, crcType, blockStart, (encrypt || protectPrimary) && type == 1, (type == 1 && plainWholeData) || opaque);
+            try {
+                const bool optionalCrc = encrypt || protectPrimary || (plainWholeData && optionalPayloadCrc);
+                finishBlock(count, 5, crcType, blockStart, optionalCrc && type == 1, (type == 1 && plainWholeData) || opaque);
+            }
+            catch (BundleDecodeStatus error) {
+                // Only receive processing needs the validated subject. Never expose failed block data.
+                if (error != BundleDecodeStatus::BAD_CRC || !discard || !plainWholeData || unsupported || unvalidated ||
+                    !primary.requestDeletionReport || !validExpiry(primary.creationMs, primary.lifetimeMs) || primary.creationMs > nowMs)
+                    throw;
+                BundleDecodeResult failure;
+                failure.status = error;
+                failure.primary = primary;
+                failure.primaryEnd = result.primaryEnd;
+                return failure;
+            }
             if (opaque && discard && (blockFlags & REMOVE_IF_UNPROCESSED))
                 discard->emplace_back(blockStart, cursor);
             if (type == 6 && result.previousNodeBlock)
@@ -824,14 +844,21 @@ std::vector<uint8_t> BundleEncoding::encodeStatusReport(const BundleStatusReport
              report.assertion != BundleStatusAssertion::DELETION))
             throw std::invalid_argument("Invalid fragment status report");
     }
+    for (const auto& [kind, time] : report.earlierAssertions)
+        if (kind < BundleStatusAssertion::RECEPTION || kind >= report.assertion ||
+            time.has_value() != report.statusTimeMs.has_value() || (report.fragmentExtent && kind == BundleStatusAssertion::DELIVERY))
+            throw std::invalid_argument("Invalid combined status report");
     // Administrative record type 1, followed by reception, forwarding, delivery and deletion assertions.
     std::vector<uint8_t> payload{0x82, 1, static_cast<uint8_t>(report.fragmentExtent ? 0x86 : 0x84), 0x84};
     for (int i = 0; i < 4; ++i) {
-        const bool asserted = i == static_cast<int>(report.assertion);
-        payload.push_back(asserted && report.statusTimeMs ? 0x82 : 0x81);
+        const auto kind = static_cast<BundleStatusAssertion>(i);
+        const auto earlier = report.earlierAssertions.find(kind);
+        const bool asserted = kind == report.assertion || earlier != report.earlierAssertions.end();
+        const auto time = earlier == report.earlierAssertions.end() ? report.statusTimeMs : earlier->second;
+        payload.push_back(asserted && time ? 0x82 : 0x81);
         payload.push_back(asserted ? 0xf5 : 0xf4);
-        if (asserted && report.statusTimeMs)
-            appendHead(payload, 0, *report.statusTimeMs);
+        if (asserted && time)
+            appendHead(payload, 0, *time);
     }
     payload.push_back(static_cast<uint8_t>(reason));
     appendEid(payload, report.subjectSource);
@@ -990,14 +1017,14 @@ std::optional<std::vector<uint8_t>> BundleEncoding::advanceForwardingExtensions(
 }
 
 static BundleDecodeResult decodeWire(const std::vector<uint8_t>& wire, uint64_t nowMs, size_t maxBytes, bool supportFragments,
-                                     std::vector<std::pair<size_t, size_t>> *discard = nullptr)
+                                     std::vector<std::pair<size_t, size_t>> *discard = nullptr, bool optionalPayloadCrc = false)
 {
     BundleDecodeResult result;
     if (wire.size() > std::min(maxBytes, BundleEncoding::MAX_BUNDLE_BYTES))
         result.status = BundleDecodeStatus::OVERSIZE;
     else {
         try {
-            return BundleReader(wire, discard).decode(nowMs, supportFragments);
+            return BundleReader(wire, discard).decode(nowMs, supportFragments, nullptr, nullptr, false, false, optionalPayloadCrc);
         }
         catch (BundleDecodeStatus error) {
             result.status = error;
@@ -1009,6 +1036,11 @@ static BundleDecodeResult decodeWire(const std::vector<uint8_t>& wire, uint64_t 
 BundleDecodeResult BundleEncoding::decode(const std::vector<uint8_t>& wire, uint64_t nowMs, size_t maxBytes, bool supportFragments)
 {
     return decodeWire(wire, nowMs, maxBytes, supportFragments);
+}
+
+BundleDecodeResult BundleEncoding::decodeWithOptionalPayloadCrc(const std::vector<uint8_t>& wire, uint64_t nowMs)
+{
+    return decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, false, nullptr, true);
 }
 
 BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments)

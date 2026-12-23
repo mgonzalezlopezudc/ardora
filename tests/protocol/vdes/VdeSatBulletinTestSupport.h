@@ -152,6 +152,33 @@ class VdeSatSocketProbe : public ApplicationBase, public VdeSocket::Callback
 
 Define_Module(VdeSatSocketProbe);
 
+// Only paging case 8 replaces post-decoding measurements. Control the
+// previous and current subframes separately to distinguish stale samples
+// from first-only, last-only and mean feedback.
+class PagingQualityChannel : public cIdealChannel
+{
+  public:
+    int observations = 0;
+
+    virtual Result processMessage(cMessage *message, const SendOptions&, simtime_t) override
+    {
+        auto packet = check_and_cast<Packet *>(message);
+        if (packet->isName("VDE-SAT MAC control") || packet->isName("VDE-SAT ASC")) {
+            const auto time = packet->getTag<SignalTimeInd>()->getStartTime();
+            const auto slot = VdesSlotClock().slotAt(time);
+            requireBulletin(observations < 3 && slot == (observations == 0 ? 2340 : observations == 1 ? 3060 : 3075) &&
+                packet->isName(observations == 2 ? "VDE-SAT ASC" : "VDE-SAT MAC control"), "Unexpected ASC quality stimulus");
+            // Table 11, Link 32. The corresponding codes are 140, 40 and 80.
+            const double db = observations == 0 ? 25 : observations == 1 ? 0 : 10;
+            packet->addTagIfAbsent<SnirInd>()->setAverageSnir(std::pow(10., db / 10) * 4200 / 50000);
+            ++observations;
+        }
+        return Result();
+    }
+};
+
+Define_Channel(PagingQualityChannel);
+
 class VdeSatBulletinProbe : public cSimpleModule, public cListener, public LifecycleController
 {
   private:
@@ -189,6 +216,11 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     };
     DownlinkHistory histories[2];
     int pagingQueriesChecked = 0;
+    PagingQualityChannel *pagingQuality = nullptr;
+    int64_t measuredAsc = -1;
+    int64_t queryAsc = -1;
+    unsigned qualitySum = 0;
+    unsigned qualitySamples = 0;
     int pagingResponsesChecked = 0;
     int simplifiedRepliesReceived = 0;
     VdeSatSocketProbe *shipApp = nullptr;
@@ -219,8 +251,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     // before the CRC, including the version and simplified-terminal bit.
     std::vector<uint8_t> simplifiedReply() const
     {
-        return {21, 14, 139, 40, uint8_t(variant == 3 ? 233 : 234), 0x21, 0, 35, 35, 35,
-            uint8_t(variant == 3 ? 0x21 : 0xa9), 0x36};
+        return {21, 14, 139, 40, uint8_t(variant == 4 ? 234 : 233), 0x21, 0, 35, 35, 35,
+            uint8_t(variant == 4 ? 0xa9 : 0x21), 0x36};
     }
 
     void pageSimplifiedTerminal(const ITransmission& query)
@@ -242,11 +274,12 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         });
     }
 
-    void transmitShort()
+    void transmitShort(uint8_t sequence = 0)
     {
         auto data = makeShared<VdeSatShortUplink>();
         data->setSourceId(244001001);
         data->setDestinationId(1);
+        data->setData(sequence);
         transmit(data, 20);
     }
 
@@ -298,6 +331,17 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         if (!(elevation > 89 && elevation <= 90 && flux <= limit))
             throw cRuntimeError("Link 28 elevation %g, flux %g, limit %g, transmitter %g W",
                 elevation, flux, limit, band->getPower().get());
+        // Table 10 gives Link 28 a 72 kchip/s root-raised-cosine
+        // transmit filter with roll-off 0.25. For white chips the central
+        // 4 kHz lies within the flat part of the normalized power spectrum.
+        // Interpolate the last two Table 58 gain samples in dB. The
+        // pattern is illustrative and does not change the scalar radio.
+        const double gain = -2.2 + (elevation - 80) * (-5.5 + 2.2) / 10;
+        const double peak = flux + 10 * std::log10(band->getBandwidth().get() / 72000.);
+        const double directional = peak + gain;
+        requireBulletin(directional > -139.8 && directional < -139.3 && directional < limit &&
+            peak + 8 > limit, "Table 58 pointing sensitivity lost the flux-mask crossing");
+        EV_INFO << "Link 28 central 4 kHz with example antenna " << directional << " dBW/m2\n";
         EV_INFO << "Link 28 flux " << flux << " dBW/m2 per 4 kHz at " << elevation << " degrees\n";
     }
 
@@ -673,9 +717,18 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             });
         }
         else if (scenario == "paging") {
+            if (variant == 8) {
+                auto source = network->getSubmodule("vessel")->getSubmodule("satRadio")->gate("receiveOut");
+                auto destination = source->getNextGate();
+                source->disconnect();
+                pagingQuality = check_and_cast<PagingQualityChannel *>(cChannelType::get("PagingQuality")->create("measurements"));
+                source->connectTo(destination, pagingQuality);
+            }
+            else if (variant >= 5)
+                network->getSubmodule("vessel")->getSubmodule("satRadio")->getSubmodule("receiver")->subscribe("packetSentToUpper", this);
             if (scriptedPaging())
                 network->getSubmodule("satellite")->getSubmodule("satRadio")->getSubmodule("receiver")->subscribe("packetSentToUpper", this);
-            at(SimTime(64), [this] { satApp->page(shipId); });
+            at(SimTime(variant == 8 ? 80 : 64), [this] { satApp->page(shipId); });
             if (variant == 2)
                 at(SimTime(160), [this] { satApp->submit(shipId, 1, true); });
             at(SimTime(198), [this] {
@@ -683,7 +736,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     expectResults(*satApp, {VDE_NO_ACK, VDE_SUCCESS});
                 else
                     expectResults(*satApp, {variant == 4 ? VDE_NO_ACK : VDE_SUCCESS});
-                const int queries = variant == 0 || variant == 3 || variant == 5 ? 1 : 2;
+                const int queries = variant == 0 || variant == 3 || variant >= 5 ? 1 : 2;
                 const int replies = variant == 2 ? 0 : queries;
                 if (scriptedPaging())
                     requireBulletin(simplifiedRepliesReceived == replies, "Missing simplified reply at satellite receiver");
@@ -1665,12 +1718,24 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         }
         if (scenario == "guard") {
             const VdesSlotClock clock;
+            satApp = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("satellite")->getSubmodule("satApp"));
+            uint8_t sequence = 0;
             for (int end : {810, 1530, 2250, 3060, 3780, 4500}) {
-                at(clock.atSlot(end - 10), [this] { transmitShort(); });
-                at(clock.atSlot(end - 5), [this] { transmitShort(); });
+                at(clock.atSlot(end - 10), [this, sequence] { transmitShort(sequence); });
+                at(clock.atSlot(end - 5), [this, sequence] { transmitShort(sequence + 1); });
+                sequence += 2;
             }
             at(SimTime(120.5), [this] {
                 requireBulletin(observedGuards == 12, "Missing guard-boundary transmissions");
+                std::vector<int> received;
+                for (const auto& [source, destination, payload] : satApp->delivered) {
+                    requireBulletin(source == 244001001 && destination == 1 && payload.size() == 1, "Wrong guard probe");
+                    received.push_back(payload.front());
+                }
+                const std::vector<int> expected = variant ? std::vector<int>{6, 8, 10} : std::vector<int>{};
+                if (received != expected)
+                    throw cRuntimeError("Guard admission delivered %zu probes, first %d, last %d", received.size(),
+                        received.empty() ? -1 : received.front(), received.empty() ? -1 : received.back());
                 EV_INFO << "Satellite guard arrival passed\n";
             });
             return;
@@ -1749,6 +1814,25 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     {
         if (signal == registerSignal("packetSentToUpper")) {
             const auto packet = check_and_cast<const Packet *>(value);
+            if (scenario == "paging" && variant >= 5 && !packet->hasBitError()) {
+                // Figure 52. Identify the ASC from arrival time independently
+                // of the board implementation. The 600 km propagation delay
+                // exceeds the satellite lead by less than one slot.
+                const auto slot = VdesSlotClock().slotAt(packet->getTag<SignalTimeInd>()->getStartTime());
+                for (int first : ascStarts) {
+                    if (slot % 2250 < first || slot % 2250 >= first + 90)
+                        continue;
+                    const auto window = slot - slot % 2250 + first;
+                    if (window != measuredAsc) {
+                        measuredAsc = window;
+                        qualitySum = qualitySamples = 0;
+                    }
+                    const auto ratio = packet->getTag<SnirInd>()->getAverageSnir();
+                    const auto decibels = 10 * std::log10(ratio * 50000. / 4200);
+                    qualitySum += std::clamp(int(std::floor(40.5 + 4 * decibels)), 0, 255);
+                    ++qualitySamples;
+                }
+            }
             if (scenario == "paging" && packet->isName("Simplified terminal")) {
                 requireBulletin(!packet->hasBitError() && packet->peekDataAsBytes()->getBytes() == simplifiedReply(),
                     "Damaged simplified response at satellite");
@@ -1820,6 +1904,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     const std::vector<uint8_t> header{11, 0, 32, 0x0e, 0x8b, 0x28, 0xe9};
                     requireBulletin(bytes.size() == 39 && std::equal(header.begin(), header.end(), bytes.begin()) &&
                         std::all_of(bytes.begin() + 7, bytes.begin() + 35, [](uint8_t b) { return b == 0; }), "Paging query targeted the wrong terminal");
+                    queryAsc = slot - minuteSlot + 90 + 720 * ((minuteSlot - 90) / 720);
                     lastQueryEnd = tx->getEndTime();
                     pagingQueriesChecked++;
                     if (scriptedPaging())
@@ -1907,9 +1992,28 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                         }
                         const auto bytes = packet->peekDataAsBytes()->getBytes();
                         const std::vector<uint8_t> header{21, 0x0e, 0x8b, 0x28, 0xe9, 0x20};
-                        if (scenario == "paging" && variant == 5)
-                            requireBulletin(band->getPower() == W(5), "Power-limited ordinary terminal ignored its setting");
-                        if (scriptedPaging()) {
+                        if (scenario == "paging" && variant >= 5) {
+                            const bool measured = variant == 8 ? pagingQuality->observations == 3 && queryAsc == 3060 :
+                                qualitySamples && measuredAsc == queryAsc;
+                            requireBulletin(measured && bytes.size() == 12 && band->getPower() == W(5),
+                                "Missing ASC measurement or wrong paging response power");
+                            auto expected = header;
+                            expected[5] = variant == 5 ? 0x20 : 0x21;
+                            expected.push_back(variant == 8 ? 60 : (qualitySum + qualitySamples / 2) / qualitySamples);
+                            expected.resize(10, 0x23);
+                            uint16_t crc = 0;
+                            for (auto byte : expected) {
+                                crc ^= uint16_t(byte) << 8;
+                                for (int bit = 0; bit < 8; ++bit)
+                                    crc = (crc << 1) ^ (crc & 0x8000 ? 0x8005 : 0);
+                            }
+                            expected.push_back(crc >> 8);
+                            expected.push_back(crc & 255);
+                            if (bytes != expected || !expected[6] || expected[6] == 255)
+                                throw cRuntimeError("Paging CQI %u, expected %u from %u bursts", bytes[6], expected[6], qualitySamples);
+                            EV_INFO << "Measured paging CQI " << int(bytes[6]) << "\n";
+                        }
+                        else if (scriptedPaging()) {
                             const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
                             requireBulletin(bytes == simplifiedReply() && analog->getPower() == W(5),
                                 "Simplified terminal sent the wrong capability, identity or power");
@@ -1965,9 +2069,9 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 const int end = 810 + 720 * (observedGuards / 2 % 3) + 2250 * (observedGuards / 6);
                 const bool legal = observedGuards % 2 == 0;
                 const auto& map = vessel->getSlotMap();
-                requireBulletin(start == end - (legal ? 10 : 5) && std::abs((arrival->getStartTime() - tx->getStartTime()).dbl() - 0.010006922856) < 1e-10 &&
+                requireBulletin(start == end - (legal ? 10 : 5) && std::abs((arrival->getStartTime() - tx->getStartTime()).dbl() - (variant ? 600000. : 3000000.) / 299792458) < 1e-10 &&
                     map.fits(start, 5, VdeSatSlotFunction::RAC) == legal && map.at(end - 1).function == VdeSatSlotFunction::GUARD &&
-                    (arrival->getEndTime() <= clock.atSlot(end) - SimTime(2, SIMTIME_MS)) == legal,
+                    (arrival->getEndTime() <= clock.atSlot(end) - SimTime(2, SIMTIME_MS)) == (legal || variant == 1),
                     "RAC guard or slant-range arrival bound was incorrect");
                 observedGuards++;
             }

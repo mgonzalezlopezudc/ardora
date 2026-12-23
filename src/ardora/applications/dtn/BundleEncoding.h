@@ -5,6 +5,7 @@
 #ifndef __INET_BUNDLEENCODING_H
 #define __INET_BUNDLEENCODING_H
 
+#include <map>
 #include <optional>
 #include <string>
 #include <utility>
@@ -60,6 +61,7 @@ enum class BundleStatusReason : uint8_t {
     LIFETIME_EXPIRED = 1,
     NO_KNOWN_ROUTE = 6,
     NO_TIMELY_CONTACT = 7,
+    BLOCK_UNINTELLIGIBLE = 8,
     HOP_LIMIT_EXCEEDED = 9,
     TRAFFIC_PARED = 10,
     BLOCK_UNSUPPORTED = 11
@@ -82,6 +84,8 @@ struct BundleStatusReport
     BundleStatusAssertion assertion;
     std::optional<BundleFragmentExtent> fragmentExtent = std::nullopt;
     std::optional<BundleStatusReason> reason = std::nullopt;
+    // assertion and statusTimeMs identify the last true item in wire order.
+    std::map<BundleStatusAssertion, std::optional<uint64_t>> earlierAssertions = {};
 };
 
 /**
@@ -198,6 +202,8 @@ class INET_API BundleEncoding
     /// On success the payload offsets refer to wire. The caller retains those bytes unchanged for relaying.
     static BundleDecodeResult decode(const std::vector<uint8_t>& wire, uint64_t nowMs,
                                      size_t maxBytes = MAX_BUNDLE_BYTES, bool supportFragments = false);
+    /// Permit a five-field payload on plain whole data only. The primary CRC is still required.
+    static BundleDecodeResult decodeWithOptionalPayloadCrc(const std::vector<uint8_t>& wire, uint64_t nowMs);
     /// Validate before applying RFC 9171 §5.6 step 4. Returned offsets refer to the resulting wire image.
     static BundleDecodeResult decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments = false);
     /// Checks the bounded BIB and Hop Count shape without verifying either integrity result.

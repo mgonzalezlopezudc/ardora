@@ -230,6 +230,8 @@ bool BundleProtocolAgent::acceptsDestination(const BundleDecodeResult& decoded) 
     if (primary.administrative && BundleEncoding::isSameNode(primary.destination, sourceEid))
         return primary.destination == sourceEid && decoded.statusReport &&
                reportEnabled(decoded.statusReport->assertion) &&
+               std::all_of(decoded.statusReport->earlierAssertions.begin(), decoded.statusReport->earlierAssertions.end(),
+                           [this](const auto& entry) { return reportEnabled(entry.first); }) &&
                BundleEncoding::isSameNode(decoded.statusReport->subjectSource, sourceEid);
     return !isUnknownLocalService(primary.destination);
 }
@@ -753,6 +755,10 @@ BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_
     }
     const bool supportFragments = allowFragments && (maxReassemblyBytes || forwardFragments);
     const auto decoded = BundleEncoding::decodeReceived(*incoming, nowMs, supportFragments);
+    if (decoded.status == BundleDecodeStatus::BAD_CRC && decoded.primaryEnd && enableDeletionReports &&
+        decoded.primary.requestDeletionReport)
+        generateStatusReport(decoded.primary, BundleStatusAssertion::DELETION, nowMs, std::nullopt,
+                             BundleStatusReason::BLOCK_UNINTELLIGIBLE);
     if (enableReceptionReports && decoded.primary.reportTo != "dtn:none" &&
         (decoded.status == BundleDecodeStatus::ACCEPTED || decoded.status == BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK)) {
         std::optional<BundleFragmentExtent> extent;
@@ -1167,7 +1173,19 @@ void BundleProtocolAgent::receiveStatusReport(const BundleIdentity& identity, ui
     if (!wire)
         throw cRuntimeError("Status report missing after admission");
     const auto decoded = BundleEncoding::decode(*wire, nowMs);
-    const auto& report = decoded.statusReport.value();
+    ++statusRecordsReceived;
+    auto report = decoded.statusReport.value();
+    report.earlierAssertions.clear();
+    for (const auto& [kind, time] : decoded.statusReport->earlierAssertions) {
+        report.assertion = kind;
+        report.statusTimeMs = time;
+        handleStatusAssertion(decoded, report, nowMs);
+    }
+    handleStatusAssertion(decoded, *decoded.statusReport, nowMs);
+}
+
+void BundleProtocolAgent::handleStatusAssertion(const BundleDecodeResult& decoded, const BundleStatusReport& report, uint64_t nowMs)
+{
     if (report.assertion == BundleStatusAssertion::FORWARDING || report.assertion == BundleStatusAssertion::DELETION) {
         const bool deleted = report.assertion == BundleStatusAssertion::DELETION;
         ++(deleted ? deletionReportsReceived : forwardingReportsReceived);
@@ -1401,8 +1419,7 @@ void BundleProtocolAgent::finish()
         recordScalar("deletionReportsReceived", deletionReportsReceived);
         recordScalar("deletionReportsRefused", deletionReportsRefused);
     }
-    ASSERT(accepted + reassembledDelivered == delivered + deliveryReportsReceived + receptionReportsReceived +
-           forwardingReportsReceived + deletionReportsReceived +
+    ASSERT(accepted + reassembledDelivered == delivered + statusRecordsReceived +
            expired + deletedNoKnownRoute + deletedNoTimelyContact + retiredDeliveredBundles + stoppedDiscards + store->getRecordCount());
 }
 

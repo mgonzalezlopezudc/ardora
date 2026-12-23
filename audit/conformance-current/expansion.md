@@ -9,8 +9,10 @@ question of baseline symbol values.
 All 404 native fixtures passed in both modes. The suite grew by 27
 fixtures including the [follow-up](followup.md). The [24-item review](round24.md)
 reassesses the previous 24 partial items. The A23 checks now pass.
-The [timing review](review7.md) closes A02 and V48. The [latest
-follow-up](remaining19.md) closes A06, A23, A56 and V07. Two finite
+The [timing review](review7.md) closes A02 and V48. The [previous
+follow-up](remaining19.md) closes A06, A23, A56 and V07. The
+[latest review](remaining15.md) closes B05, B15, B23, V18, V42 and V62
+within the selected profiles. Two finite
 ASM reservation comparisons still fail in both modes. Each comparison here supplements
 the prior evidence in the
 [requirements ledger](requirements.csv). The table counts requirements,
@@ -19,10 +21,10 @@ so a single fixture may contribute to several rows.
 | Selection | Reviewed | Covered within scope | Partial |
 |---|---:|---:|---:|
 | P1 | 8 | 8 | 0 |
-| P2 | 58 | 54 | 4 |
-| P3 | 78 | 68 | 10 |
+| P2 | 58 | 55 | 3 |
+| P3 | 78 | 73 | 5 |
 | V64, J09, J08a | 3 | 2 | 1 |
-| Total | 147 | 132 | 15 |
+| Total | 147 | 138 | 9 |
 
 ## What changed for P1
 
@@ -59,7 +61,8 @@ in both the aligned and staggered cases. The four-preamble detector experiment
 now includes a search across 25 carrier bins with exact and off-grid
 signals. Rotating the only SS1 transmitter through four positions changes
 the detected mask against an all-SS0 control. The synthetic scan now
-checks every nonempty subset. Removing one radio at a time confirms
+checks every nonempty subset. It also recovers four simultaneous
+signals with the same code and delay on four distinct carriers. Removing one radio at a time confirms
 which source contributed SS1. Identifying four simultaneous sources
 from a single radio observation remains open.
 

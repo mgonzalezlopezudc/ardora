@@ -122,6 +122,7 @@ void VdeSatMac::queueUplinkRequest()
     }
     const auto size = pendingUplink->request.segment.size();
     auto access = makeShared<VdeSatResourceRequest>();
+    access->setCapabilities(par("simplifiedTerminal").boolValue() ? 0x21 : 0x20);
     access->setShipId(stationId);
     access->setSatelliteId(board->value.start->getSatelliteId());
     access->setSizeBin((15 * size + maximum - 1) / maximum);

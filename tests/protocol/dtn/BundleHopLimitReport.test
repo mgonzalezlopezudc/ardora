@@ -1,5 +1,7 @@
 %description:
 Check Hop Count and unsupported block deletion reports over independent UDP contacts.
+Cases 31–33 send one combined record with both assertions enabled, or either one disabled.
+Cases 29 and 30 corrupt the payload and primary CRC respectively. Only the former has a validated report destination.
 Cases 25–27 damage a count of 23 below limit 24 with the deletion request clear,
 reporting disabled or both enabled. Case 28 forwards the identical intact block.
 Cases 17–24 isolate the block reporting flag, local reporting switch and CRC corruption.
@@ -27,6 +29,11 @@ static std::vector<uint8_t> fromHex(std::string_view hex)
 
 static std::vector<uint8_t> subject(int scenario, bool acceptable, uint64_t sequence = 0)
 {
+    // A single administrative record from sensor reporting reception
+    // at 1050 and deletion at 1090 of relay's subject (1000, 0).
+    if (scenario >= 31)
+        return fromHex("9f890706028201682f2f72656c61792f8201692f2f73656e736f722f8201008219044c0019ea60444d6c0df9"
+                       "860101000258238201848482f519041a81f481f482f5190442088201682f2f72656c61792f821903e8004479e18e93ff");
     const bool local = scenario == 1 || scenario == 9;
     const bool request = scenario != 2 && scenario != 25;
     BundlePrimaryBlock primary{local ? "dtn://relay/app" : "dtn://sink/app",
@@ -46,6 +53,10 @@ static std::vector<uint8_t> subject(int scenario, bool acceptable, uint64_t sequ
     const auto decoded = BundleEncoding::decode(wire, 1000);
     if (decoded.status != BundleDecodeStatus::ACCEPTED)
         throw cRuntimeError("Could not encode subject");
+    if (scenario == 29 || scenario == 30) {
+        wire.at(scenario == 29 ? wire.size() - 2 : decoded.primaryEnd - 1) ^= 1;
+        return wire;
+    }
     if (scenario >= 12 && scenario <= 24) {
         // Independent CRC-32C vectors for retain, remove, delete, both,
         // and a corrupted CRC on the remove control.
@@ -142,7 +153,11 @@ class HopLimitProbe : public cSimpleModule, public cListener
 
     bool forwardPrivate() const { return scenario == 13 || scenario == 14 || scenario == 22 || (scenario >= 17 && scenario <= 19); }
     bool expectsReception() const { return scenario == 18 || scenario == 22 || scenario == 23 || scenario == 24; }
-    bool expectsReport() const { return scenario == 0 || scenario == 6 || scenario == 8 || scenario == 9 || scenario == 12 || scenario == 15 || scenario == 24; }
+    bool reportCrcFailure() const
+    {
+        return scenario == 4 || scenario == 16 || scenario == 20 || scenario == 21 || scenario == 27 || scenario == 29;
+    }
+    bool expectsReport() const { return reportCrcFailure() || scenario == 0 || scenario == 6 || scenario == 8 || scenario == 9 || scenario == 12 || scenario == 15 || scenario == 24; }
 
     void initialize() override
     {
@@ -184,9 +199,23 @@ class HopLimitProbe : public cSimpleModule, public cListener
             if (!result->getAccepted())
                 throw cRuntimeError("Service registration failed");
         }
+        else if (scenario >= 31) {
+            const auto reception = dynamic_cast<BundleReceptionReportIndication *>(msg);
+            const auto deletion = dynamic_cast<BundleDispositionReportIndication *>(msg);
+            const auto validSubject = [](const auto *item) {
+                return item && item->getReasonCode() == 8 && !item->getSubjectIsFragment() &&
+                    std::string(item->getReporter()) == "dtn://sensor/" && std::string(item->getSubjectSource()) == "dtn://relay/" &&
+                    item->getSubjectCreationMs() == 1000 && item->getSubjectSequence() == 0;
+            };
+            if (role != 1 || scenario != 31 ||
+                !(reports == 0 ? validSubject(reception) && reception->getHasReceptionTime() && reception->getReceptionTimeMs() == 1050 :
+                  reports == 1 && validSubject(deletion) && deletion->getHasStatusTime() && deletion->getStatusTimeMs() == 1090))
+                throw cRuntimeError("Partial or incorrect combined record");
+            ++reports;
+        }
         else if (auto report = dynamic_cast<BundleDispositionReportIndication *>(msg)) {
             if (role != 0 || !expectsReport() || (scenario == 24 && reports != 1) || report->getLifetimeExpired() ||
-                report->getReasonCode() != (scenario >= 12 ? 11 : 9) || !report->getHasStatusTime() ||
+                report->getReasonCode() != (reportCrcFailure() ? 8 : scenario >= 12 ? 11 : 9) || !report->getHasStatusTime() ||
                 report->getStatusTimeMs() != 1201 || report->getSubjectIsFragment() ||
                 std::string(report->getReporter()) != "dtn://relay/" ||
                 std::string(report->getSubjectSource()) != "dtn://sensor/" ||
@@ -218,7 +247,8 @@ class HopLimitProbe : public cSimpleModule, public cListener
         const auto packet = check_and_cast<Packet *>(value);
         const auto data = packet->peekDataAsBytes()->getBytes();
         if (id == cComponent::registerSignal("bundleReceived")) {
-            if (++observedIngress != 1 || data != subject(scenario, false) || simTime().inUnit(SIMTIME_MS) != 201)
+            if (++observedIngress != 1 || data != subject(scenario, false) ||
+                (scenario >= 31 ? simTime() != SimTime(202016, SIMTIME_US) : simTime().inUnit(SIMTIME_MS) != 201))
                 throw cRuntimeError("Private-extension vector did not reach the relay intact");
             return;
         }
@@ -229,11 +259,12 @@ class HopLimitProbe : public cSimpleModule, public cListener
                 "9f890706028201692f2f73656e736f722f8201682f2f72656c61792f820100821904b10119ea60447c7bdea6" :
                 "9f890706028201692f2f73656e736f722f8201682f2f72656c61792f820100821904b10019ea6044884508ee") +
                 (reception ? "860101000258218201848482f51904b181f481f481f40b8201692f2f73656e736f722f821903e800443a77b274ff" :
+                 reportCrcFailure() ? "860101000258218201848481f481f481f482f51904b1088201692f2f73656e736f722f821903e80044cfe14260ff" :
                  scenario >= 12 ? "860101000258218201848481f481f481f482f51904b10b8201692f2f73656e736f722f821903e8004451955228ff" :
                                   "860101000258218201848481f481f481f482f51904b1098201692f2f73656e736f722f821903e80044ba32b258ff"));
             if (!decoded.statusReport || decoded.statusReport->assertion !=
                     (reception ? BundleStatusAssertion::RECEPTION : BundleStatusAssertion::DELETION) ||
-                !decoded.statusReport->reason || static_cast<int>(*decoded.statusReport->reason) != (scenario >= 12 ? 11 : 9) ||
+                !decoded.statusReport->reason || static_cast<int>(*decoded.statusReport->reason) != (reportCrcFailure() ? 8 : scenario >= 12 ? 11 : 9) ||
                 decoded.statusReport->subjectSequence != 0 || decoded.statusReport->statusTimeMs != 1201 ||
                 data != expected)
                 throw cRuntimeError("Wrong submitted Hop Count report, status %d, report %d, reason %d, time %llu",
@@ -263,7 +294,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
             throw cRuntimeError("Wrong private-extension ingress or data submission count");
         const int expectedReports = int(expectsReport()) + int(expectsReception());
         const int expectedDeliveries = (role == 1 && scenario == 1) || (role == 2 && (scenario == 6 || scenario == 28 || forwardPrivate()));
-        if (reports != (role == 0 ? expectedReports : 0) ||
+        if (reports != (role == 0 ? expectedReports : role == 1 && scenario == 31 ? 2 : 0) ||
             reportSubmissions != (role == 1 ? expectedReports : 0) ||
             deliveries != expectedDeliveries)
             throw cRuntimeError("Unexpected Hop Count report or delivery counts in case %d, role %d: %d %d %d",
@@ -377,7 +408,7 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[1].typename = "HopLimitSender"
 *.relay.app[0].typename = "HopLimitApp"
 *.receiver.app[0].typename = "HopLimitApp"
-**.app[*].scenario = ${case=0..28}
+**.app[*].scenario = ${case=0..33}
 *.sensor.app[0].role = 0
 *.relay.app[0].role = 1
 *.receiver.app[0].role = 2
@@ -401,17 +432,17 @@ output-scalar-file = "case-${case}.sca"
 *.receiver.app[0].contacts = ""
 *.relay.app[0].cla.pacingSeconds = "0.1"
 *.relay.app[0].agent.forwardHopCount = ${case} != 11
-*.relay.app[0].agent.enableDeletionReports = ${case} != 3 && ${case} != 23 && ${case} != 26
-*.relay.app[0].agent.enableReceptionReports = ${case} == 0 || ${case} == 17 || ${case} == 18 || (${case} >= 20 && ${case} <= 24)
+*.relay.app[0].agent.enableDeletionReports = ${case} != 3 && ${case} != 23 && ${case} != 26 && ${case} != 32
+*.relay.app[0].agent.enableReceptionReports = ${case} == 0 || ${case} == 17 || ${case} == 18 || (${case} >= 20 && ${case} <= 24) || ${case} == 31 || ${case} == 32
 *.relay.app[0].agent.enableForwardingReports = ${case} == 0
 *.sensor.app[0].agent.enableDeletionReports = true
 *.sensor.app[0].agent.enableReceptionReports = true
 *.relay.app[0].agent.maxHopLimitReportSubjects = ${case} == 7 ? 0 : ${case} == 8 ? 1 : 128
 seed-set = 0
 
-%extraargs: -r 0..28
+%extraargs: -r 0..33
 %contains: stdout
-Run statistics: total 29, successful 29
+Run statistics: total 34, successful 34
 %contains: case-0.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
 %contains: case-0.sca
@@ -438,7 +469,7 @@ scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
 %contains: case-15.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
 %contains: case-16.sca
-scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
 %contains: case-17.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent receptionReportsGenerated 0
 %contains: case-18.sca
@@ -448,7 +479,7 @@ scalar BundleHopLimitReportFixture.relay.app[0].agent refused 0
 %contains: case-20.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent receptionReportsGenerated 0
 %contains: case-20.sca
-scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
 %contains: case-20.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent refused 1
 %contains: case-18.sca
@@ -480,10 +511,32 @@ scalar BundleHopLimitReportFixture.relay.app[0].agent refused 1
 %contains: case-26.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent refused 1
 %contains: case-27.sca
-scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
 %contains: case-27.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent refused 1
 %contains: case-28.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
 %contains: case-28.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent refused 0
+%contains: case-4.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
+%contains: case-21.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
+%contains: case-29.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
+%contains: case-30.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
+%contains: case-31.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent refused 0
+%contains: case-31.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent receptionReportsReceived 1
+%contains: case-31.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsReceived 1
+%contains: case-32.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent refused 1
+%contains: case-32.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent receptionReportsReceived 0
+%contains: case-33.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent refused 1
+%contains: case-33.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsReceived 0

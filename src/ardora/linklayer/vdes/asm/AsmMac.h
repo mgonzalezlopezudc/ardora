@@ -292,6 +292,7 @@ class INET_API AsmMac : public OperationalBase, public cListener
     enum class EquipmentSlotState { FREE, AVAILABLE, UNAVAILABLE };
 
     virtual ~AsmMac();
+    bool heardPeer(uint32_t peer, int channel) const;
     bool isFatdmaExcluded(int64_t slot) const;
     bool isMitdmaExcluded(int64_t slot) const;
     bool hasEquipmentCommitment(simtime_t start, simtime_t end) const;

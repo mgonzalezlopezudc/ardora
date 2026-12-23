@@ -155,6 +155,32 @@ const auto finishLink20 = [](std::vector<uint8_t>& bytes) {
     bytes.push_back(crc >> 8);
     bytes.push_back(crc & 255);
 };
+// Table 75. Exercise priority and size independently, including swapped
+// nibbles, with an asymmetric station ID and a zero reserved octet.
+for (uint8_t priority : {0, 1, 10, 15}) {
+    for (uint8_t size : {0, 5, 14, 15}) {
+        for (uint8_t satellite : {0, 255}) {
+            const uint8_t capability = satellite ? 0x21 : 0x20;
+            std::vector<uint8_t> bytes{20, 0x0e, 0x8b, 0x28, 0xe9, satellite,
+                uint8_t(16 * priority + size), capability, 0x39, 0};
+            finishLink20(bytes);
+            const auto request = dynamicPtrCast<const VdeSatResourceRequest>(
+                decodeVdeSatFrame(20, Packet("Request", makeShared<BytesChunk>(bytes))));
+            if (!request || request->getShipId() != 244001001 || request->getSatelliteId() != satellite ||
+                request->getPriority() != priority || request->getSizeBin() != size ||
+                request->getCapabilities() != capability || request->getDownlinkCqi() != 0x39 ||
+                encodeVdeSatFrame(20, request)->getBytes() != bytes)
+                throw cRuntimeError("Table 75 request fields changed");
+            // Strict local receiver policy. Table 75 specifies the transmitted zero.
+            bytes.resize(10);
+            bytes[9] = 1;
+            finishLink20(bytes);
+            if (decodeVdeSatFrame(20, Packet("Reserved octet", makeShared<BytesChunk>(bytes))))
+                throw cRuntimeError("Accepted nonzero reserved request octet");
+        }
+    }
+}
+
 // Table 80. Independently place every single lost fragment in each
 // of the three subframes. Keep the two neighboring masks clear.
 for (int mask = 0; mask < 3; ++mask) {

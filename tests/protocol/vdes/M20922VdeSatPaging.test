@@ -3,13 +3,19 @@ Exercise paging on the production satellite VDES transmit and receive paths.
 Cases 3 and 4 substitute a 5 W simplified terminal with the requested
 or a different identity. Only the matching response can complete paging.
 
-%extraargs: -r 0..5
+%extraargs: -r 0..8
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
 
 %activity:
 EV << "Satellite access fixture compiled\n";
+
+%file: PagingQuality.ned
+channel PagingQuality extends ned.IdealChannel
+{
+    @class(::inet::vdes::test::PagingQualityChannel);
+}
 
 %inifile: omnetpp.ini
 
@@ -21,18 +27,24 @@ cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "paging"
 *.extraVessels = 1
-*.probe.variant = ${case=0..5}
+*.probe.variant = ${case=0..8}
 # Case 5 limits output power without changing the terminal class.
-*.vessel.satMac.transmitPower = ${case} == 5 ? 5W : 12.5W
+*.vessel.satMac.transmitPower = ${case} >= 5 ? 5W : 12.5W
+# Case 6 changes only the class of the autonomous 5 W terminal.
+*.vessel.satMac.simplifiedTerminal = ${case} >= 6
+# Halve the downlink power without changing the response power.
+*.satellite.satMac.transmitPower = ${case} == 7 ? 6.25W : 12.5W
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
 *.satellite.satApp.typename = "VdeSatSocketProbe"
-*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='" + string(${case} == 2 ? 2 : 0) + "' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+# Case 8 supplies a previous ASC control, then a control and query
+# with different measured quality codes within the next subframe.
+*.satellite.satMac.accessControls = ${case} == 8 ? xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/><control version='1' due='81' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>") : xml("<controls><control version='1' due='62' accessClass='" + string(${case} == 2 ? 2 : 0) + "' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
 Satellite access passed
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 9, successful 9

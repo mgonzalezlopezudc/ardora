@@ -32,20 +32,34 @@ def pins():
         yield key, name, pages, clause, digest.strip("`")
 
 
-def check_source(archive, key, name, pages, clause, digest):
-    source = archive / name
-    if hashlib.sha256(source.read_bytes()).hexdigest() != digest:
-        raise ValueError("SHA-256 differs from archive.md")
-    if key == "—":
-        return
-
-    # The helper checks the processor version, source and artifact checksums
-    # before serving a clause. Also check the edition and selection ourselves.
+def lookup_clauses(archive, requests):
+    """Check freshness and retrieve one node ID per requested (key, clause)."""
     env = dict(os.environ, ARDORA_STANDARDS_ROOT=str(archive))
-    result = subprocess.run([LOOKUP, key, "get", "clause", clause], env=env,
-                            check=True, stdout=subprocess.PIPE, text=True)
-    identifier = "anep-87-a-v2" if key == "janus" else source.stem
-    if not result.stdout.startswith(f"{identifier}:clause:{clause} "):
+    args = [arg for request in requests for arg in request]
+    result = subprocess.run([LOOKUP, "check-clauses", *args], env=env, capture_output=True, text=True)
+    if result.returncode == 2:
+        # Older helpers and processors return usage status 2 for an unknown command.
+        # Each individual lookup still validates its own source and index.
+        nodes = []
+        for key, clause in requests:
+            output = subprocess.check_output([LOOKUP, key, "get", "clause", clause], env=env, text=True)
+            node, separator, _ = output.partition(" ")
+            if not separator:
+                raise ValueError(f"{key}: malformed clause response")
+            nodes.append(node)
+        return nodes
+    sys.stderr.write(result.stderr)
+    result.check_returncode()
+    nodes = result.stdout.splitlines()
+    if len(nodes) != len(requests):
+        raise ValueError(f"expected {len(requests)} clause results, received {len(nodes)}")
+    return nodes
+
+
+def check_index(archive, key, name, pages, clause, digest, node):
+    # Check the returned edition, clause, coverage and database independently.
+    identifier = "anep-87-a-v2" if key == "janus" else Path(name).stem
+    if node != f"{identifier}:clause:{clause}":
         raise ValueError(f"{key}: wrong document or clause")
     index = archive / "processed" / ("janus" if key == "janus" else identifier)
     document, = json.loads((index / "corpus.json").read_text())["documents"]
@@ -61,13 +75,24 @@ def check_source(archive, key, name, pages, clause, digest):
         db.close()
 
 
+def check_archive(archive):
+    if not LOOKUP.is_file():
+        raise ValueError(f"Install the live ardora-standards skill at {LOOKUP.parent.parent}")
+    sources = list(pins())
+    for _, name, _, _, digest in sources:
+        if hashlib.sha256((archive / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"{name}: SHA-256 differs from archive.md")
+    indexed = [pin for pin in sources if pin[0] != "—"]
+    nodes = lookup_clauses(archive, [(key, clause) for key, _, _, clause, _ in indexed])
+    for pin, node in zip(indexed, nodes, strict=True):
+        check_index(archive, *pin, node)
+    for _, name, *_ in sources:
+        print(f"OK {name}")
+
+
 if __name__ == "__main__":
     archive = Path(os.environ.get("ARDORA_STANDARDS_ROOT", ROOT.parent / "ardora-standards")).resolve()
-    if not LOOKUP.is_file():
-        sys.exit(f"Install the live ardora-standards skill at {LOOKUP.parent.parent}")
-    for pin in pins():
-        try:
-            check_source(archive, *pin)
-        except (OSError, KeyError, ValueError, sqlite3.Error, subprocess.CalledProcessError) as error:
-            sys.exit(f"{pin[1]}: {error}")
-        print(f"OK {pin[1]}")
+    try:
+        check_archive(archive)
+    except (OSError, KeyError, ValueError, sqlite3.Error, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))

@@ -4,6 +4,8 @@ Run `make check-standards` from ARDORA with the live `ardora-standards` skill an
 
 For example, run `.agents/skills/ardora-standards/scripts/lookup msc593 get clause 2` and inspect paragraph 2.1 item .3. Only AIS M.1371-6 and JANUS have reference graphs. RFC 1662 and the AIS contents page are supporting files. ISO/IEC 13239 is licensed and unavailable here. ANEP-87 A v1 is historical. These checks cover the listed sources and cannot establish completeness or conformance.
 
+The check submits all sample clauses to `lookup check-clauses` in one batch. If an older helper or processor reports an unsupported command, the check runs the same lookups individually. It prints the source list only after the entire archive passes.
+
 ## Evidence links
 
 The [statement and feature inventory](../../audit/statement-features.csv) records the reviewed catalog assignments. The [check and fixture inventory](../../audit/check-fixtures.csv) records each selected fixture path and run selection, including checks marked open. A fixture can support several checks. Count its runs once per fixture and selection when reporting execution totals.

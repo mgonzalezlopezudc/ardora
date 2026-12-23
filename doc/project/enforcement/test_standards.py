@@ -2,9 +2,44 @@
 import csv
 import math
 import re
+import subprocess
 import unittest
+from unittest.mock import patch
 
-from check_standards import EVIDENCE, ROOT, pins, table
+from check_standards import EVIDENCE, LOOKUP, ROOT, check_index, lookup_clauses, pins, table
+
+
+class ClauseLookupTest(unittest.TestCase):
+    requests = [("janus", "2.1.1"), ("rfc791", "3.2")]
+    nodes = ["anep-87-a-v2:clause:2.1.1", "rfc791:clause:3.2"]
+
+    @patch("check_standards.subprocess.run")
+    def test_batch_checks_order_count_and_identity(self, run):
+        run.return_value = subprocess.CompletedProcess([], 0, "\n".join(self.nodes), "")
+        self.assertEqual(lookup_clauses(ROOT, self.requests), self.nodes)
+        self.assertEqual(run.call_args.args[0], [LOOKUP, "check-clauses", "janus", "2.1.1", "rfc791", "3.2"])
+        self.assertEqual(run.call_args.kwargs["env"]["ARDORA_STANDARDS_ROOT"], str(ROOT))
+        for nodes in (self.nodes[:1], self.nodes + self.nodes):
+            run.return_value = subprocess.CompletedProcess([], 0, "\n".join(nodes), "")
+            with self.assertRaisesRegex(ValueError, "clause results"):
+                lookup_clauses(ROOT, self.requests)
+        pin = next(pin for pin in pins() if pin[0] == "janus")
+        for node in (self.nodes[1], "anep-87-a-v2:clause:2.1.10"):
+            with self.assertRaisesRegex(ValueError, "wrong document or clause"):
+                check_index(ROOT, *pin, node)
+
+    @patch("check_standards.subprocess.check_output")
+    @patch("check_standards.subprocess.run")
+    def test_legacy_lookup_only_on_usage_error(self, run, individual):
+        run.return_value = subprocess.CompletedProcess([], 1, "", "")
+        with self.assertRaises(subprocess.CalledProcessError):
+            lookup_clauses(ROOT, self.requests)
+        individual.assert_not_called()
+        run.return_value = subprocess.CompletedProcess([], 2, "", "")
+        individual.side_effect = [f"{node}  p1  Title\n\nBody" for node in self.nodes]
+        self.assertEqual(lookup_clauses(ROOT, self.requests), self.nodes)
+        self.assertEqual([call.args[0] for call in individual.call_args_list],
+                         [[LOOKUP, key, "get", "clause", clause] for key, clause in self.requests])
 
 
 class StandardsTest(unittest.TestCase):

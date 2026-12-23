@@ -7,11 +7,13 @@ Maritime Seabed-to-Shore Tutorial
    :alt: ARDORA
 
 Three temperature readings leave a seabed sensor. The buoy receives
-all three, yet the operator ashore may see only two. Can you tell where
-the third reading went?
+all three, yet the operator ashore may see only two. Can you tell which
+reading disappeared and where?
 
-Follow the readings through five configurations. Run each baseline
-first, then change one part of the network and check the result.
+If you have read :doc:`/doc/src/users-guide/at-sea`, keep your prediction for
+the first arrival handy. The first run sends ordinary datagrams.
+From Step 2 onward each sample carries an identifier, so you can follow
+it even when the buoy puts it into a new packet.
 
 1. **Send three packets to a buoy.** Predict when the last bit of each
    packet will arrive.
@@ -24,14 +26,6 @@ first, then change one part of the network and check the result.
 5. **Watch the exchange in 3D.** Compare the recorded results with
    Step 4 to check whether adding the visualizer changed them.
 
-.. figure:: tutorial-progression.svg
-   :width: 100%
-   :align: center
-
-   Architecture progression across the five tutorial steps—from a single
-   acoustic link to hybrid optical/acoustic energy accounting, BPv7 storage,
-   and live 3D OpenSceneGraph visualization.
-
 .. figure:: tutorial-scenarios.svg
    :width: 100%
    :align: center
@@ -43,12 +37,10 @@ first, then change one part of the network and check the result.
    the 20° blue-green optical cone; Steps 4–5 keep that underwater leg and add
    a scheduled [10 s, 14 s) BPv7 contact and an observer-only 3D scene.
 
-**How this tutorial is organized.** First, save all five baseline runs into a
-single temporary directory so every later exercise can compare against an
-unchanged control. Then work through Steps 1–5 in order—each step adds one
-new layer and pairs a baseline check with a one-parameter experiment. Finish
-with the five-stage packet-drop debugging checklist and the automated
-verification script before choosing your next guide.
+Compare each change with its own step's baseline. Moving from Step 2
+to Step 3 changes both the equipment and the positions. To isolate
+the cost of using light, keep the Step 3 geometry and change only
+the transmission policy.
 
 The network definitions, settings and interface configuration are in
 ``tutorials/maritime/MaritimeTutorial.ned``, ``omnetpp.ini`` and
@@ -64,10 +56,27 @@ or apply the same comparisons to an :doc:`autonomous survey <autonomous-survey>`
    :maxdepth: 1
    :hidden:
 
-   learning-map
    explorer
    labs
    autonomous-survey
+   learning-map
+
+Reading the results
+-------------------
+
+A **configuration** names the experiment. A **run number** selects
+one combination of parameters and random seed within it. Keep run 0
+for every comparison here. The terminal program (``Cmdenv``) and
+the graphical interface (``Qtenv``) run the same model. In a name such
+as ``buoy.app[0]``, the dot takes you inside the buoy and the index
+selects its first application. The next one is ``buoy.app[1]``.
+
+Look in each results directory for two complementary records. The
+``.sca`` file gives summaries such as the number of readings accepted.
+The ``.vec`` file records how quantities such as radio power change
+over time. When a count surprises you, rerun with
+``--cmdenv-express-mode=false`` to see the events in order.
+The commands below use Bash, ``awk`` and ``grep`` to read the summaries.
 
 Save the baseline runs
 ----------------------
@@ -101,7 +110,7 @@ output separately so you can still compare the original runs.
 Check that the loop produced a results directory for each step you
 selected. If it stopped early, look for the first error in the terminal.
 
-Step 1: Two-Node Acoustic Link
+Step 1. Time a single hop
 ------------------------------
 
 The sensor sits 15 m below the surface and the buoy is 20 m away
@@ -137,6 +146,25 @@ modem spends about 188.8 ms sending the complete frame.
         /buoy.app\[0\] endToEndDelay:histogram/ {delay=1}
         delay && /^field mean / {print $3, "s"; delay=0}' "$results"/Step1/*.sca
 
+.. admonition:: Which saves more time, moving closer or sending faster?
+
+   Run each change separately. The first puts the buoy directly above
+   the sensor. The second keeps the diagonal path and doubles the rate.
+
+   .. code-block:: bash
+
+      ardora --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/overhead" \
+        '--*.buoy.mobility.initialX=0m'
+      ardora --release -u Cmdenv -c Step1 -r 0 --result-dir="$results/fast" \
+        '--**.wlan[0].bitrate=20kbps'
+
+   Repeat the ``awk`` command with ``overhead`` and ``fast`` in place of
+   ``Step1`` in the path. Both runs deliver three packets. Moving saves
+   10 m of travel, giving **198.8 ms** mean delay. Doubling the rate
+   halves the 88.8 ms of frame bits but leaves the 100 ms preamble
+   intact, giving **161.1 ms**. At a much longer range the balance
+   can change.
+
 .. admonition:: Will the packets arrive later or disappear?
 
    1. Move the surface buoy 3 km away and compare the mean end-to-end delay:
@@ -165,7 +193,7 @@ modem spends about 188.8 ms sending the complete frame.
 
 ---
 
-Step 2: Structured Observation Gateway to Shore
+Step 2. Find the missing reading
 -----------------------------------------------
 
 The buoy now sends a new packet to shore. To recognize the same reading
@@ -186,112 +214,129 @@ between ``buoy`` and ``shore``. Follow one reading through three applications.
 Check ``$results/Step2/Step2-#0.sca``. Each reading contains 10 bytes,
 so ``shore.app[0]`` should report ``unique = 3`` and ``uniquePayloadBytes = 30``.
 
-.. admonition:: Can the buoy keep up?
+Why did the first arrival at the buoy move from 1.2055 to
+**1.1935 s**? The observation has a 23-byte header and 10 bytes of
+text. Together they replace the 48-byte payload from Step 1.
+Sending 15 fewer bytes at 10,000 bit/s saves exactly 12 ms.
+Nothing about the water changed.
 
-   Keep the 3 s sampling interval. Space transmissions 5 s apart and
-   lower the age limit to 2 s. Where would you expect to see a loss?
+**First slow down the buoy.** Keep taking samples every 3 s, but
+make the buoy wait at least 5 s between submissions. Then repeat
+with a 2 s age limit. Which of the three readings will disappear?
 
-   .. code-block:: shell
+.. code-block:: bash
 
-      ardora --release -u Cmdenv -c Step2 -r 0 --result-dir="$results/queue" \
-        '--*.buoy.app[0].serviceInterval=5s' \
-        '--*.buoy.app[0].maxRecordAge=2s'
+   ardora --release -u Cmdenv -c Step2 -r 0 --result-dir="$results/slow" \
+     '--*.buoy.app[0].serviceInterval=5s'
+   ardora --release -u Cmdenv -c Step2 -r 0 --result-dir="$results/queue" \
+     '--*.buoy.app[0].serviceInterval=5s' \
+     '--*.buoy.app[0].maxRecordAge=2s'
+   grep -E 'expiredInQueue |unique |uniquePayloadBytes ' "$results"/{Step2,slow,queue}/*.sca
 
-   **Expected result:** ``buoy.app[0] expiredInQueue = 1``,
-   ``shore.app[0] unique = 2``, and ``uniquePayloadBytes = 20``. One observation
-   waited longer than its freshness budget in the buoy FIFO and was dropped
-   before shore transmission.
+.. figure:: queue-deadlines.svg
+   :width: 100%
+   :alt: With five seconds between submissions the buoy sends at 1.193, 6.193 and 11.193 s. With a two-second age limit the middle record expires at 6 s and the third leaves at 7.193 s.
 
-   .. code-block:: bash
+   Each row starts when a sample is taken. Follow the second row in
+   each panel. Its deadline comes 193 ms before the next transmission
+   opportunity. The buoy discards it without using that opportunity.
 
-      grep -E 'expiredInQueue |unique |uniquePayloadBytes ' "$results"/{Step2,queue}/*.sca
+With the original 20 s limit all three readings arrive. With the
+short limit the first reading leaves immediately at 1.1935 s. The
+second reaches the buoy at 4.1935 s, already 193.5 ms old. Its
+two seconds run out at **6 s**, measured from sampling at 4 s.
+
+Why does the third survive? The last actual submission was still
+at 1.1935 s. By the time the third reading reaches the buoy at
+7.1935 s, the five-second wait is over. Look for ``expiredInQueue = 1``
+at the buoy and ``unique = 2`` with ``uniquePayloadBytes = 20`` at shore.
+You can now account for the missing reading without invoking a
+single bit error.
 
 ---
 
-Step 3: Compare battery use with light and sound
+Step 3. Compare energy over equal intervals
 ------------------------------------------------
 
-Steps 1 and 2 placed the sensor 25 m diagonally below the surface buoy. To test
-a directional blue-green optical link alongside acoustics, Step 3 moves both
-nodes to the same depth (z = −5 m), 10 m apart, facing each other inside a 20°
-beam cone.
+Can a sensor save energy even if it keeps both modems powered?
+In :ned:`Step3HybridOpticalAcoustic` the two underwater endpoints
+face each other at 5 m depth, 10 m apart. The transmitter sends
+520 nm light in a cone with a 20° half-angle. The geometry is the
+same in both runs below.
 
-Can you deliver all three readings with less energy? Give the
-sensor an optical interface (``wlan[0]``) and an acoustic modem
-(``wlan[1]``). Check which one it uses for each reading, then compare
-the energy left in each battery with an acoustic-only run.
+The sensor chooses between an optical interface (``wlan[0]``) and
+an acoustic one (``wlan[1]``). Its optical window runs from 0 to 6 s.
+It prefers light at 1 and 4 s, then sends by sound at 7 s. The
+selection rule uses estimated costs. To find the energy actually
+drawn in the simulation, read the power of both radios at the battery.
 
-:ned:`Step3HybridOpticalAcoustic` adds :ned:`OpticalRadioMedium` (520 nm, 20° beam
-half-angle) and places ``sensor`` and ``buoy`` 10 m apart facing each other at
-z = -5 m:
+Move the window beyond the run to force all three readings onto the
+acoustic link. Keep both radios installed so the listening costs
+remain in the comparison.
 
-- **Adaptive selection:** ``opticalAvailability = "0s 6s"`` keeps the optical
-  link open for the first two observations (t = 1 s and t = 4 s) and closes it
-  before the third (t = 7 s). With ``bearerSelectionMode = "adaptive"`` and
-  ``bearerUtilityMetric = "energy"``, the source prefers optical when available
-  and automatically falls back to acoustic for the third record.
-- **Physical radio energy:** Both ``sensor`` and ``buoy`` mount
-  `SimpleEpEnergyStorage <https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html>`__ (1000 J) and `StateBasedEpEnergyConsumer <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html>`__ on both
-  transceivers (optical TX 2.5 W / idle 0.05 W; acoustic TX 10.0 W / idle
-  0.10 W). Notice that :ned:`OpticalInterface` explicitly sets
-  ``energySourceModule = "^.energyStorage"`` so its consumer draws from the
-  host battery.
+.. code-block:: bash
 
-**What to check:** All 3 records still reach ``shore.app[0]`` (``unique = 3``),
-while ``$results/Step3/Step3-#0.sca`` records residual battery energy:
-``sensor.energyStorage residualEnergyCapacity:last ≈ 997.17 J`` (2.83 J
-consumed) and ``buoy.energyStorage residualEnergyCapacity:last ≈ 999.17 J``
-(0.83 J consumed).
+   ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/acoustic" \
+     '--*.sensor.app[0].opticalAvailability="40s 41s"'
+   for run in Step3 acoustic; do
+       echo "$run"
+       awk '/shore.app\[0\] unique / {print "Delivered", $NF}
+            /energyStorage powerConsumption:timeavg / {
+                printf "%s  %.5f J\n", $2, 18 * $NF
+            }' "$results/$run"/*.sca
+   done
 
-.. admonition:: How much energy did the optical link save?
+Both runs deliver three readings. Each lasts 18 s, so multiply
+time-average power in watts by 18 s to obtain joules.
 
-   Force all three observations onto the acoustic modem by moving the optical
-   availability window past ``sim-time-limit``:
+.. list-table:: Energy drawn by the two underwater radios at each node
+   :header-rows: 1
 
-   .. code-block:: shell
+   * - Node
+     - Light twice, sound once
+     - Sound three times
+     - Saving
+   * - Sensor
+     - 4.45408 J
+     - 7.95096 J
+     - 3.49688 J (44%)
+   * - Buoy
+     - 1.97058 J
+     - 2.80608 J
+     - 0.83550 J (30%)
 
-      ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/acoustic" \
-        --'*.sensor.app[0].opticalAvailability="40s 41s"'
+**Check the sensor by hand.** The optical and acoustic radios draw
+0.05 and 0.10 W when idle. Leaving both idle for 18 s would cost
+2.70 J. Each acoustic transmission replaces 0.1768 s of listening
+with a 10 W transmission. Add only the extra power for that interval.
 
-   Check ``unique = 3`` first so you know both runs delivered the exact same
-   workload. Subtracting the final battery energy from the initial 1,000 J
-   gives the energy cost of each policy:
+.. math::
 
-   .. list-table::
-      :header-rows: 1
-      :widths: 28 24 24 24
+   E_{\mathrm{sound}} = 2.70 + 3(10 - 0.10)\,0.1768
+                      = 7.95096\ \mathrm{J}
 
-      * - Node (initial 1,000 J)
-        - Hybrid (2 optical + 1 acoustic)
-        - Acoustic only (3 acoustic)
-        - Optical savings
-      * - ``sensor.energyStorage``
-        - 997.17 J left (**2.83 J** used)
-        - 993.67 J left (**6.33 J** used)
-        - **3.50 J** (−55%)
-      * - ``buoy.energyStorage``
-        - 999.17 J left (**0.83 J** used)
-        - 998.82 J left (**1.18 J** used)
-        - **0.35 J** (−30%)
+For the hybrid run, replace two of those acoustic bursts with optical
+bursts that each last 0.000768 s at 2.5 W. The extra cost per optical
+burst is only (2.5 − 0.05) × 0.000768 ≈ 0.00188 J. The idle cost now
+accounts for most of the sensor's energy.
 
-   These savings depend on the configured power levels and the 10 m
-   alignment. Try the comparison again if you change the geometry.
+.. caution::
 
-   .. code-block:: bash
-
-      grep -E 'residualEnergyCapacity:last |shore.app\[0\] unique ' "$results"/{Step3,acoustic}/*.sca
+   The last battery sample can precede the end of the run. In the
+   hybrid case ``residualEnergyCapacity:last`` shows 997.1694 J at
+   7.1768 s. The sensor still draws 0.15 W for another 10.8232 s.
+   Subtracting the last sample from 1,000 J misses about **1.62 J**.
+   The time average includes that quiet interval.
 
 ---
 
 .. _step-4-delay-tolerant-custody-delivery-bpv7:
 
-Step 4: Scheduled Bundle Delivery (BPv7)
+Step 4. Wait for a contact with shore
 ----------------------------------------------
 
-Step 3 assumed the buoy could reach shore immediately over Ethernet. Step 4
-keeps the same hybrid optical/acoustic underwater leg from Step 3, but closes
-direct shore connectivity so the buoy must store each reading until a scheduled
-contact opens.
+Keep the two underwater links from Step 3. This time the buoy
+stores the readings until it has permission to send them to shore.
 
 The sensor still takes readings at 1, 4 and 7 s. The buoy cannot send
 anything to shore until 10 s. By then the oldest reading is already
@@ -301,24 +346,51 @@ The buoy now stores each observation in a Bundle Protocol version 7
 (BPv7) message called a **bundle**. This form of delay-tolerant networking
 (DTN) separates accepting a reading from sending it over the next link.
 
-:ned:`Step4DtnScheduledDelivery` upgrades ``buoy`` to :ned:`TutorialDtnBuoy` and
-``shore`` to :ned:`TutorialDtnShore`:
+Two windows govern :ned:`Step4DtnScheduledDelivery`. The buoy can
+accept readings for storage throughout the 20 s run. Its adapter
+can send them to shore only from 10 s up to, but excluding, 14 s.
+At one submission per second the four possible starts are 10, 11,
+12 and 13 s. Three bundles are waiting when the window opens.
 
-- ``buoy.app[0]`` uses :ned:`MarineDtnMultiBearerGateway` with
-  ``exactRecordSelection = true`` and ``bearerSelectionMode = "adaptive"``,
-  unified across UDP, VDE-TER, and DTN.
-- Direct UDP and VDE-TER windows are closed during ``[0, 20s)``, while
-  ``dtnAvailability = "0s 20s"`` admits observations into the local
-  :ned:`BundleProtocolAgent`.
-- The agent retains the bundles in ``BundleStore``. At 10 s the contact
-  ``"0 10.0 14.0"`` opens. The UDP adapter ``buoy.app[1]`` submits one
-  bundle per second at 10, 11 and 12 s. The receiver ``shore.app[0]``
-  passes incoming bundles to ``shore.agent``. The observation sink
-  ``shore.app[1]`` checks each record's original creation time.
+.. list-table:: The log of one source, with simulation times rounded to milliseconds
+   :header-rows: 1
 
-**What to check:** ``$results/Step4/Step4-#0.sca`` records
-``buoy.app[0] dtnAdmitted = 3``, ``buoy.app[1] submitted = 3`` and
-``shore.app[1] unique = 3``. Each count measures a different event.
+   * - Sequence
+     - Sampled (s)
+     - At buoy (s)
+     - Sent to shore (s)
+     - At sink (s)
+     - Age (s)
+   * - 0
+     - 1
+     - 1.001
+     - 10
+     - 10.001
+     - 9.001
+   * - 1
+     - 4
+     - 4.001
+     - 11
+     - 11.001
+     - 7.001
+   * - 2
+     - 7
+     - 7.183
+     - 12
+     - 12.001
+     - 5.001
+
+The slowest underwater transmission delivered the **youngest** reading
+to shore. Its shorter wait at the buoy more than made up for its
+extra time in the water. A faster modem alone would leave the
+three shore arrival times unchanged as long as all three bundles
+were still waiting in the same order at 10 s.
+
+In ``$results/Step4/Step4-#0.sca`` check ``dtnAdmitted = 3`` at the
+gateway (``buoy.app[0]``), ``submitted = 3`` at its UDP adapter
+(``buoy.app[1]``) and ``unique = 3`` at the sink (``shore.app[1]``).
+The :doc:`bundle chapter </doc/src/users-guide/ch-bundles>` explains
+how the contact schedule controls the adapter.
 
 .. admonition:: Which reading expires at shore?
 
@@ -330,12 +402,14 @@ The buoy now stores each observation in a Bundle Protocol version 7
       ardora --release -u Cmdenv -c Step4 -r 0 --result-dir="$results/expiry" \
         '--*.shore.app[1].maxRecordAge=8s'
 
-   **Expected result:** The buoy still admits all three bundles
+   **Compare with Step 2.** The buoy still admits all three bundles
    (``buoy.app[0] dtnAdmitted = 3``), but at the shore sink
    ``shore.app[1] unique = 2`` and ``expiredAtDestination = 1``. Record 0
    (created at t = 1 s, age ~9 s at delivery) exceeds the 8 s
    freshness threshold, while records 1 (t = 4 s) and 2
-   (t = 7 s) arrive fresh.
+   (t = 7 s) arrive fresh. Both experiments leave the operator with
+   two readings. In Step 2 the buoy discarded sequence 1. Here all
+   three crossed the shore link and the sink discarded sequence 0.
 
    The first record reaches shore at 10.0010116 s, so its age is
    9.0010116 s. Setting the limit to that exact age still rejects it.
@@ -348,7 +422,7 @@ The buoy now stores each observation in a Bundle Protocol version 7
 
 ---
 
-Step 5: Live 3D Visualization in OpenSceneGraph
+Step 5. Check what the animation shows
 -----------------------------------------------
 
 Open the Step 5 Qtenv run from the start of the tutorial. Watch how
@@ -385,15 +459,16 @@ When launched in Qtenv (switch to the **3D scene** tab):
 - At **t = 10 s**, when the scheduled DTN contact opens, elevated **amber-gold
   parabolic transfer arcs** bridge ``buoy`` to ``shore`` during bundle forwarding.
 
-Compare admissions, adapter submissions, unique deliveries and final battery
-energy in the two baseline runs. The following Bash commands remove the
+Compare admissions, adapter submissions, unique deliveries and mean
+radio power in the two baseline runs. The following Bash commands remove the
 different network names before comparing the selected scalar rows.
 
 .. code-block:: bash
 
    for step in Step4 Step5; do
        awk '$1=="scalar" && ($3=="dtnAdmitted" || $3=="unique" ||
-            $3=="residualEnergyCapacity:last" || ($2 ~ /buoy\.app\[1\]$/ && $3=="submitted")) {
+            ($3=="powerConsumption:timeavg" && $2 ~ /energyStorage$/) ||
+            ($2 ~ /buoy\.app\[1\]$/ && $3=="submitted")) {
             sub(/^[^.]+\./, "", $2); print $2, $3, $4
        }' "$results/$step/$step-#0.sca" | sort | tee "$results/$step.txt"
    done
@@ -410,6 +485,7 @@ How to Debug a Dropped Maritime Packet
 .. figure:: debug-funnel.svg
    :width: 100%
    :align: center
+   :alt: Trace a missing reading through reception, channel access, IP addressing, gateway expiry and bundle contacts.
 
    Five-stage bottom-up diagnostic flow for locating dropped maritime packets
    across PHY, MAC, IPv4/ARP, gateway freshness, and DTN storage layers.
@@ -426,8 +502,10 @@ reading and stop at the first stage where it disappears.
    ``beamHalfAngle`` and ``fieldOfViewHalfAngle`` and beyond ``minimumDistance``.
 2. **MAC deferral, contention, or broadcast support:** Check MAC drop counters
    and queue overflow scalars. Long acoustic propagation delays amplify
-   hidden-terminal collisions in ALOHA; switch to :ned:`AcousticToneAccessMac`
-   (T-Lohi) or :ned:`AcousticFamaMac` (Slotted FAMA) for contested channels.
+   the interval during which another sender cannot detect a burst.
+   Check whether the MAC reserves the channel for this frame type.
+   Broadcasts in the :doc:`capstone </showcases/maritimecapstone/doc/index>`
+   bypass the Slotted FAMA handshake.
 3. **IPv4 MTU & ARP:** Acoustic and optical links often configure small MTUs
    (e.g., ``100B``–``256B``). Ensure ``egressIpv4Mtu`` and payload sizes fit
    without unexpected fragmentation, and verify `GlobalArp <https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.arp.ipv4.GlobalArp.html>`__ or static routes
@@ -463,19 +541,19 @@ question from each step:
      - 5 s spacing, 2 s max age
      - ``expiredInQueue = 1`` catches a stalled gateway queue
    * - **Step 3**
-     - 3 delivered, 2.83 J sensor
-     - Acoustic-only (6.33 J sensor)
+     - 3 delivered, 4.45 J sensor
+     - Acoustic-only (7.95 J sensor)
      - Short-range optics cut sensor drain by 3.50 J for the same workload
    * - **Step 4**
      - ``dtnAdmitted = 3``, ``unique = 3``
      - 8 s sink ``maxRecordAge``
      - ``expiredAtDestination = 1`` (record 0 is 9.001 s old at 10 s contact)
    * - **Step 5**
-     - Identical scalar diff vs. Step 4
+     - Same selected scalars as Step 4
      - Live 3D OSG overlays
-     - Visualization is strictly observer-only and leaves simulation outcomes invariant
+     - The selected measurements agree with Step 4
 
-To verify every baseline and its variations, open a separate shell in
+To check the five baselines and selected variations, open a separate shell in
 the ARDORA root with the OMNeT++, INET and ARDORA environments loaded.
 This check includes the 3D configuration.
 
@@ -493,12 +571,10 @@ and checker paths.
 Next Steps
 ----------
 
-Now that you have traced a seabed reading end to end, continue along the
-learning path that matches your goal:
+Continue with :doc:`/doc/src/users-guide/ch-maritime` to trace a ship's
+report and a seabed measurement. If you want more practice first, try
+one of these exercises.
 
-- Read the :doc:`User’s Guide overview </doc/src/users-guide/ch-maritime>` for
-  worked protocol traces across AIS, VDES, acoustics, optics, JANUS, routing,
-  BPv7 DTN, and multi-bearer gateways.
 - Apply the same control-versus-variant workflow to moving AUVs and fleets in
   the :doc:`autonomous survey tutorial <autonomous-survey>`.
 - Browse the :doc:`Maritime Learning Map, Model Decision Matrix & Glossary <learning-map>`
@@ -506,11 +582,3 @@ learning path that matches your goal:
   scenario.
 - Experiment with live link-budget and DBR formulas in the
   :doc:`Interactive Maritime Physics Explorer <explorer>`.
-- Explore 3D underwater wavefronts and moving AUVs in
-  :doc:`Ocean survey in OpenSceneGraph </showcases/maritime-osg-underwater/doc/index>`.
-- Explore 3D coastal VDES/AIS/satellite links in
-  :doc:`North Light in OpenSceneGraph </showcases/maritime-osg-vdes/doc/index>`.
-- Explore multi-satellite LEO VDE-SAT pass handovers in
-  :doc:`VDE-SAT LEO Constellation Pass Handover </showcases/vdes/constellation/doc/index>`.
-- Compare full multi-bearer policies (UDP, VDE-TER, VDE-SAT) with grounded
-  energy in ``showcases/maritimegatewayvde/adaptive/energy.ini``.

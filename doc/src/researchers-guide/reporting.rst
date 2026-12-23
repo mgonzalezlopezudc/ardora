@@ -1,17 +1,18 @@
 Report a reproducible result
 ============================
 
-A trustworthy simulation claim pairs three items in the same paragraph: the
-**decision**, the **measured effect with uncertainty**, and the **strongest
-limitation**. For the :doc:`paired example <comparisons>`, report all five
-seed-level differences and the 95% interval alongside the 30-point mean—and
-state explicitly that generalizing to a moving fleet requires new geometries
-and traffic distributions.
+Would you recommend changing the fleet's access protocol? Here is
+one way to report the :doc:`paired experiment <comparisons>`.
 
-**How this guide is organized.** First, separate model calibration from
-session-grouped holdout validation and classify claims across the five evidence
-tiers. Next, assemble the four-part reproducibility package, and finish with a
-checklist for uncertainty-aware plots.
+   With four fixed sensors, listening before sending improved delivery
+   by 30 percentage points on average. The five paired gains were 50,
+   0, 0, 50 and 50 points. The approximate 95% interval (−4 to 64 points)
+   includes gains below our 10-point target. We would collect more
+   independent pairs and measure listening energy before switching.
+   Moving vehicles would require a separate study.
+
+The reader can see the effect, the decision and what could change it.
+Give the same care to the evidence behind the receiver model.
 
 .. figure:: evidence-pipeline.svg
    :width: 100%
@@ -25,13 +26,16 @@ checklist for uncertainty-aware plots.
 Separate calibration from validation
 ------------------------------------
 
-Suppose you record three sea-trial sessions and randomly assign 80% of packets
-to fit a PER table and 20% to test it. Your test score will look impressively
-low—not because the model generalizes, but because packets from the same
-session share weather, geometry, and multipath.
+Suppose you record three sea trials to fit a packet error rate (PER)
+table. In the first trial the sea is calm. In the second the receiver
+moves. In the third a passing ship raises the noise level. A random
+split of packets gives the fitted model examples of all three
+conditions. A good score may tell you little about a new day at sea.
 
-Instead, **group packets by recording session** and hold out entire sessions
-before fitting or selecting any model:
+Use the first two sessions to fit and select a model, then evaluate
+the frozen choice on the third. This tests transfer to one particular
+unseen session. To judge performance across many sea states, collect
+more independent sessions.
 
 * Compare every candidate on the exact same held-out sessions, keeping the
   previous model as a control.

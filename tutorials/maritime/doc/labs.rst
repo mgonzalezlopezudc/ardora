@@ -6,13 +6,6 @@ result in the :doc:`physics explorer <explorer>`. Run the simulation
 in ``Cmdenv``, then use the recorded measurements to explain where your
 prediction held and where it fell short.
 
-.. figure:: labs-roadmap.svg
-   :width: 100%
-   :align: center
-
-   Curriculum progression across the three 60-minute maritime labs and their
-   verifiable ``Cmdenv`` checkpoints.
-
 .. figure:: labs-scenarios.svg
    :width: 100%
    :align: center
@@ -22,6 +15,10 @@ prediction held and where it fell short.
    follows the same 60-minute structure: 10 minutes of analytical prediction in
    the Physics Explorer, 35 minutes of controlled ``Cmdenv`` runs, and
    15 minutes of quantitative grading checks.
+
+Keep a prediction, a measurement and an explanation for each pair.
+If the receiver delivers nothing, record zero deliveries and leave
+delivery delay undefined. A delay of zero would mean instant delivery.
 
 Follow :doc:`/install` for a release build. Start each lab in a fresh
 Bash shell at the ARDORA root with OMNeT++, INET and ARDORA loaded.
@@ -57,6 +54,13 @@ Open the :ref:`acoustic <maritime-explorer-acoustic>` and
    ocean (c = 0.10 m⁻¹) vs. turbid coastal water
    (c = 0.60 m⁻¹).
 
+The explorer uses 12 kHz in this exercise. Step 1 uses the
+:ned:`AcousticInterface` default of 11.52 kHz and fixed background
+noise. Compare the travel times directly. To compare power or noise
+you would also have to match the carrier, transmit power, bandwidth
+and noise model. The far run changes horizontal distance to 3,000 m
+and keeps the 15 m difference in height.
+
 **Experiments (35 min)**
 
 Compare each change with its saved baseline.
@@ -83,16 +87,17 @@ Compare each change with its saved baseline.
        ardora --release -u Cmdenv -c Step3 -r 0 --result-dir="$results/ext-$rate" \
            "--*.opticalMedium.pathLoss.extinctionCoefficient=${rate}per_m"
    done
-   grep -E 'sensor.energyStorage residualEnergyCapacity:last |shore.app\[0\] unique ' \
+   grep -E 'sensor.energyStorage powerConsumption:timeavg |shore.app\[0\] unique ' \
        "$results"/*/Step3-*.sca
 
 **Deliverables & Grading Rubric (15 min)**
 
 - **Check 1 (30%):** Report mean ``endToEndDelay`` at 25 m (``0.2055 s``) vs.
   3000 m (``2.1888 s``) and explain why ``-80 dBm`` drops all 3 frames.
-- **Check 2 (40%):** Compare ``sensor.energyStorage residualEnergyCapacity:last``
-  between hybrid (``997.17 J``, 2.83 J used) and acoustic-only (``993.67 J``,
-  6.33 J used), explaining why optical offload cuts sensor drain by >55%.
+- **Check 2 (40%):** Multiply each mean sensor power by 18 s. Explain
+  why the hybrid run uses **4.45 J** and the acoustic control **7.95 J**.
+  How would the percentage saving change if both sensors continued
+  listening for another minute with no more traffic?
 - **Check 3 (30%):** Increase ``opticalMedium.pathLoss.extinctionCoefficient``
   from 0.32 to 0.34 per metre. Explain why three deliveries become one.
   Check the 10 µW detection threshold in the optical calculator at 10 m. A cutoff run

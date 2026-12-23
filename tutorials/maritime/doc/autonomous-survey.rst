@@ -6,9 +6,12 @@ sites. A fleet can have enough vehicles for every task and still leave
 all tasks unassigned. In four paired experiments, use recorded positions,
 decisions and battery measurements to decide what counts as success.
 
-**How this tutorial is organized.** After completing the
-:doc:`seabed-to-shore tutorial <index>`, use these four independent paired
-studies to see how acoustic communication limits autonomous vehicle decisions:
+An autonomous underwater vehicle (AUV) must act on what it can
+estimate. **Dead reckoning** starts from a known position and adds
+the motion estimated since then. A speed error of just 0.1 m/s in
+one direction accumulates to 6 m in a minute. A range measurement
+from a fixed beacon can help correct that drift, but the vehicle
+moves while it waits for the reply.
 
 1. **Position fusion** compares biased dead reckoning against fused depth and
    4-anchor acoustic ranging on a fixed route.

@@ -20,11 +20,9 @@ the parameters that control the 3D scene.
    subscribes to the medium for wavefronts. The optional canvas
    exchange overlay listens to applications or radios on the subject.
 
-**How this chapter is organized.** First pick the right extension file (shared
-base, 3D OSG, or 2D canvas), then trace a mobility signal through unit-cube
-normalization, camera tracking, and 2D exchange pairing. Next, see how 3D
-acoustic wavefronts and VDES harbor arcs are drawn, follow cleanup and test
-checks, and review the opt-in 3D overlay pipeline and observer-only contract.
+A useful test is to replay the same motion at two animation speeds.
+The number of redraws may change. The positions saved at mobility
+events should agree. Compare the samples before comparing pixels.
 
 Choose the extension point
 --------------------------
@@ -241,6 +239,7 @@ identities in the trace to establish which transmission arrived.
 .. figure:: maritime/osg-overlays-pipeline.svg
    :width: 100%
    :align: center
+   :alt: Acoustic, optical, bundle and position events feed the scene. The view refresh draws the stored events.
 
    Observer-only signal-to-OSG-scene-graph pipeline in :ned:`MaritimeOsgVisualizer`.
    Every subscription and scene-graph allocation is gated on ``hasGUI()`` so

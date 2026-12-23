@@ -15,12 +15,12 @@ System (VDES, ITU-R M.2092) on a shared radio medium.
 * **Satellite VHF Data Exchange (VDE-SAT)** connects ships to low-Earth-orbit
   satellites during a pass.
 
-Use :ned:`VdesVessel` for direct-UTC ships and
-:ned:`VdesShoreStation` for coastal stations, assigning each station a unique
-Maritime Mobile Service Identity (MMSI), a mobility module, and a common UTC
-epoch. Connect them through a :ned:`VdesRadioMedium` anchored to a geographic
-coordinate system. Because VDES is backward-compatible, legacy AIS stations can
-operate directly on the same medium.
+Consider two requests at the same instant. A position report has a
+slot on one frequency and a data upload has a grant on another. A
+receiver tuned to either frequency might hear a clear channel. Can
+one transmitter send both bursts? This is a conflict **on the ship**.
+A collision **at shore** would instead involve signals arriving together
+in the same listening band. Look for different evidence in each case.
 
 .. figure:: maritime/vdes-harbor-scenario.svg
    :width: 100%
@@ -31,21 +31,19 @@ operate directly on the same medium.
    one VHF front end across AIS, ASM, coastal VDE-TER bulletins, and passing
    LEO VDE-SAT satellites.
 
-**How this chapter is organized.** Begin with the service-comparison table to
-select the right VDES tier for your traffic. The chapter then walks down the
-priority ladder—first **ASM** offloading and single-radio equipment admission,
-next coastal **VDE-TER** bulletin zones and rate-adaptation feedback, and
-finally beyond-horizon **VDE-SAT** geometry, Pair-C sharing, and multi-satellite
-LEO pass handovers.
-
 .. figure:: maritime/vdes-architecture.svg
    :width: 100%
    :alt: VDES four-service hierarchy (AIS, ASM, VDE-TER, VDE-SAT), WGS84 satellite slant-range geometry up to 3,000 km, and ship equipment coordinator priority order.
 
-   Architecture of the ARDORA VDES model. Four services share the vessel's RF
-   front end under a strict equipment-coordinator priority order
-   (AIS > ASM > VDE-TER > VDE-SAT), while VDE-SAT adds 3D WGS84 line-of-sight
-   geometry up to a 3,000 km slant range.
+   Read the priority order as a guide to planning transmissions.
+   Once an admitted burst starts, a later request cannot interrupt it.
+   The 3,000 km range limit on the right belongs to this satellite model.
+
+Use :ned:`VdesVessel` for ships synchronized directly to Coordinated
+Universal Time (UTC) and :ned:`VdesShoreStation` for coast stations.
+Give each a unique Maritime Mobile Service Identity (MMSI), a mobility
+module and the same time origin. Connect them through a geographically
+referenced :ned:`VdesRadioMedium`. Legacy AIS stations can share it.
 
 To see all three coastal services operating simultaneously in a single 3D Qtenv
 scene, open the :doc:`North Light showcase
@@ -56,8 +54,9 @@ Choose the right VDES service
 -----------------------------
 
 A single vessel can host all four services concurrently, so pick the one that
-matches your coverage, payload size, and acknowledgment needs. All introductory
-configurations live in ``examples/vdes``:
+matches your coverage, payload size and acknowledgment needs. Look in
+``examples/vdes`` for the data services and ``examples/ais`` for
+``MixedFleet``.
 
 .. list-table:: Comparing the four VDES services at a glance
    :header-rows: 1
@@ -107,6 +106,12 @@ scaling up to long segmented satellite transfers.
 Application-specific messages (ASM)
 -----------------------------------
 
+Suppose a port broadcasts a notice to vessels inside a harbour.
+A ship outside the selected area may still receive enough radio
+power to decode the message. **Geographical multicast** uses position
+to decide which receivers should act on it. Radio coverage decides
+who can hear it in the first place.
+
 Use ``AsmSocket`` to transmit ordinary broadcasts, finite or recurring
 scheduled broadcasts, addressed messages, or geographical multicasts. On
 mobiles, fixed designations follow the scenario's ``fixedSchedule`` parameter;
@@ -143,19 +148,25 @@ AIS Message 8 vs. ASM offloading workloads, and denser harbor traffic.
 Terrestrial VDE (VDE-TER)
 -------------------------
 
-To activate terrestrial VDE on a station, set ``enableTer = true`` and ensure
-all stations share a common ``utcEpochSeconds`` at or after 1 January 2000.
+Suppose a ship has a survey file to upload. Before sending the file,
+it needs to learn where to ask for capacity. A **bulletin** is the
+shore station's periodically broadcast map of the local service.
+A **grant** assigns specific transmission resources to a request.
+Hearing the map lets the ship ask. Receiving a grant tells it when
+and where it can send.
 
-Coastal VDE-TER operates around a **terrestrial bulletin board** periodically
-broadcast by shore stations. The bulletin advertises the shore's service area,
-announcement channels, and assignable data lanes:
+In ``examples/vdes``, follow a transfer through four events. Find the
+bulletin, the ship's request, the shore grant and the first data burst.
+A wait before the first burst can dominate a short transfer even on a
+strong link. To use the service, set ``enableTer = true`` and give all
+stations the same ``utcEpochSeconds`` at or after 1 January 2000.
 
 * Inside an active shore service area, ships follow the decoded bulletin map
   and request channel grants from shore.
 * Outside any active service area, ships fall back to the **autonomous
   upper-leg map** for peer-to-peer exchanges.
 * Throughout a data-band transition, both bulletin receive chains stay active
-  so the vessel never loses track of shore advertisements.
+  so the vessel can keep listening for shore advertisements.
 
 When two coastal service areas overlap, a vessel stays locked to its currently
 selected shore station. If that shore's bulletin expires while the ship is
@@ -186,8 +197,14 @@ require externally calibrated link curves.
 Measure the effect of rate-adaptation feedback
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+A receiver that decodes a burst with margin can recommend a faster
+transmission mode. If the new mode puts more bits in the same airtime,
+fewer allocations may be needed. That gain depends on the feedback
+arriving while there is still data to schedule. A short transfer
+might finish before the first recommendation can help it.
+
 In ``VdeTerRateAdaptation``, the ship offers 16,000 bytes to shore while shore
-offers 15,000 bytes to the ship. Keeping both payload lengths identical, run
+offers 15,000 bytes to the ship. Keep each direction’s payload fixed. Run
 the configuration from ``examples/vdes`` with feedback disabled and enabled:
 
 .. code-block:: sh
@@ -211,15 +228,26 @@ confirmation.
 Satellite VDE (VDE-SAT)
 -----------------------
 
+Stand on deck and picture a satellite passing overhead. At its highest
+point the range equals its altitude. As it moves toward the horizon the
+range grows even if the altitude stays constant. The same transmitter
+power must now illuminate a larger area. Doubling the range costs about
+6 dB in free space and doubles the flight time.
+
+At 600 km the radio signal takes about 2 ms each way. At 3,000 km it
+takes about 10 ms. If a ship waits seconds to upload, first check when
+it learned the schedule and got a grant. If it waits minutes, check
+whether the previous pass ended before it could finish.
+
 For beyond-horizon maritime coverage, deploy :ned:`VdesSatellite` and
 :ned:`VdesSatelliteRadioMedium` together with
 INET’s `Wgs84EcefGeographicCoordinateSystem <https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html>`__. Both station coordinates and
 prescribed orbital trajectory samples are expressed in Earth-centered,
-Earth-fixed (ECEF) meters. A satellite link is physically feasible only when
+Earth-fixed (ECEF) meters. The ARDORA model admits a path only when
 two geometric conditions hold simultaneously:
 
 1. Unobstructed line of sight above the WGS84 reference ellipsoid.
-2. A 3D slant range of at most :math:`d_{\text{slant}} \le 3{,}000\text{ km}`.
+2. A slant range of at most 3,000 km.
 
 Within that footprint, the medium applies free-space path loss (FSPL) and
 one-way speed-of-light propagation delay:

@@ -26,13 +26,10 @@ whether the receiver lies inside the beam and how much light reaches it.
    seabed-to-buoy hop (A), a 10 m directional blue-green optical link (B), and
    a moving AUV under depth-varying sound speed, currents, and Doppler (C).
 
-**How this chapter is organized.** First, assemble a point-to-point acoustic
-link and account for framing airtime and battery cost. Next, review Thorp
-absorption and Wenz ambient noise, choose between analytical, imported, and
-BELLHOP channel models, and pair them with a threshold, fixed-modem, or PER
-receiver. Finally, contrast acoustics with short-range blue-green optics and
-add opt-in ocean-environment refinements (sound-speed profiles, currents, and
-Doppler).
+The :doc:`first tutorial link </tutorials/maritime/doc/index>` used
+10,000 bit/s over 25 m. Here the modem is ten times slower and the
+buoy six times farther away. Keep those changes separate when you
+compare the two arrival times.
 
 .. figure:: maritime/airtime.svg
    :width: 100%
@@ -124,15 +121,20 @@ emitted into the water describes the signal reaching other nodes.
 Physics of underwater acoustic channels
 ---------------------------------------
 
-An underwater acoustic link budget balances two sources of attenuation against
-a strongly frequency-dependent noise floor:
+Where did the power go?
+~~~~~~~~~~~~~~~~~~~~~~~~
 
-1. **Geometric spreading loss** distributes acoustic energy over an expanding
-   wavefront. With reference distance :math:`d_0` and spreading factor
-   :math:`k` (k = 1 cylindrical in shallow water, k = 2
-   spherical in deep water, and k = 1.5 for practical coastal
-   spreading), spreading loss in decibels is
-   :math:`k \cdot 10\log_{10}(d / d_0)`.
+Move the receiver twice as far away in open water. If the same acoustic
+power crosses a sphere with twice the radius, it spreads over four
+times the area. A receiver of fixed area collects a quarter as much,
+a loss of about 6 dB, even before the water absorbs any energy.
+
+1. **Geometric spreading** gives a loss of
+   :math:`10 k \log_{10}(d/d_0)` dB relative to range :math:`d_0`.
+   Spherical spreading uses :math:`k=2`. If boundaries confine the
+   energy to a layer of fixed height, the idealized wavefront resembles
+   a cylinder and :math:`k=1`. The intermediate value 1.5 is a modelling
+   choice. Depth alone does not determine the exponent.
 2. **Thorp absorption** converts sound energy into heat through chemical
    relaxation (boric acid and magnesium sulfate) and water viscosity. For
    frequency :math:`f` in kHz (above a few hundred hertz), Thorp's empirical
@@ -144,29 +146,53 @@ a strongly frequency-dependent noise floor:
                 + \frac{44\,f^2}{4100 + f^2}
                 + 2.75\times 10^{-4}\,f^2 + 0.003
 
-   Combining both effects yields the total path loss at range :math:`d` (in
-   meters, with :math:`d_{\text{km}} = d / 1000`):
+   ARDORA measures **both** losses relative to :math:`d_0`.
+   With distances in metres and :math:`d > d_0`, the model uses
 
    .. math::
 
-      A_{\text{dB}}(d, f) = k \cdot 10\log_{10}\!\left(\frac{d}{d_0}\right)
-                          + \alpha(f)\,d_{\text{km}}
+      A_{\mathrm{dB}}(d,f) = 10 k \log_{10}(d/d_0)
+                             + \alpha(f)\,(d-d_0)/1000.
 
-3. **Wenz ambient noise** sums four physical noise sources whose spectral
-   densities dominate different frequency bands: ocean turbulence (below 10 Hz),
-   distant shipping (10–100 Hz), wind-driven surface waves (100 Hz–100 kHz),
-   and thermal molecular agitation (above 100 kHz).
+   At or inside the reference distance the model returns zero loss.
+   This convention avoids predicting unlimited gain at short range.
+
+Try the :doc:`physics explorer </tutorials/maritime/doc/explorer>`
+at 12 kHz over 1 km. With :math:`k=1.5` and a 1 m reference, spreading
+costs 45 dB. Absorption adds about 1.645 dB/km over 999 m, giving
+**46.64 dB** in total (46.6 dB on the display). Doubling the distance adds about 4.52 dB of
+spreading and another 1.645 dB of absorption. Which term would you
+expect to dominate after several more doublings?
+
+What else does the hydrophone hear?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ship engines, surface waves, turbulence and thermal motion contribute
+noise. A Wenz-style spectrum describes how noise power is distributed
+over frequency. Each source can dominate a different part of the band.
+The curves below show pressure spectral density referenced to one
+square micropascal per hertz. The signal power in a simulation may
+instead be expressed in watts or dBm. Subtracting these numbers directly
+would mix different physical quantities and bandwidths.
+
+:ned:`AcousticBackgroundNoise` converts the pressure spectrum to the
+model's power density. Sum the contributions in linear units and
+integrate over the receiver band to get noise power. For a flat
+spectrum, doubling the bandwidth doubles the noise power, a 3 dB
+increase. With other transmitters active, include their in-band
+interference too. Divide signal power by the sum of noise and
+interference powers to obtain the signal-to-noise-and-interference
+ratio (SNIR), :math:`S/(N+I)`.
 
 .. figure:: maritime/acoustic-physics-curves.svg
    :width: 100%
    :align: center
    :alt: Left: Thorp acoustic absorption coefficient in dB/km versus frequency, highlighting the JANUS and 45 kHz bands. Right: Wenz ambient noise spectral density for calm and rough seas.
 
-   The left plot shows how Thorp absorption rises steeply with frequency.
-   A wide band near 45 kHz can experience noticeably different
-   attenuation at its lower and upper edges. The right plot shows how Wenz ambient noise
-   falls with frequency across the acoustic communication band until thermal
-   noise takes over above ~100 kHz.
+   Compare the shaded bands on the left. Moving to a higher carrier
+   can increase absorption even where ambient noise falls on the right.
+   Read the two plots together before choosing a carrier. The full
+   curves illustrate the equations beyond the explorer's selectable band.
 
 Which channel model fits your experiment?
 -----------------------------------------
@@ -192,6 +218,27 @@ Start in ``showcases/acoustic`` and inspect two controlled pairs:
   analog model integrates signal, interference, and noise in linear watts over
   time and frequency, always compare within each matched pair (the two pairs
   use different ranges and powers).
+
+**Why might a range-only prediction fail?** Consider two instruments
+10 m below a flat surface, separated horizontally by 150 m. The direct
+path takes 100 ms. Reflect the transmitter across the surface to
+construct an imaginary source 20 m above the receiver. The reflected
+path is about 151.33 m long, so its echo arrives 0.885 ms later.
+
+.. figure:: /showcases/underwater/bellhop/doc/bellhop.svg
+   :width: 100%
+   :alt: The direct path spans 150 m. The reflected path travels via the sea surface and arrives 0.885 ms later.
+
+   The mirror construction gives the length of a single reflected ray.
+   At 1,000 symbols/s the excess delay is almost a symbol period.
+   An echo of one symbol can interfere with the next. Whether it matters
+   depends on echo strength and receiver processing.
+
+To isolate one reflection in :ned:`AcousticSspPropagation`, use a
+constant sound speed, set ``bottomDepth`` and choose ``reflection``
+as ``"surface"`` or ``"bottom"`` with :ned:`AcousticPathLoss`.
+This replaces the direct path. The diagram shows two possible arrivals
+for comparison. This setting produces only the selected one.
 
 **Imported stationary channels.** To replay a changing channel between
 fixed nodes, run ``TimeIndexedChannel`` in
@@ -255,10 +302,10 @@ plugging in your own sea-trial table.
 Point an underwater optical link
 --------------------------------
 
-When an AUV or moored sensor closes to within tens of meters of a buoy or dock
-in clear water, blue-green light trades acoustic omnidirectionality for megabit
-rates and far lower energy per bit—provided both transceivers stay pointed at
-each other.
+A fast optical transmitter can finish a transfer before a vehicle moves
+out of view. But spending energy on a burst that misses the receiver
+can erase that advantage. Compare joules per **delivered** reading over
+the same observation period and include any waiting and retries.
 
 A vehicle is 10 m from a sensor and the optical receiver reports
 nothing. Check two things before increasing transmit power. How much
@@ -285,9 +332,10 @@ exclude the effect of beam spread and receiver orientation.
    :width: 100%
    :alt: Beer-Lambert extinction loss in decibels versus distance for pure ocean, clear ocean, coastal, and turbid harbor water.
 
-   Beer–Lambert optical extinction loss versus range across four canonical water
-   types. Beyond a few tens of meters—or a few meters in turbid water—optical
-   loss overtakes any practical link margin.
+   Pick a loss budget on the vertical axis and follow it horizontally.
+   Where it meets each curve, read the corresponding distance below.
+   The curves isolate extinction. Beam spreading further reduces the
+   range for a given receiver.
 
 Now check alignment. At an axial distance :math:`d` along the beam,
 a transmitter with half-angle :math:`\theta` illuminates a circle
@@ -324,6 +372,19 @@ in ``examples/underwateroptical``, or compare the matched ``OpticalBearer`` and
 Depth-dependent sound speed, ocean currents, and Doppler
 --------------------------------------------------------
 
+Water near the surface can be warm. In a **thermocline** the temperature
+falls rapidly with depth and sound often slows down. Farther down,
+increasing pressure can make it speed up again. Rays bend toward lower
+sound speed, so a minimum can guide sound over long distances. See
+`NOAA's explanation of the ocean sound channel
+<https://oceanservice.noaa.gov/facts/sound.html>`_.
+
+A straight-path timing model answers a narrower question. If half a path
+crosses slower water and half crosses faster water, add the two travel
+times. Averaging the speeds first would give too little weight to the
+time spent in slower water. Integrating reciprocal speed along the
+straight segment follows this principle without tracing bent rays.
+
 The acoustic configurations above assumed still water and a constant
 1,500 m/s sound speed. When vertical depth differences span hundreds of meters
 or an AUV moves rapidly relative to a mooring, ARDORA provides three opt-in
@@ -335,6 +396,9 @@ environmental refinements for mobile underwater missions:
   or ``profile = "munk"`` (canonical deep-ocean SOFAR channel with minimum
   sound speed at ``munkAxisDepth = 1300m``). Slant-path travel time is computed
   via 8-point Gauss-Legendre slowness integration :math:`\int ds / c(z(s))`.
+  With a linear profile, ``refract = true`` and a positive ``bottomDepth``
+  select a curved direct ray. The model rejects a ray that would leave
+  the water column or reach the sound speed clamp.
 - **Depth-stratified ocean currents** (:ned:`OceanCurrentMobility`): Combines
   commanded AUV propulsion with an exponentially decaying surface current
   (``surfaceCurrentX/Y``, ``currentDecayDepth``), deep background flow, and
@@ -349,24 +413,25 @@ environmental refinements for mobile underwater missions:
 .. figure:: maritime/ssp-current-doppler.svg
    :width: 100%
    :align: center
+   :alt: Sound speed can have a minimum at depth, current decays with depth and the same radial speed produces more loss at a higher carrier.
 
    Environmental refinements for mobile underwater missions: (A) constant,
    linear thermocline, and canonical Munk SOFAR sound-speed profiles,
-   (B) depth-stratified Ekman ocean current decay, and (C) acoustic Doppler
+   (B) current speed decreasing with depth, and (C) acoustic Doppler
    SNR penalty versus radial closing speed at 12 kHz and 25 kHz.
 
 Explore these formulas interactively in Section 6 of the
 :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`
 or run the :doc:`AUV Data-Mule Swarm showcase </showcases/maritimeswarm/doc/index>`.
 
-.. tip:: Rule of Thumb — Choosing Acoustic vs. Optical Bearers
+.. tip:: Separate motion across the beam from motion along the path
 
-   Use **blue-green optics** (:ned:`OpticalInterface`) whenever an AUV or sensor
-   can close to within 5–30 m in clear water (c ≤ 0.15 m⁻¹)
-   with aligned beams—it delivers megabit rates at less than half the sensor
-   energy per observation. Fall back to **acoustics** (:ned:`AcousticInterface`)
-   for omnidirectional coverage, turbid coastal water, or ranges beyond ~50 m,
-   and always bind optical and acoustic interfaces to *separate* radio media.
+   At 12 kHz, closing at 2.5 m/s shifts the carrier by about 20 Hz.
+   With the example's 20 Hz scale, the penalty halves the power
+   (about 3 dB). Motion perpendicular to the line of sight gives
+   zero instantaneous radial shift but can carry a vehicle out of
+   an optical beam. The Doppler penalty approximates a power loss.
+   It does not resample a waveform.
 
 Continue with :doc:`ch-underwater` for underwater mobility, multi-node channel
 access, and routing, or jump to :doc:`ch-janus` for the standardized NATO JANUS

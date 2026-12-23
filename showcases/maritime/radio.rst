@@ -5,19 +5,17 @@ Which transmissions continue when satellite data traffic is switched off? Follow
 three vessels sharing the VHF Data Exchange System (VDES) with routine Automatic
 Identification System (AIS) reporting.
 
-**Scenario overview.** Three ships operate inside coastal shore coverage while a
-LEO satellite passes overhead, sharing one VHF front end per vessel under the
-equipment-coordinator priority order (AIS > ASM > VDE-TER > VDE-SAT). Watch the
-replay below, then run the paired ``Cmdenv`` control that switches VDE data
-transfers off while keeping AIS and ASM active.
+Each vessel has one transmitter. A long upload can leave gaps
+between bursts for other traffic. Watch for position reports during
+the upload, then disable the data transfers and compare counts.
+Application-specific messages (ASM) remain enabled in both runs.
 
-.. figure:: /doc/src/users-guide/maritime/vdes-harbor-scenario.svg
+.. figure:: ../vdes/integrated/doc/integrated.svg
    :width: 100%
-   :align: center
-   :alt: Coastal and offshore VDES scenario showing ships sharing AIS, ASM, coastal VDE-TER, and LEO VDE-SAT services.
+   :alt: Four service requests share a time axis. Requests from ship 2 finish while the downlink to ship 1 is pending.
 
-   Overview of the coastal and satellite VDES services sharing each vessel's
-   VHF radio in ``IntegratedVdes``.
+   A bar covers the whole request, including waits between bursts.
+   Overlapping bars alone do not show simultaneous transmissions.
 
 .. video:: ../vdes/integrated/doc/integrated-packets.mp4
    :width: 100%

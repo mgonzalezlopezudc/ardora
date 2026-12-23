@@ -117,43 +117,69 @@ panel before copying settings into ``omnetpp.ini``.
 1. Acoustic Link Budget
 -----------------------
 
-Estimate transmission loss from geometric spreading and Thorp absorption
-(``AcousticPathLoss.cc``). ``AcousticBackgroundNoise.cc`` integrates
-Stojanovic/Wenz ambient noise in 10 Hz bins across the selected band
-within 1–50 kHz.
+Set the distance to 25 m for the :doc:`tutorial <index>`. Use the
+arrow keys for small changes. The delay here is **16.7 ms** because
+the calculator follows a wave through water. The tutorial adds the
+time to transmit a complete frame. Now increase the range to 1,000 m.
+At 12 kHz and a spreading factor of 1.5, expect **46.6 dB** of loss.
+
+The calculator evaluates absorption at the carrier frequency. It adds
+ambient noise in 10 Hz bins. The entire listening band must fit
+between 1 and 50 kHz. For example, at a centre frequency of 2 kHz
+the widest supported band is 2 kHz. No other transmitter is active.
+The signal-to-noise ratio alone cannot tell you whether a modem will
+decode the frame.
+
+**Trying the settings in Step 1.** Make a copy of the tutorial INI
+in the same directory. Remove the fixed ``backgroundNoise.power``
+line from ``[General]`` and insert the generated settings under
+``[Config Step1]``. Select that copy with ``-f``. Set the node positions
+separately. The distance slider only changes the calculation here.
+
+At the initial settings, noise alone exceeds the :ned:`AcousticReceiver`
+default energy detection threshold of −85 dBm. The radio would see
+a busy channel at startup. The snippet uses −50 dBm from the
+:doc:`acoustic showcase </showcases/acoustic/doc/index>` as an example.
+Check that the threshold stays above the noise power when you change
+the band or wind. Setting it too high can hide other senders from
+carrier sensing. Receiver sensitivity separately limits which signals
+the modem can decode.
 
 .. raw:: html
 
      <div class="mpe-panel" id="mpe-panel-acoustic">
        <div class="mpe-grid">
          <div class="mpe-control">
-           <label>Center frequency <span class="mpe-val" id="ac-freq-val">12.0 kHz</span></label>
+           <label for="ac-freq">Center frequency <span class="mpe-val" id="ac-freq-val">12.0 kHz</span></label>
            <input type="range" id="ac-freq" min="2" max="45" step="0.5" value="12">
          </div>
          <div class="mpe-control">
-           <label>Distance <span class="mpe-val" id="ac-dist-val">1000 m</span></label>
-           <input type="range" id="ac-dist" min="10" max="10000" step="10" value="1000">
+           <label for="ac-dist">Distance <span class="mpe-val" id="ac-dist-val">1000 m</span></label>
+           <input type="range" id="ac-dist" min="10" max="10000" step="5" value="1000">
          </div>
          <div class="mpe-control">
-           <label>Spreading factor (k) <span class="mpe-val" id="ac-k-val">1.50</span></label>
+           <label for="ac-k">Spreading factor (k) <span class="mpe-val" id="ac-k-val">1.50</span></label>
            <input type="range" id="ac-k" min="1.0" max="2.0" step="0.05" value="1.5">
          </div>
          <div class="mpe-control">
-           <label>TX power <span class="mpe-val" id="ac-ptx-val">10.0 W</span></label>
+           <label for="ac-ptx">TX power <span class="mpe-val" id="ac-ptx-val">10.0 W</span></label>
            <input type="range" id="ac-ptx" min="0.5" max="100" step="0.5" value="10">
          </div>
          <div class="mpe-control">
-           <label>Bandwidth <span class="mpe-val" id="ac-bw-val">4000 Hz</span></label>
+           <label for="ac-bw">Bandwidth <span class="mpe-val" id="ac-bw-val">4000 Hz</span></label>
            <input type="range" id="ac-bw" min="500" max="8000" step="100" value="4000">
          </div>
          <div class="mpe-control">
-           <label>Shipping activity (s) <span class="mpe-val" id="ac-ship-val">0.50</span></label>
+           <label for="ac-ship">Shipping activity (s) <span class="mpe-val" id="ac-ship-val">0.50</span></label>
            <input type="range" id="ac-ship" min="0" max="1" step="0.05" value="0.5">
          </div>
          <div class="mpe-control">
-           <label>Wind speed <span class="mpe-val" id="ac-wind-val">5.0 m/s</span></label>
+           <label for="ac-wind">Wind speed <span class="mpe-val" id="ac-wind-val">5.0 m/s</span></label>
            <input type="range" id="ac-wind" min="0" max="15" step="0.5" value="5">
          </div>
+       </div>
+       <div id="ac-band-warning" role="alert" hidden>
+         The band extends outside 1–50 kHz. Reduce the bandwidth or move the carrier toward the middle of the band.
        </div>
        <div class="mpe-results">
          <div class="mpe-card">
@@ -192,35 +218,38 @@ within 1–50 kHz.
 2. Underwater Optical Budget
 ----------------------------
 
-Explore how beam solid angle, projected aperture, the near-field check,
-and Beer-Lambert extinction affect received power in ``OpticalPathLoss.cc``.
+Keep the receiver on the beam axis. At 10 m, increasing the
+extinction coefficient from 0.10 to 0.60 per metre multiplies
+received power by :math:`e^{-5}`, leaving less than 1% of its former
+value. Watch the margin fall through zero as you reduce water clarity.
+A positive margin assumes the beam still reaches the aperture.
 
 .. raw:: html
 
      <div class="mpe-panel" id="mpe-panel-optical">
        <div class="mpe-grid">
          <div class="mpe-control">
-           <label>Range <span class="mpe-val" id="op-dist-val">10.0 m</span></label>
+           <label for="op-dist">Range <span class="mpe-val" id="op-dist-val">10.0 m</span></label>
            <input type="range" id="op-dist" min="2" max="60" step="0.5" value="10">
          </div>
          <div class="mpe-control">
-           <label>Extinction coeff (c) <span class="mpe-val" id="op-ext-val">0.10 /m</span></label>
+           <label for="op-ext">Extinction coeff (c) <span class="mpe-val" id="op-ext-val">0.10 /m</span></label>
            <input type="range" id="op-ext" min="0.05" max="1.50" step="0.01" value="0.10">
          </div>
          <div class="mpe-control">
-           <label>Beam half-angle <span class="mpe-val" id="op-beam-val">20 deg</span></label>
+           <label for="op-beam">Beam half-angle <span class="mpe-val" id="op-beam-val">20 deg</span></label>
            <input type="range" id="op-beam" min="5" max="60" step="1" value="20">
          </div>
          <div class="mpe-control">
-           <label>Aperture area <span class="mpe-val" id="op-ap-val">0.010 m²</span></label>
+           <label for="op-ap">Aperture area <span class="mpe-val" id="op-ap-val">0.010 m²</span></label>
            <input type="range" id="op-ap" min="0.001" max="0.050" step="0.001" value="0.010">
          </div>
          <div class="mpe-control">
-           <label>Emitted power <span class="mpe-val" id="op-ptx-val">1.0 W</span></label>
+           <label for="op-ptx">Emitted power <span class="mpe-val" id="op-ptx-val">1.0 W</span></label>
            <input type="range" id="op-ptx" min="0.1" max="10.0" step="0.1" value="1.0">
          </div>
          <div class="mpe-control">
-           <label>Rx sensitivity <span class="mpe-val" id="op-sens-val">10 uW</span></label>
+           <label for="op-sens">Rx sensitivity <span class="mpe-val" id="op-sens-val">10 uW</span></label>
            <input type="range" id="op-sens" min="1" max="100" step="1" value="10">
          </div>
        </div>
@@ -261,35 +290,39 @@ and Beer-Lambert extinction affect received power in ``OpticalPathLoss.cc``.
 3. DBR Holding Time & AUV Ranging
 ---------------------------------
 
-Compare the holding time from ``UnderwaterForwarder::computeDbrHold`` with
-position drift during sequential ranging in :ned:`RuntimeRangePositionEstimator`.
+Depth-based routing (DBR) gives a relay that makes more upward
+progress a shorter wait. Increase the progress and watch the timer
+shrink. Then increase the vehicle speed. How far does it travel
+between the first and last range measurements? The midpoint estimate
+assumes straight motion at constant speed. It measures displacement
+from the midpoint, so it cannot tell you the actual positioning error.
 
 .. raw:: html
 
      <div class="mpe-panel" id="mpe-panel-dbr">
        <div class="mpe-grid">
          <div class="mpe-control">
-           <label>DBR range (R) <span class="mpe-val" id="dbr-r-val">300 m</span></label>
+           <label for="dbr-r">DBR range (R) <span class="mpe-val" id="dbr-r-val">300 m</span></label>
            <input type="range" id="dbr-r" min="50" max="1000" step="10" value="300">
          </div>
          <div class="mpe-control">
-           <label>Depth progress (Δd) <span class="mpe-val" id="dbr-prog-val">150 m</span></label>
+           <label for="dbr-prog">Depth progress (Δd) <span class="mpe-val" id="dbr-prog-val">150 m</span></label>
            <input type="range" id="dbr-prog" min="0" max="300" step="5" value="150">
          </div>
          <div class="mpe-control">
-           <label>DBR delta (δ) <span class="mpe-val" id="dbr-delta-val">50 m</span></label>
+           <label for="dbr-delta">DBR delta (δ) <span class="mpe-val" id="dbr-delta-val">50 m</span></label>
            <input type="range" id="dbr-delta" min="10" max="200" step="5" value="50">
          </div>
          <div class="mpe-control">
-           <label>Sound speed (c) <span class="mpe-val" id="dbr-c-val">1500 m/s</span></label>
+           <label for="dbr-c">Sound speed (c) <span class="mpe-val" id="dbr-c-val">1500 m/s</span></label>
            <input type="range" id="dbr-c" min="1450" max="1550" step="5" value="1500">
          </div>
          <div class="mpe-control">
-           <label>AUV speed (v) <span class="mpe-val" id="auv-v-val">2.0 m/s</span></label>
+           <label for="auv-v">AUV speed (v) <span class="mpe-val" id="auv-v-val">2.0 m/s</span></label>
            <input type="range" id="auv-v" min="0" max="5" step="0.1" value="2.0">
          </div>
          <div class="mpe-control">
-           <label>Sequential round span (ΔT) <span class="mpe-val" id="auv-dt-val">4.0 s</span></label>
+           <label for="auv-dt">Sequential round span (ΔT) <span class="mpe-val" id="auv-dt-val">4.0 s</span></label>
            <input type="range" id="auv-dt" min="0.5" max="15" step="0.5" value="4.0">
          </div>
        </div>
@@ -323,32 +356,40 @@ position drift during sequential ranging in :ned:`RuntimeRangePositionEstimator`
 4. LEO VDE-SAT Pass & DTN Contacts
 ----------------------------------
 
-Estimate circular-orbit slant range, one-way RF delay, overhead pass duration,
-revisit gap, and the submission limit for :ned:`BundleUdpCla`. Compare the gap
-with ``maxRecordAge``.
+Raise the minimum elevation. You exclude the part of the pass
+closest to the horizon, shortening both the longest radio path and
+the time available to send. Compare the gap between passes with the
+maximum age of a reading. How much time would remain for delivery?
+
+This estimate assumes evenly spaced satellites passing directly
+overhead on a circular orbit around a spherical Earth. It uses the
+elevation limit alone. Check the additional 3,000 km range limit and
+bulletin timing in :doc:`/doc/src/users-guide/ch-vdes` before treating
+a visible interval as a service opportunity. Pacing limits submissions.
+The receiving application can accept fewer records.
 
 .. raw:: html
 
      <div class="mpe-panel" id="mpe-panel-vdesat">
        <div class="mpe-grid">
          <div class="mpe-control">
-           <label>Orbital altitude (h) <span class="mpe-val" id="sat-alt-val">600 km</span></label>
+           <label for="sat-alt">Orbital altitude (h) <span class="mpe-val" id="sat-alt-val">600 km</span></label>
            <input type="range" id="sat-alt" min="400" max="1200" step="25" value="600">
          </div>
          <div class="mpe-control">
-           <label>Min elevation angle <span class="mpe-val" id="sat-el-val">10 deg</span></label>
+           <label for="sat-el">Min elevation angle <span class="mpe-val" id="sat-el-val">10 deg</span></label>
            <input type="range" id="sat-el" min="5" max="45" step="1" value="10">
          </div>
          <div class="mpe-control">
-           <label>Satellites in plane <span class="mpe-val" id="sat-n-val">4</span></label>
+           <label for="sat-n">Satellites in plane <span class="mpe-val" id="sat-n-val">4</span></label>
            <input type="range" id="sat-n" min="1" max="16" step="1" value="4">
          </div>
          <div class="mpe-control">
-           <label>DTN pacingSeconds <span class="mpe-val" id="sat-pace-val">0.5 s</span></label>
+           <label for="sat-pace">DTN pacingSeconds <span class="mpe-val" id="sat-pace-val">0.5 s</span></label>
            <input type="range" id="sat-pace" min="0.1" max="2.0" step="0.1" value="0.5">
          </div>
          <div class="mpe-control">
-           <label>Sink maxRecordAge <span class="mpe-val" id="sat-age-val">900 s</span></label>
+           <label for="sat-age">Sink maxRecordAge <span class="mpe-val" id="sat-age-val">900 s</span></label>
            <input type="range" id="sat-age" min="60" max="3600" step="60" value="900">
          </div>
        </div>
@@ -394,36 +435,46 @@ with ``maxRecordAge``.
 5. MAC Contention & Airtime
 ---------------------------
 
-Compare frame airtime with propagation delay. Estimate ALOHA collision
-probability, Slotted FAMA slot duration, and T-Lohi orthogonal pilot-bank size.
+Start with 100 bytes at 10 kbit/s. The bits occupy 80 ms, excluding
+any separate preamble. A signal travelling 150 m takes 100 ms. A
+sender can finish this entire burst before a peer hears its first bit.
+
+For unslotted ALOHA, another equal-length burst can overlap yours
+if it starts up to one frame time before or after yours at the
+receiver. With independent Poisson starts and an average of :math:`G`
+starts per frame time, the probability of at least one such start
+is :math:`1-e^{-2G}`. The panel uses aggregate load across all nodes.
+This is an overlap estimate. Periodic traffic, synchronized starts
+and reception of a stronger overlapping frame can change the outcome.
+The slot and tone calculations are sizing examples.
 
 .. raw:: html
 
      <div class="mpe-panel" id="mpe-panel-mac">
        <div class="mpe-grid">
          <div class="mpe-control">
-           <label>Competing nodes (N) <span class="mpe-val" id="mac-n-val">5</span></label>
+           <label for="mac-n">Competing nodes (N) <span class="mpe-val" id="mac-n-val">5</span></label>
            <input type="range" id="mac-n" min="2" max="16" step="1" value="5">
          </div>
          <div class="mpe-control">
-           <label>Frame size (L) <span class="mpe-val" id="mac-len-val">100 B</span></label>
-           <input type="range" id="mac-len" min="32" max="512" step="8" value="100">
+           <label for="mac-len">Frame size (L) <span class="mpe-val" id="mac-len-val">100 B</span></label>
+           <input type="range" id="mac-len" min="32" max="512" step="1" value="100">
          </div>
          <div class="mpe-control">
-           <label>Bitrate (R) <span class="mpe-val" id="mac-rate-val">10 kbps</span></label>
+           <label for="mac-rate">Bitrate (R) <span class="mpe-val" id="mac-rate-val">10 kbps</span></label>
            <input type="range" id="mac-rate" min="1" max="30" step="1" value="10">
          </div>
          <div class="mpe-control">
-           <label>Max link range (D) <span class="mpe-val" id="mac-dist-val">150 m</span></label>
+           <label for="mac-dist">Max link range (D) <span class="mpe-val" id="mac-dist-val">150 m</span></label>
            <input type="range" id="mac-dist" min="50" max="3000" step="50" value="150">
          </div>
          <div class="mpe-control">
-           <label>Guard time (t_g) <span class="mpe-val" id="mac-guard-val">250 ms</span></label>
+           <label for="mac-guard">Guard time (t_g) <span class="mpe-val" id="mac-guard-val">250 ms</span></label>
            <input type="range" id="mac-guard" min="50" max="500" step="25" value="250">
          </div>
          <div class="mpe-control">
-           <label>Rate per node (λ) <span class="mpe-val" id="mac-lam-val">0.15 pkt/s</span></label>
-           <input type="range" id="mac-lam" min="0.02" max="0.50" step="0.02" value="0.15">
+           <label for="mac-lam">Rate per node (λ) <span class="mpe-val" id="mac-lam-val">0.15 pkt/s</span></label>
+           <input type="range" id="mac-lam" min="0.02" max="0.50" step="0.01" value="0.15">
          </div>
        </div>
        <div class="mpe-results">
@@ -464,40 +515,44 @@ probability, Slotted FAMA slot duration, and T-Lohi orthogonal pilot-bank size.
 6. Ocean SSP, Current & Doppler
 -------------------------------
 
-Compare linear thermocline and Munk SOFAR sound speeds (:ned:`AcousticSspPropagation`).
-Explore depth-dependent Ekman current (:ned:`OceanCurrentMobility`) and the effect
-of radial velocity on Doppler shift and SNR (:ned:`AcousticPathLoss`).
+A sound-speed profile (SSP) describes how fast a disturbance
+travels at each depth. A current moves the water itself. Change
+depth to compare these two speeds, then vary the component of
+vehicle velocity along the acoustic path. Only that radial component
+enters the Doppler estimate here. See the
+:doc:`link chapter </doc/src/users-guide/ch-acoustic>` for the assumptions
+behind the sound channel and the power penalty.
 
 .. raw:: html
 
      <div class="mpe-panel" id="mpe-panel-ocean">
        <div class="mpe-grid">
          <div class="mpe-control">
-           <label>Operating depth (d) <span class="mpe-val" id="oc-depth-val">200 m</span></label>
+           <label for="oc-depth">Operating depth (d) <span class="mpe-val" id="oc-depth-val">200 m</span></label>
            <input type="range" id="oc-depth" min="0" max="3000" step="25" value="200">
          </div>
          <div class="mpe-control">
-           <label>Thermocline gradient <span class="mpe-val" id="oc-grad-val">-0.08 /s</span></label>
+           <label for="oc-grad">Thermocline gradient <span class="mpe-val" id="oc-grad-val">-0.08 /s</span></label>
            <input type="range" id="oc-grad" min="-0.20" max="0.05" step="0.01" value="-0.08">
          </div>
          <div class="mpe-control">
-           <label>Surface current (u₀) <span class="mpe-val" id="oc-curr-val">0.50 m/s</span></label>
+           <label for="oc-curr">Surface current (u₀) <span class="mpe-val" id="oc-curr-val">0.50 m/s</span></label>
            <input type="range" id="oc-curr" min="0" max="2.0" step="0.05" value="0.50">
          </div>
          <div class="mpe-control">
-           <label>Current decay depth <span class="mpe-val" id="oc-decay-val">50 m</span></label>
+           <label for="oc-decay">Current decay depth <span class="mpe-val" id="oc-decay-val">50 m</span></label>
            <input type="range" id="oc-decay" min="10" max="200" step="10" value="50">
          </div>
          <div class="mpe-control">
-           <label>Radial AUV speed (v_r) <span class="mpe-val" id="oc-vrad-val">2.5 m/s</span></label>
+           <label for="oc-vrad">Radial AUV speed (v_r) <span class="mpe-val" id="oc-vrad-val">2.5 m/s</span></label>
            <input type="range" id="oc-vrad" min="0" max="6.0" step="0.1" value="2.5">
          </div>
          <div class="mpe-control">
-           <label>Carrier frequency (f_c) <span class="mpe-val" id="oc-fc-val">12.0 kHz</span></label>
+           <label for="oc-fc">Carrier frequency (f_c) <span class="mpe-val" id="oc-fc-val">12.0 kHz</span></label>
            <input type="range" id="oc-fc" min="2" max="40" step="0.5" value="12">
          </div>
          <div class="mpe-control">
-           <label>Coherence BW (B_coh) <span class="mpe-val" id="oc-bcoh-val">20 Hz</span></label>
+           <label for="oc-bcoh">Coherence BW (B_coh) <span class="mpe-val" id="oc-bcoh-val">20 Hz</span></label>
            <input type="range" id="oc-bcoh" min="5" max="100" step="5" value="20">
          </div>
        </div>
@@ -606,8 +661,18 @@ of radial velocity on Doppler shift and SNR (:ned:`AcousticPathLoss`).
        const ptxDbm = 10 * Math.log10(ptxW * 1000);
        const prxDbm = ptxDbm - tlDb;
 
-       const lowerHz = Math.max(1000, fKHz * 1000 - bw / 2);
-       const upperHz = Math.min(50000, fKHz * 1000 + bw / 2);
+       const lowerHz = fKHz * 1000 - bw / 2;
+       const upperHz = fKHz * 1000 + bw / 2;
+       // AcousticBackgroundNoise rejects a receiver band outside its spectrum.
+       const validBand = lowerHz >= 1000 && upperHz <= 50000;
+       $("ac-band-warning").hidden = validBand;
+       $("mpe-panel-acoustic").querySelector(".mpe-copy-btn").disabled = !validBand;
+       if (!validBand) {
+         for (const id of ["alpha", "tl", "prx", "noise", "snr", "delay"])
+           $("ac-out-" + id).textContent = "—";
+         snippets.acoustic.textContent = "# Choose a listening band within 1–50 kHz.";
+         return;
+       }
        let noiseW = 0;
        for (let hz = lowerHz; hz < upperHz; hz += 10) {
          const binW = Math.min(10, upperHz - hz);
@@ -627,15 +692,17 @@ of radial velocity on Doppler shift and SNR (:ned:`AcousticPathLoss`).
        $("ac-out-delay").textContent = delayMs >= 1000 ? (delayMs / 1000).toFixed(2) + " s" : delayMs.toFixed(1) + " ms";
 
        snippets.acoustic.textContent = [
-         "# Analytical underwater acoustic link (AcousticPathLoss + AcousticBackgroundNoise)",
+         "# AcousticInterface on both nodes. Set the separation in the mobility model.",
          "*.acousticMedium.pathLoss.typename = \"AcousticPathLoss\"",
          "*.acousticMedium.pathLoss.spreadingFactor = " + k.toFixed(2),
          "*.acousticMedium.backgroundNoise.typename = \"AcousticBackgroundNoise\"",
          "*.acousticMedium.backgroundNoise.shippingActivity = " + ship.toFixed(2),
          "*.acousticMedium.backgroundNoise.windSpeed = " + wind.toFixed(1) + "mps",
          "**.wlan[0].radio.transmitter.analogModel.power = " + ptxW.toFixed(1) + "W",
-         "**.wlan[0].radio.transmitter.analogModel.centerFrequency = " + fKHz.toFixed(1) + "kHz",
-         "**.wlan[0].radio.transmitter.analogModel.bandwidth = " + bw.toFixed(0) + "Hz",
+         "# Example busy-channel threshold from showcases/acoustic. Check against band noise.",
+         "**.wlan[0].radio.receiver.energyDetection = -50dBm",
+         "**.wlan[0].centerFrequency = " + fKHz.toFixed(1) + "kHz",
+         "**.wlan[0].bandwidth = " + bw.toFixed(0) + "Hz",
          "# At d = " + dist.toFixed(0) + " m: TL = " + tlDb.toFixed(1) + " dB, Prx = " + prxDbm.toFixed(1) + " dBm, SNR = " + snrDb.toFixed(1) + " dB"
        ].join("\n");
      }

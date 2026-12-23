@@ -4,10 +4,12 @@ Underwater navigation and packet forwarding
 Can a more accurate position estimate reduce delivery? A relay uses depth-based
 routing to decide whether it can advance a packet toward the surface.
 
-**Scenario overview.** A deep seabed source advertises 34 m in its DBR header
-while the relay sits physically at 90 m and polls four surveyed anchors for a
-live depth fix. Inspect the depth geometry below, watch the initial ranging and
-forwarding clip, and then compare ``DbrLive`` against the biased-depth control.
+The seabed source is 120 m deep but announces a depth of only 34 m.
+The relay is at 90 m. Should it forward? From the true positions it
+would advance the packet 30 m toward the surface. From the packet
+header it would take it 56 m deeper. Four fixed acoustic beacons help
+the relay estimate its own position. They cannot correct the source's
+claim.
 
 .. figure:: /doc/src/users-guide/maritime/dbr-depth-bias-scenario.svg
    :width: 100%

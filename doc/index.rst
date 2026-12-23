@@ -1,77 +1,59 @@
 ARDORA documentation
 ====================
 
-A ship broadcasts its position. A seabed sensor sends a temperature reading to
-a surface buoy. What reaches shore, how much energy did the trip cost, and how
-old is the reading when an operator finally sees it?
+How old is a temperature reading when it reaches shore? The sound from
+the seabed can reach a buoy in milliseconds, yet the reading may wait
+hours for a ship to collect it. Meanwhile a coast station can lose track
+of that same ship even as it continues to broadcast.
 
-Maritime networks break assumptions that terrestrial simulators take for
-granted: underwater sound travels at 1,500 m/s instead of the speed of light,
-ocean links vanish between satellite or vessel contacts, and one shipboard VHF
-front end must arbitrate safety reports against data uploads. ARDORA models
-these coupled physical, protocol, and mission effects with OMNeT++ and the INET
-Framework.
+ARDORA is a maritime network simulator built on OMNeT++ and INET.
+Use it to follow a signal through the water, a report through a shared
+radio channel and a measurement through a network that sometimes has
+no path to shore.
 
 .. image:: showcases/maritime/sea.svg
    :alt: A vessel shares radio and satellite links while a seabed sensor sends observations through a relay and a gateway buoy.
 
-Recommended learning path
--------------------------
+Reading this book
+-----------------
 
-This manual is organized into five stages that progress from running your first
-underwater packet to qualifying research studies and extending ARDORA in C++
-and NED. New readers should move left to right through Stages 1–3; experienced
-OMNeT++/INET users can jump straight to the stage or focus track that matches
-their question.
+1. **Start at the waterline.** :doc:`doc/src/users-guide/at-sea` introduces the physics,
+   the vessels and the first delay calculation. You can read it without
+   installing anything.
+2. **Check your prediction.** :doc:`Install ARDORA <install>` and follow the
+   :doc:`tutorial <tutorials/maritime/doc/index>`. Find out why a buoy that
+   receives three readings might forward only two.
+3. **Follow the packet.** The :doc:`user guide <doc/src/users-guide/ch-maritime>`
+   starts with ships reporting to shore, goes underwater to study sound,
+   light and moving relays, then brings the readings back to land.
+4. **Test an explanation.** Choose a :doc:`showcase <showcases/maritime/index>`
+   and use the :doc:`researcher’s guide <doc/src/researchers-guide/index>`
+   to decide how much confidence to place in the result.
+5. **Change a model.** The :doc:`developer guide <doc/src/developers-guide/ch-maritime>`
+   traces events into the code. The :doc:`contributor’s guide <doc/src/contributors-guide/index>`
+   shows how to test the change.
 
-.. figure:: doc/src/learning-path.svg
-   :width: 100%
-   :align: center
-   :alt: Five-stage documentation roadmap from Start & Install through Tutorial & Labs, User's Guide, Showcases & Study, and Extend & Verify, with three focus tracks below.
+Keep these pages handy
+-----------------------
 
-   How ARDORA's guides connect. Follow Stages 1–3 to build working intuition
-   across surface radio, underwater acoustics/optics, and end-to-end delivery,
-   then move to Showcases and the Researcher's, Developer's, and Contributor's
-   guides.
-
-Start where your question begins
---------------------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 26 42 32
-
-   * - If you want to…
-     - Start here
-     - What you will learn
-   * - **Explore physics in your browser**
-     - :doc:`Interactive physics explorer <tutorials/maritime/doc/explorer>`
-     - How range, turbidity, sound speed, and LEO passes shape link margins
-   * - **Build your first simulation**
-     - :doc:`Install ARDORA <install>` → :doc:`Seabed-to-shore tutorial <tutorials/maritime/doc/index>`
-     - Send three seabed readings across acoustic, optical, and DTN links
-   * - **Understand a protocol or layer**
-     - :doc:`User guide <doc/src/users-guide/ch-maritime>`
-     - Worked traces for AIS, VDES, acoustics, optics, JANUS, routing, and BPv7
-   * - **Watch worked comparisons**
-     - :doc:`Showcases <showcases/maritime/index>` (or :doc:`shared radio <showcases/maritime/radio>`)
-     - Controlled pairs with 2D packet animations and 3D OpenSceneGraph views
-   * - **Run a publishable study**
-     - :doc:`Researcher’s guide <doc/src/researchers-guide/index>`
-     - Paired seed design, receiver qualification, and evidence reporting
-   * - **Extend models in C++ / NED**
-     - :doc:`Developer guide <doc/src/developers-guide/ch-maritime>` & :doc:`Contributor’s guide <doc/src/contributors-guide/index>`
-     - Module ownership, signal boundaries, and test derivation from specs
+* Use the :doc:`interactive explorer <tutorials/maritime/doc/explorer>`
+  to vary one physical quantity before running a simulation.
+* Look up a term or choose a model in the
+  :doc:`glossary and model tables <tutorials/maritime/doc/learning-map>`.
+* Test your understanding in the :doc:`three labs <tutorials/maritime/doc/labs>`
+  or bring the links together in the
+  :doc:`two-source capstone <showcases/maritimecapstone/doc/index>`.
 
 .. toctree::
-   :caption: Get started
+   :caption: Learn and experiment
    :maxdepth: 1
 
+   doc/src/users-guide/at-sea
    install
    Tutorial <tutorials/maritime/doc/index>
    User guide <doc/src/users-guide/ch-maritime>
-   Researcher’s guide <doc/src/researchers-guide/index>
    Showcases <showcases/maritime/index>
+   Researcher’s guide <doc/src/researchers-guide/index>
 
 .. toctree::
    :caption: Develop and migrate

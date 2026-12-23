@@ -7,21 +7,10 @@ the relay still have a valid depth estimate when its timer fired?
 Follow those events in order. A forwarding trace alone cannot explain
 a loss at the receiver.
 
-**How this chapter is organized.** This chapter walks up the underwater C++
-stack in six stages:
-
-1. **Physical layer invariants:** Departure-time channel snapshot binding,
-   single-commit stochastic PER decisions, and fixed-modem/optical frame limits.
-2. **Channel access extensions:** Slot-timing, Slotted FAMA, T-Lohi tone ports,
-   and JANUS MAC hooks.
-3. **Live depth publication:** Connecting sequential ranging through
-   :ned:`RuntimeRangePositionEstimator` and ``RuntimeDepthAdapter`` into DBR.
-4. **Closed-loop waypoint guidance:** Tracing noisy sensor samples through
-   :ned:`UnderwaterPositionFusion` into waypoint control and anchor selection.
-5. **Cooperative docking state machines:** Diagnosing lost confirmations and
-   mid-charge crashes across station and vehicle apps.
-6. **Mission mobility callbacks:** Coupling sampling dwell replies and
-   phase-based propulsion loads.
+For a first investigation, keep the relay stationary and log a
+single reception. Then let it move across a channel update. If the
+decision changes, trace the channel snapshot and the age of the
+position estimate separately. They have different clocks.
 
 Use the same channel data for delay and gain
 --------------------------------------------

@@ -4,6 +4,7 @@ Verify listen-only startup, Class A entry and regular position deliveries.
 %extraargs: -r 0..9
 
 %includes:
+#include <algorithm>
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "AisEntryTestSupport.h"
 
@@ -60,6 +61,7 @@ class Observer : public inet::aistest::EntryProbe
         const int64_t interval = par("fast").boolValue() ? 75 : 375;
         const size_t count = 2250 / (2 * interval);
         std::string mismatch;
+        std::vector<std::pair<int64_t, int64_t>> origins;
         const auto reports = select("ship", true, 1, 3);
         for (const int frequency : {161975000, 162025000}) {
             std::vector<std::pair<int64_t, unsigned>> chain;
@@ -97,7 +99,16 @@ class Observer : public inet::aistest::EntryProbe
                     mismatch += " " + std::to_string(frequency) + " Hz slot " + std::to_string(slot) +
                         " advertised " + std::to_string(increment) + " expected " + std::to_string(expected) + ".";
             }
+            origins.emplace_back(earliest, latest);
         }
+        // Table 16 offsets the second nominal start by one NI.
+        // Either physical channel can be first.
+        std::sort(origins.begin(), origins.end());
+        if (origins[0].first + interval > origins[1].second ||
+            origins[1].first > origins[0].second + interval)
+            throw cRuntimeError("Incompatible nominal starts [%lld,%lld] and [%lld,%lld] for NI %lld",
+                (long long)origins[0].first, (long long)origins[0].second,
+                (long long)origins[1].first, (long long)origins[1].second, (long long)interval);
         if (!mismatch.empty())
             throw cRuntimeError("First-frame ITDMA increment mismatch.%s", mismatch.c_str());
     }
@@ -154,6 +165,7 @@ network AisTestNet
 [General]
 network = AisTestNet
 sim-time-limit = 180s
+cmdenv-stop-batch-on-error = false
 seed-set = ${seed=0..4}
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false

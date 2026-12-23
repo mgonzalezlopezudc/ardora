@@ -103,17 +103,36 @@ snapshot-file = "${resultdir}/binding-${runnumber}.sna"
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 1s
 *.radioMedium.backgroundNoise.power = -100dBm
 
+%postrun-command: python3 check.py
+
+%file: check.py
+import re
+from pathlib import Path
+
+# Cmdenv executes these runs serially. Every negative run must fail once.
+expected = [
+    "invalid or duplicate radio binding",
+    "endpoint bindings do not match the manifest",
+    "invalid stationary endpoint 'buoy-b'",
+    "invalid stationary endpoint 'sensor-a'",
+    "invalid stationary endpoint 'sensor-a'",
+    "registered radios do not match the endpoint bindings",
+]
+out = Path("test.out").read_text()
+runs = re.findall(r"Preparing for running configuration General, run #(\d+)", out)
+errors = [line for line in Path("test.err").read_text().splitlines() if "<!> Error:" in line]
+first = 1
+if runs != list(map(str, range(len(expected) + first))) or len(errors) != len(expected):
+    raise RuntimeError("Missing or reordered run or diagnostic")
+if "Channel endpoints verified" not in out.split("run #1...")[0]:
+    raise RuntimeError("Run zero did not verify channel endpoints")
+for run, (message, line) in enumerate(zip(expected, errors), first):
+    if message not in line:
+        raise RuntimeError(f"Wrong diagnostic in run {run} ({line})")
+
 %extraargs: -r 0..6
 %exitcode: 1
 %contains: stdout
 Channel endpoints verified
 %contains: stdout
 Run statistics: total 7, successful 1, errors 6
-%contains: stderr
-invalid or duplicate radio binding
-%contains: stderr
-endpoint bindings do not match the manifest
-%contains: stderr
-invalid stationary endpoint
-%contains: stderr
-registered radios do not match the endpoint bindings

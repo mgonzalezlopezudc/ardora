@@ -1,6 +1,8 @@
 %description:
 Verify actual satellite pair C resources, reception and terrestrial sharing.
 
+%extraargs: -r 0..4
+
 %includes:
 #include "VdeSatBulletinTestSupport.h"
 
@@ -29,3 +31,6 @@ seed-set = 0
 
 %contains: stdout
 Satellite sharing passed
+
+%contains: stdout
+Run statistics: total 5, successful 5

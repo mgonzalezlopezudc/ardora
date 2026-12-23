@@ -1,24 +1,43 @@
 %description:
-Verify multi-contender detection via orthogonal frequency pilot bins in
-AcousticToneObserver and contender-scaled backoff in AcousticToneAccessMac.
+Compare each slot's remote pilot arrivals with the reported number of
+contenders and require a distinct delivery for each sender.
 
 %file: observer.cc
+#include <map>
+#include <set>
 #include <vector>
+#include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalTransmissionAnalogModel.h"
+#include "inet/common/packet/Packet.h"
 #include "inet/common/Simsignals.h"
 
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IReception.h"
+
 using namespace inet;
+using namespace inet::physicallayer;
 
 class PilotContenderObserver : public cSimpleModule, public cListener
 {
     using cListener::finish;
-    int maxDetected[3] = {0, 0, 0};
+    std::vector<intval_t> rounds[3];
+    bool received[3] = {};
+    const IRadio *pilots[3] = {};
+    std::map<int, std::set<int>> arrivals[3];
+    std::set<int> attempts[3];
+    std::set<int> decisions[3];
     int delivered = 0;
 
     void initialize() override
     {
         auto *net = getParentModule();
-        for (int i = 0; i < 3; ++i)
-            net->getSubmodule("sender", i)->getSubmodule("wlan", 0)->getSubmodule("mac")->subscribe("detectedContenders", this);
+        net->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalArrivalStartedSignal, this);
+        for (int i = 0; i < 3; ++i) {
+            auto wlan = net->getSubmodule("sender", i)->getSubmodule("wlan", 0);
+            pilots[i] = check_and_cast<const IRadio *>(wlan->getSubmodule("tone")->getSubmodule("radio"));
+            wlan->getSubmodule("mac")->subscribe("detectedContenders", this);
+        }
         net->getSubmodule("sink")->getSubmodule("app", 0)->subscribe(packetReceivedSignal, this);
     }
 
@@ -26,22 +45,48 @@ class PilotContenderObserver : public cSimpleModule, public cListener
     {
         if (signal == registerSignal("detectedContenders")) {
             int idx = check_and_cast<cModule *>(source)->getParentModule()->getParentModule()->getIndex();
-            if (value > maxDetected[idx])
-                maxDetected[idx] = static_cast<int>(value);
+            // The configured slot lasts one second. A contender reports
+            // once during the same slot as its own pilot.
+            const int slot = simTime().inUnit(SIMTIME_S);
+            if (!decisions[idx].insert(slot).second || value != intval_t(arrivals[idx][slot].size()))
+                throw cRuntimeError("Pilot count mismatch for sender %d in slot %d", idx, slot);
+            rounds[idx].push_back(value);
         }
     }
 
-    void receiveSignal(cComponent *, simsignal_t signal, cObject *, cObject *) override
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override
     {
-        if (signal == packetReceivedSignal)
+        if (signal == IRadioMedium::signalArrivalStartedSignal) {
+            const auto reception = check_and_cast<const IReception *>(object);
+            const auto tx = reception->getTransmission();
+            for (int sender = 0; sender < 3; ++sender) {
+                if (tx->getTransmitterRadio() != pilots[sender])
+                    continue;
+                const auto analog = check_and_cast<const DimensionalTransmissionAnalogModel *>(tx->getAnalogModel());
+                if (analog->getCenterFrequency().get() != 10000 + 400 * sender)
+                    throw cRuntimeError("Wrong pilot frequency for sender %d", sender);
+                const int slot = tx->getStartTime().inUnit(SIMTIME_S);
+                attempts[sender].insert(slot);
+                for (int other = 0; other < 3; ++other)
+                    if (other != sender && reception->getReceiverRadio() == pilots[other])
+                        arrivals[other][slot].insert(sender);
+            }
+        }
+        if (signal == packetReceivedSignal) {
+            const auto idx = check_and_cast<Packet *>(object)->getByteLength() - 20;
+            if (idx < 0 || idx >= 3 || received[idx])
+                throw cRuntimeError("Duplicate or unknown pilot sender payload");
+            received[idx] = true;
             delivered++;
+        }
     }
 
     void finish() override
     {
         for (int i = 0; i < 3; ++i) {
-            if (maxDetected[i] != 2)
-                throw cRuntimeError("Expected sender[%d] to detect 2 remote pilot contenders, got %d", i, maxDetected[i]);
+            if (attempts[i] != decisions[i] || !attempts[i].count(1) ||
+                rounds[i].empty() || rounds[i].front() != 2 || rounds[i].back() != 0 || !received[i])
+                throw cRuntimeError("Missing simultaneous pilot contention or delivery for sender[%d]", i);
         }
         if (delivered != 3)
             throw cRuntimeError("Expected all 3 packets delivered to sink after contender backoff, got %d", delivered);
@@ -118,7 +163,9 @@ seed-set = 0
 *.sender[*].app[0].typename = "UdpBasicApp"
 *.sender[*].app[0].destAddresses = "sink"
 *.sender[*].app[0].destPort = 5000
-*.sender[*].app[0].messageLength = 20B
+*.sender[0].app[0].messageLength = 20B
+*.sender[1].app[0].messageLength = 21B
+*.sender[2].app[0].messageLength = 22B
 *.sender[*].app[0].startTime = 0.1s
 *.sender[*].app[0].stopTime = 0.2s
 *.sender[*].app[0].sendInterval = 10s

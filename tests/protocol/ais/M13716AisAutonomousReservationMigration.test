@@ -129,24 +129,7 @@ class MigrationObserver : public inet::aistest::ObservationProbe
         // the next occurrence of each allocation in the last old frame.
         std::vector<Slot> prior(priorReservations.begin(), priorReservations.end());
         std::sort(prior.begin(), prior.end(), [](const Slot& a, const Slot& b) { return a.second < b.second; });
-        // A2 Table 16. The retained anchor fixes six nominal intervals
-        // on alternating channels. Reconstruct the migration from the
-        // observed prior reservations, independent of their vector indices.
-        std::set<Slot> expectedRetained;
-        if (!lowRate)
-            expectedRetained.insert(prior.front());
-        if (cadence == 10) {
-            for (int i = 1; i < 6; ++i) {
-                const auto nominal = prior.front().second + 375 * i;
-                const auto frequency = i % 2 == 0 ? prior.front().first :
-                    (prior.front().first == 161975000 ? 162025000 : 161975000);
-                for (const auto& key : prior)
-                    if (key.first == frequency && std::abs(key.second - nominal) <= 37)
-                        expectedRetained.insert(key);
-            }
-            if (expectedRetained.size() < 2 || expectedRetained.size() >= 6)
-                throw cRuntimeError("Expected both retained and new Class A allocations");
-        }
+        std::set<Slot> retained;
         for (const auto& key : prior) {
             const auto found = reports.find(key);
             if (found == reports.end())
@@ -154,11 +137,33 @@ class MigrationObserver : public inet::aistest::ObservationProbe
             const auto& report = found->second;
             const bool release = !report.itdma && (report.state & 0x1FFFF) == 0;
             const bool keep = report.itdma ? report.state & 1 : (report.state >> 14) & 7;
-            const bool retain = expectedRetained.count(key);
+            const bool retain = !release;
+            if (retain)
+                retained.insert(key);
             const bool recurs = reports.count({key.first, key.second + 2250});
-            if ((retain ? !keep : !release) || (release && recurs) || (retain && !congestionCase && !recurs))
+            if ((retain && !keep) || (release && recurs) || (retain && !congestionCase && !recurs))
                 throw cRuntimeError("Wrong migration at slot %lld on %d Hz", (long long)key.second, key.first);
         }
+
+        // A2-3.3.5.5.1 uses the old nominal slot. Old NI is 75 slots.
+        // Try every origin consistent with the observed start and ±10% SI.
+        if (cadence == 10) {
+            bool feasible = false;
+            for (int delta = -7; delta <= 7 && !feasible; ++delta) {
+                std::set<Slot> expected{prior.front()};
+                for (int i = 1; i < 6; ++i) {
+                    const auto nominal = prior.front().second + delta + 375 * i;
+                    for (const auto& key : prior)
+                        if ((key.first == prior.front().first) == (i % 2 == 0) && std::abs(key.second - nominal) <= 37)
+                            expected.insert(key);
+                }
+                feasible = expected == retained;
+            }
+            if (!feasible || retained.size() >= 6)
+                throw cRuntimeError("Retained allocations inconsistent with old nominal slot or missing mixed control");
+        }
+        else if (lowRate ? !retained.empty() : retained != std::set<Slot>{prior.front()})
+            throw cRuntimeError("Wrong retained Class B SO allocations");
 
         // In the congestion case the retained anchor itself releases on
         // its next occurrence, three slots before the new kept allocation.
@@ -185,7 +190,7 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                 !reports.count({frequency, target.second + 2250}))
                 throw cRuntimeError("Invalid ITDMA keep target from slot %lld on %d Hz", (long long)slot, frequency);
         }
-        if (targets.size() != (lowRate ? 0u : congestionCase ? 2u : cadence == 10 ? 6 - expectedRetained.size() : 3u))
+        if (targets.size() != (lowRate ? 0u : congestionCase ? 2u : cadence == 10 ? 6 - retained.size() : 3u))
             throw cRuntimeError("Unexpected number of new ITDMA allocations");
         if (scheduledReports.size() < (lowRate ? 2u : 3u))
             throw cRuntimeError("Insufficient steady reports");

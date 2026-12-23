@@ -32,8 +32,16 @@ class AdaptiveDtnObserver : public cSimpleModule, public cListener
         }
     }
 
-    virtual void receiveSignal(cComponent *component, simsignal_t signal, cObject *, cObject *) override
+    virtual void receiveSignal(cComponent *component, simsignal_t signal, cObject *object, cObject *) override
     {
+        // Source 42, sequence zero, sampled at 1 s, 11 UTF-8 bytes.
+        const std::vector<uint8_t> expected = {
+            1, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0x3b, 0x9a, 0xca, 0, 0, 11,
+            't', 'e', 'm', 'p', 'e', 'r', 'a', 't', 'u', 'r', 'e'
+        };
+        REQUIRE(check_and_cast<Packet *>(object)->peekDataAsBytes()->getBytes() == expected);
+        REQUIRE(simTime() > SimTime(1) && simTime() <= SimTime(4.5));
         if (signal == registerSignal("dtnHandoff"))
             dtnHandoffs++;
         else if (component->getParentModule()->getName() == std::string("shore"))

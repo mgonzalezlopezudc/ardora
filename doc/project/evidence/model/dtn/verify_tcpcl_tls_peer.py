@@ -195,7 +195,14 @@ def run_case(work, binary, fixture, inet_active, control):
                 port = wait_for_port(process, directory / "relay.port")
                 connection = socket.create_connection(("127.0.0.1", port), timeout=5)
             with connection:
-                run_wire_peer(connection, context, inet_active, control)
+                # Keep the TCP endpoint open after the TLS wrapper closes.
+                # EOF alone could also come from relay destruction at shutdown.
+                with connection.dup() as transport:
+                    run_wire_peer(connection, context, inet_active, control)
+                    if control != "matched":
+                        transport.settimeout(5)
+                        if transport.recv(1):
+                            raise RuntimeError("Unexpected bytes after negative negotiation")
             assert process.wait(timeout=8) == 0
         except Exception as error:
             raise RuntimeError(f"{directory.name} failed\n{(directory / 'simulation.log').read_text()}") from error
@@ -205,6 +212,8 @@ def run_case(work, binary, fixture, inet_active, control):
                 process.wait()
     scalars = read_scalars(directory / "result.sca")
     succeeded = control == "matched"
+    if not succeeded and scalars.get(("InteropFixture.relay.app[0]", "peerClosed")) != 1:
+        raise RuntimeError(f"{directory.name} missing simulated TCP peer closure")
     assert scalars[CLA, "failed"] == (not succeeded), directory.name
     assert scalars[CLA, "started"] == scalars[CLA, "terminated"] == succeeded, directory.name
     assert scalars[CLA, "tlsHandshakes"] == (control in ("matched", "wrong-session")), directory.name
@@ -244,4 +253,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run TLS checks with Python assertions enabled")
     main()

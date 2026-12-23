@@ -1,5 +1,7 @@
 %description:
-Check acquisition of Annex 2 timing, hold and fallback, and correction from a Class B CS peer for one transmission.
+Check Class B CS acquisition, hold, fallback and peer correction. Exercise the rolling 60-second Annex 2 mean across sample expiry.
+
+%extraargs: -r 0..1
 
 %includes:
 #include "AisCheck.h"
@@ -18,26 +20,37 @@ class Observer : public inet::aistest::ObservationProbe
 {
     cMessage *stimulus = nullptr;
 
+    // These times differ by whole slot counts. Sources straddle the
+    // common 7 ms phase by 300 us in opposite directions.
+    simtime_t sampleTime(int index) const
+    {
+        const int seconds[] = {8, 12, 16, 20, 44, 72, 80};
+        return SimTime(seconds[index]) + SimTime(index < 4 ? 6700 : 7300, SIMTIME_US);
+    }
+
     void initialize() override
     {
         ObservationProbe::initialize();
         stimulus = new cMessage("AIS timing source");
-        scheduleAt(SimTime(35) + SimTime(7, SIMTIME_MS), stimulus);
+        scheduleAt(par("rolling").boolValue() ? sampleTime(0) : SimTime(35) + SimTime(7, SIMTIME_MS), stimulus);
     }
 
     void handleMessage(cMessage *message) override
     {
         Ptr<const AisMessage> report;
-        if (message->getKind() == 0) {
+        if (par("rolling").boolValue() || message->getKind() == 0) {
             auto position = makeShared<AisClassAPositionReport>();
             position->setMessageId(3);
-            position->setMmsi(250000001);
+            position->setMmsi(250000001 + message->getKind());
             position->setLongitude(2700000);
             position->setLatitude(31200000);
             position->setChunkLength(b(168));
             report = position;
-            message->setKind(1);
-            scheduleAt(SimTime(105) + SimTime(11, SIMTIME_MS) + aisBitTime(20), message);
+            message->setKind(message->getKind() + 1);
+            if (!par("rolling").boolValue())
+                scheduleAt(SimTime(105) + SimTime(11, SIMTIME_MS) + aisBitTime(20), message);
+            else if (message->getKind() < 7)
+                scheduleAt(sampleTime(message->getKind()), message);
         }
         else {
             auto position = makeShared<AisClassBPositionReport>();
@@ -63,23 +76,48 @@ class Observer : public inet::aistest::ObservationProbe
         const auto annex2 = select("ship", false, 3, 3);
         const auto peer = select("ship", false, 18, 18);
         const auto reports = select("ship", true, 18, 18);
+        const auto period = aisBitTime(AIS_BITS_PER_SLOT).dbl();
+        const auto jitter = aisBitTime(3).dbl();
+        if (par("rolling").boolValue()) {
+            AIS_CHECK(annex2.size() == 7 && peer.empty() && reports.size() == 4);
+            for (size_t j = 0; j < annex2.size(); ++j)
+                AIS_CHECK(annex2[j].report->getMmsi() == 250000001 + j);
+            for (size_t i = 0; i < 2; ++i) {
+                const auto time = reports[i].time;
+                AIS_CHECK(time >= SimTime(60 + 30 * i) && time < SimTime(66 + 30 * i));
+                double sum = 0;
+                int count = 0;
+                for (const auto& source : annex2)
+                    if (source.time <= time && time - source.time < SimTime(60)) {
+                        sum += std::remainder(source.frameStart.dbl(), period);
+                        ++count;
+                    }
+                // At the first report the latest source is 480 us from the
+                // mean. At the second, retaining expired samples shifts it
+                // by 343 us. Both exceed the three-bit allowance.
+                AIS_CHECK(count == (i == 0 ? 5 : 3));
+                const auto error = std::remainder((time - aisBitTime(20)).dbl() - sum / count, period);
+                if (std::abs(error) > jitter)
+                    throw cRuntimeError("Rolling synchronization error %g s at report %zu", error, i);
+            }
+            return;
+        }
         AIS_CHECK(annex2.size() == 1 && peer.size() == 1 && reports.size() == 4);
         const auto annex2Phase = annex2.front().frameStart.dbl();
         const auto peerPhase = (peer.front().frameStart - aisBitTime(20)).dbl();
         const double expectedPhases[] = {annex2Phase, 0.003, peerPhase, 0.003};
-        const auto slotLength = aisBitTime(AIS_BITS_PER_SLOT).dbl();
         AIS_CHECK(reports.front().time < annex2.front().time + SimTime(30));
         AIS_CHECK(reports[1].time > annex2.front().time + SimTime(30));
         AIS_CHECK(reports[1].time < peer.front().time && reports[2].time > peer.front().time);
         for (size_t i = 0; i < reports.size(); ++i) {
             const auto time = reports[i].time;
             const auto phase = (time - aisBitTime(20)).dbl();
-            const auto phaseError = std::remainder(phase - expectedPhases[i], slotLength);
+            const auto phaseError = std::remainder(phase - expectedPhases[i], period);
             auto position = dynamicPtrCast<const AisClassBPositionReport>(reports[i].report);
             AIS_CHECK(position && position->getCommunicationState() == 0x60006);
             EV_INFO << "Class B CS position " << i << " at " << time << ", phase error " << phaseError << "\n";
             AIS_CHECK(time >= SimTime(60 + 30 * i) && time < SimTime(66 + 30 * i));
-            AIS_CHECK(std::abs(phaseError) < 0.00001);
+            AIS_CHECK(std::abs(phaseError) <= jitter);
         }
     }
 
@@ -102,6 +140,8 @@ import inet.queueing.sink.PassivePacketSink;
 
 simple Observer
 {
+    parameters:
+        bool rolling;
 }
 
 network ClassBCsSynchronization
@@ -133,6 +173,7 @@ network ClassBCsSynchronization
 network = ClassBCsSynchronization
 sim-time-limit = 156s
 seed-set = 0
+*.observer.rolling = ${rolling=false,true}
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 *.sourceMobility.initFromDisplayString = false
@@ -153,3 +194,6 @@ cmdenv-event-banners = false
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

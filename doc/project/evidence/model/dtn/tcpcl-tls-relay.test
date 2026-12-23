@@ -130,7 +130,12 @@ class LoopbackRelay : public cSimpleModule, public TcpSocket::ICallback
             offset += sent;
         }
     }
-    void socketPeerClosed(TcpSocket *) override { if (fd >= 0) ::shutdown(fd, SHUT_WR); }
+    void socketPeerClosed(TcpSocket *) override
+    {
+        recordScalar("peerClosed", 1);
+        if (fd >= 0)
+            ::shutdown(fd, SHUT_WR);
+    }
     void socketClosed(TcpSocket *) override { established = false; }
     void socketFailure(TcpSocket *, int code) override { throw cRuntimeError("Relay TCP failed with %d", code); }
     void socketStatusArrived(TcpSocket *, TcpStatusInfo *) override {}

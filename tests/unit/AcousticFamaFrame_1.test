@@ -135,8 +135,8 @@ for (auto frameType : {ACOUSTIC_FAMA_CTS, ACOUSTIC_FAMA_ACK}) {
 }
 EV << "Acoustic FAMA framing verified\n";
 #else
-EV << "Acoustic FAMA framing feature disabled\n";
+EV << "#SKIPPED: Acoustic FAMA framing feature disabled\n";
 #endif
 
-%contains-regex: stdout
-Acoustic FAMA framing (verified|feature disabled)
+%contains: stdout
+Acoustic FAMA framing verified

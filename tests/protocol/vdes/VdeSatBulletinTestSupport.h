@@ -908,8 +908,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             }
             at(SimTime(215), [=] {
                 expectResults(*sender, {VDE_SUCCESS});
-                requireBulletin(recipient->segments.size() == 1 && std::get<2>(recipient->segments.front()).size() == 500 &&
-                    !sharedData.empty(), "Shared pair C did not transfer a complete segment");
+                expectSegment(*recipient, outside ? shipId : 1, destination, 500);
+                requireBulletin(!sharedData.empty(), "Missing shared pair C transmission");
                 if (!outside) {
                     requireBulletin(!sharedAcks.empty() && (!blocked ? sharedAcks.front() < SimTime(137) :
                         sharedAcks.front() > SimTime(137)), "The shared DSCH admission did not match the terrestrial grant");

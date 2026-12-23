@@ -79,17 +79,36 @@ cmdenv-stop-batch-on-error = false
 *.radioMedium.backgroundNoise.power = -100dBm
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 4s
 
+%postrun-command: python3 check.py
+
+%file: check.py
+import re
+from pathlib import Path
+
+# Cmdenv executes these runs serially. Every negative run must fail once.
+expected = [
+    "Invalid slotted acoustic access configuration",
+    "Maximum acoustic frame exceeds its slot and guard",
+    "Invalid slotted acoustic access configuration",
+    "Invalid slotted acoustic access configuration",
+    "slotDuration is not representable at the simulation time resolution",
+    "Invalid slotted acoustic access configuration",
+    "Slotted acoustic access requires zero radio switching times",
+    "Slotted acoustic access requires the configured packet bitrate",
+    "Maximum acoustic frame exceeds its slot and guard",
+    "Maximum acoustic frame exceeds its slot and guard",
+]
+out = Path("test.out").read_text()
+runs = re.findall(r"Preparing for running configuration General, run #(\d+)", out)
+errors = [line for line in Path("test.err").read_text().splitlines() if "<!> Error:" in line]
+first = 0
+if runs != list(map(str, range(len(expected) + first))) or len(errors) != len(expected):
+    raise RuntimeError("Missing or reordered run or diagnostic")
+for run, (message, line) in enumerate(zip(expected, errors), first):
+    if message not in line:
+        raise RuntimeError(f"Wrong diagnostic in run {run} ({line})")
+
 %extraargs: -r 0..9
 %exitcode: 1
-%contains: stderr
-Invalid slotted acoustic access configuration
-%contains: stderr
-Maximum acoustic frame exceeds its slot and guard
-%contains: stderr
-slotDuration is not representable at the simulation time resolution
-%contains: stderr
-Slotted acoustic access requires zero radio switching times
-%contains: stderr
-Slotted acoustic access requires the configured packet bitrate
 %contains: stdout
 Run statistics: total 10, errors 10

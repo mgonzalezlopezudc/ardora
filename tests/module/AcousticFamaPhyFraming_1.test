@@ -190,7 +190,7 @@ class AcousticFamaPhyFramingProbe : public cSimpleModule, public cListener
         cancelAndDelete(measureIdentity);
     }
 #else
-    void initialize() override { EV << "Acoustic FAMA radio framing feature disabled\n"; }
+    void initialize() override { EV << "#SKIPPED: Acoustic FAMA framing feature disabled\n"; }
 #endif
 };
 
@@ -276,11 +276,11 @@ seed-set = 0
 %extraargs: -r 0..8
 %contains: stdout
 Run statistics: total 9, successful 9
-%contains-regex: stdout
-Acoustic FAMA radio framing (verified|feature disabled)
-%contains-regex: stdout
-(Corrupted acoustic FAMA DATA carries no validated identity|Acoustic FAMA radio framing feature disabled)
-%contains-regex: stdout
-(Late interference suppresses split-part DATA delivery|Acoustic FAMA radio framing feature disabled)
-%contains-regex: stdout
-(Late interference leaves the candidate MAC identity interval clear|Acoustic FAMA radio framing feature disabled)
+%contains: stdout
+Acoustic FAMA radio framing verified
+%contains: stdout
+Corrupted acoustic FAMA DATA carries no validated identity
+%contains: stdout
+Late interference suppresses split-part DATA delivery
+%contains: stdout
+Late interference leaves the candidate MAC identity interval clear

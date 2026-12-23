@@ -84,6 +84,45 @@ output-scalar-file = "${case}.sca"
 *.recorder.outputFile = "${case=bytes,count,timer,nanoseconds,crash-before,crash-equal}.csv"
 *.scenarioManager.script = xmldoc(${lifecycle="no-lifecycle.xml","no-lifecycle.xml","no-lifecycle.xml","no-lifecycle.xml","crash-before.xml","crash-equal.xml" ! case})
 
+%postrun-command: python3 check_batches.py
+
+%file: check_batches.py
+import csv
+import struct
+from decimal import Decimal
+from pathlib import Path
+
+# Independent network-order encoding of each expected sample and batch.
+second = 10**9
+values = [10, 10.4, 11, 11, 10.5, 12]
+def record(sequence, time, items):
+    data = struct.pack(">BH", 1, len(items))
+    for index in items:
+        sample = struct.pack(">BBQd", 1, 1, index, values[index])
+        data += struct.pack(">QQH", index, (index + 1) * second, len(sample)) + sample
+    return (struct.pack(">BIQQH", 1, 42, sequence, time, len(data)) + data).hex()
+
+for case, batches in {
+    "bytes": [(6 * second, range(5)), (14 * second, [5])],
+    "count": [(2 * second, [0, 1])],
+    "timer": [(2 * second, [0])],
+    "nanoseconds": [(second + 1, [0])],
+    "crash-before": [],
+    "crash-equal": [],
+}.items():
+    with Path(case + ".csv").open() as stream:
+        events = [row for row in csv.DictReader(stream) if row["kind"] in ("sent", "received")]
+    if len(events) != 2 * len(batches):
+        raise RuntimeError(f"{case} wrong number of events")
+    for seq, (time, items) in enumerate(batches):
+        sent, received = events[2 * seq:2 * seq + 2]
+        expected = record(seq, time, items)
+        if (sent["kind"] != "sent" or received["kind"] != "received" or
+                sent["origin"] != "42" or Decimal(sent["timeSeconds"]) * second != time or
+                Decimal(received["timeSeconds"]) * second <= time or
+                sent["recordHex"] != expected or received["recordHex"] != expected):
+            raise RuntimeError(f"{case} wrong delivery for batch {seq}")
+
 %extraargs: -r 0..5
 %contains: bytes.sca
 scalar MarineObservationBatchFixture.sensor.app[0] generated 2

@@ -7,7 +7,9 @@ static reporting, with an additional Message 8 request in run 2.
 %extraargs: -r 0..2
 
 %includes:
+#include <algorithm>
 #include <optional>
+#include <set>
 
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisSocket.h"
@@ -115,12 +117,43 @@ class Observer : public inet::aistest::ObservationProbe
             throw cRuntimeError("Unexpected congestion signal");
         if (frames.empty() || frames.back().occupied < 0 || frames.back().transition.has_value())
             throw cRuntimeError("Expected one congestion transition following a frame occupancy observation");
+        if (simTime() != SimTime((frames.back().number + 1) * 60))
+            throw cRuntimeError("Congestion transition away from frame boundary");
         frames.back().transition = value;
     }
 
     void verify() const override
     {
         constexpr int slotsOnBothChannels = 2 * AIS_SLOTS_PER_FRAME;
+        // Reconstruct the union on each physical channel from decoded
+        // Message 20 blocks, including overlapping one-minute renewals.
+        using Slot = std::pair<int, int64_t>;
+        std::set<Slot> reserved;
+        std::set<Slot> received;
+        const auto bases = select("ship", false, 4, 4);
+        for (const auto& event : bases)
+            received.emplace(event.frequency, std::llround(event.frameStart.dbl() * 37.5));
+        for (const auto& event : select("ship", false, 20, 20)) {
+            const auto m = dynamicPtrCast<const AisDataLinkManagement>(event.report);
+            if (!m || m->getMmsi() != 1234500 || m->getReservationsArraySize() != 3 ||
+                std::none_of(bases.begin(), bases.end(), [&](const auto& base) {
+                    return base.time < event.time && base.report->getMmsi() == m->getMmsi();
+                }))
+                throw cRuntimeError("Missing position qualification or unexpected Message 20");
+            const auto slot = std::llround(event.frameStart.dbl() * 37.5);
+            received.emplace(event.frequency, slot);
+            for (int j = 0; j < 3; ++j) {
+                const auto& block = m->getReservations(j);
+                if (block.timeoutMinutes != 1 || block.increment != (j == 2 ? 5 : 125) ||
+                    block.slotCount != (j == 2 ? 3 : 1) || !block.offset || block.offset > block.increment)
+                    throw cRuntimeError("Unexpected reservation geometry");
+                for (auto start = slot + block.offset; start < slot + 2250; start += block.increment)
+                    for (int offset = 0; offset < block.slotCount; ++offset)
+                        reserved.emplace(event.frequency, start + offset);
+            }
+        }
+        if (frames.size() != size_t(simTime().dbl() / 60))
+            throw cRuntimeError("Missing completed frame observations");
         int busyStreak = 0, quietStreak = 0;
         std::vector<bool> transitions;
         std::vector<simtime_t> changes;
@@ -128,7 +161,18 @@ class Observer : public inet::aistest::ObservationProbe
             const auto& frame = frames[i];
             if ((i > 0 && frame.number != frames[i - 1].number + 1) || frame.occupied < 0 || frame.occupied > slotsOnBothChannels)
                 throw cRuntimeError("Missing or invalid frame observation at frame %lld", (long long)frame.number);
-            const auto free = slotsOnBothChannels - frame.occupied;
+            const auto inFrame = [i](const Slot& key) { return key.second / 2250 == int64_t(i); };
+            const auto lower = std::count_if(reserved.begin(), reserved.end(), inFrame);
+            const auto upper = lower + std::count_if(received.begin(), received.end(), [&](const Slot& key) {
+                return inFrame(key) && !reserved.count(key);
+            });
+            // Unreserved shore bursts may also count as occupied. Both
+            // bounds must imply the same decision at both thresholds.
+            if (frame.number != int64_t(i) || frame.occupied < lower || frame.occupied > upper ||
+                (lower <= 2250 && upper > 2250) || (lower <= 1575 && upper > 1575))
+                throw cRuntimeError("Frame %zu occupancy %lld outside unambiguous [%ld,%ld]", i,
+                    (long long)frame.occupied, (long)lower, (long)upper);
+            const auto free = slotsOnBothChannels - lower;
             busyStreak = free * 2 < slotsOnBothChannels ? busyStreak + 1 : 0;
             quietStreak = free * 100 >= 65 * slotsOnBothChannels ? quietStreak + 1 : 0;
             EV_INFO << "Completed frame " << frame.number << " free=" << free

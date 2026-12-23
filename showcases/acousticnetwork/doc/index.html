@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -563,40 +565,21 @@
         <article role="main" id="furo-main-content">
           <section id="acoustic-aloha-and-csma">
 <h1>Acoustic ALOHA and CSMA<a class="headerlink" href="#acoustic-aloha-and-csma" title="Link to this heading">¶</a></h1>
-<p>In an underwater acoustic channel, sound travels roughly five orders of magnitude
-more slowly than radio waves in air. That single physical constraint reshapes
-medium access control: even over a modest 150 m link, a packet’s propagation
-delay is no longer negligible compared to its transmission duration. In this
-showcase, two collocated underwater sensors transmit periodic UDP traffic to a
-shared receiver 150 m away under ALOHA and carrier sense multiple access (CSMA).
-Every paired run holds the geometry, ambient noise, transmit power, offer
-interval, and initial source phases identical so that any difference in delivery,
-delay, or energy cost stems purely from how each protocol coordinates access.</p>
+<p>Two sensors send a reading every five seconds. Together they need
+less than half the channel. How can the buoy miss <strong>all 36 readings</strong>?</p>
+<p>The clue is in the first two departures. If the sensors keep the same
+period, they keep meeting at the same point in each cycle. We will
+first predict one overlap, then change how the sensors decide when
+to send. Finally we will turn up the load until even a perfect schedule
+would run out of time.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/acousticnetwork-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">Csma</span></code>, run 0. The sensors initially alternate, then start together at
 7.190044 s and again at 8.654044 s. Compare the start times at the left.</p>
 <section id="draw-the-intervals-at-the-receiver">
 <h2>Draw the intervals at the receiver<a class="headerlink" href="#draw-the-intervals-at-the-receiver" title="Link to this heading">¶</a></h2>
-<p>ALOHA lets each source transmit immediately whenever a packet is ready, whereas
-CSMA first performs a local check for an idle channel. Regardless of how a
-transmitter decides to start, collisions are determined exclusively by what
-overlaps <strong>at the receiver</strong>. To predict whether two frames collide, shift each
-transmission interval forward by its acoustic propagation delay
-<span class="math notranslate nohighlight">\(\tau = d / c\)</span> before checking for overlap.</p>
-<p>A useful way to gauge the severity of propagation delay on any link is the
-normalized propagation-to-transmission ratio</p>
-<div class="math-wrapper docutils container">
-<div class="math notranslate nohighlight">
-\[\beta = \frac{\tau}{T_{\text{tx}}} = \frac{d}{c \, T_{\text{tx}}},\]</div>
-</div>
-<p>where <span class="math notranslate nohighlight">\(d\)</span> is the link range, c ≈ 1,500 m/s is the
-speed of sound in water, and <span class="math notranslate nohighlight">\(T_{\text{tx}}\)</span> is the frame duration. In
-terrestrial Wi-Fi, <span class="math notranslate nohighlight">\(\beta\)</span> is typically well below <span class="math notranslate nohighlight">\(10^{-3}\)</span>; here,
-with τ = 0.1 s and a 1 s frame, β = 0.1.</p>
-<p>For example, consider two 1 s transmissions starting at 0 s and 0.8 s. After
-100 ms of acoustic flight on both paths, the receiver observes them over
-0.1–1.1 s and 0.9–1.9 s, creating a 0.2 s overlap. Because both paths share the
-same travel time, both intervals shift equally; whether that overlap corrupts
-either packet depends on the receiver model and the relative received powers.</p>
+<p>Suppose each frame lasts one second. A starts at 0 s, B at 0.8 s.
+Both sensors are 150 m from the buoy. At 1,500 m/s the leading and
+trailing edges of each burst take 100 ms to reach it. Slide both bars
+to the right by 100 ms and look for the interval they share.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/overlap1.svg"><img alt="Each arrival is shifted 100 ms from its send. The sink hears both signals from 0.9 to 1.1 s." src="../../../_images/overlap1.svg" style="width: 756px;" />
 </a>
@@ -606,46 +589,35 @@ signals are currently being emitted and which have reached the sink,
 illustrating the 0.2 s arrival overlap calculated above.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Because the two sensors in this experiment are physically collocated, the
-inter-sender propagation delay <span class="math notranslate nohighlight">\(\tau_{12}\)</span> is effectively zero and each
-node hears the other almost instantaneously. Under these conditions, CSMA’s
-carrier check reliably detects an ongoing transmission in time for the second
-sender to defer. Separating the sensors by distance <span class="math notranslate nohighlight">\(d_{12}\)</span> would open a
-CSMA <strong>blind window</strong> of duration <span class="math notranslate nohighlight">\(\tau_{12} = d_{12} / c\)</span>, during which a
-second sender could still sense silence even though a competing signal is already
-in flight between them.</p>
-<p>Periodic traffic introduces an additional subtlety: two sources with the same
-period preserve their relative phase from cycle to cycle, so an unlucky pair of
-start times can repeat the exact same collision on every period. Pairing the
-initial phases across ALOHA and CSMA ensures a controlled comparison, whereas
-analytical formulas derived for independent memoryless (Poisson) arrivals would
-miss this phase-locked repetition.</p>
+<p>The buoy hears both signals from 0.9 to 1.1 s. Whether it can
+recover one depends on the relative powers and the receiver.
+With equal paths the travel time moves both bars equally. Try
+<a class="reference internal" href="../../../doc/src/users-guide/sharing.html"><span class="doc">moving the buoy</span></a> to see how
+unequal paths can change the overlap itself.</p>
 </section>
-<section id="the-two-source-experiment">
-<h2>The two-source experiment<a class="headerlink" href="#the-two-source-experiment" title="Link to this heading">¶</a></h2>
-<p>The <a class="reference external" href="../../../ned/ardora.examples.acousticnetwork.SharedChannel.html">SharedChannel</a> network consists of two UDP sources, a single sink, and
-one shared acoustic medium. Although the source icons are offset slightly in the
-NED display for visual clarity, both mobility modules place the sensors at the
-exact same physical coordinates, 150 m from the receiver. Equalizing both path
-lengths prevents either source from gaining an arrival-time or power advantage
-solely by being closer to the sink.</p>
+<section id="what-does-each-sensor-hear">
+<h2>What does each sensor hear?<a class="headerlink" href="#what-does-each-sensor-hear" title="Link to this heading">¶</a></h2>
+<p>This <a class="reference external" href="../../../ned/ardora.examples.acousticnetwork.SharedChannel.html">SharedChannel</a> experiment places both senders at the
+<strong>same coordinates</strong>, even though their icons are separated on
+screen. The path to the buoy is 150 m. The path between the senders
+is effectively zero. This gives carrier sensing an unusually good
+chance of working. Even here, two senders can finish listening and
+start at the same instant, as in the video.</p>
 <figure class="align-center" id="id2">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-acousticnetwork1.png"><img alt="Qtenv view of the SharedChannel network showing collocated sensorA and sensorB at upper left, sink at top center, radioMedium, and configurator." class="only-light" src="../../../_images/qtenv-acousticnetwork1.png" style="width: 90%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-acousticnetwork-dark1.png"><img alt="Qtenv view of the SharedChannel network showing collocated sensorA and sensorB at upper left, sink at top center, radioMedium, and configurator." class="only-dark" src="../../../_images/qtenv-acousticnetwork-dark1.png" style="width: 90%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Qtenv view of the <a class="reference external" href="../../../ned/ardora.examples.acousticnetwork.SharedChannel.html">SharedChannel</a> topology. <code class="docutils literal notranslate"><span class="pre">sensorA</span></code> and <code class="docutils literal notranslate"><span class="pre">sensorB</span></code>
-sit on the seabed 150 m from the surface buoy <code class="docutils literal notranslate"><span class="pre">sink</span></code>, sharing a single
-<code class="docutils literal notranslate"><span class="pre">radioMedium</span></code>.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Use the mobility coordinates for distances. This run keeps all
+three nodes at the same height and separates the sensors from
+the buoy along the x axis.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Each application generates a 72-byte payload, to which IP and UDP add 28 bytes.
-The ALOHA profile prepends a 23-byte MAC header, while the CSMA profile uses a
-17-byte header and a 4-byte frame check sequence; both share the same physical
-header and preamble. At 1,000 bit/s, that two-byte length difference amounts to
-only 16 ms—negligible compared to the behavioral difference in <em>when</em> a frame is
-permitted to start.</p>
+<p><strong>ALOHA</strong> sends as soon as the interface is free. <strong>Carrier sense
+multiple access (CSMA)</strong> first listens and can defer when it detects
+another transmission. Both carry the same 72-byte reading. Their
+framing differs slightly too.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config Aloha]</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Compare unslotted acoustic ALOHA at three offered traffic rates"</span>
 <span class="na">**.wlan[*].typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"AcousticInterface"</span>
@@ -657,99 +629,158 @@ permitted to start.</p>
 <span class="na">**.wlan[*].mac.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"MeasuredCsmaCaMac"</span>
 </pre></div>
 </div>
-<p>Tracing the first packet through the MAC queue highlights the trade-off between
-the two protocols. Under immediate ALOHA access, a newly arriving frame can
-collide with and destroy an ongoing reception at the sink. Under CSMA, the
-second source defers upon sensing a busy medium and contends again once the
-channel clears. Deferral trades queueing delay for a higher probability of
-clean reception, though the waiting application continues generating its next
-periodic observation on schedule regardless of backlog.</p>
-</section>
-<section id="inspecting-the-acoustic-udp-frames-in-qtenv">
-<h2>Inspecting the Acoustic UDP Frames in Qtenv<a class="headerlink" href="#inspecting-the-acoustic-udp-frames-in-qtenv" title="Link to this heading">¶</a></h2>
-<p>Run <code class="docutils literal notranslate"><span class="pre">Csma</span></code> in Qtenv until <code class="docutils literal notranslate"><span class="pre">14</span> <span class="pre">s</span></code> to observe a full sequence of acoustic
-UDP frames in flight alongside their protocol entries in the bottom packet log:</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">Csma</span></code> to 14 s in Qtenv. Find one packet name in the log
+and trace it to both listeners. How many readings did the buoy get?</p>
 <figure class="align-center" id="id3">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-acoustic-packet.png"><img alt="Live Qtenv capture of Csma at 14 s showing UdpBasicAppData-4 through UdpBasicAppData-6 from sensorA and sensorB propagating to sink and the peer sensor." class="only-light" src="../../../_images/qtenv-acoustic-packet.png" style="width: 92%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-acoustic-packet-dark.png"><img alt="Live Qtenv capture of Csma at 14 s showing UdpBasicAppData-4 through UdpBasicAppData-6 from sensorA and sensorB propagating to sink and the peer sensor." class="only-dark" src="../../../_images/qtenv-acoustic-packet-dark.png" style="width: 92%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Live Qtenv view of <code class="docutils literal notranslate"><span class="pre">Csma</span></code> at <code class="docutils literal notranslate"><span class="pre">14</span> <span class="pre">s</span></code>. The packet log displays multiple
-back-to-back frames (<code class="docutils literal notranslate"><span class="pre">UdpBasicAppData-4</span></code> through <code class="docutils literal notranslate"><span class="pre">UdpBasicAppData-6</span></code>,
-events <code class="docutils literal notranslate"><span class="pre">#128</span></code> to <code class="docutils literal notranslate"><span class="pre">#177</span></code>) from <code class="docutils literal notranslate"><span class="pre">sensorA</span></code> (<code class="docutils literal notranslate"><span class="pre">10.0.0.1</span></code>) and <code class="docutils literal notranslate"><span class="pre">sensorB</span></code>
-(<code class="docutils literal notranslate"><span class="pre">10.0.0.2</span></code>) addressed to <code class="docutils literal notranslate"><span class="pre">sink</span></code> (<code class="docutils literal notranslate"><span class="pre">10.0.0.3:5000</span></code>). Because
-<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> is a shared broadcast medium, each transmission
-generates two reception rows—one at <code class="docutils literal notranslate"><span class="pre">sink</span></code> and one overheard by the peer
-sensor, driving CSMA deferral.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+<p><span class="caption-text">The same broadcast medium carries a signal to the destination
+and to the other sensor. The peer can hear the channel become
+busy even though the packet is addressed to the sink. Count
+deliveries at the sink application.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Inspecting <code class="docutils literal notranslate"><span class="pre">UdpBasicAppData-0</span></code> in Qtenv’s packet inspector exposes the exact
-encapsulation stack that produces the 1.180 s acoustic airtime at 1,000 bit/s:
-a 12-byte physical header (plus 0.100 s preamble), the MAC header (23 B for
-ALOHA or 17 B + 4 B FCS for CSMA), a 20-byte <code class="docutils literal notranslate"><span class="pre">Ipv4Header</span></code>
-(<code class="docutils literal notranslate"><span class="pre">10.0.0.1</span> <span class="pre">-&gt;</span> <span class="pre">sink</span></code>), an 8-byte <code class="docutils literal notranslate"><span class="pre">UdpHeader</span></code>, and the 72-byte application
-payload.</p>
+<p>Inspect <code class="docutils literal notranslate"><span class="pre">UdpBasicAppData-0</span></code>. UDP and IPv4 add 8 and 20 bytes to
+the reading. The physical header adds 12 bytes. CSMA adds 17 header
+bytes and a 4-byte frame check sequence, bringing the total to 133
+bytes. At 1,000 bit/s plus a 100 ms preamble, that takes <strong>1.164 s</strong>.
+ALOHA adds 23 MAC bytes instead, for 135 bytes and <strong>1.180 s</strong>.</p>
+</section>
+<section id="solve-the-five-second-puzzle">
+<h2>Solve the five-second puzzle<a class="headerlink" href="#solve-the-five-second-puzzle" title="Link to this heading">¶</a></h2>
+<p>Look at run 10, the first repetition with a five-second period.
+Under ALOHA the first starts are 1.5721 and 2.7178 s. Their
+separation is only 1.1457 s. The last <strong>34 ms</strong> of the first frame
+meet the second. The separation stays the same for all 18 pairs.
+The sink records zero deliveries.</p>
+<p>Shortening both bursts to 1.164 s alone would still leave about
+18 ms of overlap. In the paired CSMA run the first starts move to
+1.6721 and 2.9361 s. A finishes at 2.8361 s, leaving 100 ms before
+B starts. The sink receives all 36 readings. To see the starts,
+run either configuration with <code class="docutils literal notranslate"><span class="pre">-r</span> <span class="pre">10</span> <span class="pre">--cmdenv-express-mode=false</span></code>
+and look for <code class="docutils literal notranslate"><span class="pre">Transmission</span> <span class="pre">started</span></code> in the log.</p>
 </section>
 <section id="estimate-saturation-before-running">
 <h2>Estimate saturation before running<a class="headerlink" href="#estimate-saturation-before-running" title="Link to this heading">¶</a></h2>
-<p>Before running a single simulation, a quick channel-utilization budget reveals
-where the network must saturate. Including the physical header and preamble, one
-ALOHA frame occupies <span class="math notranslate nohighlight">\(T_{\text{tx}} = 1.18\text{ s}\)</span> of airtime. With two
-sources each offering one packet every <span class="math notranslate nohighlight">\(T\)</span> seconds, the normalized offered
-channel load is</p>
+<p>With two sources each sending once every <span class="math notranslate nohighlight">\(T\)</span> seconds,
+the fraction of channel time they would need without any sharing
+overhead is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[G = \frac{2 \, T_{\text{tx}}}{T} = \frac{2 \times 1.18\text{ s}}{T}.\]</div>
+\[G = \frac{2 \, T_{\text{tx}}}{T}.\]</div>
 </div>
-<p>At T = 5 s, G = 0.472, leaving ample slack for
-contention-free scheduling. At T = 2 s, however,
-G = 1.18 &gt; 1: even an oracle schedule cannot sustain that offered rate
-indefinitely on a single channel at this frame duration. CSMA can eliminate
-avoidable overlap, but it cannot manufacture extra channel time.</p>
-<p>Each source draws its first send time uniformly between 1 and 3 s from its own
-dedicated random stream, ensuring that extra random draws inside CSMA’s backoff
-logic never perturb the application arrival process. Each of the three offer
-intervals is repeated ten times per MAC profile. Traffic generation stops at
-90 s while the simulation continues until 120 s, providing a 30 s drain window
-so that queued frames can finish transmitting; stopping measurement the instant
-generation ends would underestimate delivery for any protocol that buffers
-packets.</p>
-<p>Evaluate the results in order: start with the delivery fraction to see how much
-of the offered workload reaches the sink, and then examine end-to-end delay and
-energy per delivered byte. Whenever a run achieves zero deliveries, the
-denominator of energy per delivered byte is zero—keep that outage visible in the
-delivery plot even though delay and energy per byte cannot be averaged for that
-run.</p>
+<p>At five seconds ALOHA needs 47.2% of the time. Coordination could
+fit both frames. At two seconds it needs 118%. Even the shorter
+CSMA frames need 116.4%. A schedule that serves one frame at a time
+cannot keep up indefinitely.</p>
 </section>
-<section id="running-the-showcase">
-<h2>Running the Showcase<a class="headerlink" href="#running-the-showcase" title="Link to this heading">¶</a></h2>
-<p>Run from
-<code class="docutils literal notranslate"><span class="pre">showcases/acousticnetwork</span></code>. The analysis script requires Matplotlib and
-SciPy.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--debug<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Aloha<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>..29
-ardora<span class="w"> </span>--debug<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>Csma<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>..29
-python3<span class="w"> </span>analyze.py<span class="w"> </span>results<span class="w"> </span>--output<span class="w"> </span>analysis
+<section id="run-all-three-loads">
+<h2>Run all three loads<a class="headerlink" href="#run-all-three-loads" title="Link to this heading">¶</a></h2>
+<p>From <code class="docutils literal notranslate"><span class="pre">showcases/acousticnetwork</span></code>, use a fresh directory. The
+analysis needs Matplotlib and SciPy.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">runs</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>Aloha<span class="w"> </span>Csma<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>..29<span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="k">done</span>
+python3<span class="w"> </span>analyze.py<span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">"</span><span class="w"> </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/analysis"</span>
 </pre></div>
 </div>
+<p>Each source draws a start between 1 and 3 s on its own random
+stream. This lets you pair the same application starts across
+protocols. Within each period, repeat with ten different pairs.
+Check the first pair at each load before reading the averages.</p>
+<div class="table-wrapper docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Reports received by the buoy in the first repetition</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Run</p></th>
+<th class="head"><p>Period</p></th>
+<th class="head"><p>Offered</p></th>
+<th class="head"><p>ALOHA</p></th>
+<th class="head"><p>CSMA</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>2 s</p></td>
+<td><p>90</p></td>
+<td><p>0</p></td>
+<td><p>62</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>5 s</p></td>
+<td><p>36</p></td>
+<td><p>0</p></td>
+<td><p>36</p></td>
+</tr>
+<tr class="row-even"><td><p>20</p></td>
+<td><p>10 s</p></td>
+<td><p>18</p></td>
+<td><p>18</p></td>
+<td><p>18</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Generation stops at 90 s. The simulation continues to 120 s so
+queued packets have another 30 s to drain. Some successful deliveries
+can therefore come after the sources fall silent.</p>
 </section>
-<section id="results">
-<h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
-<figure class="align-center" id="id4">
+<section id="does-the-first-pair-represent-the-other-nine">
+<h2>Does the first pair represent the other nine?<a class="headerlink" href="#does-the-first-pair-represent-the-other-nine" title="Link to this heading">¶</a></h2>
+<figure class="align-center" id="id5">
 <a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/csma-delivery.svg"><img alt="CSMA delivers a larger share of packets at all three offer intervals." class="ardora-svg-light-surface" src="../../../_images/csma-delivery.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Means and 95% Student-t confidence intervals across ten runs per setting. The
 two widest intervals extend below zero because the symmetric Student-t
-formula does not clamp bounds to the [0, 1] range of a ratio.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+formula does not clamp bounds to the [0, 1] range of a ratio.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>At the 5 s offer interval, the mean delivery ratio is 0.30 for ALOHA and 1.00
-for CSMA across ten runs per MAC. Under overload at the 2 s interval, mean
-delivery falls to approximately 0.004 for ALOHA while CSMA still delivers 0.682
-of the offered packets. The summary reports 95% Student-t intervals across runs,
-with delay and energy per delivered byte left undefined in runs that record no
-deliveries.</p>
+<p>At the five-second period ALOHA delivers 30% on average.
+Run 10 alone would have given a very different impression. CSMA
+delivers every report at that period. At two seconds even CSMA
+delivers only about 68%, against about 0.4% for ALOHA.</p>
+</section>
+<section id="why-did-twice-as-much-idle-time-fail-to-help">
+<h2>Why did twice as much idle time fail to help?<a class="headerlink" href="#why-did-twice-as-much-idle-time-fail-to-help" title="Link to this heading">¶</a></h2>
+<p>Read the ten-second result again. Halving the offered rate leaves
+ALOHA at the same <strong>30%</strong>. To find out why, plot the first send
+time of A against the first send time of B. Each pair fixes the
+timing for a whole run.</p>
+<figure class="align-default" id="id6">
+<a class="reference internal image-reference" href="../../../_images/start-times.svg"><img alt="Each period has three pairs in the clear corners and seven pairs in the central band of repeated overlap. Run 10 falls just inside that band." src="../../../_images/start-times.svg" style="width: 526px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Each mark comes from the first two application packetSent events
+of one run. Along the dashed diagonal the two sensors start
+together. Only the two corners allow a full 1.180 s between them.
+Two runs in the right panel have nearly identical starts.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>Both start times are still drawn from 1 to 3 s. Even at the shorter
+period, the next pair cannot catch up with the current one. Adding
+another five seconds simply repeats the same arrangement less often.
+The two samples happen to put three pairs each in the clear corners.</p>
+<p><strong>Predict a much larger experiment.</strong> Independent uniform starts
+make equal areas of this square equally likely. The square has side
+2 s. Each clear triangle has two short sides of length
+<span class="math notranslate nohighlight">\(2-1.18=0.82\)</span> s. Their combined area as a fraction of the
+square is <span class="math notranslate nohighlight">\((0.82/2)^2 \approx 0.168\)</span>. With these equal paths
+and loss of every overlapping pair, expect about <strong>17%</strong> of runs to
+deliver everything. Ten trials give a rough estimate. The two-second
+case needs a different calculation because the next cycle can intrude.</p>
+<p>Try spreading the initial starts over a <em>whole</em> period. That changes
+the area in which pairs can fall. Adding independent timing jitter
+to every report would also break the repetition.</p>
+<p>Keep every zero in the delivery average. In a run with no deliveries
+there is no delay sample and no way to divide energy by delivered
+bytes. Report how many runs contribute to each mean. Then
+<a class="reference internal" href="../../underwater/scheduling/doc/index.html"><span class="doc">separate the sensors</span></a>
+and see when listening can still help.</p>
 <p>For the complete set of measurements and analysis details, see the
 <a class="reference download internal" download="" href="../../../_downloads/abc887a07dc18548f9f29511d3c94a20/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a>.</p>
 </section>
@@ -815,11 +846,12 @@ deliveries.</p>
             <ul>
 <li><a class="reference internal" href="#">Acoustic ALOHA and CSMA</a><ul>
 <li><a class="reference internal" href="#draw-the-intervals-at-the-receiver">Draw the intervals at the receiver</a></li>
-<li><a class="reference internal" href="#the-two-source-experiment">The two-source experiment</a></li>
-<li><a class="reference internal" href="#inspecting-the-acoustic-udp-frames-in-qtenv">Inspecting the Acoustic UDP Frames in Qtenv</a></li>
+<li><a class="reference internal" href="#what-does-each-sensor-hear">What does each sensor hear?</a></li>
+<li><a class="reference internal" href="#solve-the-five-second-puzzle">Solve the five-second puzzle</a></li>
 <li><a class="reference internal" href="#estimate-saturation-before-running">Estimate saturation before running</a></li>
-<li><a class="reference internal" href="#running-the-showcase">Running the Showcase</a></li>
-<li><a class="reference internal" href="#results">Results</a></li>
+<li><a class="reference internal" href="#run-all-three-loads">Run all three loads</a></li>
+<li><a class="reference internal" href="#does-the-first-pair-represent-the-other-nine">Does the first pair represent the other nine?</a></li>
+<li><a class="reference internal" href="#why-did-twice-as-much-idle-time-fail-to-help">Why did twice as much idle time fail to help?</a></li>
 </ul>
 </li>
 </ul>

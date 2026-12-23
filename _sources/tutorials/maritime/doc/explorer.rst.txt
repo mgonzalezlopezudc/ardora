@@ -130,6 +130,11 @@ the widest supported band is 2 kHz. No other transmitter is active.
 The signal-to-noise ratio alone cannot tell you whether a modem will
 decode the frame.
 
+**Try a different carrier.** Compare 12 and 25 kHz at 1 km,
+then again at 2 km. Keep the other controls at their defaults.
+Which setting gives more SNR? See :ref:`why the answer changes
+with distance <ug:acoustic:carrier>`.
+
 **Trying the settings in Step 1.** Make a copy of the tutorial INI
 in the same directory. Remove the fixed ``backgroundNoise.power``
 line from ``[General]`` and insert the generated settings under
@@ -458,6 +463,10 @@ Start with 100 bytes at 10 kbit/s. The bits occupy 80 ms, excluding
 any separate preamble. A signal travelling 150 m takes 100 ms. A
 sender can finish this entire burst before a peer hears its first bit.
 
+Move the receiver in the :doc:`two-sensor timeline
+</doc/src/users-guide/sharing>`. Find a case in which transmitters
+take turns yet the receiver hears both signals at once.
+
 For unslotted ALOHA, another equal-length burst can overlap yours
 if it starts up to one frame time before or after yours at the
 receiver. With independent Poisson starts and an average of :math:`G`
@@ -512,7 +521,7 @@ Five assigned pilots do not imply five simultaneous senders.
        </div>
        <div class="mpe-results">
          <div class="mpe-card">
-           <div class="mpe-card-label">Frame airtime (T_tx)</div>
+           <div class="mpe-card-label">Time to send the bits (no preamble)</div>
            <div class="mpe-card-value" id="mac-out-tx">—</div>
          </div>
          <div class="mpe-card">

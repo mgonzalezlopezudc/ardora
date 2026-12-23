@@ -67,7 +67,7 @@ interface, matching the point-to-point topology:
    *.radioMedium.backgroundNoise.power = -100dBm
 
 Why does a 72-byte payload take more than a second to send at
-1,000 bit/s? The modem also sends 8 bytes of UDP header, 20 of IPv4,
+1,000 bit/s in run 0? The modem sends 8 bytes of UDP header, 20 of IPv4,
 23 of acoustic MAC and 12 of physical header. That adds **63 bytes**
 to every packet in this example.
 
@@ -76,6 +76,11 @@ takes 1.080 s. The preamble takes another 0.100 s, bringing the total
 to **1.180 s**. If you reduce the bit rate or increase the payload,
 check that ``mediumLimitCache.maxTransmissionDuration`` still covers
 the longest frame.
+
+Run 1 uses 21 bytes for the MAC header and frame check sequence
+together. Two fewer bytes save 16 ms. Listening before transmitting
+can cost much more than that. Measure how long a packet waits to
+start separately from its time on the channel.
 
 What does a second packet cost?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -216,6 +221,46 @@ why the mean can improve while the weakest slice gets worse.
    can increase absorption even where ambient noise falls on the right.
    Read the two plots together before choosing a carrier. The full
    curves illustrate the equations beyond the explorer's selectable band.
+
+.. _ug:acoustic:carrier:
+
+Should you move to a quieter band?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A designer offers two equally powerful modems, one at 12 kHz and
+one at 25 kHz. Which gives more signal above the noise? Set both
+to 10 W in the :ref:`acoustic calculator <maritime-explorer-acoustic>`.
+Keep its 4 kHz bandwidth, wind speed of 5 m/s, shipping activity
+of 0.5 and spreading factor of 1.5.
+
+* **Listen with both modems.** The 12 kHz band contains −71.12 dBm of
+  noise. The 25 kHz band contains −77.27 dBm. At equal received power,
+  25 kHz would give you **6.15 dB more** signal-to-noise ratio (SNR).
+* **Now send the same power.** The 12 kHz carrier loses 1.645 dB/km to
+  absorption. The 25 kHz carrier loses 6.105 dB/km. Every kilometre
+  costs the higher carrier an **extra 4.46 dB**. Both signals suffer
+  the same spreading loss at the same distance, so it cancels when
+  you take their difference.
+
+.. figure:: maritime/carrier-choice.svg
+   :width: 690px
+   :alt: At one kilometre the SNR at 25 kHz is 1.70 dB higher. The two bands tie at 1.38 km. At two kilometres the SNR at 12 kHz is 2.76 dB higher.
+
+   Read the vertical axis as SNR at 25 kHz minus SNR at 12 kHz.
+   Crossing zero means the receivers have equal SNR. Both can still
+   hear a strong signal there.
+
+Divide 6.15 dB by 4.46 dB/km. About **1.38 km** beyond the 1 m
+reference, absorption has used up the entire advantage. Try both
+carriers at 1 km and 2 km. At the shorter range you should see
+66.2 dB at 25 kHz and 64.5 dB at 12 kHz. At the longer range the
+order reverses.
+
+This calculation uses absorption at the centre of each band and
+integrates noise across it. Changing wind, bandwidth, transducer
+response or available transmit power can move the crossing. An
+SNR comparison alone says nothing about which modem can carry
+more bits per second.
 
 Which channel model fits your experiment?
 -----------------------------------------
@@ -484,6 +529,6 @@ or run the :doc:`AUV Data-Mule Swarm showcase </showcases/maritimeswarm/doc/inde
    an optical beam. The Doppler penalty approximates a power loss.
    It does not resample a waveform.
 
-Continue with :doc:`ch-underwater` for underwater mobility, multi-node channel
-access, and routing, or jump to :doc:`ch-janus` for the standardized NATO JANUS
-signaling service.
+You can now predict how long one transmission occupies the modem
+and how long its last bit travels. Add a second sender in
+:doc:`sharing`. Can its frame arrive first even if it leaves later?

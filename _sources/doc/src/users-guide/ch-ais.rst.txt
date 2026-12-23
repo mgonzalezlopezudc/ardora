@@ -395,30 +395,17 @@ observed positions and its constant-velocity predictions.
 Antenna mast offsets and over-water propagation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-If a ship's VHF mast is offset from its navigation reference point (or mounted
-at a specific height above sea level), configure the radio port's
-``mobilityModule`` to point to the antenna module's mobility provider. All
-three radio chains then inherit the mast geometry for propagation calculations,
-while the transponder continues encoding vessel position and motion from its
-navigation mobility module.
+Where is the ship? There are two useful answers. A position report
+refers to the navigation fix. The radio signal leaves the antenna.
+The two can be several metres apart, especially in height. Moving
+the mast should change the path to shore while leaving the reported
+fix alone.
 
-Why should antenna height affect a short link across open water?
-The direct wave and the wave reflected by the sea arrive with different
-phases. In a **two-ray model** the receiver adds their complex fields
-before computing power. Two equal fields in phase give four times the
-power of one. In opposite phase they cancel. Real reflected amplitudes
-and phases depend on the surface and angle of incidence.
-
-A flat-sea model isolates that interference. Over longer distances,
-Earth curvature can put the other antenna below the horizon. For a
-spherical Earth of radius :math:`R`, draw a tangent from an antenna at
-height :math:`h`. Pythagoras gives the distance to the tangent point,
-:math:`\sqrt{(R+h)^2-R^2} \approx \sqrt{2Rh}`. Add the distances
-for both antennas. With heights of 5 m and 20 m and a radius of
-6,371 km, the geometric horizon is about 8 + 16 = **24 km**.
-This estimate ignores atmospheric refraction and diffraction. Use the
-smooth-Earth diffraction model to investigate reception beyond the
-geometric horizon. A line on the chart alone cannot predict decoding.
+Set the radio port's ``mobilityModule`` to the mobility provider for
+the mast. All three radio chains then use that geometry. Keep the
+navigation mobility module as the source for position and motion
+in the report. Try the :doc:`height calculation <horizon>` with
+each height and compare the two predictions.
 
 Measure what a station actually knows
 -------------------------------------

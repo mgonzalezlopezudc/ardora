@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -682,6 +684,10 @@ between 1 and 50 kHz. For example, at a centre frequency of 2 kHz
 the widest supported band is 2 kHz. No other transmitter is active.
 The signal-to-noise ratio alone cannot tell you whether a modem will
 decode the frame.</p>
+<p><strong>Try a different carrier.</strong> Compare 12 and 25 kHz at 1 km,
+then again at 2 km. Keep the other controls at their defaults.
+Which setting gives more SNR? See <a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html#ug-acoustic-carrier"><span class="std std-ref">why the answer changes
+with distance</span></a>.</p>
 <p><strong>Trying the settings in Step 1.</strong> Make a copy of the tutorial INI
 in the same directory. Remove the fixed <code class="docutils literal notranslate"><span class="pre">backgroundNoise.power</span></code>
 line from <code class="docutils literal notranslate"><span class="pre">[General]</span></code> and insert the generated settings under
@@ -976,6 +982,8 @@ The receiving application can accept fewer records.</p>
 <p>Start with 100 bytes at 10 kbit/s. The bits occupy 80 ms, excluding
 any separate preamble. A signal travelling 150 m takes 100 ms. A
 sender can finish this entire burst before a peer hears its first bit.</p>
+<p>Move the receiver in the <a class="reference internal" href="../../../doc/src/users-guide/sharing.html"><span class="doc">two-sensor timeline</span></a>. Find a case in which transmitters
+take turns yet the receiver hears both signals at once.</p>
 <p>For unslotted ALOHA, another equal-length burst can overlap yours
 if it starts up to one frame time before or after yours at the
 receiver. With independent Poisson starts and an average of <span class="math notranslate nohighlight">\(G\)</span>
@@ -1026,7 +1034,7 @@ Five assigned pilots do not imply five simultaneous senders.</p>
   </div>
   <div class="mpe-results">
     <div class="mpe-card">
-      <div class="mpe-card-label">Frame airtime (T_tx)</div>
+      <div class="mpe-card-label">Time to send the bits (no preamble)</div>
       <div class="mpe-card-value" id="mac-out-tx">—</div>
     </div>
     <div class="mpe-card">

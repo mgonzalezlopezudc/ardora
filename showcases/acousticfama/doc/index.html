@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -563,14 +565,14 @@
         <article role="main" id="furo-main-content">
           <section id="acoustic-aloha-and-slotted-fama">
 <h1>Acoustic ALOHA and Slotted FAMA<a class="headerlink" href="#acoustic-aloha-and-slotted-fama" title="Link to this heading">¶</a></h1>
-<p>When underwater nodes are too far apart for simple carrier sensing to prevent
-hidden-terminal collisions, reserving the channel with a short control handshake
-can protect long data frames from being corrupted mid-flight. This showcase
-compares uncoordinated ALOHA against Slotted Floor Acquisition Multiple Access
-(Slotted FAMA) in a three-node topology where two stationary sensors report UDP
-observations to a central sink. The experiment sweeps two offer intervals and
-two link ranges across three paired relative source phases, and concludes with a
-short-range comparison that adds synchronized binary tone access.</p>
+<p>A sensor has a long reading to send. Another sensor across the buoy
+has the same idea. Each can hear the buoy, but neither can hear a new
+transmission from the other straight away. Would it help to ask the
+buoy for a turn?</p>
+<p>In Slotted Floor Acquisition Multiple Access (Slotted FAMA), the
+sensors risk a short request before committing to a long transmission.
+Compare that bargain with sending immediately under ALOHA. Count how
+many readings arrive and ask whether they are still useful.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/acousticfama-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">Fama</span></code>, run 0. Follow the request, clearance, data and acknowledgment for
 each sensor. The animation selects two completed exchanges and skips
 intervening attempts.</p>
@@ -604,18 +606,19 @@ request, clearance, data and acknowledgment in order. A <strong>broadcast</stron
 in the <a class="reference internal" href="../../maritimecapstone/doc/index.html"><span class="doc">capstone</span></a> uses
 a different rule. With no single addressee to grant the floor, the
 broadcast can go straight into a contention slot.</p>
-<p><strong>What happens to the next observation?</strong> With two sensors each generating a
-packet every 2 s, the aggregate offered rate is λ = 1 packet/s.
-Whenever the mean time <span class="math notranslate nohighlight">\(T_{\text{service}}\)</span> required to complete a
-reservation-plus-data exchange exceeds 1/λ = 1 s, the
-channel operates above its sustainable service rate and queues steadily grow.
-The sink can still receive a high fraction of packets—especially if the
-simulation includes a post-generation drain period—but only at the cost of
-substantial queueing delay.</p>
-<p>Consequently, always read delivery and delay panels together. A packet saved
-from collision by reservation may sit in a queue for tens of seconds, whereas a
-packet lost under ALOHA contributes nothing to a mean delay computed strictly
-over delivered records.</p>
+</section>
+<section id="where-does-the-next-reading-go">
+<h2>Where does the next reading go?<a class="headerlink" href="#where-does-the-next-reading-go" title="Link to this heading">¶</a></h2>
+<p>Two sensors taking one reading each every two seconds offer one
+packet per second between them. To keep up, the sink must finish
+one successful exchange per second on average. Count the boundaries
+used for the request, reply, data and acknowledgment in the video.
+How many other readings can become ready during that time?</p>
+<p>When service falls behind, readings wait in a queue. A finite queue
+can fill and drop them. If you let the simulation continue after
+sampling stops, the sink has time to catch up. That can raise delivery
+even while the readings arrive tens of seconds late. A lost ALOHA
+packet never enters the delay average. Read the two plots together.</p>
 </section>
 <section id="setting-up-a-fair-comparison">
 <h2>Setting up a fair comparison<a class="headerlink" href="#setting-up-a-fair-comparison" title="Link to this heading">¶</a></h2>
@@ -822,6 +825,7 @@ configured electrical power profiles and an ideal synchronized clock.</p>
             <ul>
 <li><a class="reference internal" href="#">Acoustic ALOHA and Slotted FAMA</a><ul>
 <li><a class="reference internal" href="#how-a-reservation-buys-a-quiet-interval">How a reservation buys a quiet interval</a></li>
+<li><a class="reference internal" href="#where-does-the-next-reading-go">Where does the next reading go?</a></li>
 <li><a class="reference internal" href="#setting-up-a-fair-comparison">Setting up a fair comparison</a></li>
 <li><a class="reference internal" href="#what-happens-after-a-failed-request">What happens after a failed request?</a></li>
 <li><a class="reference internal" href="#inspecting-slotted-fama-control-messages-in-qtenv">Inspecting Slotted FAMA Control Messages in Qtenv</a></li>

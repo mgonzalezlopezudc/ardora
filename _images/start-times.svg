@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="414" viewBox="0 0 740 414" font-family="Lato, sans-serif" font-size="16" fill="#103550" text-anchor="middle">
+  <title>Which pairs of start times keep two periodic sources apart?</title>
+  <desc>Each panel shows ten first application send times from ALOHA packetSent vectors. In each, three pairs differ by at least 1.18 seconds. The line through the middle represents simultaneous departures.</desc>
+  <rect width="740" height="414" rx="14" fill="#f3f8fb"/>
+  <text transform="translate(24 176) rotate(-90)" font-weight="bold">B’s first start (s)</text>
+  <g transform="translate(82 48)">
+    <text x="128" y="-17" font-size="19" font-weight="bold">5 s period · runs 10–19</text>
+    <rect width="256" height="256" fill="#f8e3d5" stroke="#516c80"/>
+    <path d="M0 104.96V0H104.96Z M151.04 256H256V151.04Z" fill="#b9e8dd" stroke="#076960" stroke-width="1.5"/>
+    <path d="M0 256L256 0" fill="none" stroke="#915136" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <path d="M0 128H256M128 0V256" fill="none" stroke="#12334c" stroke-opacity=".23"/>
+    <text x="128" y="311" font-weight="bold">A’s first start (s)</text>
+    <text x="0" y="279">1</text><text x="-18" y="261">1</text>
+    <text x="128" y="279">2</text><text x="-18" y="133">2</text>
+    <text x="256" y="279">3</text><text x="-18" y="5">3</text>
+    <g transform="translate(73.23 36.12)"><title>Run 10, A at 1.5721 s, B at 2.7178 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(9.87 138.74)"><title>Run 11, A at 1.0771 s, B at 1.9161 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(241.79 157.50)"><title>Run 12, A at 2.8890 s, B at 1.7695 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(104.37 191.76)"><title>Run 13, A at 1.8154 s, B at 1.5018 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(29.45 42.28)"><title>Run 14, A at 1.2301 s, B at 2.6697 s, 36 delivered</title><circle r="6" fill="#005952" stroke="white"/></g>
+    <g transform="translate(200.66 226.95)"><title>Run 15, A at 2.5677 s, B at 1.2270 s, 36 delivered</title><circle r="6" fill="#005952" stroke="white"/></g>
+    <g transform="translate(77.05 129.38)"><title>Run 16, A at 1.6019 s, B at 1.9892 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(210.72 39.25)"><title>Run 17, A at 2.6462 s, B at 2.6933 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(23.84 4.05)"><title>Run 18, A at 1.1862 s, B at 2.9684 s, 36 delivered</title><circle r="6" fill="#005952" stroke="white"/></g>
+    <g transform="translate(93.47 19.45)"><title>Run 19, A at 1.7302 s, B at 2.8481 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <path d="M77 40l23 13h8" stroke="#103550" stroke-width="1.6" fill="none"/><text x="113" y="59" text-anchor="start" font-weight="bold">Run 10</text>
+  </g>
+  <g transform="translate(434 48)">
+    <text x="128" y="-17" font-size="19" font-weight="bold">10 s period · runs 20–29</text>
+    <rect width="256" height="256" fill="#f8e3d5" stroke="#516c80"/>
+    <path d="M0 104.96V0H104.96Z M151.04 256H256V151.04Z" fill="#b9e8dd" stroke="#076960" stroke-width="1.5"/>
+    <path d="M0 256L256 0" fill="none" stroke="#915136" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <path d="M0 128H256M128 0V256" fill="none" stroke="#12334c" stroke-opacity=".23"/>
+    <text x="128" y="311" font-weight="bold">A’s first start (s)</text>
+    <text x="0" y="279">1</text><text x="-18" y="261">1</text>
+    <text x="128" y="279">2</text><text x="-18" y="133">2</text>
+    <text x="256" y="279">3</text><text x="-18" y="5">3</text>
+    <g transform="translate(211.06 247.36)"><title>Run 20, A at 2.6489 s, B at 1.0675 s, 18 delivered</title><circle r="6" fill="#005952" stroke="white"/></g>
+    <g transform="translate(97.05 200.03)"><title>Run 21, A at 1.7582 s, B at 1.4373 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(139.74 189.60)"><title>Run 22, A at 2.0917 s, B at 1.5187 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(237.44 208.49)"><title>Run 23, A at 2.8550 s, B at 1.3712 s, 18 delivered</title><circle r="6" fill="#005952" stroke="white"/></g>
+    <g transform="translate(164.53 204.24)"><title>Run 24, A at 2.2854 s, B at 1.4044 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(79.57 20.71)"><title>Run 25, A at 1.6217 s, B at 2.8382 s, 18 delivered</title><circle r="6" fill="#005952" stroke="white"/></g>
+    <g transform="translate(128.17 122.39)"><title>Run 26, A at 2.0013 s, B at 2.0438 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(70.46 190.20)"><title>Run 27, A at 1.5505 s, B at 1.5141 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(158.82 204.13)"><title>Run 28, A at 2.2407 s, B at 1.4052 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+    <g transform="translate(165.77 128.08)"><title>Run 29, A at 2.2951 s, B at 1.9994 s, 0 delivered</title><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/></g>
+  </g>
+  <path d="M603 260l20 18h10" stroke="#103550" stroke-width="1.6" fill="none"/>
+  <text x="638" y="284" text-anchor="start" font-weight="bold">2 runs</text>
+  <circle cx="158" cy="388" r="6" fill="#005952"/>
+  <text x="174" y="394" text-anchor="start">Every report arrived</text>
+  <path d="M409 383l10 10M409 393l10 -10" stroke="#953500" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="430" y="394" text-anchor="start">No reports arrived</text>
+</svg>

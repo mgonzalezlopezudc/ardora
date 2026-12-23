@@ -20,9 +20,8 @@ the number of transmissions needed for the same three readings.
    is exaggerated for clarity). Frame counts include the original source
    transmissions.
 
-What happens when a relay must estimate its own depth from live acoustic
-measurements rather than a static configuration? Compare these configured
-positions with :doc:`live acoustic ranging <../../underwaterranging/doc/index>`.
+A packet count can tell you that B stayed silent. To discover why,
+look at what B heard and when it decided to wait.
 
 .. video:: underwaterrouting-packets.mp4
    :width: 100%
@@ -34,48 +33,54 @@ gap between arrows includes the relay’s forwarding delay.
 Which relay should spend airtime?
 ---------------------------------
 
-Consider a single observation in the dense two-relay layout. Flooding with
-duplicate detection allows each relay to forward a given sequence number once,
-producing one source frame plus two relay frames—three frames per observation,
-or nine frames across three observations. Eliminating one redundant relay per
-observation cuts total transmissions from nine to six, provided the surviving
-relay can still reach the sink.
+**Flooding** lets each relay repeat a reading once. The source and
+two relays make three transmissions per reading. If one relay can
+reach the sink alone, silencing the other saves a third of that
+airtime. Which relay should wait?
 
-**DBR coordinates relays through vertical depth progress.** Upon receiving a
-packet advertising the previous sender's depth :math:`d_{\text{prev}}`, a
-candidate relay at depth :math:`d_{\text{self}}` computes its upward progress
+**Depth-based routing** favours a relay that can carry the packet
+farther up. Depth increases downwards. To measure progress, subtract
+the candidate's depth from the previous sender's depth.
 
 .. math::
 
    \Delta d = d_{\text{prev}} - d_{\text{self}}.
 
-Only candidates with positive progress (Δd > 0) are eligible to
-forward, and each schedules a holding time :math:`T_{\text{hold}}(\Delta d)`
-that decreases monotonically with :math:`\Delta d`. Here, a relay at 100 m
-hearing a sender at 200 m achieves Δd = 100 m, whereas a
-relay estimating its depth as 130 m sees only Δd = 70 m and
-therefore waits longer. That extra hold gives the shallower candidate time to
-transmit first; if the deeper relay overhears that forwarded copy before its own
-timer expires, it cancels its scheduled transmission.
+From 200 m depth, A at 100 m makes 100 m of progress. B at 130 m
+makes 70 m. Both make positive progress and both start a timer.
+A gets the shorter wait. B can cancel if it hears A's forwarded
+copy in time. Later we will check that last condition in the log.
 
-**VBF constrains relays to a virtual routing pipe.** Imagine stretching a
-straight line from the source :math:`\mathbf{p}_{\text{src}}` to the target
-:math:`\mathbf{p}_{\text{dst}}` along unit vector
-:math:`\hat{\mathbf{v}} = (\mathbf{p}_{\text{dst}} - \mathbf{p}_{\text{src}}) / \|\mathbf{p}_{\text{dst}} - \mathbf{p}_{\text{src}}\|`.
-A relay at estimated position :math:`\hat{\mathbf{p}}` belongs to a virtual
-cylinder of radius :math:`W` only if its perpendicular offset from the routing
-axis satisfies
+**Vector-based forwarding** uses the direction to the destination.
+Draw a line from the source to the target, then draw a cylinder of
+radius :math:`W` around it. This imaginary cylinder is called the
+routing pipe. Here the line points straight up, so you only need
+the relay's horizontal distance from it.
+
+.. figure:: figures/pipe.svg
+   :width: 720px
+   :alt: The source and sink lie at x equals zero. The only radio is 20 metres off the axis. An estimated offset of 25 metres still passes the pipe test, but 25.001 metres fails.
+
+   The left panel shows the sparse layout with only relay A.
+   Horizontal distances are exaggerated. In the right panel the
+   radio stays put. Each row gives the forwarding
+   application a different estimate of the very same position.
+   The final millimetre is enlarged to show the decision.
+
+A is 20 m from the axis, inside the 25 m pipe. In the dense layout
+B also lies 20 m from the axis, on the other side. Both qualify on
+distance. A relay can still fail other tests, including hop range.
+
+**What if the pipe tilts?** Measure perpendicular to its axis. Call
+the source and destination positions :math:`\mathbf{s}` and
+:math:`\mathbf{t}`. The unit vector along the pipe is
+:math:`\mathbf{u}=(\mathbf{t}-\mathbf{s})/\|\mathbf{t}-\mathbf{s}\|`.
+The magnitude of the cross product gives the perpendicular distance
+of the estimated position :math:`\hat{\mathbf{p}}` from that axis.
 
 .. math::
 
-   p_\perp = \bigl\|(\hat{\mathbf{p}} - \mathbf{p}_{\text{src}}) \times \hat{\mathbf{v}}\bigr\| \le W.
-
-In this vertical layout you can put the equation aside and read the
-horizontal distance on the chart. Both relays are 20 m from the
-axis, so both fit inside the 25 m pipe. Move the *estimate* of one
-relay outwards by 6 m. Its radio can still hear the source, but at
-26 m the relay rules itself out. You can try this with just one
-relay below.
+   p_\perp = \|(\hat{\mathbf{p}}-\mathbf{s}) \times \mathbf{u}\| \le W.
 
 Hop-by-hop VBF (HH-VBF) draws a new axis from each forwarder to the
 destination. A relay that was outside the original pipe can now be
@@ -84,11 +89,10 @@ close to the new axis.
 Following a broadcast through the network
 -----------------------------------------
 
-Begin with the dense layout in ``UnderwaterRoutingComparison.ned``. Automatic
-static and default IP routes are intentionally disabled in the common
-configuration; instead, every node runs :ned:`MeasuredUnderwaterForwarder`, which
-implements the forwarding decision directly at the application layer so that
-relay selection remains transparent and independent of IP route discovery.
+Open ``UnderwaterRoutingComparison.ned``. With automatic static
+and default IP routes disabled, the application at each node
+decides whether to repeat the broadcast. Follow that decision
+in :ned:`MeasuredUnderwaterForwarder`.
 
 .. figure:: media/qtenv-underwaterrouting.png
    :align: center
@@ -103,12 +107,11 @@ relay selection remains transparent and independent of IP route discovery.
    :language: ini
    :lines: 38-50
 
-The source carries identifier 42 and emits the five-byte payload ``water`` at
-1, 6, and 11 s. An incrementing sequence number distinguishes each observation
-even though the payload bytes are identical, and forwarders preserve both the
-origin identifier and sequence number when relaying. Counting deliveries purely
-by payload string would collapse all three observations into one, whereas
-counting raw receptions would erroneously credit duplicate copies as new data.
+At 1, 6 and 11 s source 42 sends the same five bytes, ``water``.
+Are those three copies of one observation? Check the sequence
+number. It changes for each new reading. A relay preserves both
+the source identifier and the sequence number. Use the pair to
+count distinct observations at the sink.
 
 The packet permits one relay hop. A and B are alternatives. Neither
 can build a longer route through the other. Inspect ``relaySubmitted``
@@ -134,13 +137,11 @@ The configuration gives the pipe radius in millimetres. Use 25,000
 for 25 m. A relay inside the pipe can still cancel its transmission
 if it hears a better copy in time.
 
-Evaluate protocol efficiency using both frame counts and total airtime. Because
-Flooding, DBR, and VBF carry different control metadata in their headers, equal
-frame counts do not necessarily consume equal channel airtime. The final AODV
-control shifts away from stateless broadcast forwarding altogether by
-discovering a unicast route before sending application data.
+Count transmission time too. A VBF frame carries position fields.
+Nine VBF frames and nine flooding frames can occupy the channel for
+different lengths of time.
 
-Inspecting Underwater Forwarding Packets in Qtenv
+Why does B cancel if it hears the source first?
 -------------------------------------------------
 
 Run ``DbrDense`` in Qtenv to ``2.5 s`` to inspect the broadcast forwarding
@@ -184,52 +185,94 @@ Run from ``showcases/underwaterrouting``.
 
    result_dir=$(mktemp -d)
    for config in FloodingSparse DbrSparse VbfSparse FloodingDense DbrDense VbfDense FloodingVoid DbrVoid VbfVoid; do
-       ardora --debug -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
+       ardora --release -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
    done
    python3 summarize.py "$result_dir"
 
-Results
--------
+What did the second relay buy?
+-------------------------------
 
-All three forwarding protocols deliver all three observations in both the sparse
-(one-relay) and dense (two-relay) topologies. In the dense topology, Flooding
-and VBF each transmit nine frames in total and produce three duplicate receipts
-at the sink, whereas DBR suppresses the redundant relay, transmitting only six
-frames with zero extra receipts. In the void topology without a reachable relay,
-all three configurations deliver nothing.
+In these runs, all three readings arrive with either one relay or two.
+With neither relay, none arrive. The extra relay changes the cost of
+delivery. Here are the measurements for the dense layout.
 
-Complete latency and airtime measurements for every configuration are reported
-in the :download:`README <../README.md>`.
+.. list-table:: Three readings with both relays available
+   :header-rows: 1
 
-Static Relay Estimate Bias
---------------------------
+   * - Rule
+     - Frames sent
+     - Extra copies at sink
+     - Total transmit time
+   * - Flooding
+     - 9
+     - 3
+     - 450 ms
+   * - DBR
+     - 6
+     - 0
+     - 300 ms
+   * - VBF
+     - 9
+     - 3
+     - 568 ms
 
-Holding the physical node positions fixed in the single-relay layout, we can
-perturb the depth or position estimate supplied to the forwarding application to
-quantify sensitivity to localization error. Supplying a depth estimate 30 m
-deeper adds 0.2 s to DBR delivery latency because the reduced apparent upward
-progress lengthens the holding timer; setting the depth estimate equal to the
-source depth eliminates upward progress entirely and stops relaying. Under VBF,
-the relay still forwards when its estimate sits exactly on the 25 m pipe
-boundary, but rejects packets as soon as the estimate moves 1 mm outside it—even
-though all three source packets reach the relay in every run.
+Divide the last column by the number of frames. A flooding frame
+lasts 50 ms, a VBF frame about 63 ms. The total counts each radio's
+transmit time even if two radios transmit simultaneously. These
+runs tell us the cost when A is reliable. To measure the value of
+a backup, you would also need cases where A cannot reach the buoy.
 
-The :download:`README <../README.md>` lists all six bias configurations, the
-summary command, and the measured results.
+Move the estimate and leave the radio alone
+--------------------------------------------
 
-AODV on the Sparse Route
-------------------------
-
-With the AODV feature enabled, an alternate configuration routes unicast UDP
-traffic through the single relay. Both a 200 ms acoustic traversal-time estimate
-and the default 40 ms estimate deliver all three records, but the overly short
-40 ms terrestrial default triggers a premature route-request retry before the
-first route reply has time to return across the acoustic channel. Moving the
-relay out of range prevents delivery as expected.
+Go back to the single relay in the pipe diagram. Predict which
+estimates prevent forwarding. Reuse the directory from the first
+experiment so the two sparse baselines are available.
 
 .. code-block:: sh
 
-   ardora --debug -u Cmdenv -f aodv.ini -c AodvAcoustic -r 0
+   for config in DbrDeeperEstimate DbrNoProgressEstimate VbfPipeEdgeEstimate VbfOutsidePipeEstimate; do
+       ardora --release -u Cmdenv -c "$config" -r 0 --result-dir="$result_dir" || exit 1
+   done
+   python3 summarize.py --estimate-bias "$result_dir"
+
+* **DBR.** Give A a depth of 130 m. It now waits like B and mean
+  delivery time rises from 0.556 to 0.756 s. At 200 m estimated
+  depth it sees no progress. All three source frames reach A, yet
+  A forwards none.
+* **VBF.** Give A an x coordinate of −25 m. All three readings still
+  arrive, though the mean delay rises from 0.813 to 0.858 s. At
+  −25.001 m the relay rejects all three. The millimetre tests the
+  inclusion of the boundary. It says nothing about the precision of
+  an underwater positioning system.
+
+Now let the relay estimate its position from
+:doc:`acoustic replies <../../underwaterranging/doc/index>`.
+Will an error along the pipe have the same effect as an error
+across it?
+
+What if the source discovers a route first?
+--------------------------------------------
+
+Ad hoc On-Demand Distance Vector (AODV) routing sends a route
+request and waits for a reply before sending data along a unicast
+route. Its timer must allow for the acoustic journey in both
+directions. Try the three cases with the AODV feature enabled.
+
+.. code-block:: sh
+
+   routes=$(mktemp -d)
+   for config in AodvAcoustic AodvDefaultTimers AodvVoid; do
+       ardora --release -u Cmdenv -f aodv.ini -c "$config" -r 0 --result-dir="$routes" || exit 1
+   done
+   python3 summarize.py --aodv "$routes"
+
+With a 200 ms estimate of the time to traverse one hop, the network
+sends four control frames. With the 40 ms default the source retries
+before the first reply arrives. The network sends six control frames
+and spends an extra 89 ms transmitting. Both runs deliver three
+records with the same mean delay of 0.343 s. A delivery plot alone
+would hide the premature retry.
 
 The :download:`README <../README.md>` includes the full set of AODV controls and
 the summary command.

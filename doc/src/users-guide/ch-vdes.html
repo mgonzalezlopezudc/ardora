@@ -237,10 +237,12 @@
 <li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -852,18 +854,56 @@ has a slant range of only about 2,829 km, by Pythagoras on the
 tangent to Earth. The model’s separate 3,000 km ceiling can matter
 for higher orbits.</p>
 </section>
+<section id="where-do-those-510-seconds-come-from">
+<h3>Where do those 510 seconds come from?<a class="headerlink" href="#where-do-those-510-seconds-come-from" title="Link to this heading">¶</a></h3>
+<p>The ship measures an angle above its <strong>local horizon</strong>. The orbit
+clock measures an angle around <strong>Earth’s centre</strong>. To convert between
+them, join the ship, the satellite and Earth’s centre in a triangle.</p>
+<figure class="align-default" id="id7">
+<a class="reference internal image-reference" href="../../../_images/pass-geometry.svg"><img alt="At the ship, the radius is perpendicular to the local horizon. The line of sight makes angle E above that horizon. At Earth's centre the angle between the ship and satellite is phi." src="../../../_images/pass-geometry.svg" style="width: 690px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">At the ship, start at the horizon and look up through angle
+<span class="math notranslate nohighlight">\(E\)</span>. At the centre, start on the radius through the ship
+and turn through angle <span class="math notranslate nohighlight">\(\phi\)</span>. The drawing exaggerates
+altitude so that you can see both angles.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>The angle inside the triangle at the ship is <span class="math notranslate nohighlight">\(90^\circ+E\)</span>.
+That leaves <span class="math notranslate nohighlight">\(90^\circ-E-\phi\)</span> at the satellite. Apply the
+sine rule to the two known sides, Earth’s radius <span class="math notranslate nohighlight">\(R\)</span> and the
+orbital radius <span class="math notranslate nohighlight">\(R+h\)</span>.</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\frac{\cos(E+\phi)}{R} = \frac{\cos E}{R+h},
+\qquad
+\phi = \arccos\!\left(\frac{R}{R+h}\cos E\right)-E.\]</div>
+</div>
+<p>At 600 km altitude and 10° elevation, <span class="math notranslate nohighlight">\(\phi\)</span> is 15.84°.
+An overhead pass sweeps out that angle twice, once on approach
+and once on departure. A circular orbit covers equal angles in
+equal times. The calculator uses a period of 5,792 s at this
+altitude. The ship sees about <span class="math notranslate nohighlight">\(2\times15.84/360\)</span> of one
+orbit, or <strong>510 s</strong>. At 30° elevation, try the same calculation with a central
+angle of 7.68°.</p>
+<p>If a complete transfer needs five minutes, how long after the
+10° crossing can it start? At most 210 s later. Every second spent
+waiting for a bulletin or a grant comes out of that allowance.</p>
+</section>
 <section id="from-visibility-to-permission">
 <h3>From visibility to permission<a class="headerlink" href="#from-visibility-to-permission" title="Link to this heading">¶</a></h3>
-<p>For beyond-horizon maritime coverage, deploy <a class="reference external" href="../../../ned/ardora.node.vdes.VdesSatellite.html">VdesSatellite</a> and
-<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html">VdesSatelliteRadioMedium</a> together with
-INET’s <a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html">Wgs84EcefGeographicCoordinateSystem</a>. Both station coordinates and
-prescribed orbital trajectory samples are expressed in Earth-centered,
-Earth-fixed (ECEF) meters. The ARDORA model admits a path only when
-two geometric conditions hold simultaneously:</p>
-<ol class="arabic simple">
-<li><p>Unobstructed line of sight above the WGS84 reference ellipsoid.</p></li>
-<li><p>A slant range of at most 3,000 km.</p></li>
-</ol>
+<p>Use the spherical calculation to estimate how much time might be
+available. Now check the simulated trajectory. In the scenario,
+<a class="reference external" href="../../../ned/ardora.node.vdes.VdesSatellite.html">VdesSatellite</a> and <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html">VdesSatelliteRadioMedium</a> use INET’s
+<a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html">Wgs84EcefGeographicCoordinateSystem</a>.
+Positions are in metres from Earth’s centre on axes that rotate
+with Earth (Earth-centred, Earth-fixed or ECEF). Give the ship and
+satellite the same time origin in UTC. Otherwise the ship may try
+to use a schedule for a different part of the pass.</p>
+<p>The medium tests the path against the WGS84 reference ellipsoid,
+a slightly flattened model of Earth. A ray must clear it, and
+the slant range must be at most 3,000 km. The 10° and 30° masks
+above are choices for the calculation.</p>
 <p>Within that footprint, the medium applies free-space path loss (FSPL) and
 one-way speed-of-light propagation delay:</p>
 <div class="math-wrapper docutils container">
@@ -871,7 +911,6 @@ one-way speed-of-light propagation delay:</p>
 \[\text{FSPL}_{\text{dB}} = 20\log_{10}\!\left(\frac{4\pi d_{\text{slant}} f}{c}\right), \qquad
 \tau = \frac{d_{\text{slant}}}{c}\]</div>
 </div>
-<p>Ensure that all vessels and the satellite share the exact same UTC epoch.</p>
 <p>To enable satellite service on a vessel, set <code class="docutils literal notranslate"><span class="pre">enableSat</span> <span class="pre">=</span> <span class="pre">true</span></code> and bind the
 application explicitly to its satellite socket. Before transmitting anything,
 the vessel must first acquire a complete <strong>satellite bulletin</strong>. Satellite
@@ -910,12 +949,12 @@ A zero means no active bulletin. The sequence 1 → 0 → 2 → 0 records
 two acquisitions separated by a gap. The scalar <code class="docutils literal notranslate"><span class="pre">satelliteHandovers:last</span></code>
 counts <strong>both acquisitions</strong>, including the first one. It cannot tell
 you the length of the gap or whether an upload reached shore.</p>
-<figure class="align-center" id="id7">
+<figure class="align-center" id="id8">
 <a class="reference internal image-reference" href="../../../_images/vdes-ter-sat-handover.svg"><img alt="Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules." src="../../../_images/vdes-ter-sat-handover.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Coastal VDE-TER coverage regimes and rate adaptation (left) alongside
-beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
+beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p><strong>Plan a pass.</strong> Use the <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-vdesat"><span class="std std-ref">explorer</span></a>
@@ -1013,6 +1052,7 @@ travel time. Turn to <a class="reference internal" href="water-column.html"><spa
 </li>
 <li><a class="reference internal" href="#satellite-vde-vde-sat">Satellite VDE (VDE-SAT)</a><ul>
 <li><a class="reference internal" href="#how-much-of-a-pass-can-you-use">How much of a pass can you use?</a></li>
+<li><a class="reference internal" href="#where-do-those-510-seconds-come-from">Where do those 510 seconds come from?</a></li>
 <li><a class="reference internal" href="#from-visibility-to-permission">From visibility to permission</a></li>
 <li><a class="reference internal" href="#multi-satellite-leo-constellations-and-pass-handovers">Multi-satellite LEO constellations and pass handovers</a></li>
 </ul>

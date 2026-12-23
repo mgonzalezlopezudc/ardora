@@ -1,34 +1,35 @@
 AIS Vessel Tracking and Maritime Coverage
 =========================================
 
-When a vessel goes radio-silent, how long can a shore tracker still estimate
-where it is—and when does that estimate stop being trustworthy? In
-``TrackingOutage``, a ship shuts down at 150 s and restarts at 240 s, while
-the shore tracker runs its own age clock measured strictly from the last
-decoded position report.
+The ship goes silent for 90 s. Why does the coast station spend
+**140 consecutive seconds** without a predicted position?
+
+At 150 s the ship shuts down. At 240 s it restarts. On shore the
+tracker has its own clock. Each time it decodes a position report,
+it keeps the fix and starts counting how long it has been since
+that update. Follow the three rows from left to right.
 
 .. figure:: figures/outage.svg
    :width: 100%
-   :alt: Position predictions disappear at 162 seconds. The last reported position expires at 167 seconds. Both return at 301 seconds.
+   :alt: The ship is offline from 150 to 240 seconds. The prediction disappears at the 161 second sample and the fix at 166. Both return at 301 seconds.
 
-   Colored intervals mark one-second samples where each tracker output is
-   available. Even after the vessel restarts at 240 s, it remains in its
-   initial listening period for 61 s before the first new sample appears at
-   301 s.
+   Each coloured interval in the bottom two rows covers the samples
+   at which the tracker can supply that output. Between 161 and 166 s
+   the display can still mark the last fix, but the tracker has stopped
+   moving it forward.
 
-In this run, the track turns stale at 157 s (15 s without an update),
-dead-reckoning prediction stops at 162 s (20 s horizon), and the last reported
-position expires at 167 s (25 s limit). Between 162 s and 167 s, a display can
-still pin the last known fix, even though it no longer projects the vessel
-forward.
+After restarting, the ship listens to learn which slots its neighbours
+use. It must still transmit a new report and the shore receiver must
+decode it. The next update arrives at about 300.158 s. The first
+one-second sample that can show it is at **301 s**.
 
 .. video:: vesseltracking-packets.mp4
    :width: 100%
    :align: center
 
-``TrackingOutage``, run 0. The last burst before the outage leaves at
-141.387 s. The first new burst leaves at 300.08 s, well after the radio
-returns at 240 s.
+Watch the interval after the ship returns at 240 s. This earlier
+recording of ``TrackingOutage`` shows slightly different transmission
+slots. Use the reception times in your own run for the age calculation.
 
 When does prediction help?
 --------------------------
@@ -60,69 +61,65 @@ Simply holding the last reported position would have missed by only
 100 m. Extrapolation therefore degrades as a report ages
 whenever maneuvers are possible.
 
-An age limit caps how long the constant-velocity assumption is trusted.
-Tightening that horizon trims older, noisier estimates out of the error
-distribution—lowering mean error only by creating more blank intervals on the
-display. Always check how many seconds of output were actually available
-before comparing accuracy numbers.
+The turn is deliberately abrupt. On a real track, velocity errors,
+gradual turns and currents can all shift the prediction. A short
+prediction horizon can remove large errors from your average simply
+by leaving the screen blank more often. Count those blank intervals.
 
-Four clocks behind one symbol
------------------------------
+When does the shore display change?
+-----------------------------------
 
-A moving icon in Qtenv, a timestamped AIS report, a shore track record, and a
-periodic evaluation sample can all describe the same vessel at slightly
-different instants. The independent navigation trace provides ground truth;
-the radio delivers intermittent reports; the tracker applies its three age
-rules to the latest decoded fix; and the observer polls the tracker once per
-second.
+Read four times separately. The navigation trace says where the ship
+was at a given instant. The ship reports a fix. The shore station
+receives it later. Finally, an observer samples the tracker once a
+second. The observer may first notice a change almost a second after
+it happened.
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini
    :lines: 24-33
 
-Each configured limit serves a separate role—flagging a track as stale,
-halting extrapolation at the prediction horizon, and expiring the retained
-fix—so no single threshold can be inferred from the others. Because the
-observer samples once per second, each transition appears at the first integer
-second that satisfies the rule, even when the underlying radio event occurred
-between ticks.
+For a concrete example, find the ``TRACK`` row at 141 s in
+``TrackingOutage-0.csv``. The fourth field gives the sample time and
+the sixth gives the age. Here each tick represents a picosecond.
+The age is 735,722,198,812 ticks, about 0.736 s. Subtract it from
+141 s. **The last update was at 140.264 s.** By shutdown it was
+already 9.736 s old.
 
-Use the three transitions as an arithmetic sanity check: subtracting the
-configured 15, 20, and 25 s limits from 157, 162, and 167 s consistently
-points to a last decoded update near 142 s. When the ship went offline at
-150 s, its shore record was already about eight seconds old—starting the age
-clock at shutdown instead of the last reception would mispredict every
-transition by that offset.
+.. list-table:: What the observer sees as the report ages
+   :header-rows: 1
+
+   * - Rule in this scenario
+     - Age reaches limit
+     - First sample showing the change
+   * - Mark the track stale after 15 s
+     - 155.264 s
+     - 156 s. The prediction is still present.
+   * - Stop extrapolating after 20 s
+     - 160.264 s
+     - 161 s. Only the last fix remains.
+   * - Expire the fix after 25 s
+     - 165.264 s
+     - 166 s. Both positions are blank.
+
+Count the missing predictions from 161 through 300 s inclusive.
+The tracker bridges the first 11 s of the outage. Waiting for the
+first new sample adds 61 s after restart. That gives the original
+90 − 11 + 61 = **140 s**. These limits belong to this scenario.
+They are independent of the ship's reporting interval.
 
 How to compare the tracks
 -------------------------
 
-``ReliableTracking`` follows the linear input trace without interruption,
-``TrackingOutage`` reuses the same trajectory while toggling node
-availability, and ``ManeuveringVessel`` switches to a maneuvering reference
-path. Always pair each simulation CSV with its matching ground-truth file, as
-a mismatch produces large apparent errors even when every report is decoded
-flawlessly.
+Use ``ReliableTracking`` as the baseline. ``TrackingOutage`` takes
+the same ship offline partway through its straight route.
+``ManeuveringVessel`` changes the route. Match each CSV to the right
+navigation trace or even a perfect fix can appear far from the ship.
 
-At every eligible sampling instant, position error is the distance between the
-reported (or predicted) fix and ground truth at *sample time*, while coverage
-divides the number of available fixes by *all* eligible instants—including
-blank ones. In ``TrackingOutage``, only 160 of 300 samples carry a prediction
-(about 53%), so its small conditional error says nothing about the 140 seconds
-during which the display had no prediction at all.
-
-The radio-coverage configurations at the end of the suite replace node
-shutdowns with realistic propagation loss, letting you test whether weak links
-produce similar tracking gaps even when a ship's transponder stays online
-continuously.
-
-Measure availability before accuracy
-------------------------------------
-
-Run the three tracking cases from
-``showcases/ais/vesseltracking``. After a 60 s warm-up, ``analyze-tracking.py``
-evaluates shore samples against the matching ground-truth CSV, computing error
-metrics strictly over available samples:
+Run from ``showcases/ais/vesseltracking``. After the 60 s warm-up,
+``analyze-tracking.py`` compares each available position with the
+reference position at the **sample time**. It counts every sample,
+including the blank ones, when it computes availability.
 
 .. code-block:: sh
 
@@ -146,19 +143,22 @@ metrics strictly over available samples:
      - 299
      - 0.193 m
    * - ``TrackingOutage``
-     - 165
-     - 160
+     - 164
+     - 159
      - 0.195 m
    * - ``ManeuveringVessel``
      - 299
      - 299
-     - 0.226 m
+     - 0.222 m
 
-``ReliableTracking`` and ``TrackingOutage`` report virtually identical mean
-prediction errors (0.193 m vs. 0.195 m), yet that average alone hides the 139
-predictions lost during the outage. For how channel load drives packet
-delivery, airtime, and information age at scale, see
-:doc:`../../trafficdensity/doc/index`.
+Both straight routes give a mean prediction error near 20 cm.
+Yet the outage removes 140 of the 299 predictions. One sample at
+60 s lacks a prediction in both runs. That leaves **159 out of 300**
+samples with predictions during the outage experiment, or 53%.
+
+To see how a similar gap can arise while the transmitter stays
+online, compare :doc:`consecutive losses <../../trafficdensity/doc/index>`
+with the :doc:`radio horizon </doc/src/users-guide/horizon>`.
 
 Explore radio coverage
 ----------------------

@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="How ships share a channel with AIS" href="ch-ais.html"><link rel="prev" title="Will the receiver hear the packet?" href="reception.html">
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="How far can a coast station hear?" href="horizon.html"><link rel="prev" title="Will the receiver hear the packet?" href="reception.html">
         <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
 
     <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
@@ -237,10 +237,12 @@
 <li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -655,9 +657,9 @@ to the ship measures tracking error. A tracker allowed to read the
 ship’s simulated coordinates directly would learn about a turn before
 any report arrived.</p>
 <p>In the <a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">tracking experiment</span></a>,
-look for a gap in the reports. Which marker survives longest? To see
-how a report earns a place on the channel in the first place, join
-the other ships in <a class="reference internal" href="ch-ais.html"><span class="doc">How ships share a channel with AIS</span></a>.</p>
+look for a gap in the reports. Which marker survives longest? Now imagine the ferry sailing out to sea.
+At what distance would you expect to lose its signal? Draw the
+<a class="reference internal" href="horizon.html"><span class="doc">radio horizon</span></a> before looking for a collision.</p>
 </section>
 </section>
 
@@ -666,12 +668,12 @@ the other ships in <a class="reference internal" href="ch-ais.html"><span class=
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="ch-ais.html">
+          <a class="next-page" href="horizon.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">How ships share a channel with AIS</div>
+                <div class="title">How far can a coast station hear?</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

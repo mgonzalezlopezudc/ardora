@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -568,12 +570,16 @@ example, would a gain of ten percentage points in the fraction of
 datagrams received justify the cost of listening? Ten points is an
 illustrative decision threshold. A power-constrained mission also needs
 a measurement of listening energy.</p>
-<p>Recall the <a class="reference internal" href="../users-guide/ch-underwater.html"><span class="doc">blind interval</span></a>.
+<p>Recall the <a class="reference internal" href="../users-guide/sharing.html"><span class="doc">blind interval</span></a>.
 A listening sender can defer only after the other signal reaches it.
 If every sensor starts at once, listening may buy nothing. If one
 starts partway through a neighbour’s burst, listening may prevent
 a collision. Keep the start times matched so that both protocols
 face the same opportunities.</p>
+<p>Keep the run as the unit of comparison. Ten periodic readings from
+a single sensor may repeat one lucky or unlucky choice of start time.
+See how <a class="reference internal" href="../../../showcases/acousticnetwork/doc/index.html"><span class="doc">two initial times can determine 36 outcomes</span></a> before treating packets
+as independent observations.</p>
 <section id="match-the-workload">
 <h2>Match the workload<a class="headerlink" href="#match-the-workload" title="Link to this heading">¶</a></h2>
 <p>The <code class="docutils literal notranslate"><span class="pre">SensorFleet</span></code> network in <code class="docutils literal notranslate"><span class="pre">tests/maritime</span></code> uses four stationary

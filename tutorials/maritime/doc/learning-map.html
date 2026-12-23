@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -646,9 +648,9 @@ single transmitter can produce two arrivals.</p>
 <a class="reference internal" href="../../../showcases/acousticmodems/doc/index.html"><span class="doc">Acoustic Modems</span></a>,
 <a class="reference internal" href="../../../showcases/acousticenergy/doc/index.html"><span class="doc">Acoustic Energy</span></a>, and
 <a class="reference internal" href="../../../showcases/underwater/reception/doc/index.html"><span class="doc">Underwater Reception</span></a>.</p></li>
-<li><p>Study contention and reservation MACs (ALOHA, T-Lohi, Slotted FAMA) in
-<a class="reference internal" href="../../../showcases/acousticfama/doc/index.html"><span class="doc">Slotted FAMA</span></a> and
-<a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html"><span class="doc">Underwater Scheduling</span></a>.</p></li>
+<li><p><a class="reference internal" href="../../../doc/src/users-guide/sharing.html"><span class="doc">Move the buoy</span></a> until two
+readings arrive together. Decide whether to <a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html"><span class="doc">assign turns</span></a> or <a class="reference internal" href="../../../showcases/acousticfama/doc/index.html"><span class="doc">let sensors
+reserve the channel</span></a>.</p></li>
 <li><p>Predict <a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html"><span class="doc">when a second relay cancels</span></a>.
 Compare flooding, depth and position rules in
 <a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">Underwater Routing</span></a>.</p></li>
@@ -683,13 +685,16 @@ bundle transfers in
 <section id="reach-ships-from-shore-and-space">
 <h3><a class="toc-backref" href="#id6" role="doc-backlink">4. Reach ships from shore and space</a><a class="headerlink" href="#reach-ships-from-shore-and-space" title="Link to this heading">¶</a></h3>
 <p>Begin with <a class="reference internal" href="../../../doc/src/users-guide/chart.html"><span class="doc">the ferry’s course</span></a>.
-Predict where the next report should put the ship. Then read
+Predict where the next report should put the ship. Estimate
+<a class="reference internal" href="../../../doc/src/users-guide/horizon.html"><span class="doc">how far the coast station can hear</span></a>
+before following a report in
 <a class="reference internal" href="../../../doc/src/users-guide/ch-ais.html"><span class="doc">How ships share a channel with AIS</span></a> and <a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html"><span class="doc">When four services share one radio (VDES)</span></a>.
 How does the wait for a free slot differ from the wait for a satellite
 to rise above the horizon?</p>
 <ol class="arabic simple">
-<li><p>Review coastal radio propagation in
-<a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html"><span class="doc">Maritime Propagation</span></a>.</p></li>
+<li><p><a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html"><span class="doc">Raise the coastal antenna</span></a>
+and check how the received power changes. If a ship falls silent,
+<a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html"><span class="doc">predict how long its track remains visible</span></a>.</p></li>
 <li><p>Explore VHF Data Exchange System (AIS, ASM, VDE-TER, VDE-SAT) in
 <a class="reference internal" href="../../../showcases/vdes/index.html"><span class="doc">VDES Overview</span></a>,
 <a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html"><span class="doc">VDE-TER Terrestrial</span></a>,
@@ -917,6 +922,10 @@ from the local bottom depth to obtain its vertical clearance.</p>
 <dt id="term-Bearer">Bearer<a class="headerlink" href="#term-Bearer" title="Link to this term">¶</a></dt><dd><p>A way to carry the data over part of the route, such as a
 directed optical link or a satellite service.</p>
 </dd>
+<dt id="term-Bearing">Bearing<a class="headerlink" href="#term-Bearing" title="Link to this term">¶</a></dt><dd><p>Direction from one position to another. A true bearing of 090°
+places the other station due east. A relative bearing measures
+from the bow of the observing vessel.</p>
+</dd>
 <dt id="term-BELLHOP">BELLHOP<a class="headerlink" href="#term-BELLHOP" title="Link to this term">¶</a></dt><dd><p>Gaussian beam acoustic ray-tracing model used offline to generate
 site-specific underwater arrival tables replayed by ARDORA.</p>
 </dd>
@@ -937,12 +946,24 @@ use shorter holding timers to suppress deeper redundant forwarders.</p>
 <dt id="term-Dead-reckoning">Dead reckoning<a class="headerlink" href="#term-Dead-reckoning" title="Link to this term">¶</a></dt><dd><p>Advancing a previous position using estimated motion. Errors in
 speed or direction accumulate until another measurement corrects them.</p>
 </dd>
+<dt id="term-Effective-Earth-radius">Effective Earth radius<a class="headerlink" href="#term-Effective-Earth-radius" title="Link to this term">¶</a></dt><dd><p>Radius used to draw a bent radio path as a straight line over
+a surface with different curvature. See the <a class="reference internal" href="../../../doc/src/users-guide/horizon.html"><span class="doc">radio horizon</span></a> calculation.</p>
+</dd>
 <dt id="term-Elevation">Elevation<a class="headerlink" href="#term-Elevation" title="Link to this term">¶</a></dt><dd><p>Angle above the observer’s local horizon. A satellite at 10°
 elevation appears low in the sky even if it orbits hundreds of
 kilometres above Earth.</p>
 </dd>
 <dt id="term-Fix">Fix<a class="headerlink" href="#term-Fix" title="Link to this term">¶</a></dt><dd><p>A position estimate for a particular time. Joining successive
 fixes gives a track.</p>
+</dd>
+<dt id="term-First-Fresnel-zone">First Fresnel zone<a class="headerlink" href="#term-First-Fresnel-zone" title="Link to this term">¶</a></dt><dd><p>Region around the direct path where a detour via any point
+inside adds less than half a wavelength to the path length.
+The sea can enter this region even when the antennas can see
+one another.</p>
+</dd>
+<dt id="term-Guard-time">Guard time<a class="headerlink" href="#term-Guard-time" title="Link to this term">¶</a></dt><dd><p>Time left free between transmissions. A long journey can let
+one signal spill into the next at the receiver. Try the
+<a class="reference internal" href="../../../doc/src/users-guide/sharing.html"><span class="doc">two-sensor timeline</span></a>.</p>
 </dd>
 <dt id="term-Heading">Heading<a class="headerlink" href="#term-Heading" title="Link to this term">¶</a></dt><dd><p>Direction in which the bow points. A ship tied to a quay has a
 heading even when its speed over ground is zero.</p>
@@ -968,6 +989,11 @@ identifier used in AIS and VDES addressing (e.g., <code class="docutils literal 
 </dd>
 <dt id="term-Mooring">Mooring<a class="headerlink" href="#term-Mooring" title="Link to this term">¶</a></dt><dd><p>Equipment that holds a buoy or instrument near a chosen location.
 Currents can still move a tethered instrument.</p>
+</dd>
+<dt id="term-Radio-horizon">Radio horizon<a class="headerlink" href="#term-Radio-horizon" title="Link to this term">¶</a></dt><dd><p>Greatest separation at which a direct ray can just clear
+Earth’s surface for the chosen antenna heights and atmospheric
+model. Actual reception also depends on power, diffraction,
+noise and other signals.</p>
 </dd>
 <dt id="term-Slant-range">Slant range<a class="headerlink" href="#term-Slant-range" title="Link to this term">¶</a></dt><dd><p>Straight-line separation in three dimensions. It includes the
 difference in height or depth.</p>

@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -563,68 +565,65 @@
         <article role="main" id="furo-main-content">
           <section id="scheduling-an-underwater-network">
 <h1>Scheduling an Underwater Network<a class="headerlink" href="#scheduling-an-underwater-network" title="Link to this heading">¶</a></h1>
-<p>Suppose two underwater sensors on opposite sides of a central buoy each have two
-reports to send (four reports in total). If both sensors share a synchronized
-clock, do they automatically interfere less often? To find out, first predict
-when their packets will reach the buoy from the link geometry alone, and then
-compare four medium access strategies: immediate ALOHA, carrier sensing (CSMA),
-Slotted ALOHA, and static Time Division Multiple Access (TDMA).</p>
+<p>Give two sensors a shared clock. Each has a report ready before the
+first slot opens. Will the clock save the reports? It depends on who
+may use that slot. In one run the clock makes the two signals overlap
+<em>more</em> than if the sensors had sent their reports immediately.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/scheduling.svg"><img alt="With slotted ALOHA both first reports start at 2 s. TDMA separates them into starts at 2 and 4 s." src="../../../../_images/scheduling.svg" style="width: 907px;" />
+<a class="reference internal image-reference" href="../../../../_images/scheduling.svg"><img alt="Slotted ALOHA starts both first reports at 2 s. TDMA separates them into starts at 2 and 4 s." src="../../../../_images/scheduling.svg" style="width: 756px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Timeline when the first reports become ready at 1 s and 1.6 s. Dashed lines
-mark 2 s slot boundaries; each 996 ms acoustic burst arrives at the buoy
-100 ms after departure.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Read down the solid line at 2 s. In the top schedule both sensors
+can start. In the bottom one, B must wait. Dots mark when the
+reading is ready, thin lines show the wait and thick bars show
+the time spent sending. Add 100 ms to reach the buoy.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/scheduling-packets1.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">Assigned</span></code>, run 0. In the assigned schedule, the sensors take turns every
-2 s. Each transmission lasts 996 ms.</p>
-<section id="draw-the-receive-intervals">
-<h2>Draw the receive intervals<a class="headerlink" href="#draw-the-receive-intervals" title="Link to this heading">¶</a></h2>
-<p>Each sensor sits 150 m from the buoy on opposite sides, placing the two sensors
-300 m apart. At a sound speed of c = 1,500 m/s, a frame takes
-τ = 0.1 s to reach the buoy and <span class="math notranslate nohighlight">\(\tau_{AB} = 0.2\text{ s}\)</span>
-to cross between the two sensors. Even for a compact 49-byte application report,
-framing headers and the acoustic preamble stretch the on-air burst to
-<span class="math notranslate nohighlight">\(T_{\text{tx}} = 0.996\text{ s}\)</span>, giving a propagation-to-transmission
-ratio of <span class="math notranslate nohighlight">\(\beta = \tau / T_{\text{tx}} \approx 0.10\)</span> to the buoy (and
-0.20 between sensors).</p>
-<p>Under immediate ALOHA, packets ready at 1.0 s and 1.6 s produce receive
-intervals at the buoy of approximately 1.100–2.096 s and 1.700–2.696 s,
-overlapping for 396 ms and destroying both frames. Under CSMA, by contrast,
-sensor A’s transmission reaches sensor B at 1.2 s—well before B’s packet becomes
-ready at 1.6 s—so B senses a busy channel and defers cleanly. Had B become ready
-within the 200 ms <strong>blind window</strong> (<span class="math notranslate nohighlight">\(\tau_{AB} = 0.2\text{ s}\)</span>) after A
-started, however, B would still have sensed silence even though A’s signal was
-already in flight. This gap between a sender’s local view and the receiver’s
-view is fundamental to underwater acoustic networking.</p>
+<div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/scheduling-packets1.mp4" type="video/mp4"></video></div><p>Watch the assigned slots in run 0. B has data ready at 1.6 s. Keep an
+eye on B while the channel sits idle between the end of A’s transmission
+and the start of B’s turn.</p>
+<section id="put-the-first-four-reports-on-a-clock">
+<h2>Put the first four reports on a clock<a class="headerlink" href="#put-the-first-four-reports-on-a-clock" title="Link to this heading">¶</a></h2>
+<p>Place the buoy halfway between sensors A and B, 150 m from each.
+Sound travels at 1,500 m/s here. The buoy hears either sender after
+100 ms. The <em>other sensor</em> hears it after 200 ms. Try moving the
+<a class="reference internal" href="../../../../doc/src/users-guide/sharing.html"><span class="doc">buoy</span></a> to see why those two
+delays answer different questions.</p>
+<p>A prepares reports at 1 and 6 s. In run 0, B prepares its reports at
+1.6 and 6.6 s. Each contains 49 bytes of data. UDP and IPv4 add
+28 bytes and the physical header adds 12. Count the medium access
+control (MAC) fields too. At 1,000 bit/s with a 100 ms preamble,</p>
+<ul class="simple">
+<li><p><strong>Immediate, Slots and Assigned</strong> add 23 MAC bytes. The total is
+112 bytes and the burst lasts <span class="math notranslate nohighlight">\(0.100 + 8(112)/1000 = 0.996\)</span> s.</p></li>
+<li><p><strong>Sense</strong> adds a 17-byte header and a 4-byte frame check sequence.
+The total falls to 110 bytes and the burst lasts 0.980 s.</p></li>
+</ul>
 </section>
-<section id="what-sharing-a-clock-changes">
-<h2>What sharing a clock changes<a class="headerlink" href="#what-sharing-a-clock-changes" title="Link to this heading">¶</a></h2>
-<p>Sharing a common clock enables slotted access, but slotting alone does not
-prevent collisions unless transmissions are also separated across slots. In both
-Slotted ALOHA and static TDMA, preventing a packet sent in one slot from
-spilling into the next at the receiver requires a guard time
-<span class="math notranslate nohighlight">\(T_{\text{guard}} \ge \tau_{\max}\)</span> such that</p>
-<div class="math-wrapper docutils container">
-<div class="math notranslate nohighlight">
-\[T_{\text{tx}} \le T_{\text{slot}} - T_{\text{guard}}.\]</div>
-</div>
-<p>In <strong>Slotted ALOHA</strong>, nodes transmit on the first eligible 2 s slot boundary at
-or after the 2 s epoch with a default transmission probability of 1. Because
-both first reports become ready before 2 s (at 1.0 s and 1.6 s), synchronization
-actually <em>aligns</em> them onto the exact same 2 s boundary, guaranteeing a
-collision. Their second reports arrive at 6.0 s and 6.6 s, which fall on
-opposite sides of the 6 s boundary and therefore use different slots, allowing
-two of the four reports to reach the sink.</p>
-<p>In <strong>static TDMA</strong>, alternating 2 s slots are pre-assigned to the two sensors in
-a repeating 4 s frame. A guard interval of <span class="math notranslate nohighlight">\(T_{\text{guard}} = 0.5\text{ s}\)</span>
-(comfortably exceeding the 0.1 s propagation delay) leaves
-<span class="math notranslate nohighlight">\(T_{\text{slot}} - T_{\text{guard}} = 1.5\text{ s}\)</span> per slot—plenty of
-room for the 0.996 s burst. Dedicated assignments protect the first pair from
-colliding, at the expense of extra latency: sensor B must wait until 4 s to
-transmit even though its report has been ready since 1.6 s.</p>
+<section id="predict-what-the-buoy-will-hear">
+<h2>Predict what the buoy will hear<a class="headerlink" href="#predict-what-the-buoy-will-hear" title="Link to this heading">¶</a></h2>
+<p><strong>Send immediately (ALOHA).</strong> Add 100 ms to each departure. The buoy
+hears A from 1.100 to 2.096 s and B from 1.700 to 2.696 s. The last
+396 ms of A overlap the first 396 ms of B. The receiver loses both.
+Five seconds later the same thing happens again.</p>
+<p><strong>Listen first (carrier sense multiple access, CSMA).</strong> Check the
+actual transmission times. A’s first burst starts at 1.300 s after
+the access procedure. B begins hearing A at 1.500 s, just 100 ms
+before B has a report ready. It hears the end at 2.480 s and starts
+then. The buoy hears A from 1.400 to 2.380 s and B from 2.580 to
+3.560 s. Both survive. If B had listened at 1.400 s it would have
+heard silence while A’s wave was still on its way.</p>
+<p><strong>Wait for a boundary (Slotted ALOHA).</strong> Both senders take the first
+eligible 2 s boundary, starting at 2 s. Here the probability of
+taking an eligible slot is one. The entire first pair overlaps.
+Why does the second pair survive? A is ready <em>on</em> the 6 s boundary
+and uses it. B misses that boundary and sends at 8 s.</p>
+<p><strong>Wait for your turn (time division multiple access, TDMA).</strong> A owns
+the slots at 2 and 6 s. B owns those at 4 and 8 s. Each slot reserves
+0.5 s of guard time, leaving 1.5 s for the 0.996 s burst. All four
+reports arrive. B pays for that assurance on its first report. It
+waits 2.4 s, transmits for 0.996 s and adds another 0.100 s of travel
+time. The reading is already <strong>3.496 s old</strong> when it arrives.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config Slots]</span>
 <span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">SameReports</span>
 <span class="na">**.wlan[*].typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"AcousticSlottedAlohaInterface"</span>
@@ -638,55 +637,71 @@ transmit even though its report has been ready since 1.6 s.</p>
 </pre></div>
 </div>
 </section>
-<section id="run-the-two-phases">
-<h2>Run the two phases<a class="headerlink" href="#run-the-two-phases" title="Link to this heading">¶</a></h2>
-<p>From <code class="docutils literal notranslate"><span class="pre">showcases/acousticnetwork</span></code>, execute all eight runs (four protocols times
-two starting phases). The configuration inherits the shared-channel topology
-from <code class="docutils literal notranslate"><span class="pre">examples/acousticnetwork</span></code>. Sensor A always starts at 1 s, while sensor B
-starts at 1.6 s in run 0 and 2.1 s in run 1; both sensors generate a second
-packet five seconds after their first.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>Immediate<span class="w"> </span>Sense<span class="w"> </span>Slots<span class="w"> </span>Assigned<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<section id="move-b-half-a-second-later">
+<h2>Move B half a second later<a class="headerlink" href="#move-b-half-a-second-later" title="Link to this heading">¶</a></h2>
+<p>Run 1 changes B’s generation times to 2.1 and 7.1 s. Before running it,
+find the gap between the first two arrivals under immediate access.
+Which slots will B use under each clocked scheme?</p>
+<p>From <code class="docutils literal notranslate"><span class="pre">showcases/acousticnetwork</span></code>, run the two phases for each
+scheme. The included example normally sends raw bytes. That conversion
+discards the simulation tag carrying the creation time. Keep the tag for
+this measurement so the sink can record end-to-end delay. An empty
+delay histogram alone cannot tell you whether packets arrived.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">runs</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>Immediate<span class="w"> </span>Sense<span class="w"> </span>Slots<span class="w"> </span>Assigned<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>schedule.ini<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>,1<span class="w"> </span><span class="se">\</span>
-<span class="w">        </span>--result-dir<span class="o">=</span>results/schedule
+<span class="w">        </span><span class="s1">'--**.wlan[*].radio.sendRawBytes=false'</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
 <span class="k">done</span>
-grep<span class="w"> </span>-F<span class="w"> </span><span class="s1">'sink.app[0] packetReceived:count'</span><span class="w"> </span>results/schedule/*.sca
+awk<span class="w"> </span><span class="s1">'$1=="scalar" &amp;&amp; $2=="SharedChannel.sink.app[0]" &amp;&amp; $3=="packetReceived:count" {</span>
+<span class="s1">         print FILENAME, $4, "received"</span>
+<span class="s1">     }</span>
+<span class="s1">     $1=="statistic" {</span>
+<span class="s1">         delay=($2=="SharedChannel.sink.app[0]" &amp;&amp; $3=="endToEndDelay:histogram")</span>
+<span class="s1">     }</span>
+<span class="s1">     delay &amp;&amp; $1=="field" &amp;&amp; $2=="mean" {print "Mean delay", $3, "s"}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">"</span>/*.sca
 </pre></div>
 </div>
 <div class="table-wrapper docutils container" id="id2">
 <table class="docutils align-default" id="id2">
-<caption><span class="caption-text">Reports received out of four</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
+<caption><span class="caption-text">Reports received out of four and mean delay of those received</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
 <thead>
-<tr class="row-odd"><th class="head"><p>B starts</p></th>
-<th class="head"><p>ALOHA</p></th>
-<th class="head"><p>CSMA</p></th>
-<th class="head"><p>Slotted ALOHA</p></th>
-<th class="head"><p>TDMA</p></th>
+<tr class="row-odd"><th class="head"><p>Scheme</p></th>
+<th class="head"><p>B ready at 1.6 s</p></th>
+<th class="head"><p>B ready at 2.1 s</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>1.6 s</p></td>
-<td><p>0</p></td>
-<td><p>4</p></td>
-<td><p>2</p></td>
-<td><p>4</p></td>
+<tr class="row-even"><td><p>Immediate</p></td>
+<td><p>0, undefined</p></td>
+<td><p>4, 1.096 s</p></td>
 </tr>
-<tr class="row-odd"><td><p>2.1 s</p></td>
-<td><p>4</p></td>
-<td><p>4</p></td>
-<td><p>4</p></td>
-<td><p>4</p></td>
+<tr class="row-odd"><td><p>Sense</p></td>
+<td><p>4, 1.745 s</p></td>
+<td><p>4, 1.345 s</p></td>
+</tr>
+<tr class="row-even"><td><p>Slots</p></td>
+<td><p>2, 1.796 s</p></td>
+<td><p>4, 2.046 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>Assigned</p></td>
+<td><p>4, 2.296 s</p></td>
+<td><p>4, 2.046 s</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Shifting sensor B’s start time by just 500 ms—from 1.6 s to 2.1 s—eliminates the
-immediate ALOHA overlap and places the first two Slotted ALOHA packets on
-opposite sides of the 2 s boundary, lifting every protocol to 4 out of 4
-deliveries. Because these two runs test deliberately chosen phases, estimating
-average network performance requires sweeping a wider distribution of relative
-phases and weighing waiting time alongside delivery. To explore a protocol that
-negotiates channel access on demand instead of relying on fixed schedules,
-continue with <a class="reference internal" href="../../../acousticfama/doc/index.html"><span class="doc">Acoustic ALOHA and Slotted FAMA</span></a>.</p>
+<p>In run 1 the immediate arrivals have 104 ms to spare. Both clocked
+schemes put B in the 4 and 8 s slots. All four schemes now deliver
+every report, but the clocked ones add 950 ms to the mean delay
+compared with sending immediately.</p>
+<p>Return to run 0. Would you prefer a mean of 1.796 or 2.296 s?
+The smaller mean excludes the first report from <em>each</em> sensor.
+If a reading has a deadline, count how many of the four reach the
+buoy in time. These two phases illustrate a mechanism. To estimate
+performance across many start times, try the
+<a class="reference internal" href="../../../acousticnetwork/doc/index.html"><span class="doc">periodic traffic experiment</span></a>.
+For senders that negotiate a turn on demand, continue with
+<a class="reference internal" href="../../../acousticfama/doc/index.html"><span class="doc">Acoustic ALOHA and Slotted FAMA</span></a>.</p>
 </section>
 </section>
 
@@ -749,9 +764,9 @@ continue with <a class="reference internal" href="../../../acousticfama/doc/inde
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Scheduling an Underwater Network</a><ul>
-<li><a class="reference internal" href="#draw-the-receive-intervals">Draw the receive intervals</a></li>
-<li><a class="reference internal" href="#what-sharing-a-clock-changes">What sharing a clock changes</a></li>
-<li><a class="reference internal" href="#run-the-two-phases">Run the two phases</a></li>
+<li><a class="reference internal" href="#put-the-first-four-reports-on-a-clock">Put the first four reports on a clock</a></li>
+<li><a class="reference internal" href="#predict-what-the-buoy-will-hear">Predict what the buoy will hear</a></li>
+<li><a class="reference internal" href="#move-b-half-a-second-later">Move B half a second later</a></li>
 </ul>
 </li>
 </ul>

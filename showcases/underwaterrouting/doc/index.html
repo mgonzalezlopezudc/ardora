@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -580,63 +582,67 @@ is exaggerated for clarity). Frame counts include the original source
 transmissions.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>What happens when a relay must estimate its own depth from live acoustic
-measurements rather than a static configuration? Compare these configured
-positions with <a class="reference internal" href="../../underwaterranging/doc/index.html"><span class="doc">live acoustic ranging</span></a>.</p>
+<p>A packet count can tell you that B stayed silent. To discover why,
+look at what B heard and when it decided to wait.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/underwaterrouting-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">DbrDense</span></code>, run 0. Follow two selected observations through relay A. The
 gap between arrows includes the relay’s forwarding delay.</p>
 <section id="which-relay-should-spend-airtime">
 <h2>Which relay should spend airtime?<a class="headerlink" href="#which-relay-should-spend-airtime" title="Link to this heading">¶</a></h2>
-<p>Consider a single observation in the dense two-relay layout. Flooding with
-duplicate detection allows each relay to forward a given sequence number once,
-producing one source frame plus two relay frames—three frames per observation,
-or nine frames across three observations. Eliminating one redundant relay per
-observation cuts total transmissions from nine to six, provided the surviving
-relay can still reach the sink.</p>
-<p><strong>DBR coordinates relays through vertical depth progress.</strong> Upon receiving a
-packet advertising the previous sender’s depth <span class="math notranslate nohighlight">\(d_{\text{prev}}\)</span>, a
-candidate relay at depth <span class="math notranslate nohighlight">\(d_{\text{self}}\)</span> computes its upward progress</p>
+<p><strong>Flooding</strong> lets each relay repeat a reading once. The source and
+two relays make three transmissions per reading. If one relay can
+reach the sink alone, silencing the other saves a third of that
+airtime. Which relay should wait?</p>
+<p><strong>Depth-based routing</strong> favours a relay that can carry the packet
+farther up. Depth increases downwards. To measure progress, subtract
+the candidate’s depth from the previous sender’s depth.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\Delta d = d_{\text{prev}} - d_{\text{self}}.\]</div>
 </div>
-<p>Only candidates with positive progress (Δd &gt; 0) are eligible to
-forward, and each schedules a holding time <span class="math notranslate nohighlight">\(T_{\text{hold}}(\Delta d)\)</span>
-that decreases monotonically with <span class="math notranslate nohighlight">\(\Delta d\)</span>. Here, a relay at 100 m
-hearing a sender at 200 m achieves Δd = 100 m, whereas a
-relay estimating its depth as 130 m sees only Δd = 70 m and
-therefore waits longer. That extra hold gives the shallower candidate time to
-transmit first; if the deeper relay overhears that forwarded copy before its own
-timer expires, it cancels its scheduled transmission.</p>
-<p><strong>VBF constrains relays to a virtual routing pipe.</strong> Imagine stretching a
-straight line from the source <span class="math notranslate nohighlight">\(\mathbf{p}_{\text{src}}\)</span> to the target
-<span class="math notranslate nohighlight">\(\mathbf{p}_{\text{dst}}\)</span> along unit vector
-<span class="math notranslate nohighlight">\(\hat{\mathbf{v}} = (\mathbf{p}_{\text{dst}} - \mathbf{p}_{\text{src}}) / \|\mathbf{p}_{\text{dst}} - \mathbf{p}_{\text{src}}\|\)</span>.
-A relay at estimated position <span class="math notranslate nohighlight">\(\hat{\mathbf{p}}\)</span> belongs to a virtual
-cylinder of radius <span class="math notranslate nohighlight">\(W\)</span> only if its perpendicular offset from the routing
-axis satisfies</p>
+<p>From 200 m depth, A at 100 m makes 100 m of progress. B at 130 m
+makes 70 m. Both make positive progress and both start a timer.
+A gets the shorter wait. B can cancel if it hears A’s forwarded
+copy in time. Later we will check that last condition in the log.</p>
+<p><strong>Vector-based forwarding</strong> uses the direction to the destination.
+Draw a line from the source to the target, then draw a cylinder of
+radius <span class="math notranslate nohighlight">\(W\)</span> around it. This imaginary cylinder is called the
+routing pipe. Here the line points straight up, so you only need
+the relay’s horizontal distance from it.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../../../_images/pipe.svg"><img alt="The source and sink lie at x equals zero. The only radio is 20 metres off the axis. An estimated offset of 25 metres still passes the pipe test, but 25.001 metres fails." src="../../../_images/pipe.svg" style="width: 720px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The left panel shows the sparse layout with only relay A.
+Horizontal distances are exaggerated. In the right panel the
+radio stays put. Each row gives the forwarding
+application a different estimate of the very same position.
+The final millimetre is enlarged to show the decision.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>A is 20 m from the axis, inside the 25 m pipe. In the dense layout
+B also lies 20 m from the axis, on the other side. Both qualify on
+distance. A relay can still fail other tests, including hop range.</p>
+<p><strong>What if the pipe tilts?</strong> Measure perpendicular to its axis. Call
+the source and destination positions <span class="math notranslate nohighlight">\(\mathbf{s}\)</span> and
+<span class="math notranslate nohighlight">\(\mathbf{t}\)</span>. The unit vector along the pipe is
+<span class="math notranslate nohighlight">\(\mathbf{u}=(\mathbf{t}-\mathbf{s})/\|\mathbf{t}-\mathbf{s}\|\)</span>.
+The magnitude of the cross product gives the perpendicular distance
+of the estimated position <span class="math notranslate nohighlight">\(\hat{\mathbf{p}}\)</span> from that axis.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[p_\perp = \bigl\|(\hat{\mathbf{p}} - \mathbf{p}_{\text{src}}) \times \hat{\mathbf{v}}\bigr\| \le W.\]</div>
+\[p_\perp = \|(\hat{\mathbf{p}}-\mathbf{s}) \times \mathbf{u}\| \le W.\]</div>
 </div>
-<p>In this vertical layout you can put the equation aside and read the
-horizontal distance on the chart. Both relays are 20 m from the
-axis, so both fit inside the 25 m pipe. Move the <em>estimate</em> of one
-relay outwards by 6 m. Its radio can still hear the source, but at
-26 m the relay rules itself out. You can try this with just one
-relay below.</p>
 <p>Hop-by-hop VBF (HH-VBF) draws a new axis from each forwarder to the
 destination. A relay that was outside the original pipe can now be
 close to the new axis.</p>
 </section>
 <section id="following-a-broadcast-through-the-network">
 <h2>Following a broadcast through the network<a class="headerlink" href="#following-a-broadcast-through-the-network" title="Link to this heading">¶</a></h2>
-<p>Begin with the dense layout in <code class="docutils literal notranslate"><span class="pre">UnderwaterRoutingComparison.ned</span></code>. Automatic
-static and default IP routes are intentionally disabled in the common
-configuration; instead, every node runs <a class="reference external" href="../../../ned/ardora.showcases.underwaterrouting.MeasuredUnderwaterForwarder.html">MeasuredUnderwaterForwarder</a>, which
-implements the forwarding decision directly at the application layer so that
-relay selection remains transparent and independent of IP route discovery.</p>
-<figure class="align-center" id="id2">
+<p>Open <code class="docutils literal notranslate"><span class="pre">UnderwaterRoutingComparison.ned</span></code>. With automatic static
+and default IP routes disabled, the application at each node
+decides whether to repeat the broadcast. Follow that decision
+in <a class="reference external" href="../../../ned/ardora.showcases.underwaterrouting.MeasuredUnderwaterForwarder.html">MeasuredUnderwaterForwarder</a>.</p>
+<figure class="align-center" id="id3">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-underwaterrouting1.png"><img alt="Qtenv depth cross-section of UnderwaterRoutingComparison showing seabed source, mid-water relays relayA and relayB, and surface buoy sink sharing acousticMedium." class="only-light" src="../../../_images/qtenv-underwaterrouting1.png" style="width: 90%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-underwaterrouting-dark1.png"><img alt="Qtenv depth cross-section of UnderwaterRoutingComparison showing seabed source, mid-water relays relayA and relayB, and surface buoy sink sharing acousticMedium." class="only-dark" src="../../../_images/qtenv-underwaterrouting-dark1.png" style="width: 90%;" />
@@ -644,7 +650,7 @@ relay selection remains transparent and independent of IP route discovery.</p>
 <figcaption>
 <p><span class="caption-text">Qtenv view of <a class="reference external" href="../../../ned/ardora.showcases.underwaterrouting.UnderwaterRoutingComparison.html">UnderwaterRoutingComparison</a> showing the seabed <code class="docutils literal notranslate"><span class="pre">source</span></code>,
 mid-water relays <code class="docutils literal notranslate"><span class="pre">relayA</span></code> and <code class="docutils literal notranslate"><span class="pre">relayB</span></code>, and surface buoy <code class="docutils literal notranslate"><span class="pre">sink</span></code>
-sharing <code class="docutils literal notranslate"><span class="pre">acousticMedium</span></code>.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+sharing <code class="docutils literal notranslate"><span class="pre">acousticMedium</span></code>.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.*.app[0].typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"MeasuredUnderwaterForwarder"</span>
@@ -662,12 +668,11 @@ sharing <code class="docutils literal notranslate"><span class="pre">acousticMed
 <span class="na">*.relayB.app[0].depth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">130m</span>
 </pre></div>
 </div>
-<p>The source carries identifier 42 and emits the five-byte payload <code class="docutils literal notranslate"><span class="pre">water</span></code> at
-1, 6, and 11 s. An incrementing sequence number distinguishes each observation
-even though the payload bytes are identical, and forwarders preserve both the
-origin identifier and sequence number when relaying. Counting deliveries purely
-by payload string would collapse all three observations into one, whereas
-counting raw receptions would erroneously credit duplicate copies as new data.</p>
+<p>At 1, 6 and 11 s source 42 sends the same five bytes, <code class="docutils literal notranslate"><span class="pre">water</span></code>.
+Are those three copies of one observation? Check the sequence
+number. It changes for each new reading. A relay preserves both
+the source identifier and the sequence number. Use the pair to
+count distinct observations at the sink.</p>
 <p>The packet permits one relay hop. A and B are alternatives. Neither
 can build a longer route through the other. Inspect <code class="docutils literal notranslate"><span class="pre">relaySubmitted</span></code>
 and <code class="docutils literal notranslate"><span class="pre">cancelled</span></code> together. A silent relay could have cancelled after
@@ -691,17 +696,15 @@ frames. Changing a timer cannot restore a missing path.</p></li>
 <p>The configuration gives the pipe radius in millimetres. Use 25,000
 for 25 m. A relay inside the pipe can still cancel its transmission
 if it hears a better copy in time.</p>
-<p>Evaluate protocol efficiency using both frame counts and total airtime. Because
-Flooding, DBR, and VBF carry different control metadata in their headers, equal
-frame counts do not necessarily consume equal channel airtime. The final AODV
-control shifts away from stateless broadcast forwarding altogether by
-discovering a unicast route before sending application data.</p>
+<p>Count transmission time too. A VBF frame carries position fields.
+Nine VBF frames and nine flooding frames can occupy the channel for
+different lengths of time.</p>
 </section>
-<section id="inspecting-underwater-forwarding-packets-in-qtenv">
-<h2>Inspecting Underwater Forwarding Packets in Qtenv<a class="headerlink" href="#inspecting-underwater-forwarding-packets-in-qtenv" title="Link to this heading">¶</a></h2>
+<section id="why-does-b-cancel-if-it-hears-the-source-first">
+<h2>Why does B cancel if it hears the source first?<a class="headerlink" href="#why-does-b-cancel-if-it-hears-the-source-first" title="Link to this heading">¶</a></h2>
 <p>Run <code class="docutils literal notranslate"><span class="pre">DbrDense</span></code> in Qtenv to <code class="docutils literal notranslate"><span class="pre">2.5</span> <span class="pre">s</span></code> to inspect the broadcast forwarding
 packet emitted by the seabed source:</p>
-<figure class="align-center" id="id3">
+<figure class="align-center" id="id4">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-dbr-packet.png"><img alt="Live Qtenv capture of DbrDense showing event #17 at 1.000 s broadcasting underwater observation from source to relayA, relayB, and sink on 255.255.255.255:5555." class="only-light" src="../../../_images/qtenv-dbr-packet.png" style="width: 92%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-dbr-packet-dark.png"><img alt="Live Qtenv capture of DbrDense showing event #17 at 1.000 s broadcasting underwater observation from source to relayA, relayB, and sink on 255.255.255.255:5555." class="only-dark" src="../../../_images/qtenv-dbr-packet-dark.png" style="width: 92%;" />
@@ -710,7 +713,7 @@ packet emitted by the seabed source:</p>
 <p><span class="caption-text">Event <code class="docutils literal notranslate"><span class="pre">#17</span></code> at 1.000 s is a single UDP broadcast from
 <code class="docutils literal notranslate"><span class="pre">10.0.0.1:5555</span></code> to <code class="docutils literal notranslate"><span class="pre">255.255.255.255:5555</span></code>. The arrows show the
 destinations of the signal. Each receiver finishes listening at
-a different time.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+a different time.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Open <code class="docutils literal notranslate"><span class="pre">underwater</span> <span class="pre">observation</span></code> in the packet inspector. Inside the
@@ -735,48 +738,98 @@ remaining hop budget.</p>
 <p>Run from <code class="docutils literal notranslate"><span class="pre">showcases/underwaterrouting</span></code>.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">result_dir</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="k">for</span><span class="w"> </span>config<span class="w"> </span><span class="k">in</span><span class="w"> </span>FloodingSparse<span class="w"> </span>DbrSparse<span class="w"> </span>VbfSparse<span class="w"> </span>FloodingDense<span class="w"> </span>DbrDense<span class="w"> </span>VbfDense<span class="w"> </span>FloodingVoid<span class="w"> </span>DbrVoid<span class="w"> </span>VbfVoid<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<span class="w">    </span>ardora<span class="w"> </span>--debug<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$result_dir</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$result_dir</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
 <span class="k">done</span>
 python3<span class="w"> </span>summarize.py<span class="w"> </span><span class="s2">"</span><span class="nv">$result_dir</span><span class="s2">"</span>
 </pre></div>
 </div>
 </section>
-<section id="results">
-<h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
-<p>All three forwarding protocols deliver all three observations in both the sparse
-(one-relay) and dense (two-relay) topologies. In the dense topology, Flooding
-and VBF each transmit nine frames in total and produce three duplicate receipts
-at the sink, whereas DBR suppresses the redundant relay, transmitting only six
-frames with zero extra receipts. In the void topology without a reachable relay,
-all three configurations deliver nothing.</p>
-<p>Complete latency and airtime measurements for every configuration are reported
-in the <a class="reference download internal" download="" href="../../../_downloads/d7a28971df16faa88577c0f3b470e07a/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a>.</p>
+<section id="what-did-the-second-relay-buy">
+<h2>What did the second relay buy?<a class="headerlink" href="#what-did-the-second-relay-buy" title="Link to this heading">¶</a></h2>
+<p>In these runs, all three readings arrive with either one relay or two.
+With neither relay, none arrive. The extra relay changes the cost of
+delivery. Here are the measurements for the dense layout.</p>
+<div class="table-wrapper docutils container" id="id5">
+<table class="docutils align-default" id="id5">
+<caption><span class="caption-text">Three readings with both relays available</span><a class="headerlink" href="#id5" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Rule</p></th>
+<th class="head"><p>Frames sent</p></th>
+<th class="head"><p>Extra copies at sink</p></th>
+<th class="head"><p>Total transmit time</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Flooding</p></td>
+<td><p>9</p></td>
+<td><p>3</p></td>
+<td><p>450 ms</p></td>
+</tr>
+<tr class="row-odd"><td><p>DBR</p></td>
+<td><p>6</p></td>
+<td><p>0</p></td>
+<td><p>300 ms</p></td>
+</tr>
+<tr class="row-even"><td><p>VBF</p></td>
+<td><p>9</p></td>
+<td><p>3</p></td>
+<td><p>568 ms</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Divide the last column by the number of frames. A flooding frame
+lasts 50 ms, a VBF frame about 63 ms. The total counts each radio’s
+transmit time even if two radios transmit simultaneously. These
+runs tell us the cost when A is reliable. To measure the value of
+a backup, you would also need cases where A cannot reach the buoy.</p>
 </section>
-<section id="static-relay-estimate-bias">
-<h2>Static Relay Estimate Bias<a class="headerlink" href="#static-relay-estimate-bias" title="Link to this heading">¶</a></h2>
-<p>Holding the physical node positions fixed in the single-relay layout, we can
-perturb the depth or position estimate supplied to the forwarding application to
-quantify sensitivity to localization error. Supplying a depth estimate 30 m
-deeper adds 0.2 s to DBR delivery latency because the reduced apparent upward
-progress lengthens the holding timer; setting the depth estimate equal to the
-source depth eliminates upward progress entirely and stops relaying. Under VBF,
-the relay still forwards when its estimate sits exactly on the 25 m pipe
-boundary, but rejects packets as soon as the estimate moves 1 mm outside it—even
-though all three source packets reach the relay in every run.</p>
-<p>The <a class="reference download internal" download="" href="../../../_downloads/d7a28971df16faa88577c0f3b470e07a/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> lists all six bias configurations, the
-summary command, and the measured results.</p>
-</section>
-<section id="aodv-on-the-sparse-route">
-<h2>AODV on the Sparse Route<a class="headerlink" href="#aodv-on-the-sparse-route" title="Link to this heading">¶</a></h2>
-<p>With the AODV feature enabled, an alternate configuration routes unicast UDP
-traffic through the single relay. Both a 200 ms acoustic traversal-time estimate
-and the default 40 ms estimate deliver all three records, but the overly short
-40 ms terrestrial default triggers a premature route-request retry before the
-first route reply has time to return across the acoustic channel. Moving the
-relay out of range prevents delivery as expected.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--debug<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>aodv.ini<span class="w"> </span>-c<span class="w"> </span>AodvAcoustic<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
+<section id="move-the-estimate-and-leave-the-radio-alone">
+<h2>Move the estimate and leave the radio alone<a class="headerlink" href="#move-the-estimate-and-leave-the-radio-alone" title="Link to this heading">¶</a></h2>
+<p>Go back to the single relay in the pipe diagram. Predict which
+estimates prevent forwarding. Reuse the directory from the first
+experiment so the two sparse baselines are available.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>config<span class="w"> </span><span class="k">in</span><span class="w"> </span>DbrDeeperEstimate<span class="w"> </span>DbrNoProgressEstimate<span class="w"> </span>VbfPipeEdgeEstimate<span class="w"> </span>VbfOutsidePipeEstimate<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$result_dir</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="k">done</span>
+python3<span class="w"> </span>summarize.py<span class="w"> </span>--estimate-bias<span class="w"> </span><span class="s2">"</span><span class="nv">$result_dir</span><span class="s2">"</span>
 </pre></div>
 </div>
+<ul class="simple">
+<li><p><strong>DBR.</strong> Give A a depth of 130 m. It now waits like B and mean
+delivery time rises from 0.556 to 0.756 s. At 200 m estimated
+depth it sees no progress. All three source frames reach A, yet
+A forwards none.</p></li>
+<li><p><strong>VBF.</strong> Give A an x coordinate of −25 m. All three readings still
+arrive, though the mean delay rises from 0.813 to 0.858 s. At
+−25.001 m the relay rejects all three. The millimetre tests the
+inclusion of the boundary. It says nothing about the precision of
+an underwater positioning system.</p></li>
+</ul>
+<p>Now let the relay estimate its position from
+<a class="reference internal" href="../../underwaterranging/doc/index.html"><span class="doc">acoustic replies</span></a>.
+Will an error along the pipe have the same effect as an error
+across it?</p>
+</section>
+<section id="what-if-the-source-discovers-a-route-first">
+<h2>What if the source discovers a route first?<a class="headerlink" href="#what-if-the-source-discovers-a-route-first" title="Link to this heading">¶</a></h2>
+<p>Ad hoc On-Demand Distance Vector (AODV) routing sends a route
+request and waits for a reply before sending data along a unicast
+route. Its timer must allow for the acoustic journey in both
+directions. Try the three cases with the AODV feature enabled.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">routes</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="k">for</span><span class="w"> </span>config<span class="w"> </span><span class="k">in</span><span class="w"> </span>AodvAcoustic<span class="w"> </span>AodvDefaultTimers<span class="w"> </span>AodvVoid<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>aodv.ini<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$routes</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="k">done</span>
+python3<span class="w"> </span>summarize.py<span class="w"> </span>--aodv<span class="w"> </span><span class="s2">"</span><span class="nv">$routes</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p>With a 200 ms estimate of the time to traverse one hop, the network
+sends four control frames. With the 40 ms default the source retries
+before the first reply arrives. The network sends six control frames
+and spends an extra 89 ms transmitting. Both runs deliver three
+records with the same mean delay of 0.343 s. A delivery plot alone
+would hide the premature retry.</p>
 <p>The <a class="reference download internal" download="" href="../../../_downloads/d7a28971df16faa88577c0f3b470e07a/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> includes the full set of AODV controls and
 the summary command.</p>
 </section>
@@ -844,11 +897,11 @@ the summary command.</p>
 <li><a class="reference internal" href="#which-relay-should-spend-airtime">Which relay should spend airtime?</a></li>
 <li><a class="reference internal" href="#following-a-broadcast-through-the-network">Following a broadcast through the network</a></li>
 <li><a class="reference internal" href="#three-controls-for-one-forwarding-decision">Three controls for one forwarding decision</a></li>
-<li><a class="reference internal" href="#inspecting-underwater-forwarding-packets-in-qtenv">Inspecting Underwater Forwarding Packets in Qtenv</a></li>
+<li><a class="reference internal" href="#why-does-b-cancel-if-it-hears-the-source-first">Why does B cancel if it hears the source first?</a></li>
 <li><a class="reference internal" href="#running-the-showcase">Running the Showcase</a></li>
-<li><a class="reference internal" href="#results">Results</a></li>
-<li><a class="reference internal" href="#static-relay-estimate-bias">Static Relay Estimate Bias</a></li>
-<li><a class="reference internal" href="#aodv-on-the-sparse-route">AODV on the Sparse Route</a></li>
+<li><a class="reference internal" href="#what-did-the-second-relay-buy">What did the second relay buy?</a></li>
+<li><a class="reference internal" href="#move-the-estimate-and-leave-the-radio-alone">Move the estimate and leave the radio alone</a></li>
+<li><a class="reference internal" href="#what-if-the-source-discovers-a-route-first">What if the source discovers a route first?</a></li>
 </ul>
 </li>
 </ul>

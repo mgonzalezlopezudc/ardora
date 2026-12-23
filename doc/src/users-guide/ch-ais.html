@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="When four services share one radio (VDES)" href="ch-vdes.html"><link rel="prev" title="Where did the ship go?" href="chart.html">
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="When four services share one radio (VDES)" href="ch-vdes.html"><link rel="prev" title="How far can a coast station hear?" href="horizon.html">
         <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
 
     <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
@@ -237,10 +237,12 @@
 <li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -923,28 +925,16 @@ observed positions and its constant-velocity predictions.</p>
 </section>
 <section id="antenna-mast-offsets-and-over-water-propagation">
 <h3>Antenna mast offsets and over-water propagation<a class="headerlink" href="#antenna-mast-offsets-and-over-water-propagation" title="Link to this heading">¶</a></h3>
-<p>If a ship’s VHF mast is offset from its navigation reference point (or mounted
-at a specific height above sea level), configure the radio port’s
-<code class="docutils literal notranslate"><span class="pre">mobilityModule</span></code> to point to the antenna module’s mobility provider. All
-three radio chains then inherit the mast geometry for propagation calculations,
-while the transponder continues encoding vessel position and motion from its
-navigation mobility module.</p>
-<p>Why should antenna height affect a short link across open water?
-The direct wave and the wave reflected by the sea arrive with different
-phases. In a <strong>two-ray model</strong> the receiver adds their complex fields
-before computing power. Two equal fields in phase give four times the
-power of one. In opposite phase they cancel. Real reflected amplitudes
-and phases depend on the surface and angle of incidence.</p>
-<p>A flat-sea model isolates that interference. Over longer distances,
-Earth curvature can put the other antenna below the horizon. For a
-spherical Earth of radius <span class="math notranslate nohighlight">\(R\)</span>, draw a tangent from an antenna at
-height <span class="math notranslate nohighlight">\(h\)</span>. Pythagoras gives the distance to the tangent point,
-<span class="math notranslate nohighlight">\(\sqrt{(R+h)^2-R^2} \approx \sqrt{2Rh}\)</span>. Add the distances
-for both antennas. With heights of 5 m and 20 m and a radius of
-6,371 km, the geometric horizon is about 8 + 16 = <strong>24 km</strong>.
-This estimate ignores atmospheric refraction and diffraction. Use the
-smooth-Earth diffraction model to investigate reception beyond the
-geometric horizon. A line on the chart alone cannot predict decoding.</p>
+<p>Where is the ship? There are two useful answers. A position report
+refers to the navigation fix. The radio signal leaves the antenna.
+The two can be several metres apart, especially in height. Moving
+the mast should change the path to shore while leaving the reported
+fix alone.</p>
+<p>Set the radio port’s <code class="docutils literal notranslate"><span class="pre">mobilityModule</span></code> to the mobility provider for
+the mast. All three radio chains then use that geometry. Keep the
+navigation mobility module as the source for position and motion
+in the report. Try the <a class="reference internal" href="horizon.html"><span class="doc">height calculation</span></a> with
+each height and compare the two predictions.</p>
 </section>
 </section>
 <section id="measure-what-a-station-actually-knows">
@@ -1067,14 +1057,14 @@ receiver. If the report decoded successfully, check the track-age scalars.</p>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="chart.html">
+          <a class="prev-page" href="horizon.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Where did the ship go?</div>
+                <div class="title">How far can a coast station hear?</div>
                 
               </div>
             </a>

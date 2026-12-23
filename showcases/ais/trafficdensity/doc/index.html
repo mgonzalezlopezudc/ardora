@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -563,24 +565,18 @@
         <article role="main" id="furo-main-content">
           <section id="ais-traffic-density">
 <h1>AIS Traffic Density<a class="headerlink" href="#ais-traffic-density" title="Link to this heading">¶</a></h1>
-<p>How many vessels can a single shore station track reliably at once? Because
-AIS stations select future TDMA slots based only on what they hear locally,
-two distant ships can independently pick the same empty slot and collide at
-a coastal receiver that hears them both. Channel capacity therefore depends as
-much on spatial geometry and receiver placement as on total fleet size.</p>
+<p>The coast station decodes 110 out of 120 position reports. Does
+it have a good picture of the harbour? Before counting packets,
+decide how long you would let any one vessel go without an update.</p>
 <p>This showcase starts with a compact harbor fleet and scales both vessel count
 and spatial layout. <code class="docutils literal notranslate"><span class="pre">LowLoad</span></code> and <code class="docutils literal notranslate"><span class="pre">HighLoad</span></code> place a Class B SO station
 among Class A vessels (with <code class="docutils literal notranslate"><span class="pre">HighLoad</span></code> run 0 using 500 Class A vessels and
 run 1 using 750). <code class="docutils literal notranslate"><span class="pre">MixedFleet</span></code> combines both Class B access profiles, while
 <code class="docutils literal notranslate"><span class="pre">RegionalScalability</span></code> distributes vessels across four clusters and records
 RF transmission counts without the detailed observer.</p>
-<p>Run the commands below from <code class="docutils literal notranslate"><span class="pre">showcases/ais/trafficdensity</span></code> and feed each
-Cmdenv run’s observation CSV to <code class="docutils literal notranslate"><span class="pre">analyze-traffic-density.py</span></code>. The analyzer
-applies a one-second outcome drain and reports receiver-specific delivery and
-arrival occupancy per frequency—where unthresholded occupancy counts all
-arrivals including those below the radio’s detection threshold. To inspect
-local channel congestion from a ship’s own perspective, examine the Class B SO
-MAC’s previous-frame observation vectors.</p>
+<p>Run the commands in <code class="docutils literal notranslate"><span class="pre">showcases/ais/trafficdensity</span></code>. Allow one
+second after the measurement window for pending outcomes. Keep this
+interval the same across runs.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/trafficdensity-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">LowLoadFingerprint</span></code>, run 0. Three ships transmit at the same instant on
 161.975 MHz. Compare the arrival offsets at the shore receiver in this
 excerpt from the fleet recorder.</p>
@@ -594,28 +590,49 @@ receiver sees at least one active burst for only</p>
 <div class="math notranslate nohighlight">
 \[20 + 20 - 5 = 35\;\text{ms} \quad (35\%\;\text{occupancy}),\]</div>
 </div>
-<p>with both bursts colliding during the 5 ms overlap. Simply counting bursts
-cannot recover either the occupied duration or the collision window.</p>
-<p>That distinction becomes critical when fleets are spatially separated. A very
-distant burst may still register as a low-power arrival in the radio medium:
-unthresholded occupancy captures total RF activity across the modeled region,
-whereas thresholded occupancy measures how much of that activity is
-appreciable at a given receiver. Neither occupancy metric alone tells you
-which packets were actually decoded.</p>
-<p><strong>Connect channel load to tracking quality.</strong> Losing ten consecutive reports
-from one ship produces the exact same aggregate delivery fraction as losing
-one report from each of ten ships—yet the worst-case gap without a position
-update is ten times longer. Reading age of information (AoI) and coverage
-alongside channel statistics exposes that hidden disparity.</p>
+<p>including 5 ms with both signals present. A receiver may still
+decode the stronger one. Calling those 5 ms a packet loss would
+confuse an overlap with its possible consequence.</p>
+<p>The simulator can register a weak arrival even when the real question
+is whether the radio could sense it. <strong>Unthresholded occupancy</strong>
+includes all modelled arrivals. Apply a power threshold to count only
+the time covered by arrivals that meet it. To find out which reports
+got through, inspect the decoder as well.</p>
+</section>
+<section id="who-went-missing">
+<h2>Who went missing?<a class="headerlink" href="#who-went-missing" title="Link to this heading">¶</a></h2>
+<p>Return to the 120 reports. Suppose ten ships each send twelve times,
+ten seconds apart. Each ship’s first and last reports arrive. Lose ten
+reports in each of two ways.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../../_images/lost-updates.svg"><img alt="Two grids of 10 ships by 12 reports. Ten losses on one ship give a 110 second gap. One loss per ship gives a longest gap of 20 seconds." src="../../../../_images/lost-updates.svg" style="width: 700px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Read along a row to follow a ship. A cross is a missed update.
+Count the spaces between the last good fix before a gap and
+the next good fix. Both panels have the same delivery fraction.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<ul class="simple">
+<li><p><strong>One ship loses ten in a row.</strong> The station gets its first report
+at 0 s and its next at 110 s. There are eleven ten-second intervals
+between them.</p></li>
+<li><p><strong>Each ship loses one.</strong> Each gap spans two intervals, or 20 s.
+With a 30 s age limit and negligible delivery time, every ship
+stays current throughout the watch.</p></li>
+</ul>
+<p>The first pattern leaves one vessel over the age limit for 80 s.
+The second leaves none. The grids illustrate an accounting problem.
+Real ships need not share a cadence or send at the same instant.
+See <a class="reference internal" href="../../../../doc/src/users-guide/freshness.html"><span class="doc">the age calculation</span></a> to
+apply the same test to a log with irregular arrivals.</p>
 </section>
 <section id="from-local-slot-choices-to-a-fleet-measurement">
 <h2>From local slot choices to a fleet measurement<a class="headerlink" href="#from-local-slot-choices-to-a-fleet-measurement" title="Link to this heading">¶</a></h2>
-<p>Under AIS’s self-organized slot schedule, every station chooses transmission
-opportunities from its own local frame map. Even when all vessels run the same
-algorithm, range limits and collisions mean they do not decode identical sets
-of reservations, and the shore antenna observes yet another vantage point. As
-a result, local slot occupancy perceived by a ship and RF overlap measured at
-shore can diverge substantially.</p>
+<p>Each vessel chooses from the reservations it knows about. The
+shore station may know about other transmitters too. Start with
+<code class="docutils literal notranslate"><span class="pre">LowLoad</span></code> to see what the single Class B self-organizing (SO)
+station heard. Compare its local map with the receiver’s log.</p>
 <p>In the compact layout, ships are placed on a 25-column grid spaced 50 m apart
 east and south, with the shore receiver at (250, 250) m.
 Class A vessels move at 5 m/s and the other profile moves at 8 m/s. The
@@ -642,12 +659,13 @@ confirming overlap requires the shore receiver’s own arrival records.</p>
 </section>
 <section id="keep-the-population-comparable">
 <h2>Keep the population comparable<a class="headerlink" href="#keep-the-population-comparable" title="Link to this heading">¶</a></h2>
-<p>Adding more vessels changes two things simultaneously: it raises channel load,
-and it alters the population over which fleet averages are computed. If newly
-added vessels sit farther from shore, the fleet-wide average can drop even
-when the original ships perform identically. Restricting the comparison to the
-original 100 Class A vessels isolates the true interference impact of adding
-neighbors.</p>
+<p>Suppose every original ship keeps its delivery fraction, but all
+the new ships are too far away to reach shore. The fleet average
+falls even if nothing changes for your original ships. Record the
+fleet average and then restrict the calculation to the <strong>same 100
+Class A ships</strong>. This second comparison keeps the population fixed.
+New neighbours can change both interference and the stations’ slot
+choices.</p>
 <p>In the separated scenario, those 100 Class A vessels keep their exact
 positions and trajectories while the 401 added vessels are shifted 30 km away
 (compressed visually on the map; always measure range from model coordinates).
@@ -667,25 +685,38 @@ the compact layout, sample every vessel at the shore tracker, and run across
 the same five seed sets for 240 simulated seconds. The analyzer evaluates the
 60–239 s window, reserving the final second for in-flight receptions to finish
 (each 501-vessel release run takes several minutes):</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>CompareLowLoad<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
-ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>CompareHighLoad<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>CompareLowLoad<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
+ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>CompareHighLoad<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
 python3<span class="w"> </span>analyze-traffic-density.py<span class="w"> </span>results/CompareLowLoad-0.csv
 python3<span class="w"> </span>analyze-traffic-density.py<span class="w"> </span>results/CompareHighLoad-0.csv
 </pre></div>
 </div>
-<p>Compare shore position-report delivery, recorded tracker awareness, and
-true-information freshness (default freshness threshold: 30 s), using age
-coverage to see what fraction of eligible vessel-time had a defined age of
-information. Run numbers 1 through 4 provide the remaining matched seed sets.</p>
-<p>Across all five seed sets, scaling from 101 to 501 compact vessels drove mean
-shore delivery down from 54.8% to 8.9%, pushed mean age (over vessel-time with
-a defined age) from 11.7 s to 33.4 s, and cut true-information freshness from
-79.5% to 17.5% of eligible vessel-time.</p>
-<figure class="align-default" id="id1">
+<p>Use runs 1 to 4 for the remaining matched seeds. Before averaging,
+decide which of the following questions you want to answer.</p>
+<ul class="simple">
+<li><p><strong>Delivery.</strong> What fraction of the transmitted position reports
+reached shore?</p></li>
+<li><p><strong>Awareness.</strong> At how many samples did the tracker retain a
+position and mark it fresh under its own age rule?</p></li>
+<li><p><strong>Freshness.</strong> How often did shore have information generated
+within the last 30 s? A newly received report can already be old.</p></li>
+</ul>
+<p>The <a class="reference download internal" download="" href="../../../../_downloads/1e78c26993d10aaac1e17fc79e2d8c34/comparison-results.csv"><code class="xref download docutils literal notranslate"><span class="pre">recorded</span> <span class="pre">results</span></code></a> supply
+the points for the figures below. Compare your run with the matching
+seed. A change to slot selection can change many later transmissions
+even with the same seed.</p>
+<p>In the five recorded pairs, mean delivery fell from 54.8% with 101
+ships to 8.9% with 501. Mean age rose from 11.7 to 33.4 s where age
+was defined. This average omits time before shore knows anything
+about a ship. Check age coverage too. The fraction of <em>all</em> eligible
+vessel-time with fresh information fell from 79.5% to 17.5%.</p>
+<figure class="align-default" id="id2">
 <img alt="Paired seed results for shore delivery, age, freshness, and tracker awareness" src="../../../../_images/load-and-freshness.png" />
 <figcaption>
-<p><span class="caption-text">Shore tracking metrics for the 101- and 501-vessel compact configurations;
-each colored line connects runs sharing the same seed set.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Follow one colour from 101 to 501 vessels. In the age panel
+a higher value means an older display. In the freshness panel
+a higher value means more usable time. Check both panels before
+comparing the absolute heights of the points.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -695,7 +726,7 @@ each colored line connects runs sharing the same seed set.</span><a class="heade
 the positive scene Y axis while keeping the shore station, transmit powers,
 reception thresholds, fleet size, and the original 100 Class A trajectories
 identical to <code class="docutils literal notranslate"><span class="pre">CompareHighLoad</span></code>:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>CompareSeparatedHighLoad<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>CompareSeparatedHighLoad<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
 python3<span class="w"> </span>analyze-traffic-density.py<span class="w"> </span>results/CompareHighLoad-0.csv<span class="w"> </span>--first-class-a-vessels<span class="w"> </span><span class="m">100</span><span class="w"> </span>--overlap
 python3<span class="w"> </span>analyze-traffic-density.py<span class="w"> </span>results/CompareSeparatedHighLoad-0.csv<span class="w"> </span>--first-class-a-vessels<span class="w"> </span><span class="m">100</span><span class="w"> </span>--overlap
 </pre></div>
@@ -705,30 +736,30 @@ uses cached RF arrival intervals on the same physical frequency—including
 overlaps with weak distant bursts—so it captures pure arrival timing, while
 delivery <em>among overlapping reports</em> reveals how spatial separation restores
 capture and reception.</p>
-<p>Across the five matched seed sets, moving the added group 30 km away lifted
+<p>In the five recorded pairs, moving the added group 30 km away lifted
 mean delivery for the common 100 vessels from 9.3% to 50.4%, and boosted
 delivery among their overlapping reports from 1.3% to 46.3%.</p>
-<figure class="align-default" id="id2">
+<figure class="align-default" id="id3">
 <img alt="Initial vessel and shore positions for the three configurations" src="../../../../_images/fleet-topologies.png" />
 <figcaption>
 <p><span class="caption-text">Initial layouts for the three configurations; the separated case extends
 the scene Y axis to display both groups while keeping the shore station and
-the common 100 vessels fixed.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
-<figure class="align-default" id="id3">
-<img alt="Paired shore delivery results for all reports and overlapping reports" src="../../../../_images/geometry-delivery.png" />
-<figcaption>
-<p><span class="caption-text">Paired-seed shore delivery for the common 100 Class A vessels across all
-reports and across overlapping reports.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+the common 100 vessels fixed.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id4">
+<img alt="Paired shore delivery results for all reports and overlapping reports" src="../../../../_images/geometry-delivery.png" />
+<figcaption>
+<p><span class="caption-text">Paired-seed shore delivery for the common 100 Class A vessels across all
+reports and across overlapping reports.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id5">
 <img alt="Radio transmissions branch into failed PHY receptions and decoded position reports" src="../../../../_images/shore-packet-flow.png" />
 <figcaption>
 <p><span class="caption-text">Seed-0 packet flow through the shore receiver for both 501-vessel
 configurations; every report in these two runs produced a cached shore
-arrival and a completed PHY record.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+arrival and a completed PHY record.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -751,26 +782,26 @@ ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"
 <span class="w">  </span><span class="s1">'--*.sceneVisualizer.viewScale="0.62 0.0157"'</span>
 </pre></div>
 </div>
-<figure class="align-default" id="id5">
+<figure class="align-default" id="id6">
 <img alt="Qtenv canvas of the compact 101-vessel configuration" class="only-light" src="../../../../_images/qtenv-low-load.webp" />
 <img alt="Qtenv canvas of the compact 101-vessel configuration" class="only-dark" src="../../../../_images/qtenv-low-load-dark.webp" />
 <figcaption>
-<p><span class="caption-text">The 101-vessel compact grid and shore station in Qtenv at initialization.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
-<figure class="align-default" id="id6">
-<img alt="Qtenv canvas of the compact 501-vessel configuration" class="only-light" src="../../../../_images/qtenv-compact-high-load.webp" />
-<img alt="Qtenv canvas of the compact 501-vessel configuration" class="only-dark" src="../../../../_images/qtenv-compact-high-load-dark.webp" />
-<figcaption>
-<p><span class="caption-text">The 501-vessel compact configuration in Qtenv at initialization.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+<p><span class="caption-text">The 101-vessel compact grid and shore station in Qtenv at initialization.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <figure class="align-default" id="id7">
+<img alt="Qtenv canvas of the compact 501-vessel configuration" class="only-light" src="../../../../_images/qtenv-compact-high-load.webp" />
+<img alt="Qtenv canvas of the compact 501-vessel configuration" class="only-dark" src="../../../../_images/qtenv-compact-high-load-dark.webp" />
+<figcaption>
+<p><span class="caption-text">The 501-vessel compact configuration in Qtenv at initialization.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="id8">
 <img alt="Qtenv canvas of the 501-vessel configuration with two groups" class="only-light" src="../../../../_images/qtenv-separated-high-load.webp" />
 <img alt="Qtenv canvas of the 501-vessel configuration with two groups" class="only-dark" src="../../../../_images/qtenv-separated-high-load-dark.webp" />
 <figcaption>
 <p><span class="caption-text">The separated 501-vessel configuration in Qtenv at initialization, with both
-fleet groups visible along the compressed Y axis.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
+fleet groups visible along the compressed Y axis.</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">plot-comparisons.py</span> <span class="pre">doc/figures</span></code> (Matplotlib 3.7 or later) to
@@ -851,6 +882,7 @@ warm-up interval and runtime budget.</p>
             <ul>
 <li><a class="reference internal" href="#">AIS Traffic Density</a><ul>
 <li><a class="reference internal" href="#what-makes-a-channel-busy">What makes a channel busy?</a></li>
+<li><a class="reference internal" href="#who-went-missing">Who went missing?</a></li>
 <li><a class="reference internal" href="#from-local-slot-choices-to-a-fleet-measurement">From local slot choices to a fleet measurement</a></li>
 <li><a class="reference internal" href="#keep-the-population-comparable">Keep the population comparable</a></li>
 <li><a class="reference internal" href="#load-and-shore-tracking">Load and shore tracking</a></li>

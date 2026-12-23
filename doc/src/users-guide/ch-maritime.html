@@ -237,10 +237,12 @@
 <li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -587,17 +589,19 @@ make that past much more distant.</span><a class="headerlink" href="#id1" title=
 <p>If the sea is new to you, start with <a class="reference internal" href="at-sea.html"><span class="doc">From the seabed to the chart room</span></a>. To build the
 network one link at a time, use the
 <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">seabed-to-shore tutorial</span></a>.</p>
-<section id="two-routes-through-the-chapters">
-<h2>Two routes through the chapters<a class="headerlink" href="#two-routes-through-the-chapters" title="Link to this heading">¶</a></h2>
-<p>First, follow the three acoustic transmissions needed to get the first
-reading to the buoy. Then read <a class="reference internal" href="reception.html"><span class="doc">Will the receiver hear the packet?</span></a> to decide what a listener
-can recover from an arriving signal.</p>
+<section id="following-the-ship-and-the-reading">
+<h2>Following the ship and the reading<a class="headerlink" href="#following-the-ship-and-the-reading" title="Link to this heading">¶</a></h2>
+<p>The experiment below follows the three acoustic transmissions needed
+to get one reading to the buoy. Then <a class="reference internal" href="reception.html"><span class="doc">Will the receiver hear the packet?</span></a> explains what
+a listener can recover from an arriving signal. From there, pick up
+either story. They meet at the buoy.</p>
 <ul class="simple">
 <li><p><strong>Above the surface</strong>, <a class="reference internal" href="chart.html"><span class="doc">Where did the ship go?</span></a> explains what a ship’s reported
-velocity means. Follow a position broadcast in <a class="reference internal" href="ch-ais.html"><span class="doc">How ships share a channel with AIS</span></a> and
-an upload competing for the same transmitter in <a class="reference internal" href="ch-vdes.html"><span class="doc">When four services share one radio (VDES)</span></a>.</p></li>
+velocity means. Estimate <a class="reference internal" href="horizon.html"><span class="doc">how far the coast station can hear</span></a>. Follow a position broadcast in <a class="reference internal" href="ch-ais.html"><span class="doc">How ships share a channel with AIS</span></a> and an
+upload competing for the same transmitter in <a class="reference internal" href="ch-vdes.html"><span class="doc">When four services share one radio (VDES)</span></a>.</p></li>
 <li><p><strong>Below the surface</strong>, start with <a class="reference internal" href="water-column.html"><span class="doc">What does the water do to a signal?</span></a>. Use the
-physics to <a class="reference internal" href="ch-acoustic.html"><span class="doc">choose a link</span></a>, <a class="reference internal" href="ch-underwater.html"><span class="doc">share it</span></a> and <a class="reference internal" href="relay-timing.html"><span class="doc">time a relay</span></a>. Then see
+physics to <a class="reference internal" href="ch-acoustic.html"><span class="doc">choose a link</span></a>, <a class="reference internal" href="sharing.html"><span class="doc">share it</span></a>, <a class="reference internal" href="ch-underwater.html"><span class="doc">guide a vehicle</span></a> and
+<a class="reference internal" href="relay-timing.html"><span class="doc">time a relay</span></a>. Then see
 how unfamiliar devices can exchange a <a class="reference internal" href="ch-janus.html"><span class="doc">JANUS alert</span></a>.</p></li>
 <li><p><strong>At the buoy</strong>, learn to <a class="reference internal" href="ch-bundles.html"><span class="doc">store data between contacts</span></a>
 and <a class="reference internal" href="ch-observations.html"><span class="doc">choose a path to shore</span></a>. Finish by
@@ -611,8 +615,8 @@ and <a class="reference internal" href="ch-observations.html"><span class="doc">
 <p>If you replace the buoy’s Ethernet cable with a radio, how much later
 will the reading reach shore? Both runs use the same acoustic link from
 the seabed. Only the link from the buoy to shore changes.</p>
-<p>This is a new network. The <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">tutorial</span></a>
-started with a 25 m link at 10,000 bit/s. Here the buoy is 150 m above
+<p>The <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">tutorial</span></a> starts with a
+25 m link at 10,000 bit/s. Here the buoy is 150 m above
 the sensor, the rate is 1,000 bit/s and the sensor must learn the
 buoy’s link-layer address over the water. Keep these conditions fixed
 when comparing the two surface links.</p>
@@ -893,7 +897,7 @@ the gateway, ask <a class="reference internal" href="reception.html"><span class
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Maritime networks</a><ul>
-<li><a class="reference internal" href="#two-routes-through-the-chapters">Two routes through the chapters</a></li>
+<li><a class="reference internal" href="#following-the-ship-and-the-reading">Following the ship and the reading</a></li>
 <li><a class="reference internal" href="#run-a-first-experiment">Run a first experiment</a><ul>
 <li><a class="reference internal" href="#why-does-one-reading-take-three-crossings">Why does one reading take three crossings?</a></li>
 <li><a class="reference internal" href="#what-did-the-surface-link-change">What did the surface link change?</a></li>

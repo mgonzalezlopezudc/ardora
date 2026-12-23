@@ -126,7 +126,9 @@ Open :ref:`maritime-explorer-dbr` and :ref:`maritime-explorer-mac` in the explor
 
 1. At the defaults, calculate the chance of an overlap for independent
    ALOHA starts. Would that probability apply if all three sources
-   emitted on the same clock tick? Use the :ref:`pilot diagram
+   emitted on the same clock tick? In the :doc:`arrival diagram
+   </doc/src/users-guide/sharing>` set B's start to zero. Move the
+   buoy and watch which signal arrives first. Use the :ref:`pilot diagram
    <ug:tone-round>` to distinguish stations from active senders.
 2. At 1.5 m/s over three seconds the vehicle travels 4.5 m. How far
    is each endpoint from the midpoint? Explain why that distance

@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -563,29 +565,29 @@
         <article role="main" id="furo-main-content">
           <section id="ais-vessel-tracking-and-maritime-coverage">
 <h1>AIS Vessel Tracking and Maritime Coverage<a class="headerlink" href="#ais-vessel-tracking-and-maritime-coverage" title="Link to this heading">¶</a></h1>
-<p>When a vessel goes radio-silent, how long can a shore tracker still estimate
-where it is—and when does that estimate stop being trustworthy? In
-<code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code>, a ship shuts down at 150 s and restarts at 240 s, while
-the shore tracker runs its own age clock measured strictly from the last
-decoded position report.</p>
+<p>The ship goes silent for 90 s. Why does the coast station spend
+<strong>140 consecutive seconds</strong> without a predicted position?</p>
+<p>At 150 s the ship shuts down. At 240 s it restarts. On shore the
+tracker has its own clock. Each time it decodes a position report,
+it keeps the fix and starts counting how long it has been since
+that update. Follow the three rows from left to right.</p>
 <figure class="align-default" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/outage.svg"><img alt="Position predictions disappear at 162 seconds. The last reported position expires at 167 seconds. Both return at 301 seconds." src="../../../../_images/outage.svg" style="width: 900px;" />
+<a class="reference internal image-reference" href="../../../../_images/outage.svg"><img alt="The ship is offline from 150 to 240 seconds. The prediction disappears at the 161 second sample and the fix at 166. Both return at 301 seconds." src="../../../../_images/outage.svg" style="width: 720px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Colored intervals mark one-second samples where each tracker output is
-available. Even after the vessel restarts at 240 s, it remains in its
-initial listening period for 61 s before the first new sample appears at
-301 s.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Each coloured interval in the bottom two rows covers the samples
+at which the tracker can supply that output. Between 161 and 166 s
+the display can still mark the last fix, but the tracker has stopped
+moving it forward.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>In this run, the track turns stale at 157 s (15 s without an update),
-dead-reckoning prediction stops at 162 s (20 s horizon), and the last reported
-position expires at 167 s (25 s limit). Between 162 s and 167 s, a display can
-still pin the last known fix, even though it no longer projects the vessel
-forward.</p>
-<div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/vesseltracking-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code>, run 0. The last burst before the outage leaves at
-141.387 s. The first new burst leaves at 300.08 s, well after the radio
-returns at 240 s.</p>
+<p>After restarting, the ship listens to learn which slots its neighbours
+use. It must still transmit a new report and the shore receiver must
+decode it. The next update arrives at about 300.158 s. The first
+one-second sample that can show it is at <strong>301 s</strong>.</p>
+<div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/vesseltracking-packets.mp4" type="video/mp4"></video></div><p>Watch the interval after the ship returns at 240 s. This earlier
+recording of <code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code> shows slightly different transmission
+slots. Use the reception times in your own run for the age calculation.</p>
 <section id="when-does-prediction-help">
 <h2>When does prediction help?<a class="headerlink" href="#when-does-prediction-help" title="Link to this heading">¶</a></h2>
 <p>A static last-position display freezes a ship at its last decoded fix
@@ -611,20 +613,18 @@ yielding a Euclidean error of</p>
 <p>Simply holding the last reported position would have missed by only
 100 m. Extrapolation therefore degrades as a report ages
 whenever maneuvers are possible.</p>
-<p>An age limit caps how long the constant-velocity assumption is trusted.
-Tightening that horizon trims older, noisier estimates out of the error
-distribution—lowering mean error only by creating more blank intervals on the
-display. Always check how many seconds of output were actually available
-before comparing accuracy numbers.</p>
+<p>The turn is deliberately abrupt. On a real track, velocity errors,
+gradual turns and currents can all shift the prediction. A short
+prediction horizon can remove large errors from your average simply
+by leaving the screen blank more often. Count those blank intervals.</p>
 </section>
-<section id="four-clocks-behind-one-symbol">
-<h2>Four clocks behind one symbol<a class="headerlink" href="#four-clocks-behind-one-symbol" title="Link to this heading">¶</a></h2>
-<p>A moving icon in Qtenv, a timestamped AIS report, a shore track record, and a
-periodic evaluation sample can all describe the same vessel at slightly
-different instants. The independent navigation trace provides ground truth;
-the radio delivers intermittent reports; the tracker applies its three age
-rules to the latest decoded fix; and the observer polls the tracker once per
-second.</p>
+<section id="when-does-the-shore-display-change">
+<h2>When does the shore display change?<a class="headerlink" href="#when-does-the-shore-display-change" title="Link to this heading">¶</a></h2>
+<p>Read four times separately. The navigation trace says where the ship
+was at a given instant. The ship reports a fix. The shore station
+receives it later. Finally, an observer samples the tracker once a
+second. The observer may first notice a change almost a second after
+it happened.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">sim-time-limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">360s</span>
 <span class="na">*.shore.enableTracker</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 <span class="na">*.shore.tracker.predictionMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"constantVelocity"</span>
@@ -637,44 +637,53 @@ second.</p>
 <span class="na">*.ship[0].reporting.navigationStatus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
 </pre></div>
 </div>
-<p>Each configured limit serves a separate role—flagging a track as stale,
-halting extrapolation at the prediction horizon, and expiring the retained
-fix—so no single threshold can be inferred from the others. Because the
-observer samples once per second, each transition appears at the first integer
-second that satisfies the rule, even when the underlying radio event occurred
-between ticks.</p>
-<p>Use the three transitions as an arithmetic sanity check: subtracting the
-configured 15, 20, and 25 s limits from 157, 162, and 167 s consistently
-points to a last decoded update near 142 s. When the ship went offline at
-150 s, its shore record was already about eight seconds old—starting the age
-clock at shutdown instead of the last reception would mispredict every
-transition by that offset.</p>
+<p>For a concrete example, find the <code class="docutils literal notranslate"><span class="pre">TRACK</span></code> row at 141 s in
+<code class="docutils literal notranslate"><span class="pre">TrackingOutage-0.csv</span></code>. The fourth field gives the sample time and
+the sixth gives the age. Here each tick represents a picosecond.
+The age is 735,722,198,812 ticks, about 0.736 s. Subtract it from
+141 s. <strong>The last update was at 140.264 s.</strong> By shutdown it was
+already 9.736 s old.</p>
+<div class="table-wrapper docutils container" id="id2">
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">What the observer sees as the report ages</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Rule in this scenario</p></th>
+<th class="head"><p>Age reaches limit</p></th>
+<th class="head"><p>First sample showing the change</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Mark the track stale after 15 s</p></td>
+<td><p>155.264 s</p></td>
+<td><p>156 s. The prediction is still present.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Stop extrapolating after 20 s</p></td>
+<td><p>160.264 s</p></td>
+<td><p>161 s. Only the last fix remains.</p></td>
+</tr>
+<tr class="row-even"><td><p>Expire the fix after 25 s</p></td>
+<td><p>165.264 s</p></td>
+<td><p>166 s. Both positions are blank.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Count the missing predictions from 161 through 300 s inclusive.
+The tracker bridges the first 11 s of the outage. Waiting for the
+first new sample adds 61 s after restart. That gives the original
+90 − 11 + 61 = <strong>140 s</strong>. These limits belong to this scenario.
+They are independent of the ship’s reporting interval.</p>
 </section>
 <section id="how-to-compare-the-tracks">
 <h2>How to compare the tracks<a class="headerlink" href="#how-to-compare-the-tracks" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">ReliableTracking</span></code> follows the linear input trace without interruption,
-<code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code> reuses the same trajectory while toggling node
-availability, and <code class="docutils literal notranslate"><span class="pre">ManeuveringVessel</span></code> switches to a maneuvering reference
-path. Always pair each simulation CSV with its matching ground-truth file, as
-a mismatch produces large apparent errors even when every report is decoded
-flawlessly.</p>
-<p>At every eligible sampling instant, position error is the distance between the
-reported (or predicted) fix and ground truth at <em>sample time</em>, while coverage
-divides the number of available fixes by <em>all</em> eligible instants—including
-blank ones. In <code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code>, only 160 of 300 samples carry a prediction
-(about 53%), so its small conditional error says nothing about the 140 seconds
-during which the display had no prediction at all.</p>
-<p>The radio-coverage configurations at the end of the suite replace node
-shutdowns with realistic propagation loss, letting you test whether weak links
-produce similar tracking gaps even when a ship’s transponder stays online
-continuously.</p>
-</section>
-<section id="measure-availability-before-accuracy">
-<h2>Measure availability before accuracy<a class="headerlink" href="#measure-availability-before-accuracy" title="Link to this heading">¶</a></h2>
-<p>Run the three tracking cases from
-<code class="docutils literal notranslate"><span class="pre">showcases/ais/vesseltracking</span></code>. After a 60 s warm-up, <code class="docutils literal notranslate"><span class="pre">analyze-tracking.py</span></code>
-evaluates shore samples against the matching ground-truth CSV, computing error
-metrics strictly over available samples:</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">ReliableTracking</span></code> as the baseline. <code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code> takes
+the same ship offline partway through its straight route.
+<code class="docutils literal notranslate"><span class="pre">ManeuveringVessel</span></code> changes the route. Match each CSV to the right
+navigation trace or even a perfect fix can appear far from the ship.</p>
+<p>Run from <code class="docutils literal notranslate"><span class="pre">showcases/ais/vesseltracking</span></code>. After the 60 s warm-up,
+<code class="docutils literal notranslate"><span class="pre">analyze-tracking.py</span></code> compares each available position with the
+reference position at the <strong>sample time</strong>. It counts every sample,
+including the blank ones, when it computes availability.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">runs</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 <span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>ReliableTracking<span class="w"> </span>TrackingOutage<span class="w"> </span>ManeuveringVessel<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
@@ -684,9 +693,9 @@ metrics strictly over available samples:</p>
 <span class="k">done</span>
 </pre></div>
 </div>
-<div class="table-wrapper docutils container" id="id2">
-<table class="docutils align-default" id="id2">
-<caption><span class="caption-text">Run 0, seed set 0, 300 samples per case</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
+<div class="table-wrapper docutils container" id="id3">
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Run 0, seed set 0, 300 samples per case</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Case</p></th>
 <th class="head"><p>Positions</p></th>
@@ -701,23 +710,25 @@ metrics strictly over available samples:</p>
 <td><p>0.193 m</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code></p></td>
-<td><p>165</p></td>
-<td><p>160</p></td>
+<td><p>164</p></td>
+<td><p>159</p></td>
 <td><p>0.195 m</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ManeuveringVessel</span></code></p></td>
 <td><p>299</p></td>
 <td><p>299</p></td>
-<td><p>0.226 m</p></td>
+<td><p>0.222 m</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">ReliableTracking</span></code> and <code class="docutils literal notranslate"><span class="pre">TrackingOutage</span></code> report virtually identical mean
-prediction errors (0.193 m vs. 0.195 m), yet that average alone hides the 139
-predictions lost during the outage. For how channel load drives packet
-delivery, airtime, and information age at scale, see
-<a class="reference internal" href="../../trafficdensity/doc/index.html"><span class="doc">AIS Traffic Density</span></a>.</p>
+<p>Both straight routes give a mean prediction error near 20 cm.
+Yet the outage removes 140 of the 299 predictions. One sample at
+60 s lacks a prediction in both runs. That leaves <strong>159 out of 300</strong>
+samples with predictions during the outage experiment, or 53%.</p>
+<p>To see how a similar gap can arise while the transmitter stays
+online, compare <a class="reference internal" href="../../trafficdensity/doc/index.html"><span class="doc">consecutive losses</span></a>
+with the <a class="reference internal" href="../../../../doc/src/users-guide/horizon.html"><span class="doc">radio horizon</span></a>.</p>
 </section>
 <section id="explore-radio-coverage">
 <h2>Explore radio coverage<a class="headerlink" href="#explore-radio-coverage" title="Link to this heading">¶</a></h2>
@@ -808,9 +819,8 @@ left empty, and completed runs end with a trailing <code class="docutils literal
             <ul>
 <li><a class="reference internal" href="#">AIS Vessel Tracking and Maritime Coverage</a><ul>
 <li><a class="reference internal" href="#when-does-prediction-help">When does prediction help?</a></li>
-<li><a class="reference internal" href="#four-clocks-behind-one-symbol">Four clocks behind one symbol</a></li>
+<li><a class="reference internal" href="#when-does-the-shore-display-change">When does the shore display change?</a></li>
 <li><a class="reference internal" href="#how-to-compare-the-tracks">How to compare the tracks</a></li>
-<li><a class="reference internal" href="#measure-availability-before-accuracy">Measure availability before accuracy</a></li>
 <li><a class="reference internal" href="#explore-radio-coverage">Explore radio coverage</a></li>
 </ul>
 </li>

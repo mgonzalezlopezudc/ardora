@@ -1,11 +1,9 @@
 AIS Traffic Density
 ===================
 
-How many vessels can a single shore station track reliably at once? Because
-AIS stations select future TDMA slots based only on what they hear locally,
-two distant ships can independently pick the same empty slot and collide at
-a coastal receiver that hears them both. Channel capacity therefore depends as
-much on spatial geometry and receiver placement as on total fleet size.
+The coast station decodes 110 out of 120 position reports. Does
+it have a good picture of the harbour? Before counting packets,
+decide how long you would let any one vessel go without an update.
 
 This showcase starts with a compact harbor fleet and scales both vessel count
 and spatial layout. ``LowLoad`` and ``HighLoad`` place a Class B SO station
@@ -14,13 +12,9 @@ run 1 using 750). ``MixedFleet`` combines both Class B access profiles, while
 ``RegionalScalability`` distributes vessels across four clusters and records
 RF transmission counts without the detailed observer.
 
-Run the commands below from ``showcases/ais/trafficdensity`` and feed each
-Cmdenv run's observation CSV to ``analyze-traffic-density.py``. The analyzer
-applies a one-second outcome drain and reports receiver-specific delivery and
-arrival occupancy per frequency—where unthresholded occupancy counts all
-arrivals including those below the radio's detection threshold. To inspect
-local channel congestion from a ship's own perspective, examine the Class B SO
-MAC's previous-frame observation vectors.
+Run the commands in ``showcases/ais/trafficdensity``. Allow one
+second after the measurement window for pending outcomes. Keep this
+interval the same across runs.
 
 .. video:: trafficdensity-packets.mp4
    :width: 100%
@@ -42,31 +36,51 @@ receiver sees at least one active burst for only
 
    20 + 20 - 5 = 35\;\text{ms} \quad (35\%\;\text{occupancy}),
 
-with both bursts colliding during the 5 ms overlap. Simply counting bursts
-cannot recover either the occupied duration or the collision window.
+including 5 ms with both signals present. A receiver may still
+decode the stronger one. Calling those 5 ms a packet loss would
+confuse an overlap with its possible consequence.
 
-That distinction becomes critical when fleets are spatially separated. A very
-distant burst may still register as a low-power arrival in the radio medium:
-unthresholded occupancy captures total RF activity across the modeled region,
-whereas thresholded occupancy measures how much of that activity is
-appreciable at a given receiver. Neither occupancy metric alone tells you
-which packets were actually decoded.
+The simulator can register a weak arrival even when the real question
+is whether the radio could sense it. **Unthresholded occupancy**
+includes all modelled arrivals. Apply a power threshold to count only
+the time covered by arrivals that meet it. To find out which reports
+got through, inspect the decoder as well.
 
-**Connect channel load to tracking quality.** Losing ten consecutive reports
-from one ship produces the exact same aggregate delivery fraction as losing
-one report from each of ten ships—yet the worst-case gap without a position
-update is ten times longer. Reading age of information (AoI) and coverage
-alongside channel statistics exposes that hidden disparity.
+Who went missing?
+------------------
+
+Return to the 120 reports. Suppose ten ships each send twelve times,
+ten seconds apart. Each ship's first and last reports arrive. Lose ten
+reports in each of two ways.
+
+.. figure:: figures/lost-updates.svg
+   :width: 700px
+   :alt: Two grids of 10 ships by 12 reports. Ten losses on one ship give a 110 second gap. One loss per ship gives a longest gap of 20 seconds.
+
+   Read along a row to follow a ship. A cross is a missed update.
+   Count the spaces between the last good fix before a gap and
+   the next good fix. Both panels have the same delivery fraction.
+
+* **One ship loses ten in a row.** The station gets its first report
+  at 0 s and its next at 110 s. There are eleven ten-second intervals
+  between them.
+* **Each ship loses one.** Each gap spans two intervals, or 20 s.
+  With a 30 s age limit and negligible delivery time, every ship
+  stays current throughout the watch.
+
+The first pattern leaves one vessel over the age limit for 80 s.
+The second leaves none. The grids illustrate an accounting problem.
+Real ships need not share a cadence or send at the same instant.
+See :doc:`the age calculation </doc/src/users-guide/freshness>` to
+apply the same test to a log with irregular arrivals.
 
 From local slot choices to a fleet measurement
 ----------------------------------------------
 
-Under AIS's self-organized slot schedule, every station chooses transmission
-opportunities from its own local frame map. Even when all vessels run the same
-algorithm, range limits and collisions mean they do not decode identical sets
-of reservations, and the shore antenna observes yet another vantage point. As
-a result, local slot occupancy perceived by a ship and RF overlap measured at
-shore can diverge substantially.
+Each vessel chooses from the reservations it knows about. The
+shore station may know about other transmitters too. Start with
+``LowLoad`` to see what the single Class B self-organizing (SO)
+station heard. Compare its local map with the receiver's log.
 
 In the compact layout, ships are placed on a 25-column grid spaced 50 m apart
 east and south, with the shore receiver at (250, 250) m.
@@ -88,12 +102,13 @@ confirming overlap requires the shore receiver's own arrival records.
 Keep the population comparable
 ------------------------------
 
-Adding more vessels changes two things simultaneously: it raises channel load,
-and it alters the population over which fleet averages are computed. If newly
-added vessels sit farther from shore, the fleet-wide average can drop even
-when the original ships perform identically. Restricting the comparison to the
-original 100 Class A vessels isolates the true interference impact of adding
-neighbors.
+Suppose every original ship keeps its delivery fraction, but all
+the new ships are too far away to reach shore. The fleet average
+falls even if nothing changes for your original ships. Record the
+fleet average and then restrict the calculation to the **same 100
+Class A ships**. This second comparison keeps the population fixed.
+New neighbours can change both interference and the stations' slot
+choices.
 
 In the separated scenario, those 100 Class A vessels keep their exact
 positions and trajectories while the 401 added vessels are shifted 30 km away
@@ -119,26 +134,39 @@ the same five seed sets for 240 simulated seconds. The analyzer evaluates the
 
 .. code-block:: sh
 
-   ardora -u Cmdenv -c CompareLowLoad -r 0
-   ardora -u Cmdenv -c CompareHighLoad -r 0
+   ardora --release -u Cmdenv -c CompareLowLoad -r 0
+   ardora --release -u Cmdenv -c CompareHighLoad -r 0
    python3 analyze-traffic-density.py results/CompareLowLoad-0.csv
    python3 analyze-traffic-density.py results/CompareHighLoad-0.csv
 
-Compare shore position-report delivery, recorded tracker awareness, and
-true-information freshness (default freshness threshold: 30 s), using age
-coverage to see what fraction of eligible vessel-time had a defined age of
-information. Run numbers 1 through 4 provide the remaining matched seed sets.
+Use runs 1 to 4 for the remaining matched seeds. Before averaging,
+decide which of the following questions you want to answer.
 
-Across all five seed sets, scaling from 101 to 501 compact vessels drove mean
-shore delivery down from 54.8% to 8.9%, pushed mean age (over vessel-time with
-a defined age) from 11.7 s to 33.4 s, and cut true-information freshness from
-79.5% to 17.5% of eligible vessel-time.
+* **Delivery.** What fraction of the transmitted position reports
+  reached shore?
+* **Awareness.** At how many samples did the tracker retain a
+  position and mark it fresh under its own age rule?
+* **Freshness.** How often did shore have information generated
+  within the last 30 s? A newly received report can already be old.
+
+The :download:`recorded results <../comparison-results.csv>` supply
+the points for the figures below. Compare your run with the matching
+seed. A change to slot selection can change many later transmissions
+even with the same seed.
+
+In the five recorded pairs, mean delivery fell from 54.8% with 101
+ships to 8.9% with 501. Mean age rose from 11.7 to 33.4 s where age
+was defined. This average omits time before shore knows anything
+about a ship. Check age coverage too. The fraction of *all* eligible
+vessel-time with fresh information fell from 79.5% to 17.5%.
 
 .. figure:: figures/load-and-freshness.png
    :alt: Paired seed results for shore delivery, age, freshness, and tracker awareness
 
-   Shore tracking metrics for the 101- and 501-vessel compact configurations;
-   each colored line connects runs sharing the same seed set.
+   Follow one colour from 101 to 501 vessels. In the age panel
+   a higher value means an older display. In the freshness panel
+   a higher value means more usable time. Check both panels before
+   comparing the absolute heights of the points.
 
 Fleet separation and shore reception
 ------------------------------------
@@ -150,7 +178,7 @@ identical to ``CompareHighLoad``:
 
 .. code-block:: sh
 
-   ardora -u Cmdenv -c CompareSeparatedHighLoad -r 0
+   ardora --release -u Cmdenv -c CompareSeparatedHighLoad -r 0
    python3 analyze-traffic-density.py results/CompareHighLoad-0.csv --first-class-a-vessels 100 --overlap
    python3 analyze-traffic-density.py results/CompareSeparatedHighLoad-0.csv --first-class-a-vessels 100 --overlap
 
@@ -160,7 +188,7 @@ overlaps with weak distant bursts—so it captures pure arrival timing, while
 delivery *among overlapping reports* reveals how spatial separation restores
 capture and reception.
 
-Across the five matched seed sets, moving the added group 30 km away lifted
+In the five recorded pairs, moving the added group 30 km away lifted
 mean delivery for the common 100 vessels from 9.3% to 50.4%, and boosted
 delivery among their overlapping reports from 1.3% to 46.3%.
 

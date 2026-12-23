@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -636,27 +638,56 @@ medium. The transmitter and receiver keep their settings. The
 difference therefore appears in the received-power vector before
 the decoder makes a decision. A packet count might hide the entire
 effect if both powers were comfortably above the decoding limit.</p>
-<p><strong>Try a height sweep.</strong> Change the receive antenna’s initial z
-coordinate in both runs and compare their power ratio at each
-height. For modest heights the excess length is approximately
-twice the product of the antenna heights divided by horizontal
-distance. At 1 km a 5 m increase in receiver height adds about
-5 cm of extra path. Collect several heights before drawing a
-conclusion about a rising or falling trend. This is a smooth
-flat-surface calculation with prescribed electrical properties.
-Waves and changing vessel attitude would require additional
-assumptions.</p>
 </section>
-<section id="a-separate-experiment">
-<h2>A separate experiment<a class="headerlink" href="#a-separate-experiment" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">SphericalEarth</span></code> places two 5 m antennas on the equator 30 km apart
-along the surface. It changes the range and the receiver height as well
-as the propagation model. Its much lower power cannot be attributed
-to diffraction alone.</p>
-<p>The corresponding validation compares recorded desired signal power with
-independently calculated link budgets. Antenna gain is isotropic. The
-diffraction model uses actual slant distance for free-space spreading and
-mean-radius surface distance for the P.526 diffraction contribution.</p>
+<section id="can-a-higher-antenna-give-a-weaker-signal">
+<h2>Can a higher antenna give a weaker signal?<a class="headerlink" href="#can-a-higher-antenna-give-a-weaker-signal" title="Link to this heading">¶</a></h2>
+<p>At 1 km, raise the receiving antenna from 50 to 90 m in both
+configurations. These heights could represent two sites on a cliff.
+The free-space prediction changes by just 0.02 dB. With reflection,
+the power falls from −50.69 to −51.01 dBm. At 185 m it rises to
+−42.14 dBm. These three samples show why a single extra metre has
+no fixed value in decibels.</p>
+<p>For modest heights the excess path length is approximately twice
+the product of the antenna heights divided by horizontal distance.
+At 1 km, adding 5 m to the receiver height adds about 5 cm to the
+reflected path relative to the direct one. That changes the phase
+between the fields. Try <code class="docutils literal notranslate"><span class="pre">'--*.receiverMobility.initialZ=90m'</span></code>
+with <code class="docutils literal notranslate"><span class="pre">LossyFlatSea</span></code>. A rough sea or a rolling ship would require
+further assumptions.</p>
+</section>
+<section id="keep-the-30-km-route-fixed">
+<span id="coastal-height-sweep"></span><h2>Keep the 30 km route fixed<a class="headerlink" href="#keep-the-30-km-route-fixed" title="Link to this heading">¶</a></h2>
+<p>In <code class="docutils literal notranslate"><span class="pre">SphericalEarth</span></code> two 5 m antennas are 30 km apart along the
+equator. Both distance and receiver height differ from the 1 km
+study. To isolate the extra loss due to diffraction, repeat the
+<strong>same 30 km route</strong> with the free-space model.</p>
+<p>From <code class="docutils literal notranslate"><span class="pre">showcases/wireless/maritimepropagation</span></code>, run the two models
+and then vary only the shore height. Use geographic altitude here.
+The sea surface is at zero altitude in this scene.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">runs</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>SphericalEarth<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s1">'--*.radioMedium.pathLoss.typename="FreeSpacePathLoss"'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/free"</span>
+<span class="k">for</span><span class="w"> </span>h<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="m">25</span><span class="w"> </span><span class="m">26</span><span class="w"> </span><span class="m">40</span><span class="w"> </span><span class="m">54</span><span class="w"> </span><span class="m">55</span><span class="w"> </span><span class="m">60</span><span class="w"> </span><span class="m">100</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>SphericalEarth<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span><span class="s2">"--*.receiverMobility.initialAltitude=</span><span class="si">${</span><span class="nv">h</span><span class="si">}</span><span class="s2">m"</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$h</span><span class="s2">"</span>
+<span class="k">done</span>
+<span class="k">for</span><span class="w"> </span>f<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">"</span>/*/*.vec<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>awk<span class="w"> </span><span class="s1">'$1=="vector" &amp;&amp; $3=="MaritimePropagation.receiver" &amp;&amp; $4=="desiredSignalPower:vector" {id=$2}</span>
+<span class="s1">         id &amp;&amp; $1==id {printf "%s  %.3f dBm\n", FILENAME, 10*log(1000*$4)/log(10); exit}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$f</span><span class="s2">"</span>
+<span class="k">done</span>
+</pre></div>
+</div>
+<p>The two unused scene latitude and longitude settings belong to
+the local coordinate system. This run uses Earth-centred coordinates
+with latitude, longitude and altitude specified at both antennas.</p>
+<p>The free-space control gives −76.190 dBm. With diffraction the
+receiver gets −119.660 dBm at 5 m. The difference is <strong>43.47 dB</strong>
+on this route. The model uses slant distance for free-space spreading
+and surface distance for diffraction. Compare the remaining runs
+with the <a class="reference internal" href="../../../../doc/src/users-guide/horizon.html"><span class="doc">radio horizon calculation</span></a>.
+The two samples within each run have equal power because both
+antennas are stationary.</p>
 </section>
 <section id="read-the-receiver-vector">
 <h2>Read the receiver vector<a class="headerlink" href="#read-the-receiver-vector" title="Link to this heading">¶</a></h2>
@@ -741,7 +772,8 @@ with <a class="reference internal" href="../../../ais/phy/doc/index.html"><span 
 <li><a class="reference internal" href="#">Maritime Propagation</a><ul>
 <li><a class="reference internal" href="#compute-the-extra-path-length">Compute the extra path length</a></li>
 <li><a class="reference internal" href="#a-reference-calculation-at-162-mhz">A reference calculation at 162 MHz</a></li>
-<li><a class="reference internal" href="#a-separate-experiment">A separate experiment</a></li>
+<li><a class="reference internal" href="#can-a-higher-antenna-give-a-weaker-signal">Can a higher antenna give a weaker signal?</a></li>
+<li><a class="reference internal" href="#keep-the-30-km-route-fixed">Keep the 30 km route fixed</a></li>
 <li><a class="reference internal" href="#read-the-receiver-vector">Read the receiver vector</a></li>
 </ul>
 </li>

@@ -237,10 +237,12 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/chart.html">Where did the ship go?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/horizon.html">How far can a coast station hear?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-ais.html">How ships share a channel with AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">When four services share one radio (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/water-column.html">What does the water do to a signal?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/sharing.html">Can two sensors hear each other in time?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
@@ -570,37 +572,35 @@ will recover the first report?</p>
 <a class="reference internal" href="#ais-phy-overlap"><span class="std std-ref">burst diagram</span></a>. The worst signal quality is
 the same in both runs. What changes is when the interference begins
 and how much of the report it covers.</p>
-<div class="graphviz"><object data="../../../../_images/graphviz-31dd02a7a89a98feecd57f880d0780f93bd6fa51.svg" type="image/svg+xml" class="graphviz">
-<p class="warning">digraph ais_phy {
-    rankdir=LR;
-    graph [bgcolor=&quot;#f5f9fb&quot;, pad=0.25];
-    node [shape=box, style=&quot;rounded,filled&quot;, fontname=&quot;Inter, Lato, Noto Sans, sans-serif&quot;, fontsize=13,
-          color=&quot;#00756f&quot;, fillcolor=&quot;#cfede8&quot;, fontcolor=&quot;#12334c&quot;, margin=&quot;0.18,0.12&quot;];
-    edge [fontname=&quot;Inter, Lato, Noto Sans, sans-serif&quot;, fontsize=12, color=&quot;#2856a1&quot;, fontcolor=&quot;#12334c&quot;,
-          penwidth=1.8, arrowsize=0.8];
-    source [label=&quot;Source\nMMSI 001234500&quot;];
-    interferer [label=&quot;Interferer\nMMSI 001234501&quot;];
-    monitor [label=&quot;Shore monitor\nAIS 1 and AIS 2 receivers&quot;, fillcolor=&quot;#12334c&quot;, fontcolor=&quot;white&quot;, color=&quot;#12334c&quot;];
-    source -&gt; monitor [label=&quot;Wanted report&quot;];
-    interferer -&gt; monitor [label=&quot;Same or separate channel&quot;];
-}</p></object></div>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../../_images/paths-to-monitor.svg"><img alt="In TrainingOverlap the wanted burst travels 1,000 m, arriving at 5.003336 ms. The second travels 1,259 m and arrives at 5.420866 ms." src="../../../../_images/paths-to-monitor.svg" style="width: 700px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Put your finger on the monitor. Which transmitter started first?
+Which wave travelled farther? Both differences contribute to
+the time between arrivals.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/phy-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code>, run 0. The interfering burst follows the source by
 about 417 µs. The recording extends the run from 60 ms to 20.06 s to show
 repeated overlaps.</p>
 <section id="from-a-burst-to-a-decoding-decision">
 <h2>From a burst to a decoding decision<a class="headerlink" href="#from-a-burst-to-a-decoding-decision" title="Link to this heading">¶</a></h2>
-<p>Received radio power in dBm expresses power relative to 1 mW
-on a logarithmic scale, <span class="math notranslate nohighlight">\(P_{\text{mW}} = 10^{P_{\text{dBm}}/10}\)</span>, so a
-3 dB difference corresponds to roughly a factor of two in linear power. During
-a same-channel overlap, thermal noise <span class="math notranslate nohighlight">\(N\)</span> and interfering power
-<span class="math notranslate nohighlight">\(P_i\)</span> add in linear units before taking the ratio against the wanted
-signal <span class="math notranslate nohighlight">\(P_s\)</span>:</p>
+<p>Start with the powers in <code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code>. The wanted burst
+arrives at about −101 dBm and its competitor at −103 dBm.
+That 2 dB lead means about 1.58 times the power.
+Convert each level to milliwatts using
+<span class="math notranslate nohighlight">\(P_{\rm mW}=10^{P_{\rm dBm}/10}\)</span> before adding powers.
+During the overlap the ratio of signal to noise and interference is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\text{SNIR} = \frac{P_s}{N + P_i}.\]</div>
 </div>
-<p>Outside the overlap interval, <span class="math notranslate nohighlight">\(P_i = 0\)</span> and only background noise
-remains.</p>
+<p>The numerator is the wanted power. The denominator includes both
+the background noise <span class="math notranslate nohighlight">\(N\)</span> and the competing burst <span class="math notranslate nohighlight">\(P_i\)</span>.
+The noise cuts the lead to about 1.83 dB. Outside the overlap the
+competing term vanishes. The receiver can therefore see very different
+conditions during a single report.</p>
 <p>A receiver needs to find the start of the report before reading it.
 In this experiment an 8-bit power ramp precedes 24 alternating training
 bits. Their known pattern helps the receiver align its timing. An
@@ -615,16 +615,11 @@ A single successful reception is quite compatible with that prediction.</p>
 </section>
 <section id="controlling-what-reaches-the-monitor">
 <h2>Controlling what reaches the monitor<a class="headerlink" href="#controlling-what-reaches-the-monitor" title="Link to this heading">¶</a></h2>
-<p>In a full maritime scenario, vessel motion, varying payload lengths, and
-dynamic MAC slot selection all shift reception conditions at once. Here, two
-fixed base stations generate repeatable bursts with controlled timing offsets
-relative to a shore monitor at the origin, with the wanted source positioned
-1 km away so received power stays constant throughout every burst.</p>
-<p>The suite begins with a weak-link control (<code class="docutils literal notranslate"><span class="pre">WeakLink</span></code>) where the interferer
-is absent and added system loss lowers the wanted signal power, testing how
-each receiver handles a weak but isolated transmission. The overlap
-configurations then restore the stronger link and introduce the second
-station so that both power margin and arrival timing enter the decision.</p>
+<p>Keep the two stations fixed. In <code class="docutils literal notranslate"><span class="pre">WeakLink</span></code> only the wanted
+station transmits and the path has extra loss. In the two overlap
+runs we remove that extra loss and switch on the second station.
+Compare the two overlap runs with each other to isolate timing.
+The weak link answers a separate question about sensitivity.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config Overlap]</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Place the interfering vessel in the same AIS slot as the desired sender"</span>
 <span class="na">abstract</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
@@ -644,13 +639,21 @@ station so that both power margin and arrival timing enter the decision.</p>
 <span class="na">*.interferer.utcEpoch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.001666666667s</span><span class="w">  </span><span class="c1"># Starts 20 ms after the wanted transmission</span>
 </pre></div>
 </div>
-<p>Because each base station schedules slots against its own UTC clock, adjusting
-<code class="docutils literal notranslate"><span class="pre">utcEpoch</span></code> shifts the alignment between local slots and simulation time
-without moving any station. In the overlap suite, the wanted burst starts at
-5 ms of simulation time, whereas the late interferer begins about 20 ms later.
-To determine the exact overlap window at the monitor’s antenna, add each
-station’s propagation delay before subtracting their start times; a small
-residual offset remains because the two transmitters sit at different ranges.</p>
+<p>Changing <code class="docutils literal notranslate"><span class="pre">utcEpoch</span></code> moves a station’s slots along the simulation
+clock. Use <code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code> to check the arithmetic.</p>
+<ol class="arabic simple">
+<li><p>The wanted burst starts at 5.000 ms. The other starts at
+5.416667 ms. Their separation at departure is 416.667 µs.</p></li>
+<li><p>At 299,792,458 m/s the 1,000 m path adds about 3.336 µs.
+The 1,258.93 m path adds about 4.199 µs.</p></li>
+<li><p>The later burst also travels farther. Add the <strong>difference</strong>
+in travel times to the departure gap. The bursts reach the
+monitor about <strong>417.53 µs</strong> apart.</p></li>
+</ol>
+<p>In <code class="docutils literal notranslate"><span class="pre">LateOverlap</span></code> the second transmitter waits until 25 ms.
+Its path still adds the same extra 0.864 µs relative to the first.
+Keep these small offsets when working from the event log. Round
+only when displaying the result.</p>
 </section>
 <section id="read-a-burst-from-left-to-right">
 <h2>Read a burst from left to right<a class="headerlink" href="#read-a-burst-from-left-to-right" title="Link to this heading">¶</a></h2>
@@ -709,7 +712,7 @@ AIS 1 (161.975 MHz), arriving at the monitor at about −101 dBm (wanted) and
 −103 dBm (interferer). Only the interferer’s shore clock shifts between the
 two configurations. For the wanted burst at 9,600 bit/s, the 8-bit ramp-up
 lasts about 0.83 ms and the 24-bit training sequence occupies the next 2.50 ms.</p>
-<figure class="align-default" id="id1">
+<figure class="align-default" id="id2">
 <span id="ais-phy-overlap"></span><a class="ardora-svg-light-surface reference internal image-reference" href="../../../../_images/overlap.svg"><img alt="Early interference covers training and overlaps 23.85 ms of the burst. Late interference covers just the last 4.27 ms." class="ardora-svg-light-surface" src="../../../../_images/overlap.svg" style="width: 900px;" />
 </a>
 <figcaption>
@@ -717,7 +720,7 @@ lasts about 0.83 ms and the 24-bit training sequence occupies the next 2.50 ms.<
 the training sequence and orange marks the interfering overlap; the PER
 column gives the GMSK model’s error probability for the wanted report. Both
 runs share the same minimum SNIR—only the top run exposes the training
-sequence to interference.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+sequence to interference.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div class="table-wrapper docutils container">
@@ -770,17 +773,16 @@ transmissions from the counts).</p>
 <h2>Inspecting AIS VHF Bursts in Qtenv<a class="headerlink" href="#inspecting-ais-vhf-bursts-in-qtenv" title="Link to this heading">¶</a></h2>
 <p>Run <code class="docutils literal notranslate"><span class="pre">WeakLink</span></code> in Qtenv past <code class="docutils literal notranslate"><span class="pre">30</span> <span class="pre">s</span></code> to watch the repeated AIS
 bursts in 26.67 ms slots arriving at <code class="docutils literal notranslate"><span class="pre">monitor</span></code> in Qtenv’s bottom packet log:</p>
-<figure class="align-center" id="id2">
+<figure class="align-center" id="id3">
 <a class="only-light reference internal image-reference" href="../../../../_images/qtenv-aisphy-packets.png"><img alt="Live Qtenv capture of WeakLink showing repeated AIS VHF burst frames from source to monitor at 10.005, 16.832, 20.005, and 30.005 s." class="only-light" src="../../../../_images/qtenv-aisphy-packets.png" style="width: 92%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../../_images/qtenv-aisphy-packets-dark.png"><img alt="Live Qtenv capture of WeakLink showing repeated AIS VHF burst frames from source to monitor at 10.005, 16.832, 20.005, and 30.005 s." class="only-dark" src="../../../../_images/qtenv-aisphy-packets-dark.png" style="width: 92%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Live Qtenv view of <code class="docutils literal notranslate"><span class="pre">WeakLink</span></code>. Events <code class="docutils literal notranslate"><span class="pre">#28</span></code> through <code class="docutils literal notranslate"><span class="pre">#65</span></code> log
-repeated <code class="docutils literal notranslate"><span class="pre">AIS</span> <span class="pre">VHF</span> <span class="pre">burst</span></code> transmissions (protocol <code class="docutils literal notranslate"><span class="pre">AIS</span> <span class="pre">VHF</span> <span class="pre">frame</span> <span class="pre">Message</span></code>)
-from <code class="docutils literal notranslate"><span class="pre">source</span></code> to <code class="docutils literal notranslate"><span class="pre">monitor</span></code>; opening any row in the packet inspector
-shows the 256-bit slot framing, training sequence timing, and GMSK/threshold
-reception decision.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Pick a transmission and find its matching reception at the
+monitor. A row in the radio log shows that energy arrived.
+Check <code class="docutils literal notranslate"><span class="pre">monitor.reporting</span></code> separately. In run 0 the log is
+busy even though the application gets no reports.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>

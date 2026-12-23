@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="690" height="350" viewBox="0 0 690 350" font-family="Lato, sans-serif" font-size="17" fill="#103550">
+  <title>Converting an elevation at sea into an angle along an orbit</title>
+  <desc>The ship looks up from the horizon. The satellite moves in a circle centred on Earth, so time is proportional to the angle at the centre.</desc>
+  <rect width="690" height="350" rx="14" fill="#f3f8fb"/>
+  <path d="M0 223.1A172 172 0 0 1 316.9 346H14Q0 346 0 332Z" fill="#d3eaf5"/>
+  <path d="M0 223.1A172 172 0 0 1 316.9 346" stroke="#367392" stroke-width="2" fill="none"/>
+  <path d="M353.7 0A371.65 371.65 0 0 1 519.6 281" fill="none" stroke="#7696ad" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="537" y="270">Circular orbit</text>
+  <path d="M149 137V309L427.2 62.45" stroke="#214762" stroke-width="2.4" fill="none"/>
+  <path d="M149 137H630" stroke="#44657c" stroke-dasharray="6 4" stroke-width="1.8"/>
+  <path d="M149 152H164V137" stroke="#44657c" fill="none"/>
+  <text x="515" y="127">Local horizon</text>
+  <path d="M149 137L254 108.86A108.7 108.7 0 0 1 257.7 137Z" fill="#f9d1ab"/>
+  <path d="M254 108.86A108.7 108.7 0 0 1 257.7 137" stroke="#aa470f" stroke-width="2.6" fill="none"/>
+  <text x="270" y="128" font-size="20" font-style="italic" font-weight="bold" fill="#9b3e0a">E</text>
+  <path d="M149 137L427.2 62.45" stroke="#a63d04" stroke-width="3"/>
+  <text transform="translate(239 100) rotate(-15)" fill="#9b3e0a" font-weight="bold">Slant range</text>
+  <path d="M149 241A68 68 0 0 1 199.89 263.91" fill="none" stroke="#00685e" stroke-width="3"/>
+  <text x="178" y="234" font-size="21" font-style="italic" font-weight="bold" fill="#00685e">φ</text>
+  <g font-size="18" font-weight="bold">
+    <text x="82" y="131">Ship</text><text x="452" y="57">Satellite</text>
+    <text x="129" y="221" font-style="italic">R</text>
+    <text x="300" y="202" font-style="italic">R + h</text>
+    <text x="82" y="337">Earth’s centre</text>
+  </g>
+  <circle cx="149" cy="309" r="5" fill="#12334c"/>
+  <circle cx="149" cy="137" r="6" fill="#00685e"/>
+  <circle cx="427.2" cy="62.45" r="7" fill="#a63d04"/>
+</svg>

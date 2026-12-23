@@ -7,11 +7,17 @@ and observes regular Message 1 and shore delivery. The synchronization test
 starts a vessel with a displaced clock and verifies its transmitted
 synchronization state and phase.
 
-The entry fixture follows three kept Message 3 transmissions on each
-channel through the transition to Message 1. The ordinary run warns
-when the advertised increments differ from the observed chain. The
-[strict check](check-first-frame) fails on those differences, including
-a nonzero final increment. See the [slot comparison](../../../audit/conformance-full-follow-up/README.md#first-frame-reservations).
+The entry fixture runs seeds 0 through 4 at ten-second and two-second
+reporting intervals. It checks three or fifteen kept Message 3 transmissions
+per channel, respectively. Each increment must point to the next observed
+transmission on that frequency. The final increment must be zero before
+Message 1. The [strict check](check-first-frame) runs the same ten cases.
+The [earlier mismatch](../../../audit/conformance-full-follow-up/README.md#first-frame-reservations)
+is preserved as a baseline.
+
+Each observed slot constrains the range of possible nominal starts.
+The ranges must intersect on each channel. This comparison alone
+cannot establish that the station chose its start randomly.
 
 The rollover case observes a five-slot reservation that crosses the minute
 boundary. The range case verifies that nearby vessels protect the same

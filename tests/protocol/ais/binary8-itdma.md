@@ -43,7 +43,7 @@ timeout will be zero. The application submits one simulation tick before
 that known occurrence. This uses the production scheduler and the public
 communication state. The test does not write the MAC's allocation table.
 The nonzero-timeout control starts from timeout two instead. The
-default-off scout selects Class A slot 12858 at 342.88 seconds and Class B
+default-off scout selects Class A slot 15057 at 401.52 seconds and Class B
 SO slot 15996 at 426.56 seconds.
 
 ```mermaid
@@ -103,7 +103,7 @@ immediate Message 24 Part B. For Class A it changes the vessel name, which
 advances the ordinary static report. The regional command covers the
 station's actual position and switches both receive frequencies.
 
-The last-slot conflict targets absolute slot 12910 for Class A and 16138
+The last-slot conflict targets absolute slot 15190 for Class A and 16138
 for Class B SO. These are the last slots of the two-slot control bursts.
 The scripted one-slot Message 20 is received before carrier planning. The
 carrier-blocking variant sends the reservation one slot before the carrier,
@@ -114,9 +114,9 @@ Its ordinary Message 1 encodes to 226 bits and fits one slot. The proposed
 Message 3 encodes to 229 bits and exceeds the 228-bit encoded-data limit.
 Variant 10 separately drives the production fallback. One tick before
 the known carrier, it sets navigation status to undefined (15) and the
-encoded rate of turn to -117. These fields change the encoded report
+encoded rate of turn to 58. These fields change the encoded report
 without rescheduling it.
-The proposed increment-51, two-slot Message 3 encodes to 229 bits. Every
+The proposed increment-132, two-slot Message 3 encodes to 229 bits. Every
 possible ordinary countdown-zero Message 1 in the configured replacement
 interval still fits. The wire report at the original carrier slot remains
 Message 1, the application succeeds through RATDMA, and both report
@@ -138,6 +138,11 @@ Run the test after building the matching debug model library.
 opp_run_protocol_tests --load . -p inet -m debug --no-build \
     -w '^tests/protocol/ais$' -f 'M13716AisBinary8Itdma\.test$'
 ```
+
+## Historical measurements before the entry correction
+
+The carrier times below describe earlier revisions. The current last-slot
+conflict targets are 15190 for Class A and 16138 for Class B SO.
 
 The first isolated debug execution passed all 20 original runs at 1200 simulated seconds
 per run. Its generated artifacts and logs are in

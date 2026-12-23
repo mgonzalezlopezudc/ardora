@@ -51,3 +51,14 @@ The fixture adds the Link ID 20 airtime (263/2100 s) and the one-way
 propagation time for 3,000 km. The resulting timeout is
 100.668578351427 s. The last legal reply at the fixture's 600 km range
 arrives earlier, at 100.660572813142 s.
+
+## Short uplink completion
+
+The [five short uplink runs](M20922VdeSatShortUplink.test) distinguish
+normal acknowledgment, loss, late acknowledgment, negative acknowledgment
+and success at the final opportunity. For a received reply the completion
+time must equal the end of its arrival at the ship. For loss or a late
+reply the deadline is the start of slot 3135 minus the 2 ms lead plus
+Link ID 32 airtime and the propagation allowance for 3,000 km. The second
+request must wait until completion. Distinct bytes and request identifiers
+make a duplicate delivery or a swapped outcome visible.

@@ -6,6 +6,14 @@ Use the [audit](../../audit/conformance-6882c219/README.md) as the baseline. Its
 
 ## Current results
 
+The [recheck](../../audit/conformance-recheck/README.md) records the two
+independent reviews, debug and release execution and remaining gaps.
+A18 now enforces the announced slot chain in ten cases per build.
+The [requirements table](../../audit/conformance-recheck/requirements.csv)
+separates that evidence from selection of the nominal start.
+
+## Earlier results
+
 The [full audit](../../audit/conformance-full/README.md) covers 377 native
 fixtures. Its [progress table](../../audit/conformance-full/progress.md)
 confirms two reviews and two successful build selections for every path.
@@ -15,7 +23,7 @@ requirements and the newly identified ASM priority rule V66 have
 [per-mode evidence](../../audit/conformance-full/requirements.csv).
 The [follow-up](../../audit/conformance-full-follow-up/README.md)
 records the result for each of the 18 findings. The strict A18 first-frame
-comparison fails in both builds. V66 now checks the transmitted order
+comparison failed in both builds at that revision. V66 now checks the transmitted order
 and completion identifiers in both builds. Licensed NMEA definitions
 remain unavailable. The records below retain historical counts and
 finding IDs for each stage.

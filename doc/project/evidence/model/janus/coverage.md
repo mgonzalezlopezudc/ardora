@@ -30,7 +30,7 @@ The retained evidence is the literal baseline and CRC vectors in `JanusBaselineF
 | [JanusBackgroundEstimation_1](../../../../../tests/unit/JanusBackgroundEstimation_1.test) | 1 | J4-SENSE | Synthetic observation sequences and estimator reset. |
 | [JanusContentionProbability_1](../../../../../tests/unit/JanusContentionProbability_1.test) | 1 | J4-ACCESS | Seven probabilities and an independent count limit of 8. |
 | [JanusAcousticNoiseObservation_1](../../../../../tests/module/JanusAcousticNoiseObservation_1.test) | 2 | J4-SENSE | Integrated noise power in the listening band. |
-| [JanusMacDestruction_1](../../../../../tests/module/JanusMacDestruction_1.test) | 1 | Lifecycle | One queue pull, no transmission and a pending MAC timer at shutdown. Both output streams must be free of undisposed-object diagnostics. |
+| [JanusMacDestruction_1](../../../../../tests/module/JanusMacDestruction_1.test) | 1 | Lifecycle | One queue pull and no transmission before explicit MAC deletion. Lifetime witnesses for the queued packet and pending timer must both expire during deletion. Both output streams must be free of undisposed-object diagnostics. |
 | [JanusNodeInvalidApplication_1](../../../../../tests/module/JanusNodeInvalidApplication_1.test) | 8 | J4-BASELINE | Expected configuration errors for invalid application inputs. |
 | [JanusNode_1](../../../../../tests/module/JanusNode_1.test) | 1 | J4-TIMING | Emitted and delivered version, 100 ms propagation, 1.1 s duration and periodic departures. |
 | [JanusBaselineFormat](../../../../../tests/protocol/janus/JanusBaselineFormat.test) | 1 | J4-BASELINE | Three literal wire vectors, packet filter, printer and sample interval selection. |
@@ -39,7 +39,7 @@ The retained evidence is the literal baseline and CRC vectors in `JanusBaselineF
 | [JanusAdaptiveAccess](../../../../../tests/protocol/janus/JanusAdaptiveAccess.test) | 9 | J4-SENSE | Fixed and adaptive controls, interruption and reservation survival until release. |
 | [JanusImportedChannel](../../../../../tests/protocol/janus/JanusImportedChannel.test) | 4 | J4-SENSE | Acoustic propagation and observation using imported inputs. |
 | [JanusPerReception](../../../../../tests/protocol/janus/JanusPerReception.test) | 7 | J4-TIMING, J4-SCHEDULE | Synthetic packet loss prevents reservation installation. This short run cannot establish expiry. |
-| [JanusWakeTones](../../../../../tests/protocol/janus/JanusWakeTones.test) | 3 | J4-WAKE | Three four-chip tone bursts, Band A frequency order and preamble gap. Disabled and ordinary controls. |
+| [JanusWakeTones](../../../../../tests/protocol/janus/JanusWakeTones.test) | 3 | J4-WAKE | Three four-chip tone bursts, Band A frequency order, preamble gap and contiguous 32-chip preamble and 144-chip data intervals. Disabled and ordinary controls. |
 | [JanusWakeExchange](../../../../../tests/protocol/janus/JanusWakeExchange.test) | 9 | Private experiment | Emitted packet version and CRC, wake detection and delivery across three separate baselines. |
 | [JanusInterruptedWake](../../../../../tests/protocol/janus/JanusInterruptedWake.test) | 3 | Private experiment | Interrupt each stage and complete a subsequent exchange after receiver recovery. |
 | [MarineJanusGateway](../../../../../tests/protocol/maritime/MarineJanusGateway.test) | 6 | J4-VERSION, J4-BASELINE | Whole observation bytes, CRC and version rejection, subsequent valid input, event selection, timestamp precision and wired loss. |

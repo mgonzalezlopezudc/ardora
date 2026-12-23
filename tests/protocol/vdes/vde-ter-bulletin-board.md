@@ -30,6 +30,12 @@ controls verify that encoding rejects short data on Link ID 11 and a
 bulletin on Link ID 17. These failures precede reception. They establish
 no receiver behavior for a malformed frame that reaches the antenna.
 
+The separate [reception fixture](M20922VdeTerPhyReception.test) injects
+the same valid Link ID 17 data bytes at the receive indication boundary.
+Both bulletin frequencies must reject them. The data frequency must
+deliver them. This isolates receiver filtering from transmitter checks
+and does not simulate a malformed waveform.
+
 | Run | Only bulletin channel | Center frequency | Expected active version at 5 s |
 |---|---|---|---|
 | 0 | 1024, lower | 157.200 MHz | 10 |

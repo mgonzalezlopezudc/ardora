@@ -40,26 +40,49 @@ std::vector<std::pair<std::array<double, 3>, double>> staticObs;
 for (size_t i = 0; i < 4; ++i) {
     const auto p = posAt(static_cast<double>(i));
     const double r = dist(p, anchors[i]);
-    mobileObs.push_back({anchors[i], r, p});
+    // A common translation cancels in the relative motion. Returning the
+    // dead-reckoning reference unchanged must fail the absolute position check.
+    mobileObs.push_back({anchors[i], r, {p[0] + 4, p[1] - 3, p[2] + 2}});
     staticObs.emplace_back(anchors[i], r);
 }
 
 // Uncompensated static solve fails with a large residual or position error > 1 m.
 const auto uncomp = Estimator::solveRanges(staticObs, 0.1);
 const auto truthAt3 = posAt(3.0);
-bool staticFailed = (uncomp.status != Estimator::Status::VALID) ||
-    (dist(*uncomp.position, truthAt3) > 1.0);
-ASSERT(staticFailed);
+if (uncomp.status == Estimator::Status::VALID &&
+    (!uncomp.position || !std::isfinite(dist(*uncomp.position, truthAt3)) || !(dist(*uncomp.position, truthAt3) > 1.0)))
+    throw cRuntimeError("Uncompensated solution did not demonstrate finite position error above 1 m");
 
 // Motion-compensated solve recovers exact 3D position at t = 3 s within 1e-9 m.
-const auto comp = Estimator::solveMobileRanges(mobileObs, truthAt3, 0.1);
-ASSERT(comp.status == Estimator::Status::VALID && comp.position && comp.residual);
-ASSERT(*comp.residual < 1e-9);
-ASSERT(dist(*comp.position, truthAt3) < 1e-9);
+const std::array<double, 3> reference = {truthAt3[0] + 4, truthAt3[1] - 3, truthAt3[2] + 2};
+const auto comp = Estimator::solveMobileRanges(mobileObs, reference, 0.1);
+if (comp.status != Estimator::Status::VALID || !comp.position || !comp.residual ||
+    !(std::abs(*comp.residual) < 1e-9) || !(dist(*comp.position, truthAt3) < 1e-9))
+    throw cRuntimeError("Motion compensation did not recover the true position from biased dead reckoning");
+
+// Keep the same dead reckoning and reference. First change just the
+// ranges, then move one anchor and recompute its range to the same target.
+for (bool moveAnchor : {false, true}) {
+    auto geometry = anchors;
+    if (moveAnchor)
+        geometry[1] = {35, 7, -4};
+    std::vector<Estimator::MobileObservation> observations;
+    for (size_t i = 0; i < geometry.size(); ++i) {
+        const auto p = posAt(i);
+        const double range = dist({p[0] - 2, p[1] + 1, p[2] + 3}, geometry[i]);
+        observations.push_back({geometry[i], range, {p[0] + 4, p[1] - 3, p[2] + 2}});
+    }
+    const auto shifted = Estimator::solveMobileRanges(observations, reference, 0.1);
+    const std::array<double, 3> expected = {truthAt3[0] - 2, truthAt3[1] + 1, truthAt3[2] + 3};
+    if (shifted.status != Estimator::Status::VALID || !shifted.position || !shifted.residual ||
+        !(std::abs(*shifted.residual) < 1e-9) || !(dist(*shifted.position, expected) < 1e-9))
+        throw cRuntimeError("Mobile solution did not follow the changed ranges and anchor geometry");
+}
 
 // Non-finite reference DR position is rejected cleanly.
 const auto badRef = Estimator::solveMobileRanges(mobileObs, {std::numeric_limits<double>::quiet_NaN(), 0, 0}, 0.1);
-ASSERT(badRef.status == Estimator::Status::INVALID_SOLUTION);
+if (badRef.status != Estimator::Status::INVALID_SOLUTION)
+    throw cRuntimeError("Accepted non-finite dead reckoning");
 
 EV << "Runtime mobile range position verified" << endl;
 

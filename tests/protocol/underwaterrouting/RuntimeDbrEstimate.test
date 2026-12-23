@@ -138,9 +138,9 @@ class RuntimeDbrEstimatorProbe : public cSimpleModule, public cListener
         const auto fix = estimator->getResult();
         if (fix.status == Status::VALID) {
             const double expectedZ = scenario == 0 ? -90. : -4.;
-            if (!fix.position || !fix.expiry || !fix.residual || *fix.residual > 0.000002 ||
-                std::abs((*fix.position)[0]) > 0.000002 || std::abs((*fix.position)[1]) > 0.000002 ||
-                std::abs((*fix.position)[2] - expectedZ) > 0.000002)
+            if (!fix.position || !fix.expiry || !fix.residual || !(*fix.residual >= 0 && *fix.residual <= 0.000002) ||
+                !(std::abs((*fix.position)[0]) <= 0.000002) || !(std::abs((*fix.position)[1]) <= 0.000002) ||
+                !(std::abs((*fix.position)[2] - expectedZ) <= 0.000002))
                 throw cRuntimeError("Unexpected committed position or residual");
         }
         changes.push_back({simTime(), fix.status, fix.expiry});
@@ -169,7 +169,7 @@ class RuntimeDbrEstimatorProbe : public cSimpleModule, public cListener
             expectStatus(atMs(3000), Status::DOWN);
         else if (scenario == 5) {
             const auto fix = estimator->getResult();
-            if (fix.status != Status::VALID || !fix.position || std::abs((*fix.position)[2] + 4.) > 0.000002)
+            if (fix.status != Status::VALID || !fix.position || !(std::abs((*fix.position)[2] + 4.) <= 0.000002))
                 throw cRuntimeError("Estimator did not produce the expected unobserved fit");
         }
         else if (scenario >= 6 && scenario <= 8) {

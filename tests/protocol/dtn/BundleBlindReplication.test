@@ -2,6 +2,7 @@
 Exercise bounded blind replication in the real IPv4 UDP CLA across disconnected diamond contacts.
 
 %file: BundleReplicationProbe.cc
+#include "../ProtocolCheck.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -56,19 +57,19 @@ class BundleReplicationProbe : public cSimpleModule, public cListener
         else {
             const std::unique_ptr<cMessage> owner(msg);
             if (auto result = dynamic_cast<BundleRequestResult *>(msg)) {
-                ASSERT(result->getOutcome() == BUNDLE_ACCEPTED && result->getCreationMs() == 1000 && result->getSequence() == 0);
+                PROTOCOL_CHECK(result->getOutcome() == BUNDLE_ACCEPTED && result->getCreationMs() == 1000 && result->getSequence() == 0);
                 ++accepted;
             }
             else if (auto result = dynamic_cast<BundleRegistrationResult *>(msg))
-                ASSERT(result->getAccepted());
+                PROTOCOL_CHECK(result->getAccepted());
             else {
                 const auto delivery = check_and_cast<BundleDelivery *>(msg);
                 const auto expectedTime = scenario == 2 ? SimTime(1301752, SIMTIME_US) : SimTime(1001752, SIMTIME_US);
                 if (role != 3 || simTime() != expectedTime)
                     throw cRuntimeError("Unexpected delivery at role %d in scenario %d", role, scenario);
-                ASSERT(std::string(delivery->getSource()) == "dtn://sensor/");
-                ASSERT(delivery->getCreationMs() == 1000 && delivery->getSequence() == 0);
-                ASSERT(delivery->getAduArraySize() == 1 && delivery->getAdu(0) == 0xaa);
+                PROTOCOL_CHECK(std::string(delivery->getSource()) == "dtn://sensor/");
+                PROTOCOL_CHECK(delivery->getCreationMs() == 1000 && delivery->getSequence() == 0);
+                PROTOCOL_CHECK(delivery->getAduArraySize() == 1 && delivery->getAdu(0) == 0xaa);
                 ++deliveries;
             }
         }
@@ -90,7 +91,7 @@ class BundleReplicationProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
-        ASSERT(accepted == (role == 0 || (role == 1 && scenario == 2) ? 1 : 0));
+        PROTOCOL_CHECK(accepted == (role == 0 || (role == 1 && scenario == 2) ? 1 : 0));
         if (deliveries != (role == 3 ? 1 : 0))
             throw cRuntimeError("Unexpected delivery count at role %d in scenario %d", role, scenario);
         std::vector<simtime_t> expected;

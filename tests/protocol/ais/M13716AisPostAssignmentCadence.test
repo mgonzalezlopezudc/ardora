@@ -2,6 +2,7 @@
 Restore the 10 s Class A autonomous reporting cadence after a 5 s shore assignment expires.
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 
 %global:
@@ -14,12 +15,12 @@ class Observer : public inet::aistest::ObservationProbe
     {
         const auto tx = select("ship", true, 1, 3);
         const auto firstAssigned = std::find_if(tx.begin(), tx.end(), [](const auto& event) { return event.report->getMessageId() == 2; });
-        ASSERT(firstAssigned != tx.end());
+        AIS_CHECK(firstAssigned != tx.end());
         const auto after = std::find_if(firstAssigned, tx.end(), [](const auto& event) { return event.report->getMessageId() != 2; });
-        ASSERT(after != tx.end() && after + 2 < tx.end());
+        AIS_CHECK(tx.end() - after >= 3);
         for (auto event = after + 1; event != after + 3; ++event) {
             const auto gap = event->time - (event - 1)->time;
-            ASSERT(gap >= SimTime(9) && gap <= SimTime(12));
+            AIS_CHECK(gap >= SimTime(9) && gap <= SimTime(12));
         }
     }
 };

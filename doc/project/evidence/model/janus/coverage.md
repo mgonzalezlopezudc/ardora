@@ -30,7 +30,7 @@ The retained evidence is the literal baseline and CRC vectors in `JanusBaselineF
 | [JanusBackgroundEstimation_1](../../../../../tests/unit/JanusBackgroundEstimation_1.test) | 1 | J4-SENSE | Synthetic observation sequences and estimator reset. |
 | [JanusContentionProbability_1](../../../../../tests/unit/JanusContentionProbability_1.test) | 1 | J4-ACCESS | Seven probabilities and an independent count limit of 8. |
 | [JanusAcousticNoiseObservation_1](../../../../../tests/module/JanusAcousticNoiseObservation_1.test) | 2 | J4-SENSE | Integrated noise power in the listening band. |
-| [JanusMacDestruction_1](../../../../../tests/module/JanusMacDestruction_1.test) | 1 | Lifecycle | Shutdown during ordinary observation and disposal of the pending packet. |
+| [JanusMacDestruction_1](../../../../../tests/module/JanusMacDestruction_1.test) | 1 | Lifecycle | One queue pull, no transmission and a pending MAC timer at shutdown. Both output streams must be free of undisposed-object diagnostics. |
 | [JanusNodeInvalidApplication_1](../../../../../tests/module/JanusNodeInvalidApplication_1.test) | 8 | J4-BASELINE | Expected configuration errors for invalid application inputs. |
 | [JanusNode_1](../../../../../tests/module/JanusNode_1.test) | 1 | J4-TIMING | Emitted and delivered version, 100 ms propagation, 1.1 s duration and periodic departures. |
 | [JanusBaselineFormat](../../../../../tests/protocol/janus/JanusBaselineFormat.test) | 1 | J4-BASELINE | Three literal wire vectors, packet filter, printer and sample interval selection. |

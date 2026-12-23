@@ -2,6 +2,7 @@
 Bind exactly the declared v2 mobility instances after radio registration, then sample the validated tracks through BonnMotion.
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include "ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h"
 #include "ardora/physicallayer/wireless/acousticimport/MobileAcousticMobility.h"
 
@@ -167,23 +168,25 @@ using namespace inet::physicallayer;
 auto owner = check_and_cast<AcousticChannelData *>(getParentModule()->getSubmodule("owner"));
 auto tx = check_and_cast<MobileAcousticMobility *>(getParentModule()->getSubmodule("txPose"));
 auto rx = check_and_cast<MobileAcousticMobility *>(getParentModule()->getSubmodule("rxPose"));
-ASSERT(owner->getEndpoint(tx) == "a");
-ASSERT(owner->getEndpoint(rx) == "b");
-ASSERT(tx->getCurrentPosition() == Coord(0, 0, -10));
-ASSERT(rx->getCurrentPosition() == Coord(0, 0, -10));
+PROTOCOL_CHECK(owner->getEndpoint(tx) == "a");
+PROTOCOL_CHECK(owner->getEndpoint(rx) == "b");
+PROTOCOL_CHECK(tx->getCurrentPosition() == Coord(0, 0, -10));
+PROTOCOL_CHECK(rx->getCurrentPosition() == Coord(0, 0, -10));
 wait(0.5);
-ASSERT(tx->getCurrentPosition() == Coord(0.5, 0, -10));
-ASSERT(rx->getCurrentPosition() == Coord(0, 0.5, -10));
+PROTOCOL_CHECK(tx->getCurrentPosition() == Coord(0.5, 0, -10));
+PROTOCOL_CHECK(rx->getCurrentPosition() == Coord(0, 0.5, -10));
 for (int tick = 6; tick <= 10; ++tick) {
     wait(SimTime(100, SIMTIME_MS));
     const auto expected = tick / 10.0;
-    ASSERT(tx->getCurrentPosition().distance(Coord(expected, 0, -10)) < 1e-14);
-    ASSERT(rx->getCurrentPosition().distance(Coord(0, expected, -10)) < 1e-14);
+    PROTOCOL_CHECK(tx->getCurrentPosition().distance(Coord(expected, 0, -10)) < 1e-14);
+    PROTOCOL_CHECK(rx->getCurrentPosition().distance(Coord(0, expected, -10)) < 1e-14);
 }
-ASSERT(tx->getCurrentPosition() == Coord(1, 0, -10));
-ASSERT(rx->getCurrentPosition() == Coord(0, 1, -10));
-ASSERT(tx->getMaxSpeed() == 1 && rx->getMaxSpeed() == 1);
+PROTOCOL_CHECK(tx->getCurrentPosition() == Coord(1, 0, -10));
+PROTOCOL_CHECK(rx->getCurrentPosition() == Coord(0, 1, -10));
+PROTOCOL_CHECK(tx->getMaxSpeed() == 1 && rx->getMaxSpeed() == 1);
 EV << "Validated mobile endpoints bound\n";
 
 %contains: stdout
 Validated mobile endpoints bound
+
+%postrun-command: python3 ../../../check-configurations.py --pass-case OwnerFirst "Validated mobile endpoints bound" --fail-case SwappedTracks "Mobile endpoint 'a' traceFile must match its validated dataset track" --fail-case WrongLine "Mobile acoustic replay requires a single 3D BonnMotion line with nodeId=0"

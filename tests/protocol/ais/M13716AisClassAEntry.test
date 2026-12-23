@@ -10,9 +10,53 @@ using namespace inet::ais;
 
 class Observer : public inet::aistest::EntryProbe
 {
+    void verifyFirstFrame() const
+    {
+        // M.1371-6 A2-3.3.5.3 and Table 20. At a 10 s reporting
+        // interval each channel carries three initial position reports.
+        // An ITDMA increment refers to the same channel, even when
+        // the next transmission in time uses the opposite channel.
+        std::string mismatch;
+        const auto reports = select("ship", true, 1, 3);
+        for (const int frequency : {161975000, 162025000}) {
+            std::vector<std::pair<int64_t, unsigned>> chain;
+            bool continuous = false;
+            for (const auto& event : reports) {
+                if (event.frequency != frequency)
+                    continue;
+                const auto frame = dynamicPtrCast<const AisClassAPositionReport>(shipFrames.at(event.time));
+                if (!frame || frame->getMmsi() != 244001001)
+                    throw cRuntimeError("Missing Class A frame at %s", event.time.str().c_str());
+                if (frame->getMessageId() == 1) {
+                    continuous = true;
+                    break;
+                }
+                const auto state = frame->getCommunicationState();
+                if (frame->getMessageId() != 3 || (state & 15) != 1)
+                    throw cRuntimeError("Expected a kept single-slot Message 3 on %d Hz", frequency);
+                chain.emplace_back(std::llround(event.time.dbl() * 37.5), (state >> 4) & 8191);
+            }
+            if (!continuous || chain.size() != 3)
+                throw cRuntimeError("Missing first-frame reports or transition on %d Hz", frequency);
+            for (size_t i = 0; i < chain.size(); ++i) {
+                const auto [slot, increment] = chain[i];
+                const auto expected = i + 1 == chain.size() ? 0 : chain[i + 1].first - slot;
+                if (increment != expected)
+                    mismatch += " " + std::to_string(frequency) + " Hz slot " + std::to_string(slot) +
+                        " advertised " + std::to_string(increment) + " expected " + std::to_string(expected) + ".";
+            }
+        }
+        if (!mismatch.empty()) {
+            if (par("strictIncrements").boolValue())
+                throw cRuntimeError("First-frame ITDMA increment mismatch.%s", mismatch.c_str());
+            EV_WARN << "First-frame ITDMA increment mismatch." << mismatch << "\n";
+        }
+    }
+
     virtual void verify() const override
     {
         const auto entry = checkEntry(SIMTIME_ZERO, SimTime(60));
+        verifyFirstFrame();
         const auto regular = select("ship", true, 1, 1);
         const auto received = select("shore", false, 3, 3);
         if (regular.empty() || regular.front().time <= entry.time || received.empty() ||
@@ -37,6 +81,8 @@ import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 simple Observer
 {
+    parameters:
+        bool strictIncrements = default(false);
 }
 
 network AisTestNet
@@ -57,7 +103,7 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-sim-time-limit = 150s
+sim-time-limit = 180s
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
@@ -67,6 +113,9 @@ cmdenv-event-banners = false
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
 
+
+[Config StrictFirstFrame]
+*.observer.strictIncrements = true
 
 %contains: stdout
 AIS protocol observations passed

@@ -3,6 +3,7 @@
 #ifndef __INET_EQUIPMENTTESTSUPPORT_H
 #define __INET_EQUIPMENTTESTSUPPORT_H
 
+#include "AsmCheck.h"
 #include <memory>
 
 #include "inet/common/ModuleAccess.h"
@@ -41,7 +42,7 @@ class EquipmentAsmApp : public cSimpleModule, public AsmSocket::Callback
     virtual void handleMessage(cMessage *message) override { socket->processMessage(message); }
     virtual void socketBound(AsmServiceResult result) override
     {
-        ASSERT(result == ASM_SUCCESS);
+        ASM_CHECK(result == ASM_SUCCESS);
         socket->scheduledBroadcast(0x1234, payload);
     }
     virtual void socketClosed() override {}
@@ -281,12 +282,12 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         }
         else if (index == 3) {
             if (crash) {
-                ASSERT(simTime() < originalRfEnd);
+                ASM_CHECK(simTime() < originalRfEnd);
                 const bool admitted = coordinator->admitAis(simTime(), simTime() + SimTime(1, SIMTIME_MS));
-                ASSERT(!admitted);
+                ASM_CHECK(!admitted);
             }
             else
-                ASSERT(asmApp->outcomes == std::vector<AsmServiceResult>{ASM_INTERRUPTED});
+                ASM_CHECK(asmApp->outcomes == std::vector<AsmServiceResult>{ASM_INTERRUPTED});
             recoveryStart = simTime() + SimTime(61);
             scheduleAt(recoveryStart, step);
         }
@@ -347,7 +348,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         std::unique_ptr<const INoise> noise(medium->getBackgroundNoise()->computeNoise(listening.get()));
         auto scalar = check_and_cast<const ScalarNoise *>(noise.get());
         const auto power = scalar->computeMaxPower(simTime(), simTime() + SimTime(1));
-        ASSERT(std::abs(10 * std::log10(power.get() * 1000) - expected) < 0.02);
+        ASM_CHECK(std::abs(10 * std::log10(power.get() * 1000) - expected) < 0.02);
     }
 
   protected:
@@ -407,7 +408,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         else if (scenario == "migration") {
             // A fixture-controlled RF commitment models the case where ASM did not
             // know the Class A reservation before committing the burst.
-            ASSERT(firstMac->hasEquipmentCommitment(migrationTarget, migrationTarget + SimTime(1, SIMTIME_MS)));
+            ASM_CHECK(firstMac->hasEquipmentCommitment(migrationTarget, migrationTarget + SimTime(1, SIMTIME_MS)));
             checkAsmAdmission(getVdesPhyMode(3).getDuration(), true);
             auto message = makeShared<AsmMitdmaMessage>();
             message->setSessionId(7);
@@ -564,7 +565,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 strcmp(packet->getName(), "AIS VHF burst") == 0 && simTime() >= migrationTarget) {
                 const auto report = dynamicPtrCast<const ais::AisClassAPositionReport>(ais::decodeAisFrame(*packet));
                 if (simTime() == migrationTarget) {
-                    ASSERT(report);
+                    ASM_CHECK(report);
                     retirementSent = report->getMessageId() == 1 && (report->getCommunicationState() & 0x1FFFF) == 0;
                 }
                 else if (report && report->getMessageId() == 3 && (report->getCommunicationState() & 1) != 0 &&
@@ -583,7 +584,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 const auto slot = clock.slotAt(tx->getStartTime());
                 lateStart = clock.atSlot(slot + 1);
                 recoveryStart = clock.atSlot(clock.slotAt(tx->getEndTime()) + 1);
-                ASSERT(lateStart < tx->getEndTime());
+                ASM_CHECK(lateStart < tx->getEndTime());
                 scheduleAt(lateStart, step);
             }
         }
@@ -593,7 +594,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 conflict->active.service != VdesTransmissionCoordinator::Service::ASM)
                 throw cRuntimeError("Expected an AIS request blocked by active ASM");
             if (scenario == "migration")
-                ASSERT(conflict->requested.start == migrationTarget && conflict->active.end == originalRfEnd &&
+                ASM_CHECK(conflict->requested.start == migrationTarget && conflict->active.end == originalRfEnd &&
                     migrationTarget < originalRfEnd);
             lateConflicts++;
         }
@@ -634,18 +635,18 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         }
         else if (scenario == "migration") {
             const auto impaired = par("announce").boolValue();
-            ASSERT(lateConflicts == (impaired ? 1 : 0) && migrationRecovered && retirementSent != impaired);
+            ASM_CHECK(lateConflicts == (impaired ? 1 : 0) && migrationRecovered && retirementSent != impaired);
             if (impaired)
-                ASSERT(!hasBurst("first", migrationTarget, originalRfEnd));
+                ASM_CHECK(!hasBurst("first", migrationTarget, originalRfEnd));
         }
         else if (scenario == "asmRestart") {
-            ASSERT(stepIndex == 5 && continuationSlot >= 0);
+            ASM_CHECK(stepIndex == 5 && continuationSlot >= 0);
             const auto crash = par("announce").boolValue();
             const auto expected = crash ? std::vector<AsmServiceResult>{ASM_SUCCESS} :
                 std::vector<AsmServiceResult>{ASM_INTERRUPTED, ASM_SUCCESS};
-            ASSERT(asmApp->outcomes == expected && lateConflicts == (crash ? 1 : 0));
-            ASSERT(!hasBurst("first", originalRfEnd, recoveryStart, "ASM Message 1"));
-            ASSERT(hasBurst("first", recoveryStart, simTime(), "ASM Message 1"));
+            ASM_CHECK(asmApp->outcomes == expected && lateConflicts == (crash ? 1 : 0));
+            ASM_CHECK(!hasBurst("first", originalRfEnd, recoveryStart, "ASM Message 1"));
+            ASM_CHECK(hasBurst("first", recoveryStart, simTime(), "ASM Message 1"));
         }
         else if (scenario == "recheckMitdma") {
             if (stepIndex != 2 || continuationSlot < 0)
@@ -655,7 +656,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 throw cRuntimeError("Continuation did not reflect the late AIS reservation");
         }
         else if (scenario == "cosite")
-            ASSERT(coSiteDrops == 1 && hasBurst("first", SimTime(1.6), SimTime(1.601)));
+            ASM_CHECK(coSiteDrops == 1 && hasBurst("first", SimTime(1.6), SimTime(1.601)));
         else if (scenario == "cositeMatrix") {
             static const char *names[] = {"AIS VHF burst", "ASM broadcast", "VDE-TER bulletin", "VDE-SAT RAC"};
             const auto expected = ideal && localService != peerService ? 0 : 1;
@@ -667,14 +668,14 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         else if (scenario == "noise") {
             const auto aisStart = SimTime(par("announce").boolValue() ? 1.6 : 1.7);
             const auto asmStart = aisStart == SimTime(1.6) ? SimTime(1.7) : SimTime(1.6);
-            ASSERT(hasBurst("peer", aisStart, aisStart + SimTime(1, SIMTIME_MS)) &&
+            ASM_CHECK(hasBurst("peer", aisStart, aisStart + SimTime(1, SIMTIME_MS)) &&
                 hasBurst("", asmStart, asmStart + SimTime(1, SIMTIME_MS), "Scripted external ASM"));
         }
         else if (scenario == "restart")
-            ASSERT(hasBurst("first", SimTime(1.6), SimTime(1.601)));
+            ASM_CHECK(hasBurst("first", SimTime(1.6), SimTime(1.601)));
         else if (scenario == "aisAdmission") {
-            ASSERT(aisDenials == 1 && aisAdmissions > 0);
-            ASSERT(!hasBurst("first", deniedAt, deniedAt + SimTime::fromRaw(1)));
+            ASM_CHECK(aisDenials == 1 && aisAdmissions > 0);
+            ASM_CHECK(!hasBurst("first", deniedAt, deniedAt + SimTime::fromRaw(1)));
         }
         EV << "VDES equipment observations passed\n";
     }

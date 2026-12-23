@@ -114,6 +114,7 @@ class JanusPerProtocolProbe : public cSimpleModule, public cListener
     const ITransmission *wanted = nullptr;
     int testCase = 0;
     int invalidSender = 0;
+    int malformedPulls = 0;
     int attempts = 0;
     int arrivals = 0;
     int received = 0;
@@ -149,6 +150,10 @@ class JanusPerProtocolProbe : public cSimpleModule, public cListener
         sameTime = new cMessage("query before same-time reception callback");
         queueReply = new cMessage("queue reservation witness");
         scheduleAt(SIMTIME_ZERO, enqueue);
+        if (invalidSender == 1) {
+            sourceNode->getSubmodule("queue")->subscribe(packetPulledSignal, this);
+            return;
+        }
         scheduleAt(SimTime(2.5), inside);
         scheduleAt(SimTime(3.4), sameTime);
         if (testCase == ABORTED || testCase == LATE_INTERFERENCE)
@@ -215,7 +220,11 @@ class JanusPerProtocolProbe : public cSimpleModule, public cListener
 
     void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
     {
-        if (signal == transmissionStartedSignal) {
+        if (signal == packetPulledSignal) {
+            JANUS_CHECK(check_and_cast<const Packet *>(value)->getDataLength() == b(63));
+            ++malformedPulls;
+        }
+        else if (signal == transmissionStartedSignal) {
             auto transmission = check_and_cast<const AcousticPerTransmission *>(value);
             JANUS_CHECK(transmission->getPacket()->getDataLength() == b(64));
             JANUS_CHECK(transmission->getPayloadLength() == b(64));
@@ -291,6 +300,11 @@ class JanusPerProtocolProbe : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override
     {
+        if (invalidSender == 1) {
+            JANUS_CHECK(malformedPulls == 1 && !wanted && arrivals == 0 && deliveries == 0 && replies == 0);
+            EV << "Malformed 63-bit JANUS baseline suppressed\n";
+            return;
+        }
         JANUS_CHECK(wanted != nullptr && arrivals == 1);
         JANUS_CHECK(attempts == (testCase == PROFILE_MISMATCH ? 0 : 1));
         JANUS_CHECK(received == (testCase == PROFILE_MISMATCH || testCase == ABORTED ? 0 : 1));
@@ -398,3 +412,5 @@ JANUS PER case 4 verified: error 0, delivery 0, draws 0, reply 1
 JANUS PER case 5 verified: error 0, delivery 1, draws 0, reply 0
 %contains: stdout
 JANUS PER case 6 verified: error 1, delivery 0, draws 0, reply 0
+
+%postrun-command: python3 ../../../../check-configurations.py --pass-case InvalidLength "Malformed 63-bit JANUS baseline suppressed" --fail-case InvalidProtocol "JANUS transmitter requires a tagged 64-bit baseline packet"

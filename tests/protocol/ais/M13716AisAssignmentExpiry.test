@@ -4,6 +4,7 @@ Observe the randomized Message 16 assignment lifetime and restored autonomous re
 %extraargs: -r 0..2
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 
 %global:
@@ -15,25 +16,25 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto commands = select("ship", false, 16, 16);
-        ASSERT(commands.size() == 1);
+        AIS_CHECK(commands.size() == 1);
         const auto tx = select("ship", true, 1, 3);
         const auto firstAssigned = std::find_if(tx.begin(), tx.end(), [](const auto& event) { return event.report->getMessageId() == 2; });
-        ASSERT(firstAssigned != tx.end());
+        AIS_CHECK(firstAssigned != tx.end());
         const auto after = std::find_if(firstAssigned, tx.end(), [](const auto& event) { return event.report->getMessageId() != 2; });
-        ASSERT(after != tx.end() && after + 2 < tx.end());
-        ASSERT(commands.front().time < firstAssigned->time);
+        AIS_CHECK(tx.end() - after >= 3);
+        AIS_CHECK(commands.front().time < firstAssigned->time);
         // The lifetime starts at first successful assigned transmission. The clear
         // channel's next 5 s reporting opportunity and slot-selection interval
         // allow a conservative 6 s before the first observable autonomous burst.
         const auto elapsed = after->time - firstAssigned->time;
-        ASSERT(elapsed >= SimTime(240) && elapsed <= SimTime(486));
+        AIS_CHECK(elapsed >= SimTime(240) && elapsed <= SimTime(486));
         for (auto event = firstAssigned + 1; event != after; ++event) {
             const auto gap = event->time - (event - 1)->time;
-            ASSERT(gap >= SimTime(4) && gap <= SimTime(6));
+            AIS_CHECK(gap >= SimTime(4) && gap <= SimTime(6));
         }
         for (auto event = after + 1; event != after + 3; ++event) {
             const auto gap = event->time - (event - 1)->time;
-            ASSERT(gap >= SimTime(9) && gap <= SimTime(12));
+            AIS_CHECK(gap >= SimTime(9) && gap <= SimTime(12));
         }
     }
 };

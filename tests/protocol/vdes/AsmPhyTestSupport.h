@@ -3,6 +3,7 @@
 #ifndef __INET_ASMPHYTESTSUPPORT_H
 #define __INET_ASMPHYTESTSUPPORT_H
 
+#include "AsmCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 #include "ardora/linklayer/vdes/VdesSlotClock.h"
@@ -186,12 +187,12 @@ class AsmPhyProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("Accepted oversized ASM broadcast");
         }
         else {
-            ASSERT(transmissions.size() == 5);
-            ASSERT(count(0, "lower", true) == 1 && count(1, "upper", true) == 1);
-            ASSERT(count(0, "upper", true) == 0 && count(1, "lower", true) == 0);
-            ASSERT(count(2, "lower", true) == 0 && count(2, "lower", false, true) == 0);
-            ASSERT(count(0, "wanted", false, true) == 1 && count(0, "wanted", true) == 0);
-            ASSERT(count(0, "recovery", true) == 1);
+            ASM_CHECK(transmissions.size() == 5);
+            ASM_CHECK(count(0, "lower", true) == 1 && count(1, "upper", true) == 1);
+            ASM_CHECK(count(0, "upper", true) == 0 && count(1, "lower", true) == 0);
+            ASM_CHECK(count(2, "lower", true) == 0 && count(2, "lower", false, true) == 0);
+            ASM_CHECK(count(0, "wanted", false, true) == 1 && count(0, "wanted", true) == 0);
+            ASM_CHECK(count(0, "recovery", true) == 1);
         }
         EV << "ASM PHY observations passed\n";
     }

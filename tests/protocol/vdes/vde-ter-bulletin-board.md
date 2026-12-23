@@ -22,7 +22,13 @@ The service-area coordinates are signed tenths of arcminutes with inclusive boun
 [M20922VdeTerTbbChannels](M20922VdeTerTbbChannels.test) checks the mobile
 listening recommendation in M.2092-2 A4-4.13. In each run a scripted radio
 is the only bulletin source. The probe checks the four transmitted messages
-(20, 21, 21, 22), their source and the actual 25 kHz band.
+(20, 21, 21, 22), their source, Link ID 11 and the actual 25 kHz band.
+
+Two named controls submit a Link ID 17 short-data frame in the 25 kHz
+band on each channel. The radio medium rejects the bandwidth. Two more
+controls verify that encoding rejects short data on Link ID 11 and a
+bulletin on Link ID 17. These failures precede reception. They establish
+no receiver behavior for a malformed frame that reaches the antenna.
 
 | Run | Only bulletin channel | Center frequency | Expected active version at 5 s |
 |---|---|---|---|

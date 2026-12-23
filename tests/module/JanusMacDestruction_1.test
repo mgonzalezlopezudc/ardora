@@ -2,13 +2,65 @@
 End a run while the production JANUS MAC owns a pulled packet and its
 observation timer is scheduled.
 
+%file: observer.cc
+#include "inet/common/Simsignals.h"
+
+using namespace inet;
+
+class PendingObservation : public cSimpleModule, public cListener
+{
+    int pulls = 0;
+    int transmissions = 0;
+
+    void initialize() override
+    {
+        auto node = getParentModule()->getSubmodule("node", 0);
+        node->getSubmodule("queue")->subscribe(packetPulledSignal, this);
+        node->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t id, cObject *, cObject *) override
+    {
+        if (id == packetPulledSignal)
+            ++pulls;
+        else
+            ++transmissions;
+    }
+
+    using cListener::finish;
+    void finish() override
+    {
+        const auto mac = getParentModule()->getSubmodule("node", 0)->getSubmodule("mac");
+        const auto events = getSimulation()->getFES();
+        int pending = 0;
+        for (int i = 0; i < events->getLength(); ++i) {
+            const auto event = dynamic_cast<const cMessage *>(events->get(i));
+            if (event && event->isSelfMessage() && event->getArrivalModuleId() == mac->getId() &&
+                event->getArrivalTime() > simTime())
+                ++pending;
+        }
+        if (pulls != 1 || transmissions || pending != 1)
+            throw cRuntimeError("Expected one pulled baseline and one pending MAC event, got %d pulls, %d transmissions and %d events",
+                pulls, transmissions, pending);
+        EV << "JANUS pending work observed before destruction\n";
+    }
+
+  public:
+    ~PendingObservation() { unsubscribeAll(); }
+};
+
+Define_Module(PendingObservation);
+
 %file: test.ned
 import ardora.node.janus.JanusNode;
 import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 
+simple PendingObservation { @class(::PendingObservation); }
+
 network JanusMacDestructionFixture
 {
     submodules:
+        observer: PendingObservation;
         radioMedium: AcousticRadioMedium;
         node[2]: JanusNode;
 }
@@ -35,4 +87,10 @@ print-undisposed = true
 Simulation time limit reached
 
 %not-contains: stderr
+undisposed object
+
+%contains: stdout
+JANUS pending work observed before destruction
+
+%not-contains: stdout
 undisposed object

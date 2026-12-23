@@ -68,7 +68,7 @@ class LinkedEstimatorProbe : public cSimpleModule
             !result.position || !result.expiry || *result.expiry != SimTime::parse(expiry))
             throw cRuntimeError("Linked exchange did not produce the expected fix");
         for (double coordinate : *result.position)
-            if (std::abs(coordinate - 1) > 1e-5)
+            if (!(std::abs(coordinate - 1) <= 1e-5))
                 throw cRuntimeError("Unexpected linked position");
         bool rejectedIngress = false;
         bool rejectedWithdrawal = false;

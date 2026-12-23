@@ -4,6 +4,7 @@ Check the tick-exact Message 8 deadline, static-report preemption, receive-slot 
 %extraargs: -r 0..10
 
 %includes:
+#include "AisCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/ais/AisSocket.h"
@@ -74,7 +75,7 @@ class ArbitrationProbe : public cSimpleModule, public cListener, public AisSocke
 
     void socketBound(AisServiceResult result) override
     {
-        ASSERT(result == AIS_SUCCESS);
+        AIS_CHECK(result == AIS_SUCCESS);
         if (variant() < 3)
             scheduleAt(SimTime(124) + rfDuration() + SimTime::fromRaw(variant() - 1), timer);
         else if (variant() < 5)
@@ -123,35 +124,35 @@ class ArbitrationProbe : public cSimpleModule, public cListener, public AisSocke
     {
         if (signal == candidateSignal && requestId && !candidateChecked) {
             const auto evaluation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
-            ASSERT(evaluation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
+            AIS_CHECK(evaluation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
             if (variant() < 3) {
-                ASSERT(evaluation->last == deadlineSlot - (variant() == 0 ? 1 : 0));
-                ASSERT(bool(evaluation->priorities.count(deadlineSlot)) == (variant() != 0));
+                AIS_CHECK(evaluation->last == deadlineSlot - (variant() == 0 ? 1 : 0));
+                AIS_CHECK(bool(evaluation->priorities.count(deadlineSlot)) == (variant() != 0));
             }
             else if (variant() == 9) {
-                ASSERT(evaluation->first <= expiredPhaseSlot && expiredPhaseSlot <= evaluation->last);
-                ASSERT(evaluation->priorities.count(expiredPhaseSlot));
-                ASSERT(!advertised.empty());
+                AIS_CHECK(evaluation->first <= expiredPhaseSlot && expiredPhaseSlot <= evaluation->last);
+                AIS_CHECK(evaluation->priorities.count(expiredPhaseSlot));
+                AIS_CHECK(!advertised.empty());
                 const auto& [start, end] = advertised.back();
-                ASSERT(start <= expiredPhaseSlot && end <= expiredPhaseSlot && (expiredPhaseSlot - start) % 64 == 0);
-                ASSERT(std::all_of(advertised.begin(), advertised.end(), [](const auto& block) {
+                AIS_CHECK(start <= expiredPhaseSlot && end <= expiredPhaseSlot && (expiredPhaseSlot - start) % 64 == 0);
+                AIS_CHECK(std::all_of(advertised.begin(), advertised.end(), [](const auto& block) {
                     return block.second <= expiredPhaseSlot;
                 }));
             }
             else if (variant() >= 5) {
                 // The old frame's local slot 32 has absolute residue 52 modulo 64.
                 const int64_t oldPhaseSlot = 7028;
-                ASSERT(evaluation->first <= oldPhaseSlot && evaluation->last >= oldPhaseSlot);
+                AIS_CHECK(evaluation->first <= oldPhaseSlot && evaluation->last >= oldPhaseSlot);
                 const bool reserved = variant() <= 6;
-                ASSERT(bool(evaluation->priorities.count(oldPhaseSlot)) != reserved);
+                AIS_CHECK(bool(evaluation->priorities.count(oldPhaseSlot)) != reserved);
                 if (reserved)
-                    ASSERT(std::any_of(advertised.begin(), advertised.end(), [&](const auto& block) {
+                    AIS_CHECK(std::any_of(advertised.begin(), advertised.end(), [&](const auto& block) {
                         return block.first <= oldPhaseSlot && oldPhaseSlot < block.second &&
                             (oldPhaseSlot - block.first) % 64 == 0;
                     }));
             }
             else
-                ASSERT(evaluation->priorities.size() >= 4);
+                AIS_CHECK(evaluation->priorities.size() >= 4);
             candidateChecked = true;
         }
         else if (signal == transmissionSignal && simTime() >= SimTime(124)) {
@@ -163,20 +164,20 @@ class ArbitrationProbe : public cSimpleModule, public cListener, public AisSocke
                 fixedReports.emplace_back(id, simTime(), frequency);
             }
             if (variant() == 9 && id == 8) {
-                ASSERT(packet->getTag<SignalBandInd>()->getCenterFrequency() == Hz(161975000));
-                ASSERT(simTime() == SimTime::parse("247.253333333333s"));
+                AIS_CHECK(packet->getTag<SignalBandInd>()->getCenterFrequency() == Hz(161975000));
+                AIS_CHECK(simTime() == SimTime::parse("247.253333333333s"));
             }
             if (id == 20 && variant() >= 5 &&
                 packet->getTag<SignalBandInd>()->getCenterFrequency() == Hz(161975000)) {
                 const auto decoded = dynamicPtrCast<const AisDataLinkManagement>(
                     decodeAisPayload(Packet("Message 20 wire payload", packet->peekDataAsBytes())));
-                ASSERT(decoded);
+                AIS_CHECK(decoded);
                 const auto slot = std::llround(simTime().dbl() * 37.5);
                 for (size_t i = 0; i < decoded->getReservationsArraySize(); ++i) {
                     const auto& block = decoded->getReservations(i);
                     if (block.increment == 64) {
                         if (variant() >= 9)
-                            ASSERT(simTime() < SimTime(180));
+                            AIS_CHECK(simTime() < SimTime(180));
                         if (simTime() < SimTime(180))
                             advertised.emplace_back(slot + block.offset, slot + block.timeoutMinutes * AIS_SLOTS_PER_FRAME);
                     }
@@ -197,19 +198,19 @@ class ArbitrationProbe : public cSimpleModule, public cListener, public AisSocke
 
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
-        ASSERT(id == requestId && !outcomeChecked);
+        AIS_CHECK(id == requestId && !outcomeChecked);
         if (variant() == 3)
-            ASSERT(result == AIS_INTERRUPTED && simTime() == submittedAt + SimTime(1, SIMTIME_MS));
+            AIS_CHECK(result == AIS_INTERRUPTED && simTime() == submittedAt + SimTime(1, SIMTIME_MS));
         else if (variant() < 5)
-            ASSERT(result == AIS_SUCCESS && simTime() + rfDuration() <= submittedAt + SimTime(4));
+            AIS_CHECK(result == AIS_SUCCESS && simTime() + rfDuration() <= submittedAt + SimTime(4));
         else
-            ASSERT(result == AIS_SUCCESS);
+            AIS_CHECK(result == AIS_SUCCESS);
         outcomeChecked = true;
     }
 
     void broadcastReceived(const AisBinaryBroadcast& payload, int frequency) override
     {
-        ASSERT(variant() == 4 && payload.getMmsi() == 250000009 && frequency == 161975000);
+        AIS_CHECK(variant() == 4 && payload.getMmsi() == 250000009 && frequency == 161975000);
         ++received;
     }
 
@@ -218,25 +219,25 @@ class ArbitrationProbe : public cSimpleModule, public cListener, public AisSocke
     void finish() override
     {
         if (variant() == 4)
-            ASSERT(received == 1 && occupied == 1);
+            AIS_CHECK(received == 1 && occupied == 1);
         else if (variant() != 10) {
-            ASSERT(candidateChecked && outcomeChecked);
-            ASSERT(broadcasts == (variant() == 3 ? 0 : 1));
+            AIS_CHECK(candidateChecked && outcomeChecked);
+            AIS_CHECK(broadcasts == (variant() == 3 ? 0 : 1));
             if (variant() == 3)
-                ASSERT(staticReports == 1);
+                AIS_CHECK(staticReports == 1);
         }
         if (variant() >= 9) {
-            ASSERT(!advertised.empty() && advertised.back() == std::make_pair(int64_t(6648), int64_t(8879)));
+            AIS_CHECK(!advertised.empty() && advertised.back() == std::make_pair(int64_t(6648), int64_t(8879)));
             const decltype(fixedReports) expected{
                 {20, SimTime::parse("246.773333333333s"), 161975000},
                 {4, SimTime(250), 162025000},
                 {4, SimTime(260), 161975000},
                 {20, SimTime::parse("263.493333333333s"), 162025000},
             };
-            ASSERT(fixedReports == expected);
+            AIS_CHECK(fixedReports == expected);
         }
         if (variant() == 10)
-            ASSERT(!candidateChecked && !outcomeChecked && broadcasts == 0);
+            AIS_CHECK(!candidateChecked && !outcomeChecked && broadcasts == 0);
         EV_INFO << "Message 8 arbitration verified\n";
     }
 

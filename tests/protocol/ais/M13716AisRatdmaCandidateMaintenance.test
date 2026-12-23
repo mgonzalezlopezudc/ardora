@@ -1,9 +1,10 @@
 %description:
 Check retained RATDMA candidates and reuse after successful shore transmission.
 
-%extraargs: -r 0..7
+%extraargs: -r 0..13
 
 %includes:
+#include <omnetpp/cmersennetwister.h>
 #include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisMac.h"
@@ -11,6 +12,40 @@ Check retained RATDMA candidates and reuse after successful shore transmission.
 %global:
 using namespace inet;
 using namespace inet::ais;
+
+// For the six boundary cases isolate the shore MAC on stream 1.
+// With four candidates, the first draw has p=1/4. After a miss
+// three candidates remain, so the increment is (1 - 1/4)/3.
+class ThresholdRng : public cMersenneTwister
+{
+    int trial = -1;
+    unsigned attempt = 0;
+
+  public:
+    void initialize(int seedSet, int rngId, int numRngs, int parsimProcId,
+                    int parsimNumPartitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seedSet, rngId, numRngs, parsimProcId, parsimNumPartitions, cfg);
+        if (rngId == 1 && seedSet >= 20)
+            trial = seedSet - 20;
+    }
+
+    double doubleRand() override
+    {
+        if (trial < 0 || simTime() < SimTime(132) || simTime() >= SimTime(133))
+            return cMersenneTwister::doubleRand();
+        ++numDrawn;
+        const auto draw = attempt++;
+        const auto threshold = trial < 3 ? 0.25 : 0.50;
+        if (draw < unsigned(trial / 3))
+            return 0.99;
+        if (draw > unsigned(trial / 3))
+            return 0;
+        return threshold + (trial % 3 - 1) * 0.000001;
+    }
+};
+
+Register_Class(ThresholdRng);
 
 class RatdmaProbe : public inet::aistest::ObservationProbe
 {
@@ -192,6 +227,7 @@ class RatdmaProbe : public inet::aistest::ObservationProbe
             AIS_CHECK(std::llround(sent[1].time.dbl() * 37.5) == 7202);
             return;
         }
+        AIS_CHECK(!candidates.empty());
         const auto sends = select("shore", true, 16, 16);
         const auto receptions = select("shore", false, 3, 3);
         AIS_CHECK(receptions.size() == announcements.size());
@@ -204,6 +240,22 @@ class RatdmaProbe : public inet::aistest::ObservationProbe
         AIS_CHECK(!sends.empty());
         const auto firstSent = std::llround(sends.front().time.dbl() * 37.5);
         EV_INFO << "First shore command sent at " << firstSent << "\n";
+        const int trial = par("trial").intValue();
+        if (trial >= 0) {
+            // In the second group a late allocation removes slot 4954
+            // and replenishes it with 4953 before the second trial.
+            const int slots[] = {4951, 4951, 4952, 4953, 4953, 4955};
+            if (trial >= 6 || sends.size() != 1)
+                throw cRuntimeError("Invalid trial or shore transmission count");
+            if (firstSent != slots[trial])
+                throw cRuntimeError("Threshold trial %d expected slot %d, got %lld",
+                    trial, slots[trial], (long long)firstSent);
+            const auto heard = select("peer", false, 16, 16);
+            AIS_CHECK(heard.size() == 1 && heard.front().report->getMmsi() == 1234500);
+            AIS_CHECK(heard.front().frequency == sends.front().frequency &&
+                      heard.front().frameStart >= sends.front().time &&
+                      heard.front().frameStart < sends.front().time + SimTime(1, SIMTIME_MS));
+        }
         if (par("refused").boolValue()) {
             const std::map<int64_t, int> expected{{7200, 2}, {7201, 2}};
             AIS_CHECK(select("shore", true, 23, 23).empty());
@@ -228,7 +280,7 @@ class RatdmaProbe : public inet::aistest::ObservationProbe
         else {
             const std::map<int64_t, int> expected{{4951, 0}, {4952, 0}, {4953, 0}, {4954, 0}};
             AIS_CHECK(candidates.begin()->second == expected);
-            AIS_CHECK(firstSent > 4951 && firstSent <= 4954);
+            AIS_CHECK(firstSent >= (trial >= 0 ? 4951 : 4952) && firstSent <= 4954);
             for (const auto& evaluation : candidates)
                 AIS_CHECK(!evaluation.second.count(4955));
         }
@@ -261,6 +313,7 @@ import ardora.physicallayer.wireless.ais.AisRadioPort;
 simple RatdmaProbe
 {
     parameters:
+        int trial;
         bool reuse;
         bool loss;
         bool exhausted;
@@ -314,7 +367,11 @@ network AisTestNet
 [General]
 network = AisTestNet
 sim-time-limit = 198s
-seed-set = 1
+num-rngs = 2
+rng-class = "M13716AisRatdmaCandidateMaintenance::ThresholdRng"
+seed-set = ${seed=1,1,1,1,1,1,1,1,20,21,22,23,24,25 ! reuse}
+*.observer.trial = ${trial=-1,-1,-1,-1,-1,-1,-1,-1,0,1,2,3,4,5 ! reuse}
+*.shore.mac.rng-0 = ${stream=0,0,0,0,0,0,0,0,1,1,1,1,1,1 ! reuse}
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 **.mobility.initialZ = 0m
@@ -325,14 +382,14 @@ cmdenv-event-banners = false
 *.vessel.mobility.initialX = 0m
 *.vessel.mobility.initialY = 1000m
 *.vessel.reporting.navigationStatus = 5
-*.observer.reuse = ${reuse=false,true,false,false,false,false,false,false}
-*.observer.loss = ${loss=false,false,true,false,false,false,false,false ! reuse}
-*.observer.exhausted = ${exhausted=false,false,false,true,false,false,false,false ! reuse}
-*.observer.refused = ${refused=false,false,false,false,true,false,false,false ! reuse}
-*.twoSlot = ${twoSlot=false,false,false,false,false,true,true,true ! reuse}
-*.observer.cancellation = ${cancellation=0,0,0,0,0,0,1,2 ! reuse}
-*.vessel.mac.directUtc = ${directUtc=true,true,true,true,true,true,true,false ! reuse}
-*.shore.mac.shoreSlot = ${phase=0,15,0,0,15,15,15,15 ! reuse}
+*.observer.reuse = ${reuse=false,true,false,false,false,false,false,false,false,false,false,false,false,false}
+*.observer.loss = ${loss=false,false,true,false,false,false,false,false,false,false,false,true,true,true ! reuse}
+*.observer.exhausted = ${exhausted=false,false,false,true,false,false,false,false,false,false,false,false,false,false ! reuse}
+*.observer.refused = ${refused=false,false,false,false,true,false,false,false,false,false,false,false,false,false ! reuse}
+*.twoSlot = ${twoSlot=false,false,false,false,false,true,true,true,false,false,false,false,false,false ! reuse}
+*.observer.cancellation = ${cancellation=0,0,0,0,0,0,1,2,0,0,0,0,0,0 ! reuse}
+*.vessel.mac.directUtc = ${directUtc=true,true,true,true,true,true,true,false,true,true,true,true,true,true ! reuse}
+*.shore.mac.shoreSlot = ${phase=0,15,0,0,15,15,15,15,0,0,0,0,0,0 ! reuse}
 *.shore.mac.shoreCommands = ${refused} ? xml("<commands><command time='132s' channel='A' payload='5c004b5910fffffffffffff7fff8000000000000'/><command time='191.946666666667s' channel='A' payload='40004b59103a2ca3a41e0000'/></commands>") : (${reuse} ? xml("<commands><command time='132s' channel='A' payload='40004b59103a2ca3a41e0000'/><command time='191.946666666667s' channel='A' payload='40004b59103a2ca3a41e0000'/></commands>") : xml("<commands><command time='132s' channel='A' payload='40004b59103a2ca3a41e0000'/></commands>"))
 
 %contains: stdout

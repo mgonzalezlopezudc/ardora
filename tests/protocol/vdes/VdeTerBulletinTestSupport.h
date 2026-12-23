@@ -90,10 +90,24 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
             continuation->setChunkLength(B(11 + size));
             message = continuation;
         }
-        auto packet = new Packet("Scripted VDE-TER bulletin", encodeVdeTerFrame(11, message));
+        // Challenge each BBSC with a valid short-data frame. Separately
+        // try both incompatible message and Link ID combinations at encoding.
+        enum { LOWER_BOARD, UPPER_BOARD, LOWER_DATA, UPPER_DATA, DATA_ON_11, BOARD_ON_17 };
+        const int control = scenario == "channels" && index == 0 ? variant : LOWER_BOARD;
+        if (control == LOWER_DATA || control == UPPER_DATA || control == DATA_ON_11) {
+            auto data = makeShared<VdeTerShortData>();
+            data->setSourceId(244000003);
+            data->setDestinationId(244001001);
+            data->setPayloadArraySize(3);
+            data->setChunkLength(B(15));
+            message = data;
+        }
+        const int linkId = control == LOWER_DATA || control == UPPER_DATA || control == BOARD_ON_17 ? 17 : 11;
+        auto packet = new Packet("Scripted VDE-TER bulletin", encodeVdeTerFrame(linkId, message));
         packet->addTag<PacketProtocolTag>()->setProtocol(&vdeTerProtocol);
         auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(getVdeTerBbscFrequency(scenario == "channels" && variant == 0 ? VdeTerLeg::LOWER : VdeTerLeg::UPPER));
+        const bool lower = scenario == "channels" && (variant == LOWER_BOARD || variant == LOWER_DATA);
+        band->setCenterFrequency(getVdeTerBbscFrequency(lower ? VdeTerLeg::LOWER : VdeTerLeg::UPPER));
         band->setBandwidth(Hz(25000));
         packet->addTag<SignalPowerReq>()->setPower(W(12.5));
         send(packet, "scriptedOut");
@@ -257,6 +271,17 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
         auto node = findContainingNode(radio);
+        if (scenario == "channels") {
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const auto frequency = analog->getCenterFrequency();
+            if (frequency == Hz(157200000) || frequency == Hz(161800000)) {
+                if (tx->getPacket()->peekAtFront<BytesChunk>(B(1))->getByte(0) != 11)
+                    throw cRuntimeError("BBSC requires Link ID 11");
+                const auto bulletin = decodeVdeTerFrame(*tx->getPacket());
+                if (!bulletin || bulletin->getMessageType() < 20 || bulletin->getMessageType() > 22)
+                    throw cRuntimeError("BBSC requires a bulletin fragment");
+            }
+        }
         if (scenario == "channels" || scenario == "authentication") {
             const auto frame = decodeVdeTerFrame(*tx->getPacket());
             if (scenario == "channels" && frame && frame->getMessageType() >= 20 && frame->getMessageType() <= 22) {

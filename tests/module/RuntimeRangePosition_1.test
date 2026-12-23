@@ -66,9 +66,9 @@ class EstimatorProbe : public cSimpleModule, public cListener
                 if (scenario == 2 && result.status != Status::RESIDUAL_EXCEEDED)
                     throw cRuntimeError("Biased range must exceed the residual limit");
                 if (scenario == 3 && (result.status != Status::VALID || !result.position ||
-                    std::abs((*result.position)[0] - 100001) > 1e-8 ||
-                    std::abs((*result.position)[1] + 99999) > 1e-8 ||
-                    std::abs((*result.position)[2] - 100001) > 1e-8))
+                    !(std::abs((*result.position)[0] - 100001) <= 1e-8) ||
+                    !(std::abs((*result.position)[1] + 99999) <= 1e-8) ||
+                    !(std::abs((*result.position)[2] - 100001) <= 1e-8)))
                     throw cRuntimeError("Translated geometry produced an incorrect fix");
                 EV << "Runtime range estimator verified" << endl;
                 return;
@@ -81,7 +81,7 @@ class EstimatorProbe : public cSimpleModule, public cListener
                 *result.expiry != SimTime(11, SIMTIME_NS))
                 throw cRuntimeError("Expected five-anchor fix");
             for (double value : *result.position)
-                if (std::abs(value - 1) > 1e-8) throw cRuntimeError("Incorrect tetrahedron solution");
+                if (!(std::abs(value - 1) <= 1e-8)) throw cRuntimeError("Incorrect tetrahedron solution");
             auto requireRejected = [&](const Group& group) {
                 bool rejected = false;
                 try { estimator->acceptObservationGroup(*this, group); }

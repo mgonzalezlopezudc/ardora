@@ -42,21 +42,22 @@ class MobileAuvRangingProbe : public cSimpleModule
             checkedFix = true;
             if (scenario == 0) {
                 // Static uncompensated estimator on a 2 m/s moving AUV either fails residual or has > 1 m error.
-                if (res.status == RuntimeRangePositionEstimator::Status::VALID && res.position && err(*res.position) < 1.0)
+                if (res.status == RuntimeRangePositionEstimator::Status::VALID &&
+                    (!res.position || !std::isfinite(err(*res.position)) || err(*res.position) < 1.0))
                     throw cRuntimeError("Uncompensated static estimator unexpectedly achieved < 1 m error on moving AUV");
             }
             else if (scenario == 1) {
                 if (res.status != RuntimeRangePositionEstimator::Status::VALID || !res.position)
                     throw cRuntimeError("Motion-compensated mobile estimator failed to produce a valid fix (status=%d)",
                             static_cast<int>(res.status));
-                if (err(*res.position) > 0.05)
+                if (!(err(*res.position) <= 0.05))
                     throw cRuntimeError("Motion-compensated mobile fix error %.4f m exceeds 0.05 m", err(*res.position));
             }
             else if (scenario == 2) {
                 if (res.status != RuntimeRangePositionEstimator::Status::VALID || !res.position)
                     throw cRuntimeError("DR-fused estimator with small bias failed to produce a valid fix (status=%d)",
                             static_cast<int>(res.status));
-                if (err(*res.position) > 0.25)
+                if (!(err(*res.position) <= 0.25))
                     throw cRuntimeError("DR-fused fix error %.4f m exceeds 0.25 m", err(*res.position));
             }
             scheduleAt(SimTime(4000, SIMTIME_MS), checkTimer);
@@ -66,7 +67,7 @@ class MobileAuvRangingProbe : public cSimpleModule
             if (scenario == 1) {
                 if (res.status != RuntimeRangePositionEstimator::Status::VALID || !res.position)
                     throw cRuntimeError("DR-propagated estimate lost validity prematurely");
-                if (err(*res.position) > 0.05)
+                if (!(err(*res.position) <= 0.05))
                     throw cRuntimeError("DR-propagated position error %.4f m at 4 s exceeds 0.05 m", err(*res.position));
             }
         }

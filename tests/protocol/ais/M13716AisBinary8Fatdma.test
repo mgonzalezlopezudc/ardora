@@ -4,6 +4,7 @@ Exercise socket-originated four- and five-slot Message 8 bursts in committed sho
 %extraargs: -r 0..19
 
 %includes:
+#include "AisCheck.h"
 #include "AisBurstCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
@@ -97,7 +98,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
 
     void socketBound(AisServiceResult result) override
     {
-        ASSERT(result == AIS_SUCCESS);
+        AIS_CHECK(result == AIS_SUCCESS);
         if (!sender())
             return;
         if ((variant() == 11 || variant() >= 16) && simTime() == SIMTIME_ZERO)
@@ -107,23 +108,23 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
             for (const auto& block : advertisements)
                 if (block.frequency == 161975000 && block.origin < 179.5 * 37.5)
                     latest = std::max(latest, block.origin);
-            ASSERT(latest >= 0);
+            AIS_CHECK(latest >= 0);
             const auto offset = (25 - latest % AIS_SLOTS_PER_FRAME % 64 + 64) % 64;
             const auto first = latest + (offset == 0 ? 64 : offset);
             const auto expiry = latest + AIS_SLOTS_PER_FRAME;
             const auto lastStart = first + (expiry - 1 - first) / 64 * 64;
             expiryTarget = expiry + 1;
             expiryBlockEnd = lastStart + 5;
-            ASSERT(lastStart < expiry && expiryTarget < expiryBlockEnd);
+            AIS_CHECK(lastStart < expiry && expiryTarget < expiryBlockEnd);
             unsigned finalBlocks = 0;
             for (const auto& block : advertisements) {
                 if (block.extra && block.origin == latest && block.frequency == 161975000) {
-                    ASSERT(block.qualified && block.period == 64 && block.span == 5 && block.expiry == expiry);
-                    ASSERT(block.first + (block.expiry - 1 - block.first) / block.period * block.period == lastStart);
+                    AIS_CHECK(block.qualified && block.period == 64 && block.span == 5 && block.expiry == expiry);
+                    AIS_CHECK(block.first + (block.expiry - 1 - block.first) / block.period * block.period == lastStart);
                     ++finalBlocks;
                 }
             }
-            ASSERT(finalBlocks == unsigned(variant() == 18));
+            AIS_CHECK(finalBlocks == unsigned(variant() == 18));
             EV_INFO << "Expiry guard origin " << latest << ", last start " << lastStart << ", expiry " << expiry
                 << ", target " << expiryTarget << ", block end " << expiryBlockEnd << "\n";
             scheduleAt(aisBitTime(expiry * AIS_BITS_PER_SLOT) + SimTime(1, SIMTIME_MS), timer);
@@ -146,10 +147,10 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
                 for (const auto& block : advertisements) {
                     if (block.extra && block.frequency == 161975000 && block.qualified) {
                         ++oldExtras;
-                        ASSERT(aisBitTime((block.expiry + block.span) * AIS_BITS_PER_SLOT) < simTime());
+                        AIS_CHECK(aisBitTime((block.expiry + block.span) * AIS_BITS_PER_SLOT) < simTime());
                     }
                 }
-                ASSERT(oldExtras > 0);
+                AIS_CHECK(oldExtras > 0);
             }
             requestId = socket.broadcast(0, 1, std::vector<uint8_t>(octets(), 0));
             if (variant() == 14 || variant() == 15)
@@ -184,13 +185,13 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
         if (signal == candidateSignal) {
             if (variant() >= 18 && requestId && !candidateChecked) {
                 const auto observation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
-                ASSERT(observation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
-                ASSERT(observation->frequency == 161975000 && observation->span == 1);
+                AIS_CHECK(observation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
+                AIS_CHECK(observation->frequency == 161975000 && observation->span == 1);
                 EV_INFO << "Expiry candidates " << observation->first << ".." << observation->last << " at " << simTime() << "\n";
-                ASSERT(observation->first <= expiryTarget && observation->last >= expiryBlockEnd);
+                AIS_CHECK(observation->first <= expiryTarget && observation->last >= expiryBlockEnd);
                 for (auto slot = expiryTarget; slot < expiryBlockEnd; ++slot)
-                    ASSERT(bool(observation->priorities.count(slot)) == (variant() == 19));
-                ASSERT(observation->priorities.count(expiryBlockEnd));
+                    AIS_CHECK(bool(observation->priorities.count(slot)) == (variant() == 19));
+                AIS_CHECK(observation->priorities.count(expiryBlockEnd));
                 candidateChecked = true;
             }
             return;

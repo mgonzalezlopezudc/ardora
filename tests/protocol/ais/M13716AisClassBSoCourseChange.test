@@ -5,6 +5,7 @@ followed by congestion and recovery. Decode Class B SO Message 18 bursts.
 %extraargs: -r 0..2
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
@@ -76,7 +77,7 @@ class TurnObserver : public inet::aistest::ObservationProbe
             const auto& [time, report] = positions[i];
             if (time < SimTime(125))
                 continue; // Ignore network entry, which also uses ITDMA keep.
-            ASSERT(!report->getCarrierSense() && !report->getAssigned());
+            AIS_CHECK(!report->getCarrierSense() && !report->getAssigned());
             const unsigned heading = variant != 0 && time >= SimTime(270) ? 120 : 90;
             const unsigned speed = combined && time >= SimTime(285) ? 253 : 156;
             if (report->getTrueHeading() != heading || report->getSpeedOverGround() != speed || transmissions[i].time != time)

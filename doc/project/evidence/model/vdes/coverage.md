@@ -51,12 +51,12 @@ On 2026-12-22, all five fixtures listed for VDES-C-PRIORITY, VDES-C-SHIP and VDE
 | VDES-F-SHIP | VDES-C-SHIP | [M20922VdeSatPriority](../../../../../tests/protocol/vdes/M20922VdeSatPriority.test) | 0 | AIS, ASM and TER commitments defer satellite access to slot 2895. Simultaneous four-way arbitration remains open. |
 | VDES-F-FRAME | VDES-C-FRAME | [M20922AsmFrameEncoding](../../../../../tests/protocol/vdes/M20922AsmFrameEncoding.test) | 0 | Message 2 and error controls. Message 0 needs separate evidence. |
 | VDES-F-TIMING | VDES-C-TIMING | [M20922AsmPhyTiming](../../../../../tests/protocol/vdes/M20922AsmPhyTiming.test) | 0 | Duration, capacity and minute rollover. Candidate exclusions remain open here. |
-| VDES-F-ACCESS | VDES-C-ACCESS | [M20922AsmRatdma](../../../../../tests/protocol/vdes/M20922AsmRatdma.test) | 0–3 | Candidate and decline cases. |
+| VDES-F-ACCESS | VDES-C-ACCESS | [M20922AsmRatdma](../../../../../tests/protocol/vdes/M20922AsmRatdma.test) | 0–15 | Candidate replacement and draws below, at and above both access thresholds. |
 | VDES-F-ACCESS | VDES-C-ACCESS | [M20922AsmMitdmaChain](../../../../../tests/protocol/vdes/M20922AsmMitdmaChain.test) | 0–1 | Finite chains with coding disabled and enabled. |
 | VDES-F-LOAD | VDES-C-LOAD | [M20922AsmQuietTime](../../../../../tests/protocol/vdes/M20922AsmQuietTime.test) | 0–4 | Thresholds and zero-load control. Separate retry budgets need another check. |
 | VDES-F-ADDRESS | VDES-C-ADDRESS | [M20922AsmAddressedDelivery](../../../../../tests/protocol/vdes/M20922AsmAddressedDelivery.test) | 0–1 | Individual replies and session separation on both ASM channels. |
 | VDES-F-TER | VDES-C-TER | [M20922VdeTerPhyTiming](../../../../../tests/protocol/vdes/M20922VdeTerPhyTiming.test) | 0 | Link IDs 11 and 17. |
-| VDES-F-TER | VDES-C-TER | [M20922VdeTerTbbChannels](../../../../../tests/protocol/vdes/M20922VdeTerTbbChannels.test) | 0–1 | Isolated bulletin acquisition on 1024 and 2024 followed by mobile access. |
+| VDES-F-TER | VDES-C-TER | [M20922VdeTerTbbChannels](../../../../../tests/protocol/vdes/M20922VdeTerTbbChannels.test) | 0–1 | Bulletin acquisition on 1024 and 2024 followed by mobile access. Four named controls check channel bandwidth and message compatibility with Link IDs 11 and 17. |
 | VDES-F-TER | VDES-C-TER | [M20922VdeTerContinuation](../../../../../tests/protocol/vdes/M20922VdeTerContinuation.test) | 0–6 | Full-frame boundary in both directions, contention and scripted and actual EDN 3 under exhaustion. |
 | VDES-F-TER | VDES-C-TER | [M20922VdeTerAckLoss](../../../../../tests/protocol/vdes/M20922VdeTerAckLoss.test) | 0–4 | Loss and history recovery. |
 | VDES-F-SAT | VDES-C-SAT | [M20922VdeSatUplinkSession](../../../../../tests/protocol/vdes/M20922VdeSatUplinkSession.test) | 0–2 | Assigned unsigned uplink only. |

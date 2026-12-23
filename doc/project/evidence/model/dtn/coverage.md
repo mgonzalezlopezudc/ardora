@@ -20,7 +20,7 @@ Follow the [features](../../protocol/bpv7/features.md) to their source statement
 | BP-F-REPORT | BP-C-REPORT | [BundleTcpReconnect](../../../../../tests/protocol/dtn/BundleTcpReconnect.test) | 0–6 | Forwarding report after a TCPCL ACK, suppressed under defaults or on connection refusal. |
 | BP-F-REGISTRY | BP-C-REGISTRY | Open | — | No registry-specific verdict assigned. |
 | BP-F-TCP | BP-C-TCP | [Tcpclv4Stream](../../../../../tests/protocol/dtn/Tcpclv4Stream.test) | 0–1 | Fixed vectors and TCP read modes. |
-| BP-F-TCP | BP-C-TCP | [BundleTcpSession](../../../../../tests/protocol/dtn/BundleTcpSession.test) | 0–32 | Contacts, negotiation, segmentation, refusals before and after the first segment completes and FIN on missing headers in both roles. |
+| BP-F-TCP | BP-C-TCP | [BundleTcpSession](../../../../../tests/protocol/dtn/BundleTcpSession.test) | 0–32 | Contacts, both negotiated receive limits, segment lengths, keepalive spacing, idle timeout, refusals before and after the first segment completes and FIN on missing headers in both roles. |
 | BP-F-TCP | BP-C-TCP | [BundleTcpReconnect](../../../../../tests/protocol/dtn/BundleTcpReconnect.test) | 0–6 | Default single attempt, bounded retries, capped backoff and recovery. |
 | BP-F-BPSEC | BP-C-BPSEC | Open | — | [Context qualification](../../protocol/bpv7/bpsec-context-qualification.md) covers external vectors. Agent integration remains open. |
 

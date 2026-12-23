@@ -366,3 +366,5 @@ Synthetic ranging endpoint verified in case 17
 Synthetic ranging endpoint verified in case 18
 %contains: stdout
 Run statistics: total 19, successful 19
+
+%postrun-command: python3 ../../../check-configurations.py --fail-case DeferredDeparture "Synthetic ranging radio delayed the submitted transmission" --fail-case DeferredDelivery "Synthetic ranging radio delayed the completed reception"

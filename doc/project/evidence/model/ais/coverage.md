@@ -43,7 +43,7 @@ Follow the [features](../../protocol/ais/features.md) to their source statements
 | AIS-F-SERVICE | AIS-C-POLL | [M13716AisInterrogationBusyRetry](../../../../../tests/protocol/ais/M13716AisInterrogationBusyRetry.test) | 0–1 | First access interval busy, retry succeeds or remains busy. |
 | AIS-F-WIRE | AIS-C-WIRE | [M13716AisPayloadEncoding](../../../../../tests/protocol/ais/M13716AisPayloadEncoding.test) | 0 | Annex 7 field vectors. |
 | AIS-F-WIRE | AIS-C-WIRE | [M13716AisVhfFraming](../../../../../tests/protocol/ais/M13716AisVhfFraming.test) | 0 | NRZI and wrong FCS with intact framing. |
-| AIS-F-AUTONOMOUS | AIS-C-AUTONOMOUS | [M13716AisClassAEntry](../../../../../tests/protocol/ais/M13716AisClassAEntry.test) | 0 | Listen-only period and first reports. |
+| AIS-F-AUTONOMOUS | AIS-C-AUTONOMOUS | [M13716AisClassAEntry](../../../../../tests/protocol/ais/M13716AisClassAEntry.test) | 0 | Listen-only period, three kept Message 3 reports per channel and transition to Message 1. The [strict increment check](../../../../../tests/protocol/ais/check-first-frame) fails on both channels. |
 | AIS-F-AUTONOMOUS | AIS-C-AUTONOMOUS | [M13716AisEntrySelection](../../../../../tests/protocol/ais/M13716AisEntrySelection.test) | 0–5 | Three nominal starts, both interval edges and the actual first radio transmission. |
 | AIS-F-AUTONOMOUS | AIS-C-AUTONOMOUS | [M13716AisClassAReporting](../../../../../tests/protocol/ais/M13716AisClassAReporting.test) | 0 | Anchored cadence and ITDMA offset. |
 | AIS-F-AUTONOMOUS | AIS-C-AUTONOMOUS | [M13716AisClassAStaticReport](../../../../../tests/protocol/ais/M13716AisClassAStaticReport.test) | 0–1 | Voyage and manufacturer information. |

@@ -5,6 +5,7 @@ boundary, invalid input, duplicate identity accounting, and a record generated
 by the production source.
 
 %file: probe.cc
+#include "../ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/lifecycle/LifecycleController.h"
@@ -41,7 +42,7 @@ class ObservationSource : public cSimpleModule, public UdpSocket::ICallback
             if (par("boundary").boolValue()) {
                 auto table = check_and_cast<IInterfaceTable *>(getParentModule()->getSubmodule("interfaceTable"));
                 auto interface = table->findInterfaceByName("eth0");
-                ASSERT(interface != nullptr && interface->getMtu() == 1500);
+                PROTOCOL_CHECK(interface != nullptr && interface->getMtu() == 1500);
             }
             socket.setOutputGate(gate("socketOut"));
             socket.setCallback(this);
@@ -89,7 +90,7 @@ class ObservationSource : public cSimpleModule, public UdpSocket::ICallback
     }
     void socketClosed(UdpSocket *) override {}
 
-    void finish() override { ASSERT(sent == par("packetCount").intValue()); }
+    void finish() override { PROTOCOL_CHECK(sent == par("packetCount").intValue()); }
 
   public:
     ~ObservationSource() { cancelAndDelete(timer); }
@@ -142,7 +143,7 @@ class GatewayObserver : public cSimpleModule, public cListener, public Lifecycle
         }
         else if (index == 2)
             expected.back() = 0xdd;
-        ASSERT(packet->peekDataAsBytes()->getBytes() == expected);
+        PROTOCOL_CHECK(packet->peekDataAsBytes()->getBytes() == expected);
     }
 
   protected:
@@ -191,7 +192,7 @@ class GatewayObserver : public cSimpleModule, public cListener, public Lifecycle
     {
         auto packet = check_and_cast<Packet *>(value);
         if (source == buoyUdp && signal == packetSentToUpperSignal) {
-            ASSERT(lateStop && !stopStarted && !stopCompleted);
+            PROTOCOL_CHECK(lateStop && !stopStarted && !stopCompleted);
             checkBytes(packet, 0);
             stopStarted = true;
             cMethodCallContextSwitcher context(this);
@@ -200,33 +201,33 @@ class GatewayObserver : public cSimpleModule, public cListener, public Lifecycle
             LifecycleOperation::StringMap parameters;
             operation->initialize(gateway, parameters);
             bool completed = initiateOperation(operation, this);
-            ASSERT(!completed);
+            PROTOCOL_CHECK(!completed);
         }
         else if (source == gateway && signal == receivedSignal) {
-            ASSERT(gatewayReceived < 3);
+            PROTOCOL_CHECK(gatewayReceived < 3);
             checkBytes(packet, gatewayReceived++);
             const auto addresses = packet->getTag<L3AddressInd>();
             const auto ports = packet->getTag<L4PortInd>();
-            ASSERT(addresses->getSrcAddress() == L3AddressResolver().resolve("10.1.0.1"));
-            ASSERT(addresses->getDestAddress() == L3AddressResolver().resolve("10.1.0.2"));
-            ASSERT(ports->getSrcPort() == 1000 && ports->getDestPort() == 2000);
-            ASSERT(simTime() < 2);
+            PROTOCOL_CHECK(addresses->getSrcAddress() == L3AddressResolver().resolve("10.1.0.1"));
+            PROTOCOL_CHECK(addresses->getDestAddress() == L3AddressResolver().resolve("10.1.0.2"));
+            PROTOCOL_CHECK(ports->getSrcPort() == 1000 && ports->getDestPort() == 2000);
+            PROTOCOL_CHECK(simTime() < 2);
         }
         else if (source == gateway && signal == sentSignal) {
-            ASSERT(forwarded < 3);
+            PROTOCOL_CHECK(forwarded < 3);
             checkBytes(packet, forwarded);
-            ASSERT(simTime() == SimTime(2) + SimTime(100 * forwarded, SIMTIME_MS));
+            PROTOCOL_CHECK(simTime() == SimTime(2) + SimTime(100 * forwarded, SIMTIME_MS));
             forwarded++;
         }
         else if (source == sink && signal == receivedSignal) {
-            ASSERT(sinkReceived < 3);
+            PROTOCOL_CHECK(sinkReceived < 3);
             checkBytes(packet, sinkReceived++);
             const auto addresses = packet->getTag<L3AddressInd>();
             const auto ports = packet->getTag<L4PortInd>();
-            ASSERT(addresses->getSrcAddress() == L3AddressResolver().resolve("10.2.0.1"));
-            ASSERT(addresses->getDestAddress() == L3AddressResolver().resolve("10.2.0.2"));
-            ASSERT(ports->getSrcPort() == 2001 && ports->getDestPort() == 3000);
-            ASSERT(simTime() >= 2);
+            PROTOCOL_CHECK(addresses->getSrcAddress() == L3AddressResolver().resolve("10.2.0.1"));
+            PROTOCOL_CHECK(addresses->getDestAddress() == L3AddressResolver().resolve("10.2.0.2"));
+            PROTOCOL_CHECK(ports->getSrcPort() == 2001 && ports->getDestPort() == 3000);
+            PROTOCOL_CHECK(simTime() >= 2);
         }
         else
             throw cRuntimeError("Unexpected packet signal");
@@ -241,7 +242,7 @@ class GatewayObserver : public cSimpleModule, public cListener, public Lifecycle
         else if (source == gateway && signal == admissionRefusedSignal)
             admissionRefused++;
         else if (source == gateway && signal == discardedAfterStopSignal) {
-            ASSERT(lateStop && stopStarted && !stopCompleted);
+            PROTOCOL_CHECK(lateStop && stopStarted && !stopCompleted);
             discardedAfterStop++;
         }
         else if (source == sink && signal == uniqueSignal)
@@ -257,23 +258,23 @@ class GatewayObserver : public cSimpleModule, public cListener, public Lifecycle
     using cListener::finish;
     void invoke() override
     {
-        ASSERT(lateStop && stopStarted && discardedAfterStop == 1);
+        PROTOCOL_CHECK(lateStop && stopStarted && discardedAfterStop == 1);
         stopCompleted = true;
     }
 
     void finish() override
     {
-        ASSERT(ingress == (boundary ? 2 : productionSource || lateStop ? 1 : 5));
+        PROTOCOL_CHECK(ingress == (boundary ? 2 : productionSource || lateStop ? 1 : 5));
         bool mtuAdmission = gateway->par("egressIpv4Mtu").intValue() != 0;
-        ASSERT(admissionRefused == (mtuAdmission ? 1 : 0));
-        ASSERT(malformed == (boundary ? (mtuAdmission ? 0 : 1) : productionSource || lateStop ? 0 : 2));
-        ASSERT(gatewayReceived == (lateStop ? 0 : productionSource || boundary ? 1 : 3));
-        ASSERT(forwarded == gatewayReceived && sinkReceived == gatewayReceived);
-        ASSERT(unique == (lateStop ? 0 : 1));
-        ASSERT(duplicates == (productionSource || lateStop || boundary ? 0 : 2));
-        ASSERT(conflicts == (productionSource || lateStop || boundary ? 0 : 1));
-        ASSERT(discardedAfterStop == (lateStop ? 1 : 0));
-        ASSERT(!lateStop || (stopStarted && stopCompleted));
+        PROTOCOL_CHECK(admissionRefused == (mtuAdmission ? 1 : 0));
+        PROTOCOL_CHECK(malformed == (boundary ? (mtuAdmission ? 0 : 1) : productionSource || lateStop ? 0 : 2));
+        PROTOCOL_CHECK(gatewayReceived == (lateStop ? 0 : productionSource || boundary ? 1 : 3));
+        PROTOCOL_CHECK(forwarded == gatewayReceived && sinkReceived == gatewayReceived);
+        PROTOCOL_CHECK(unique == (lateStop ? 0 : 1));
+        PROTOCOL_CHECK(duplicates == (productionSource || lateStop || boundary ? 0 : 2));
+        PROTOCOL_CHECK(conflicts == (productionSource || lateStop || boundary ? 0 : 1));
+        PROTOCOL_CHECK(discardedAfterStop == (lateStop ? 1 : 0));
+        PROTOCOL_CHECK(!lateStop || (stopStarted && stopCompleted));
         EV << "Wired observation gateway verified\n";
     }
 

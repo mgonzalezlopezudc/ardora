@@ -4,6 +4,7 @@ IPv4 link and an independent wired IPv4 link. Check the full payload boundary,
 propagation, queue overflow, acoustic loss, and surface loss.
 
 %file: observer.cc
+#include "../ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
@@ -99,8 +100,8 @@ class AcousticGatewayObserver : public cSimpleModule, public cListener
 
     void verifyRecord(Packet *packet, int index)
     {
-        ASSERT(index >= 0 && index < (int)records.size());
-        ASSERT(packet->peekDataAsBytes()->getBytes() == records[index]);
+        PROTOCOL_CHECK(index >= 0 && index < (int)records.size());
+        PROTOCOL_CHECK(packet->peekDataAsBytes()->getBytes() == records[index]);
     }
 
   protected:
@@ -152,12 +153,12 @@ class AcousticGatewayObserver : public cSimpleModule, public cListener
         else if (stage == INITSTAGE_APPLICATION_LAYER) {
             auto table = check_and_cast<IInterfaceTable *>(getParentModule()->getSubmodule("sensor")->getSubmodule("interfaceTable"));
             auto interface = table->findInterfaceByName("wlan0");
-            ASSERT(interface && interface->getMtu() == 256);
+            PROTOCOL_CHECK(interface && interface->getMtu() == 256);
         }
     }
     void handleMessage(cMessage *message) override
     {
-        ASSERT(message == surfaceLossTimer && scenario == 2);
+        PROTOCOL_CHECK(message == surfaceLossTimer && scenario == 2);
         auto channel = getParentModule()->getSubmodule("buoy")->gate("ethg$o", 0)->getChannel();
         channel->par("ber").setDoubleValue(1.0);
     }
@@ -183,7 +184,7 @@ class AcousticGatewayObserver : public cSimpleModule, public cListener
             auto packet = check_and_cast<Packet *>(value);
             if (strcmp(packet->getName(), "oversize observation") == 0) {
                 auto bytes = packet->peekDataAsBytes()->getBytes();
-                ASSERT(bytes.size() == 229 && bytes[0] == 1 && bytes[4] == 43 && bytes[22] == 206);
+                PROTOCOL_CHECK(bytes.size() == 229 && bytes[0] == 1 && bytes[4] == 43 && bytes[22] == 206);
                 oversizeIndications++;
             }
         }
@@ -191,10 +192,10 @@ class AcousticGatewayObserver : public cSimpleModule, public cListener
             auto packet = check_and_cast<Packet *>(value);
             if (component == source && signal == sentSignal) {
                 auto bytes = packet->peekDataAsBytes()->getBytes();
-                ASSERT(bytes.size() == 228 && bytes[0] == 1 && bytes[4] == 42);
-                ASSERT(bytes[12] == records.size() && bytes[21] == 0 && bytes[22] == 205);
+                PROTOCOL_CHECK(bytes.size() == 228 && bytes[0] == 1 && bytes[4] == 42);
+                PROTOCOL_CHECK(bytes[12] == records.size() && bytes[21] == 0 && bytes[22] == 205);
                 for (int i = 23; i < 228; i++)
-                    ASSERT(bytes[i] == 'x');
+                    PROTOCOL_CHECK(bytes[i] == 'x');
                 records.push_back(bytes);
             }
             else if (component == gateway && signal == receivedSignal) {
@@ -202,9 +203,9 @@ class AcousticGatewayObserver : public cSimpleModule, public cListener
                 ingressTimes.push_back(simTime());
                 auto addresses = packet->getTag<L3AddressInd>();
                 auto ports = packet->getTag<L4PortInd>();
-                ASSERT(addresses->getSrcAddress() == L3AddressResolver().resolve("10.1.0.1"));
-                ASSERT(addresses->getDestAddress() == L3AddressResolver().resolve("10.1.0.2"));
-                ASSERT(ports->getSrcPort() == 1000 && ports->getDestPort() == 2000);
+                PROTOCOL_CHECK(addresses->getSrcAddress() == L3AddressResolver().resolve("10.1.0.1"));
+                PROTOCOL_CHECK(addresses->getDestAddress() == L3AddressResolver().resolve("10.1.0.2"));
+                PROTOCOL_CHECK(ports->getSrcPort() == 1000 && ports->getDestPort() == 2000);
             }
             else if (component == gateway && signal == sentSignal) {
                 verifyRecord(packet, forwarded++);
@@ -215,9 +216,9 @@ class AcousticGatewayObserver : public cSimpleModule, public cListener
                 deliveryTimes.push_back(simTime());
                 auto addresses = packet->getTag<L3AddressInd>();
                 auto ports = packet->getTag<L4PortInd>();
-                ASSERT(addresses->getSrcAddress() == L3AddressResolver().resolve("10.2.0.1"));
-                ASSERT(addresses->getDestAddress() == L3AddressResolver().resolve("10.2.0.2"));
-                ASSERT(ports->getSrcPort() == 2001 && ports->getDestPort() == 3000);
+                PROTOCOL_CHECK(addresses->getSrcAddress() == L3AddressResolver().resolve("10.2.0.1"));
+                PROTOCOL_CHECK(addresses->getDestAddress() == L3AddressResolver().resolve("10.2.0.2"));
+                PROTOCOL_CHECK(ports->getSrcPort() == 2001 && ports->getDestPort() == 3000);
             }
             else
                 throw cRuntimeError("Unexpected packet signal");
@@ -239,36 +240,36 @@ class AcousticGatewayObserver : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override
     {
-        ASSERT(records.size() == (scenario == 3 ? 3 : 1));
-        ASSERT(!sensorTxStart.empty() && sensorTxStart.size() == sensorTxEnd.size());
+        PROTOCOL_CHECK(records.size() == (scenario == 3 ? 3 : 1));
+        PROTOCOL_CHECK(!sensorTxStart.empty() && sensorTxStart.size() == sensorTxEnd.size());
         if (scenario != 1) {
-            ASSERT(sensorTxStart.size() == (scenario == 3 ? 4 : 2));
-            ASSERT(buoyRxStart.size() == sensorTxStart.size() && buoyRxEnd.size() == sensorTxEnd.size());
+            PROTOCOL_CHECK(sensorTxStart.size() == (scenario == 3 ? 4 : 2));
+            PROTOCOL_CHECK(buoyRxStart.size() == sensorTxStart.size() && buoyRxEnd.size() == sensorTxEnd.size());
             for (size_t i = 0; i < sensorTxStart.size(); i++) {
-                ASSERT(buoyRxStart[i] - sensorTxStart[i] == SimTime(100, SIMTIME_MS));
-                ASSERT(buoyRxEnd[i] - sensorTxEnd[i] == SimTime(100, SIMTIME_MS));
+                PROTOCOL_CHECK(buoyRxStart[i] - sensorTxStart[i] == SimTime(100, SIMTIME_MS));
+                PROTOCOL_CHECK(buoyRxEnd[i] - sensorTxEnd[i] == SimTime(100, SIMTIME_MS));
             }
-            ASSERT(sensorTxEnd[1] - sensorTxStart[1] == SimTime(2428, SIMTIME_MS));
+            PROTOCOL_CHECK(sensorTxEnd[1] - sensorTxStart[1] == SimTime(2428, SIMTIME_MS));
         }
-        ASSERT(ingress == (scenario == 0 ? 2 : scenario == 1 ? 0 : scenario == 3 ? 3 : 1));
-        ASSERT(malformed == (scenario == 0 ? 1 : 0));
-        ASSERT(oversizeIndications == (scenario == 0 ? 1 : 0));
-        ASSERT(accepted == (scenario == 1 ? 0 : scenario == 3 ? 2 : 1));
-        ASSERT(overflow == (scenario == 3 ? 1 : 0));
-        ASSERT(forwarded == accepted);
-        ASSERT(delivered == (scenario == 1 || scenario == 2 ? 0 : accepted));
-        ASSERT(unique == delivered);
-        ASSERT(buoyTransmissions == (scenario == 1 ? 0 : 1));
-        ASSERT(wiredFrames > 0);
-        ASSERT(wiredObservationFrames == forwarded);
+        PROTOCOL_CHECK(ingress == (scenario == 0 ? 2 : scenario == 1 ? 0 : scenario == 3 ? 3 : 1));
+        PROTOCOL_CHECK(malformed == (scenario == 0 ? 1 : 0));
+        PROTOCOL_CHECK(oversizeIndications == (scenario == 0 ? 1 : 0));
+        PROTOCOL_CHECK(accepted == (scenario == 1 ? 0 : scenario == 3 ? 2 : 1));
+        PROTOCOL_CHECK(overflow == (scenario == 3 ? 1 : 0));
+        PROTOCOL_CHECK(forwarded == accepted);
+        PROTOCOL_CHECK(delivered == (scenario == 1 || scenario == 2 ? 0 : accepted));
+        PROTOCOL_CHECK(unique == delivered);
+        PROTOCOL_CHECK(buoyTransmissions == (scenario == 1 ? 0 : 1));
+        PROTOCOL_CHECK(wiredFrames > 0);
+        PROTOCOL_CHECK(wiredObservationFrames == forwarded);
         if (scenario != 1) {
-            ASSERT(sensorTxStart[1] == SimTime(2408, SIMTIME_MS));
-            ASSERT(ingressTimes[0] == SimTime(4936, SIMTIME_MS));
-            ASSERT(submissionTimes[0] == (scenario == 3 ? SimTime(12) : ingressTimes[0]));
+            PROTOCOL_CHECK(sensorTxStart[1] == SimTime(2408, SIMTIME_MS));
+            PROTOCOL_CHECK(ingressTimes[0] == SimTime(4936, SIMTIME_MS));
+            PROTOCOL_CHECK(submissionTimes[0] == (scenario == 3 ? SimTime(12) : ingressTimes[0]));
             if (scenario == 3)
-                ASSERT(submissionTimes[1] == SimTime(13));
+                PROTOCOL_CHECK(submissionTimes[1] == SimTime(13));
             if (scenario != 2)
-                ASSERT(deliveryTimes[0] == submissionTimes[0] + SimTime(22610, SIMTIME_NS));
+                PROTOCOL_CHECK(deliveryTimes[0] == submissionTimes[0] + SimTime(22610, SIMTIME_NS));
         }
         EV << "Acoustic observation gateway verified\n";
     }

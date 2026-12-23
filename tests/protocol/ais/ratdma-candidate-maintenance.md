@@ -9,6 +9,13 @@ after rejection, loss and replenishment. The
 [radio fixture](M13716AisRatdmaCandidateMaintenance.test) runs seed-1 shore
 and vessel variants with decoded control frames and real radio submissions.
 
+Runs 8–13 isolate the shore MAC random stream. Each triple draws just
+below, at and just above the threshold. At 25% the first two commands use
+slot 4951 and the third uses 4952. After a forced rejection and replacement
+of 4954 by 4953, the threshold is 50%. The slots are 4953, 4953 and 4955.
+The peer must receive Message 16 from the shore station on the same
+frequency within 1 ms of the observed start.
+
 | Variant | Original source | Expected with the correction |
 |---|---|---|
 | Candidate retention | Rejects 4951. Adds 4955 when reevaluating at 4952 and sends at 4955. | The original free candidates remain. Sends in 4952–4954. |

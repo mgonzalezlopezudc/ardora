@@ -8,6 +8,7 @@ Check recovery after a bound app crash and reject restart until cleanup
 has been confirmed for the crashed socket.
 
 %file: monitor.cc
+#include "../ProtocolCheck.h"
 #include "inet/common/InitStages.h"
 #include "inet/common/Simsignals.h"
 #include "inet/common/packet/Packet.h"
@@ -64,17 +65,17 @@ class ObservationSelectionMonitor : public cSimpleModule, public cListener
         int mode = par("mode").intValue();
         if (mode == 0 || mode == 3 || mode == 7)
         {
-            ASSERT((sent == std::vector<Send>{{2, 217}, {4, 218}} && vdeSent == std::vector<simtime_t>{2}));
-            ASSERT(vdeCompletions.size() == 1 && vdeCompletions.front().first > sent[1].first);
+            PROTOCOL_CHECK((sent == std::vector<Send>{{2, 217}, {4, 218}} && vdeSent == std::vector<simtime_t>{2}));
+            PROTOCOL_CHECK(vdeCompletions.size() == 1 && vdeCompletions.front().first > sent[1].first);
         }
         else if (mode == 1)
-            ASSERT((sent == std::vector<Send>{{4, 218}, {5, 217}} && vdeSent.empty()));
+            PROTOCOL_CHECK((sent == std::vector<Send>{{4, 218}, {5, 217}} && vdeSent.empty()));
         else if (mode == 2)
-            ASSERT(sent.empty() && vdeSent.empty());
+            PROTOCOL_CHECK(sent.empty() && vdeSent.empty());
         else if (mode == 4)
-            ASSERT((sent == std::vector<Send>{{4, 218}} && vdeSent.empty()));
+            PROTOCOL_CHECK((sent == std::vector<Send>{{4, 218}} && vdeSent.empty()));
         else if (mode == 5)
-            ASSERT((sent == std::vector<Send>{{2, 217}, {3, 218}} && vdeSent.empty()));
+            PROTOCOL_CHECK((sent == std::vector<Send>{{2, 217}, {3, 218}} && vdeSent.empty()));
         else if (mode == 6 || mode >= 9) {
             simtime_t second = par("secondSubmissionTime");
             if (sent != std::vector<Send>{{2, 217}, {second, 217}} || vdeSent != std::vector<simtime_t>{2, second})
@@ -96,9 +97,9 @@ class ObservationSelectionMonitor : public cSimpleModule, public cListener
             }
         }
         else if (mode == 8) {
-            ASSERT((sent == std::vector<Send>{{5, 218}} && vdeSent.empty()));
-            ASSERT(admitted.size() == 2 && admitted.back() == 5);
-            ASSERT((expired == std::vector<simtime_t>{5}));
+            PROTOCOL_CHECK((sent == std::vector<Send>{{5, 218}} && vdeSent.empty()));
+            PROTOCOL_CHECK(admitted.size() == 2 && admitted.back() == 5);
+            PROTOCOL_CHECK((expired == std::vector<simtime_t>{5}));
         }
         EV_WARN << "Observation service selection verified for mode " << mode << endl;
     }
@@ -132,9 +133,9 @@ class TerIndicationMonitor : public cSimpleModule
                 if (requests == 0)
                     firstSocket = socket;
                 else
-                    ASSERT(socket != firstSocket);
-                ASSERT(request->getRequestId() == 1 && request->getPayloadArraySize() == 217);
-                ASSERT(request->getExpiry() == (requests == 0 ? SimTime(31) : second + 29));
+                    PROTOCOL_CHECK(socket != firstSocket);
+                PROTOCOL_CHECK(request->getRequestId() == 1 && request->getPayloadArraySize() == 217);
+                PROTOCOL_CHECK(request->getExpiry() == (requests == 0 ? SimTime(31) : second + 29));
                 requests++;
             }
             send(message, "commandOut");
@@ -161,8 +162,8 @@ class TerIndicationMonitor : public cSimpleModule
                 }
             }
             if (indication && indication->getOperation() == VDE_SEND && indication->getResult() == VDE_INTERRUPTED) {
-                ASSERT(requests == 1 && indication->getRequestId() == 1);
-                ASSERT(indication->getTag<SocketInd>()->getSocketId() == firstSocket);
+                PROTOCOL_CHECK(requests == 1 && indication->getRequestId() == 1);
+                PROTOCOL_CHECK(indication->getTag<SocketInd>()->getSocketId() == firstSocket);
                 sendDelayed(indication->dup(), second + SimTime(500, SIMTIME_MS) - simTime(), "indicationOut");
                 copied++;
             }

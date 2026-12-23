@@ -2,6 +2,7 @@
 Exercise the selected research bundle agent and local UDP convergence layer over two disjoint wired contacts.
 
 %file: BundleContactsProbe.cc
+#include "../ProtocolCheck.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "inet/common/packet/Packet.h"
@@ -87,12 +88,12 @@ class BundleContactsProbe : public cSimpleModule, public cListener
                     ++replies;
                     return;
                 }
-                ASSERT(role == 0 && result->getOutcome() == BUNDLE_ACCEPTED);
-                ASSERT(result->getCreationMs() == 2000 && result->getSequence() == static_cast<uint64_t>(replies));
+                PROTOCOL_CHECK(role == 0 && result->getOutcome() == BUNDLE_ACCEPTED);
+                PROTOCOL_CHECK(result->getCreationMs() == 2000 && result->getSequence() == static_cast<uint64_t>(replies));
                 ++replies;
             }
             else if (auto result = dynamic_cast<BundleRegistrationResult *>(msg))
-                ASSERT(role == 2 && result->getAccepted());
+                PROTOCOL_CHECK(role == 2 && result->getAccepted());
             else {
                 auto delivery = check_and_cast<BundleDelivery *>(msg);
                 if (scenario >= 11) {
@@ -116,11 +117,11 @@ class BundleContactsProbe : public cSimpleModule, public cListener
                     ++deliveries;
                     return;
                 }
-                ASSERT(role == 2 && hasEndToEndPath());
-                ASSERT(simTime() == SimTime(25001752, SIMTIME_US));
-                ASSERT(std::string(delivery->getSource()) == "dtn://sensor/");
-                ASSERT(delivery->getCreationMs() == 2000 && delivery->getSequence() == (scenario == 5 ? 1 : 0));
-                ASSERT(delivery->getAduArraySize() == 1 && delivery->getAdu(0) == 0xaa);
+                PROTOCOL_CHECK(role == 2 && hasEndToEndPath());
+                PROTOCOL_CHECK(simTime() == SimTime(25001752, SIMTIME_US));
+                PROTOCOL_CHECK(std::string(delivery->getSource()) == "dtn://sensor/");
+                PROTOCOL_CHECK(delivery->getCreationMs() == 2000 && delivery->getSequence() == (scenario == 5 ? 1 : 0));
+                PROTOCOL_CHECK(delivery->getAduArraySize() == 1 && delivery->getAdu(0) == 0xaa);
                 ++deliveries;
             }
         }
@@ -128,7 +129,7 @@ class BundleContactsProbe : public cSimpleModule, public cListener
 
     void receiveSignal(cComponent *source, simsignal_t id, cObject *object, cObject *details) override
     {
-        ASSERT(source == cla);
+        PROTOCOL_CHECK(source == cla);
         const auto packet = check_and_cast<Packet *>(object);
         const auto bytes = packet->peekDataAsBytes()->getBytes();
         if (scenario >= 11) {
@@ -174,14 +175,14 @@ class BundleContactsProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("A source with Previous Node attachment enabled must originate the same bundle");
             submissions.push_back(simTime());
             if (role == 1)
-                ASSERT(bytes == receivedWire);
+                PROTOCOL_CHECK(bytes == receivedWire);
         }
         else {
             receptions.push_back(simTime());
             if (receivedWire.empty())
                 receivedWire = bytes;
             else
-                ASSERT(receivedWire == bytes);
+                PROTOCOL_CHECK(receivedWire == bytes);
         }
     }
 
@@ -211,20 +212,20 @@ class BundleContactsProbe : public cSimpleModule, public cListener
                     scenario == 4 ? std::vector<simtime_t>{SimTime(5), SimTime(6)} :
                     scenario == 7 ? std::vector<simtime_t>{SimTime(5900, SIMTIME_MS), SimTime(6900, SIMTIME_MS)} :
                                     std::vector<simtime_t>{SimTime(5)};
-            ASSERT(submissions == expected && receptions.empty() && deliveries == 0);
-            ASSERT(replies == (scenario == 5 || scenario == 7 ? 2 : 1));
+            PROTOCOL_CHECK(submissions == expected && receptions.empty() && deliveries == 0);
+            PROTOCOL_CHECK(replies == (scenario == 5 || scenario == 7 ? 2 : 1));
         }
         else if (role == 1) {
             const std::vector<simtime_t> expected = scenario == 2 || scenario == 6 ? std::vector<simtime_t>{} :
                     scenario == 4 ? std::vector<simtime_t>{SimTime(5001752, SIMTIME_US), SimTime(6001752, SIMTIME_US)} :
                     scenario == 7 ? std::vector<simtime_t>{SimTime(5901752, SIMTIME_US)} :
                                     std::vector<simtime_t>{SimTime(5001752, SIMTIME_US)};
-            ASSERT(receptions == expected && deliveries == 0);
-            ASSERT(submissions == (hasEndToEndPath() ? std::vector<simtime_t>{SimTime(25)} : std::vector<simtime_t>{}));
+            PROTOCOL_CHECK(receptions == expected && deliveries == 0);
+            PROTOCOL_CHECK(submissions == (hasEndToEndPath() ? std::vector<simtime_t>{SimTime(25)} : std::vector<simtime_t>{}));
         }
         else {
-            ASSERT(submissions.empty() && deliveries == (hasEndToEndPath() ? 1 : 0));
-            ASSERT(receptions.size() == static_cast<size_t>(deliveries));
+            PROTOCOL_CHECK(submissions.empty() && deliveries == (hasEndToEndPath() ? 1 : 0));
+            PROTOCOL_CHECK(receptions.size() == static_cast<size_t>(deliveries));
             EV << "Contact checks passed for scenario " << scenario << "\n";
         }
     }

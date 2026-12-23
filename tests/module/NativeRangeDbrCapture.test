@@ -51,7 +51,7 @@ class NativeRangeCapture : public cSimpleModule, public cListener
             observations == 0 ? 372 : observations == 1 ? 1162 : 1872;
         if (group->getFrameId() != "static-lab" || rows.size() != 1 ||
             rows[0].referenceId != par("referenceId").stringValue() || rows[0].valid != valid ||
-            std::abs(rows[0].valueM - (valid ? expected : 0)) > 0.00001 ||
+            !(std::abs(rows[0].valueM - (valid ? expected : 0)) <= 0.00001) ||
             group->getObservationTime() != SimTime(observationMs, SIMTIME_MS) ||
             simTime() <= group->getObservationTime())
             throw cRuntimeError("Unexpected captured measurement in case %d", scenario);

@@ -94,6 +94,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     int duplexUplinkAcks = 0;
     int duplexDownlinkAcks = 0;
     int duplexShortReplies = 0;
+    simtime_t validShortAckEnd = SIMTIME_ZERO;
+    simtime_t wrongShortAckEnd = SIMTIME_ZERO;
     simtime_t upperBurstEnd;
     int lostFrame = -1;
     int interferenceCount = 0;
@@ -453,8 +455,14 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             require(scenario == "transition" && simTime() < SimTime(60), "Controlled RF survived the band transition");
         const auto signaling = opportunity.function == VdeTerSlotFunction::RAC || opportunity.function == VdeTerSlotFunction::DC;
         if (duplex && strcmp(packet->getName(), "Scripted autonomous fixture RF") == 0) {
-            if (upper)
+            if (upper) {
+                require(messages.size() == 1 && messages.front()->getMessageType() == 13 &&
+                    messages.front()->getSourceId() == first &&
+                    staticPtrCast<const VdeTerAcknowledgment>(messages.front())->getDestinationId() == controller,
+                    "Wrong-leg control did not carry the matching ACK");
+                wrongShortAckEnd = tx->getEndTime();
                 wrongBandAcks++;
+            }
             else
                 sawBandOverlap = tx->getStartTime() < upperBurstEnd;
             return;
@@ -516,6 +524,11 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     dataAcks++;
                     if (duplex) {
                         require(upper == (ack->getSourceId() == controller), "DSCH acknowledgment used the data leg");
+                        const auto peer = upper ? ack->getDestinationId() : ack->getSourceId();
+                        const auto& grant = grants.at({peer, frame});
+                        require(grant.upper != upper && opportunity.slot.tdmaChannel == grant.lane &&
+                            opportunity.logicalChannel == (upper ? 16 : 3) + 2 * (grant.lane - 1),
+                            "Duplex ACK did not use the granted DSCH lane and logical channel");
                         if (upper)
                             duplexUplinkAcks++;
                         else
@@ -526,8 +539,11 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     require(signaling && (duplex ? upper == (ack->getSourceId() == second) : upper),
                         "Short ACK used the wrong band or opportunity");
                     shortAcks++;
-                    if (duplex)
+                    if (duplex) {
+                        if (ack->getSourceId() == first && ack->getDestinationId() == controller)
+                            validShortAckEnd = tx->getEndTime();
                         duplexShortReplies++;
+                    }
                 }
             }
             if (const auto data = dynamicPtrCast<const VdeTerShortData>(message)) {
@@ -651,7 +667,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             require(apps[0]->received.size() == 1 && apps[1]->received.size() == 1 && apps[2]->received.empty(),
                 "Duplex short data was delivered outside its intended peer");
             if (variant == 1)
-                require(wrongBandAcks == 1, "The fixture did not send the wrong-leg ACK");
+                require(wrongBandAcks == 1 && wrongShortAckEnd < validShortAckEnd &&
+                    shoreApp->outcomes.at(2).second >= validShortAckEnd,
+                    "The wrong-leg ACK did not precede the valid ACK or completed the shore request early");
             if (variant == 2)
                 require(sawAisRf && sawAsmRf && sawBandOverlap, "The coexistence fixture did not produce both services and simultaneous leg use");
         }

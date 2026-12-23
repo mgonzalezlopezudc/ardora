@@ -291,8 +291,8 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         }
         else if (scenario == "geographic") {
             AsmGeographicArea area;
-            area.west = variant == 0 ? 2640 : 107999;
-            area.east = variant == 0 ? 2700 : -107999;
+            area.west = variant != 1 ? 2640 : 107999;
+            area.east = variant != 1 ? 2700 : -107999;
             area.south = 31140;
             area.north = 31260;
             socket.sendGeographic(area, 0x2700, {0xa5});
@@ -331,11 +331,17 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         if (scenario == "geographic") {
             ASM_CHECK(otherBursts.size() == 1 && acknowledgments.empty());
             ASM_CHECK(outcomes.size() == 1 && outcomes.front().second == ASM_SUCCESS);
-            if (deliveries.size() != 1 || endpoints[2].deliveries.size() != 1 || !endpoints[3].deliveries.empty())
-                throw cRuntimeError("Expected geographic delivery only to stations 1 and 2");
-            const auto delivered = dynamicPtrCast<const AsmGeographicMessage>(deliveries.front());
-            ASM_CHECK(delivered);
-            verifyPayload(*delivered, 0x2700, {0xa5});
+            // Variant 1 crosses the antimeridian. Variant 2 restores
+            // station 3's position without changing the radio geometry.
+            const int lastReceiver = variant == 2 ? 3 : 2;
+            if (variant != 2 && !endpoints[3].deliveries.empty())
+                throw cRuntimeError("Unexpected geographic delivery to station 3");
+            for (int receiver = 1; receiver <= lastReceiver; ++receiver) {
+                ASM_CHECK(endpoints[receiver].deliveries.size() == 1);
+                const auto delivered = dynamicPtrCast<const AsmGeographicMessage>(endpoints[receiver].deliveries.front());
+                ASM_CHECK(delivered);
+                verifyPayload(*delivered, 0x2700, {0xa5});
+            }
             EV << "ASM delivery observations passed\n";
             return;
         }

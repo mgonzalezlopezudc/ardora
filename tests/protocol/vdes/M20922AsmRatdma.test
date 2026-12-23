@@ -1,5 +1,7 @@
 %description:
-Exercise seven- and eight-candidate intervals and a controlled declined attempt.
+Exercise candidate replacement and draws below, at and above both RATDMA thresholds.
+
+%extraargs: -r 0..15
 
 %includes:
 #include "AsmAccessTestSupport.h"
@@ -16,7 +18,7 @@ sim-time-limit = 75s
 seed-set = 0
 cmdenv-event-banners = false
 *.probe.scenario = "ratdma"
-*.probe.accessPattern = ${pattern=0,1,2,3}
+*.probe.accessPattern = ${pattern=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}
 *.station[0].scenario = "ratdma"
 *.station[0].mac.accessPattern = ${pattern}
 **.mobility.initFromDisplayString = false

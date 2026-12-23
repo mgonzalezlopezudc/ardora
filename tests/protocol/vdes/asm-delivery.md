@@ -23,7 +23,7 @@ Message 6 positions are signed tenths of arcminutes with inclusive bounds. A wes
 | `M20922AsmRetryAllowance.test` | Six cases exercise individual and cumulative retry demand on ASM 1. See the slot accounting below. |
 | `M20922AsmScheduledMessages.test` | Both passes keep the same session and channel. One receiver reconstructs missing bytes from the repeat. Another first receives data on the repeat. |
 | `M20922AsmGeographicalMulticast.test` | Inside, outside and inclusive-boundary reception for a local rectangle, with a second scenario crossing the antimeridian. |
-| `AsmMotionProvider.test` | Station 1 is physically outside but reports the eastern boundary and receives the message. Station 3 is physically on that boundary but has unavailable coordinates and receives nothing. Station 2 uses the default provider inside the rectangle. |
+| `AsmMotionProvider.test` | Station 1 is physically outside but reports the eastern boundary and receives the message. Station 3 stays physically inside. It receives nothing with unavailable coordinates and receives the exact payload when its provider reports the eastern boundary. Station 2 uses the default provider inside the rectangle. |
 | `M20922AsmFrameEncoding.test` | Two independent Message 5 vectors use the A3-8 identifiers, quality and session. The first acknowledges every block. The second reports blocks 0, 2 and 14 missing with mask `0x4005`. |
 
 Receiver history rollover with ID wrap, stale ACK injection and simultaneous saturation of both allowance counters remain open fixture variants.

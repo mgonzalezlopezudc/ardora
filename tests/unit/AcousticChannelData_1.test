@@ -64,7 +64,11 @@ network = Test
 simtime-resolution = ns
 
 %includes:
+#include "../protocol/ProtocolCheck.h"
 #include <cmath>
+#include <openssl/sha.h>
+#include <iomanip>
+#include <sstream>
 #include <fstream>
 #include <functional>
 #include "ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h"
@@ -85,7 +89,8 @@ void writeText(const char *path, const std::string& value)
 std::string replaceOnce(std::string text, const std::string& from, const std::string& to)
 {
     auto position = text.find(from);
-    ASSERT(position != std::string::npos);
+    if (position == std::string::npos)
+        throw omnetpp::cRuntimeError("Missing dataset mutation target");
     text.replace(position, from.size(), to);
     return text;
 }
@@ -108,21 +113,21 @@ using Data = AcousticChannelData;
 const auto manifest = readText("manifest.json");
 const auto links = readText("links.csv");
 auto data = Data::readDataset(".");
-ASSERT(data.endpoints.size() == 3 && data.links.size() == 6);
+PROTOCOL_CHECK(data.endpoints.size() == 3 && data.links.size() == 6);
 auto first = data.lookup("sensor-a", "buoy-b", SimTime(1));
-ASSERT(std::abs(data.gainAt(first, 11520) - 0.00009) < 1e-15);
-ASSERT(first.delay == SimTime(100, SIMTIME_MS));
-ASSERT(data.lookup("sensor-a", "buoy-b", SimTime(10) - SimTime::fromRaw(1)).delay == first.delay);
+PROTOCOL_CHECK(std::abs(data.gainAt(first, 11520) - 0.00009) < 1e-15);
+PROTOCOL_CHECK(first.delay == SimTime(100, SIMTIME_MS));
+PROTOCOL_CHECK(data.lookup("sensor-a", "buoy-b", SimTime(10) - SimTime::fromRaw(1)).delay == first.delay);
 auto second = data.lookup("sensor-a", "buoy-b", SimTime(10));
-ASSERT(std::abs(data.gainAt(second, 11520) - 0.000045) < 1e-15);
-ASSERT(second.delay == SimTime(120, SIMTIME_MS));
+PROTOCOL_CHECK(std::abs(data.gainAt(second, 11520) - 0.000045) < 1e-15);
+PROTOCOL_CHECK(second.delay == SimTime(120, SIMTIME_MS));
 auto reverse = data.lookup("buoy-b", "sensor-a", SimTime(10));
-ASSERT(std::abs(data.gainAt(reverse, 11520) - 0.00018) < 1e-15);
+PROTOCOL_CHECK(std::abs(data.gainAt(reverse, 11520) - 0.00018) < 1e-15);
 auto zero = data.lookup("listener-c", "sensor-a", SimTime(19));
-ASSERT(data.gainAt(zero, 11520) == 0 && !zero.delaySpread);
-ASSERT(rejects([&] { data.lookup("sensor-a", "buoy-b", SimTime(20)); }));
-ASSERT(rejects([&] { data.lookup("sensor-a", "unknown", SimTime(1)); }));
-ASSERT(rejects([&] { data.gainAt(first, 9439); }));
+PROTOCOL_CHECK(data.gainAt(zero, 11520) == 0 && !zero.delaySpread);
+PROTOCOL_CHECK(rejects([&] { data.lookup("sensor-a", "buoy-b", SimTime(20)); }));
+PROTOCOL_CHECK(rejects([&] { data.lookup("sensor-a", "unknown", SimTime(1)); }));
+PROTOCOL_CHECK(rejects([&] { data.gainAt(first, 9439); }));
 for (auto invalid : {
     replaceOnce(manifest, "\"schemaVersion\": 1", "\"schemaVersion\": 2"),
     replaceOnce(manifest, "\"schemaVersion\": 1", "\"schemaVersion\": 1, \"\\u0073chemaVersion\": 1"),
@@ -131,21 +136,49 @@ for (auto invalid : {
     replaceOnce(manifest, "\"validTimeS\": [\"0\", \"20\"]", "\"validTimeS\": [\"0\", \"0.0000000001\"]"),
     replaceOnce(manifest, "\"referenceFrequencyHz\": 11520", "\"referenceFrequencyHz\": 14000")}) {
     writeText("manifest.json", invalid);
-    ASSERT(rejects([&] { Data::readDataset("."); }));
+    PROTOCOL_CHECK(rejects([&] { Data::readDataset("."); }));
 }
 writeText("manifest.json", manifest);
-for (auto invalid : {
-    links + links.substr(links.rfind("sensor-a,listener-c,0,13600")),
-    replaceOnce(links, "0.0001,0.1,0", "1.1,0.1,0"),
-    replaceOnce(links, "0.0001,0.1,0", "1e-999,0.1,0"),
-    replaceOnce(links, "buoy-b,listener-c,0,9440", "buoy-b,listener-c,0,9441"),
-    replaceOnce(links, "listener-c,sensor-a,0,9440,0,0.1,", "listener-c,sensor-a,0,9440,0,0.1,0"),
-    replaceOnce(links, "sensor-a,buoy-b,10,9440", "sensor-a,buoy-b,10.0000000001,9440"),
-    replaceOnce(links, "sensor-a,listener-c", "sensor-a,unknown")}) {
+const std::pair<std::string, const char *> invalidRows[] = {
+    {links + links.substr(links.rfind("sensor-a,listener-c,0,13600")), "Duplicate or unordered link row"},
+    {replaceOnce(links, "0.0001,0.1,0", "1.1,0.1,0"), "Link row is outside the declared domain"},
+    {replaceOnce(links, "0.0001,0.1,0", "1e-999,0.1,0"), "Unrepresentable decimal"},
+    {replaceOnce(links, "buoy-b,listener-c,0,9440", "buoy-b,listener-c,0,9441"), "Incomplete frequency range"},
+    {replaceOnce(links, "listener-c,sensor-a,0,9440,0,0.1,", "listener-c,sensor-a,0,9440,0,0.1,0"), "Inconsistent delay or spread"},
+    {replaceOnce(links, "sensor-a,buoy-b,10,9440", "sensor-a,buoy-b,10.0000000001,9440"), "not exactly representable"},
+    {replaceOnce(links, "sensor-a,listener-c", "sensor-a,unknown"), "Unknown or identical link endpoints"}
+};
+auto sha256Hex = [](const std::string& bytes) {
+    unsigned char digest[SHA256_DIGEST_LENGTH];
+    SHA256(reinterpret_cast<const unsigned char *>(bytes.data()), bytes.size(), digest);
+    std::ostringstream hex;
+    for (auto byte : digest)
+        hex << std::hex << std::setfill('0') << std::setw(2) << unsigned(byte);
+    return hex.str();
+};
+auto expectFailure = [](const char *diagnostic) {
+    try {
+        Data::readDataset(".");
+    }
+    catch (const std::exception& e) {
+        if (std::string(e.what()).find(diagnostic) == std::string::npos)
+            throw cRuntimeError("Expected '%s', got '%s'", diagnostic, e.what());
+        return;
+    }
+    throw cRuntimeError("Accepted bad link data, expected '%s'", diagnostic);
+};
+// The v1 runtime checks syntax. The offline validator checks file identity.
+const auto originalDigest = sha256Hex(links);
+writeText("manifest.json", replaceOnce(manifest, originalDigest, "invalid"));
+expectFailure("Expected a lowercase SHA-256 digest");
+for (const auto& [invalid, diagnostic] : invalidRows) {
+    // Update the manifest so the intended row validation can run.
     writeText("links.csv", invalid);
-    ASSERT(rejects([&] { Data::readDataset("."); }));
+    writeText("manifest.json", replaceOnce(manifest, originalDigest, sha256Hex(invalid)));
+    expectFailure(diagnostic);
 }
 writeText("links.csv", links);
+writeText("manifest.json", manifest);
 EV << "Acoustic channel dataset verified\n";
 
 %contains: stdout

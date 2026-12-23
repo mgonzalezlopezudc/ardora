@@ -4,6 +4,7 @@ Compare threshold eligibility and calibrated GMSK delivery of one- and two-slot 
 %extraargs: -r 0..9
 
 %includes:
+#include "AisCheck.h"
 #include "AisGmskTestSupport.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 
@@ -55,7 +56,7 @@ class Observer : public GmskObservationProbe
         else if (testCase == 9) {
             const Packet payload("Voyage report", bytes(VOYAGE));
             const auto report = ais::decodeAisPayload(payload);
-            ASSERT(report);
+            AIS_CHECK(report);
             auto levels = ais::encodeAisFrame(report)->getBits();
             for (int i = 0; i < 24; i += 2)
                 levels[i] = !levels[i];
@@ -70,11 +71,11 @@ class Observer : public GmskObservationProbe
         if (signal == IRadioMedium::signalDepartureStartedSignal) {
             const auto transmission = check_and_cast<const ITransmission *>(value);
             const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(transmission->getAnalogModel());
-            ASSERT(transmission->getStartTime() == SimTime(0.1 + departures * 0.1));
-            ASSERT(analog->getCenterFrequency() == Hz(AIS1) && analog->getPower() == W(12.5));
+            AIS_CHECK(transmission->getStartTime() == SimTime(0.1 + departures * 0.1));
+            AIS_CHECK(analog->getCenterFrequency() == Hz(AIS1) && analog->getPower() == W(12.5));
             const auto bits = transmission->getPacket()->getDataLength().get<b>();
-            ASSERT(bits == (departures == 0 ? 226 : testCase == 7 ? 219 : 480));
-            ASSERT(transmission->getDuration() == ais::aisBitTime(8) + ais::aisBitTime(bits));
+            AIS_CHECK(bits == (departures == 0 ? 226 : testCase == 7 ? 219 : 480));
+            AIS_CHECK(transmission->getDuration() == ais::aisBitTime(8) + ais::aisBitTime(bits));
             ++departures;
         }
         else if (signal == registerSignal("receptionEnded"))
@@ -85,34 +86,34 @@ class Observer : public GmskObservationProbe
 
     virtual void verify() const override
     {
-        ASSERT(departures == 2);
+        AIS_CHECK(departures == 2);
         const auto reports = select("sink", false, 1, 5);
         const auto observation = receiver("sink", 0);
         const auto& decisions = observation->decisions;
         if (testCase < 2) {
-            ASSERT(decisions.empty());
-            ASSERT(reports.size() == (testCase == 0 ? 2 : 0));
-            ASSERT(observation->getRNG(0)->getNumbersDrawn() == 0);
+            AIS_CHECK(decisions.empty());
+            AIS_CHECK(reports.size() == (testCase == 0 ? 2 : 0));
+            AIS_CHECK(observation->getRNG(0)->getNumbersDrawn() == 0);
             return;
         }
-        ASSERT(decisions.size() == 2 && bitErrors.size() == 2);
+        AIS_CHECK(decisions.size() == 2 && bitErrors.size() == 2);
         const double powers[] = {-106.9, -107.1, -114.5, -114.5, -135, -35.66764286415, -107, -35.66764286415};
         const double per[][2] = {{0, 0}, {0.000012275877, 0.000027711667},
             {0.271812764304, 0.511259246659}, {0.271812764304, 0.511259246659}, {1, 1}, {0, 0}, {0, 0}, {0, 0}};
         const bool phySuccess = testCase != 5 && testCase != 6;
         for (size_t i = 0; i < decisions.size(); ++i) {
             const auto& decision = decisions[i];
-            ASSERT(std::abs(decision.wantedDbm - powers[testCase - 2]) < 0.00001);
-            ASSERT(std::abs(decision.per - per[testCase - 2][i]) < 1e-6);
-            ASSERT(decision.draws == (decision.per > 0 && decision.per < 1 ? 1 : 0));
-            ASSERT(decision.success == phySuccess && bitErrors[i] != phySuccess);
+            AIS_CHECK(std::abs(decision.wantedDbm - powers[testCase - 2]) < 0.00001);
+            AIS_CHECK(std::abs(decision.per - per[testCase - 2][i]) < 1e-6);
+            AIS_CHECK(decision.draws == (decision.per > 0 && decision.per < 1 ? 1 : 0));
+            AIS_CHECK(decision.success == phySuccess && bitErrors[i] != phySuccess);
         }
-        ASSERT(reports.size() == (testCase == 7 ? 1 : phySuccess ? 2 : 0));
-        ASSERT(rejected == (testCase == 7 ? 1 : phySuccess ? 0 : 2));
+        AIS_CHECK(reports.size() == (testCase == 7 ? 1 : phySuccess ? 2 : 0));
+        AIS_CHECK(rejected == (testCase == 7 ? 1 : phySuccess ? 0 : 2));
         for (size_t i = 0; i < reports.size(); ++i) {
-            ASSERT(reports[i].report->getMmsi() == 244001001 + i);
-            ASSERT(reports[i].frequency == AIS1);
-            ASSERT(reports[i].frameStart + ais::aisBitTime(8) == decisions[i].trainingStart);
+            AIS_CHECK(reports[i].report->getMmsi() == 244001001 + i);
+            AIS_CHECK(reports[i].frequency == AIS1);
+            AIS_CHECK(reports[i].frameStart + ais::aisBitTime(8) == decisions[i].trainingStart);
         }
     }
 

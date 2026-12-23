@@ -31,6 +31,18 @@ class FixtureAsmMac : public AsmMac
             return 0;
         const auto pattern = par("accessPattern").intValue();
         const auto attempt = draws++;
+        // Eight candidates give 12.5%, then 12.5 + (100 - 12.5) / 8.
+        // Compare both sides and equality, first with a static map and
+        // then after replacing the newly unavailable slot 2486 with 2494.
+        if (pattern >= 4) {
+            const auto trial = (pattern - 4) % 6;
+            if (attempt < unsigned(trial / 3))
+                return 99;
+            if (attempt > unsigned(trial / 3))
+                return 0;
+            const double threshold = trial < 3 ? 12.5 : 23.4375;
+            return threshold + (trial % 3 - 1) * 0.0001;
+        }
         if (pattern == 1)
             return attempt < 8 ? 99 : 0;
         if (pattern == 2 && attempt == 0)
@@ -47,9 +59,9 @@ class FixtureAsmMac : public AsmMac
         if (par("scenario").stdstringValue() == "ratdma") {
             const auto pattern = par("accessPattern").intValue();
             const auto changed = simTime() >= VdesSlotClock().atSlot(2486);
-            if (pattern >= 2 && slot == 2486 && changed)
+            if ((pattern == 2 || pattern == 3 || pattern >= 10) && slot == 2486 && changed)
                 return false;
-            if (pattern == 2 && slot == 2494 && changed)
+            if ((pattern == 2 || pattern >= 10) && slot == 2494 && changed)
                 return true;
             return (slot >= 2250 && slot < 2257) || (slot >= 2486 && slot < 2494) ||
                    (slot >= 2721 && slot < 2729);
@@ -71,7 +83,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         std::vector<std::pair<uint64_t, AsmServiceResult>> outcomes;
         std::vector<Ptr<const Chunk>> deliveries;
 
-        virtual void socketBound(AsmServiceResult result) override { ASSERT(result == ASM_SUCCESS); }
+        virtual void socketBound(AsmServiceResult result) override { ASM_CHECK(result == ASM_SUCCESS); }
         virtual void socketClosed() override {}
         virtual void broadcastCompleted(uint64_t id, AsmServiceResult result) override { outcomes.emplace_back(id, result); }
         virtual void broadcastReceived(const Packet& packet) override { deliveries.push_back(packet.peekData()); }
@@ -89,6 +101,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     std::vector<Sent> sent;
     std::string scenario;
     cMessage *action = nullptr;
+    std::array<uint64_t, 3> queuedIds;
     int loadSlots = 0;
     int loadSent = -2;
 
@@ -192,9 +205,9 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             scheduleAt(SimTime(4), action);
         }
         else if (scenario == "queue") {
-            socket.broadcast(7, {1});
-            socket.broadcast(8, {2});
-            socket.broadcast(9, {3}, 1);
+            queuedIds[0] = socket.broadcast(7, {1});
+            queuedIds[1] = socket.broadcast(8, {2});
+            queuedIds[2] = socket.broadcast(9, {3}, 1);
         }
         else
             submitScripted();
@@ -232,7 +245,9 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("Encapsulated AIS Message 8 identity or data changed");
         }
         else if (scenario == "ratdma") {
-            const std::array<int, 4> expected{2487, 2721, 2488, 2721};
+            const std::array<int, 16> expected{2487, 2721, 2488, 2721,
+                2486, 2486, 2487, 2487, 2487, 2488,
+                2487, 2487, 2488, 2488, 2488, 2489};
             ASM_CHECK(sent.size() == 1 && sent.front().start == VdesSlotClock().atSlot(expected.at(par("accessPattern").intValue())));
         }
         else if (scenario == "channel") {
@@ -262,18 +277,20 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             }
         }
         else if (scenario == "entry") {
-            ASSERT(sent.size() == 1 && sent[0].frame->getApplicationId() == 11);
-            ASSERT(to.deliveries.size() == 2 && from.outcomes.size() == 2);
-            ASSERT(from.outcomes.front().second == ASM_EXPIRED);
+            ASM_CHECK(sent.size() == 1 && sent[0].frame->getApplicationId() == 11);
+            ASM_CHECK(to.deliveries.size() == 2 && from.outcomes.size() == 2);
+            ASM_CHECK(from.outcomes.front().second == ASM_EXPIRED);
         }
         else if (scenario == "queue") {
-            ASSERT(sent.size() == 3 && from.outcomes.size() == 7 && sent[0].start >= SimTime(63));
-            ASSERT(sent[0].frame->getApplicationId() == 9 && sent[1].frame->getApplicationId() == 7 && sent[2].frame->getApplicationId() == 8);
-            ASSERT(from.outcomes.front().second == ASM_EXPIRED);
+            ASM_CHECK(sent.size() == 3 && from.outcomes.size() == 7 && sent[0].start >= SimTime(63));
+            ASM_CHECK(sent[0].frame->getApplicationId() == 9 && sent[1].frame->getApplicationId() == 7 && sent[2].frame->getApplicationId() == 8);
+            ASM_CHECK(from.outcomes.front().second == ASM_EXPIRED);
             for (size_t i = 1; i < 4; i++)
-                ASSERT(from.outcomes[i].second == ASM_INTERRUPTED);
+                ASM_CHECK(from.outcomes[i].second == ASM_INTERRUPTED);
+            ASM_CHECK(from.outcomes[4].first == queuedIds[2] && from.outcomes[5].first == queuedIds[0] &&
+                      from.outcomes[6].first == queuedIds[1]);
             for (size_t i = 4; i < from.outcomes.size(); i++)
-                ASSERT(from.outcomes[i].second == ASM_SUCCESS);
+                ASM_CHECK(from.outcomes[i].second == ASM_SUCCESS);
         }
         EV << "ASM access observations passed\n";
     }

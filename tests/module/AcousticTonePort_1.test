@@ -61,7 +61,7 @@ class TonePortProbe : public cSimpleModule
                     throw cRuntimeError("Wrong result for the 105 ms acoustic observation window");
                 const auto storage = check_and_cast<power::IEpEnergyStorage *>(getParentModule()->getSubmodule("energyStorage"));
                 const double expectedEnergy = 10.0 - 1.105 * 0.020 - (mode == 4 || mode == 7 ? 0 : 0.005 * 0.100);
-                if (std::abs(storage->getResidualEnergyCapacity().get() - expectedEnergy) > 1e-8)
+                if (!(std::abs(storage->getResidualEnergyCapacity().get() - expectedEnergy) <= 1e-8))
                     throw cRuntimeError("Tone port electrical accounting does not match the state durations");
                 ++resultCount;
             }

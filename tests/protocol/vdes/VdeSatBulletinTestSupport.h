@@ -715,6 +715,38 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     const auto& dataTransmissions = up ? uplinks : downlinks;
                     requireBulletin(lostControls == 1 && count(dataTransmissions, 30) == 1,
                         "Satellite sender did not transmit exactly one first fragment under the zero-retry policy");
+                    // The start carries the last index. Require exactly one original
+                    // sequence, including all continuations and the end fragment.
+                    int last = -1;
+                    int ordinal = 0;
+                    int session = -1;
+                    size_t bytes = 0;
+                    for (const auto& tx : dataTransmissions) {
+                        if (tx.type < 30 || tx.type > 32)
+                            continue;
+                        const auto fragment = dynamicPtrCast<const VdeSatFragment>(tx.message);
+                        requireBulletin(fragment != nullptr, "Undecodable satellite fragment");
+                        if (!ordinal) {
+                            last = fragment->getIndex();
+                            session = fragment->getSessionId();
+                        }
+                        if (ordinal > last || fragment->getSessionId() != session ||
+                            tx.type != (ordinal == 0 ? 30 : ordinal == last ? 32 : 31) ||
+                            (ordinal && fragment->getIndex() != ordinal))
+                            throw cRuntimeError("Unexpected zero-retry fragment %d, type %d, index %d, last %d",
+                                ordinal, int(tx.type), int(fragment->getIndex()), last);
+                        // The segment starts with a four-byte network-order length.
+                        for (size_t i = 0; i < fragment->getPayloadArraySize(); ++i, ++bytes) {
+                            const auto expected = bytes < 4 ? (size >> (8 * (3 - bytes))) & 255 : (bytes - 4) % 251;
+                            requireBulletin(fragment->getPayload(i) == expected, "Wrong zero-retry fragment payload");
+                        }
+                        ++ordinal;
+                    }
+                    // The uplink grant fits all three fragments. Downlink LC 3
+                    // grants one 578-byte burst before the lost start is reported.
+                    requireBulletin(up ? last == 2 && ordinal == 3 && bytes == 174 :
+                        last == 3 && ordinal == 1 && bytes == 578,
+                        "Wrong fragment count or unexpected continuation after zero-retry loss");
                     EV_INFO << "Satellite segment passed\n";
                     return;
                 }

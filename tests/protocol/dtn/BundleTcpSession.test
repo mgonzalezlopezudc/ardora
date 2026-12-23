@@ -250,7 +250,7 @@ using namespace inet::dtn;
 
 namespace BundleTcpSession {
 
-// Observe both directions at the active socket, including five-byte reads.
+// Observe CLA writes and reads at the socket boundary, including five-byte reads.
 // Correlate transfer bytes and acknowledgements or check cessation after refusal.
 class SenderTrace : public cSimpleModule
 {
@@ -288,6 +288,66 @@ class SenderTrace : public cSimpleModule
         return value;
     }
 
+    bool localInit = false;
+    bool peerInit = false;
+    bool closing = false;
+    bool idleTimeout = false;
+    simtime_t lastWrite;
+    simtime_t lastRead;
+    size_t keepalives = 0;
+    uint64_t segmentLimit = 0;
+    uint64_t transferLimit = 0;
+
+    // RFC 9174 sections 4.7 and 5.1.1. Observe each endpoint before TCP
+    // coalescing, where individual outbound message deadlines are visible.
+    void checkSession(bool outgoing, const std::vector<uint8_t>& frame)
+    {
+        const int scenario = par("scenario");
+        const bool active = getParentModule()->par("active").boolValue();
+        const bool enabled = scenario == 7 || scenario == 9;
+        if (frame[0] == 7) {
+            const bool sensor = active == outgoing;
+            const auto interval = sensor ? (scenario >= 7 ? 3 : 0) : (enabled ? 1 : 0);
+            const auto segment = readUnsigned(frame, 3, 8);
+            const auto transfer = readUnsigned(frame, 11, 8);
+            auto& seen = outgoing ? localInit : peerInit;
+            if (seen || readUnsigned(frame, 1, 2) != uint64_t(interval) ||
+                segment != (sensor ? 4096u : scenario == 0 ? 59u : 19u) ||
+                transfer != (!sensor && scenario == 5 ? 58u : 65507u))
+                throw cRuntimeError("Unexpected SESS_INIT interval or MRU in case %d", scenario);
+            seen = true;
+            // The interval only applies once both SESS_INIT messages are available.
+            if (localInit && peerInit)
+                lastWrite = simTime();
+            if (!outgoing) {
+                segmentLimit = segment;
+                transferLimit = transfer;
+            }
+        }
+        else if (!localInit || !peerInit)
+            throw cRuntimeError("Session traffic before both SESS_INIT messages");
+        if (!outgoing) {
+            lastRead = simTime();
+            return;
+        }
+        if (!closing && enabled && frame[0] != 7 && simTime() > lastWrite + SimTime(1))
+            throw cRuntimeError("Missed outbound keepalive deadline");
+        if (frame[0] == 4) {
+            if (!enabled || frame.size() != 1 || simTime() != lastWrite + SimTime(1))
+                throw cRuntimeError("KEEPALIVE did not follow one second of outbound silence");
+            ++keepalives;
+        }
+        if (frame[0] == 5) {
+            if (scenario == 9 && !closing) {
+                if (frame != std::vector<uint8_t>{5, 0, 1} || simTime() != lastRead + SimTime(2))
+                    throw cRuntimeError("Expected Idle Timeout two seconds after the last received message");
+                idleTimeout = true;
+            }
+            closing = true;
+        }
+        lastWrite = simTime();
+    }
+
     void observeTransfer(bool outgoing, const std::vector<uint8_t>& bytes)
     {
         auto& stream = outgoing ? sentStream : receivedStream;
@@ -302,6 +362,9 @@ class SenderTrace : public cSimpleModule
                 stream.contact = false;
                 continue;
             }
+            checkSession(outgoing, frame);
+            if (!getParentModule()->par("active").boolValue())
+                continue;
             if (outgoing && frame[0] == 1) {
                 const auto id = readUnsigned(frame, 2, 8);
                 const auto flags = frame[1];
@@ -316,6 +379,8 @@ class SenderTrace : public cSimpleModule
                     throw cRuntimeError("Unexpected segment flags or transfer ID");
                 const size_t dataOffset = flags & 2 ? 22 + readUnsigned(frame, 10, 4) : 18;
                 const auto payloadLength = readUnsigned(frame, dataOffset - 8, 8);
+                if (payloadLength > segmentLimit || payloadLength > transferLimit - cumulative)
+                    throw cRuntimeError("XFER_SEGMENT exceeds the peer's advertised MRU");
                 if (payloadLength != frame.size() - dataOffset)
                     throw cRuntimeError("Inconsistent segment data length");
                 cumulative += payloadLength;
@@ -375,9 +440,34 @@ class SenderTrace : public cSimpleModule
     {
         const int scenario = par("scenario");
         if (scenario != 25 && scenario != 32) {
-            const size_t expectedTransfers = scenario == 0 ? 1 : 2;
+            const bool active = getParentModule()->par("active").boolValue();
+            if (!localInit || !peerInit || !sentStream.unread.empty() || !receivedStream.unread.empty())
+                throw cRuntimeError("Missing or incomplete TCPCL negotiation or frame");
+            if ((scenario == 7 && !keepalives) || (scenario == 9 && (!idleTimeout || keepalives != 1)))
+                throw cRuntimeError("Missing KEEPALIVE or idle termination");
+            if (!active)
+                return;
+            if (scenario == 5) {
+                if (!sentSegments.empty() || !acks.empty() || !closing)
+                    throw cRuntimeError("A 59-byte transfer was attempted under a 58-byte transfer MRU");
+                return;
+            }
+            if (scenario == 9) {
+                if (sentSegments.size() != 1 || !acks.empty() || sentSegments.front().cumulative != 19)
+                    throw cRuntimeError("Unexpected transfer progress before idle termination");
+                return;
+            }
+            if (scenario == 1 || scenario == 7 || scenario == 8) {
+                const uint64_t expected[] = {19, 38, 57, 59};
+                if (sentSegments.size() != 4)
+                    throw cRuntimeError("Expected four segments for the 19-byte peer MRU");
+                for (size_t i = 0; i < 4; ++i)
+                    if (sentSegments[i].cumulative != expected[i])
+                        throw cRuntimeError("Unexpected cumulative size of segment %zu", i);
+            }
+            const size_t expectedTransfers = scenario == 10 ? 2 : 1;
             if (completedIds.size() != expectedTransfers || sentSegments.size() != acks.size() ||
-                transferOpen || !sentStream.unread.empty() || !receivedStream.unread.empty() ||
+                transferOpen ||
                 (scenario == 0 && (sentSegments.size() != 1 || sentSegments.front().flags != 3 ||
                                    sentSegments.front().cumulative != 59)) ||
                 (scenario == 10 && sentSegments.size() <= 2))
@@ -705,7 +795,9 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[0].scenario = ${case}
 *.sensor.app[0].active = true
 *.receiver.tcp.advertisedWindow = ${case} == 32 ? 32 : 65535
-*.sensor.app[0].traceSender = ${case} == 32 || ${case} == 0 || ${case} == 10 || ${case} == 25
+*.sensor.app[0].traceSender = ${case} <= 1 || ${case} == 5 || (${case} >= 7 && ${case} <= 10) || ${case} == 25 || ${case} == 32
+*.receiver.app[0].traceSender = ${case} >= 7 && ${case} <= 9
+*.receiver.app[0].trace.scenario = ${case}
 *.sensor.app[0].trace.scenario = ${case}
 *.receiver.app[0].active = false
 *.sensor.app[0].sourceEid = "dtn://sensor/"

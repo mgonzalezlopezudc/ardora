@@ -13,9 +13,12 @@ The [new findings](../../audit/conformance-full/findings.csv) identify
 18 issues, including eight high-severity concerns. The original 176
 requirements and the newly identified ASM priority rule V66 have
 [per-mode evidence](../../audit/conformance-full/requirements.csv).
-A18 needs a complete first-frame chain in both builds. V66 needs an
-active release comparison. The earlier records below retain historical
-counts and finding IDs for each review stage.
+The [follow-up](../../audit/conformance-full-follow-up/README.md)
+records the result for each of the 18 findings. The strict A18 first-frame
+comparison fails in both builds. V66 now checks the transmitted order
+and completion identifiers in both builds. Licensed NMEA definitions
+remain unavailable. The records below retain historical counts and
+finding IDs for each stage.
 
 The latest changes restore release comparisons for A52, V09, V10 and
 V65. The first three check state or selected slots. V65 enumerates the

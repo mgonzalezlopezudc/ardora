@@ -4,6 +4,7 @@ Check Message 8 FIFO, readiness and cancellation at legacy RATDMA, application R
 %extraargs: -r 0..13
 
 %includes:
+#include "AisCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/ais/AisSocket.h"
@@ -68,7 +69,7 @@ class BroadcastLifecycle : public cSimpleModule, public cListener, public AisSoc
 
     void socketBound(AisServiceResult result) override
     {
-        ASSERT(result == AIS_SUCCESS);
+        AIS_CHECK(result == AIS_SUCCESS);
         if (sender()) {
             if (variant() == 8)
                 scheduleAt(SimTime(50, SIMTIME_MS), timer);
@@ -97,7 +98,7 @@ class BroadcastLifecycle : public cSimpleModule, public cListener, public AisSoc
     {
         if (message != timer) {
             if (const auto indication = dynamic_cast<AisServiceIndication *>(message))
-                ASSERT(!closeConfirmations || indication->getOperation() != AIS_BROADCAST);
+                AIS_CHECK(!closeConfirmations || indication->getOperation() != AIS_BROADCAST);
             socket.processMessage(message);
             return;
         }
@@ -137,14 +138,14 @@ class BroadcastLifecycle : public cSimpleModule, public cListener, public AisSoc
                 break;
             case ENQUEUE:
                 legacyAttempt = nextAccessAttempt();
-                ASSERT(legacyAttempt == aisBitTime(4951 * AIS_BITS_PER_SLOT));
+                AIS_CHECK(legacyAttempt == aisBitTime(4951 * AIS_BITS_PER_SLOT));
                 submit(42, 1, {0x31}, AIS_SUCCESS);
                 submit(42, 2, {0xc3}, AIS_SUCCESS);
                 timer->setKind(AFTER_QUEUE);
                 scheduleAfter(SimTime::fromRaw(1), timer);
                 break;
             case AFTER_QUEUE:
-                ASSERT(legacyAttempt == nextAccessAttempt() && legacyTransmission == SIMTIME_ZERO);
+                AIS_CHECK(legacyAttempt == nextAccessAttempt() && legacyTransmission == SIMTIME_ZERO);
                 if (variant() == 1)
                     socket.close();
                 break;
@@ -153,7 +154,7 @@ class BroadcastLifecycle : public cSimpleModule, public cListener, public AisSoc
                 break;
             case ASSIGN: {
                 const auto pending = nextAccessAttempt();
-                ASSERT(pending == aisBitTime(4951 * AIS_BITS_PER_SLOT));
+                AIS_CHECK(pending == aisBitTime(4951 * AIS_BITS_PER_SLOT));
                 auto command = makeShared<AisAssignment>();
                 command->setMmsi(1234500);
                 command->setChunkLength(b(96));
@@ -181,27 +182,27 @@ class BroadcastLifecycle : public cSimpleModule, public cListener, public AisSoc
         ++closeConfirmations;
         closeTime = simTime();
         if (variant() == 1)
-            ASSERT(nextAccessAttempt() == legacyAttempt && legacyTransmission == SIMTIME_ZERO);
+            AIS_CHECK(nextAccessAttempt() == legacyAttempt && legacyTransmission == SIMTIME_ZERO);
     }
 
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
-        ASSERT(outcomes < expectedOutcomes.size());
-        ASSERT((expectedOutcomes[outcomes] == std::pair<uint64_t, AisServiceResult>{id, result}));
+        AIS_CHECK(outcomes < expectedOutcomes.size());
+        AIS_CHECK((expectedOutcomes[outcomes] == std::pair<uint64_t, AisServiceResult>{id, result}));
         if (result == AIS_SUCCESS) {
             ++successes;
-            ASSERT(rfStarts.size() == successes && rfStarts.back() == simTime());
+            AIS_CHECK(rfStarts.size() == successes && rfStarts.back() == simTime());
             if (legacyCase())
-                ASSERT(legacyTransmission > SIMTIME_ZERO && legacyTransmission < simTime());
+                AIS_CHECK(legacyTransmission > SIMTIME_ZERO && legacyTransmission < simTime());
         }
         else if (variant() == 8) {
-            ASSERT(result == AIS_EXPIRED && simTime() == SimTime(9));
+            AIS_CHECK(result == AIS_EXPIRED && simTime() == SimTime(9));
         }
         else if (variant() == 9) {
-            ASSERT(assignmentSent && simTime() < aisBitTime(4951 * AIS_BITS_PER_SLOT));
+            AIS_CHECK(assignmentSent && simTime() < aisBitTime(4951 * AIS_BITS_PER_SLOT));
         }
         else if (variant() == 12)
-            ASSERT(simTime() == SimTime(133));
+            AIS_CHECK(simTime() == SimTime(133));
         ++outcomes;
         if (variant() == 4)
             socket.close();
@@ -209,23 +210,23 @@ class BroadcastLifecycle : public cSimpleModule, public cListener, public AisSoc
 
     void checkPayload(const AisBinaryBroadcast& report, unsigned int index, int frequency) const
     {
-        ASSERT(index < expectedBursts());
-        ASSERT(report.getRepeatIndicator() == 0 && report.getMmsi() == 250000001);
-        ASSERT(report.getDac() == 42 && report.getFi() == index + 1);
-        ASSERT(report.getApplicationDataArraySize() == 1);
-        ASSERT(report.getApplicationData(0) == (index == 0 ? 0x31 : 0xc3));
-        ASSERT(frequency == (index == 0 ? 161975000 : 162025000));
+        AIS_CHECK(index < expectedBursts());
+        AIS_CHECK(report.getRepeatIndicator() == 0 && report.getMmsi() == 250000001);
+        AIS_CHECK(report.getDac() == 42 && report.getFi() == index + 1);
+        AIS_CHECK(report.getApplicationDataArraySize() == 1);
+        AIS_CHECK(report.getApplicationData(0) == (index == 0 ? 0x31 : 0xc3));
+        AIS_CHECK(frequency == (index == 0 ? 161975000 : 162025000));
     }
 
     void broadcastReceived(const AisBinaryBroadcast& report, int frequency) override
     {
-        ASSERT(!sender());
+        AIS_CHECK(!sender());
         checkPayload(report, deliveries++, frequency);
         if (variant() == 4) {
             const auto txApp = check_and_cast<const BroadcastLifecycle *>(
                 getParentModule()->getParentModule()->getSubmodule("ship")->getSubmodule("app"));
-            ASSERT(txApp->closeConfirmations == 1 && txApp->closeTime == txApp->rfStarts.front());
-            ASSERT(simTime() > txApp->closeTime);
+            AIS_CHECK(txApp->closeConfirmations == 1 && txApp->closeTime == txApp->rfStarts.front());
+            AIS_CHECK(simTime() > txApp->closeTime);
         }
     }
 
@@ -240,27 +241,27 @@ class BroadcastLifecycle : public cSimpleModule, public cListener, public AisSoc
                 return;
             if (legacyCase() && evaluation->span == 2) {
                 ++legacyCandidateSets;
-                ASSERT(legacyCandidateSets == 1 && simTime() == SimTime(132));
-                ASSERT(evaluation->frequency == 161975000 && evaluation->first == 4951 && evaluation->last == 5100);
-                ASSERT(evaluation->priorities.size() == 150);
+                AIS_CHECK(legacyCandidateSets == 1 && simTime() == SimTime(132));
+                AIS_CHECK(evaluation->frequency == 161975000 && evaluation->first == 4951 && evaluation->last == 5100);
+                AIS_CHECK(evaluation->priorities.size() == 150);
                 for (const auto& entry : evaluation->priorities)
-                    ASSERT(entry.first >= 4951 && entry.first <= 5100 && entry.second == 0);
+                    AIS_CHECK(entry.first >= 4951 && entry.first <= 5100 && entry.second == 0);
                 timer->setKind(ENQUEUE);
                 scheduleAfter(SimTime::fromRaw(1), timer);
             }
             if (variant() == 3 && evaluation->span == 1) {
-                ASSERT(!timer->isScheduled() && !evaluation->priorities.empty());
+                AIS_CHECK(!timer->isScheduled() && !evaluation->priorities.empty());
                 timer->setKind(CLOSE);
                 scheduleAfter(SimTime::fromRaw(1), timer);
             }
             if (variant() == 10 && simTime() == SimTime(19840, SIMTIME_MS)) {
                 ++legacyCandidateSets;
-                ASSERT(legacyCandidateSets == 1 && evaluation->span == 1 && evaluation->priorities.size() == 3);
-                ASSERT(evaluation->priorities.count(745) && evaluation->priorities.count(746) && evaluation->priorities.count(747));
+                AIS_CHECK(legacyCandidateSets == 1 && evaluation->span == 1 && evaluation->priorities.size() == 3);
+                AIS_CHECK(evaluation->priorities.count(745) && evaluation->priorities.count(746) && evaluation->priorities.count(747));
             }
             if (variant() == 12 && simTime() == SimTime(132990, SIMTIME_MS)) {
                 ++legacyCandidateSets;
-                ASSERT(legacyCandidateSets == 1 && evaluation->first == 4988 && evaluation->priorities.size() >= 4);
+                AIS_CHECK(legacyCandidateSets == 1 && evaluation->first == 4988 && evaluation->priorities.size() >= 4);
             }
         }
         else if (signal == transmissionSignal) {
@@ -268,29 +269,29 @@ class BroadcastLifecycle : public cSimpleModule, public cListener, public AisSoc
             const auto report = packet->peekAtFront<AisMessage>();
             const auto frequency = int(packet->getTag<SignalBandInd>()->getCenterFrequency().get());
             if (legacyCase() && report->getMessageId() == 5) {
-                ASSERT(legacyTransmission == SIMTIME_ZERO && frequency == 161975000);
+                AIS_CHECK(legacyTransmission == SIMTIME_ZERO && frequency == 161975000);
                 legacyTransmission = simTime();
-                ASSERT(legacyTransmission == aisBitTime(4970 * AIS_BITS_PER_SLOT));
+                AIS_CHECK(legacyTransmission == aisBitTime(4970 * AIS_BITS_PER_SLOT));
                 EV_INFO << "Legacy Message 5 submission at " << simTime() << " on " << frequency << " Hz\n";
             }
             if (threeCandidatesCase() && report->getMessageId() == 4 && simTime() > SimTime(19) && simTime() < SimTime(21)) {
-                ASSERT(!nextFixedReportObserved && simTime() == SimTime(20) && frequency == 162025000);
+                AIS_CHECK(!nextFixedReportObserved && simTime() == SimTime(20) && frequency == 162025000);
                 nextFixedReportObserved = true;
             }
             if (variant() == 9 && report->getMessageId() == 2 && !nextFixedReportObserved) {
-                ASSERT(simTime() == aisBitTime(4970 * AIS_BITS_PER_SLOT) && frequency == 161975000);
+                AIS_CHECK(simTime() == aisBitTime(4970 * AIS_BITS_PER_SLOT) && frequency == 161975000);
                 nextFixedReportObserved = true;
             }
             if (motionCase() && !nextFixedReportObserved && simTime() >= SimTime(133) &&
                 (report->getMessageId() == 1 || report->getMessageId() == 3)) {
-                ASSERT(simTime() == aisBitTime(5063 * AIS_BITS_PER_SLOT) && frequency == 162025000);
+                AIS_CHECK(simTime() == aisBitTime(5063 * AIS_BITS_PER_SLOT) && frequency == 162025000);
                 nextFixedReportObserved = true;
                 EV_INFO << "First position after acceleration at " << simTime() << " on " << frequency << " Hz\n";
             }
             if (report->getMessageId() == 8) {
                 const auto binary = packet->peekAtFront<AisBinaryBroadcast>();
                 checkPayload(*binary, rfStarts.size(), frequency);
-                ASSERT(fitsAisSlots(encodeAisFrame(binary)->getChunkLength(), 1, false));
+                AIS_CHECK(fitsAisSlots(encodeAisFrame(binary)->getChunkLength(), 1, false));
                 rfStarts.push_back(simTime());
             }
         }
@@ -299,18 +300,18 @@ class BroadcastLifecycle : public cSimpleModule, public cListener, public AisSoc
     void finish() override
     {
         if (!sender()) {
-            ASSERT(deliveries == expectedBursts());
+            AIS_CHECK(deliveries == expectedBursts());
             return;
         }
-        ASSERT(outcomes == expectedOutcomes.size());
-        ASSERT(rfStarts.size() == expectedBursts());
-        ASSERT(closeConfirmations == unsigned(cancellationCase() || variant() == 4));
+        AIS_CHECK(outcomes == expectedOutcomes.size());
+        AIS_CHECK(rfStarts.size() == expectedBursts());
+        AIS_CHECK(closeConfirmations == unsigned(cancellationCase() || variant() == 4));
         if (legacyCase())
-            ASSERT(legacyCandidateSets == 1 && legacyTransmission >= legacyAttempt);
+            AIS_CHECK(legacyCandidateSets == 1 && legacyTransmission >= legacyAttempt);
         if (variant() == 9 || threeCandidatesCase() || motionCase())
-            ASSERT(nextFixedReportObserved);
+            AIS_CHECK(nextFixedReportObserved);
         if (threeCandidatesCase() || motionCase())
-            ASSERT(legacyCandidateSets == unsigned(variant() == 10 || variant() == 12));
+            AIS_CHECK(legacyCandidateSets == unsigned(variant() == 10 || variant() == 12));
         EV_INFO << "Message 8 lifecycle verified\n";
     }
 

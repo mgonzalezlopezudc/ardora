@@ -29,8 +29,22 @@ cmdenv-event-banners = false
 *.scriptedMobility.initialY = 0m
 *.scriptedMobility.initialZ = 0m
 
+[Config LowerData]
+*.probe.variant = 2
+
+[Config UpperData]
+*.probe.variant = 3
+
+[Config DataOnLink11]
+*.probe.variant = 4
+
+[Config BulletinOnLink17]
+*.probe.variant = 5
+
 %extraargs: -r 0..1
 %contains: stdout
 Run statistics: total 2, successful 2
 %contains: stdout
 VDE-TER bulletin observations passed
+
+%postrun-command: python3 ../../../../check-configurations.py --fail-case LowerData "Packet size or bandwidth does not match VDES Link ID 17" --fail-case UpperData "Packet size or bandwidth does not match VDES Link ID 17" --fail-case DataOnLink11 "VDE-TER Link ID does not support this message" --fail-case BulletinOnLink17 "VDE-TER Link ID does not support this message"

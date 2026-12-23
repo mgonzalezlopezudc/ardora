@@ -14,8 +14,8 @@ def classify(source):
     # A success banner can follow disabled assertions. Count it only as output.
     assertions = len(re.findall(r"\bASSERT2?\s*\(", source))
     throws = len(re.findall(r"\bthrow\s+(?:omnetpp::)?cRuntimeError\s*\(", source))
-    # AisCheck.h, AsmCheck.h and JanusCheck.h throw cRuntimeError in both debug and release builds.
-    throws += len(re.findall(r"\b(?:AIS|ASM|JANUS)_CHECK\s*\(", source))
+    # The four fixture check macros throw cRuntimeError in both debug and release builds.
+    throws += len(re.findall(r"\b(?:AIS|ASM|JANUS|PROTOCOL)_CHECK\s*\(", source))
     targets = set(re.findall(r"^%(?:not-)?contains(?:-regex)?:\s*([^\s]+)", source, re.M))
     checks = []
     if throws:

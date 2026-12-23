@@ -3,6 +3,7 @@
 """Exercise production INET TCPCLv4 against an independent Python TLS wire peer."""
 
 import argparse
+import os
 import socket
 import ssl
 import struct
@@ -121,11 +122,17 @@ def exchange(connection, inet_active, wrong_session):
 
 def run_wire_peer(connection, context, inet_active, control):
     connection.settimeout(5)
+    peer_contact = b"dtn!\x04\x00" if control == "no-tls" else CONTACT
     if not inet_active:
-        connection.sendall(CONTACT)
+        connection.sendall(peer_contact)
     assert exact(connection, len(CONTACT)) == CONTACT
     if inet_active:
-        connection.sendall(CONTACT)
+        connection.sendall(peer_contact)
+    if control == "no-tls":
+        # RFC 9174 §4.3. Negotiation fails before either side sends SESS_INIT.
+        assert exact(connection, 3) == b"\x05\x00\x04"
+        connection.sendall(b"\x05\x01\x04")
+        return
     try:
         with context.wrap_socket(connection, server_side=inet_active) as secured:
             if control == "wrong-certificate":
@@ -140,11 +147,11 @@ def run_wire_peer(connection, context, inet_active, control):
 
 def build_relay(work, mode):
     subprocess.run(["opp_test", "gen", "-w", str(work), str(FIXTURE)], check=True)
-    suffix = "_dbg" if mode == "debug" else ""
-    subprocess.run(["opp_makemake", "-f", "--deep", "-u", "Cmdenv", "-o", "TcpclRelay",
-                    f"-I{ROOT / 'src'}", f"-L{ROOT / 'src'}", f"-lINET{suffix}"], cwd=work, check=True)
+    subprocess.run(["opp_makemake", "-f", "--deep", "--make-so", "-o", "TcpclRelay",
+                    f"-I{ROOT / 'src'}", f"-I{os.environ['INET_ROOT']}/src", "-DINET_IMPORT"],
+                   cwd=work, check=True)
     subprocess.run(["make", "-j4", f"MODE={mode}"], cwd=work, check=True)
-    return work / f"TcpclRelay{suffix}"
+    return [str(ROOT / "bin" / "ardora"), f"--{mode}", "-l", str(work / "TcpclRelay")]
 
 
 def wait_for_port(process, path):
@@ -169,7 +176,7 @@ def run_case(work, binary, fixture, inet_active, control):
     context.load_verify_locations(work / "test-ca.pem")
     context.load_cert_chain(work / f"{certificate}.pem", work / f"{certificate}.key")
     with socket.socket() as listener, (directory / "simulation.log").open("w") as log:
-        arguments = [str(binary), "-u", "Cmdenv", "-n", f"{fixture}:{ROOT / 'src'}",
+        arguments = [*binary, "-u", "Cmdenv", "-n", str(fixture),
                      "-f", str(fixture / "omnetpp.ini"), "-c", role, "--cmdenv-express-mode=true",
                      "--output-scalar-file=result.sca",
                      f'--*.node.app[0].cla.tlsCaFile="{work / "test-ca.pem"}"',
@@ -200,7 +207,7 @@ def run_case(work, binary, fixture, inet_active, control):
     succeeded = control == "matched"
     assert scalars[CLA, "failed"] == (not succeeded), directory.name
     assert scalars[CLA, "started"] == scalars[CLA, "terminated"] == succeeded, directory.name
-    assert scalars[CLA, "tlsHandshakes"] == (control != "wrong-certificate"), directory.name
+    assert scalars[CLA, "tlsHandshakes"] == (control in ("matched", "wrong-session")), directory.name
     assert scalars[CLA, "acknowledged"] == (inet_active and succeeded), directory.name
     assert scalars[CLA, "received"] == scalars[ENDPOINT, "delivered"] == (not inet_active and succeeded), directory.name
     print(f"{directory.name}: passed", flush=True)
@@ -220,7 +227,7 @@ def main():
         issue("sink", "ipn:11.0", work)
         issue("wrong", "ipn:12.0", work)
         for inet_active in (True, False):
-            for control in ("matched", "wrong-certificate", "wrong-session"):
+            for control in ("matched", "wrong-certificate", "wrong-session", "no-tls"):
                 run_case(work, binary, fixture, inet_active, control)
 
     if args.work_dir:

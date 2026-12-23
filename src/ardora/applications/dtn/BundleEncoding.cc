@@ -37,6 +37,7 @@ constexpr uint64_t REPORT_REQUESTS = 0x74000;
 constexpr uint64_t REFRAGMENTABLE_FLAGS = IS_FRAGMENT | REPORT_STATUS_TIME | REPORT_RECEPTION | REPORT_FORWARDING | REPORT_DELETION;
 constexpr uint64_t UNSUPPORTED_PRIMARY_FLAGS = 0x74063;
 constexpr uint64_t UNSUPPORTED_CANONICAL_FLAGS = 0x17;
+constexpr uint64_t DELETE_IF_UNPROCESSED = 0x04;
 constexpr uint64_t REMOVE_IF_UNPROCESSED = 0x10;
 constexpr uint8_t BIB = 11;
 constexpr uint8_t BCB = 12;
@@ -50,6 +51,7 @@ bool validStatusReason(BundleStatusAssertion assertion, uint64_t reason, bool fr
                (!fragment && (reason == static_cast<uint8_t>(BundleStatusReason::NO_KNOWN_ROUTE) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::NO_TIMELY_CONTACT) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::HOP_LIMIT_EXCEEDED) ||
+                              reason == static_cast<uint8_t>(BundleStatusReason::BLOCK_UNSUPPORTED) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::TRAFFIC_PARED)));
     return assertion >= BundleStatusAssertion::RECEPTION && assertion <= BundleStatusAssertion::DELIVERY &&
            reason == static_cast<uint8_t>(BundleStatusReason::NO_ADDITIONAL_INFORMATION);
@@ -248,6 +250,7 @@ class BundleReader
 {
   private:
     const std::vector<uint8_t>& wire;
+    std::vector<std::pair<size_t, size_t>> *discard;
     size_t cursor = 0;
 
     uint8_t readByte()
@@ -519,7 +522,8 @@ class BundleReader
     }
 
   public:
-    explicit BundleReader(const std::vector<uint8_t>& wire) : wire(wire) {}
+    explicit BundleReader(const std::vector<uint8_t>& wire, std::vector<std::pair<size_t, size_t>> *discard = nullptr) :
+        wire(wire), discard(discard) {}
 
     BundleDecodeResult decode(uint64_t nowMs, bool supportFragments, const IBundleSecurity *security = nullptr,
                               std::vector<uint8_t> *plaintext = nullptr, bool waypoint = false,
@@ -586,6 +590,7 @@ class BundleReader
         if (flags & unsupportedFlags)
             unsupported = true;
         std::set<uint64_t> blockNumbers;
+        bool deleteBundle = false;
         bool seenPayload = false;
         bool seenBib = false;
         std::optional<SecurityBlock> protection;
@@ -606,7 +611,11 @@ class BundleReader
             const auto unsupportedFlags = type == 6 || type == 10 ? UNSUPPORTED_CANONICAL_FLAGS & ~REMOVE_IF_UNPROCESSED :
                 security && type == BCB ? UNSUPPORTED_CANONICAL_FLAGS & ~1ULL :
                 UNSUPPORTED_CANONICAL_FLAGS;
-            if (blockFlags & unsupportedFlags)
+            // Only ordinary whole data bundles can carry opaque extensions in this profile.
+            // Never handle BPSec operations as pass-through data.
+            const bool opaque = plainWholeData && type > 1 && type != 6 && type != 7 &&
+                type != 10 && type != BIB && type != BCB;
+            if (!opaque && (blockFlags & unsupportedFlags))
                 unsupported = true;
             const auto crcType = readHead(0);
             if (cursor < wire.size() && wire[cursor] == 0xd8) {
@@ -672,11 +681,18 @@ class BundleReader
                 const std::vector<uint8_t> bytes(wire.begin() + cursor - length, wire.begin() + cursor);
                 protection = BundleReader(bytes).readSecurity(encrypt, protectPrimary);
             }
+            else if (opaque) {
+                deleteBundle |= (blockFlags & DELETE_IF_UNPROCESSED) != 0;
+                if ((blockFlags & REMOVE_IF_UNPROCESSED) && !discard && !deleteBundle)
+                    unsupported = true;
+            }
             else {
                 seenBib |= type == 11;
                 unvalidated = true;
             }
-            finishBlock(count, 5, crcType, blockStart, (encrypt || protectPrimary) && type == 1, type == 1 && plainWholeData);
+            finishBlock(count, 5, crcType, blockStart, (encrypt || protectPrimary) && type == 1, (type == 1 && plainWholeData) || opaque);
+            if (opaque && discard && (blockFlags & REMOVE_IF_UNPROCESSED))
+                discard->emplace_back(blockStart, cursor);
             if (type == 6 && result.previousNodeBlock)
                 result.previousNodeBlock->end = cursor;
             else if (type == 7)
@@ -752,7 +768,7 @@ class BundleReader
                 throw BundleDecodeStatus::INVALID_TIME;
             result.expiryMs = nowMs + remaining + 1;
         }
-        result.status = BundleDecodeStatus::ACCEPTED;
+        result.status = deleteBundle ? BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK : BundleDecodeStatus::ACCEPTED;
         return result;
     }
 };
@@ -967,20 +983,46 @@ std::optional<std::vector<uint8_t>> BundleEncoding::advanceForwardingExtensions(
     return updated;
 }
 
-BundleDecodeResult BundleEncoding::decode(const std::vector<uint8_t>& wire, uint64_t nowMs, size_t maxBytes, bool supportFragments)
+static BundleDecodeResult decodeWire(const std::vector<uint8_t>& wire, uint64_t nowMs, size_t maxBytes, bool supportFragments,
+                                     std::vector<std::pair<size_t, size_t>> *discard = nullptr)
 {
     BundleDecodeResult result;
-    if (wire.size() > std::min(maxBytes, MAX_BUNDLE_BYTES))
+    if (wire.size() > std::min(maxBytes, BundleEncoding::MAX_BUNDLE_BYTES))
         result.status = BundleDecodeStatus::OVERSIZE;
     else {
         try {
-            return BundleReader(wire).decode(nowMs, supportFragments);
+            return BundleReader(wire, discard).decode(nowMs, supportFragments);
         }
         catch (BundleDecodeStatus error) {
             result.status = error;
         }
     }
     return result;
+}
+
+BundleDecodeResult BundleEncoding::decode(const std::vector<uint8_t>& wire, uint64_t nowMs, size_t maxBytes, bool supportFragments)
+{
+    return decodeWire(wire, nowMs, maxBytes, supportFragments);
+}
+
+BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments)
+{
+    std::vector<std::pair<size_t, size_t>> discard;
+    auto result = decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments, &discard);
+    // A bad CRC anywhere or a delete flag takes precedence over every removal.
+    if (result.status != BundleDecodeStatus::ACCEPTED || discard.empty())
+        return result;
+    size_t read = 0, write = 0;
+    for (const auto& [start, end] : discard) {
+        while (read < start)
+            wire[write++] = wire[read++];
+        read = end;
+    }
+    while (read < wire.size())
+        wire[write++] = wire[read++];
+    wire.resize(write);
+    // Previous Node, Age and payload offsets and the next free block number may all change.
+    return decode(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments);
 }
 
 BundleDecodeResult BundleEncoding::decodeProtectedWaypoint(const std::vector<uint8_t>& wire, uint64_t nowMs)

@@ -1,6 +1,7 @@
 %description:
 Check bounded local BPv7 fragment reassembly with independently calculated
 CRC-32C vectors, in-ADU overlap, out-of-order delivery, registration and expiry.
+Cases 6–12 isolate one input each. Case 13 offers the same intact prefix early.
 
 %file: probe.cc
 #include "ardora/applications/dtn/BundleEncoding.h"
@@ -31,13 +32,17 @@ class BundleReassemblyProbe : public cSimpleModule
     static inline constexpr std::string_view oversized =
         "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8021907d00009441ca4ce1c860101000243414243445fa46d44ff";
 
-    void submit(std::string_view hex, simtime_t delay, bool corrupt = false)
+    void submit(std::string_view hex, simtime_t delay, size_t corruptByte = 0)
     {
         std::vector<uint8_t> bytes;
         for (size_t i = 0; i < hex.size(); i += 2)
             bytes.push_back(std::stoul(std::string(hex.substr(i, 2)), nullptr, 16));
-        if (corrupt)
-            bytes[bytes.size() - 3] ^= 0x80;
+        if (corruptByte) {
+            bytes.at(corruptByte) ^= 0x80;
+            const auto decoded = BundleEncoding::decode(bytes, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
+            if (decoded.status != BundleDecodeStatus::BAD_CRC)
+                throw cRuntimeError("Expected CRC rejection for prefix byte %zu", corruptByte);
+        }
         sendDelayed(new Packet("fragment vector", makeShared<BytesChunk>(bytes)), delay, "bundleOut");
     }
 
@@ -65,9 +70,18 @@ class BundleReassemblyProbe : public cSimpleModule
                 submit(outside, SimTime(40, SIMTIME_MS));
                 submit(forbidden, SimTime(50, SIMTIME_MS));
                 submit(oversized, SimTime(60, SIMTIME_MS));
-                submit(prefix, SimTime(70, SIMTIME_MS), true);
+                submit(prefix, SimTime(70, SIMTIME_MS), 60);
                 submit(suffix, SimTime(300, SIMTIME_MS));
             }
+            // In cases 6–12 only the intact prefix at 1.1 s may complete the retained suffix.
+            if (testCase >= 6 && testCase <= 10) {
+                constexpr std::string_view vectors[] = {conflict, competing, outside, forbidden, oversized};
+                submit(vectors[testCase - 6], SimTime(20, SIMTIME_MS));
+            }
+            // In the literal prefix the primary CRC occupies bytes 44–47
+            // and the payload CRC occupies bytes 58–61. Case 13 is intact.
+            if (testCase >= 11)
+                submit(prefix, SimTime(20, SIMTIME_MS), testCase == 11 ? 60 : testCase == 12 ? 44 : 0);
             if (testCase == 5)
                 submit(competing, SimTime(300, SIMTIME_MS));
             if (testCase == 4) {
@@ -75,11 +89,11 @@ class BundleReassemblyProbe : public cSimpleModule
                                                           {'A', 'B', 'Z', 'D', 'E'});
                 sendDelayed(new Packet("complete bundle", makeShared<BytesChunk>(whole)), SimTime(100, SIMTIME_MS), "bundleOut");
             }
-            else
+            else if (testCase != 13)
                 submit(prefix, testCase == 2 ? SimTime(1001, SIMTIME_MS) : SimTime(100, SIMTIME_MS));
         }
         else if (auto delivery = dynamic_cast<BundleDelivery *>(message)) {
-            const auto time = testCase == 1 ? SimTime(1500, SIMTIME_MS) : SimTime(1100, SIMTIME_MS);
+            const auto time = testCase == 1 ? SimTime(1500, SIMTIME_MS) : SimTime(testCase == 13 ? 1020 : 1100, SIMTIME_MS);
             if (simTime() != time || delivery->getAduArraySize() != 5 || delivery->getCreationMs() != 1000 ||
                 std::string_view(delivery->getSource()) != "dtn://sensor/" ||
                 std::string_view(delivery->getDestination()) != "dtn://sink/app")
@@ -137,13 +151,13 @@ network = BundleReassemblyFixture
 sim-time-limit = 3s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
-*.probe.testCase = ${case=0..5}
+*.probe.testCase = ${case=0..13}
 *.agent.maxReassemblyBytes = ${case} == 3 ? 0B : 8B
 *.agent.maxReassemblies = ${case} == 5 ? 1 : 32
 
-%extraargs: -r 0..5
+%extraargs: -r 0..13
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 14, successful 14
 %contains: case-0.sca
 scalar BundleReassemblyFixture.agent conflicts 1
 %contains: case-0.sca
@@ -158,3 +172,35 @@ scalar BundleReassemblyFixture.agent reassembledDelivered 0
 scalar BundleReassemblyFixture.agent refused 2
 %contains: case-5.sca
 scalar BundleReassemblyFixture.agent refused 1
+%contains: case-6.sca
+scalar BundleReassemblyFixture.agent conflicts 1
+%contains: case-6.sca
+scalar BundleReassemblyFixture.agent refused 0
+%contains: case-7.sca
+scalar BundleReassemblyFixture.agent conflicts 0
+%contains: case-7.sca
+scalar BundleReassemblyFixture.agent refused 1
+%contains: case-8.sca
+scalar BundleReassemblyFixture.agent conflicts 0
+%contains: case-8.sca
+scalar BundleReassemblyFixture.agent refused 1
+%contains: case-9.sca
+scalar BundleReassemblyFixture.agent conflicts 0
+%contains: case-9.sca
+scalar BundleReassemblyFixture.agent refused 1
+%contains: case-10.sca
+scalar BundleReassemblyFixture.agent conflicts 0
+%contains: case-10.sca
+scalar BundleReassemblyFixture.agent refused 1
+%contains: case-11.sca
+scalar BundleReassemblyFixture.agent conflicts 0
+%contains: case-11.sca
+scalar BundleReassemblyFixture.agent refused 1
+%contains: case-12.sca
+scalar BundleReassemblyFixture.agent conflicts 0
+%contains: case-12.sca
+scalar BundleReassemblyFixture.agent refused 1
+%contains: case-13.sca
+scalar BundleReassemblyFixture.agent conflicts 0
+%contains: case-13.sca
+scalar BundleReassemblyFixture.agent refused 0

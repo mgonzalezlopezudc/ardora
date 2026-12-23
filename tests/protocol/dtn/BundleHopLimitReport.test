@@ -1,5 +1,5 @@
 %description:
-Check bounded Hop Count deletion reports over independent UDP contacts.
+Check Hop Count and unsupported block deletion reports over independent UDP contacts.
 
 %file: HopLimitProbe.cc
 #include "ardora/applications/dtn/BundleEncoding.h"
@@ -40,6 +40,11 @@ static std::vector<uint8_t> subject(int scenario, bool acceptable, uint64_t sequ
     const auto decoded = BundleEncoding::decode(wire, 1000);
     if (decoded.status != BundleDecodeStatus::ACCEPTED)
         throw cRuntimeError("Could not encode subject");
+    if (scenario == 12) {
+        const auto block = fromHex("8618c002140241ab44a7adf314");
+        wire.insert(wire.begin() + decoded.primaryEnd, block.begin(), block.end());
+        return wire;
+    }
     // Independent CRC-32C Hop Count blocks with limit 24 and counts 23, 24 and 25.
     const auto hop = fromHex(acceptable ? "860a021002448218181744ad58d739" :
                              scenario == 1 || scenario == 5 ? "860a0210024582181818184415d7b343" :
@@ -106,7 +111,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
     int deliveries = 0;
     cMessage *registration = nullptr;
 
-    bool expectsReport() const { return scenario == 0 || scenario == 6 || scenario == 8 || scenario == 9; }
+    bool expectsReport() const { return scenario == 0 || scenario == 6 || scenario == 8 || scenario == 9 || scenario == 12; }
 
     void initialize() override
     {
@@ -136,7 +141,7 @@ class HopLimitProbe : public cSimpleModule, public cListener
         }
         else if (auto report = dynamic_cast<BundleDispositionReportIndication *>(msg)) {
             if (role != 0 || !expectsReport() || report->getLifetimeExpired() ||
-                report->getReasonCode() != 9 || !report->getHasStatusTime() ||
+                report->getReasonCode() != (scenario == 12 ? 11 : 9) || !report->getHasStatusTime() ||
                 report->getStatusTimeMs() != 1201 || report->getSubjectIsFragment() ||
                 std::string(report->getReporter()) != "dtn://relay/" ||
                 std::string(report->getSubjectSource()) != "dtn://sensor/" ||
@@ -160,11 +165,12 @@ class HopLimitProbe : public cSimpleModule, public cListener
         const auto data = packet->peekDataAsBytes()->getBytes();
         const auto decoded = BundleEncoding::decode(data, 1000 + simTime().inUnit(SIMTIME_MS));
         if (decoded.primary.destination == "dtn://sensor/") {
-            const auto expected = fromHex(
-                "9f890706028201692f2f73656e736f722f8201682f2f72656c61792f820100821904b10019ea6044884508ee"
-                "860101000258218201848481f481f481f482f51904b1098201692f2f73656e736f722f821903e80044ba32b258ff");
+            const auto expected = fromHex(std::string(
+                "9f890706028201692f2f73656e736f722f8201682f2f72656c61792f820100821904b10019ea6044884508ee") +
+                (scenario == 12 ? "860101000258218201848481f481f481f482f51904b10b8201692f2f73656e736f722f821903e8004451955228ff" :
+                                  "860101000258218201848481f481f481f482f51904b1098201692f2f73656e736f722f821903e80044ba32b258ff"));
             if (!decoded.statusReport || decoded.statusReport->assertion != BundleStatusAssertion::DELETION ||
-                !decoded.statusReport->reason || static_cast<int>(*decoded.statusReport->reason) != 9 ||
+                !decoded.statusReport->reason || static_cast<int>(*decoded.statusReport->reason) != (scenario == 12 ? 11 : 9) ||
                 decoded.statusReport->subjectSequence != 0 || decoded.statusReport->statusTimeMs != 1201 ||
                 data != expected)
                 throw cRuntimeError("Wrong submitted Hop Count report, status %d, report %d, reason %d, time %llu",
@@ -297,7 +303,7 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[1].typename = "HopLimitSender"
 *.relay.app[0].typename = "HopLimitApp"
 *.receiver.app[0].typename = "HopLimitApp"
-**.app[*].scenario = ${case=0..11}
+**.app[*].scenario = ${case=0..12}
 *.sensor.app[0].role = 0
 *.relay.app[0].role = 1
 *.receiver.app[0].role = 2
@@ -328,9 +334,9 @@ output-scalar-file = "case-${case}.sca"
 *.relay.app[0].agent.maxHopLimitReportSubjects = ${case} == 7 ? 0 : ${case} == 8 ? 1 : 128
 seed-set = 0
 
-%extraargs: -r 0..11
+%extraargs: -r 0..12
 %contains: stdout
-Run statistics: total 12, successful 12
+Run statistics: total 13, successful 13
 %contains: case-0.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1
 %contains: case-0.sca
@@ -347,3 +353,6 @@ scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsRefused 1
 %contains: case-10.sca
 scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 0
+
+%contains: case-12.sca
+scalar BundleHopLimitReportFixture.relay.app[0].agent deletionReportsGenerated 1

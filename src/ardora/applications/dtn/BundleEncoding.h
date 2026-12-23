@@ -61,7 +61,8 @@ enum class BundleStatusReason : uint8_t {
     NO_KNOWN_ROUTE = 6,
     NO_TIMELY_CONTACT = 7,
     HOP_LIMIT_EXCEEDED = 9,
-    TRAFFIC_PARED = 10
+    TRAFFIC_PARED = 10,
+    BLOCK_UNSUPPORTED = 11
 };
 
 using BundleFragmentExtent = std::pair<uint64_t, uint64_t>;
@@ -97,7 +98,8 @@ enum class BundleDecodeStatus
     UNSUPPORTED_UNVALIDATED,
     OVERSIZE,
     INVALID_TIME,
-    EXPIRED
+    EXPIRED,
+    DELETE_UNSUPPORTED_BLOCK
 };
 
 /**
@@ -195,6 +197,8 @@ class INET_API BundleEncoding
     /// On success the payload offsets refer to wire. The caller retains those bytes unchanged for relaying.
     static BundleDecodeResult decode(const std::vector<uint8_t>& wire, uint64_t nowMs,
                                      size_t maxBytes = MAX_BUNDLE_BYTES, bool supportFragments = false);
+    /// Validate before applying RFC 9171 §5.6 step 4. Returned offsets refer to the resulting wire image.
+    static BundleDecodeResult decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments = false);
     /// Checks the bounded BIB and Hop Count shape without verifying either integrity result.
     static BundleDecodeResult decodeProtectedWaypoint(const std::vector<uint8_t>& wire, uint64_t nowMs);
     /// The local security acceptor verifies protection before reconstructing a plain bundle for delivery.

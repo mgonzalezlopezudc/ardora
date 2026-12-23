@@ -752,8 +752,15 @@ BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_
         return BundleStore::Admission::INVALID;
     }
     const bool supportFragments = allowFragments && (maxReassemblyBytes || forwardFragments);
-    const auto decoded = BundleEncoding::decode(*incoming, nowMs, BundleEncoding::MAX_BUNDLE_BYTES,
-                                               supportFragments);
+    const auto decoded = BundleEncoding::decodeReceived(*incoming, nowMs, supportFragments);
+    if (decoded.status == BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK) {
+        ++refused;
+        ++deletedUnsupportedBlock;
+        if (enableDeletionReports && decoded.primary.requestDeletionReport)
+            generateStatusReport(decoded.primary, BundleStatusAssertion::DELETION, nowMs, std::nullopt,
+                                 BundleStatusReason::BLOCK_UNSUPPORTED);
+        return BundleStore::Admission::INVALID;
+    }
     if (decoded.status != BundleDecodeStatus::ACCEPTED || !isRepresentableExpiry(decoded.expiryMs) ||
         !acceptsDestination(decoded) ||
         (decoded.previousNodeBlock && !services.count(decoded.primary.destination) &&
@@ -1336,6 +1343,7 @@ void BundleProtocolAgent::finish()
     }
     recordScalar("accepted", accepted);
     recordScalar("refused", refused);
+    recordScalar("deletedUnsupportedBlock", deletedUnsupportedBlock);
     recordScalar("duplicates", duplicates);
     recordScalar("conflicts", conflicts);
     recordScalar("delivered", delivered);

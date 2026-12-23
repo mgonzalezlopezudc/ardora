@@ -1,6 +1,7 @@
 %description:
 Check BPv7 status reports delivered locally or returned as separately
-paced administrative bundles over UDP.
+paced administrative bundles over UDP. Cases 20 and 21 request both
+reception and delivery, with and without the status time flag.
 
 %file: observer.cc
 #include <set>
@@ -18,6 +19,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
     cMessage *action = nullptr;
     int testCase = 0;
     bool producer = false;
+    bool paired = false;
     int reports = 0;
     int localExpiryReports = 0;
     int remoteExpiryReports = 0;
@@ -30,6 +32,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
     {
         testCase = par("testCase");
         producer = par("producer");
+        paired = par("paired");
         action = new cMessage("activate endpoint");
         scheduleAt(producer ? SimTime(1) : SimTime(testCase == 3 || testCase == 12 ? 6000 : 3250, SIMTIME_MS), action);
         if (!producer)
@@ -45,7 +48,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
                 request->setDestination(testCase == 7 ? "ipn:11.1" :
                     testCase == 14 || testCase == 15 ? "dtn://away/app" : "dtn://sink/app");
                 request->setLifetimeMs(testCase >= 14 ? 4500 : testCase == 3 || testCase == 12 ? 2100 : 30000);
-                request->setRequestDeliveryReport(testCase < 8 && testCase != 6);
+                request->setRequestDeliveryReport(paired || (testCase < 8 && testCase != 6));
                 request->setRequestReceptionReport((testCase >= 8 && testCase <= 11) || testCase == 13);
                 request->setRequestDeletionReport(testCase == 12 || testCase >= 14);
                 request->setReportStatusTime(testCase != 2 && testCase != 6 && testCase != 9 && testCase != 13);
@@ -99,7 +102,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
                     throw cRuntimeError("Unexpected or repeated fragment reception report");
                 return;
             }
-            if (!producer || (testCase != 8 && testCase != 9) ||
+            if (!producer || (testCase != 8 && testCase != 9) || reports != 0 ||
                 std::string(indication->getReporter()) != "dtn://sink/" ||
                 std::string(indication->getSubjectSource()) != "dtn://sensor/" ||
                 indication->getSubjectCreationMs() != 2000 || indication->getSubjectSequence() != 0 ||
@@ -110,12 +113,14 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
             ++reports;
         }
         else if (auto indication = dynamic_cast<BundleDeliveryReportIndication *>(msg)) {
-            if (!producer || (testCase != 0 && testCase != 2 && testCase != 7) ||
+            const bool timed = paired ? testCase == 8 : testCase != 2;
+            if (!producer || (!paired && testCase != 0 && testCase != 2 && testCase != 7) ||
+                reports != (paired ? 1 : 0) ||
                 std::string(indication->getReporter()) != (testCase == 7 ? "ipn:11.0" : "dtn://sink/") ||
                 std::string(indication->getSubjectSource()) != (testCase == 7 ? "ipn:10.0" : "dtn://sensor/") ||
                 indication->getSubjectCreationMs() != 2000 || indication->getSubjectSequence() != 0 ||
-                indication->getHasDeliveryTime() != (testCase != 2) ||
-                indication->getDeliveryTimeMs() != (testCase == 2 ? 0 : 4250) ||
+                indication->getHasDeliveryTime() != timed ||
+                indication->getDeliveryTimeMs() != (timed ? 4250 : 0) ||
                 simTime() <= SimTime(5) || simTime() >= SimTime(6))
                 throw cRuntimeError("Unexpected report indication");
             ++reports;
@@ -157,18 +162,22 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
             ++reportSubmissions;
             return;
         }
-        const std::string hex = testCase == 12 ?
-            "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f820100821910050019ea6044e8711da8860101000258218201848481f481f481f482f5191005018201692f2f73656e736f722f821907d00044d7f1b152ff" : testCase == 8 ?
-            "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f82010082190bb90019ea6044293b52c7860101000258218201848482f5190bb981f481f481f4008201692f2f73656e736f722f821907d00044c2d57cabff" : testCase == 9 ?
-            "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f82010082190bb90019ea6044293b52c78601010002581e8201848481f581f481f481f4008201692f2f73656e736f722f821907d0004439bcb295ff" : testCase == 7 ?
-            "9f890706028202820a008202820b008201008219109a0019ea604494c9ac448601010002581a8201848481f481f482f519109a81f4008202820a00821907d0004477897240ff" : testCase == 0 ?
+        // A paired request reuses the independent single-event vectors.
+        const bool second = paired && reportSubmissions == 1;
+        const int wireCase = second ? (testCase == 8 ? 0 : 2) : testCase;
+        const auto expectedTime = SimTime(second ? 5100 : 5000, SIMTIME_MS);
+        const std::string hex = wireCase == 12 ?
+            "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f820100821910050019ea6044e8711da8860101000258218201848481f481f481f482f5191005018201692f2f73656e736f722f821907d00044d7f1b152ff" : wireCase == 8 ?
+            "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f82010082190bb90019ea6044293b52c7860101000258218201848482f5190bb981f481f481f4008201692f2f73656e736f722f821907d00044c2d57cabff" : wireCase == 9 ?
+            "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f82010082190bb90019ea6044293b52c78601010002581e8201848481f581f481f481f4008201692f2f73656e736f722f821907d0004439bcb295ff" : wireCase == 7 ?
+            "9f890706028202820a008202820b008201008219109a0019ea604494c9ac448601010002581a8201848481f481f482f519109a81f4008202820a00821907d0004477897240ff" : wireCase == 0 ?
             "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f8201008219109a0019ea6044227ac407860101000258218201848481f481f482f519109a81f4008201692f2f73656e736f722f821907d0004457dace4bff" :
             "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f8201008219109a0019ea6044227ac4078601010002581e8201848481f481f481f581f4008201692f2f73656e736f722f821907d0004401a97793ff";
         std::vector<uint8_t> expected;
         for (size_t i = 0; i < hex.size(); i += 2)
             expected.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
-        if ((testCase != 0 && testCase != 2 && testCase != 7 && testCase != 8 && testCase != 9 && testCase != 12) ||
-            simTime() != SimTime(5) || data->getBytes() != expected)
+        if ((wireCase != 0 && wireCase != 2 && wireCase != 7 && wireCase != 8 && wireCase != 9 && wireCase != 12) ||
+            simTime() != expectedTime || data->getBytes() != expected)
             throw cRuntimeError("Incorrect administrative bundle layout or transmission time");
         ++reportSubmissions;
     }
@@ -203,7 +212,9 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
             return;
         }
         const bool returned = testCase == 0 || testCase == 2 || testCase == 7 || testCase == 8 || testCase == 9;
-        if (reports != (producer && returned) || reportSubmissions != (!producer && (returned || testCase == 12)) ||
+        const int reportCount = paired ? 2 : 1;
+        if (reports != (producer && returned ? reportCount : 0) ||
+            reportSubmissions != (!producer && (returned || testCase == 12) ? reportCount : 0) ||
             localExpiryReports != (producer && testCase == 12) || remoteExpiryReports != (producer && testCase == 12) ||
             deliveries != (!producer && testCase != 3 && testCase != 12 && testCase != 15))
             throw cRuntimeError("Incorrect subject or report counts");
@@ -228,6 +239,7 @@ simple DeliveryReportProbe
     parameters:
         bool producer;
         int testCase;
+        bool paired = default(false);
         @class(::DeliveryReportProbe);
     gates:
         output requestOut;
@@ -299,12 +311,16 @@ network DeliveryReportFixture
 %inifile: omnetpp.ini
 [General]
 network = DeliveryReportFixture
-sim-time-limit = ${case} == 13 || ${case} == 14 || ${case} >= 16 ? 13s : 7s
+sim-time-limit = ${case} == 13 || ${case} == 14 || (${case} >= 16 && ${case} < 20) ? 13s : 7s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
 **.numApps = 1
 **.app[0].typename = "DeliveryReportApp"
-**.app[0].testCase = ${case=0..19}
+# Reuse reception cases 8 and 9 with a second request on the same subject.
+**.app[0].testCase = ${case=0..21} >= 20 ? ${case} - 12 : ${case}
+**.app[0].probe.paired = ${case} >= 20
+# Reserve room for two submissions during the one-second return contact.
+*.sink.app[0].cla.pacingSeconds = ${case} >= 20 ? "0.1" : "1"
 *.scenarioManager.script = ${case} == 15 ? xml("<scenario><shutdown t='1.5s' module='sensor'/></scenario>") : ${case} == 18 ? xml("<scenario><shutdown t='4.75s' module='sink'/></scenario>") : xml("<scenario/>")
 *.sensor.app[0].producer = true
 *.sink.app[0].producer = false
@@ -312,18 +328,18 @@ output-scalar-file = "case-${case}.sca"
 *.sink.app[0].agent.enableDeliveryReports = ${case} != 1
 *.sensor.app[0].agent.enableReceptionReports = ${case} >= 8
 *.sink.app[0].agent.enableReceptionReports = ${case} >= 8 && ${case} != 10
-**.agent.enableDeletionReports = ${case} == 12 || ${case} >= 14
+**.agent.enableDeletionReports = ${case} == 12 || (${case} >= 14 && ${case} < 20)
 *.sink.app[0].agent.deliveryReportLifetimeMs = ${case} == 4 ? 100 : 60000
 *.sink.app[0].agent.maxTombstones = ${case} == 5 || ${case} == 11 ? 1 : 128
-*.sensor.app[0].agent.fragmentPayloadBytes = ${case} >= 13 ? 2B : 0B
-*.sink.app[0].agent.maxReassemblyBytes = ${case} == 13 || ${case} >= 16 ? 5B : 0B
+*.sensor.app[0].agent.fragmentPayloadBytes = ${case} >= 13 && ${case} < 20 ? 2B : 0B
+*.sink.app[0].agent.maxReassemblyBytes = ${case} == 13 || (${case} >= 16 && ${case} < 20) ? 5B : 0B
 *.sink.app[0].agent.maxReassemblyReportSubjects = ${case} == 17 ? 1 : 128
 *.sink.app[0].agent.forwardFragments = ${case} == 14
 *.sink.app[0].agent.refragmentPayloadBytes = ${case} == 14 ? 1B : 0B
 
-%extraargs: -r 0..19
+%extraargs: -r 0..21
 %contains: stdout
-Run statistics: total 20, successful 20
+Run statistics: total 22, successful 22
 %contains: case-0.sca
 scalar DeliveryReportFixture.sink.app[0].agent duplicates 1
 %contains: case-3.sca
@@ -372,3 +388,11 @@ scalar DeliveryReportFixture.sink.app[0].agent deletionReportsRefused 1
 scalar DeliveryReportFixture.sink.app[0].agent deletionReportsGenerated 0
 %contains: case-19.sca
 scalar DeliveryReportFixture.sink.app[0].agent deletionReportsGenerated 0
+%contains: case-20.sca
+scalar DeliveryReportFixture.sensor.app[0].agent receptionReportsReceived 1
+%contains: case-20.sca
+scalar DeliveryReportFixture.sensor.app[0].agent deliveryReportsReceived 1
+%contains: case-21.sca
+scalar DeliveryReportFixture.sensor.app[0].agent receptionReportsReceived 1
+%contains: case-21.sca
+scalar DeliveryReportFixture.sensor.app[0].agent deliveryReportsReceived 1

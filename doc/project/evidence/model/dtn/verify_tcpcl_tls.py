@@ -3,6 +3,7 @@
 """Run native TCPCLv4 TLS controls with temporary PKIX credentials."""
 
 import argparse
+import os
 import shlex
 import subprocess
 import tempfile
@@ -58,6 +59,7 @@ def run_case(work, fixture, mode, name, source="source", sink="sink", source_ca=
     ini = work / f"{name}.ini"
     overrides = [
         "[Config TlsControl]", f'output-scalar-file = "{scalar_path}"',
+        f"*.receiver.app[0].delivery.expected = {int(succeed)}",
         "record-eventlog = false", "**.vector-recording = false",
     ]
     for host, enabled, certificate, ca in (("sensor", active_tls, source, source_ca),
@@ -72,11 +74,11 @@ def run_case(work, fixture, mode, name, source="source", sink="sink", source_ca=
     if alternate_node:
         overrides.extend(('*.receiver.app[0].sourceEid = "dtn://other/"', '*.receiver.app[0].endpoint.role = "idle"'))
     ini.write_text("\n".join(overrides) + "\n", encoding="utf-8")
-    suffix = "_dbg" if mode == "debug" else ""
-    command = [f"opp_run{suffix}", "-u", "Cmdenv", "-n", f"{fixture}:{ROOT / 'src'}",
-               "-l", str(ROOT / "src" / "INET"), "-f", str(fixture / "omnetpp.ini"),
-               "-f", str(ini), "-c", "TlsControl", "-r", "1", "--cmdenv-express-mode=true"]
-    result = subprocess.run(command, cwd=work, text=True, capture_output=True)
+    command = [str(ROOT / "bin" / "ardora"), "-u", "Cmdenv", "-n", str(fixture), "-l", str(work / "probe" / "DeliveryProbe"),
+               "-f", str(fixture / "omnetpp.ini"), "-f", str(ini), "-c", "TlsControl", "-r", "1",
+               "--cmdenv-express-mode=true"]
+    result = subprocess.run(command, cwd=work, text=True, capture_output=True,
+                            env={**os.environ, "ARDORA_MODE": mode})
     if result.returncode:
         raise RuntimeError(f"{name} failed to run\n{result.stdout}\n{result.stderr}")
     scalars = read_scalars(scalar_path)
@@ -102,6 +104,14 @@ def main():
         work = Path(directory)
         subprocess.run(["opp_test", "gen", "-w", str(work), str(FIXTURE)], check=True)
         fixture = work / FIXTURE.stem
+        # Run 1 uses the registered consumer probe even on failed handshakes.
+        probe = work / "probe"
+        probe.mkdir()
+        (probe / "delivery.cc").write_text('#include "BundleDeliveryProbe.h"\n', encoding="utf-8")
+        subprocess.run(["opp_makemake", "--make-so", "-o", "DeliveryProbe", f"-I{FIXTURE.parent}",
+                        f"-I{ROOT / 'src'}", f"-I{os.environ['INET_ROOT']}/src", "-DINET_IMPORT"],
+                       cwd=probe, check=True)
+        subprocess.run(["make", f"MODE={args.mode}"], cwd=probe, check=True)
         create_ca("test-ca", work)
         create_ca("untrusted-ca", work)
         issue("source", "dtn://sensor/", work)

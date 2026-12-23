@@ -71,6 +71,8 @@ class BundleTcpCla : public ApplicationBase, public TcpSocket::ICallback
     size_t segmentMru = 0, transferMru = 0, peerSegmentMru = 0, peerTransferMru = 0;
     size_t maxOutboundTransfers = 0;
     simtime_t connectDelay, sessionTimeout;
+    int64_t retriesLeft = 0;
+    int retryDelaySeconds = 1;
     uint16_t keepaliveInterval = 0, negotiatedKeepalive = 0;
     std::vector<uint8_t> pending;
     Ptr<const BytesChunk> outgoing;
@@ -87,7 +89,7 @@ class BundleTcpCla : public ApplicationBase, public TcpSocket::ICallback
     std::vector<uint8_t> incoming;
     std::optional<uint64_t> incomingId, declaredLength;
     std::set<uint64_t> incomingIds;
-    bool discardTransfer = false;
+    std::optional<uint8_t> refusalReason;
     size_t started = 0, terminated = 0, received = 0, acknowledged = 0, rejected = 0, failed = 0, interrupted = 0;
     size_t sentSegments = 0, receivedSegments = 0;
     size_t sentKeepalives = 0, receivedKeepalives = 0, idleTimeouts = 0;
@@ -176,6 +178,7 @@ void BundleTcpCla::initialize(int stage)
         outboundLimit < 1 || outboundLimit > static_cast<int64_t>(MAX_SESSION_TRANSFERS) ||
         localLimit < 1 || localLimit > BundleEncoding::MAX_BUNDLE_BYTES ||
         segmentLimit < 1 || segmentLimit > localLimit || readLimit < 1 || readLimit > BundleEncoding::MAX_BUNDLE_BYTES ||
+        par("maxConnectRetries").intValue() < 0 ||
         connectDelay < SIMTIME_ZERO || sessionTimeout <= SIMTIME_ZERO || (active && !*par("peerAddress").stringValue()))
         throw cRuntimeError("Invalid bundle TCP convergence configuration");
     nodeId = *own;
@@ -210,6 +213,8 @@ void BundleTcpCla::handleStartOperation(LifecycleOperation *)
         throw cRuntimeError("TCPCL TLS requires the BundleTcpclTls feature");
 #endif
     }
+    retriesLeft = par("maxConnectRetries").intValue();
+    retryDelaySeconds = 1;
     socket = std::make_unique<TcpSocket>();
     socket->setOutputGate(gate("socketOut"));
     socket->setCallback(this);
@@ -229,8 +234,14 @@ void BundleTcpCla::handleMessageWhenUp(cMessage *msg)
         scheduleAfter(sessionTimeout, timeoutTimer);
         socket->connect(L3AddressResolver().resolve(par("peerAddress").stringValue()), port);
     }
-    else if (msg == timeoutTimer)
-        fail();
+    else if (msg == timeoutTimer) {
+        // The active timer also covers connect(). Only an established
+        // connection can close with FIN on a missing contact (RFC 9174 §4.1).
+        if (phase == Phase::CONTACT && activeSessionInstance)
+            closeSession(false);
+        else
+            fail();
+    }
     else if (msg == keepaliveTimer) {
         ++sentKeepalives;
         sendBytes({KEEPALIVE});
@@ -488,8 +499,9 @@ void BundleTcpCla::refuse(uint64_t id, uint8_t reason)
     std::vector<uint8_t> bytes{REFUSE, reason};
     appendUnsigned(bytes, id, 8);
     sendBytes(bytes);
-    ++rejected;
-    discardTransfer = true;
+    if (!refusalReason)
+        ++rejected; // Count transfers, not the number of refusal messages.
+    refusalReason = reason;
 }
 
 void BundleTcpCla::receiveSegment(const std::vector<uint8_t>& bytes)
@@ -498,7 +510,7 @@ void BundleTcpCla::receiveSegment(const std::vector<uint8_t>& bytes)
     const auto id = getUnsigned(bytes, 2, 8);
     size_t lengthOffset = 10;
     if (flags & START) {
-        if ((incomingId && !discardTransfer) || incomingIds.count(id)) {
+        if ((incomingId && !refusalReason) || incomingIds.count(id)) {
             fail();
             return;
         }
@@ -510,7 +522,7 @@ void BundleTcpCla::receiveSegment(const std::vector<uint8_t>& bytes)
         incomingIds.insert(id);
         incomingId = id;
         declaredLength.reset();
-        discardTransfer = false;
+        refusalReason.reset();
         lengthOffset = 14 + getUnsigned(bytes, 10, 4);
         const auto reason = parseExtensions(bytes, 14, lengthOffset, true);
         if (reason)
@@ -520,13 +532,18 @@ void BundleTcpCla::receiveSegment(const std::vector<uint8_t>& bytes)
         fail();
         return;
     }
+    else if (refusalReason) {
+        // Additional segments may already be in flight when we refuse
+        // the transfer. Each needs its own XFER_REFUSE (§5.2.4).
+        refuse(id, *refusalReason);
+    }
     const auto count = bytes.size() - lengthOffset - 8;
-    if (!discardTransfer && count > transferMru - incoming.size())
+    if (!refusalReason && count > transferMru - incoming.size())
         refuse(id, NO_RESOURCES);
-    if (!discardTransfer && declaredLength && (incoming.size() + count > *declaredLength ||
+    if (!refusalReason && declaredLength && (incoming.size() + count > *declaredLength ||
         ((flags & END) && incoming.size() + count != *declaredLength)))
         refuse(id, NOT_ACCEPTABLE);
-    if (!discardTransfer) {
+    if (!refusalReason) {
         incoming.insert(incoming.end(), bytes.begin() + lengthOffset + 8, bytes.end());
         const auto total = incoming.size();
         if (flags & END) {
@@ -537,7 +554,7 @@ void BundleTcpCla::receiveSegment(const std::vector<uint8_t>& bytes)
                 refuse(id, admitted == BundleStore::Admission::DUPLICATE ? COMPLETED :
                        admitted == BundleStore::Admission::FULL ? NO_RESOURCES : NOT_ACCEPTABLE);
         }
-        if (!discardTransfer) {
+        if (!refusalReason) {
             std::vector<uint8_t> ack{ACK, flags};
             appendUnsigned(ack, id, 8);
             appendUnsigned(ack, total, 8);
@@ -564,7 +581,7 @@ void BundleTcpCla::receiveMessage(const std::vector<uint8_t>& bytes)
         }
         else
             sendBytes({TERM, REPLY, bytes[2]});
-        closeSession(bytes[2] == 0 && !sessionInterrupted && !outgoing && (!incomingId || discardTransfer));
+        closeSession(bytes[2] == 0 && !sessionInterrupted && !outgoing && (!incomingId || refusalReason));
     }
     else if (phase == Phase::ENDING) {
         if (bytes[0] == REJECT)
@@ -673,6 +690,18 @@ void BundleTcpCla::closeSession(bool success)
 
 void BundleTcpCla::fail()
 {
+    // An unsuccessful TCP open has no TCPCL session or TLS handshake
+    // to discard. Do not retry contact, authentication or transfer failures.
+    if (active && phase == Phase::CONTACT && !activeSessionInstance && retriesLeft > 0) {
+        cancelEvent(timeoutTimer);
+        socket->abort();
+        socket->renewSocket();
+        phase = Phase::CLOSED;
+        --retriesLeft;
+        scheduleAfter(SimTime(retryDelaySeconds), openTimer);
+        retryDelaySeconds = std::min(retryDelaySeconds * 2, 60);
+        return;
+    }
     ++failed;
     phase = Phase::CLOSED;
     cancelEvent(timeoutTimer);
@@ -692,7 +721,7 @@ void BundleTcpCla::clearTransfer()
     incomingId.reset();
     incomingIds.clear();
     declaredLength.reset();
-    discardTransfer = false;
+    refusalReason.reset();
     outgoing.reset();
     outgoingIdentity.reset();
     outgoingExpiry.reset();

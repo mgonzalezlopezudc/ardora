@@ -1,6 +1,30 @@
 # DTN research model coverage
 
-> **Kind:** measurement · **Status:** snapshot 2026-12-11 · **Seal:** none · **Owns:** — · **Stands on:** [BPv7 wire profile](../../protocol/bpv7/standards.md)
+> **Kind:** ledger · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [BPv7 wire profile](../../protocol/bpv7/standards.md)
+
+## Standalone fixture map
+
+Follow the [features](../../protocol/bpv7/features.md) to their source statements and the [checks](../../protocol/bpv7/checks.md) to the expected observations. The rows identify selected cases by zero-based run number. Each is a source review with no new execution verdict. An open row needs further evidence.
+
+| Feature | Check | Fixture | Runs | Evidence boundary |
+| --- | --- | --- | --- | --- |
+| BP-F-WIRE | BP-C-WIRE | [BundleFormat](../../../../../tests/protocol/dtn/BundleFormat.test) | 0–1 | Wire rejection and byte preservation. |
+| BP-F-WIRE | BP-C-WIRE | [BundleEncoding_1](../../../../../tests/unit/BundleEncoding_1.test) | 0 | Primary field order, fragment extents, checksums and decoder dispositions. |
+| BP-F-WIRE | BP-C-WIRE | [BundleFormat](../../../../../tests/protocol/dtn/BundleFormat.test) | 21–26 | Private block handling, primary preservation and block numbering through relay edits. |
+| BP-F-IPN | BP-C-IPN | [BundleFormat](../../../../../tests/protocol/dtn/BundleFormat.test) | 4 | Equivalent endpoint encodings. |
+| BP-F-FORWARD | BP-C-FORWARD | [BundleFormat](../../../../../tests/protocol/dtn/BundleFormat.test) | 5–10 | Age, hop limits and encoded size. Lifetime equality remains separate. |
+| BP-F-FRAGMENTS | BP-C-FRAGMENTS | [BundleReassembly](../../../../../tests/protocol/dtn/BundleReassembly.test) | 0–13 | Isolated conflicts, refusals, CRC failures and byte-exact recovery. |
+| BP-F-REPORT | BP-C-REPORT | [BundleEncoding_1](../../../../../tests/unit/BundleEncoding_1.test) | 0 | Status item combinations, optional timestamps and malformed inputs. |
+| BP-F-REPORT | BP-C-REPORT | [BundleDeliveryReport](../../../../../tests/protocol/dtn/BundleDeliveryReport.test) | 0–21 | Local and UDP reports, including paired reception and delivery requests with and without timestamps. |
+| BP-F-REPORT | BP-C-REPORT | [BundleReportDefaults](../../../../../tests/protocol/dtn/BundleReportDefaults.test) | 0–1 | UDP report requests with default and enabled policies. |
+| BP-F-REPORT | BP-C-REPORT | [BundleTcpReconnect](../../../../../tests/protocol/dtn/BundleTcpReconnect.test) | 0–6 | Forwarding report after a TCPCL ACK, suppressed under defaults or on connection refusal. |
+| BP-F-REGISTRY | BP-C-REGISTRY | Open | — | No registry-specific verdict assigned. |
+| BP-F-TCP | BP-C-TCP | [Tcpclv4Stream](../../../../../tests/protocol/dtn/Tcpclv4Stream.test) | 0–1 | Fixed vectors and TCP read modes. |
+| BP-F-TCP | BP-C-TCP | [BundleTcpSession](../../../../../tests/protocol/dtn/BundleTcpSession.test) | 0–32 | Contacts, negotiation, segmentation, refusals before and after the first segment completes and FIN on missing headers in both roles. |
+| BP-F-TCP | BP-C-TCP | [BundleTcpReconnect](../../../../../tests/protocol/dtn/BundleTcpReconnect.test) | 0–6 | Default single attempt, bounded retries, capped backoff and recovery. |
+| BP-F-BPSEC | BP-C-BPSEC | Open | — | [Context qualification](../../protocol/bpv7/bpsec-context-qualification.md) covers external vectors. Agent integration remains open. |
+
+## INET snapshot of 2026-12-11
 
 At implementation parent `1c42ceef0f`, the U9-C1 codec passed the native `BundleEncoding_1.test` using OMNeT++ `opp_test` in an isolated work directory and a shared test library compiled with the new codec and the existing INET release library. The test covers serialization, parse dispositions, raw flags and ADU offsets. The BPA, store, convergence layer and peer delivery have separate verification requirements.
 

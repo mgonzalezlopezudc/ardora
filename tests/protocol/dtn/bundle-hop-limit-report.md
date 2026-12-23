@@ -46,6 +46,10 @@ fields, including `reasonCode=9` and `lifetimeExpired=false`.
 | 9 | An over-limit bundle targets the relay's local service. | One reason 9 report and no delivery. |
 | 10 | The over-limit subject's lifetime expired before its arrival. | Refusal without a reason 9 report. |
 | 11 | Remote over-limit input reaches a relay with Hop Count forwarding disabled. | Refusal without a deletion report. |
+| 12 | A private type 192 block requests both deletion and removal. The primary block requests a deletion report. | No forward transfer. Check the complete report on the reverse contact and reason 11 in the source indication. |
+
+Case 12 exercises [RFC 9171 §5.6 step 4](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.6).
+The following historical comparison covers cases 0–11.
 
 All 12 cases passed with the updated debug and release libraries.
 For the matched parent comparison, the fixture was compiled with the

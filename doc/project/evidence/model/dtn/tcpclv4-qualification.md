@@ -158,7 +158,12 @@ The optional fragment profile carries one pre-existing BPv7 fragment
 per TCPCL transfer and shares the agent's admission outcomes with UDP.
 The final acknowledgment follows fragment admission.
 [Fragment evidence](../../protocol/bpv7/fragment-reassembly.md#tcp-convergence-layer).
-Automatic reconnection, general contact routing, and
+An active endpoint can retry a refused TCP open by setting
+`maxConnectRetries` above its default of zero. It waits one second after
+the first failure and doubles the delay up to 60 seconds. This policy
+ends on TCP establishment. Authentication failure or a dropped session
+does not start a new connection. See the [refusal and recovery checks](../../../../../tests/protocol/dtn/bundle-report-defaults.md).
+General contact routing and
 bidirectional transfer scheduling remain outside the verified profile.
 [RFC 9174 §§4.7, 5.1.1 and 5.2.1](https://www.rfc-editor.org/rfc/rfc9174.html#section-5).
 
@@ -189,6 +194,15 @@ other cases rejected a wrong server NODE-ID, wrong client NODE-ID,
 untrusted issuer, unsuitable EKU, either direction of TLS downgrade,
 and a SESS_INIT node that differed from the authenticated peer.
 
+Run the controls from the ARDORA checkout with matching libraries.
+
+```sh
+for mode in debug release; do
+    .agents/skills/ardora-simulation/scripts/with-ardora python3 \
+        doc/project/evidence/model/dtn/verify_tcpcl_tls.py --mode "$mode" || exit 1
+done
+```
+
 ### Independent TCPCLv4 wire peer
 
 The [external peer driver](verify_tcpcl_tls_peer.py) uses Python's TLS
@@ -199,12 +213,14 @@ The bridge does not interpret contact headers, TLS records, or bundles.
 The Python peer validates the CA chain during the handshake and reads the
 certificate's BundleEID SAN independently from the TCPCL node ID.
 
-The six cases passed in debug and release. In each role INET transfers one
+Eight cases passed in debug and release. In each role INET transfers one
 bundle over mutual TLS 1.3, verifies cumulative acknowledgments for three segments,
 and exchanges SESS_TERM and TLS closure alerts. Each role rejects a
 certificate from the trusted CA for a different BP node, and separately
 terminates with Contact Failure when a peer with a valid certificate
-advertises a different SESS_INIT node. The driver checks the production
+advertises a different SESS_INIT node. When the peer declines TLS, the
+driver checks that the first message after contact is SESS_TERM with
+Contact Failure (hex `05 00 04`) in both roles. The driver checks the production
 session counters and the actual bytes delivered to the native consumer.
 [RFC 9174 §§4.4.3–4.4.4 and 6.1](https://www.rfc-editor.org/rfc/rfc9174.html#section-4.4.3).
 
@@ -214,8 +230,8 @@ It generates temporary test credentials and builds the loopback fixture
 for the selected build mode.
 
 ```sh
-python3 doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py --mode debug
-python3 doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py --mode release
+.agents/skills/ardora-simulation/scripts/with-ardora uv run --with cryptography python3 doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py --mode debug
+.agents/skills/ardora-simulation/scripts/with-ardora uv run --with cryptography python3 doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py --mode release
 ```
 
 ### Native cleartext interoperability with HDTN

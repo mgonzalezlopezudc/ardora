@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Run all three isolated RFC 9174 cases even when an earlier case fails.
+set -eu
+cd "$(dirname "$0")"
+probe=$(mktemp TcpclProbeXXXXXXXX.test)
+trap 'rm -f -- "$probe"' EXIT
+result=0
+for scenario in 27 28 29; do
+    echo "BundleTcpSession case $scenario"
+    sed -e "s/namespace BundleTcpSession/namespace ${probe%.test}/g" \
+        -e '/^%extraargs:/,$d' BundleTcpSession.test > "$probe"
+    cat >> "$probe" <<END
+%extraargs: -r $scenario
+%contains: stdout
+Passed RFC 9174 case $scenario
+END
+    ../../run-test "$probe" || result=1
+done
+exit "$result"

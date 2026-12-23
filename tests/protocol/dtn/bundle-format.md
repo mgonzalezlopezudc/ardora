@@ -4,7 +4,7 @@ A raw UDP peer injects independent vectors into the deployed relay CLA. The rela
 
 | Case | Expected result |
 |---|---|
-| 0 | The exact golden vector delivers. The BPA rejects five controls covering corrupted CRC, zero creation without age, a missing primary CRC and BIB, an indefinite payload string and a bundle carrying an unsupported extension. |
+| 0 | The exact golden vector delivers. The BPA rejects five controls covering corrupted CRC, zero creation without age, a missing primary CRC and BIB, an indefinite payload string and a bundle whose unsupported extension requests deletion. |
 | 1 | The 64 B vector arrives from the raw peer after its 0.2 s submission. The relay submits the exact same bytes at 0.7 s, including the unassigned bundle and payload flag bits. |
 | 2 | The first copy arrives from an unconfigured source port. The CLA refuses it, then passes the authorized copy and the sink delivers once. |
 | 3 | A well-formed 65 B bundle exceeds the receiving CLA's 64 B limit. The following 64 B vector fits and delivers. |
@@ -17,6 +17,37 @@ A raw UDP peer injects independent vectors into the deployed relay CLA. The rela
 | 10 | The 74 B input fits. The CBOR Hop Count grows by one byte and the UDP convergence layer refuses the resulting 75 B copy. |
 
 The test exercises the restricted wire profile over the real UDP, IPv4 and PPP paths. The selected encodings, registry scope, independent vectors and deferred BP requirements are recorded in the protocol evidence. [BPv7 format mapping](../../../doc/project/evidence/protocol/bpv7/standards.md).
+
+## Unsupported extension at a relay
+
+Cases 21–24 use a private type 192 block in an ordinary whole data bundle.
+The peer supplies independently calculated CRCs. The relay sees one input
+in every case. The test compares complete outgoing bytes and records the
+relay's `deletedUnsupportedBlock` count.
+
+| Case | Processing flags | Expected result |
+|---|---|---|
+| 21 | Neither | Forward the original bundle byte for byte. |
+| 22 | Remove | Forward the bundle with just the private block removed. |
+| 23 | Delete | Count one deletion and send nothing. |
+| 24 | Delete and remove | Delete takes precedence. Count one deletion and send nothing. |
+
+Cases 25 and 26 force the relay to edit the extension list. The incoming
+private blocks have numbers 5, 2 and 3. The relay discards block 2 and
+uses its number for Previous Node. The outgoing order is Previous Node 2,
+private blocks 5 and 3, then payload 1. Reusing the lowest available
+number is a profile choice. RFC 9171 §§4.1 and 4.3.1 require unique
+numbers and an immutable primary block.
+
+Case 26 adds unassigned bit 7 to blocks 5 and 2. Under §4.2.4 the
+relay must ignore it when deciding how to process each block. Block 5
+retains that bit on the wire and the discard flag still removes block 2.
+The probe compares the entire relay input and output and requires one
+delivery at the sink.
+
+[Report case 12](bundle-hop-limit-report.md) independently checks the reason
+on the return path. The unit fixture checks that a corrupt block or payload
+prevents removal and that multiple removals preserve intervening blocks.
 
 ## IPN endpoint control
 

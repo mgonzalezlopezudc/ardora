@@ -2,6 +2,7 @@
 Check the restricted BPv7 wire encoding, CRC coverage and rejection dispositions.
 
 %includes:
+#include <algorithm>
 #include <limits>
 #include <stdexcept>
 #include "ardora/applications/dtn/BundleEncoding.h"
@@ -26,18 +27,40 @@ const auto indefinitePayload = fromHex("9f8907040282016a2f2f73696e6b2f6170708201
 const auto validIndefiniteBlock = fromHex("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee5429f0101000241aa44e988179fffff");
 const auto missingAge = fromHex("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008200001907d044827c09e1860101000241aa446c831d64ff");
 const std::string checkValue = "123456789";
-ASSERT(crc32c(reinterpret_cast<const uint8_t *>(checkValue.data()), checkValue.size()) == 0xe3069283);
+if (crc32c(reinterpret_cast<const uint8_t *>(checkValue.data()), checkValue.size()) != 0xe3069283)
+    throw cRuntimeError("Wrong CRC32C check value");
 
 const BundlePrimaryBlock primary{"dtn://sink/app", "dtn://sensor/", 1000, 0, 2000};
 const auto wire = BundleEncoding::encode(primary, {0xaa});
-ASSERT(wire == golden);
-ASSERT(BundleEncoding::getEncodedSize(primary, 1) == golden.size());
+if (wire != golden || BundleEncoding::getEncodedSize(primary, 1) != golden.size())
+    throw cRuntimeError("Encoded bundle or predicted size differs from the reference");
 const auto decoded = BundleEncoding::decode(golden, 1000);
-ASSERT(decoded.status == BundleDecodeStatus::ACCEPTED);
-ASSERT(decoded.primary.source == primary.source && decoded.primary.destination == primary.destination);
-ASSERT(decoded.primary.creationMs == 1000 && decoded.primary.sequence == 0 && decoded.primary.lifetimeMs == 2000);
-ASSERT(decoded.payloadLength == 1 && golden.at(decoded.payloadOffset) == 0xaa);
+if (decoded.status != BundleDecodeStatus::ACCEPTED || decoded.primary.source != primary.source ||
+    decoded.primary.destination != primary.destination || decoded.primary.creationMs != 1000 ||
+    decoded.primary.sequence != 0 || decoded.primary.lifetimeMs != 2000 || decoded.primaryEnd != 46 ||
+    decoded.payloadLength != 1 || golden.at(decoded.payloadOffset) != 0xaa)
+    throw cRuntimeError("Reference bundle did not decode to the expected endpoints, timestamps and payload");
 const auto previousNodeBytes = fromHex("860605000245820282170044a5b33c5b");
+// CRC checks precede RFC 9171 §5.6 step 4, even when the block would be discarded.
+const auto discard = fromHex("8618c002100241ab4479623127");
+const auto retain = fromHex("8618c103000241cd44b2c7f44e");
+const auto removeLast = fromHex("8618c204100241ef445eb130f4");
+auto mixed = golden;
+for (const auto& block : {removeLast, retain, discard})
+    mixed.insert(mixed.begin() + decoded.primaryEnd, block.begin(), block.end());
+for (size_t offset : {decoded.primaryEnd + discard.size() - 1, mixed.size() - 2}) {
+    auto damaged = mixed;
+    damaged[offset] ^= 1;
+    auto original = damaged;
+    if (BundleEncoding::decodeReceived(damaged, 1000).status != BundleDecodeStatus::BAD_CRC || damaged != original)
+        throw cRuntimeError("Discard preceded CRC validation");
+}
+auto retained = golden;
+retained.insert(retained.begin() + decoded.primaryEnd, retain.begin(), retain.end());
+auto normalized = BundleEncoding::decodeReceived(mixed, 1000);
+if (normalized.status != BundleDecodeStatus::ACCEPTED || mixed != retained ||
+    normalized.firstUnusedBlockNumber != 2 || mixed.at(normalized.payloadOffset) != 0xaa)
+    throw cRuntimeError("Extension removal changed retained bytes or invalidated offsets");
 auto withPreviousNode = golden;
 withPreviousNode.insert(withPreviousNode.begin() + decoded.primaryEnd, previousNodeBytes.begin(), previousNodeBytes.end());
 const auto decodedPreviousNode = BundleEncoding::decode(withPreviousNode, 1000);
@@ -68,13 +91,17 @@ mixedCrc.insert(mixedCrc.end(), crc16Wire.begin() + crc16Decoded.primaryEnd, crc
 if (BundleEncoding::decode(mixedCrc, 1000).status != BundleDecodeStatus::ACCEPTED)
     throw cRuntimeError("BPv7 did not accept different valid CRC types on primary and payload");
 const auto ignored = BundleEncoding::decode(ignoredFlags, 1000);
-ASSERT(ignored.status == BundleDecodeStatus::ACCEPTED);
-ASSERT(ignored.rawPrimaryFlags == 0x200004 && ignored.rawPayloadFlags == 0x80);
-ASSERT(ignored.payloadLength == 1 && ignoredFlags.at(ignored.payloadOffset) == 0xaa);
-ASSERT(BundleEncoding::decode(unsupportedFlags, 1000).status == BundleDecodeStatus::UNSUPPORTED);
-ASSERT(BundleEncoding::decode(prohibitedFlags, 1000).status == BundleDecodeStatus::MALFORMED);
-ASSERT(BundleEncoding::decode(missingBib, 1000).status == BundleDecodeStatus::MALFORMED);
-ASSERT(BundleEncoding::decode(missingAge, 1000).status == BundleDecodeStatus::MALFORMED);
+if (ignored.status != BundleDecodeStatus::ACCEPTED || ignored.rawPrimaryFlags != 0x200004 ||
+    ignored.rawPayloadFlags != 0x80 || ignored.payloadLength != 1 || ignoredFlags.at(ignored.payloadOffset) != 0xaa)
+    throw cRuntimeError("Unknown flags changed the decoded bundle");
+const auto expectStatus = [](const char *label, BundleDecodeStatus actual, BundleDecodeStatus expected) {
+    if (actual != expected)
+        throw cRuntimeError("%s returned status %d, expected %d", label, int(actual), int(expected));
+};
+expectStatus("Unsupported flags", BundleEncoding::decode(unsupportedFlags, 1000).status, BundleDecodeStatus::UNSUPPORTED);
+expectStatus("Administrative report request", BundleEncoding::decode(prohibitedFlags, 1000).status, BundleDecodeStatus::MALFORMED);
+expectStatus("Missing primary CRC and BIB", BundleEncoding::decode(missingBib, 1000).status, BundleDecodeStatus::MALFORMED);
+expectStatus("Zero creation time without age", BundleEncoding::decode(missingAge, 1000).status, BundleDecodeStatus::MALFORMED);
 const auto ageBlock = fromHex("86070200024100446bf35568");
 auto withAge = missingAge;
 withAge.insert(withAge.end() - 13, ageBlock.begin(), ageBlock.end());
@@ -122,32 +149,44 @@ for (const bool hopFirst : {true, false}) {
         BundleEncoding::advanceForwardingExtensions(expected, atLimit.ageBlock, 0, atLimit.hopCountBlock))
         throw cRuntimeError("Hop Count and Age rewriting must honor the block order, CRC and hop limit");
 }
-ASSERT(BundleEncoding::decode(indefinitePayload, 1000).status == BundleDecodeStatus::MALFORMED);
-ASSERT(BundleEncoding::decode(validIndefiniteBlock, 1000).status == BundleDecodeStatus::UNSUPPORTED);
+expectStatus("Indefinite payload bytes", BundleEncoding::decode(indefinitePayload, 1000).status, BundleDecodeStatus::MALFORMED);
+expectStatus("Valid indefinite block array", BundleEncoding::decode(validIndefiniteBlock, 1000).status, BundleDecodeStatus::UNSUPPORTED);
 
 auto malformed = golden;
-malformed[decoded.payloadOffset] ^= 0x01;
-ASSERT(BundleEncoding::decode(malformed, 1000).status == BundleDecodeStatus::BAD_CRC);
+malformed.at(decoded.payloadOffset) ^= 0x01;
+expectStatus("Damaged payload", BundleEncoding::decode(malformed, 1000).status, BundleDecodeStatus::BAD_CRC);
+// This profile rejects a definite outer array. RFC 9171 §4.1 also permits normalization.
 malformed = golden;
 malformed[0] = 0x82;
-ASSERT(BundleEncoding::decode(malformed, 1000).status == BundleDecodeStatus::MALFORMED);
+malformed.pop_back();
+expectStatus("Definite outer array", BundleEncoding::decode(malformed, 1000).status, BundleDecodeStatus::MALFORMED);
+// Encode version 7 as 18 07. The independent CRC32C covers the longer primary with four zero CRC bytes.
 malformed = golden;
-malformed[2] = 0x18;
-malformed.insert(malformed.begin() + 3, 7);
-ASSERT(BundleEncoding::decode(malformed, 1000).status == BundleDecodeStatus::MALFORMED);
+malformed.insert(malformed.begin() + 2, 0x18);
+const auto primaryEnd = decoded.primaryEnd + 1;
+const uint32_t nonpreferredCrc = 0x359b5deb;
+std::fill(malformed.begin() + primaryEnd - 4, malformed.begin() + primaryEnd, 0);
+if (crc32c(malformed.data() + 1, primaryEnd - 1) != nonpreferredCrc)
+    throw cRuntimeError("Invalid reference CRC for nonpreferred version encoding");
+for (size_t i = 0; i < 4; ++i)
+    malformed[primaryEnd - 4 + i] = nonpreferredCrc >> (24 - 8 * i);
+expectStatus("Nonpreferred version encoding", BundleEncoding::decode(malformed, 1000).status, BundleDecodeStatus::MALFORMED);
 malformed = golden;
 malformed.push_back(0);
-ASSERT(BundleEncoding::decode(malformed, 1000).status == BundleDecodeStatus::MALFORMED);
+expectStatus("Trailing byte", BundleEncoding::decode(malformed, 1000).status, BundleDecodeStatus::MALFORMED);
 malformed = golden;
 malformed.insert(malformed.end() - 1, golden.end() - 13, golden.end() - 1);
-ASSERT(BundleEncoding::decode(malformed, 1000).status == BundleDecodeStatus::MALFORMED);
-for (size_t i = 0; i < golden.size(); ++i)
-    ASSERT(BundleEncoding::decode({golden.begin(), golden.begin() + i}, 1000).status == BundleDecodeStatus::MALFORMED);
-ASSERT(BundleEncoding::decode(golden, 1000, 58).status == BundleDecodeStatus::OVERSIZE);
-ASSERT(BundleEncoding::decode(golden, 1000, 59).status == BundleDecodeStatus::ACCEPTED);
-ASSERT(BundleEncoding::decode(golden, 999).status == BundleDecodeStatus::INVALID_TIME);
-ASSERT(BundleEncoding::decode(golden, 3000).status == BundleDecodeStatus::ACCEPTED);
-ASSERT(BundleEncoding::decode(golden, 3001).status == BundleDecodeStatus::EXPIRED);
+expectStatus("Duplicate payload", BundleEncoding::decode(malformed, 1000).status, BundleDecodeStatus::MALFORMED);
+for (size_t i = 0; i < golden.size(); ++i) {
+    const auto truncated = BundleEncoding::decode({golden.begin(), golden.begin() + i}, 1000);
+    if (truncated.status != BundleDecodeStatus::MALFORMED)
+        throw cRuntimeError("Unexpected status %d for %zu-byte prefix", int(truncated.status), i);
+}
+expectStatus("One byte over limit", BundleEncoding::decode(golden, 1000, 58).status, BundleDecodeStatus::OVERSIZE);
+expectStatus("Exact size limit", BundleEncoding::decode(golden, 1000, 59).status, BundleDecodeStatus::ACCEPTED);
+expectStatus("Before creation", BundleEncoding::decode(golden, 999).status, BundleDecodeStatus::INVALID_TIME);
+expectStatus("At lifetime", BundleEncoding::decode(golden, 3000).status, BundleDecodeStatus::ACCEPTED);
+expectStatus("After lifetime", BundleEncoding::decode(golden, 3001).status, BundleDecodeStatus::EXPIRED);
 
 auto later = primary;
 later.creationMs = 0x100000000ULL;
@@ -155,15 +194,17 @@ later.lifetimeMs = 0;
 later.sequence = std::numeric_limits<uint64_t>::max();
 for (const size_t length : {0, 23, 24, 255, 256}) {
     const auto bytes = BundleEncoding::encode(later, std::vector<uint8_t>(length, 0xba));
-    ASSERT(BundleEncoding::getEncodedSize(later, length) == bytes.size());
     const auto roundtrip = BundleEncoding::decode(bytes, later.creationMs);
-    ASSERT(roundtrip.status == BundleDecodeStatus::ACCEPTED);
-    ASSERT(roundtrip.primary.creationMs == later.creationMs && roundtrip.primary.sequence == later.sequence && roundtrip.payloadLength == length);
+    if (BundleEncoding::getEncodedSize(later, length) != bytes.size() || roundtrip.status != BundleDecodeStatus::ACCEPTED ||
+        roundtrip.primary.creationMs != later.creationMs || roundtrip.primary.sequence != later.sequence || roundtrip.payloadLength != length)
+        throw cRuntimeError("Incorrect size or round trip for %zu payload bytes", length);
 }
 const auto maximumPayload = BundleEncoding::MAX_BUNDLE_BYTES - BundleEncoding::getEncodedSize(primary, 256) + 256;
-ASSERT(BundleEncoding::getEncodedSize(primary, maximumPayload) == BundleEncoding::MAX_BUNDLE_BYTES);
 const auto maximumWire = BundleEncoding::encode(primary, std::vector<uint8_t>(maximumPayload));
-ASSERT(BundleEncoding::decode(maximumWire, 1000).payloadLength == maximumPayload);
+const auto maximumDecoded = BundleEncoding::decode(maximumWire, 1000);
+if (maximumWire.size() != BundleEncoding::MAX_BUNDLE_BYTES || BundleEncoding::getEncodedSize(primary, maximumPayload) != maximumWire.size() ||
+    maximumDecoded.status != BundleDecodeStatus::ACCEPTED || maximumDecoded.payloadLength != maximumPayload)
+    throw cRuntimeError("Maximum-size bundle did not round trip");
 bool overLimit = false;
 try {
     BundleEncoding::getEncodedSize(primary, maximumPayload + 1);
@@ -171,7 +212,8 @@ try {
 catch (const std::length_error&) {
     overLimit = true;
 }
-ASSERT(overLimit);
+if (!overLimit)
+    throw cRuntimeError("Accepted payload exceeding the maximum by one byte");
 later.lifetimeMs = std::numeric_limits<uint64_t>::max() - later.creationMs;
 bool invalid = false;
 try {
@@ -180,7 +222,8 @@ try {
 catch (const std::invalid_argument&) {
     invalid = true;
 }
-ASSERT(invalid);
+if (!invalid)
+    throw cRuntimeError("Accepted unrepresentable expiration time");
 const auto ipnDefault = fromHex("9f89070402820282182a07820282182b00820100821903e8001907d044e1b41ab2860101000241aa446c831d64ff");
 const auto ipnTriple = fromHex("9f890704028202831a000ee868186401820282182b00820100821903e8001907d044b3ce8f42860101000241aa446c831d64ff");
 const auto ipnPacked = fromHex("9f890704028202821b000ee868000000640182028300182b008202820000821903e8001907d0447ec71ccc860101000241aa446c831d64ff");
@@ -208,7 +251,6 @@ if (BundleEncoding::decode(ipnLocal, 1000).status != BundleDecodeStatus::MALFORM
     BundleEncoding::isSupportedDestination("ipn:0.0.7") ||
     BundleEncoding::isSupportedDestination("ipn:42.18446744073709551616"))
     throw cRuntimeError("IPN accepted an unsupported or malformed endpoint");
-EV << "Bundle codec checks passed\n";
 
 const auto forwardingPayload = fromHex("8201848481f482f519100581f481f4008201692f2f73656e736f722f821907d000");
 const BundleStatusReport forwarding{"dtn://sensor/", 2000, 0, 4101, BundleStatusAssertion::FORWARDING};
@@ -240,10 +282,14 @@ if (decodedNoTimelyContact.status != BundleDecodeStatus::ACCEPTED || !decodedNoT
     decodedNoTimelyContact.statusReport->reason != BundleStatusReason::NO_TIMELY_CONTACT ||
     decodedNoTimelyContact.statusReport->statusTimeMs != 4101)
     throw cRuntimeError("No-timely-contact deletion reason did not round-trip");
+auto unsupportedBlock = hopDeletion;
+unsupportedBlock.reason = BundleStatusReason::BLOCK_UNSUPPORTED;
+const auto unsupportedBlockPayload = fromHex("8201848481f481f481f482f51910050b8201692f2f73656e736f722f821907d000");
 auto paredDeletion = hopDeletion;
 paredDeletion.reason = BundleStatusReason::TRAFFIC_PARED;
 const auto paredDeletionPayload = fromHex("8201848481f481f481f482f51910050a8201692f2f73656e736f722f821907d000");
-for (const auto& [report, payload] : {std::pair{paredDeletion, paredDeletionPayload},
+for (const auto& [report, payload] : {std::pair{unsupportedBlock, unsupportedBlockPayload},
+                                     std::pair{paredDeletion, paredDeletionPayload},
                                      std::pair{hopDeletion, hopDeletionPayload},
                                      std::pair{untimedHopDeletion, untimedHopDeletionPayload}}) {
     if (BundleEncoding::encodeStatusReport(report) != payload)
@@ -301,14 +347,14 @@ invalidReason(invalidFragmentReason);
 auto invalidDeletionReason = hopDeletion;
 invalidDeletionReason.reason = BundleStatusReason::NO_ADDITIONAL_INFORMATION;
 invalidReason(invalidDeletionReason);
-invalidDeletionReason.reason = static_cast<BundleStatusReason>(11);
+invalidDeletionReason.reason = static_cast<BundleStatusReason>(17);
 invalidReason(invalidDeletionReason);
 auto forwardingWithHopReason = forwardingPayload;
 forwardingWithHopReason[15] = 9;
 auto fragmentWithHopReason = fragmentDeletionPayload;
 fragmentWithHopReason[15] = 9;
 auto unknownDeletionReason = hopDeletionPayload;
-unknownDeletionReason[15] = 11;
+unknownDeletionReason[15] = 17;
 auto deletionWithoutReason = hopDeletionPayload;
 deletionWithoutReason[15] = 0;
 auto forwardingWithLifetimeReason = forwardingPayload;
@@ -327,6 +373,273 @@ extraField.push_back(1);
 for (const auto& payload : {missingLength, zeroLength, extraField})
     if (BundleEncoding::decode(BundleEncoding::encode(reportPrimary, payload), 4101).status != BundleDecodeStatus::MALFORMED)
         throw cRuntimeError("Malformed fragment report was accepted");
+
+// RFC 9171 §4.1. Change only the number and its CRC. Types 192 and 193
+// are distinct, so a repeated type cannot explain a duplicate-number failure.
+const auto checkedBlock = [](std::vector<uint8_t> bytes) {
+    bytes.insert(bytes.end(), {0x44, 0, 0, 0, 0});
+    const auto crc = crc32c(bytes.data(), bytes.size());
+    for (size_t i = 0; i < 4; ++i)
+        bytes[bytes.size() - 4 + i] = crc >> (24 - 8 * i);
+    return bytes;
+};
+const auto numbered = [&](const char *extensionNumber, const char *payloadNumber) {
+    auto bytes = std::vector<uint8_t>(golden.begin(), golden.begin() + 46);
+    const auto first = checkedBlock(fromHex(std::string("8618c0") + extensionNumber + "000241ab"));
+    const auto last = checkedBlock(fromHex(std::string("8601") + payloadNumber + "000241aa"));
+    for (const auto& block : {first, retain, last})
+        bytes.insert(bytes.end(), block.begin(), block.end());
+    bytes.push_back(0xff);
+    return BundleEncoding::decode(bytes, 1000);
+};
+const auto consecutive = numbered("02", "01");
+const auto outOfOrder = numbered("05", "01");
+if (consecutive.status != BundleDecodeStatus::ACCEPTED || consecutive.firstUnusedBlockNumber != 4 ||
+    outOfOrder.status != BundleDecodeStatus::ACCEPTED || outOfOrder.firstUnusedBlockNumber != 2)
+    throw cRuntimeError("Wrong block allocation for extension numbers 2,3 or 5,3");
+expectStatus("Extension reuses primary number", numbered("00", "01").status, BundleDecodeStatus::MALFORMED);
+expectStatus("Extension reuses payload number", numbered("01", "01").status, BundleDecodeStatus::MALFORMED);
+expectStatus("Two extensions numbered 3", numbered("03", "01").status, BundleDecodeStatus::MALFORMED);
+expectStatus("Payload reuses primary number", numbered("02", "00").status, BundleDecodeStatus::MALFORMED);
+expectStatus("Unique payload number other than 1", numbered("02", "05").status, BundleDecodeStatus::MALFORMED);
+
+// RFC 9171 §4.2.3. Keep the payload valid even for the administrative cases.
+// The report below is the independent forwardingPayload vector above.
+const std::string nullEid = "820100";
+const std::string sensorEid = "8201692f2f73656e736f722f";
+const std::string sinkEid = "8201672f2f73696e6b2f";
+const auto flagStatus = [&](const std::string& flags, const std::string& source, const std::string& reportTo,
+                            bool administrative = false) {
+    const auto destination = administrative ? sensorEid : "82016a2f2f73696e6b2f617070";
+    const auto timeAndLifetime = administrative ? "82191005001903e8" : "821903e8001907d0";
+    const auto header = checkedBlock(fromHex("8907" + flags + "02" + destination + source + reportTo + timeAndLifetime));
+    auto payloadBlock = fromHex(administrative ? "86010100025821" : "860101000241aa");
+    if (administrative)
+        payloadBlock.insert(payloadBlock.end(), forwardingPayload.begin(), forwardingPayload.end());
+    const auto body = checkedBlock(payloadBlock);
+    std::vector<uint8_t> bytes{0x9f};
+    bytes.insert(bytes.end(), header.begin(), header.end());
+    bytes.insert(bytes.end(), body.begin(), body.end());
+    bytes.push_back(0xff);
+    return BundleEncoding::decode(bytes, administrative ? 4101 : 1000).status;
+};
+expectStatus("Named source permits fragmentation", flagStatus("00", sensorEid, nullEid), BundleDecodeStatus::ACCEPTED);
+expectStatus("Anonymous source permits fragmentation", flagStatus("00", nullEid, nullEid), BundleDecodeStatus::MALFORMED);
+expectStatus("Administrative control", flagStatus("06", sinkEid, nullEid, true), BundleDecodeStatus::ACCEPTED);
+expectStatus("Fragmentable administrative profile", flagStatus("02", sinkEid, nullEid, true), BundleDecodeStatus::UNSUPPORTED);
+// The restricted profile can decline anonymous sources. Check the flag
+// distinction without claiming successful anonymous delivery.
+const auto anonymous = flagStatus("04", nullEid, nullEid);
+if (anonymous == BundleDecodeStatus::MALFORMED || anonymous == BundleDecodeStatus::BAD_CRC)
+    throw cRuntimeError("Correctly flagged anonymous control failed syntax or CRC validation");
+const struct { const char *name; const char *ordinary; const char *administrative; } requests[] = {
+    {"reception",  "194004",     "194006"},
+    {"forwarding", "1a00010004", "1a00010006"},
+    {"delivery",   "1a00020004", "1a00020006"},
+    {"deletion",   "1a00040004", "1a00040006"},
+};
+for (const auto& request : requests) {
+    if (flagStatus(request.ordinary, sensorEid, sensorEid) != BundleDecodeStatus::ACCEPTED)
+        throw cRuntimeError("Rejected named %s request", request.name);
+    // Keep report-to fixed against each no-request control, then supply a real recipient.
+    for (const auto& recipient : {nullEid, sensorEid}) {
+        if (flagStatus(request.ordinary, nullEid, recipient) != BundleDecodeStatus::MALFORMED)
+            throw cRuntimeError("Expected malformed anonymous %s request", request.name);
+        if (flagStatus(request.administrative, sinkEid, recipient, true) != BundleDecodeStatus::MALFORMED)
+            throw cRuntimeError("Expected malformed administrative %s request", request.name);
+    }
+}
+
+// RFC 9171 §4.3.1. The CBOR array size includes the CRC field. Every
+// vector contains exactly the declared number of items, even when the
+// fragment flag requires a different count. Enable fragment reception
+// so a valid fragment cannot fail solely because of the selected profile.
+const auto primaryVector = [&](const std::string& prefix, const std::string& fields) {
+    const auto header = checkedBlock(fromHex(prefix + "0282016a2f2f73696e6b2f617070" + sensorEid + nullEid + fields));
+    std::vector<uint8_t> bytes{0x9f};
+    bytes.insert(bytes.end(), header.begin(), header.end());
+    bytes.insert(bytes.end(), golden.begin() + 46, golden.end()); // Payload AA and outer break.
+    return BundleEncoding::decode(bytes, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
+};
+const std::string timestamp = "821903e800"; // [1000, 0]
+const std::string lifetime = "1907d0"; // 2000 ms
+const auto timing = timestamp + lifetime;
+const auto whole = primaryVector("890700", timing);
+if (whole.status != BundleDecodeStatus::ACCEPTED || whole.fragment || whole.primaryEnd != 46 ||
+    whole.primary.creationMs != 1000 || whole.primary.sequence != 0 || whole.primary.lifetimeMs != 2000)
+    throw cRuntimeError("Nine-field whole bundle lost its timestamp or lifetime");
+for (const auto offset : {2, 4}) {
+    // At offset 4 the single payload byte ends exactly at the ADU boundary.
+    const auto part = primaryVector("8b0701", timing + (offset == 2 ? "0205" : "0405"));
+    if (part.status != BundleDecodeStatus::ACCEPTED || !part.fragment || part.primaryEnd != 48 ||
+        part.fragment->offset != static_cast<uint64_t>(offset) || part.fragment->totalAduLength != 5 ||
+        part.payloadLength != 1)
+        throw cRuntimeError("Eleven-field fragment at offset %d did not preserve its extent", offset);
+}
+const struct { const char *label; const char *prefix; std::string fields; } invalidPrimary[] = {
+    {"Version 6", "890600", timing},
+    {"Version 8", "890800", timing},
+    {"Text version 7", "89613700", timing},
+    {"Negative version", "892000", timing},
+    {"Lifetime before timestamp", "890700", lifetime + timestamp},
+    {"Negative lifetime", "890700", timestamp + "20"},
+    {"Whole bundle with one fragment field", "8a0700", timing + "02"},
+    {"Whole bundle with both fragment fields", "8b0700", timing + "0205"},
+    {"Fragment without extent", "890701", timing},
+    {"Fragment with only offset", "8a0701", timing + "02"},
+    {"Fragment with extra field", "8c0701", timing + "020500"},
+    {"Total length before offset", "8b0701", timing + "0502"},
+    {"Negative fragment offset", "8b0701", timing + "2005"},
+    {"Negative total length", "8b0701", timing + "0220"},
+    {"Payload beyond total length", "8b0701", timing + "0505"},
+};
+for (const auto& test : invalidPrimary)
+    expectStatus(test.label, primaryVector(test.prefix, test.fields).status, BundleDecodeStatus::MALFORMED);
+
+// RFC 9171 §4.2.4 applies to every canonical block. Put the request on
+// just one block at a time, with and without unassigned bit 7.
+const auto canonicalFlags = [&](bool admin, bool unnamed, const std::string& ageFlags, const std::string& payloadFlags) {
+    const auto header = checkedBlock(fromHex(admin ?
+        "89070602" + sensorEid + sinkEid + nullEid + "82191005001903e8" :
+        "8907040282016a2f2f73696e6b2f617070" + (unnamed ? nullEid : sensorEid) + nullEid + "821903e8001907d0"));
+    const auto age = checkedBlock(fromHex("860702" + ageFlags + "024100"));
+    auto data = fromHex("860101" + payloadFlags + (admin ? "025821" : "0241aa"));
+    if (admin)
+        data.insert(data.end(), forwardingPayload.begin(), forwardingPayload.end());
+    const auto payload = checkedBlock(data);
+    std::vector<uint8_t> bytes{0x9f};
+    for (const auto& block : {header, age, payload})
+        bytes.insert(bytes.end(), block.begin(), block.end());
+    bytes.push_back(0xff);
+    return BundleEncoding::decode(bytes, admin ? 4101 : 1000).status;
+};
+for (const auto clear : {"00", "1880"}) {
+    expectStatus("Named block control", canonicalFlags(false, false, clear, clear), BundleDecodeStatus::ACCEPTED);
+    expectStatus("Administrative block control", canonicalFlags(true, false, clear, clear), BundleDecodeStatus::ACCEPTED);
+    expectStatus("Anonymous block control", canonicalFlags(false, true, clear, clear), anonymous);
+}
+for (const auto flags : {"02", "1882"}) {
+    for (bool onAge : {false, true}) {
+        const auto age = onAge ? flags : "00";
+        const auto data = onAge ? "00" : flags;
+        // A named bundle may ask for a report. This profile declines the request.
+        expectStatus("Named block request", canonicalFlags(false, false, age, data), BundleDecodeStatus::UNSUPPORTED);
+        expectStatus("Administrative block request", canonicalFlags(true, false, age, data), BundleDecodeStatus::MALFORMED);
+        expectStatus("Anonymous block request", canonicalFlags(false, true, age, data), BundleDecodeStatus::MALFORMED);
+    }
+}
+
+// RFC 9171 §§4.4.1–4.4.3. Keep the nonzero creation timestamp and give
+// each duplicate a distinct number so the duplicate type is the only fault.
+const auto withExtension = [&](const std::string& type, const std::string& contents, bool duplicate = false) {
+    auto bytes = golden;
+    for (int number = 2; number <= (duplicate ? 3 : 2); ++number) {
+        auto block = fromHex("86" + type + (number == 2 ? "02" : "03") + "0002");
+        const auto data = fromHex(contents);
+        block.push_back(0x40 + data.size()); // All these byte strings are shorter than 24 bytes.
+        block.insert(block.end(), data.begin(), data.end());
+        block = checkedBlock(block);
+        bytes.insert(bytes.end() - 13, block.begin(), block.end());
+    }
+    return bytes;
+};
+const auto extensionResult = [&](const std::string& type, const std::string& contents, bool duplicate = false) {
+    return BundleEncoding::decode(withExtension(type, contents, duplicate), 1000);
+};
+const std::string relayNode = "8201682f2f72656c61792f";
+const auto previous = extensionResult("06", relayNode);
+if (previous.status != BundleDecodeStatus::ACCEPTED || !previous.previousNodeBlock ||
+    previous.previousNodeBlock->nodeEid != "dtn://relay/" || previous.previousNodeBlock->number != 2)
+    throw cRuntimeError("Wrong previous node or block number");
+expectStatus("Duplicate previous node", extensionResult("06", relayNode, true).status, BundleDecodeStatus::MALFORMED);
+const auto optionalAge = extensionResult("07", "1818");
+if (optionalAge.status != BundleDecodeStatus::ACCEPTED || !optionalAge.ageBlock ||
+    BundleEncoding::advanceAge(withExtension("07", "1818"), *optionalAge.ageBlock, 1) != withExtension("07", "1819"))
+    throw cRuntimeError("Optional Bundle Age missing with nonzero creation time");
+expectStatus("Duplicate optional age", extensionResult("07", "1818", true).status, BundleDecodeStatus::MALFORMED);
+for (const auto value : {"20", "f4", "8100"})
+    expectStatus("Age must be unsigned", extensionResult("07", value).status, BundleDecodeStatus::MALFORMED);
+for (const auto value : {"820100", "8218ff00", "820101"}) {
+    const auto result = extensionResult("0a", value);
+    if (result.status != BundleDecodeStatus::ACCEPTED || !result.hopCountBlock ||
+        result.hopCountBlock->limit != (std::string_view(value) == "8218ff00" ? 255 : 1) ||
+        result.hopCountBlock->count != (std::string_view(value) == "820101" ? 1 : 0))
+        throw cRuntimeError("Unexpected Hop Count for %s", value);
+}
+expectStatus("Duplicate Hop Count", extensionResult("0a", "820100", true).status, BundleDecodeStatus::MALFORMED);
+// Limits 0 and 256, one and three fields, Boolean limit and negative count.
+for (const auto value : {"820000", "8219010000", "8101", "83010000", "82f500", "820120"})
+    expectStatus(value, extensionResult("0a", value).status, BundleDecodeStatus::MALFORMED);
+
+// RFC 9171 §6.1.1. Wrap literal status items in a checksummed administrative
+// bundle. The subject's creation time and sequence differ from the reporter's.
+const auto statusVector = [&](const std::string& items, bool deletion, bool fragment = false) {
+    const auto header = checkedBlock(fromHex("89070602" + sensorEid + sinkEid + nullEid + "82191005001903e8"));
+    const auto payload = fromHex(std::string(fragment ? "820186" : "820184") + items +
+        (deletion ? "01" : "00") + sensorEid + "821907d007" + (fragment ? "0203" : ""));
+    auto block = fromHex("860101000258");
+    block.push_back(payload.size());
+    block.insert(block.end(), payload.begin(), payload.end());
+    const auto body = checkedBlock(block);
+    std::vector<uint8_t> bytes{0x9f};
+    bytes.insert(bytes.end(), header.begin(), header.end());
+    bytes.insert(bytes.end(), body.begin(), body.end());
+    bytes.push_back(0xff);
+    return BundleEncoding::decode(bytes, 4101);
+};
+const BundleStatusAssertion assertions[] = {BundleStatusAssertion::RECEPTION, BundleStatusAssertion::FORWARDING,
+    BundleStatusAssertion::DELIVERY, BundleStatusAssertion::DELETION};
+const char *timedItems[] = {"82f5190bb9", "82f5190bba", "82f5190bbb", "82f5190bbc"};
+for (unsigned mask = 1; mask < 16; ++mask) {
+    for (bool timed : {false, true}) {
+        std::string items = "84";
+        int asserted = 0;
+        for (int i = 0; i < 4; ++i) {
+            if (mask & (1u << i)) {
+                items += timed ? timedItems[i] : "81f5";
+                asserted = i;
+            }
+            else
+                items += "81f4";
+        }
+        const bool deletion = mask & 8;
+        const auto result = statusVector(items, deletion);
+        // This profile represents one assertion. A combined report must
+        // never be silently reduced to the first or last true item.
+        if (mask & (mask - 1)) {
+            if (result.status != BundleDecodeStatus::UNSUPPORTED || result.statusReport)
+                throw cRuntimeError("Unexpected combined status disposition for mask %u, timed %d", mask, timed);
+            continue;
+        }
+        const auto& report = result.statusReport;
+        const auto time = timed ? std::optional<uint64_t>{3001u + asserted} : std::nullopt;
+        if (result.status != BundleDecodeStatus::ACCEPTED || !report || report->assertion != assertions[asserted] ||
+            report->subjectSource != "dtn://sensor/" || report->subjectCreationMs != 2000 ||
+            report->subjectSequence != 7 || report->fragmentExtent || report->statusTimeMs != time ||
+            report->reason != (deletion ? BundleStatusReason::LIFETIME_EXPIRED : BundleStatusReason::NO_ADDITIONAL_INFORMATION))
+            throw cRuntimeError("Wrong single status report for mask %u, timed %d", mask, timed);
+    }
+}
+const auto zeroTime = statusVector("8482f50081f481f481f4", false);
+if (zeroTime.status != BundleDecodeStatus::ACCEPTED || !zeroTime.statusReport || zeroTime.statusReport->statusTimeMs != 0)
+    throw cRuntimeError("Explicit DTN time zero was lost");
+for (const auto items : {"8481f581f581f481f4", "8482f5190bb982f5190bba81f481f4"}) {
+    const auto combined = statusVector(items, false, true);
+    if (combined.status != BundleDecodeStatus::UNSUPPORTED || combined.statusReport)
+        throw cRuntimeError("Combined fragment report was reduced to a single assertion");
+}
+const struct { const char *label; const char *items; } invalidItems[] = {
+    {"Only three status items", "8381f581f481f4"},
+    {"Empty status item", "848081f481f481f4"},
+    {"Integer instead of Boolean", "84810181f481f481f4"},
+    {"Timestamp on false item", "8481f582f4190bb981f481f4"},
+    {"Negative status time", "8482f52081f481f481f4"},
+    {"Third field in status item", "8483f5190bb90081f481f481f4"},
+};
+for (const auto& test : invalidItems)
+    expectStatus(test.label, statusVector(test.items, false).status, BundleDecodeStatus::MALFORMED);
+
+EV << "Bundle codec checks passed\n";
 
 %contains: stdout
 Bundle codec checks passed

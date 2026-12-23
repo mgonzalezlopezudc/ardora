@@ -37,8 +37,9 @@ class BundleAgentProbe : public cSimpleModule, public LifecycleController
         std::unique_ptr<BundleRequestResult> result(check_and_cast<BundleRequestResult *>(receive()));
         if (result->getRequestId() != id || result->getOutcome() != outcome)
             throw cRuntimeError("Request %llu returned outcome %d, expected %d", (unsigned long long)id, int(result->getOutcome()), int(outcome));
-        ASSERT(result->getCreationMs() == creation && result->getSequence() == sequence);
-        ASSERT(std::string(result->getSource()) == (outcome == BUNDLE_ACCEPTED ? "dtn://node/" : ""));
+        if (result->getCreationMs() != creation || result->getSequence() != sequence ||
+            std::string(result->getSource()) != (outcome == BUNDLE_ACCEPTED ? "dtn://node/" : ""))
+            throw cRuntimeError("Unexpected identity for request %llu", (unsigned long long)id);
     }
 
     void registerService(bool active, bool expected)
@@ -48,15 +49,18 @@ class BundleAgentProbe : public cSimpleModule, public LifecycleController
         request->setEndpoint("dtn://node/service");
         send(request, "registration");
         std::unique_ptr<BundleRegistrationResult> result(check_and_cast<BundleRegistrationResult *>(receive()));
-        ASSERT(result->getAccepted() == expected);
+        if (result->getAccepted() != expected)
+            throw cRuntimeError("Unexpected registration result for active=%d", active);
     }
 
     void expectDelivery(uint64_t creation, uint64_t sequence)
     {
         std::unique_ptr<BundleDelivery> result(check_and_cast<BundleDelivery *>(receive()));
-        ASSERT(std::string(result->getDestination()) == "dtn://node/service");
-        ASSERT(result->getCreationMs() == creation && result->getSequence() == sequence);
-        ASSERT(result->getAduArraySize() == 1 && result->getAdu(0) == 0xaa);
+        if (std::string(result->getDestination()) != "dtn://node/service" ||
+            result->getCreationMs() != creation || result->getSequence() != sequence ||
+            result->getAduArraySize() != 1 || result->getAdu(0) != 0xaa)
+            throw cRuntimeError("Wrong delivery for creation %llu and sequence %llu",
+                    (unsigned long long)creation, (unsigned long long)sequence);
     }
 
     void inject(uint64_t sequence, uint8_t value)
@@ -71,7 +75,8 @@ class BundleAgentProbe : public cSimpleModule, public LifecycleController
         LifecycleOperation::StringMap parameters;
         operation->initialize(getParentModule()->getSubmodule("agent"), parameters);
         const bool completed = initiateOperation(operation);
-        ASSERT(completed);
+        if (!completed)
+            throw cRuntimeError("Lifecycle operation did not complete synchronously");
     }
 
     void checkCapacity(int limit)
@@ -224,17 +229,39 @@ Capacity check passed 2
 Capacity check passed 3
 %contains: stdout
 Run statistics: total 4, successful 4
-%contains: evidence-2.sca
-scalar BundleAgentFixture.agent peakStoredBytes 61
+
+%contains-regex: evidence-2.sca
+scalar\s+BundleAgentFixture\.agent\s+peakStoredBytes\s+61(?:\s|$)
 
 %contains-regex: evidence-0.sca
-scalar\s+BundleAgentFixture\.agent\s+accepted\s+6
-scalar\s+BundleAgentFixture\.agent\s+refused\s+6
-scalar\s+BundleAgentFixture\.agent\s+duplicates\s+2
-scalar\s+BundleAgentFixture\.agent\s+conflicts\s+1
-scalar\s+BundleAgentFixture\.agent\s+delivered\s+4
-scalar\s+BundleAgentFixture\.agent\s+expired\s+1
-scalar\s+BundleAgentFixture\.agent\s+expiredBytes\s+59
-scalar\s+BundleAgentFixture\.agent\s+peakStoredBytes\s+122
-scalar\s+BundleAgentFixture\.agent\s+stoppedDiscards\s+1
-scalar\s+BundleAgentFixture\.agent\s+storedRecords\s+0
+scalar\s+BundleAgentFixture\.agent\s+accepted\s+6(?:\s|$)
+
+%contains-regex: evidence-0.sca
+scalar\s+BundleAgentFixture\.agent\s+refused\s+6(?:\s|$)
+
+%contains-regex: evidence-0.sca
+scalar\s+BundleAgentFixture\.agent\s+deletedUnsupportedBlock\s+0(?:\s|$)
+
+%contains-regex: evidence-0.sca
+scalar\s+BundleAgentFixture\.agent\s+duplicates\s+2(?:\s|$)
+
+%contains-regex: evidence-0.sca
+scalar\s+BundleAgentFixture\.agent\s+conflicts\s+1(?:\s|$)
+
+%contains-regex: evidence-0.sca
+scalar\s+BundleAgentFixture\.agent\s+delivered\s+4(?:\s|$)
+
+%contains-regex: evidence-0.sca
+scalar\s+BundleAgentFixture\.agent\s+expired\s+1(?:\s|$)
+
+%contains-regex: evidence-0.sca
+scalar\s+BundleAgentFixture\.agent\s+expiredBytes\s+59(?:\s|$)
+
+%contains-regex: evidence-0.sca
+scalar\s+BundleAgentFixture\.agent\s+peakStoredBytes\s+122(?:\s|$)
+
+%contains-regex: evidence-0.sca
+scalar\s+BundleAgentFixture\.agent\s+stoppedDiscards\s+1(?:\s|$)
+
+%contains-regex: evidence-0.sca
+scalar\s+BundleAgentFixture\.agent\s+storedRecords\s+0(?:\s|$)

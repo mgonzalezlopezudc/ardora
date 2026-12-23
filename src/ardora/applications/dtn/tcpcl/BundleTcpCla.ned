@@ -20,6 +20,7 @@ simple BundleTcpCla extends SimpleModule like IApp
         string tlsCertificateFile = default(""); // Local certificate file used when TLS is required.
         string tlsKeyFile = default(""); // Local private key file for the simulated TLS endpoint.
         double connectDelay @unit(s) = default(1s); // Relative to application startup.
+        int maxConnectRetries = default(0); // Active open failures only. Wait 1, 2, 4, ... seconds, capped at 60 s.
         double sessionTimeout @unit(s) = default(10s); // Bounds negotiation and transfer.
         int keepaliveInterval = default(0); // Preferred TCPCL keepalive in whole seconds. Zero disables it.
         int maxOutboundTransfers = default(1); // Per active session, including refused transfers.

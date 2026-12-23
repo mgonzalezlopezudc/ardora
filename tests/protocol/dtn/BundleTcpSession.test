@@ -1,6 +1,12 @@
 %description:
 Run the production TCPCLv4 active and passive session owners with the bundle
 agent across INET TCP in single-segment, segmented, and refusal cases.
+A scripted peer exercises a never-issued ACK and unknown session and transfer
+extensions with and without the critical bit (RFC 9174 §§4.8, 5.1.2 and 5.2.5).
+Cases 23–26 cover delayed contact, reserved flags, refusal after START
+and invalid magic. Cases 27–29 check missing headers and crossed refusals.
+Cases 30–31 check unsupported version and a nonzero termination reason.
+Case 32 refuses transfer zero after a TCP prefix of the first segment.
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
@@ -10,9 +16,20 @@ import ardora.applications.dtn.tcpcl.BundleTcpCla;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
 
+simple BundleDeliveryProbe
+{
+    parameters:
+        int expected = default(0);
+        @class(::BundleDeliveryProbe);
+    gates:
+        input in;
+        output out;
+}
+
 simple SecondBundleProducer
 {
     parameters:
+        bool expectExtents = default(false);
         bool requestForwarding = default(false);
         int aduLength = default(1);
     gates:
@@ -24,6 +41,7 @@ simple SecondBundleProducer
 simple SecondBundleConsumer
 {
     parameters:
+        bool expected;
         int aduLength = default(1);
     gates:
         output registrationOut;
@@ -32,15 +50,29 @@ simple SecondBundleConsumer
 
 simple FragmentReplayPeer like IApp
 {
+    parameters:
+        int scenario;
     gates:
         input socketIn;
         output socketOut;
+}
+
+simple SenderTrace
+{
+    parameters:
+        int scenario;
+    gates:
+        input socketIn;
+        output socketOut;
+        input claIn;
+        output claOut;
 }
 
 module BundleTcpTestApp like IApp
 {
     parameters:
         bool active;
+        bool traceSender = default(false);
         bool secondProducer = default(false);
         bool secondConsumer = default(false);
         string sourceEid;
@@ -49,6 +81,7 @@ module BundleTcpTestApp like IApp
         input socketIn;
         output socketOut;
     submodules:
+        trace: SenderTrace if traceSender;
         agent: BundleProtocolAgent {
             sourceEid = parent.sourceEid;
             epochOffsetMs = 1000;
@@ -60,18 +93,24 @@ module BundleTcpTestApp like IApp
             active = parent.active;
             peerNodeId = parent.peerNode;
         }
+        delivery: BundleDeliveryProbe;
         endpoint: BundleExampleEndpoint {
             role = default(parent.active ? "produce" : "consume");
         }
         secondEndpoint: SecondBundleProducer if secondProducer;
         secondSink: SecondBundleConsumer if secondConsumer;
     connections:
-        socketIn --> cla.socketIn;
-        cla.socketOut --> socketOut;
+        socketIn --> cla.socketIn if !traceSender;
+        cla.socketOut --> socketOut if !traceSender;
+        socketIn --> trace.socketIn if traceSender;
+        trace.claOut --> cla.socketIn if traceSender;
+        cla.socketOut --> trace.claIn if traceSender;
+        trace.socketOut --> socketOut if traceSender;
         endpoint.requestOut --> agent.producerIn++;
         agent.producerOut++ --> endpoint.resultIn;
         endpoint.registrationOut --> agent.registrationIn++;
-        agent.consumerOut++ --> endpoint.consumerIn;
+        agent.consumerOut++ --> delivery.in;
+        delivery.out --> endpoint.consumerIn;
         secondEndpoint.requestOut --> agent.producerIn++ if secondProducer;
         agent.producerOut++ --> secondEndpoint.resultIn if secondProducer;
         agent.dispositionReportOut --> secondEndpoint.dispositionIn if secondProducer;
@@ -92,6 +131,7 @@ network BundleTcpSessionFixture
 }
 
 %file: SecondBundleProducer.cc
+#include "BundleDeliveryProbe.h"
 #include <set>
 
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
@@ -147,7 +187,8 @@ class SecondBundleProducer : public cSimpleModule
 
     void finish() override
     {
-        if (!confirmedFragments.empty() && confirmedFragments != std::set<BundleFragmentExtent>{{0, 2}, {2, 2}, {4, 1}})
+        const std::set<BundleFragmentExtent> expected{{0, 2}, {2, 2}, {4, 1}};
+        if (par("expectExtents").boolValue() ? confirmedFragments != expected : !confirmedFragments.empty())
             throw cRuntimeError("Wrong fragment extents in forwarding reports");
     }
 };
@@ -156,6 +197,14 @@ Define_Module(SecondBundleProducer);
 
 class SecondBundleConsumer : public cSimpleModule
 {
+    int deliveries = 0;
+
+    void finish() override
+    {
+        if (deliveries != par("expected").boolValue())
+            throw cRuntimeError("Wrong second endpoint delivery count %d", deliveries);
+    }
+
     void initialize() override
     {
         auto registration = new BundleRegistration("register second consumer");
@@ -172,6 +221,7 @@ class SecondBundleConsumer : public cSimpleModule
         }
         else {
             const auto delivery = check_and_cast<BundleDelivery *>(msg);
+            ++deliveries;
             if (delivery->getAduArraySize() != static_cast<size_t>(par("aduLength").intValue()))
                 throw cRuntimeError("Second bundle payload changed in transit");
             for (size_t i = 0; i < delivery->getAduArraySize(); ++i)
@@ -187,6 +237,8 @@ Define_Module(SecondBundleConsumer);
 } // namespace BundleTcpSession
 
 %file: FragmentReplayPeer.cc
+#include <set>
+
 #include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -198,6 +250,147 @@ using namespace inet::dtn;
 
 namespace BundleTcpSession {
 
+// Observe both directions at the active socket, including five-byte reads.
+// Correlate transfer bytes and acknowledgements or check cessation after refusal.
+class SenderTrace : public cSimpleModule
+{
+    simtime_t connected;
+    simtime_t refused;
+
+  public:
+    simtime_t refusalTime() const { return refused; }
+
+  private:
+    bool contact = false;
+    bool terminated = false;
+    std::vector<uint8_t> received;
+    struct Stream {
+        bool contact = true;
+        std::vector<uint8_t> unread;
+    } sentStream, receivedStream;
+    Tcpclv4StreamFramer framer{256, 1024};
+    struct Segment {
+        uint64_t id;
+        uint8_t flags;
+        uint64_t cumulative;
+    };
+    std::vector<Segment> sentSegments, acks;
+    std::set<uint64_t> completedIds;
+    uint64_t cumulative = 0;
+    uint64_t activeId = 0;
+    bool transferOpen = false;
+
+    static uint64_t readUnsigned(const std::vector<uint8_t>& bytes, size_t offset, size_t length)
+    {
+        uint64_t value = 0;
+        for (size_t i = 0; i < length; ++i)
+            value = (value << 8) | bytes.at(offset + i);
+        return value;
+    }
+
+    void observeTransfer(bool outgoing, const std::vector<uint8_t>& bytes)
+    {
+        auto& stream = outgoing ? sentStream : receivedStream;
+        stream.unread.insert(stream.unread.end(), bytes.begin(), bytes.end());
+        while (!stream.unread.empty()) {
+            const auto length = stream.contact ? framer.contactLength(stream.unread) : framer.messageLength(stream.unread);
+            if (!length)
+                return;
+            const std::vector<uint8_t> frame(stream.unread.begin(), stream.unread.begin() + *length);
+            stream.unread.erase(stream.unread.begin(), stream.unread.begin() + *length);
+            if (stream.contact) {
+                stream.contact = false;
+                continue;
+            }
+            if (outgoing && frame[0] == 1) {
+                const auto id = readUnsigned(frame, 2, 8);
+                const auto flags = frame[1];
+                if (flags & 2) {
+                    if (transferOpen || completedIds.count(id))
+                        throw cRuntimeError("Interleaved transfer or reused transfer ID");
+                    activeId = id;
+                    cumulative = 0;
+                    transferOpen = true;
+                }
+                if (!transferOpen || id != activeId || flags > 3)
+                    throw cRuntimeError("Unexpected segment flags or transfer ID");
+                const size_t dataOffset = flags & 2 ? 22 + readUnsigned(frame, 10, 4) : 18;
+                const auto payloadLength = readUnsigned(frame, dataOffset - 8, 8);
+                if (payloadLength != frame.size() - dataOffset)
+                    throw cRuntimeError("Inconsistent segment data length");
+                cumulative += payloadLength;
+                sentSegments.push_back({id, flags, cumulative});
+                if (flags & 1) {
+                    completedIds.insert(id);
+                    transferOpen = false;
+                }
+            }
+            else if (!outgoing && frame[0] == 2) {
+                const Segment ack{readUnsigned(frame, 2, 8), frame[1], readUnsigned(frame, 10, 8)};
+                if (acks.size() >= sentSegments.size())
+                    throw cRuntimeError("Unassociated transfer ACK");
+                const auto& segment = sentSegments[acks.size()];
+                if (ack.id != segment.id || ack.flags != segment.flags || ack.cumulative != segment.cumulative)
+                    throw cRuntimeError("ACK disagrees with transfer ID, flags or cumulative bytes");
+                acks.push_back(ack);
+            }
+        }
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        const bool outgoing = msg->arrivedOn("claIn");
+        if (!outgoing && msg->getKind() == TCP_I_ESTABLISHED)
+            connected = simTime();
+        if (const auto packet = dynamic_cast<Packet *>(msg)) {
+            const auto bytes = packet->peekDataAsBytes()->getBytes();
+            if (par("scenario").intValue() != 25 && par("scenario").intValue() != 32)
+                observeTransfer(outgoing, bytes);
+            else if (!outgoing) {
+                received.insert(received.end(), bytes.begin(), bytes.end());
+                // Six contact bytes and 36 SESS_INIT bytes precede XFER_REFUSE.
+                const std::vector<uint8_t> refusal{3, 2, 0, 0, 0, 0, 0, 0, 0, 0};
+                if (received.size() == 42 + refusal.size() &&
+                    std::equal(refusal.begin(), refusal.end(), received.begin() + 42))
+                    refused = simTime();
+            }
+            else if (!contact) {
+                if (connected == SIMTIME_ZERO || simTime() != connected ||
+                    bytes != std::vector<uint8_t>{'d', 't', 'n', '!', 4, 0})
+                    throw cRuntimeError("Active contact was not sent at TCP establishment");
+                contact = true;
+            }
+            else if (bytes == std::vector<uint8_t>{5, 0, 0}) {
+                if (refused == SIMTIME_ZERO)
+                    throw cRuntimeError("Sender terminated before receiving XFER_REFUSE");
+                terminated = true;
+            }
+            else if (refused != SIMTIME_ZERO)
+                throw cRuntimeError("Unexpected sender data after refusal at %s", refused.str().c_str());
+        }
+        send(msg, outgoing ? "socketOut" : "claOut");
+    }
+
+    void finish() override
+    {
+        const int scenario = par("scenario");
+        if (scenario != 25 && scenario != 32) {
+            const size_t expectedTransfers = scenario == 0 ? 1 : 2;
+            if (completedIds.size() != expectedTransfers || sentSegments.size() != acks.size() ||
+                transferOpen || !sentStream.unread.empty() || !receivedStream.unread.empty() ||
+                (scenario == 0 && (sentSegments.size() != 1 || sentSegments.front().flags != 3 ||
+                                   sentSegments.front().cumulative != 59)) ||
+                (scenario == 10 && sentSegments.size() <= 2))
+                throw cRuntimeError("Incomplete transfer or ACK trace");
+            return;
+        }
+        if (!contact || !terminated)
+            throw cRuntimeError("Missing active contact or termination after refusal");
+    }
+};
+
+Define_Module(SenderTrace);
+
 class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
 {
     TcpSocket socket;
@@ -205,6 +398,25 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
     cMessage *open = nullptr;
     std::vector<uint8_t> unread;
     size_t phase = 0;
+    enum Scenario { BASELINE = 17, UNKNOWN_ACK, SESSION_OPTIONAL, SESSION_CRITICAL, TRANSFER_OPTIONAL, TRANSFER_CRITICAL,
+                    DELAYED, RESERVED, REFUSE_START, BAD_MAGIC, MISSING, CROSSED, ACTIVE_MISSING, BAD_VERSION, NONZERO_TERM, REFUSE_PREFIX };
+    bool refusedPrefix = false;
+    bool contactSent = false;
+    bool peerClosed = false;
+    simtime_t established;
+    int refusals = 0;
+    int scenario = BASELINE;
+    bool rejectSeen = false;
+
+    // RFC 9174 §§4.8 and 5.2.5. Private type 0x8001, one value octet.
+    void appendExtension(std::vector<uint8_t>& bytes)
+    {
+        bytes.back() = 6; // Low byte of the four-byte extension list length.
+        const auto item = hex(scenario == SESSION_CRITICAL || scenario == TRANSFER_CRITICAL || scenario == CROSSED ?
+            "0180010001ab" : "0080010001ab");
+        bytes.insert(bytes.end(), item.begin(), item.end());
+    }
+
     const std::vector<std::vector<uint8_t>> fragments{
         hex("9f8b07010282016d2f2f73696e6b2f7365636f6e648201692f2f73656e736f722f820100821907d000199c40020544537066388601010002424445449e64077eff"),
         hex("9f8b07010282016d2f2f73696e6b2f7365636f6e648201692f2f73656e736f722f820100821907d000199c40020544537066388601010002424445449e64077eff"),
@@ -229,33 +441,68 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
     {
         auto bytes = hex("01030000000000000000000000000000000000000000");
         bytes[9] = index;
-        bytes.back() = fragments.at(index).size();
-        bytes.insert(bytes.end(), fragments[index].begin(), fragments[index].end());
+        if (index == 0 && (scenario == TRANSFER_OPTIONAL || scenario == TRANSFER_CRITICAL || scenario == CROSSED)) {
+            bytes.resize(14); // START header through extension list length
+            appendExtension(bytes);
+            bytes.resize(bytes.size() + 8); // Segment data length
+        }
+        const auto& fragment = fragments.at(index);
+        const auto length = fragment.size() - (scenario == CROSSED ? 1 : 0);
+        bytes.back() = length;
+        bytes.insert(bytes.end(), fragment.begin(), fragment.begin() + length);
+        if (scenario == CROSSED) {
+            // Queue START and END before the first refusal can return (§5.2.4).
+            bytes[1] = 2;
+            const auto end = hex("010100000000000000000000000000000001ff");
+            bytes.insert(bytes.end(), end.begin(), end.end());
+        }
         sendBytes(bytes);
     }
 
     void initialize() override
     {
+        scenario = par("scenario");
         socket.setOutputGate(gate("socketOut"));
         socket.setCallback(this);
         socket.setAutoRead(true);
         open = new cMessage("open fragment wire peer");
-        scheduleAt(SimTime(2), open);
+        scheduleAt(((scenario == REFUSE_START || scenario == REFUSE_PREFIX) || scenario == ACTIVE_MISSING) ? SIMTIME_ZERO : SimTime(2), open);
     }
 
     void handleMessage(cMessage *msg) override
     {
-        if (msg == open)
+        if (msg == open && ((scenario == REFUSE_START || scenario == REFUSE_PREFIX) || scenario == ACTIVE_MISSING)) {
+            socket.bind(4556);
+            socket.listenOnce();
+        }
+        else if (msg == open && scenario == DELAYED && established != SIMTIME_ZERO)
+            sendContact();
+        else if (msg == open)
             socket.connect(L3AddressResolver().resolve("receiver"), 4556);
         else
             socket.processMessage(msg);
     }
 
-    void socketEstablished(TcpSocket *) override { sendBytes(hex("64746e210400")); }
+    void sendContact()
+    {
+        contactSent = true;
+        sendBytes(hex(scenario == RESERVED ? "64746e210480" : scenario == BAD_MAGIC ? "64746e200400" : scenario == BAD_VERSION ? "64746e210500" : "64746e210400"));
+    }
+
+    void socketEstablished(TcpSocket *) override
+    {
+        established = simTime();
+        if (scenario == DELAYED)
+            scheduleAfter(SimTime(100, SIMTIME_MS), open);
+        else if (scenario != MISSING && scenario != REFUSE_START && scenario != REFUSE_PREFIX && scenario != ACTIVE_MISSING)
+            sendContact();
+    }
 
     void socketDataArrived(TcpSocket *, Packet *packet, bool urgent) override
     {
         const std::unique_ptr<Packet> owned(packet);
+        if ((!contactSent && scenario != REFUSE_START && scenario != REFUSE_PREFIX && scenario != ACTIVE_MISSING) || scenario == BAD_MAGIC)
+            throw cRuntimeError("Unexpected passive data before a valid contact, case %d", scenario);
         if (urgent)
             throw cRuntimeError("Unexpected urgent TCPCL data");
         const auto chunk = packet->peekDataAsBytes();
@@ -263,14 +510,104 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
         unread.insert(unread.end(), bytes.begin(), bytes.end());
         while (!unread.empty()) {
             const auto length = phase == 0 ? framer.contactLength(unread) : framer.messageLength(unread);
-            if (!length)
+            if (!length) {
+                // Refuse only after the START header identifies transfer zero,
+                // while the peer is still waiting for the segment tail.
+                if (scenario == REFUSE_PREFIX && phase == 2 && !refusedPrefix && unread.size() >= 10) {
+                    const auto prefix = hex("01020000000000000000");
+                    if (!std::equal(prefix.begin(), prefix.end(), unread.begin()))
+                        throw cRuntimeError("Unexpected partial START");
+                    sendBytes(hex("03020000000000000000"));
+                    refusedPrefix = true;
+                }
                 return;
+            }
             const std::vector<uint8_t> frame(unread.begin(), unread.begin() + *length);
             unread.erase(unread.begin(), unread.begin() + *length);
-            if (phase == 0 && frame == hex("64746e210400"))
-                sendBytes(hex("07000000000000000001000000000000010000000d64746e3a2f2f73656e736f722f00000000"));
-            else if (phase == 1 && frame.front() == 7)
+            if (scenario == ACTIVE_MISSING) {
+                if (phase != 0 || frame != hex("64746e210400"))
+                    throw cRuntimeError("Active endpoint did not wait for the passive contact");
+                ++phase;
+                continue;
+            }
+            if (scenario == BAD_VERSION) {
+                if (phase == 0 && frame == hex("64746e210400"))
+                    ++phase;
+                else if (phase == 1 && frame == hex("050002")) {
+                    sendBytes(hex("050102"));
+                    ++phase;
+                }
+                else
+                    throw cRuntimeError("Unsupported version response, phase %zu, first byte %d", phase, frame.front());
+                continue;
+            }
+            if ((scenario == REFUSE_START || scenario == REFUSE_PREFIX)) {
+                if (phase == 0 && frame == hex("64746e210400")) {
+                    sendContact();
+                }
+                else if (phase == 1 && frame.front() == 7)
+                    sendBytes(hex("07000000000000000000130000000000010000000b64746e3a2f2f73696e6b2f00000000"));
+                // Segment MRU 19 forces the 59-byte bundle to span four segments.
+                else if (phase == 2 && frame.size() >= 22 && frame[0] == 1 && frame[1] == 2 &&
+                         std::all_of(frame.begin() + 2, frame.begin() + 10, [](auto byte) { return byte == 0; }) &&
+                         frame[frame.size() - 20] == 19) {
+                    if (scenario == REFUSE_START)
+                        sendBytes(hex("03020000000000000000"));
+                    else {
+                        const auto trace = check_and_cast<SenderTrace *>(getSimulation()->getSystemModule()->getSubmodule("sensor")->getSubmodule("app", 0)->getSubmodule("trace"));
+                        if (!refusedPrefix || trace->refusalTime() == SIMTIME_ZERO || trace->refusalTime() >= simTime())
+                            throw cRuntimeError("Segment tail did not follow sender refusal, prefix=%d", refusedPrefix);
+                    }
+                }
+                else if (phase == 3 && frame == hex("050000"))
+                    sendBytes(hex("050100"));
+                else
+                    throw cRuntimeError("Unexpected frame %d size %zu phase %zu", frame[0], frame.size(), phase);
+                ++phase;
+                continue;
+            }
+            if (phase == 0 && frame == hex("64746e210400")) {
+                auto init = hex("07000000000000000001000000000000010000000d64746e3a2f2f73656e736f722f00000000");
+                if (scenario == SESSION_OPTIONAL || scenario == SESSION_CRITICAL)
+                    appendExtension(init);
+                sendBytes(init);
+            }
+            else if (phase == 1 && scenario == SESSION_CRITICAL) {
+                if (frame != hex("050004"))
+                    throw cRuntimeError("Expected Contact Failure for critical session item, got type %d", frame.front());
+                sendBytes(hex("050104"));
+                phase = 7;
+                continue;
+            }
+            else if (phase == 1 && frame.front() == 7) {
+                if (scenario == UNKNOWN_ACK)
+                    sendBytes(hex("020300000000000000630000000000000001")); // No transfer 99 in this session.
+                else if (scenario == NONZERO_TERM) {
+                    sendBytes(hex("050003"));
+                    phase = 5;
+                }
+                else
+                    sendFragment(0);
+            }
+            else if (phase == 2 && scenario == UNKNOWN_ACK && !rejectSeen) {
+                if (frame != hex("060302"))
+                    throw cRuntimeError("Expected Message Unexpected for XFER_ACK, got type %d", frame.front());
+                rejectSeen = true;
                 sendFragment(0);
+                continue;
+            }
+            else if (phase == 2 && (scenario == TRANSFER_CRITICAL || scenario == CROSSED)) {
+                auto expected = hex("03050000000000000000");
+                if (refusals && frame.size() == expected.size())
+                    expected[1] = frame[1]; // §5.2.4 requires another refusal, without prescribing its reason.
+                if (frame != expected)
+                    throw cRuntimeError("Expected refusal for transfer 0, got type %d", frame.front());
+                if (scenario == CROSSED && ++refusals == 1)
+                    continue;
+                sendBytes(hex("050000"));
+                phase = 6;
+                continue;
+            }
             else if (phase >= 2 && phase <= 5) {
                 const auto index = phase - 2;
                 auto expected = index == 1 ? hex("03010000000000000000") : hex("020300000000000000000000000000000000");
@@ -284,7 +621,7 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
                 else
                     sendFragment(index + 1);
             }
-            else if (phase == 6 && frame == hex("050100"))
+            else if (phase == 6 && frame == hex(scenario == NONZERO_TERM ? "050103" : "050100"))
                 socket.close();
             else
                 throw cRuntimeError("Unexpected TCPCL response in phase %zu", phase);
@@ -292,17 +629,59 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
         }
     }
 
-    void socketAvailable(TcpSocket *, TcpAvailableInfo *) override {}
-    void socketPeerClosed(TcpSocket *) override {}
+    void socketAvailable(TcpSocket *listener, TcpAvailableInfo *incoming) override
+    {
+        listener->accept(incoming->getNewSocketId());
+    }
+    void socketPeerClosed(TcpSocket *) override
+    {
+        if (scenario == MISSING || scenario == BAD_MAGIC || scenario == ACTIVE_MISSING) {
+            const auto elapsed = simTime() - established;
+            // Allow 100 ms for TCP delivery and, when the scripted peer
+            // listens, for the later passive TCP establishment indication.
+            const auto timeout = (scenario == MISSING || scenario == ACTIVE_MISSING) ? SimTime(20) : SIMTIME_ZERO;
+            if (elapsed < timeout - SimTime(scenario == ACTIVE_MISSING ? 100 : 0, SIMTIME_MS) ||
+                elapsed > timeout + SimTime(100, SIMTIME_MS))
+                throw cRuntimeError("Unexpected contact closure delay %s", elapsed.str().c_str());
+            peerClosed = true;
+            socket.close();
+        }
+    }
     void socketClosed(TcpSocket *) override {}
-    void socketFailure(TcpSocket *, int) override { throw cRuntimeError("Fragment wire peer TCP failure"); }
+    void socketFailure(TcpSocket *, int code) override
+    {
+        if ((scenario == MISSING || scenario == ACTIVE_MISSING) && code == TCP_I_CONNECTION_RESET)
+            throw cRuntimeError("Missing contact triggered RST instead of FIN after %s", (simTime() - established).str().c_str());
+        if (scenario == CROSSED && code == TCP_I_CONNECTION_RESET)
+            throw cRuntimeError("TCP reset after %d of two required refusals", refusals);
+        throw cRuntimeError("TCP failure %d case %d phase %zu", code, scenario, phase);
+    }
     void socketStatusArrived(TcpSocket *, TcpStatusInfo *) override {}
     void socketDeleted(TcpSocket *) override {}
 
     void finish() override
     {
-        if (phase != 7)
+        if ((scenario == REFUSE_START || scenario == REFUSE_PREFIX)) {
+            if (phase != 4 || !unread.empty())
+                throw cRuntimeError("Incomplete sender refusal in phase %zu", phase);
+            return;
+        }
+        if (scenario == MISSING || scenario == BAD_MAGIC || scenario == ACTIVE_MISSING) {
+            if (!peerClosed || established == SIMTIME_ZERO || (scenario == ACTIVE_MISSING && phase != 1))
+                throw cRuntimeError("Expected peer closure in case %d", scenario);
+            EV_INFO << "Passed RFC 9174 case " << scenario << "\n";
+            return;
+        }
+        if (scenario == BAD_VERSION) {
+            if (phase != 2 || !unread.empty())
+                throw cRuntimeError("Missing version mismatch termination, phase %zu", phase);
+            EV_INFO << "Passed RFC 9174 case " << scenario << "\n";
+            return;
+        }
+        if (phase != 7 || !unread.empty() || (scenario == UNKNOWN_ACK && !rejectSeen))
             throw cRuntimeError("Fragment wire replay did not terminate");
+        if (scenario == CROSSED || scenario == NONZERO_TERM)
+            EV_INFO << "Passed RFC 9174 case " << scenario << "\n";
     }
 
   public:
@@ -320,22 +699,30 @@ sim-time-limit = ${case} >= 7 ? 24s : 5s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
 **.numApps = 1
-*.sensor.app[0].typename = "${sensorType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer ! case}"
-*.receiver.app[0].typename = "BundleTcpTestApp"
+*.sensor.app[0].typename = "${sensorType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp ! case}"
+*.receiver.app[0].typename = "${receiverType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer ! case}"
+*.receiver.app[0].scenario = ${case}
+*.sensor.app[0].scenario = ${case}
 *.sensor.app[0].active = true
+*.receiver.tcp.advertisedWindow = ${case} == 32 ? 32 : 65535
+*.sensor.app[0].traceSender = ${case} == 32 || ${case} == 0 || ${case} == 10 || ${case} == 25
+*.sensor.app[0].trace.scenario = ${case}
 *.receiver.app[0].active = false
 *.sensor.app[0].sourceEid = "dtn://sensor/"
 *.receiver.app[0].sourceEid = "dtn://sink/"
 *.sensor.app[0].peerNode = "dtn://sink/"
-*.receiver.app[0].peerNode = ${case=0..17} == 3 ? "dtn://other/" : "dtn://sensor/"
+*.receiver.app[0].peerNode = ${case=0..32} == 3 ? "dtn://other/" : "dtn://sensor/"
 *.linkDelay = ${case} == 9 ? 1200ms : (${case} == 7 || ${case} == 8 ? 600ms : 1ms)
-*.sensor.app[0].secondProducer = ${case} >= 10
+*.sensor.app[0].secondProducer = ${case} >= 10 && ${case} != 25 && ${case} != 32
 *.sensor.app[0].secondEndpoint.requestForwarding = ${case} >= 12 && ${case} <= 15
 *.sensor.app[0].agent.enableForwardingReports = ${case} >= 12 && ${case} <= 15
 *.sensor.app[0].secondEndpoint.aduLength = ${case} >= 14 ? 5 : 1
-*.sensor.app[0].agent.fragmentPayloadBytes = ${case} >= 14 ? 2B : 0B
-*.sensor.app[0].endpoint.role = ${case} >= 14 ? "idle" : "produce"
+*.sensor.app[0].agent.fragmentPayloadBytes = ${case} >= 14 && ${case} != 25 && ${case} != 32 ? 2B : 0B
+*.sensor.app[0].endpoint.role = ${case} >= 14 && ${case} != 25 && ${case} != 32 ? "idle" : "produce"
 *.receiver.app[0].secondConsumer = ${case} >= 10
+*.receiver.app[0].delivery.expected = ${case} == 0 || ${case} == 1 || ${case} == 7 || ${case} == 8 || (${case} >= 10 && ${case} <= 13) ? 1 : 0
+*.sensor.app[0].secondEndpoint.expectExtents = ${case} == 14
+*.receiver.app[0].secondSink.expected = ${case} == 10 || ${case} == 12 || ${case} == 14 || ${case} == 17 || ${case} == 18 || ${case} == 19 || ${case} == 21 || ${case} == 23 || ${case} == 24
 *.receiver.app[0].secondSink.aduLength = ${case} >= 14 ? 5 : 1
 *.sensor.app[0].cla.maxOutboundTransfers = ${case} >= 14 ? 3 : (${case} >= 10 ? 2 : 1)
 *.sensor.app[0].cla.allowBundleFragments = ${case} >= 14
@@ -347,7 +734,7 @@ output-scalar-file = "case-${case}.sca"
 *.receiver.app[0].cla.sessionTimeout = ${case} >= 7 ? 20s : 10s
 *.sensor.app[0].cla.keepaliveInterval = ${case} >= 7 ? 3 : 0
 *.receiver.app[0].cla.keepaliveInterval = ${case} == 7 || ${case} == 9 ? 1 : 0
-*.receiver.app[0].cla.segmentMru = ${case} == 17 ? 256B : (${case} == 0 ? 59B : 19B)
+*.receiver.app[0].cla.segmentMru = ${case} >= 17 ? 256B : (${case} == 0 ? 59B : 19B)
 *.receiver.app[0].cla.transferMru = ${case} == 5 ? 58B : 65507B
 *.receiver.app[0].cla.readSize = 7B
 *.sensor.app[0].cla.readSize = 5B
@@ -355,110 +742,138 @@ output-scalar-file = "case-${case}.sca"
 *.receiver.app[0].agent.maxTombstones = ${case} == 11 || ${case} == 13 ? 1 : 128
 *.sensor.app[0].endpoint.lifetimeMs = ${case} == 6 ? 100 : 40000
 
-%extraargs: -r 0..17
+%extraargs: -r 0..32
 %contains: stdout
-Run statistics: total 18, successful 18
-%contains: case-0.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 1
-%contains: case-0.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla sentSegments 1
-%contains: case-0.sca
-scalar BundleTcpSessionFixture.receiver.app[0].agent delivered 1
-%contains: case-1.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 1
-%contains: case-1.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla terminated 1
-%contains: case-1.sca
-scalar BundleTcpSessionFixture.receiver.app[0].cla terminated 1
-%contains: case-1.sca
-scalar BundleTcpSessionFixture.receiver.app[0].cla receivedSegments 4
-%contains: case-1.sca
-scalar BundleTcpSessionFixture.receiver.app[0].agent delivered 1
-%contains: case-2.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla rejected 1
-%contains: case-2.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 0
-%contains: case-2.sca
-scalar BundleTcpSessionFixture.receiver.app[0].agent delivered 0
-%contains: case-5.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla terminated 1
-%contains: case-5.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla sentSegments 0
-%contains: case-6.sca
-scalar BundleTcpSessionFixture.sensor.app[0].agent expired 1
-%contains: case-6.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla sentSegments 0
-%contains: case-3.sca
-scalar BundleTcpSessionFixture.receiver.app[0].cla started 0
-%contains: case-3.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla sentSegments 0
-%contains: case-4.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla failed 1
-%contains: case-4.sca
-scalar BundleTcpSessionFixture.receiver.app[0].agent delivered 0
-%contains: case-7.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 1
-%contains: case-7.sca
-scalar BundleTcpSessionFixture.receiver.app[0].cla idleTimeouts 0
-%contains: case-7.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla receivedKeepalives 10
-%contains: case-7.sca
-scalar BundleTcpSessionFixture.receiver.app[0].cla receivedKeepalives 11
-%contains: case-8.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 1
-%contains: case-8.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla sentKeepalives 0
-%contains: case-8.sca
-scalar BundleTcpSessionFixture.receiver.app[0].cla sentKeepalives 0
-%contains: case-9.sca
-scalar BundleTcpSessionFixture.receiver.app[0].cla idleTimeouts 1
-%contains: case-9.sca
-scalar BundleTcpSessionFixture.receiver.app[0].agent delivered 0
-%contains: case-10.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla started 1
-%contains: case-10.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 2
-%contains: case-10.sca
-scalar BundleTcpSessionFixture.receiver.app[0].agent delivered 2
-%contains: case-11.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 1
-%contains: case-11.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla rejected 1
-%contains: case-11.sca
-scalar BundleTcpSessionFixture.receiver.app[0].agent delivered 1
-%contains: case-12.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 2
-%contains: case-12.sca
-scalar BundleTcpSessionFixture.sensor.app[0].agent forwardingReportsGenerated 1
-%contains: case-12.sca
-scalar BundleTcpSessionFixture.sensor.app[0].agent forwardingReportsReceived 1
-%contains: case-13.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla rejected 1
-%contains: case-13.sca
-scalar BundleTcpSessionFixture.sensor.app[0].agent forwardingReportsGenerated 0
-%contains: case-14.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 3
-%contains: case-14.sca
-scalar BundleTcpSessionFixture.receiver.app[0].agent reassembledDelivered 1
-%contains: case-14.sca
-scalar BundleTcpSessionFixture.sensor.app[0].agent forwardingReportsGenerated 3
-%contains: case-14.sca
-scalar BundleTcpSessionFixture.sensor.app[0].agent forwardingReportsReceived 3
-%contains: case-15.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla rejected 3
-%contains: case-15.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 0
-%contains: case-15.sca
-scalar BundleTcpSessionFixture.sensor.app[0].agent forwardingReportsGenerated 0
-%contains: case-15.sca
-scalar BundleTcpSessionFixture.receiver.app[0].agent reassembledDelivered 0
-%contains: case-16.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla rejected 3
-%contains: case-16.sca
-scalar BundleTcpSessionFixture.sensor.app[0].cla acknowledged 0
-%contains: case-17.sca
-scalar BundleTcpSessionFixture.receiver.app[0].cla received 3
-%contains: case-17.sca
-scalar BundleTcpSessionFixture.receiver.app[0].cla rejected 1
-%contains: case-17.sca
-scalar BundleTcpSessionFixture.receiver.app[0].agent reassembledDelivered 1
+Run statistics: total 33, successful 33
+%contains-regex: case-0.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
+%contains-regex: case-0.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla sentSegments 1(?=\s|$)
+%contains-regex: case-0.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent delivered 1(?=\s|$)
+%contains-regex: case-1.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
+%contains-regex: case-1.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla terminated 1(?=\s|$)
+%contains-regex: case-1.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla terminated 1(?=\s|$)
+%contains-regex: case-1.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla receivedSegments 4(?=\s|$)
+%contains-regex: case-1.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent delivered 1(?=\s|$)
+%contains-regex: case-2.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla rejected 1(?=\s|$)
+%contains-regex: case-2.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 0(?=\s|$)
+%contains-regex: case-2.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent delivered 0(?=\s|$)
+%contains-regex: case-5.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla terminated 1(?=\s|$)
+%contains-regex: case-5.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla sentSegments 0(?=\s|$)
+%contains-regex: case-6.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.agent expired 1(?=\s|$)
+%contains-regex: case-6.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla sentSegments 0(?=\s|$)
+%contains-regex: case-3.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla started 0(?=\s|$)
+%contains-regex: case-3.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla sentSegments 0(?=\s|$)
+%contains-regex: case-4.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla failed 1(?=\s|$)
+%contains-regex: case-4.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent delivered 0(?=\s|$)
+%contains-regex: case-7.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
+%contains-regex: case-7.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla idleTimeouts 0(?=\s|$)
+%contains-regex: case-7.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla receivedKeepalives 10(?=\s|$)
+%contains-regex: case-7.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla receivedKeepalives 11(?=\s|$)
+%contains-regex: case-8.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
+%contains-regex: case-8.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla sentKeepalives 0(?=\s|$)
+%contains-regex: case-8.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla sentKeepalives 0(?=\s|$)
+%contains-regex: case-9.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla idleTimeouts 1(?=\s|$)
+%contains-regex: case-9.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent delivered 0(?=\s|$)
+%contains-regex: case-10.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla started 1(?=\s|$)
+%contains-regex: case-10.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 2(?=\s|$)
+%contains-regex: case-10.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent delivered 2(?=\s|$)
+%contains-regex: case-11.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
+%contains-regex: case-11.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla rejected 1(?=\s|$)
+%contains-regex: case-11.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent delivered 1(?=\s|$)
+%contains-regex: case-12.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 2(?=\s|$)
+%contains-regex: case-12.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.agent forwardingReportsGenerated 1(?=\s|$)
+%contains-regex: case-12.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.agent forwardingReportsReceived 1(?=\s|$)
+%contains-regex: case-13.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla rejected 1(?=\s|$)
+%contains-regex: case-13.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.agent forwardingReportsGenerated 0(?=\s|$)
+%contains-regex: case-14.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 3(?=\s|$)
+%contains-regex: case-14.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-14.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.agent forwardingReportsGenerated 3(?=\s|$)
+%contains-regex: case-14.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.agent forwardingReportsReceived 3(?=\s|$)
+%contains-regex: case-15.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla rejected 3(?=\s|$)
+%contains-regex: case-15.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 0(?=\s|$)
+%contains-regex: case-15.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.agent forwardingReportsGenerated 0(?=\s|$)
+%contains-regex: case-15.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent reassembledDelivered 0(?=\s|$)
+%contains-regex: case-16.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla rejected 3(?=\s|$)
+%contains-regex: case-16.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 0(?=\s|$)
+%contains-regex: case-17.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla received 3(?=\s|$)
+%contains-regex: case-17.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla rejected 1(?=\s|$)
+%contains-regex: case-17.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-18.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-19.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-20.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent reassembledDelivered 0(?=\s|$)
+%contains-regex: case-21.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-22.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent reassembledDelivered 0(?=\s|$)
+%contains-regex: case-23.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-24.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent reassembledDelivered 1(?=\s|$)
+%contains-regex: case-25.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla rejected 1(?=\s|$)
+%contains-regex: case-25.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla sentSegments 1(?=\s|$)
+%contains-regex: case-25.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 0(?=\s|$)
+%contains-regex: case-28.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla rejected 1(?=\s|$)
+%contains-regex: case-28.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla receivedSegments 0(?=\s|$)
+%contains-regex: case-32.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla sentSegments 1(?=\s|$)
+%contains-regex: case-32.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla rejected 1(?=\s|$)

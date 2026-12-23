@@ -122,6 +122,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     size_t receptionReportsReceived = 0;
     size_t receptionReportsRefused = 0;
     size_t forwardingReportsGenerated = 0, forwardingReportsReceived = 0, forwardingReportsRefused = 0;
+    size_t deletedUnsupportedBlock = 0;
     size_t deletionReportsGenerated = 0, deletionReportsReceived = 0, deletionReportsRefused = 0;
     BundleUdpCla *udpCla = nullptr;
     IBundleSecurity *security = nullptr;

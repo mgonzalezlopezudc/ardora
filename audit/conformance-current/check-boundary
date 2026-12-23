@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 usage() {
-    echo "Usage: $0 A02-tick|A02-10ms|A02-before-slot|V18-uncoded|V18-coded [--observed]" >&2
+    echo "Usage: $0 A02-tick|A02-10ms|A02-before-slot|V18-uncoded|V18-coded|V42-last [--observed]" >&2
     exit 2
 }
 [[ $# == 1 || ( $# == 2 && $2 == --observed ) ]] || usage
@@ -25,11 +25,20 @@ case $1 in
         observed="Queued MITDMA independent chains after quiet time"
         run=2
         if [[ $1 == V18-coded ]]; then run=3; fi ;;
+    V42-last)
+        suite=tests/protocol/vdes
+        fixture=M20922VdeTerAutonomousResourceReuse
+        expected="Last RAC candidate transmitted without retry"
+        observed="Last RAC candidate retried at offset 235"
+        run=75 ;;
     *) usage ;;
 esac
 probe=$(mktemp "$suite/BoundaryCheckXXXXXXXX.test")
 trap 'rm -f "$probe"' EXIT
-sed -e "s/^%extraargs:.*/%extraargs: -r $run/" \
+# opp_test places a fixture's RNG class in the generated test namespace.
+namespace=$(basename "$probe" .test)
+sed -e "s/$fixture::TimedDraw/$namespace::TimedDraw/" \
+    -e "s/^%extraargs:.*/%extraargs: -r $run/" \
     -e '/^%contains: stdout$/{N;/Run statistics:/d;}' \
     "$suite/$fixture.test" >"$probe"
 if [[ ${2:-} == --observed ]]; then

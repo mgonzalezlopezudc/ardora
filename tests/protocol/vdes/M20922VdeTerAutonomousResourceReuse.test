@@ -1,7 +1,7 @@
 %description:
 Exercise reuse on the production terrestrial VDES access and packet-level radio paths.
 
-%extraargs: -r 0..6
+%extraargs: -r 0..75
 
 %includes:
 #include "VdeTerAutonomousTestSupport.h"
@@ -17,10 +17,17 @@ class TimedDraw : public cMersenneTwister, public inet::vdes::test::ReuseDrawTim
         time = simTime();
         ++draws;
         auto result = cMersenneTwister::intRand(n);
-        if (shift && draws == 1) {
+        if (forcedRank >= 0 && draws == 1) {
             if (n != 69 || result != 37)
                 throw cRuntimeError("Unexpected baseline reuse draw %u of %u", result, n);
-            ++result;
+            if (unsigned(forcedRank) >= n)
+                throw cRuntimeError("Reuse rank outside the candidate set");
+            result = forcedRank;
+        }
+        if (draws == 1) {
+            firstTime = time;
+            firstRank = result;
+            firstRange = n;
         }
         rank = result;
         range = n;
@@ -37,17 +44,22 @@ EV << "VDE-TER autonomous fixture compiled\n";
 [General]
 network = VdeTerAutonomousFixture
 ned-path = ../../fixture
-sim-time-limit = 140s
+# Sweep traffic finishes by 14 s. Keep the original multi-request horizon.
+sim-time-limit = ${case} < 7 ? 140s : 20s
+**.probe.cmdenv-log-level = INFO
+**.cmdenv-log-level = WARN
 cmdenv-event-banners = false
 seed-set = 0
 num-rngs = 2
 rng-class = "M20922VdeTerAutonomousResourceReuse::TimedDraw"
 *.ship[2].terMac.rng-0 = 1
-*.shiftReuseDraw = ${case} == 6
+# Keep the six-request controls. Sweep all ranks with one identified request.
+*.reuseRank = ${case} >= 7 ? ${case} - 7 : ${case} == 6 ? 38 : -1
+*.singleReuseRequest = ${case} >= 7
 *.boundaryReuse = ${case} >= 4
-*.controlled = ${case} % 2 == 1
+*.controlled = ${case} < 7 && ${case} % 2 == 1
 *.probe.scenario = "reuse"
-*.probe.variant = ${case=0,1,2,3,4,5,6} % 2
+*.probe.variant = ${case=0..75} < 7 ? ${case} % 2 : 0
 **.terMac.reuseFreeDataForRac = ${case} < 2 || ${case} >= 4
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
@@ -65,4 +77,4 @@ rng-class = "M20922VdeTerAutonomousResourceReuse::TimedDraw"
 VDE-TER autonomous observations passed
 
 %contains: stdout
-Run statistics: total 7, successful 7
+Run statistics: total 76, successful 76

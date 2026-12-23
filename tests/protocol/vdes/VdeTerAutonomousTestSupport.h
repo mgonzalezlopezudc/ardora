@@ -70,7 +70,10 @@ Define_Channel(VdeTerCqiObservationChannel);
 struct ReuseDrawTime {
     simtime_t time;
     unsigned long draws = 0;
-    bool shift = false;
+    int forcedRank = -1;
+    simtime_t firstTime;
+    uint32_t firstRank = 0;
+    uint32_t firstRange = 0;
     uint32_t range = 0;
     uint32_t rank = 0;
 };
@@ -185,6 +188,54 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             require(segment->getPayload(i) == expected[i], "Autonomous segment changed bytes");
     }
 
+    bool singleReuseRequest() const
+    {
+        return getParentModule()->par("singleReuseRequest").boolValue();
+    }
+
+    void verifyReuseSelection(int64_t slot) const
+    {
+        const auto trace = dynamic_cast<const ReuseDrawTime *>(macs[2]->getRNG(0));
+        const auto activation = VdeTerSlot::toAbsoluteSlot(firstGrant->frame, 0, 0);
+        const auto expectedRank = getParentModule()->par("reuseRank").intValue();
+        require(trace && trace->firstTime == clock.atSlot(activation) && trace->firstRange == 69 &&
+            trace->firstRank == (expectedRank < 0 ? 37u : unsigned(expectedRank)),
+            "Reuse did not draw from the expected set at frame activation");
+
+        // M.2092-2 Figure 28. Only current-frame data slots may augment
+        // the ordinary RAC slots in the 235-slot interval. The ordering
+        // and omission of offsets 1, 7 and 13 are seed-zero observations.
+        std::vector<int> offsets;
+        for (int offset = 0; offset < 235; ++offset) {
+            const int lane = offset % 6;
+            const int hexslot = offset % 90 / 6;
+            if (lane == 0) {
+                if (hexslot >= 3 && hexslot % 2 == 1)
+                    offsets.push_back(offset);
+            }
+            else if (offset < 84 && lane != firstGrant->lane && !(lane == 1 && hexslot < 3))
+                offsets.push_back(offset);
+        }
+        require(firstGrant->upper && firstGrant->lane == 4 && offsets.size() == trace->firstRange,
+            "Unexpected upper-leg assignment or candidate count");
+        const int offset = offsets.at(trace->firstRank);
+        if (trace->draws == 1) {
+            if (slot != activation + offset)
+                throw cRuntimeError("Reuse rank %u selected offset %lld instead of %d",
+                    trace->firstRank, (long long)(slot - activation), offset);
+            if (offset == 234)
+                EV_INFO << "Last RAC candidate transmitted without retry\n";
+        }
+        else {
+            // The final candidate can be retried. Keep the stronger
+            // no-retry expectation separate from delivery verification.
+            require(offset == 234 && trace->draws == 2 && trace->time == clock.atSlot(activation + 235) &&
+                trace->range == 35 && trace->rank == 12 && slot == activation + 251,
+                "Unexpected last-candidate retry or radio slot");
+            EV_INFO << "Last RAC candidate retried at offset 235\n";
+        }
+    }
+
     void verifyReuseData(const VdeTerShortData& data) const
     {
         require(data.getMessageType() == 93 && data.getSourceId() == third && data.getDestinationId() == 0 &&
@@ -195,7 +246,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
 
     void verifyReuseRecipient(const VdeTerSocketProbe *recipient, bool expected) const
     {
-        require(recipient->received.size() == (expected ? 6 : 0), "Wrong number of reuse broadcasts at receiver");
+        require(recipient->received.size() == (expected ? reuseRequests.size() : 0), "Wrong number of reuse broadcasts at receiver");
         std::set<size_t> seen;
         for (const auto& data : recipient->received) {
             verifyReuseData(*data);
@@ -206,8 +257,11 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     void verifyReuse() const
     {
         const auto& results = apps[2]->outcomes;
-        require(sawReusedDc == macs[2]->par("reuseFreeDataForRac").boolValue() && reuseRequests.size() == 6 && reuseEnds.size() == 6 && results.size() == 6,
-            "Expected six short-data transmissions including free DC reuse");
+        const size_t count = singleReuseRequest() ? 1 : 6;
+        require(reuseRequests.size() == count && reuseEnds.size() == count && results.size() == count,
+            "Missing short-data transmissions during reuse");
+        if (!singleReuseRequest())
+            require(sawReusedDc == macs[2]->par("reuseFreeDataForRac").boolValue(), "Unexpected free DC reuse");
         for (const auto& [length, id] : reuseRequests) {
             const auto& result = results.at(id);
             if (result.first != VDE_SUCCESS || result.second != reuseEnds.at(length))
@@ -397,9 +451,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             if (getParentModule()->par("boundaryReuse").boolValue() && variant == 0) {
                 auto trace = dynamic_cast<ReuseDrawTime *>(macs[2]->getRNG(0));
                 require(trace && trace->draws == 0, "A reuse draw preceded the request");
-                trace->shift = getParentModule()->par("shiftReuseDraw").boolValue();
+                trace->forcedRank = getParentModule()->par("reuseRank").intValue();
             }
-            for (size_t length = 7; length <= 12; ++length)
+            for (size_t length = 7; length <= (singleReuseRequest() ? 7 : 12); ++length)
                 reuseRequests.emplace(length, apps[2]->submit(0, length, false));
             return;
         }
@@ -678,6 +732,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             if (const auto data = dynamicPtrCast<const VdeTerShortData>(message)) {
                 if (scenario == "reuse") {
                     verifyReuseData(*data);
+                    if (reuseEnds.empty() && variant == 0 && getParentModule()->par("boundaryReuse").boolValue())
+                        verifyReuseSelection(slot);
                     const auto leg = variant == 0 ? VdeTerLeg::UPPER : VdeTerLeg::LOWER;
                     require(analog->getCenterFrequency() == getVdeTerDataFrequency(leg), "Wrong reuse band");
                     const auto lane = slot % 6;
@@ -713,15 +769,6 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     require(trace && trace->draws > lastDrawCount &&
                         trace->time >= clock.atSlot(VdeTerSlot::toAbsoluteSlot(frame, 0, 0)) &&
                         trace->time <= tx->getStartTime(), "DC selected before the frame began or without a new draw");
-                    if (!sawReusedDc && variant == 0 && getParentModule()->par("boundaryReuse").boolValue()) {
-                        // Paired seed-zero runs differ by one rank on the dedicated stream.
-                        const auto activation = VdeTerSlot::toAbsoluteSlot(firstGrant->frame, 0, 0);
-                        require(trace->draws == 1 && trace->time == clock.atSlot(activation) &&
-                            trace->range == 69 && trace->rank == (trace->shift ? 38 : 37),
-                            "Reuse did not draw from the expected set at frame activation");
-                        if (slot != activation + (trace->shift ? 56 : 55))
-                            throw cRuntimeError("Reuse rank %u selected offset %lld", trace->rank, (long long)(slot - activation));
-                    }
                     lastDrawCount = trace->draws;
                     sawReusedDc = true;
                     for (const auto& entry : grants) {

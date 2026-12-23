@@ -5,6 +5,11 @@ partial evidence, six are outside the selected profile and one needs
 licensed source text. All 404 native fixtures and 19 supplemental DTN
 cases passed in each build mode.
 
+The [terrestrial reuse review](terrestrial-reuse.md) exercises all 69
+first draws. The last triggers a retry. V42 remains partial. Together
+with the AIS and ASM timing checks, **six strict comparisons fail per
+mode**. All six observed-value controls pass.
+
 The [ASM follow-up](asm-startup-load.md) verifies that two senders can
 share a session ID without mixing their payloads. It also checks a
 three-slot burst across the load window boundary. V11 remains partial
@@ -13,8 +18,7 @@ and V13 remains covered within scope.
 The [24-item review](round24.md) resolves both previously failing Class B SO
 comparisons and the missing DTN reception report. The [boundary follow-up](boundaries.md)
 narrows the AIS state change to a single tick and checks queued ASM
-traffic with one and two channels. **Five strict comparisons fail per
-mode** including the added AIS sample immediately before one slot. The [24 decisions](round24.csv),
+traffic with one and two channels. The [24 decisions](round24.csv),
 [22 fixture reviews](round24-review.csv) and [assertion groups](round24-groups.csv)
 explain the evidence and its limits. Of the 147 prioritized selections,
 126 are covered and 21 remain partial.
@@ -150,7 +154,8 @@ column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
 runs. The last full replay includes all ten migration runs. The boundary
 follow-up reran six affected fixtures and the ASM follow-up reran all
-13 fixtures using the shared access helper in both modes. Other results
+13 fixtures using the shared access helper in both modes. The terrestrial
+review reran all 12 fixtures using the autonomous fixture or helper. Other results
 carry forward from the full replay. The extended
 entry sweep is a historical result. The three supplementary DTN checks
 were repeated separately. TLS uses the delivery probe with both plaintext
@@ -162,6 +167,8 @@ traces disabled.
 | [A23 separate comparisons](check-a23) | 2/2 | 2/2 |
 | [A02 and V18 strict comparisons](check-boundary) | 5 failures | 5 failures |
 | A02 and V18 observed-value controls | 5/5 | 5/5 |
+| [V42 last candidate without retry](check-boundary) | 1 failure | 1 failure |
+| V42 observed retry control | 1/1 | 1/1 |
 | A11 turn and straight controls, also in native suite | 2/2 | 2/2 |
 | Earlier extended entry runs | 64/64 | 64/64 |
 | [S01 two-node TLS](../../doc/project/evidence/model/dtn/verify_tcpcl_tls.py) | 8/8 | 8/8 |

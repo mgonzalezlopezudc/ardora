@@ -29,7 +29,8 @@ simple VdeTerAutonomousProbe
 network VdeTerAutonomousFixture
 {
     parameters:
-        bool shiftReuseDraw = default(false);
+        int reuseRank = default(-1);
+        bool singleReuseRequest = default(false);
         bool boundaryReuse = default(false);
         bool controlled = default(false);
         bool duplex = default(false);

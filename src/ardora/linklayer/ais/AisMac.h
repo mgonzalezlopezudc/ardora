@@ -5,6 +5,7 @@
 
 #include <array>
 #include <deque>
+#include <functional>
 #include <map>
 #include <list>
 #include <optional>
@@ -99,6 +100,7 @@ class INET_API AisMac : public OperationalBase, public cListener
         int countdown;
         int64_t nominal;
         bool migrated = false;
+        bool firstUseAfterOffset = false;
     };
 
     struct CommunicationUpdate
@@ -371,7 +373,8 @@ class INET_API AisMac : public OperationalBase, public cListener
     void updateCongestion(int64_t slot);
     std::vector<Candidate> buildCandidates(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn, bool applyBroadcastPolicy = true) const;
     std::vector<int64_t> getRandomAccessSlots(int channel, int64_t first, int64_t last, int span, bool protectOwn = false, bool applyBroadcastPolicy = true);
-    int64_t selectSlot(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn = false);
+    int64_t selectSlot(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn = false,
+                       const std::function<bool(int64_t)>& acceptable = {});
     void emitCandidateSet(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span,
                           const std::vector<Candidate>& candidates, const Candidate *selected);
     struct Candidate {

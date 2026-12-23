@@ -48,12 +48,12 @@ class TurnObserver : public inet::aistest::ObservationProbe
         changes.emplace_back(simTime(), congested);
     }
 
-    void checkCadence(int from, int until, int seconds, size_t minimumReports) const
+    void checkCadence(int from, int until, int seconds, size_t minimumReports, simtime_t finalRelease = SIMTIME_ZERO) const
     {
         simtime_t previous;
         size_t count = 0;
         for (const auto& [time, report] : positions) {
-            if (time < SimTime(from) || time >= SimTime(until))
+            if (time < SimTime(from) || time >= SimTime(until) || time == finalRelease)
                 continue;
             // Each endpoint may move by one tenth of the nominal interval.
             if (count && std::abs((time - previous).dbl() - seconds) > seconds * 0.2)
@@ -72,6 +72,7 @@ class TurnObserver : public inet::aistest::ObservationProbe
         const auto transmissions = select("ship", true, 18, 18);
         if (transmissions.size() != positions.size())
             throw cRuntimeError("Message 18 transmissions disagree with decoded bursts");
+        simtime_t finalRelease;
         bool busyKeep = false, recoveryKeep = false, released = false;
         for (size_t i = 0; i < positions.size(); ++i) {
             const auto& [time, report] = positions[i];
@@ -109,6 +110,22 @@ class TurnObserver : public inet::aistest::ObservationProbe
                 }
                 if (!used)
                     throw cRuntimeError("Missing Message 18 in slot announced at %s", time.str().c_str());
+                if (time >= SimTime(600)) {
+                    // A2 Table 13 keeps the current slot for a frame as
+                    // well as announcing the increment. The first recovery
+                    // anchor lies outside the faster schedule in this run.
+                    size_t j = i + 1;
+                    while (j < positions.size() && positions[j].first < time + SimTime(60))
+                        ++j;
+                    if (j == positions.size() || positions[j].first != time + SimTime(60) ||
+                        transmissions[j].frequency != transmissions[i].frequency)
+                        throw cRuntimeError("Missing recovery keep from %s", time.str().c_str());
+                    if (!recoveryKeep) {
+                        const auto& repeat = positions[j].second;
+                        AIS_CHECK(!repeat->getItdma() && (repeat->getCommunicationState() & 0x1FFFF) == 0);
+                        finalRelease = positions[j].first;
+                    }
+                }
                 busyKeep |= time < SimTime(600);
                 recoveryKeep |= time >= SimTime(600);
             }
@@ -131,7 +148,9 @@ class TurnObserver : public inet::aistest::ObservationProbe
                 throw cRuntimeError("Expected both migrations to use announced slots and congestion to retire old slots");
             checkCadence(270, 300, 5, 5);
             checkCadence(365, 600, 15, 14);
-            checkCadence(665, 720, 5, 10);
+            // Include the regular report before the release and measure
+            // the uninterrupted cadence across the verified final use.
+            checkCadence(660, 720, 5, 12, finalRelease);
         }
     }
 };

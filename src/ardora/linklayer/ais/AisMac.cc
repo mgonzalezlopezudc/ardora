@@ -365,18 +365,25 @@ std::vector<int64_t> AisMac::getRandomAccessSlots(int channel, int64_t first, in
     return eligible;
 }
 
-int64_t AisMac::selectSlot(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn)
+int64_t AisMac::selectSlot(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn,
+                           const std::function<bool(int64_t)>& acceptable)
 {
-    const auto candidates = buildCandidates(purpose, channel, first, last, span, protectOwn);
+    auto candidates = buildCandidates(purpose, channel, first, last, span, protectOwn);
     const Candidate *selected = nullptr;
-    if (!candidates.empty()) {
-        selected = &candidates[intuniform(0, candidates.size() - 1)];
+    while (!candidates.empty()) {
+        const auto index = intuniform(0, candidates.size() - 1);
+        if (acceptable && !acceptable(candidates[index].slot)) {
+            candidates.erase(candidates.begin() + index);
+            continue;
+        }
+        selected = &candidates[index];
         if (!protectOwn)
             for (const auto& peer : selected->peers)
                 reusedUntil.insert_or_assign(peer.first, selected->slot + AIS_SLOTS_PER_FRAME);
         emit(selectedFrequencySignal, intval_t(frequencies[channel]));
         emit(selectedReusePrioritySignal, intval_t(selected->priority));
         emit(selectedFrequencyOccupiedSignal, !isFree(channel, selected->slot, span));
+        break;
     }
     emitCandidateSet(purpose, channel, first, last, span, candidates, selected);
     return selected ? selected->slot : -1;
@@ -530,8 +537,13 @@ AisMac::ReportPlan AisMac::getReportPlan(simtime_t now, std::optional<simtime_t>
             const auto next = ownSlots[band].upper_bound(currentSlot);
             const auto target = positionMigration->next[band];
             const auto otherSlot = positionMigration->next[1 - band].slot;
-            if (next != ownSlots[band].end() && target.nominal >= 0 &&
-                next->first < (target.slot < 0 ? target.nominal - positionMigration->increment / 20 : target.slot) &&
+            if (next == ownSlots[band].end())
+                continue;
+            // One channel can finish before the other. Release an obsolete
+            // keep in that gap before the last migration report passes it.
+            const bool obsolete = target.nominal < 0 ? !next->second.migrated :
+                next->first < (target.slot < 0 ? target.nominal - positionMigration->increment / 20 : target.slot);
+            if (obsolete &&
                 (otherSlot < 0 || std::abs(next->first - otherSlot) > 1) &&
                 atSlot(next->first) < due) {
                 retiring = next->first;
@@ -2660,11 +2672,17 @@ void AisMac::commitPositionMigration(PositionMigration migration, bool itdma)
     const int countdown = allocation == allocations.end() ? 0 : allocation->second.countdown;
     if (allocation != allocations.end())
         allocations.erase(allocation);
-    if (!itdma || countdown > 0) {
-        const auto recurrence = pendingSlot + AIS_SLOTS_PER_FRAME;
-        allocations.insert_or_assign(recurrence,
-            PositionAllocation{std::max(1, countdown) - 1, pendingNominalSlot + AIS_SLOTS_PER_FRAME, true});
-    }
+    // M.1371-6 Annex 2, Table 13 and §3.3.5.5.2. Both the ITDMA keep
+    // flag and a positive SOTDMA timeout retain the current slot, even
+    // when the old allocation expired. The increment is a separate promise.
+    // A faster rate can narrow the selection interval past the old
+    // anchor. At 30 s the increment can replace the same phase directly.
+    // In either case honour the keep once with a final release.
+    const bool replaced = std::abs(pendingSlot - pendingNominalSlot) > migration.increment / 20 ||
+        (itdma && migration.increment == AIS_SLOTS_PER_FRAME &&
+         migration.next[pendingChannel].slot != pendingSlot + AIS_SLOTS_PER_FRAME);
+    allocations.insert_or_assign(pendingSlot + AIS_SLOTS_PER_FRAME,
+        PositionAllocation{std::max(1, countdown) - 1, pendingNominalSlot + AIS_SLOTS_PER_FRAME, !replaced});
     if (itdma) {
         const auto next = migration.next[pendingChannel];
         allocations.insert_or_assign(next.slot, PositionAllocation{1, next.nominal, true});
@@ -2748,20 +2766,41 @@ uint32_t AisMac::makeCommunicationState(int64_t slot, int channel, bool itdma, C
     const auto allocation = allocations.find(slot);
     const auto nominal = allocation == allocations.end() ?
         (pendingNominalSlot < 0 ? slot : pendingNominalSlot) : allocation->second.nominal;
-    const auto countdown = assignedSlotFrames > 0 ? assignedSlotFrames :
+    auto countdown = assignedSlotFrames > 0 ? assignedSlotFrames :
         allocation == allocations.end() ? intuniform(3, 7) : allocation->second.countdown;
     if (allocation != allocations.end())
         update.removedSlot = slot;
+    const auto fitsReport = [&](uint32_t state) {
+        const auto payload = reporting->makeReport(1, pendingPart, state, false, false, false, lowPower, true);
+        return fitsAisSlots(encodeAisFrame(payload)->getChunkLength(), 1, false);
+    };
     if (countdown == 0) {
         const auto nextNominal = nominal + AIS_SLOTS_PER_FRAME;
         const auto margin = int64_t(positionInterval.dbl() * AIS_SLOTS_PER_FRAME / (10 * FRAME_SECONDS));
         const auto first = useMigratedReservations ? nextNominal - margin : slot + AIS_SLOTS_PER_FRAME;
         const auto last = useMigratedReservations ? nextNominal + margin : slot + AIS_SLOTS_PER_FRAME + 8;
+        // The renewal offset changes both the FCS and bit stuffing. Draw
+        // without replacement within the SI until the promised report fits.
+        const auto fitsRenewal = [&](int64_t target) {
+            return !useMigratedReservations || profile != CLASS_A || fitsReport(sync | (target - slot));
+        };
         const auto candidate = selectSlot(SelectionPurpose::FUTURE_RESERVATION, channel, first, last, 1,
-            useMigratedReservations);
+            useMigratedReservations, fitsRenewal);
         if (candidate >= 0)
-            update.allocation.emplace(candidate, PositionAllocation{intuniform(3, 7), nextNominal});
+            update.allocation.emplace(candidate, PositionAllocation{intuniform(3, 7), nextNominal, false, true});
         return sync | (candidate < 0 ? 0 : candidate - slot);
+    }
+    // A zero timeout advertised only the offset. On first use the new
+    // timeout is still private, so another value in the permitted range
+    // can avoid excess stuffing. Never redraw an advertised countdown.
+    if (useMigratedReservations && profile == CLASS_A && !assigned && allocation != allocations.end() &&
+        allocation->second.firstUseAfterOffset && !fitsReport(encodeSotdmaState(slot, countdown))) {
+        std::vector<int> alternatives;
+        for (int timeout = 3; timeout <= 7; ++timeout)
+            if (timeout != countdown && fitsReport(encodeSotdmaState(slot, timeout)))
+                alternatives.push_back(timeout);
+        if (!alternatives.empty())
+            countdown = alternatives[intuniform(0, alternatives.size() - 1)];
     }
     if (assignedSlotIncrement == 0)
         update.allocation.emplace(slot + AIS_SLOTS_PER_FRAME, PositionAllocation{countdown - 1, nominal + AIS_SLOTS_PER_FRAME});

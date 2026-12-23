@@ -1,20 +1,19 @@
 # ARDORA conformance verification
 
-The [high-priority follow-up](p1.md) found missed Class A reservations when a ship returns to high speed. The entry results below cover the earlier revision.
+**The four missing Class A reservations are resolved.** The
+[migration replay and P1 reassessment](migration.md) traces each
+[original failure](p1.md) to a peer-decoded report and checks both
+channels leading recovery. Of the twelve priority requirements, four
+now have direct coverage within scope and eight remain partial.
 
-**The Class A entry discrepancy is resolved.** Runs 3 and 9 now satisfy
-the same two-channel check that exposed the failure. Both reporting rates
-also passed an extended sweep of seeds 0–31 in debug and release.
-
-This report covers [revision ce58383e](https://github.com/mgonzalezlopezudc/ardora/commit/ce58383e2c67620b22c5105561f6db48b2fbddbc).
-It updates the [independent review](../conformance-recheck/README.md)
-and [13-finding follow-up](../conformance-recheck-follow-up/README.md)
-with a targeted review of changed evidence and a full regression replay.
+This report builds on the [independent review](../conformance-recheck/README.md),
+the [13-finding follow-up](../conformance-recheck-follow-up/README.md)
+and the [entry correction](https://github.com/mgonzalezlopezudc/ardora/commit/ce58383e2c67620b22c5105561f6db48b2fbddbc).
 The earlier assertion groups and their line numbers belong to their
 original snapshots. The production investigation was separate from the
-original black-box review.
+black-box reviews.
 
-## What changed on air
+## Earlier Class A entry correction
 
 The scheduler used the actual selection on each channel to establish
 that channel's first nominal slot. A late choice could therefore move
@@ -38,7 +37,8 @@ window yields to the first channel's advertised slot.
 | [Migration](../../tests/protocol/ais/M13716AisAutonomousReservationMigration.test) | The corrected seed produces 28 prior allocations instead of 29. Each still needs a matching retention or release, with recurrence checked separately. |
 | [Equipment conflict](../../tests/protocol/vdes/M20922VdesAisMigrationConflict.test) | The clear trace shows a retirement at slot 12151, or 324.026666666667 s. The paired ASM conflict targets that slot and must suppress the retirement while still allowing recovery. |
 
-The migration controls are specific to their seed. The two-channel
+The earlier migration controls used one Class A seed. The new recovery
+cases use three. The two-channel
 comparison constrains the observed slot geometry and cannot establish
 the distribution of random choices. A17 therefore remains partial.
 
@@ -47,14 +47,14 @@ the distribution of random choices. A17 therefore remains partial.
 The [requirements ledger](requirements.csv) retains all 177 original
 IDs, including exclusions. Both modes have the same classifications.
 
-| Coverage | Previous | Current |
-|---|---:|---:|
-| Covered within scope | 18 | 20 |
-| Partially covered | 151 | 149 |
-| Outside the selected profile | 7 | 7 |
-| Unresolved | 1 | 1 |
+| Coverage | Before entry follow-up | After entry follow-up | After P1 |
+|---|---:|---:|---:|
+| Covered within scope | 18 | 20 | 24 |
+| Partially covered | 151 | 149 | 145 |
+| Outside the selected profile | 7 | 7 | 7 |
+| Unresolved | 1 | 1 | 1 |
 
-Two changes follow from new direct observations in the
+The first two changes followed direct observations in the
 [follow-up](../conformance-recheck-follow-up/README.md).
 
 * **A41** now covers the scoped Message 22 sender and recipient cases.
@@ -67,23 +67,24 @@ Two changes follow from new direct observations in the
   distinguishes a genuine peer close from test teardown. It does not
   generalize to every certificate policy.
 
-The [ranked worklist](priorities.csv) includes one disposition per
-previously partial ID. **12 P1** and **58 P2** rows describe material
-gaps where an incorrect transmission, delivery or state transition could
-escape detection. **78 P3** rows extend observed behavior to additional
-boundaries, roles or combinations. One row records a profile decision
-and two record the completed comparisons. The ranking is a proposed
-test order, independent of the normative force of each clause.
+The [P1 review](migration.md#what-the-twelve-priority-tests-establish)
+adds **B17** for fragment reassembly and delivery, **J12** for contiguous
+JANUS sensing, **V35** for the terrestrial acknowledgment deadline and
+**V50** for satellite uplink acknowledgment histories.
 
-Start with these four groups. Each uses one observable event history to
-distinguish several plausible failures.
+The [ranked worklist](priorities.csv) retains all 151 initially partial
+requirements. Eight P1 and 58 P2 rows describe material gaps. Another
+78 P3 rows cover boundaries, roles or combinations. One row records a
+profile decision and six record completed comparisons. The ranking
+expresses test priority independently of the force of each clause.
 
-| Order | Requirements | First experiment |
-|---|---|---|
-| 1 | A20, A24, V06, V54 | Move competing reservations across the edges of a multi-slot transmission and observe actual use of both channels through migration. |
-| 2 | B13, B14, B17 | Hold and reorder fragments across a contact. Compare age, expiration and exact delivery when the final gap closes. |
-| 3 | V34, V35, V50 | Lose distinct fragments in adjacent frames and compare per-session loss masks and sender recovery with the independently received bursts. |
-| 4 | J12, J14 | Move the last busy sample across a sensing boundary and distinguish repeated busy windows in one slot from separate busy slots. |
+| Remaining P1 requirements | Next observation |
+|---|---|
+| A20, A24 | Distinguish an advance-known temporary change from persistent migration. Observe both directions of opposite-channel reuse. |
+| B13, B14 | Delay actual conveyance after submission and exercise expiry driven solely by a Bundle Age block. |
+| V06, V54 | Observe radio use under competing protected receptions and renewed terrestrial assignments across directions. |
+| V34 | Count receiver requests independently of sender retransmissions through the limit. |
+| J14 | Observe each election at counts 4–7 on air and identify the packet dropped at eight. |
 
 ### Profile and source limits
 
@@ -106,11 +107,13 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The parameter sweep and supplementary scripts are counted separately.
+runs. The current native replay includes all ten migration runs. The extended
+entry sweep and supplementary checks below are historical results from
+the entry follow-up. They were outside this replay.
 
 | Selection | Debug | Release |
 |---|---:|---:|
-| Native fixtures | 377/377 | 377/377 |
+| Current native fixtures | 377/377 | 377/377 |
 | Extended entry runs | 64/64 | 64/64 |
 | [S01 two-node TLS](../../doc/project/evidence/model/dtn/verify_tcpcl_tls.py) | 8/8 | 8/8 |
 | [S02 TLS wire peer](../../doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py) | 8/8 | 8/8 |
@@ -120,9 +123,7 @@ OMNeT++ 6.5.0 loaded the matching debug and release INET libraries from
 revision `fc85ff9`. Both ARDORA libraries were rebuilt. Each native path
 ran separately through `tests/run-test` with its corresponding `MODE`.
 A pass requires exit zero, the named fixture pass, aggregate pass and
-zero skips. The debug runner was interrupted after 267 unique selections.
-The remaining 110 paths were resumed on the same binaries. Repeated
-selections count once per path and mode.
+zero skips. Each path counts once per mode on the final libraries.
 
 For the extended check, a temporary copy of the unchanged Class A entry
 fixture selected seeds 0–31 instead of 0–4, runs 0–63 instead of 0–9

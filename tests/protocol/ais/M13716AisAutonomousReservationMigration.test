@@ -1,10 +1,11 @@
 %description:
 Verify a sustained autonomous cadence change over the AIS radio. A receiving
 station decodes retained SOTDMA slots, newly announced ITDMA keep slots and
-explicit release of obsolete reservations. Runs 4 and 5 restore high speed
-after one and two slow reporting frames and check the new keep flags.
+explicit release of obsolete reservations. Runs 4–9 restore two- or six-second
+reporting after one to three slow frames and check the new keep flags.
+A five-second shift makes channel B lead recovery in runs 7 and 9.
 
-%extraargs: -r 0..5
+%extraargs: -r 0..9
 
 %includes:
 #include "AisCheck.h"
@@ -64,11 +65,13 @@ class MigrationObserver : public inet::aistest::ObservationProbe
         const bool lowRate = cadence > 30;
         const auto transition = congestionCase ? congestionChanges.front().first : SimTime(320);
         // The fixed track starts slowing at 140 s. The profile holds the
-        // old rate until 320 s. Restore high speed one or two frames later.
+        // old rate until 320 s. Vary the duration of the slow schedule.
         const int frames = par("frames").intValue();
+        const bool startOnB = par("startOnB").boolValue();
         const auto nextChange = congestionCase ? congestionChanges.back().first :
-            frames ? transition + SimTime(60 * frames) : simTime();
-        int recovered = 0;
+            frames ? transition + SimTime(60 * frames + (startOnB ? 5 : 0)) : simTime();
+        const int recoveryInterval = par("recoveryInterval").intValue();
+        std::vector<std::pair<simtime_t, int>> recovered;
         std::map<Slot, Report> reports;
         std::set<Slot> priorReservations;
         std::vector<simtime_t> scheduledReports;
@@ -85,8 +88,9 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                 state = report->getCommunicationState();
                 itdma = report->getMessageId() == 3;
                 if (frames && event.frameStart >= nextChange + SimTime(60)) {
-                    AIS_CHECK(report->getSpeedOverGround() == 253);
-                    ++recovered;
+                    AIS_CHECK(report->getSpeedOverGround() == (recoveryInterval == 2 ? 253 : 156));
+                    if (itdma || (state & 0x1FFFF))
+                        recovered.emplace_back(event.frameStart, event.frequency);
                 }
             }
             else if (auto report = dynamicPtrCast<const AisClassBPositionReport>(event.report)) {
@@ -131,7 +135,16 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                 EV_INFO << "Migration position frequency=" << event.frequency << " slot=" << slot
                         << " ITDMA=" << itdma << " state=" << state << "\n";
         }
-        AIS_CHECK(!frames || recovered >= 20);
+        if (frames) {
+            AIS_CHECK(recovered.size() >= 60u / recoveryInterval - 1);
+            AIS_CHECK((recovered.front().first - nextChange - SimTime(60)).dbl() <= 1.2 * recoveryInterval);
+            AIS_CHECK((simTime() - recovered.back().first).dbl() <= 1.2 * recoveryInterval);
+            for (size_t i = 1; i < recovered.size(); ++i) {
+                const auto gap = (recovered[i].first - recovered[i - 1].first).dbl();
+                if (recovered[i].second == recovered[i - 1].second || std::abs(gap - recoveryInterval) > recoveryInterval * 0.2)
+                    throw cRuntimeError("Wrong recovery gap %g s ending at %s", gap, recovered[i].first.str().c_str());
+            }
+        }
         if (before < (congestionCase ? 3 : 8) || after < (lowRate ? 2 : 5) ||
             priorReservations.size() != (congestionCase ? 4u : cadence == 10 ? 28u : 11u))
             throw cRuntimeError("Incomplete migration observations before=%d after=%d allocated=%zu", before, after, priorReservations.size());
@@ -156,43 +169,62 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                 throw cRuntimeError("Wrong migration at slot %lld on %d Hz", (long long)key.second, key.first);
         }
 
-        // In the congestion case the retained anchor itself releases on
-        // its next occurrence, three slots before the new kept allocation.
-        if (congestionCase) {
-            const auto& anchor = prior.front();
-            const auto repeat = reports.find({anchor.first, anchor.second + 2250});
-            if (repeat == reports.end() || repeat->second.itdma || (repeat->second.state & 0x1FFFF))
-                throw cRuntimeError("Congestion anchor was not explicitly released");
-        }
+        std::set<Slot> repeats;
         std::set<Slot> targets;
+        std::set<Slot> newSlots;
         for (const auto& [key, report] : reports) {
             const auto [frequency, slot] = key;
             if (slot < absoluteSlot(transition) || slot >= absoluteSlot(nextChange))
                 continue;
             if (!report.itdma && (report.state & 0x1FFFF) == 0 && !priorReservations.count(key) &&
-                !(congestionCase && frequency == prior.front().first && slot == prior.front().second + 2250))
+                !(congestionCase && repeats.count(key)))
                 throw cRuntimeError("Release of an unannounced allocation");
             if (!report.itdma || !(report.state & 1))
                 continue;
+            // Table 13 keeps the current slot independently of the increment.
+            // At 30 s each channel moves to a different slot in the next
+            // frame, so both kept slots must carry a final release.
+            const Slot repeat(frequency, slot + 2250);
+            const auto found = reports.find(repeat);
+            if (found == reports.end() || (congestionCase && (found->second.itdma || (found->second.state & 0x1FFFF))))
+                throw cRuntimeError("Incorrect ITDMA recurrence at slot %lld on %d Hz", (long long)repeat.second, frequency);
+            repeats.insert(repeat);
+            // The first transmission on the opposite channel can establish
+            // its own reservation without a preceding same-channel increment.
+            if (!priorReservations.count(key))
+                newSlots.insert(key);
             const auto increment = (report.state >> 4) & 8191;
             const Slot target(frequency, slot + increment);
+            newSlots.insert(target);
             if ((report.state & 14) || !increment || priorReservations.count(target) ||
                 !targets.insert(target).second || !reports.count(target) ||
                 !reports.count({frequency, target.second + 2250}))
                 throw cRuntimeError("Invalid ITDMA keep target from slot %lld on %d Hz", (long long)slot, frequency);
         }
-        if (targets.size() != (lowRate ? 0u : congestionCase ? 2u : cadence == 10 ? 6 - retained.size() : 3u))
+        const bool complete = cadence == 10 ? newSlots.size() + retained.size() == 6 :
+            targets.size() == (lowRate ? 0u : 2u) && newSlots.size() == (lowRate ? 0u : 3u);
+        if (!complete)
             throw cRuntimeError("Unexpected number of new ITDMA allocations");
         // A2-3.3.5.5.1 uses the old nominal slot. Old NI is 75 slots.
         // Try every origin consistent with the observed start and ±10% SI.
         if (cadence == 10) {
+            // The first transmission may precede the earliest reservation
+            // inferred from the previous frame (seed 0). In that case the
+            // first ITDMA keep itself establishes the anchor.
+            auto schedule = retained;
+            schedule.insert(newSlots.begin(), newSlots.end());
+            const auto anchor = *std::min_element(schedule.begin(), schedule.end(),
+                [](const Slot& a, const Slot& b) { return a.second < b.second; });
+            AIS_CHECK(anchor.second <= prior.front().second);
             bool feasible = false;
             for (int delta = -7; delta <= 7 && !feasible; ++delta) {
-                std::set<Slot> expected{prior.front()};
+                std::set<Slot> expected;
+                if (priorReservations.count(anchor))
+                    expected.insert(anchor);
                 for (int i = 1; i < 6; ++i) {
-                    const auto nominal = prior.front().second + delta + 375 * i;
+                    const auto nominal = anchor.second + delta + 375 * i;
                     for (const auto& key : prior)
-                        if ((key.first == prior.front().first) == (i % 2 == 0) && std::abs(key.second - nominal) <= 37)
+                        if ((key.first == anchor.first) == (i % 2 == 0) && std::abs(key.second - nominal) <= 37)
                             expected.insert(key);
                 }
                 if (expected != retained)
@@ -200,13 +232,11 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                 // Kept and new allocations must fit the same origin. Fold
                 // targets in the next frame back to their nominal phase.
                 std::set<int> phases;
-                auto schedule = retained;
-                schedule.insert(targets.begin(), targets.end());
                 for (const auto& key : schedule) {
-                    const auto distance = key.second - prior.front().second - delta;
+                    const auto distance = key.second - anchor.second - delta;
                     const int phase = std::llround(distance / 375.0);
                     if (std::abs(distance - phase * 375) <= 37 &&
-                        (key.first == prior.front().first) == (phase % 2 == 0))
+                        (key.first == anchor.first) == (phase % 2 == 0))
                         phases.insert(phase % 6);
                 }
                 feasible = phases.size() == 6;
@@ -226,15 +256,31 @@ class MigrationObserver : public inet::aistest::ObservationProbe
         if (frames) {
             // Table 13 reserves the current ITDMA slot for another frame.
             // A nonzero increment independently announces the next transmission.
-            int kept = 0;
+            std::set<int> keptChannels;
+            Slot firstKeep{0, absoluteSlot(simTime())};
             std::string missing;
             const auto first = absoluteSlot(nextChange);
             for (const auto& [key, report] : reports) {
-                if (key.second < first || key.second >= first + 2250 || !report.itdma || !(report.state & 1))
+                if (key.second < first)
                     continue;
-                ++kept;
+                if (!report.itdma) {
+                    // A zero timeout and nonzero offset renew the allocation.
+                    // Check every replacement observable before the run ends.
+                    const auto offset = report.state & 0x3FFF;
+                    const auto replacement = key.second + offset;
+                    if (!(report.state & 0x1C000) && offset && replacement < absoluteSlot(simTime()) &&
+                        !reports.count({key.first, replacement}))
+                        throw cRuntimeError("Unused SOTDMA renewal at slot %lld on %d Hz", (long long)replacement, key.first);
+                    continue;
+                }
+                if (key.second >= first + 2250)
+                    continue;
+                AIS_CHECK(report.state & 1);
+                keptChannels.insert(key.first);
+                if (key.second < firstKeep.second)
+                    firstKeep = key;
                 const auto increment = (report.state >> 4) & 8191;
-                if (increment && !reports.count({key.first, key.second + increment}))
+                if (!increment || (report.state & 14) || !reports.count({key.first, key.second + increment}))
                     throw cRuntimeError("Unused ITDMA announcement at slot %lld on %d Hz after %d slow frame(s)",
                         (long long)(key.second + increment), key.first, frames);
                 const auto repeat = key.second + 2250;
@@ -247,7 +293,14 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                         std::to_string(repeat) + (sent ? " undecoded " : " no transmission ");
                 }
             }
-            AIS_CHECK(kept > 0);
+            AIS_CHECK(keptChannels.size() == 2);
+            AIS_CHECK(firstKeep.first == (startOnB ? 162025000 : 161975000));
+            if (startOnB && missing.empty()) {
+                // In the shifted cases the old anchor lies outside the
+                // narrower interval. Its keep must end in a final release.
+                const auto& repeat = reports.at({firstKeep.first, firstKeep.second + 2250});
+                AIS_CHECK(!repeat.itdma && (repeat.state & 0x1FFFF) == 0);
+            }
             if (!missing.empty())
                 throw cRuntimeError("Missing ITDMA repeats after %d slow frame(s): %s", frames, missing.c_str());
         }
@@ -275,6 +328,8 @@ simple MigrationObserver
     parameters:
         double cadence @unit(s);
         int frames;
+        bool startOnB;
+        int recoveryInterval @unit(s);
 }
 
 module ObserverStation
@@ -328,16 +383,18 @@ network AutonomousReservationMigration
 %inifile: omnetpp.ini
 [General]
 network = AutonomousReservationMigration
-sim-time-limit = ${variant=0..5} == 3 ? 840s : ${variant} == 2 ? 750s : ${variant} >= 4 ? 560s : 500s
-seed-set = ${variant} == 2 ? 0 : 1
+sim-time-limit = ${variant=0..9} == 3 ? 840s : ${variant} == 2 ? 750s : ${variant} >= 6 ? 625s : ${variant} >= 4 ? 560s : 500s
+seed-set = ${seed=1,1,0,1,1,1,0,2,0,2 ! variant}
 cmdenv-express-mode = true
 cmdenv-log-finalization = true
 *.observer.cmdenv-log-level = info
 **.cmdenv-log-level = warn
 *.congestionCase = ${variant} == 2
-*.observer.frames = ${variant} >= 4 ? ${variant} - 3 : 0
-*.observer.cadence = ${cadence=10s,15s,30s,180s,10s,10s ! variant}
-*.ship.profile = "${profile=classA,classBSo,classBSo,classBSo,classA,classA ! variant}"
+*.observer.startOnB = ${variant} == 7 || ${variant} == 9
+*.observer.frames = ${frames=0,0,0,0,1,2,3,3,3,3 ! variant}
+*.observer.recoveryInterval = ${variant} >= 8 ? 6s : 2s
+*.observer.cadence = ${cadence=10s,15s,30s,180s,10s,10s,10s,10s,10s,10s ! variant}
+*.ship.profile = "${profile=classA,classBSo,classBSo,classBSo,classA,classA,classA,classA,classA,classA ! variant}"
 *.ship.reporting.navigationStatus = 0
 *.ship.mobility.typename = "TurtleMobility"
 *.ship.mobility.constraintAreaMinX = -10000m
@@ -346,7 +403,9 @@ cmdenv-log-finalization = true
 *.ship.mobility.constraintAreaMaxY = 10000m
 *.ship.mobility.constraintAreaMinZ = 0m
 *.ship.mobility.constraintAreaMaxZ = 0m
-*.ship.mobility.turtleScript = xmldoc("${script=class-a.xml,class-b-so.xml,congestion.xml,low-rate.xml,one.xml,two.xml ! variant}")
+*.ship.mobility.turtleScript = ${variant} < 4 ? xmldoc(${variant} == 0 ? "class-a.xml" : ${variant} == 1 ? "class-b-so.xml" : ${variant} == 2 ? "congestion.xml" : "low-rate.xml") : \
+    xml("<movement><set x='0' y='0' speed='13' angle='180'/><forward t='140'/><set speed='4'/>" + \
+        "<forward t='${duration=0,0,0,0,240,300,360,365,360,365 ! variant}'/><set speed='" + (${variant} >= 8 ? "8" : "13") + "'/><forward t='200'/></movement>")
 *.observerStation.mobility.initFromDisplayString = false
 *.observerStation.mobility.initialX = 0m
 *.observerStation.mobility.initialY = 1200m
@@ -358,26 +417,6 @@ cmdenv-log-finalization = true
     <forward t="140"/>
     <set speed="4"/>
     <forward t="400"/>
-</movement>
-
-%file: one.xml
-<movement>
-    <set x="0" y="0" speed="13" angle="180"/>
-    <forward t="140"/>
-    <set speed="4"/>
-    <forward t="240"/>
-    <set speed="13"/>
-    <forward t="200"/>
-</movement>
-
-%file: two.xml
-<movement>
-    <set x="0" y="0" speed="13" angle="180"/>
-    <forward t="140"/>
-    <set speed="4"/>
-    <forward t="300"/>
-    <set speed="13"/>
-    <forward t="200"/>
 </movement>
 
 %file: class-b-so.xml
@@ -406,4 +445,4 @@ cmdenv-log-finalization = true
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 10, successful 10

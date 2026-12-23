@@ -25,11 +25,19 @@ slots. It cannot establish the probability of choosing each slot.
 
 After entry, the [migration fixture](M13716AisAutonomousReservationMigration.test)
 checks a change from two-second to ten-second reports. The old slots that
-remain in use and the new slots must fit one common schedule. Runs 4 and 5
-then restore the faster rate. Both expose [missed reservations](../../../audit/conformance-current/p1.md)
-in the following frame. For example, a keep flag in slot 15065 on channel A
-tells nearby ships to reserve slot 17315 on the same channel. Neither the
-ship nor the receiver recorded a report there.
+remain in use and the new slots must fit one common schedule. The slower
+schedule starts at 320 s, after the vessel has spent 180 s at low speed.
+
+Runs 4–9 restore two- or six-second reports. The receiver checks two
+separate promises in each incremental time division multiple access
+(ITDMA) report. The increment points to a future transmission. The keep
+flag reserves the current slot on the same channel one minute later.
+For example, the flag in channel A slot 15065 reserves slot 17315.
+That report was [previously missing](../../../audit/conformance-current/p1.md).
+The [replay](../../../audit/conformance-current/migration.md) also checks
+the case where the old slot falls outside the new selection interval.
+The ship uses the promised slot once to release it, then continues on the
+new schedule.
 
 The [controlled selection fixture](M13716AisEntrySelection.test) checks
 the second radio start against the chosen nominal origin even when the

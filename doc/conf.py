@@ -113,6 +113,9 @@ def svg_needs_light_surface(svg_path):
         text = Path(svg_path).read_text(errors="ignore")
     except OSError:
         return False
+    # A light panel inside a reusable icon only covers part of that icon.
+    # Ignore symbol artwork when checking the canvas and its labels.
+    text = re.sub(r"<symbol\b[^>]*>.*?</symbol>", "", text, flags=re.DOTALL)
     has_bg = bool(
         re.search(r'<rect[^>]*width=["\'](?:100%|[\d.]+)["\'][^>]*fill=["\'](?:#[fFeEdD]|url\(#mm-canvas|white)', text)
         or re.search(r'<rect[^>]*fill=["\'](?:#[fFeEdD]|url\(#mm-canvas|white)["\'][^>]*width=["\'](?:100%|[\d.]+)', text)

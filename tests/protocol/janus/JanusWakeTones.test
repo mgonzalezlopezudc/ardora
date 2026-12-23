@@ -41,8 +41,16 @@ class JanusWakeProbe : public cSimpleModule, public cListener
         else {
             JANUS_CHECK(count == (scenario == 0 ? 3 : 0));
             JANUS_CHECK(scenario != 0 || tx->getStartTime() == end + SimTime(400, SIMTIME_MS));
-            JANUS_CHECK(tx->getPreambleDuration() == SimTime(200, SIMTIME_MS));
-            JANUS_CHECK(tx->getDuration() == SimTime(1100, SIMTIME_MS));
+            // ANEP-87 A v2 §§2.1.7–2.1.10. Check the actual signal
+            // boundaries. Packet-level timing cannot establish chip values.
+            const auto chip = SimTime(6250, SIMTIME_US);
+            const auto preambleEnd = tx->getStartTime() + 32 * chip;
+            JANUS_CHECK(band->getBandwidth().get() == 4160);
+            JANUS_CHECK(tx->getStartTime(IRadioSignal::SIGNAL_PART_PREAMBLE) == tx->getStartTime());
+            JANUS_CHECK(tx->getEndTime(IRadioSignal::SIGNAL_PART_PREAMBLE) == preambleEnd);
+            JANUS_CHECK(tx->getStartTime(IRadioSignal::SIGNAL_PART_DATA) == preambleEnd);
+            JANUS_CHECK(tx->getEndTime(IRadioSignal::SIGNAL_PART_DATA) == preambleEnd + 144 * chip);
+            JANUS_CHECK(tx->getEndTime() == preambleEnd + 144 * chip);
             const auto header = janus::decodeJanusHeader(*tx->getPacket());
             JANUS_CHECK(header && header->getScheduleFlag() == (scenario != 2));
             JANUS_CHECK((header->getApplicationData() >> 33) == 0);

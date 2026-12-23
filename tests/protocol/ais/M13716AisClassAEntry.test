@@ -1,7 +1,10 @@
 %description:
 Verify listen-only startup, Class A entry and regular position deliveries.
 
+%extraargs: -r 0..3
+
 %includes:
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "AisEntryTestSupport.h"
 
 %global:
@@ -10,6 +13,44 @@ using namespace inet::ais;
 
 class Observer : public inet::aistest::EntryProbe
 {
+    std::map<simtime_t, int> airFrequencies;
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        const auto previous = shipFrames.size();
+        EntryProbe::receiveSignal(source, signal, value, details);
+        if (shipFrames.size() != previous) {
+            const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+            const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            airFrequencies.emplace(tx->getStartTime(), int(analog->getCenterFrequency().get()));
+        }
+    }
+
+    void verifyChannelSwitching() const
+    {
+        // A2-3.3.1.2. For every own RF start on either channel, the
+        // opposite channel must be silent in the preceding, same and next slot.
+        std::map<int64_t, int> occupied;
+        for (const auto& [time, frequency] : airFrequencies) {
+            const auto slot = std::llround(time.dbl() * 37.5);
+            if (!occupied.emplace(slot, frequency).second)
+                throw cRuntimeError("Two ship transmissions occupy slot %lld", (long long)slot);
+        }
+        int surrounded = 0;
+        for (auto it = occupied.begin(); it != occupied.end(); ++it) {
+            for (int delta : {-1, 1}) {
+                const auto neighbor = occupied.find(it->first + delta);
+                if (neighbor != occupied.end() && neighbor->second != it->second)
+                    throw cRuntimeError("Adjacent ship transmissions on opposite channels");
+            }
+            if (it != occupied.begin() && std::next(it) != occupied.end() &&
+                std::prev(it)->second != it->second && std::next(it)->second != it->second)
+                ++surrounded;
+        }
+        if (surrounded < 2)
+            throw cRuntimeError("Insufficient two-sided RF channel switches");
+    }
+
     void verifyFirstFrame() const
     {
         // M.1371-6 A2-3.3.5.3 and Table 20. At a 10 s reporting
@@ -25,7 +66,7 @@ class Observer : public inet::aistest::EntryProbe
                 if (event.frequency != frequency)
                     continue;
                 const auto frame = dynamicPtrCast<const AisClassAPositionReport>(shipFrames.at(event.time));
-                if (!frame || frame->getMmsi() != 244001001)
+                if (!frame || frame->getMmsi() != 244001001 || airFrequencies.at(event.time) != frequency)
                     throw cRuntimeError("Missing Class A frame at %s", event.time.str().c_str());
                 if (frame->getMessageId() == 1) {
                     continuous = true;
@@ -53,6 +94,7 @@ class Observer : public inet::aistest::EntryProbe
     virtual void verify() const override
     {
         const auto entry = checkEntry(SIMTIME_ZERO, SimTime(60));
+        verifyChannelSwitching();
         verifyFirstFrame();
         const auto regular = select("ship", true, 1, 1);
         const auto received = select("shore", false, 3, 3);
@@ -99,7 +141,7 @@ network AisTestNet
 [General]
 network = AisTestNet
 sim-time-limit = 180s
-seed-set = 0
+seed-set = ${seed=0,1,2,3}
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 **.mobility.initialZ = 0m
@@ -108,5 +150,7 @@ cmdenv-event-banners = false
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
 
+%contains: stdout
+Run statistics: total 4, successful 4
 %contains: stdout
 AIS protocol observations passed

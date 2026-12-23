@@ -11,6 +11,7 @@ simple VdeTerPhyProbe
     gates:
         output sendOut[2];
         output rawOut;
+        output indicatedOut;
         input decodedIn;
 }
 
@@ -22,6 +23,7 @@ module VdeTerTestStation
         bool vdesEquipment = true;
     gates:
         input scriptedIn;
+        input indicatedIn;
         output decodedOut;
     submodules:
         mobility: StationaryMobility;
@@ -44,6 +46,7 @@ module VdeTerTestStation
         }
     connections allowunconnected:
         scriptedIn --> mac.scriptedIn;
+        indicatedIn --> mac.radioIn++ if listening;
         mac.radioOut --> tx.upperLayerIn;
         mac.decodedOut --> decodedOut;
         for i=0..3 {
@@ -76,5 +79,6 @@ network VdeTerPhyFixture
             probe.sendOut[i] --> sender[i].scriptedIn;
         }
         probe.rawOut --> rawRadio.upperLayerIn;
+        probe.indicatedOut --> receiver.indicatedIn;
         receiver.decodedOut --> probe.decodedIn;
 }

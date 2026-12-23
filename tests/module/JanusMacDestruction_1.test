@@ -1,6 +1,6 @@
 %description:
-End a run while the production JANUS MAC owns a pulled packet and its
-observation timer is scheduled.
+Delete the JANUS MAC during observation and verify disposal of its pulled
+packet and scheduled timer before simulation shutdown.
 
 %file: observer.cc
 #include "inet/common/Simsignals.h"
@@ -9,40 +9,78 @@ using namespace inet;
 
 class PendingObservation : public cSimpleModule, public cListener
 {
+    // A weak reference lets the observer check disposal without retaining
+    // either message or dereferencing a deleted object.
+    struct Witness : cOwnedObject {
+        std::shared_ptr<int> lifetime = std::make_shared<int>(0);
+        Witness() : cOwnedObject("lifetime") {}
+    };
+
+    std::weak_ptr<int> packetLifetime;
+    std::weak_ptr<int> timerLifetime;
     int pulls = 0;
+    bool verified = false;
     int transmissions = 0;
 
     void initialize() override
     {
+        scheduleAt(SimTime(149, SIMTIME_MS), new cMessage("delete MAC"));
         auto node = getParentModule()->getSubmodule("node", 0);
         node->getSubmodule("queue")->subscribe(packetPulledSignal, this);
         node->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
     }
 
-    void receiveSignal(cComponent *, simsignal_t id, cObject *, cObject *) override
+    void receiveSignal(cComponent *, simsignal_t id, cObject *value, cObject *) override
     {
-        if (id == packetPulledSignal)
+        if (id == packetPulledSignal) {
             ++pulls;
+            auto witness = new Witness();
+            packetLifetime = witness->lifetime;
+            check_and_cast<cMessage *>(value)->addObject(witness);
+        }
         else
             ++transmissions;
     }
 
     using cListener::finish;
-    void finish() override
+    void handleMessage(cMessage *trigger) override
     {
+        delete trigger;
         const auto mac = getParentModule()->getSubmodule("node", 0)->getSubmodule("mac");
         const auto events = getSimulation()->getFES();
         int pending = 0;
         for (int i = 0; i < events->getLength(); ++i) {
-            const auto event = dynamic_cast<const cMessage *>(events->get(i));
+            const auto event = dynamic_cast<cMessage *>(events->get(i));
             if (event && event->isSelfMessage() && event->getArrivalModuleId() == mac->getId() &&
-                event->getArrivalTime() > simTime())
+                event->getArrivalTime() > simTime()) {
+                auto witness = new Witness();
+                timerLifetime = witness->lifetime;
+                event->addObject(witness);
                 ++pending;
+            }
         }
         if (pulls != 1 || transmissions || pending != 1)
             throw cRuntimeError("Expected one pulled baseline and one pending MAC event, got %d pulls, %d transmissions and %d events",
                 pulls, transmissions, pending);
-        EV << "JANUS pending work observed before destruction\n";
+        if (packetLifetime.expired() || timerLifetime.expired())
+            throw cRuntimeError("Pending work disappeared before deletion");
+        const auto id = mac->getId();
+        mac->deleteModule();
+        if (!packetLifetime.expired() || !timerLifetime.expired())
+            throw cRuntimeError("JANUS MAC did not dispose of its packet and timer");
+        for (int i = 0; i < events->getLength(); ++i) {
+            const auto event = dynamic_cast<const cMessage *>(events->get(i));
+            if (event && event->getArrivalModuleId() == id)
+                throw cRuntimeError("Event remains scheduled for deleted JANUS MAC");
+        }
+        verified = true;
+    }
+
+    void finish() override
+    {
+        if (!verified || transmissions)
+            throw cRuntimeError("Missing teardown check or unexpected transmission");
+        EV << "JANUS pending work disposed during destruction\n";
     }
 
   public:
@@ -90,7 +128,7 @@ Simulation time limit reached
 undisposed object
 
 %contains: stdout
-JANUS pending work observed before destruction
+JANUS pending work disposed during destruction
 
 %not-contains: stdout
 undisposed object

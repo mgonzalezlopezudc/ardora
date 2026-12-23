@@ -74,6 +74,19 @@ class VdeTerPhyProbe : public cSimpleModule, public cListener
         send(packet, "sendOut", sender);
     }
 
+    // A real 25 kHz transmitter rejects Link ID 17 before reception.
+    // Present identical encoded bytes at the MAC radio input so a
+    // transmitter-side check cannot satisfy the receive-side test.
+    void indicateData(const char *name, int frequency, int bandwidth)
+    {
+        auto packet = new Packet(name, encodeVdeTerFrame(17, shortData()));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&vdeTerProtocol);
+        auto band = packet->addTag<SignalBandInd>();
+        band->setCenterFrequency(Hz(frequency));
+        band->setBandwidth(Hz(bandwidth));
+        send(packet, "indicatedOut");
+    }
+
     void submitWrongBand()
     {
         auto packet = new Packet("Wrong BBSC band", encodeVdeTerFrame(11, startFragment()));
@@ -141,6 +154,18 @@ class VdeTerPhyProbe : public cSimpleModule, public cListener
                 break;
             case 4:
                 submit("Clean data", 0, VdeTerLeg::LOWER, true);
+                scheduleAt(SimTime(350, SIMTIME_MS), step);
+                break;
+            case 5:
+                indicateData("Data on lower BBSC", 157200000, 25000);
+                scheduleAt(SimTime(365, SIMTIME_MS), step);
+                break;
+            case 6:
+                indicateData("Data on upper BBSC", 161800000, 25000);
+                scheduleAt(SimTime(380, SIMTIME_MS), step);
+                break;
+            case 7:
+                indicateData("Data indication control", 157237500, 100000);
                 break;
         }
     }
@@ -156,9 +181,9 @@ class VdeTerPhyProbe : public cSimpleModule, public cListener
     virtual void finish() override
     {
         if (!timing) {
-            if (sent.size() != 6 || received.size() != 3 || !received.count("Lower BBSC") ||
+            if (sent.size() != 6 || received.size() != 4 || !received.count("Data indication control") || !received.count("Lower BBSC") ||
                 !received.count("Disjoint upper BBSC") || !received.count("Clean data"))
-                throw cRuntimeError("Expected only the two disjoint bulletins and clean data from six bursts");
+                throw cRuntimeError("Expected two bulletins, clean RF data and only the valid data indication");
         }
         else {
             if (sent.size() != 3 || received.size() != 3)

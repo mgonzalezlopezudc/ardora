@@ -50,29 +50,57 @@ jobs:
         mode: [release, debug]
     env:
       MODE: ${{ matrix.mode }}
+      CCACHE_DIR: /home/runner/work/ardora-ccache
+      CCACHE_COMPILERCHECK: content
     steps:
       - uses: actions/checkout@v6
         with:
           path: ardora
       - uses: actions/checkout@v6
+        id: inet
         with:
           repository: inet-framework/inet
           ref: fc85ff93b4e1494ed26a991b52deb6c7ee2b463c
           path: inet
       - uses: actions/checkout@v6
+        id: omnetpp
         with:
           repository: omnetpp/omnetpp
           ref: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f
           path: omnetpp
       - run: make -C ardora check-models
       - uses: ./inet/.github/actions/packages
-      - name: Build matching simulator and model libraries
+      - name: Identify the compiler caches
+        id: cache
+        run: |
+          echo "prefix=ccache-v1-$ImageOS-$RUNNER_ARCH-$MODE-${{ steps.omnetpp.outputs.commit }}-${{ steps.inet.outputs.commit }}" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
+      # Both pinned INET build scripts set CCACHE_DIR to this path. Keep the
+      # large dependency cache independent of changes to ARDORA and its tests.
+      - uses: actions/cache/restore@v5
+        id: dependencies
+        with:
+          path: /home/runner/work/ccache
+          key: ${{ steps.cache.outputs.prefix }}-dependencies-${{ steps.cache.outputs.image }}
+          restore-keys: ${{ steps.cache.outputs.prefix }}-dependencies-
+      - name: Build OMNeT++ and INET
         run: |
           sudo apt-get install -y libssl-dev
           source "$GITHUB_WORKSPACE/inet/_scripts/github/build-omnetpp.sh"
           source "$GITHUB_WORKSPACE/inet/_scripts/github/build-inet.sh"
-          cd "$GITHUB_WORKSPACE/ardora"
+      - uses: actions/cache/restore@v5
+        id: probes
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.cache.outputs.prefix }}-ardora-${{ steps.cache.outputs.image }}-${{ hashFiles('ardora/Makefile', 'ardora/src/**', 'ardora/tests/run-test', 'ardora/tests/**/*.test', 'ardora/tests/**/*.h') }}
+          restore-keys: ${{ steps.cache.outputs.prefix }}-ardora-
+      - name: Build ARDORA
+        working-directory: ardora
+        run: |
+          source ../omnetpp/setenv -q
+          source ../inet/setenv -q
           source ./setenv
+          ccache --zero-stats
           make -j"$(nproc)" MODE="$MODE"
       - name: Validate receivers and exercise protocol boundaries
         working-directory: ardora
@@ -81,7 +109,7 @@ jobs:
           source ../inet/setenv -q
           source ./setenv
           make validation OUTPUT="$RUNNER_TEMP/validation"
-          tests/run-test tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test \
+          tests/run-test --jobs 2 tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test \
             tests/protocol/ais/M13716AisGmskInterference.test \
             tests/module/AcousticLinkBudget_1.test tests/protocol/janus/JanusScheduledService.test \
             tests/protocol/maritime/MarineVdeTerGateway.test 2>&1 | tee "$RUNNER_TEMP/focused.log"
@@ -93,7 +121,19 @@ jobs:
           source ../omnetpp/setenv -q
           source ../inet/setenv -q
           source ./setenv
-          python3 tests/maritime/maritime.py native --mode "$MODE" --output "$RUNNER_TEMP/native"
+          python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/native"
+      - name: Show ARDORA and probe compiler cache statistics
+        run: ccache --show-stats
+      - uses: actions/cache/save@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.dependencies.outputs.cache-hit != 'true'
+        with:
+          path: /home/runner/work/ccache
+          key: ${{ steps.dependencies.outputs.cache-primary-key }}
+      - uses: actions/cache/save@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.probes.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.probes.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

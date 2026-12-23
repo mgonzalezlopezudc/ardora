@@ -40,6 +40,7 @@ check-project:
 	uv run --with 'markdown-it-py>=3,<5' python -m unittest discover -s doc/project/enforcement
 	python3 doc/project/enforcement/fixtures.py
 	python3 -m unittest discover -s tests/validation
+	python3 -m unittest discover -s tests/maritime -p test_native_runner.py
 
 check-models:
 	python3 doc/project/enforcement/models.py "$(INET_ROOT)"

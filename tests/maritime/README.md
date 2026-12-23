@@ -39,11 +39,11 @@ Use Python 3.11 or later and the Linux shared-library build with the maritime, r
 | `python` | Discovers `test*.py` in the maritime example and showcase directories plus this folder. Runs each folder separately so similarly named modules stay isolated. Requires the OMNeT++ Python dependencies, SciPy and [pyais 3.3.1](../../examples/mobility/maritime/README.md). The optional `sgp4` package enables a [reference epoch check](../../showcases/vdes/constellation/test_generate_leo_pass.py). Live NMEA tests have a separate selector. Review each log for optional dependencies and skipped cases. |
 | `live` | [Live NMEA loopback](../../examples/aisnmea/test_nmea_live.py) requires a debug build, local UDP sockets and permission to trace child processes with `strace`. Set `AIS_NMEA_MULTIPART=1` for the additional long case. |
 | `select` | List the extracted unit, module and protocol fixtures without executing them. |
-| `native` | Run those fixtures with OMNeT++ `opp_test`. To run one fixture directly use `tests/run-test tests/module/BonnMotionInitialSegment_1.test`. |
+| `native` | Run the selected fixtures with OMNeT++ `opp_test`. Use `--jobs` to run independent fixtures concurrently. |
 | `benchmark` | Paired acoustic medium access comparisons at several sensor counts. Requires SciPy and GNU `/usr/bin/time`. |
 | `scale` | AIS vessel fleet and VDE-SAT constellation scaling. Requires GNU `/usr/bin/time`. |
 
-Run the aggregate selection with `python3 tests/maritime/maritime.py all`. Request navigation and cooperation explicitly. The native runner records the selected files in JSON and writes a log per category. It builds each probe against the existing libraries and stops at the first failing fixture.
+Run the aggregate selection with `python3 tests/maritime/maritime.py all`. Request navigation and cooperation explicitly.
 
 Run the newer mission and feedback experiments independently with `python3 tests/maritime/maritime.py missions --mode release`. The output directory contains one log per component and the saved delivery, online-access and paired-mission results. The battery and online-gateway checkers manage their own temporary results and assert native outcomes before returning.
 
@@ -63,6 +63,20 @@ The visualization checks compare named scalar values, histogram means, and every
 
 The tutorial uses its published rounding precision for mean delay and battery energy. For the optical exercise, an on-axis receiver with 0.01 m² aperture at 10 m in a 20° half-angle beam from a 1 W emitter reaches 10 µW at an extinction coefficient of about 0.3273 m⁻¹. The suite tries 0.32 and 0.34 m⁻¹. The second setting loses the two optical observations and retains the acoustic one.
 
+## Run native fixtures
+
+Build the matching libraries first. Use debug for checks that rely on OMNeT++ `ASSERT`. Run one fixture, a pair, or the complete selection from the ARDORA root.
+
+```sh
+MODE=debug tests/run-test tests/module/BonnMotionInitialSegment_1.test
+MODE=debug tests/run-test --jobs 2 tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test
+python3 tests/maritime/maritime.py native --mode debug --jobs 2
+```
+
+By default the runner executes one file at a time and stops on the first failure. With `--jobs 2` it can build and run two independent files at once. After a failure it stops assigning work and lets active fixtures finish. Each fixture's output appears together in completion order. The suite records the selected files in JSON and writes a log per category. The run numbers and order within a fixture stay unchanged. Choose one worker for fixtures that share external resources.
+
+Each fixture gets its own temporary directory and C++ probe library when needed. A predictable directory name lets `ccache` recognize repeated compilations when the toolchain uses it. If that path is occupied, the runner uses a fresh directory. On exit it removes the generated files, objects and probe library together. Existing build products under `out/` stay untouched.
+
 ## Choose regression coverage
 
 | Change | Local command from the ARDORA root |
@@ -74,7 +88,7 @@ The tutorial uses its published rounding precision for mean delay and battery en
 | Vehicle cooperation, fleet or docking | `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4` |
 | Cross-domain or scheduled study verification | `python3 tests/maritime/maritime.py navigation cooperation --mode release --jobs 4` |
 
-For model changes, also select applicable native tests and existing domain checks from the suite table. Serialize native invocations per checkout. A cross-mode study comparison requires separately built release and debug libraries and saved outputs from both modes. Keep Python assertions enabled. NumPy is required by the navigation checkers, SciPy by the paired statistical analysis, and SimPy is optional for the separate external-model comparison. A missing required package fails the relevant command; review the checker log. The optional SimPy case reports an explicit skip.
+For model changes, also select applicable native tests and existing domain checks from the suite table. Keep the libraries unchanged while fixtures run. A cross-mode study comparison requires separately built release and debug libraries and saved outputs from both modes. Keep Python assertions enabled. NumPy is required by the navigation checkers, SciPy by the paired statistical analysis, and SimPy is optional for the separate external-model comparison. A missing required package fails the relevant command. Review the checker log. The optional SimPy case reports an explicit skip.
 
 The [consolidation evidence](../../plan/evidence/maritime-consolidation.md) and [hosted pilot results](../../plan/evidence/maritime-ci-pilot.md) describe the original integrated branch. ARDORA has a separate build and test environment.
 

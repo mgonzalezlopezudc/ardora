@@ -376,7 +376,9 @@ class Suite:
             require(files, f"No {category} tests found")
             path.write_text(json.dumps({"selected": files}, indent=2))
             if not select_only:
-                run_command(["env", f"MODE={self.mode}", "tests/run-test", *files], ROOT, self.output / f"{category}.log")
+                jobs = ["--jobs", str(self.jobs)] if self.jobs > 1 else []
+                run_command(["env", f"MODE={self.mode}", "tests/run-test", *jobs, *files],
+                            ROOT, self.output / f"{category}.log")
             print(f"{category} {len(files)} files " + ("selected" if select_only else "executed"))
 
     def python(self, live):
@@ -597,7 +599,7 @@ def main():
         return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="+", choices=["all", "select", *SUITES, *STUDIES])
-    parser.add_argument("--jobs", type=int, default=1, help="parallel simulations per study campaign")
+    parser.add_argument("--jobs", type=int, default=1, help="parallel native fixtures or simulations per study campaign")
     parser.add_argument("--mode", choices=["debug", "release"],
                         help="defaults to debug for suites including native tests, otherwise release")
     parser.add_argument("--output", type=Path, help="new directory, defaults to a fresh temporary directory")

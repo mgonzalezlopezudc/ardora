@@ -2,22 +2,31 @@
 # Build each fixture separately so probes with the same class name cannot collide.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
+if [[ ${1:-} == --jobs* || ${1:-} == -j* ]]; then
+    exec python3 "$root/tests/parallel-fixtures.py" "$@"
+fi
 source "$root/setenv"
 # Native fixtures rely on OMNeT++ ASSERT, which release builds omit.
 mode=${MODE:-debug}
-if (( !$# )); then echo "Usage: tests/run-test FILE.test ..." >&2; exit 2; fi
+if (( !$# )); then echo "Usage: tests/run-test [--jobs N] FILE.test ..." >&2; exit 2; fi
 for file in "$@"; do (
     cd "$(dirname "$file")"
     file=$(basename "$file")
-    # Fixtures use relative paths from <suite>/<work>/<test> to reach input data.
-    work=$(mktemp -d .ardora-test.XXXXXX)
+    # Keep the working directory stable for ccache's debug paths. Never reuse
+    # a directory left by an interrupted run or owned by a concurrent test.
+    # Fixtures resolve input data relative to <suite>/<work>/<test>.
+    work=".ardora-test.$mode.${file%.test}"
+    if ! mkdir -m 700 -- "$work" 2>/dev/null; then
+        work=$(mktemp -d .ardora-test.XXXXXX)
+    fi
     trap 'rm -rf "$work"' EXIT
     opp_test gen -w "$work" "$file"
     args=(-n .)
     if compgen -G "$work/*/*.cc" >/dev/null; then
+        # The generated Makefile otherwise leaves objects under the project's out/.
         (cd "$work" && opp_makemake --deep --make-so -o probe -I.. -I"$root/src" -I"$INET_ROOT/src" \
             -DINET_IMPORT -DINET_WITH_VDES -DINET_WITH_ACOUSTICRESERVATIONMAC -lssl -lcrypto &&
-            make MODE="$mode")
+            make MODE="$mode" O=.build)
         args+=(-l "$PWD/$work/probe")
     fi
     if ! ARDORA_MODE="$mode" opp_test run -v -w "$work" -p "$root/bin/ardora" -a "${args[@]}" -- "$file"; then

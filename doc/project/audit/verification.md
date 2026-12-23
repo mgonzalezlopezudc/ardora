@@ -96,9 +96,10 @@ files byte for byte.
 ## Repeat the checks
 
 After loading the three environments, use a fresh output directory for
-each mode. The normal native runner runs sequentially and stops on a
-failure. The local timing above excludes framework builds and cannot
-predict GitHub Actions runtime.
+each mode. The [native runner](../../../tests/maritime/README.md#run-native-fixtures)
+defaults to sequential execution and stops on a failure. Add `--jobs 2` to
+the native command to match the workflow's concurrency. The local timing
+above excludes framework builds and cannot predict GitHub Actions runtime.
 
 ```bash
 work=$(mktemp -d)

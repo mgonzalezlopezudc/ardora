@@ -45,7 +45,7 @@ showcase checks. Point `INET_ROOT` at the upstream checkout for model checks.
 
 | Command | Scope |
 |---|---|
-| `make check-project` | Local Markdown links and headings, example paths in current guidance, NED packages, explicit imports and includes with local counterparts, fixture inventory and checker tests |
+| `make check-project` | Local Markdown links and headings, example paths in current guidance, NED packages, explicit imports and includes with local counterparts, fixture inventory, runner and checker tests |
 | `make check-models` | Literal C++ parameter and signal lookups against the combined NED vocabulary and common calls to wall clocks and external random sources |
 | `make check-manual` | Sphinx structure and references without a simulator |
 | `make check-showcases` | Python regression tests for AIS analysis, vehicle cooperation, underwater ranging, VDES network studies and benchmark comparisons |
@@ -61,7 +61,15 @@ to. Verify those properties with the model running.
 The [verification workflow](../../.github/workflows/verification.yml)
 runs the project, manual, model and showcase checks, receiver comparisons and six
 native fixtures for pull requests and pushes to main. The Python job saves
-the benchmark report as the `script-benchmarks` artifact. Select `native`
-on a manual run for the full selection in both build modes. Review the
+the benchmark report as the `script-benchmarks` artifact. The simulation jobs
+run up to two [native fixtures](../../tests/maritime/README.md#run-native-fixtures)
+at a time. Select `native` on a manual run for the full selection in both build modes. Review the
 [measured costs and limits](audit/verification.md) before increasing the
 default workload.
+
+Simulation jobs restore separate compiler caches for OMNeT++ with INET and
+for ARDORA with its test probes. Debug and release use separate entries.
+The workflow always configures, builds and runs the checks. On a cache miss
+the compiler rebuilds the affected objects. Only successful pushes to
+`main` populate the caches. To assess reuse, compare the `ccache` statistics
+in the dependency build and the ARDORA job step with the elapsed build times.

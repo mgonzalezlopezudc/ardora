@@ -119,7 +119,7 @@ On Linux, install `uv`, Doxygen and Graphviz (`dot`). Use the full OMNeT++
 6.5.0 distribution with the IDE and a graphical display for `opp_neddoc`.
 The build reads INET sources from `../inet` by default. Neither simulator
 library needs to be compiled. The first run uses `uv` to obtain Python
-3.12 or newer and the packages in [doc/requirements.txt](doc/requirements.txt).
+3.13 or newer and the packages in [doc/requirements.txt](doc/requirements.txt).
 
 ```bash
 source "$HOME/omnetpp-6.5.0/setenv" -q

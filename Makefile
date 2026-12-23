@@ -26,7 +26,7 @@ check: all
 
 .PHONY: docs publish-docs
 docs:
-	INET_ROOT="$(INET_ROOT)" uv run --python '>=3.12' --with-requirements doc/requirements.txt python doc/build.py
+	INET_ROOT="$(INET_ROOT)" uv run --python '>=3.13' --with-requirements doc/requirements.txt python doc/build.py
 
 publish-docs:
 	bash doc/publish.sh
@@ -45,7 +45,7 @@ check-models:
 	python3 doc/project/enforcement/models.py "$(INET_ROOT)"
 
 check-manual:
-	uv run --python '>=3.12' --with-requirements doc/requirements.txt python doc/build.py --check
+	uv run --python '>=3.13' --with-requirements doc/requirements.txt python doc/build.py --check
 
 .PHONY: validation
 validation:

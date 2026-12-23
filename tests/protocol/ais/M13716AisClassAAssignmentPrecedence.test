@@ -13,14 +13,29 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto received = select("ship", false, 16, 16);
+        if (received.size() != 1)
+            throw cRuntimeError("Expected one Message 16");
+        const auto command = dynamicPtrCast<const AisAssignment>(received.front().report);
+        if (!command || command->getAssignmentsArraySize() != 1 ||
+            command->getAssignments(0).destination != 244001001 || command->getAssignments(0).increment != 1 ||
+            command->getAssignments(0).offset != 90)
+            throw cRuntimeError("Expected a slower 1125-slot assignment");
         const auto tx = select("ship", true, 1, 3);
-        ASSERT(received.size() == 1);
-        const auto assigned = std::find_if(tx.begin(), tx.end(), [](const auto& event) { return event.report->getMessageId() == 2; });
-        ASSERT(assigned != tx.end() && assigned + 1 != tx.end());
-        ASSERT(tx.back().time - assigned->time >= SimTime(60));
-        for (auto event = assigned + 1; event != tx.end(); ++event) {
-            ASSERT(event->report->getMessageId() == 2);
-            ASSERT(event->time - (event - 1)->time <= SimTime(12));
+        const auto first = std::find_if(tx.begin(), tx.end(), [&](const auto& event) { return event.time > received.front().time; });
+        if (first == tx.begin() || first == tx.end() || tx.back().time - first->time < SimTime(60))
+            throw cRuntimeError("Insufficient assigned observation window");
+        for (auto event = first; event != tx.end(); ++event) {
+            const auto report = dynamicPtrCast<const AisClassAPositionReport>(event->report);
+            if (!report || report->getMessageId() != 2 || report->getMmsi() != 244001001)
+                throw cRuntimeError("Expected Message 2 after assignment");
+            const auto state = report->getCommunicationState();
+            const auto timeout = (state >> 14) & 7;
+            const auto slot = std::llround(event->time.dbl() * 37.5) % 2250;
+            if (!timeout || (timeout % 2 == 0 && (state & 16383) != slot))
+                throw cRuntimeError("Invalid SOTDMA timeout or slot submessage");
+            const auto gap = (event->time - (event - 1)->time).dbl();
+            if (gap < 8 || gap > 12)
+                throw cRuntimeError("Expected autonomous 10 s cadence, got %g s", gap);
         }
     }
 };

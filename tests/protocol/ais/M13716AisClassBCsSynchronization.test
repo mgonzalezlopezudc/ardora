@@ -2,6 +2,7 @@
 Check acquisition of Annex 2 timing, hold and fallback, and correction from a Class B CS peer for one transmission.
 
 %includes:
+#include "AisCheck.h"
 #include <cmath>
 
 #include "AisTestSupport.h"
@@ -62,23 +63,23 @@ class Observer : public inet::aistest::ObservationProbe
         const auto annex2 = select("ship", false, 3, 3);
         const auto peer = select("ship", false, 18, 18);
         const auto reports = select("ship", true, 18, 18);
-        ASSERT(annex2.size() == 1 && peer.size() == 1 && reports.size() == 4);
+        AIS_CHECK(annex2.size() == 1 && peer.size() == 1 && reports.size() == 4);
         const auto annex2Phase = annex2.front().frameStart.dbl();
         const auto peerPhase = (peer.front().frameStart - aisBitTime(20)).dbl();
         const double expectedPhases[] = {annex2Phase, 0.003, peerPhase, 0.003};
         const auto slotLength = aisBitTime(AIS_BITS_PER_SLOT).dbl();
-        ASSERT(reports.front().time < annex2.front().time + SimTime(30));
-        ASSERT(reports[1].time > annex2.front().time + SimTime(30));
-        ASSERT(reports[1].time < peer.front().time && reports[2].time > peer.front().time);
+        AIS_CHECK(reports.front().time < annex2.front().time + SimTime(30));
+        AIS_CHECK(reports[1].time > annex2.front().time + SimTime(30));
+        AIS_CHECK(reports[1].time < peer.front().time && reports[2].time > peer.front().time);
         for (size_t i = 0; i < reports.size(); ++i) {
             const auto time = reports[i].time;
             const auto phase = (time - aisBitTime(20)).dbl();
             const auto phaseError = std::remainder(phase - expectedPhases[i], slotLength);
             auto position = dynamicPtrCast<const AisClassBPositionReport>(reports[i].report);
-            ASSERT(position && position->getCommunicationState() == 0x60006);
+            AIS_CHECK(position && position->getCommunicationState() == 0x60006);
             EV_INFO << "Class B CS position " << i << " at " << time << ", phase error " << phaseError << "\n";
-            ASSERT(time >= SimTime(60 + 30 * i) && time < SimTime(66 + 30 * i));
-            ASSERT(std::abs(phaseError) < 0.00001);
+            AIS_CHECK(time >= SimTime(60 + 30 * i) && time < SimTime(66 + 30 * i));
+            AIS_CHECK(std::abs(phaseError) < 0.00001);
         }
     }
 

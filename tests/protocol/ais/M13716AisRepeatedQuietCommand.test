@@ -2,6 +2,7 @@
 Keep the original quiet deadline when a second Message 23 arrives during silence.
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 
 %global:
@@ -13,15 +14,15 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto commands = select("ship", false, 23, 23);
-        ASSERT(commands.size() == 2);
+        AIS_CHECK(commands.size() == 2);
         const auto reports = select("ship", true, 18, 18);
         const auto quietEnd = commands.front().time + SimTime(120);
         const auto extendedEnd = commands.back().time + SimTime(240);
-        ASSERT(commands.back().time < quietEnd);
-        ASSERT(std::none_of(reports.begin(), reports.end(), [&](const auto& event) {
+        AIS_CHECK(commands.back().time < quietEnd);
+        AIS_CHECK(std::none_of(reports.begin(), reports.end(), [&](const auto& event) {
             return commands.front().time < event.time && event.time < quietEnd;
         }));
-        ASSERT(std::any_of(reports.begin(), reports.end(), [&](const auto& event) {
+        AIS_CHECK(std::any_of(reports.begin(), reports.end(), [&](const auto& event) {
             return quietEnd <= event.time && event.time < extendedEnd;
         }));
     }

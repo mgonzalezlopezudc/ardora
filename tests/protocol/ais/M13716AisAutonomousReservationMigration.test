@@ -52,18 +52,19 @@ class MigrationObserver : public inet::aistest::ObservationProbe
     {
         const auto congestionCase = getParentModule()->par("congestionCase").boolValue();
         if (congestionCase) {
-            ASSERT(congestionChanges.size() == 2 && congestionChanges.front().second && !congestionChanges.back().second);
-            ASSERT(!select("ship", false, 20, 20).empty());
+            if (congestionChanges.size() != 2 || !congestionChanges.front().second || congestionChanges.back().second ||
+                select("ship", false, 20, 20).empty())
+                throw cRuntimeError("Missing congestion cycle or shore reservations");
         }
-        else
-            ASSERT(congestionChanges.empty());
+        else if (!congestionChanges.empty())
+            throw cRuntimeError("Unexpected congestion");
         const double cadence = par("cadence").doubleValue();
         const bool lowRate = cadence > 30;
         const auto transition = congestionCase ? congestionChanges.front().first : SimTime(320);
         const auto nextChange = congestionCase ? congestionChanges.back().first : simTime();
         std::map<Slot, Report> reports;
         std::set<Slot> priorReservations;
-        std::vector<simtime_t> stableReports;
+        std::vector<simtime_t> scheduledReports;
         int before = 0;
         int after = 0;
         for (const auto& event : observations) {
@@ -72,12 +73,14 @@ class MigrationObserver : public inet::aistest::ObservationProbe
             uint32_t state;
             bool itdma;
             if (auto report = dynamicPtrCast<const AisClassAPositionReport>(event.report)) {
-                ASSERT(report->getMessageId() != 2);
+                if (report->getMessageId() == 2)
+                    throw cRuntimeError("Unexpected assigned report");
                 state = report->getCommunicationState();
                 itdma = report->getMessageId() == 3;
             }
             else if (auto report = dynamicPtrCast<const AisClassBPositionReport>(event.report)) {
-                ASSERT(!report->getCarrierSense() && !report->getAssigned());
+                if (report->getCarrierSense() || report->getAssigned())
+                    throw cRuntimeError("Expected autonomous Class B SO");
                 state = report->getCommunicationState();
                 itdma = report->getItdma();
             }
@@ -94,8 +97,8 @@ class MigrationObserver : public inet::aistest::ObservationProbe
             else if (time >= transition - SimTime(60) && time < transition && !itdma) {
                 ++before;
                 const unsigned timeout = (state >> 14) & 7;
-                for (unsigned frame = 1; frame <= timeout && frame <= 3; ++frame) {
-                    const auto priorSlot = slot + frame * AIS_SLOTS_PER_FRAME;
+                if (timeout) {
+                    const auto priorSlot = slot + 2250;
                     if (priorSlot >= absoluteSlot(transition))
                         priorReservations.emplace(event.frequency, priorSlot);
                 }
@@ -105,55 +108,82 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                         priorReservations.emplace(event.frequency, priorSlot);
                 }
             }
-            if (time > transition + SimTime(lowRate ? 60 : 120) && time < nextChange) {
-                if (lowRate)
-                    ASSERT(itdma && (state & 1) == 0);
-                stableReports.push_back(time);
+            // The final transmissions in obsolete slots overlay the new
+            // schedule. They are checked separately against the old set.
+            const bool release = !itdma && (state & 0x1FFFF) == 0;
+            if (time >= transition && time < nextChange && !release) {
+                if (lowRate && (!itdma || (state & 1)))
+                    throw cRuntimeError("Expected ITDMA with keep clear");
+                scheduledReports.push_back(time);
             }
             if (time >= transition - SimTime(20) && time < transition + SimTime(80))
                 EV_INFO << "Migration position frequency=" << event.frequency << " slot=" << slot
                         << " ITDMA=" << itdma << " state=" << state << "\n";
         }
-        ASSERT(before >= (congestionCase ? 3 : 8) && after >= (lowRate ? 2 : 5) && !priorReservations.empty());
+        if (before < (congestionCase ? 3 : 8) || after < (lowRate ? 2 : 5) ||
+            priorReservations.size() != (congestionCase ? 4u : cadence == 10 ? 29u : 11u))
+            throw cRuntimeError("Incomplete migration observations");
 
-        bool retained = false;
-        bool released = false;
-        bool announced = false;
-        bool repeated = false;
+        // A later release supersedes any longer countdown. Compare only
+        // the next occurrence of each allocation in the last old frame.
+        std::vector<Slot> prior(priorReservations.begin(), priorReservations.end());
+        std::sort(prior.begin(), prior.end(), [](const Slot& a, const Slot& b) { return a.second < b.second; });
+        // The first allocation anchors the slower schedule. On this fixed
+        // track, only the first three of the six new Class A intervals
+        // contain old allocations on the right channel. Class B keeps
+        // only its anchor. The three-minute profile leaves SOTDMA entirely.
+        std::set<Slot> expectedRetained;
+        if (!lowRate)
+            expectedRetained.insert(prior.front());
+        if (cadence == 10) {
+            for (size_t i : {5u, 10u})
+                expectedRetained.insert(prior.at(i));
+        }
+        for (const auto& key : prior) {
+            const auto found = reports.find(key);
+            if (found == reports.end())
+                throw cRuntimeError("Missing prior allocation at slot %lld", (long long)key.second);
+            const auto& report = found->second;
+            const bool release = !report.itdma && (report.state & 0x1FFFF) == 0;
+            const bool keep = report.itdma ? report.state & 1 : (report.state >> 14) & 7;
+            const bool retain = expectedRetained.count(key);
+            const bool recurs = reports.count({key.first, key.second + 2250});
+            if ((retain ? !keep : !release) || (release && recurs) || (retain && !congestionCase && !recurs))
+                throw cRuntimeError("Wrong migration at slot %lld on %d Hz", (long long)key.second, key.first);
+        }
+
+        // In the congestion case the retained anchor itself releases on
+        // its next occurrence, three slots before the new kept allocation.
+        if (congestionCase) {
+            const auto& anchor = prior.front();
+            const auto repeat = reports.find({anchor.first, anchor.second + 2250});
+            if (repeat == reports.end() || repeat->second.itdma || (repeat->second.state & 0x1FFFF))
+                throw cRuntimeError("Congestion anchor was not explicitly released");
+        }
+        std::set<Slot> targets;
         for (const auto& [key, report] : reports) {
             const auto [frequency, slot] = key;
             if (slot < absoluteSlot(transition) || slot >= absoluteSlot(nextChange))
                 continue;
-            if (report.itdma && (report.state & 1) != 0) {
-                const auto code = (report.state >> 1) & 7;
-                const auto increment = ((report.state >> 4) & 0x1FFF) + (code >= 5 ? 8192 : 0);
-                const Slot target(frequency, slot + increment);
-                if (increment != 0 && !priorReservations.count(target) && reports.count(target)) {
-                    EV_INFO << "New slot " << target.second << " announced from " << slot
-                            << " on " << frequency << "\n";
-                    announced = true;
-                    repeated |= reports.count(Slot(frequency, target.second + AIS_SLOTS_PER_FRAME)) != 0;
-                }
-            }
-            if (priorReservations.count(key)) {
-                if (!report.itdma && (report.state & 0x1FFFF) == 0 &&
-                    !reports.count(Slot(frequency, slot + AIS_SLOTS_PER_FRAME))) {
-                    EV_INFO << "Released slot " << slot << " on " << frequency << "\n";
-                    released = true;
-                }
-                else if (report.itdma ? (report.state & 1) != 0 : ((report.state >> 14) & 7) != 0) {
-                    EV_INFO << "Retained slot " << slot << " on " << frequency << "\n";
-                    retained = true;
-                }
-            }
+            if (!report.itdma && (report.state & 0x1FFFF) == 0 && !priorReservations.count(key) &&
+                !(congestionCase && frequency == prior.front().first && slot == prior.front().second + 2250))
+                throw cRuntimeError("Release of an unannounced allocation");
+            if (!report.itdma || !(report.state & 1))
+                continue;
+            const auto increment = (report.state >> 4) & 8191;
+            const Slot target(frequency, slot + increment);
+            if ((report.state & 14) || !increment || priorReservations.count(target) ||
+                !targets.insert(target).second || !reports.count(target) ||
+                !reports.count({frequency, target.second + 2250}))
+                throw cRuntimeError("Invalid ITDMA keep target from slot %lld on %d Hz", (long long)slot, frequency);
         }
-        if (!released || (lowRate ? announced : !retained || !announced))
-            throw cRuntimeError("Autonomous migration retained=%d released=%d announced=%d",
-                retained, released, announced);
-        ASSERT(lowRate || repeated);
-        ASSERT(stableReports.size() >= (lowRate ? 2 : 3));
-        for (size_t i = 1; i < stableReports.size(); ++i)
-            ASSERT(std::abs((stableReports[i] - stableReports[i - 1]).dbl() - cadence) < cadence / 5);
+        if (targets.size() != (lowRate ? 0u : congestionCase ? 2u : 3u))
+            throw cRuntimeError("Unexpected number of new ITDMA allocations");
+        if (scheduledReports.size() < (lowRate ? 2u : 3u))
+            throw cRuntimeError("Insufficient steady reports");
+        for (size_t i = 1; i < scheduledReports.size(); ++i)
+            if (std::abs((scheduledReports[i] - scheduledReports[i - 1]).dbl() - cadence) >= cadence / 5)
+                throw cRuntimeError("Wrong migrated cadence at %s", scheduledReports[i].str().c_str());
     }
 };
 
@@ -285,3 +315,6 @@ cmdenv-log-finalization = true
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

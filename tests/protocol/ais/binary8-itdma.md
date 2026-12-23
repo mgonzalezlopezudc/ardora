@@ -6,6 +6,12 @@ transmitted reports and the shore receiver's decoded reports and socket
 delivery. The source MMSI is 250000001. The 40 zero application octets with
 DAC 0 and FI 1 encode to 432 bits and need two slots.
 
+After a sustained reporting interval change, a vessel following its
+migrated position schedule uses RATDMA for Message 8. Its position
+reports need their communication state to renew the schedule. The
+[recovery fixture](class-b-so.md#position-renewals-during-static-and-application-traffic)
+checks this case with reserved access enabled.
+
 The station moves north at 3 m/s from a position 500 m from the shore
 receiver. Class A uses a ten-second position interval and Class B SO uses
 30 seconds. The UTC epoch is zero and every run uses seed set 1. Both

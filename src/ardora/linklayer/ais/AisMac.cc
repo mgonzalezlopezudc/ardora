@@ -79,6 +79,7 @@ AisMac::~AisMac()
     cancelAndDelete(scheduler);
     cancelAndDelete(radioRelease);
     cancelAndDelete(sensing);
+    cancelAndDelete(serviceTimer);
 }
 
 void AisMac::initialize(int stage)
@@ -116,6 +117,8 @@ void AisMac::initialize(int stage)
         radioRelease = new cMessage("AIS receive resume");
         radioRelease->setSchedulingPriority(RADIO_RELEASE_PRIORITY);
         sensing = new cMessage("AIS receive power sample");
+        serviceTimer = new cMessage("AIS addressed and interrogation access");
+        serviceTimer->setSchedulingPriority(AIS_ACCESS_PRIORITY + 1);
         reportTransmittedSignal = registerSignal("reportTransmitted");
         frameRejectedSignal = registerSignal("frameRejected");
         carrierBusySignal = registerSignal("carrierBusy");
@@ -213,6 +216,7 @@ void AisMac::start()
     }
     positionInterval = getReportingInterval(false, &classBSoNominalInterval);
     nominalPosition = readyTime + (isCarrierSense() ? SimTime(5) : SIMTIME_ZERO);
+    selectEntryStart = profile == CLASS_A && par("randomizeEntryNominalStart").boolValue();
     schedulePlan(readyTime);
     if (isMobile())
         scheduleAt(simTime() + (isCarrierSense() ? aisBitTime(AIS_BITS_PER_SLOT) : SimTime(1)), sensing);
@@ -228,6 +232,8 @@ void AisMac::stop()
     cancelEvent(scheduler);
     cancelEvent(radioRelease);
     cancelEvent(sensing);
+    cancelEvent(serviceTimer);
+    serviceTransmissions.clear();
     slots.clear();
     baseTimeoutZeroTargets.clear();
     observedEquipmentBlocks.clear();
@@ -270,14 +276,14 @@ bool AisMac::isFree(int channel, int64_t slot, int span) const
 }
 
 AisMac::Candidate AisMac::classifyCandidate(int channel, int64_t slot, int span, const AisStationMotion& own, bool randomAccess,
-                                            bool useOwnBroadcast) const
+                                            bool useOwnBroadcast, bool applyBroadcastPolicy) const
 {
     enum Use { FREE, AVAILABLE, UNAVAILABLE };
     Candidate candidate{slot};
     if (atSlot(slot) < busyUntil || (channel != lastOwnChannel && std::abs(slot - lastOwnSlot) <= 1) ||
         (!useOwnBroadcast && conflictsWithBroadcastReservation(channel, slot, span)))
         return candidate;
-    if (randomAccess && applicationAccess == BROADCAST_RATDMA && !isApplicationCandidate(channel, slot, applicationBoundary))
+    if (randomAccess && applyBroadcastPolicy && applicationAccess == BROADCAST_RATDMA && !isApplicationCandidate(channel, slot, applicationBoundary))
         return candidate;
     std::array<Use, 2> use{FREE, FREE};
     std::array<std::vector<std::pair<uint32_t, int64_t>>, 2> peersByBand;
@@ -309,7 +315,7 @@ AisMac::Candidate AisMac::classifyCandidate(int channel, int64_t slot, int span,
     // M.1371-6 A2-4.4.1 Rules 1–5, following slots free on both bands.
     static constexpr int priority[3][3] = {{0, 1, 4}, {2, 3, 5}, {-1, -1, -1}};
     candidate.priority = priority[use[channel]][use[1 - channel]];
-    if (randomAccess && applicationAccess == BROADCAST_RATDMA && profile == CLASS_B_SO && candidate.priority != 0)
+    if (randomAccess && applyBroadcastPolicy && applicationAccess == BROADCAST_RATDMA && profile == CLASS_B_SO && candidate.priority != 0)
         candidate.priority = -1;
     if (candidate.priority > 0 && !hasPosition(own.longitude, own.latitude))
         candidate.priority = -1;
@@ -320,14 +326,14 @@ AisMac::Candidate AisMac::classifyCandidate(int channel, int64_t slot, int span,
 }
 
 std::vector<AisMac::Candidate> AisMac::buildCandidates(SelectionPurpose purpose, int channel, int64_t first, int64_t last,
-                                                      int span, bool protectOwn) const
+                                                      int span, bool protectOwn, bool applyBroadcastPolicy) const
 {
     const auto own = reporting->getMotion();
     std::vector<Candidate> free, reuse;
     for (auto slot = first; slot <= last; ++slot) {
         if (protectOwn && hasOwnReservation(channel, slot, span))
             continue;
-        auto candidate = classifyCandidate(channel, slot, span, own, purpose == SelectionPurpose::RANDOM_ACCESS);
+        auto candidate = classifyCandidate(channel, slot, span, own, purpose == SelectionPurpose::RANDOM_ACCESS, false, applyBroadcastPolicy);
         if (candidate.priority == 0)
             free.push_back(std::move(candidate));
         else if (candidate.priority > 0)
@@ -346,9 +352,9 @@ std::vector<AisMac::Candidate> AisMac::buildCandidates(SelectionPurpose purpose,
     return free;
 }
 
-std::vector<int64_t> AisMac::getRandomAccessSlots(int channel, int64_t first, int64_t last, int span, bool protectOwn)
+std::vector<int64_t> AisMac::getRandomAccessSlots(int channel, int64_t first, int64_t last, int span, bool protectOwn, bool applyBroadcastPolicy)
 {
-    const auto candidates = buildCandidates(SelectionPurpose::RANDOM_ACCESS, channel, first, last, span, protectOwn);
+    const auto candidates = buildCandidates(SelectionPurpose::RANDOM_ACCESS, channel, first, last, span, protectOwn, applyBroadcastPolicy);
     // RATDMA visits candidates chronologically and draws only when evaluating a slot.
     std::vector<int64_t> eligible;
     eligible.reserve(candidates.size());
@@ -582,6 +588,12 @@ void AisMac::scheduleReport()
         schedulePlan(std::max(readyTime, quietUntil));
         return;
     }
+    if (selectEntryStart && !assigned) {
+        // Choose NSS after the listening phase, using the current reporting rate.
+        const auto increment = int64_t(positionInterval.dbl() * AIS_SLOTS_PER_FRAME / FRAME_SECONDS);
+        nominalPosition = atSlot(currentSlot + intuniform(0, increment));
+        selectEntryStart = false;
+    }
     const auto plan = getReportPlan(now);
     pendingCommand = plan.command;
     pendingPart = plan.part;
@@ -602,12 +614,25 @@ void AisMac::scheduleReport()
     const auto span = pendingMessage == 5 ? 2 : 1;
     pendingSpan = span;
     pendingNominalSlot = plan.positionNominal;
-    if (plan.planningTime() > now) {
+    const bool entry = profile == CLASS_A && !sentFirstPosition && !assigned && pendingMessage == 1 &&
+        par("randomizeEntryNominalStart").boolValue();
+    if (!entry && plan.planningTime() > now) {
         schedulePlan(plan.planningTime());
         return;
     }
     auto first = std::max(slotAt(std::max(due - offset, now)) + 1, currentSlot + 1);
-    if (pendingRetirement) {
+    if (entry) {
+        // Table 16. Include whole slots within NSS ± 0.1 NI, excluding
+        // slots already elapsed while listening or after a failed attempt.
+        const auto nominal = slotAt(due);
+        const auto radius = int64_t(positionInterval.dbl() * AIS_SLOTS_PER_FRAME / (10 * FRAME_SECONDS));
+        first = std::max(currentSlot + 1, nominal - radius);
+        pendingSlot = selectSlot(SelectionPurpose::CURRENT_REPORT, pendingChannel, first, nominal + radius, 1);
+        pendingNominalSlot = nominal;
+        if (pendingSlot < 0)
+            selectEntryStart = true;
+    }
+    else if (pendingRetirement) {
         pendingSlot = retiring;
     }
     else if (plan.positionSlot >= 0) {
@@ -933,14 +958,16 @@ void AisMac::transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reu
             migration = preparePositionMigration(itdma, communicationState);
             migrationItdma = itdma;
         }
-        if (position && !migration && !pendingRetirement && !isCarrierSense() && !assigned && announcedStaticSlot == -1 &&
+        // After migration the planner follows the reserved slots. Borrowing
+        // their communication state for an ITDMA announcement would skip
+        // renewal and leave a hole in every subsequent frame. Static and
+        // application traffic can still use their RATDMA opportunities.
+        const bool canAnnounce = position && !migration && !useMigratedReservations && !pendingRetirement && !assigned;
+        if (canAnnounce && !isCarrierSense() && announcedStaticSlot == -1 &&
             nominalStatic >= now && nominalStatic < now + positionInterval && pendingChannel == staticChannel) {
             const auto first = std::max(pendingSlot + 2, slotAt(nominalStatic));
             const auto span = id == 1 ? 2 : 1;
-            const auto last = useMigratedReservations ?
-                std::min(first + 149, slotAt(getReportPlan(now, nextPosition).positionDue) - span - 1) : first + 149;
-            const auto staticSlot = selectSlot(SelectionPurpose::STATIC_ANNOUNCEMENT, pendingChannel, first, last, span,
-                useMigratedReservations);
+            const auto staticSlot = selectSlot(SelectionPurpose::STATIC_ANNOUNCEMENT, pendingChannel, first, first + 149, span);
             if (staticSlot != -1) {
                 communicationUpdate.announcedStatic = staticSlot;
                 communicationState = (uint32_t(synchronization) << 17) |
@@ -948,7 +975,7 @@ void AisMac::transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reu
                 itdma = true;
             }
         }
-        if (position && !migration && !itdma && !pendingRetirement && !assigned && preferReservedBroadcastAccess && !applicationRequests.empty())
+        if (canAnnounce && !itdma && preferReservedBroadcastAccess && !applicationRequests.empty())
             payload = prepareItdmaBroadcast(id, getReportPlan(now, nextPosition, nextSupplemental).planningTime(), reservedSlot);
         if (!payload) {
             if (pendingRetirement) {
@@ -975,6 +1002,7 @@ void AisMac::transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reu
     if (sent && isCarrierSense() && peerAdjustedClock) {
         peerAdjustedClock = false;
         clockAnchor = internalClockAnchor;
+        scheduleService();
     }
     if (pendingRetirement) {
         if (sent) {
@@ -1075,6 +1103,8 @@ void AisMac::handleMessageWhenUp(cMessage *message)
                 break;
         }
     }
+    else if (message == serviceTimer)
+        transmitService();
     else if (message == radioRelease) {
         for (auto radio : receivers)
             radio->setRadioMode(IRadio::RADIO_MODE_RECEIVER);
@@ -1173,11 +1203,325 @@ void AisMac::handleApplicationRequest(AisServiceRequest *request)
                 schedulePlan(getReportPlan(simTime()).planningTime());
             }
             applicationRequests.clear();
+            serviceTransmissions.remove_if([](const auto& job) { return job.requestId.has_value(); });
+            scheduleService();
             applicationSocket.reset();
             indicate(socketId, operation, AIS_SUCCESS);
         }
         else if (operation == AIS_BROADCAST)
             submitBroadcast(*request);
+        else if (operation == AIS_ADDRESSED_BINARY || operation == AIS_ADDRESSED_SAFETY)
+            submitAddressed(*request);
+    }
+}
+
+void AisMac::submitAddressed(const AisServiceRequest& request)
+{
+    const auto operation = request.getOperation();
+    const auto binary = operation == AIS_ADDRESSED_BINARY;
+    auto result = isCarrierSense() && !binary ?
+        (simTime() < readyTime ? AIS_NOT_READY : AIS_SUCCESS) : checkBroadcastAccess();
+    const auto count = request.getApplicationDataArraySize();
+    const std::string safety = request.getText();
+    if (result == AIS_SUCCESS &&
+        (request.getDestination() == 0 || request.getDestination() >= (1u << 30) ||
+         request.getDestination() == reporting->getMmsi() || request.getSequence() > 3 ||
+         (binary && (count > 115 || request.getDac() > 999 || request.getFi() > 63)) ||
+         (!binary && (safety.size() > 156 || safety.find_first_not_of(
+             " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_") != std::string::npos))))
+        result = AIS_INVALID_DATA;
+    for (const auto& job : serviceTransmissions) {
+        const auto previous = dynamicPtrCast<const AisAddressedMessage>(job.payload);
+        if (previous && previous->getDestination() == request.getDestination() &&
+            previous->getSequence() == request.getSequence() &&
+            previous->getMessageId() == (binary ? 6 : 12))
+            result = AIS_INVALID_DATA;
+    }
+    if (result != AIS_SUCCESS) {
+        indicate(*applicationSocket, operation, result, request.getRequestId());
+        return;
+    }
+    Ptr<AisAddressedMessage> payload;
+    if (binary) {
+        auto message = makeShared<AisBinaryAddressed>();
+        message->setDac(request.getDac());
+        message->setFi(request.getFi());
+        message->setApplicationDataArraySize(count);
+        for (size_t i = 0; i < count; ++i)
+            message->setApplicationData(i, request.getApplicationData(i));
+        message->setChunkLength(b(88 + count * 8));
+        payload = message;
+    }
+    else {
+        auto message = makeShared<AisSafetyAddressed>();
+        message->setText(safety.c_str());
+        message->setChunkLength(b(72 + ((6 * safety.size() + 7) / 8) * 8));
+        payload = message;
+    }
+    payload->setMmsi(reporting->getMmsi());
+    payload->setDestination(request.getDestination());
+    payload->setSequence(request.getSequence());
+    const auto originalLength = encodeAisFrame(payload)->getChunkLength();
+    auto maximumLength = originalLength;
+    if (profile != CLASS_B_SO) {
+        auto retransmission = staticPtrCast<AisAddressedMessage>(payload->dupShared());
+        retransmission->setRetransmit(true);
+        maximumLength = std::max(maximumLength, encodeAisFrame(retransmission)->getChunkLength());
+    }
+    const int limit = isCarrierSense() ? 1 : 3;
+    int span = 1;
+    while (span <= limit && !fitsAisSlots(maximumLength, span, isCarrierSense()))
+        ++span;
+    if (span > limit) {
+        indicate(*applicationSocket, operation, AIS_FRAME_TOO_LONG, request.getRequestId());
+        return;
+    }
+    int channel = getBroadcastChannel();
+    const auto peer = peers.find(request.getDestination());
+    if (peer != peers.end() && txMode == 0)
+        channel = peer->second.frequency == frequencies[1] ? 1 : 0;
+    queueService(payload, channel, -1, span);
+    auto& job = serviceTransmissions.back();
+    job.requestId = request.getRequestId();
+    job.operation = operation;
+}
+
+void AisMac::selectServiceCandidates(ServiceTransmission& job, int64_t first)
+{
+    job.candidates.clear();
+    job.waitingForAccessRetry = false;
+    if (isCarrierSense()) {
+        // A6-4.3.3.1 and A6-4.3.3.2: ten random candidate periods around an
+        // NTT selected in the following 25 seconds, with a maximum 10 s TI.
+        const auto nominal = first + intuniform(0, 937);
+        const auto halfInterval = int64_t(std::min(positionInterval.dbl() / 6, 5.0) * AIS_SLOTS_PER_FRAME / FRAME_SECONDS);
+        job.deadline = first + 1124;
+        for (auto slot = std::max(first, nominal - halfInterval); slot <= std::min(job.deadline, nominal + halfInterval); ++slot)
+            if (!slots.hasShoreReservation(frequencies[job.channel], slot, job.span))
+                job.candidates.push_back(slot);
+        for (int i = 0; i < 10 && size_t(i) < job.candidates.size(); ++i)
+            std::swap(job.candidates[i], job.candidates[intuniform(i, job.candidates.size() - 1)]);
+        if (job.candidates.size() > 10)
+            job.candidates.resize(10);
+        std::sort(job.candidates.begin(), job.candidates.end());
+    }
+    else {
+        job.deadline = first + 149;
+        job.candidates = getRandomAccessSlots(job.channel, first, job.deadline, job.span, true, false);
+    }
+    job.slot = job.candidates.empty() ? job.deadline : job.candidates.front();
+}
+
+void AisMac::queueService(const Ptr<const AisMessage>& payload, int channel, int64_t exactSlot, int span)
+{
+    const int64_t first = slotAt(simTime()) + 1;
+    if (exactSlot >= 0 && exactSlot < first)
+        return;
+    if (payload->getMessageId() == 5)
+        span = 2;
+    ServiceTransmission job{payload, channel, span, exactSlot, exactSlot, exactSlot >= 0};
+    if (!job.exact)
+        selectServiceCandidates(job, first);
+    serviceTransmissions.push_back(std::move(job));
+    scheduleService();
+}
+
+simtime_t AisMac::serviceTime(const ServiceTransmission& job) const
+{
+    const auto offset = isCarrierSense() && !job.waitingForAck && !job.waitingForAccessRetry ? aisBitTime(20) : SIMTIME_ZERO;
+    return atSlot(job.slot) + offset;
+}
+
+bool AisMac::serviceBefore(const ServiceTransmission& a, const ServiceTransmission& b) const
+{
+    if (serviceTime(a) != serviceTime(b))
+        return serviceTime(a) < serviceTime(b);
+    if (a.exact != b.exact)
+        return a.exact;
+    const auto ack = [](const auto& job) { return job.payload->getMessageId() == 7 || job.payload->getMessageId() == 13; };
+    return ack(a) && !ack(b);
+}
+
+void AisMac::scheduleService()
+{
+    cancelEvent(serviceTimer);
+    if (serviceTransmissions.empty())
+        return;
+    const auto next = std::min_element(serviceTransmissions.begin(), serviceTransmissions.end(),
+        [&](const auto& a, const auto& b) { return serviceBefore(a, b); });
+    scheduleAt(std::max(simTime(), serviceTime(*next)), serviceTimer);
+}
+
+void AisMac::shiftServiceSlots(int64_t delta)
+{
+    for (auto& job : serviceTransmissions) {
+        job.slot += delta;
+        job.deadline += delta;
+        for (auto& candidate : job.candidates)
+            candidate += delta;
+    }
+    scheduleService();
+}
+
+void AisMac::transmitService()
+{
+    auto next = std::min_element(serviceTransmissions.begin(), serviceTransmissions.end(),
+        [&](const auto& a, const auto& b) { return serviceBefore(a, b); });
+    if (next == serviceTransmissions.end())
+        return;
+    auto& job = *next;
+    const auto complete = [&](AisServiceResult result) {
+        if (job.requestId && applicationSocket)
+            indicate(*applicationSocket, job.operation, result, *job.requestId);
+        serviceTransmissions.erase(next);
+    };
+    if (job.waitingForAck) {
+        if (profile == CLASS_B_SO || job.retries == 3)
+            complete(AIS_EXPIRED);
+        else {
+            auto retransmission = staticPtrCast<AisAddressedMessage>(job.payload->dupShared());
+            retransmission->setRetransmit(true);
+            job.payload = retransmission;
+            ++job.retries;
+            job.waitingForAck = false;
+            selectServiceCandidates(job, slotAt(simTime()) + 1);
+        }
+    }
+    else if (job.waitingForAccessRetry)
+        selectServiceCandidates(job, slotAt(simTime()) + 1);
+    else {
+        const auto slot = job.slot;
+        // Never displace an existing position or broadcast commitment.
+        const bool scheduledConflict = scheduler->isScheduled() && scheduler->getKind() != PLAN &&
+            pendingSlot >= slot - (pendingChannel != job.channel) &&
+            pendingSlot <= slot + job.span - 1 + (pendingChannel != job.channel);
+        const bool candidateExists = job.exact || !job.candidates.empty();
+        const auto classification = !isCarrierSense() && !job.exact ?
+            classifyCandidate(job.channel, slot, job.span, reporting->getMotion(), true, false, false) : Candidate{slot};
+        const bool atCandidateTime = serviceTime(job) == simTime();
+        bool free = candidateExists && atCandidateTime && !scheduledConflict && !hasOwnReservation(job.channel, slot, job.span) &&
+            (job.exact || (isCarrierSense() ? isFree(job.channel, slot, job.span) : classification.priority >= 0));
+        const bool usesAllowance = !isCarrierSense() && job.requestId.has_value();
+        if (usesAllowance && !hasBroadcastAllowance(slot, job.span))
+            free = false;
+        if (free && !isCarrierSense() && !job.exact && job.candidates.size() > 1)
+            free = uniform(0, 1) <= 1.0 / job.candidates.size();
+        if (free && isCarrierSense() && !job.exact) {
+            samplePower(simTime());
+            const auto start = atSlot(slot) + SimTime(833, SIMTIME_US);
+            const auto& samples = noiseSamples[job.channel];
+            const auto threshold = samples.empty() ? 0.0 :
+                std::clamp(samples.front().power.get() * 10, std::pow(10.0, -13.7), std::pow(10.0, -10.7));
+            free = !samples.empty() && computePower(job.channel, start, simTime())->computeMaxPower(start, simTime()).get() <= threshold;
+            if (!free)
+                emit(carrierBusySignal, intval_t(job.channel));
+        }
+        if (free && (job.payload->getMessageId() == 3 || job.payload->getMessageId() == 4 ||
+            job.payload->getMessageId() == 5 || job.payload->getMessageId() == 18 || job.payload->getMessageId() == 24)) {
+            const auto part = dynamicPtrCast<const AisStaticDataReportB>(job.payload) ? 1 : 0;
+            const auto id = job.payload->getMessageId();
+            job.payload = reporting->makeReport(id, part, uint32_t(synchronization << 17), id == 3 || isCarrierSense(),
+                isCarrierSense(), assigned, lowPower, profile == CLASS_A);
+        }
+        if (free && tryTransmit(job.payload, job.channel, job.span)) {
+            commitReuse(classification.peers);
+            if (usesAllowance)
+                consumeBroadcastAllowance(slot, job.span);
+            if (job.requestId) {
+                job.waitingForAck = true;
+                job.slot = slotAt(simTime() + SimTime(4)) + 1;
+            }
+            else
+                complete(AIS_SUCCESS);
+        }
+        else {
+            if (!job.candidates.empty())
+                job.candidates.erase(job.candidates.begin());
+            if (!job.candidates.empty())
+                job.slot = job.candidates.front();
+            else if (!job.exact && isCarrierSense() && !job.requestId &&
+                     job.retries < (job.payload->getMessageId() == 13 ? 3 : 1)) {
+                ++job.retries;
+                job.waitingForAccessRetry = true;
+                job.slot = job.deadline + 1;
+            }
+            else
+                complete(AIS_NO_ACCESS);
+        }
+    }
+    scheduleService();
+}
+
+void AisMac::handleServiceMessage(const Ptr<const AisMessage>& message, int channel, int64_t receiveSlot)
+{
+    if (simTime() < readyTime)
+        return;
+    const auto own = reporting->getMmsi();
+    if (const auto addressed = dynamicPtrCast<const AisAddressedMessage>(message)) {
+        if (addressed->getDestination() != own || (isCarrierSense() && message->getMessageId() == 6))
+            return;
+        auto ack = makeShared<AisAcknowledgement>();
+        ack->setMessageId(message->getMessageId() == 6 ? 7 : 13);
+        ack->setMmsi(own);
+        ack->setAcknowledgementsArraySize(1);
+        AisAcknowledgedMessage entry;
+        entry.destination = message->getMmsi();
+        entry.sequence = addressed->getSequence();
+        ack->setAcknowledgements(0, entry);
+        queueService(ack, channel);
+    }
+    else if (const auto ack = dynamicPtrCast<const AisAcknowledgement>(message)) {
+        for (size_t i = 0; i < ack->getAcknowledgementsArraySize(); ++i) {
+            const auto& entry = ack->getAcknowledgements(i);
+            if (entry.destination != own)
+                continue;
+            for (auto job = serviceTransmissions.begin(); job != serviceTransmissions.end();) {
+                const auto sent = dynamicPtrCast<const AisAddressedMessage>(job->payload);
+                if (job->requestId && sent && (job->waitingForAck || job->retries > 0) &&
+                    sent->getDestination() == message->getMmsi() && sent->getSequence() == entry.sequence &&
+                    sent->getMessageId() + 1 == message->getMessageId()) {
+                    if (applicationSocket)
+                        indicate(*applicationSocket, job->operation, AIS_SUCCESS, *job->requestId);
+                    job = serviceTransmissions.erase(job);
+                }
+                else
+                    ++job;
+            }
+        }
+        scheduleService();
+    }
+    else if (const auto interrogation = dynamicPtrCast<const AisInterrogation>(message)) {
+        const auto respond = [&](uint32_t id, uint32_t offset) {
+            const bool classB = profile == CLASS_B_SO || profile == CLASS_B_CS;
+            if (!(id == 24 || (id == 18 && classB) || ((id == 3 || id == 5) && profile == CLASS_A) ||
+                  (id == 4 && profile == SHORE)))
+                return;
+            // Responses with explicit offsets are authorized by base stations only.
+            const auto sender = peers.find(message->getMmsi());
+            const bool base = (sender != peers.end() && sender->second.base) || message->getMmsi() < 10000000;
+            if (offset != 0 && !base)
+                return;
+            const auto slot = offset == 0 ? -1 : receiveSlot + offset;
+            const auto reply = [&](int part, int64_t target) {
+                const auto payload = reporting->makeReport(id, part, isCarrierSense() ? 0x60006 : uint32_t(synchronization << 17),
+                    isCarrierSense() || id == 3, isCarrierSense(), assigned, lowPower, profile == CLASS_A);
+                const bool pending = std::any_of(serviceTransmissions.begin(), serviceTransmissions.end(), [&](const auto& job) {
+                    const int jobPart = dynamicPtrCast<const AisStaticDataReportB>(job.payload) ? 1 : 0;
+                    return job.channel == channel && job.payload->getMessageId() == id && jobPart == part && !job.requestId;
+                });
+                if (!pending)
+                    queueService(payload, channel, target);
+            };
+            reply(0, slot);
+            if (id == 24 && classB)
+                reply(1, slot < 0 ? -1 : slot + 1);
+        };
+        if (interrogation->getDestination1() == own) {
+            respond(interrogation->getRequestedMessage1(), interrogation->getOffset1());
+            respond(interrogation->getRequestedMessage2(), interrogation->getOffset2());
+        }
+        if (interrogation->getDestination2() == own)
+            respond(interrogation->getRequestedMessage3(), interrogation->getOffset3());
     }
 }
 
@@ -1249,6 +1593,18 @@ bool AisMac::hasBroadcastAllowance(int64_t slot, int span) const
         (frame != allowanceFrame || allowanceUsed + span <= 20);
 }
 
+void AisMac::consumeBroadcastAllowance(int64_t slot, int span)
+{
+    if (!isMobile())
+        return;
+    const auto frame = slot - frameSlot(slot);
+    if (frame != allowanceFrame) {
+        allowanceFrame = frame;
+        allowanceUsed = 0;
+    }
+    allowanceUsed += span;
+}
+
 bool AisMac::conflictsWithBroadcastReservation(int channel, int64_t slot, int span) const
 {
     if (!broadcastReservation)
@@ -1312,6 +1668,10 @@ bool AisMac::hasEquipmentCommitment(simtime_t start, simtime_t end) const
             return true;
     }
 
+    for (const auto& job : serviceTransmissions)
+        if (!job.waitingForAck && !job.waitingForAccessRetry &&
+            serviceTime(job) < end && start < atSlot(job.slot + job.span))
+            return true;
     const auto first = slotAt(start);
     const auto last = slotAt(end - SimTime::fromRaw(1));
     const auto between = [first, last](int64_t slot) { return first <= slot && slot <= last; };
@@ -1633,14 +1993,7 @@ void AisMac::transmitBroadcast(const Candidate& candidate)
         commitReuse(candidate.peers);
         if (txMode == 0)
             broadcastChannel = 1 - pendingChannel;
-        if (isMobile()) {
-            const auto frame = candidate.slot - frameSlot(candidate.slot);
-            if (frame != allowanceFrame) {
-                allowanceFrame = frame;
-                allowanceUsed = 0;
-            }
-            allowanceUsed += pendingSpan;
-        }
+        consumeBroadcastAllowance(candidate.slot, pendingSpan);
     }
     resumeAfterBroadcast(AIS_SUCCESS);
 }
@@ -1675,8 +2028,10 @@ void AisMac::receiveFrame(Packet *packet)
         delete packet;
         return;
     }
-    if (profile != SCRIPTED)
+    if (profile != SCRIPTED) {
         observe(message, channel, timing->getStartTime());
+        handleServiceMessage(message, channel, slotAt(timing->getStartTime() + aisBitTime(3)));
+    }
     auto report = new Packet("AIS report", message);
     report->addTag<PacketProtocolTag>()->setProtocol(&aisProtocol);
     auto reportBand = report->addTag<SignalBandInd>();
@@ -1689,7 +2044,8 @@ void AisMac::receiveFrame(Packet *packet)
         reportBand->setCenterFrequency(Hz(frequencies[channel]));
     report->addTag<SignalTimeInd>()->setStartTime(timing->getStartTime());
     report->getTagForUpdate<SignalTimeInd>()->setEndTime(timing->getEndTime());
-    if (message->getMessageId() == 8 && profile != SCRIPTED) {
+    const auto id = message->getMessageId();
+    if ((id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 15) && profile != SCRIPTED) {
         const auto limit = isCarrierSense() ? 1 : 5;
         // Message 8 has no allocation field. Count only the span needed by this received burst.
         int span = 1;
@@ -1699,15 +2055,18 @@ void AisMac::receiveFrame(Packet *packet)
             if (!isCarrierSense())
                 slots.reserve(frequencies[channel], slotAt(timing->getStartTime() + aisBitTime(3)), span,
                               message->getMmsi(), peers.at(message->getMmsi()).base);
-            if (applicationSocket && (!isCarrierSense() || par("receiveBinaryBroadcasts").boolValue())) {
+            const auto addressed = dynamicPtrCast<const AisAddressedMessage>(message);
+            const bool broadcastDelivery = id == 8 && (!isCarrierSense() || par("receiveBinaryBroadcasts").boolValue());
+            const bool addressedDelivery = addressed && addressed->getDestination() == reporting->getMmsi() &&
+                (!isCarrierSense() || id == 12);
+            if (applicationSocket && (broadcastDelivery || addressedDelivery)) {
                 auto delivery = report->dup();
                 delivery->addTag<SocketInd>()->setSocketId(*applicationSocket);
                 send(delivery, "appOut");
             }
         }
     }
-    const auto id = message->getMessageId();
-    const bool affectsAllocations = id <= 4 || id == 8 || id == 18 || id == 20;
+    const bool affectsAllocations = id <= 4 || id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 15 || id == 18 || id == 20;
     if (affectsAllocations && scheduler->isScheduled() && scheduler->getKind() == RANDOM_ACCESS) {
         if (!refreshRandomAccess(true)) {
             cancelEvent(scheduler);
@@ -1889,9 +2248,12 @@ void AisMac::updateSynchronization(const Peer& peer, uint32_t mmsi, int timeout,
             clockAnchor += SimTime(std::remainder(estimate - clockAnchor.dbl(), slotLength));
             peerAdjustedClock = true;
         }
-        if (clockAnchor != oldAnchor && scheduler->isScheduled() && scheduler->getKind() != PLAN) {
-            cancelEvent(scheduler);
-            schedulePlan(simTime());
+        if (clockAnchor != oldAnchor) {
+            scheduleService();
+            if (scheduler->isScheduled() && scheduler->getKind() != PLAN) {
+                cancelEvent(scheduler);
+                schedulePlan(simTime());
+            }
         }
         return;
     }
@@ -1930,12 +2292,14 @@ void AisMac::updateSynchronization(const Peer& peer, uint32_t mmsi, int timeout,
     clockAnchor = arrival - aisBitTime(alignedSlot * AIS_BITS_PER_SLOT);
     if (std::abs((oldAnchor - clockAnchor).dbl()) > slotLength / 2) {
         slots.shift(alignedSlot - oldSlot);
+        shiftServiceSlots(alignedSlot - oldSlot);
         reusedUntil.clear();
         announcedSlots = {-1, -1};
         clearPositionMigration();
         for (auto& allocations : ownSlots)
             allocations.clear();
     }
+    scheduleService();
     synchronization = source == SynchronizationSource::UTC_DIRECT ? 1 : source == SynchronizationSource::BASE_STATION ? 2 : 3;
     synchronizationPeer = mmsi;
     synchronizationSource = source;
@@ -1963,8 +2327,10 @@ void AisMac::updateTiming()
     }
     if (isCarrierSense() && !phaseSamples.empty() && now - lastPhaseSource >= SimTime(30)) {
         phaseSamples.clear();
-        if (!peerAdjustedClock)
+        if (!peerAdjustedClock) {
             clockAnchor = internalClockAnchor;
+            scheduleService();
+        }
     }
     const bool assignmentExpired = assigned && assignmentExpiry != SIMTIME_ZERO && assignmentExpiry <= now;
     if (assignmentExpired) {
@@ -2441,7 +2807,7 @@ void AisMac::loadCommands()
         }
         Packet packet("AIS shore command", makeShared<BytesChunk>(bytes));
         auto payload = decodeAisPayload(packet);
-        if (!payload || (payload->getMessageId() != 16 && payload->getMessageId() != 22 && payload->getMessageId() != 23) ||
+        if (!payload || (payload->getMessageId() != 15 && payload->getMessageId() != 16 && payload->getMessageId() != 22 && payload->getMessageId() != 23) ||
             payload->getMmsi() != reporting->getMmsi())
             throw cRuntimeError("Invalid AIS shore command type or sender MMSI");
         if (due >= simTime())

@@ -6,6 +6,7 @@ Class A semaphore reporting cadence, release and announced slot alignment.
 %extraargs: -r 0..16
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
@@ -63,7 +64,7 @@ class Observer : public inet::aistest::ObservationProbe
             case CLASS_A: report = makeMobileClock(makeShared<AisClassAPositionReport>()); break;
             case CLASS_B_SO: report = makeMobileClock(makeShared<AisClassBPositionReport>()); break;
         }
-        ASSERT(fitsAisSlots(encodeAisFrame(report)->getChunkLength(), 1, false));
+        AIS_CHECK(fitsAisSlots(encodeAisFrame(report)->getChunkLength(), 1, false));
         auto packet = new Packet("scripted clock", report);
         packet->setKind(stimulus.channel);
         sendDirect(packet, getParentModule()->getSubmodule("peer")->getSubmodule("mac")->gate("scriptedIn"));
@@ -74,25 +75,25 @@ class Observer : public inet::aistest::ObservationProbe
     void verifyState(simtime_t start, simtime_t end, int state, uint32_t source = 0) const
     {
         const auto clocks = select("ship", false, 1, 18);
-        ASSERT(clocks.size() == stimuli.size());
+        AIS_CHECK(clocks.size() == stimuli.size());
         const auto reports = select("ship", true, 1, 3);
         unsigned checked = 0;
         for (const auto& event : reports) {
             if (event.time <= start || event.time >= end)
                 continue;
             const auto payload = dynamicPtrCast<const AisClassAPositionReport>(event.report);
-            ASSERT((payload->getCommunicationState() >> 17) == unsigned(state));
+            AIS_CHECK(payload && (payload->getCommunicationState() >> 17) == unsigned(state));
             if (source != 0) {
                 const auto clock = std::find_if(clocks.rbegin(), clocks.rend(), [&](const auto& observation) {
                     return observation.time < event.time && observation.report->getMmsi() == source;
                 });
-                ASSERT(clock != clocks.rend());
+                AIS_CHECK(clock != clocks.rend());
                 const auto elapsedSlots = (event.time - clock->frameStart).dbl() * 37.5;
-                ASSERT(std::abs(elapsedSlots - std::round(elapsedSlots)) < 0.0001);
+                AIS_CHECK(std::abs(elapsedSlots - std::round(elapsedSlots)) < 0.0001);
             }
             checked++;
         }
-        ASSERT(checked > 0);
+        AIS_CHECK(checked > 0);
     }
 
     void verifyCadence(simtime_t start, simtime_t end, simtime_t minimum, simtime_t maximum,
@@ -111,39 +112,41 @@ class Observer : public inet::aistest::ObservationProbe
             if (previous != SIMTIME_ZERO) {
                 const auto spacing = event.time - previous;
                 EV_INFO << "Position report spacing at " << event.time << " is " << spacing << " s\n";
-                ASSERT(spacing >= minimum && spacing <= maximum);
+                AIS_CHECK(spacing >= minimum && spacing <= maximum);
                 checked++;
             }
             previous = event.time;
         }
-        ASSERT(checked >= 2);
+        AIS_CHECK(checked >= 2);
     }
 
     void verifySlotAlignment() const
     {
         const auto clocks = select("ship", false, 1, 1);
-        ASSERT(clocks.size() == stimuli.size());
+        AIS_CHECK(clocks.size() == stimuli.size());
         const auto& clock = clocks.back();
         const auto synchronizationReport = dynamicPtrCast<const AisClassAPositionReport>(clock.report);
+        AIS_CHECK(synchronizationReport);
         const auto slotNumber = synchronizationReport->getCommunicationState() & 0x3FFF;
-        ASSERT(slotNumber == 100);
+        AIS_CHECK(slotNumber == 100);
         unsigned checked = 0;
         for (const auto& event : select("ship", true, 1, 1)) {
             if (event.time <= clock.time)
                 continue;
             const auto payload = dynamicPtrCast<const AisClassAPositionReport>(event.report);
+            AIS_CHECK(payload);
             const auto state = payload->getCommunicationState();
             const auto timeout = (state >> 14) & 7;
             if (timeout != 2 && timeout != 4 && timeout != 6)
                 continue;
             const auto elapsedSlots = (event.time - clock.frameStart).dbl() * 37.5;
             const auto slots = std::llround(elapsedSlots);
-            ASSERT(std::abs(elapsedSlots - slots) < 0.0001);
-            const auto expected = (slotNumber + slots) % AIS_SLOTS_PER_FRAME;
-            ASSERT((state & 0x3FFF) == unsigned(expected));
+            AIS_CHECK(std::abs(elapsedSlots - slots) < 0.0001);
+            const auto expected = (slotNumber + slots) % 2250;
+            AIS_CHECK((state & 0x3FFF) == unsigned(expected));
             checked++;
         }
-        ASSERT(checked >= 2);
+        AIS_CHECK(checked >= 2);
     }
 
   public:
@@ -209,14 +212,14 @@ class Observer : public inet::aistest::ObservationProbe
                         variant == 0 ? 1234502 : variant == 1 ? 1234501 : 1234500);
         else if (variant == 9) {
             const auto clocks = select("ship", false, 1, 18);
-            ASSERT(clocks.size() == stimuli.size());
+            AIS_CHECK(clocks.size() == stimuli.size());
             verifyState(SimTime(71), SimTime(89), 3);
             verifyState(SimTime(91), SimTime(109), 3, 244001003);
             verifyState(SimTime(111), SimTime(139), 3, 244001003);
             verifyState(SimTime(141), SimTime(159), 3, 244001002);
         }
         else if (variant >= 10 && variant <= 13) {
-            ASSERT(select("ship", false, 1, 18).size() == stimuli.size());
+            AIS_CHECK(select("ship", false, 1, 18).size() == stimuli.size());
             if (variant == 12)
                 verifyCadence(SimTime(75), SimTime(108), SimTime(9), SimTime(11));
             else {

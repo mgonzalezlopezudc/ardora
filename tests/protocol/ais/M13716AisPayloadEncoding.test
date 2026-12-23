@@ -4,6 +4,7 @@ Encode and decode independent Annex 7 field-order vectors for the supported AIS 
 %extraargs: --cmdenv-event-banners=false
 
 %includes:
+#include "AisCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/PacketFilter.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -26,18 +27,18 @@ static Ptr<const T> checkTypedVector(const Ptr<T>& message, const char *literal)
 {
     message->setMmsi(123456789);
     const auto expected = unhex(literal);
-    ASSERT(message->getChunkLength() == B(expected.size()));
+    AIS_CHECK(message->getChunkLength() == B(expected.size()));
     Packet typed("typed AIS vector", message);
-    ASSERT(typed.peekDataAsBytes()->getBytes() == expected);
+    AIS_CHECK(typed.peekDataAsBytes()->getBytes() == expected);
     Packet raw("independent AIS vector", makeShared<BytesChunk>(expected));
     const auto decoded = dynamicPtrCast<const T>(decodeAisPayload(raw));
-    ASSERT(decoded && decoded->getChunkLength() == B(expected.size()));
-    ASSERT(decoded->getMessageId() == message->getMessageId() && decoded->getMmsi() == 123456789);
+    AIS_CHECK(decoded && decoded->getChunkLength() == B(expected.size()));
+    AIS_CHECK(decoded->getMessageId() == message->getMessageId() && decoded->getMmsi() == 123456789);
     // Invalidate the stored serialized bytes to exercise every decoded field.
     auto rebuilt = staticPtrCast<AisMessage>(decoded->dupShared());
     rebuilt->setRepeatIndicator(decoded->getRepeatIndicator());
     Packet reconstructed("decoded AIS vector", rebuilt);
-    ASSERT(reconstructed.peekDataAsBytes()->getBytes() == expected);
+    AIS_CHECK(reconstructed.peekDataAsBytes()->getBytes() == expected);
     return decoded;
 }
 
@@ -76,25 +77,25 @@ for (const auto& vector : vectors) {
     const auto decoded = decodeAisPayload(raw);
     if (!decoded || decoded->getMessageId() != vector.id || decoded->getMmsi() != 123456789)
         throw cRuntimeError("Could not decode Message %d (%d bits), vector %s", vector.id, vector.bits, vector.hex);
-    ASSERT(decoded->getChunkLength() == b(vector.bits));
+    AIS_CHECK(decoded->getChunkLength() == b(vector.bits));
     auto reconstructed = staticPtrCast<AisMessage>(decoded->dupShared());
     reconstructed->setRepeatIndicator(decoded->getRepeatIndicator());
     Packet typed("typed AIS", reconstructed);
-    ASSERT(typed.peekDataAsBytes()->getBytes() == expected);
+    AIS_CHECK(typed.peekDataAsBytes()->getBytes() == expected);
     if (vector.id == 1) {
         const auto report = dynamicPtrCast<const AisClassAPositionReport>(decoded);
-        ASSERT(report && report->getLongitude() == -600000 && report->getLatitude() == 54600000);
+        AIS_CHECK(report && report->getLongitude() == -600000 && report->getLatitude() == 54600000);
     }
     if (vector.id == 16)
-        ASSERT(dynamicPtrCast<const AisAssignment>(decoded)->getAssignmentsArraySize() == (vector.bits == 96 ? 1 : 2));
+        AIS_CHECK(dynamicPtrCast<const AisAssignment>(decoded)->getAssignmentsArraySize() == (vector.bits == 96 ? 1 : 2));
     raw.addTag<PacketProtocolTag>()->setProtocol(&aisProtocol);
     PacketFilter filter;
     filter.setExpression("ais.mmsi == 123456789");
-    ASSERT(filter.matches(&raw));
+    AIS_CHECK(filter.matches(&raw));
 }
 Packet shortPayload("short", makeShared<BytesChunk>(unhex("0400000000")));
 Packet unknown("unknown", makeShared<BytesChunk>(unhex("FC00000000")));
-ASSERT(!decodeAisPayload(shortPayload) && !decodeAisPayload(unknown));
+AIS_CHECK(!decodeAisPayload(shortPayload) && !decodeAisPayload(unknown));
 
 // Independent field construction. See generate_reference_vectors.py for the
 // pyais inputs and the Annex 7 layouts behind the literal bytes.
@@ -112,8 +113,8 @@ position->setManeuver(1);
 position->setRaim(true);
 position->setCommunicationState(0x12345);
 const auto decodedPosition = checkTypedVector(position, "041d6f34554007ddcff7a415a16705234274892345");
-ASSERT(decodedPosition->getLongitude() == -73404600 && decodedPosition->getLatitude() == 22681200);
-ASSERT(decodedPosition->getSpeedOverGround() == 125 && decodedPosition->getCommunicationState() == 0x12345);
+AIS_CHECK(decodedPosition->getLongitude() == -73404600 && decodedPosition->getLatitude() == 22681200);
+AIS_CHECK(decodedPosition->getSpeedOverGround() == 125 && decodedPosition->getCommunicationState() == 0x12345);
 
 auto unavailable = makeShared<AisClassAPositionReport>();
 unavailable->setNavigationStatus(15);
@@ -125,10 +126,10 @@ unavailable->setCourseOverGround(3600);
 unavailable->setTrueHeading(511);
 unavailable->setUtcSecond(60);
 const auto decodedUnavailable = checkTypedVector(unavailable, "041d6f3457e03ff33c8d603412140e10fff8000000");
-ASSERT(decodedUnavailable->getRateOfTurn() == -128 && decodedUnavailable->getSpeedOverGround() == 1023);
-ASSERT(decodedUnavailable->getLongitude() == 108600000 && decodedUnavailable->getLatitude() == 54600000);
-ASSERT(decodedUnavailable->getCourseOverGround() == 3600 && decodedUnavailable->getTrueHeading() == 511);
-ASSERT(decodedUnavailable->getUtcSecond() == 60);
+AIS_CHECK(decodedUnavailable->getRateOfTurn() == -128 && decodedUnavailable->getSpeedOverGround() == 1023);
+AIS_CHECK(decodedUnavailable->getLongitude() == 108600000 && decodedUnavailable->getLatitude() == 54600000);
+AIS_CHECK(decodedUnavailable->getCourseOverGround() == 3600 && decodedUnavailable->getTrueHeading() == 511);
+AIS_CHECK(decodedUnavailable->getUtcSecond() == 60);
 
 auto voyage = makeShared<AisStaticVoyageReport>();
 voyage->setAisVersion(0);
@@ -140,9 +141,9 @@ voyage->setEstimatedTimeOfArrival(0xcfdfb);
 voyage->setDraught(30);
 voyage->setDteUnavailable(false);
 const auto decodedVoyage = checkTypedVector(voyage, "141d6f345400000000304c3000005c54d4803050140000000000000000000a07851433f7ec78805208f48000000000000000000000");
-ASSERT(std::string(decodedVoyage->getVesselName()) == "WEST CAPE" && std::string(decodedVoyage->getCallSign()) == "CALL");
-ASSERT(decodedVoyage->getDimensions() == 0x281e145 && decodedVoyage->getEstimatedTimeOfArrival() == 0xcfdfb);
-ASSERT(decodedVoyage->getDraught() == 30 && std::string(decodedVoyage->getDestination()) == "HARBOR");
+AIS_CHECK(std::string(decodedVoyage->getVesselName()) == "WEST CAPE" && std::string(decodedVoyage->getCallSign()) == "CALL");
+AIS_CHECK(decodedVoyage->getDimensions() == 0x281e145 && decodedVoyage->getEstimatedTimeOfArrival() == 0xcfdfb);
+AIS_CHECK(decodedVoyage->getDraught() == 30 && std::string(decodedVoyage->getDestination()) == "HARBOR");
 
 auto classB = makeShared<AisClassBPositionReport>();
 classB->setRepeatIndicator(1);
@@ -162,15 +163,15 @@ classB->setRaim(true);
 classB->setItdma(true);
 classB->setCommunicationState(0x23456);
 const auto decodedClassB = checkTypedVector(classB, "491d6f34540048fd9a98c78efa6836c2cc03ba3456");
-ASSERT(decodedClassB->getLongitude() == -5025000 && decodedClassB->getLatitude() == -7407000);
-ASSERT(decodedClassB->getSpeedOverGround() == 72 && decodedClassB->getTrueHeading() == 89);
-ASSERT(decodedClassB->getPositionAccuracy() && decodedClassB->getWholeMarineBand() && decodedClassB->getItdma());
-ASSERT(decodedClassB->getCommunicationState() == 0x23456 && !decodedClassB->getChannelManagement());
+AIS_CHECK(decodedClassB->getLongitude() == -5025000 && decodedClassB->getLatitude() == -7407000);
+AIS_CHECK(decodedClassB->getSpeedOverGround() == 72 && decodedClassB->getTrueHeading() == 89);
+AIS_CHECK(decodedClassB->getPositionAccuracy() && decodedClassB->getWholeMarineBand() && decodedClassB->getItdma());
+AIS_CHECK(decodedClassB->getCommunicationState() == 0x23456 && !decodedClassB->getChannelManagement());
 
 auto staticA = makeShared<AisStaticDataReportA>();
 staticA->setVesselName("NERIS");
 const auto decodedStaticA = checkTypedVector(staticA, "601d6f34543854894c0000000000000000000000");
-ASSERT(std::string(decodedStaticA->getVesselName()) == "NERIS");
+AIS_CHECK(std::string(decodedStaticA->getVesselName()) == "NERIS");
 auto staticB = makeShared<AisStaticDataReportB>();
 staticB->setCallSign("CALL");
 staticB->setShipType(70);
@@ -178,8 +179,8 @@ staticB->setManufacturerId(0x1083c72cf4ULL);
 staticB->setDimensions(0x281e145);
 staticB->setPositionFixingDevice(1);
 const auto decodedStaticB = checkTypedVector(staticB, "601d6f3455460420f1cb3d0304c3000000a0785144");
-ASSERT(std::string(decodedStaticB->getCallSign()) == "CALL" && decodedStaticB->getManufacturerId() == 0x1083c72cf4ULL);
-ASSERT(decodedStaticB->getShipType() == 70 && decodedStaticB->getDimensions() == 0x281e145);
+AIS_CHECK(std::string(decodedStaticB->getCallSign()) == "CALL" && decodedStaticB->getManufacturerId() == 0x1083c72cf4ULL);
+AIS_CHECK(decodedStaticB->getShipType() == 70 && decodedStaticB->getDimensions() == 0x281e145);
 
 const struct { uint32_t destination, offset, increment; } assignments[] = {
     {244001001, 123, 456}, {244001002, 789, 1023},
@@ -197,11 +198,11 @@ for (size_t count : {1, 2}) {
     }
     const auto decoded = checkTypedVector(assignment, count == 1 ? "401d6f34543a2ca3a41edc80" :
                                           "401d6f34543a2ca3a41edc83a2ca3a8c57ff");
-    ASSERT(decoded->getAssignmentsArraySize() == count);
+    AIS_CHECK(decoded->getAssignmentsArraySize() == count);
     for (size_t i = 0; i < count; ++i) {
         const auto& actual = decoded->getAssignments(i);
-        ASSERT(actual.destination == assignments[i].destination);
-        ASSERT(actual.offset == assignments[i].offset && actual.increment == assignments[i].increment);
+        AIS_CHECK(actual.destination == assignments[i].destination);
+        AIS_CHECK(actual.offset == assignments[i].offset && actual.increment == assignments[i].increment);
     }
 }
 
@@ -222,11 +223,11 @@ for (size_t count : {1, 4}) {
     }
     const auto decoded = checkTypedVector(reservation, count == 1 ? "501d6f345400b261f4" :
                                           "501d6f345400b261f4194e0191f74a0020dd71ff");
-    ASSERT(decoded->getReservationsArraySize() == count);
+    AIS_CHECK(decoded->getReservationsArraySize() == count);
     for (size_t i = 0; i < count; ++i) {
         const auto& actual = decoded->getReservations(i);
-        ASSERT(actual.offset == reservations[i].offset && actual.slotCount == reservations[i].slotCount);
-        ASSERT(actual.timeoutMinutes == reservations[i].timeoutMinutes && actual.increment == reservations[i].increment);
+        AIS_CHECK(actual.offset == reservations[i].offset && actual.slotCount == reservations[i].slotCount);
+        AIS_CHECK(actual.timeoutMinutes == reservations[i].timeoutMinutes && actual.increment == reservations[i].increment);
     }
 }
 
@@ -235,9 +236,9 @@ regional->setMode(2);
 regional->setLowPower(true);
 setVectorRegion(regional);
 const auto decodedRegional = checkTypedVector(regional, "581d6f34548278282fdbc0666cfb168c8280000000");
-ASSERT(decodedRegional->getChannelA() == 2087 && decodedRegional->getChannelB() == 2088);
-ASSERT(decodedRegional->getNorthEastLongitude() == -4640 && decodedRegional->getSouthWestLatitude() == 25620);
-ASSERT(decodedRegional->getMode() == 2 && decodedRegional->getLowPower());
+AIS_CHECK(decodedRegional->getChannelA() == 2087 && decodedRegional->getChannelB() == 2088);
+AIS_CHECK(decodedRegional->getNorthEastLongitude() == -4640 && decodedRegional->getSouthWestLatitude() == 25620);
+AIS_CHECK(decodedRegional->getMode() == 2 && decodedRegional->getLowPower());
 
 auto addressed = makeShared<AisAddressedChannelManagement>();
 addressed->setMode(2);
@@ -245,8 +246,8 @@ addressed->setLowPower(true);
 addressed->setDestination1(244001001);
 addressed->setDestination2(244001002);
 const auto decodedAddressed = checkTypedVector(addressed, "581d6f345482782829d1651d203a2ca3a810000000");
-ASSERT(decodedAddressed->getChannelA() == 2087 && decodedAddressed->getChannelB() == 2088);
-ASSERT(decodedAddressed->getDestination1() == 244001001 && decodedAddressed->getDestination2() == 244001002);
+AIS_CHECK(decodedAddressed->getChannelA() == 2087 && decodedAddressed->getChannelB() == 2088);
+AIS_CHECK(decodedAddressed->getDestination1() == 244001001 && decodedAddressed->getDestination2() == 244001002);
 
 auto group = makeShared<AisGroupAssignment>();
 setVectorRegion(group);
@@ -256,9 +257,9 @@ group->setMode(1);
 group->setReportingInterval(9);
 group->setQuietTime(4);
 const auto decodedGroup = checkTypedVector(group, "5c1d6f3454fb780ccd9f62d19051518000006500");
-ASSERT(decodedGroup->getNorthEastLatitude() == 26220 && decodedGroup->getSouthWestLongitude() == -5030);
-ASSERT(decodedGroup->getStationType() == 5 && decodedGroup->getShipType() == 70);
-ASSERT(decodedGroup->getMode() == 1 && decodedGroup->getReportingInterval() == 9 && decodedGroup->getQuietTime() == 4);
+AIS_CHECK(decodedGroup->getNorthEastLatitude() == 26220 && decodedGroup->getSouthWestLongitude() == -5030);
+AIS_CHECK(decodedGroup->getStationType() == 5 && decodedGroup->getShipType() == 70);
+AIS_CHECK(decodedGroup->getMode() == 1 && decodedGroup->getReportingInterval() == 9 && decodedGroup->getQuietTime() == 4);
 
 for (size_t count : {0, 40}) {
     auto binary = makeShared<AisBinaryBroadcast>();
@@ -270,9 +271,9 @@ for (size_t count : {0, 40}) {
         binary->setApplicationData(i, (17 * i + 7) % 256);
     const auto decoded = checkTypedVector(binary, count == 0 ? "201d6f34545bea" :
                                           "201d6f34545bea0718293a4b5c6d7e8fa0b1c2d3e4f5061728394a5b6c7d8e9fb0c1d2e3f405162738495a6b7c8d9e");
-    ASSERT(decoded->getDac() == 367 && decoded->getFi() == 42 && decoded->getApplicationDataArraySize() == count);
+    AIS_CHECK(decoded->getDac() == 367 && decoded->getFi() == 42 && decoded->getApplicationDataArraySize() == count);
     for (size_t i = 0; i < count; ++i)
-        ASSERT(decoded->getApplicationData(i) == (17 * i + 7) % 256);
+        AIS_CHECK(decoded->getApplicationData(i) == (17 * i + 7) % 256);
 }
 EV << "AIS payload vectors passed\n";
 

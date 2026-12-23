@@ -4,6 +4,7 @@ Exercise the socket and RF path for the mobile allowance, shore access and multi
 %extraargs: -r 0..2
 
 %includes:
+#include "AisCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "ardora/linklayer/ais/AisSocket.h"
@@ -46,7 +47,7 @@ class Binary8Probe : public cSimpleModule, public AisSocket::Callback
     {
         if (message != timer) {
             if (competingSocket.belongsToSocket(message)) {
-                ASSERT(check_and_cast<AisServiceIndication *>(message)->getResult() == AIS_ALREADY_BOUND);
+                AIS_CHECK(check_and_cast<AisServiceIndication *>(message)->getResult() == AIS_ALREADY_BOUND);
                 competingSocket.processMessage(message);
             }
             else
@@ -63,7 +64,7 @@ class Binary8Probe : public cSimpleModule, public AisSocket::Callback
             binary->setApplicationDataArraySize(119);
             binary->setApplicationData(118, 0x5a);
             const auto frame = encodeAisFrame(binary);
-            ASSERT(!fitsAisSlots(frame->getChunkLength(), 4, false) && fitsAisSlots(frame->getChunkLength(), 5, false));
+            AIS_CHECK(!fitsAisSlots(frame->getChunkLength(), 4, false) && fitsAisSlots(frame->getChunkLength(), 5, false));
             auto packet = new Packet("Scripted five-slot Message 8", frame);
             packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
             packet->addTag<SignalBandReq>()->setCenterFrequency(Hz(161975000));
@@ -76,7 +77,7 @@ class Binary8Probe : public cSimpleModule, public AisSocket::Callback
 
     void socketBound(AisServiceResult result) override
     {
-        ASSERT(result == AIS_SUCCESS);
+        AIS_CHECK(result == AIS_SUCCESS);
         if (!rebound)
             competingSocket.bind();
         if (par("sender").boolValue() && !rebound)
@@ -95,25 +96,25 @@ class Binary8Probe : public cSimpleModule, public AisSocket::Callback
 
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
-        ASSERT(id == pendingId);
+        AIS_CHECK(id == pendingId);
         if (!par("mobile").boolValue() && (result == AIS_NO_ACCESS || result == AIS_INTERRUPTED)) {
-            ASSERT(simTime() < SimTime(176));
+            AIS_CHECK(simTime() < SimTime(176));
             scheduleAfter(SimTime(100, SIMTIME_MS), timer);
             return;
         }
         if (result == AIS_ALLOWANCE_EXHAUSTED) {
-            ASSERT(successes == 20 && simTime() < SimTime(176));
+            AIS_CHECK(successes == 20 && simTime() < SimTime(176));
             if (!limitObserved) {
                 limitObserved = true;
                 socket.close();
             }
             else {
-                ASSERT(rebound);
+                AIS_CHECK(rebound);
                 scheduleAt(SimTime(179), timer);
             }
             return;
         }
-        ASSERT(result == AIS_SUCCESS);
+        AIS_CHECK(result == AIS_SUCCESS);
         auto payload = makeShared<AisBinaryBroadcast>();
         payload->setMmsi(getParentModule()->par("mmsi").intValue());
         payload->setFi(1);
@@ -121,29 +122,29 @@ class Binary8Probe : public cSimpleModule, public AisSocket::Callback
         payload->setApplicationDataArraySize(1);
         payload->setApplicationData(0, 0xa5);
         const auto duration = aisBitTime(8) + aisBitTime(encodeAisFrame(payload)->getChunkLength().get<b>());
-        ASSERT(simTime() + duration <= submittedAt + SimTime(4));
+        AIS_CHECK(simTime() + duration <= submittedAt + SimTime(4));
         ++successes;
         if (successes < 21)
             submit();
         else if (limitObserved)
-            ASSERT(simTime() >= SimTime(180));
+            AIS_CHECK(simTime() >= SimTime(180));
         else
-            ASSERT(simTime() < SimTime(180));
+            AIS_CHECK(simTime() < SimTime(180));
     }
 
     void broadcastReceived(const AisBinaryBroadcast& binary, int frequency) override
     {
         if (binary.getMmsi() == 250000009) {
-            ASSERT(binary.getFi() == 5 && binary.getApplicationDataArraySize() == 119);
+            AIS_CHECK(binary.getFi() == 5 && binary.getApplicationDataArraySize() == 119);
             for (size_t i = 0; i < 118; ++i)
-                ASSERT(binary.getApplicationData(i) == 0);
-            ASSERT(binary.getApplicationData(118) == 0x5a);
+                AIS_CHECK(binary.getApplicationData(i) == 0);
+            AIS_CHECK(binary.getApplicationData(118) == 0x5a);
             longReceived = true;
         }
         else if (!par("sender").boolValue()) {
-            ASSERT(binary.getFi() == 1 && binary.getApplicationDataArraySize() == 1);
-            ASSERT(binary.getApplicationData(0) == 0xa5);
-            ASSERT(frequency == (received % 2 == 0 ? 161975000 : 162025000));
+            AIS_CHECK(binary.getFi() == 1 && binary.getApplicationDataArraySize() == 1);
+            AIS_CHECK(binary.getApplicationData(0) == 0xa5);
+            AIS_CHECK(frequency == (received % 2 == 0 ? 161975000 : 162025000));
             ++received;
         }
     }
@@ -151,12 +152,12 @@ class Binary8Probe : public cSimpleModule, public AisSocket::Callback
     void finish() override
     {
         if (par("sender").boolValue()) {
-            ASSERT(successes == 21 && limitObserved == par("mobile").boolValue());
-            ASSERT(longReceived);
+            AIS_CHECK(successes == 21 && limitObserved == par("mobile").boolValue());
+            AIS_CHECK(longReceived);
             EV_INFO << "Message 8 access verified\n";
         }
         else if (par("injectLong").boolValue())
-            ASSERT(received == 21);
+            AIS_CHECK(received == 21);
     }
 
   public:

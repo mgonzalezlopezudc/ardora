@@ -336,6 +336,10 @@ On Linux, build INET and ARDORA in debug mode. For live UDP output,
 enable INET's ``NetworkEmulationSupport`` before building. See
 :doc:`/COMPATIBILITY` for details.
 
+The export targets NMEA 0183 version 4.30. The fixtures check the local
+sentence format and recorded receiver output. Verification against the
+licensed sentence definitions remains open.
+
 .. figure:: maritime/ais-cosim-nmea-pipeline.svg
    :width: 100%
    :align: center

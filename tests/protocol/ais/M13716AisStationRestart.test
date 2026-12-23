@@ -2,27 +2,26 @@
 Stop and start a live vessel and verify that it returns through receive-only startup.
 
 %includes:
-#include "AisTestSupport.h"
+#include "AisEntryTestSupport.h"
 
 %global:
 using namespace inet;
 using namespace inet::ais;
 
-class Observer : public inet::aistest::ObservationProbe
+class Observer : public inet::aistest::EntryProbe
 {
     virtual void verify() const override
     {
-        const auto tx = select("ship", true, 1, 3);
-        ASSERT(!tx.empty() && tx.front().time < SimTime(80));
-        auto after = std::find_if(tx.begin(), tx.end(), [](const auto& event) { return event.time >= SimTime(80); });
-        ASSERT(after != tx.end());
-        ASSERT(after->time >= SimTime(160));
-        ASSERT(after->report->getMessageId() == 3);
-        ASSERT(after->frequency == 156625000 || after->frequency == 156725000);
+        const auto initial = checkEntry(SIMTIME_ZERO, SimTime(60));
+        const auto restarted = checkEntry(SimTime(80), SimTime(160));
+        if (initial.time >= SimTime(80) || (restarted.frequency != 156625000 && restarted.frequency != 156725000))
+            throw cRuntimeError("Missing initial entry or wrong restart frequency");
+        for (auto start : shoreStarts)
+            if (start >= SimTime(80) && start < SimTime(100))
+                throw cRuntimeError("Shore radio active during shutdown");
         const auto shore = select("shore", true, 4, 4);
-        for (const auto& event : shore)
-            ASSERT(event.time < SimTime(80) || event.time >= SimTime(100));
-        ASSERT(shore.back().time > SimTime(110));
+        if (shore.empty() || shore.back().time <= SimTime(110) || shoreStarts.empty() || shoreStarts.back() <= SimTime(110))
+            throw cRuntimeError("Shore did not resume base station reports");
     }
 };
 

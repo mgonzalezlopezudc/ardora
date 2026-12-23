@@ -1,26 +1,31 @@
 %description:
-Encode logical AIS bits as NMEA sentences.
+Check the local AIS sentence format and multipart boundaries. The project targets NMEA 0183 v4.30. These vectors check the local format only.
 
 %includes:
 #include "ardora/applications/ais/AisNmeaEncoder.h"
-#include <stdexcept>
+#include <string>
 
 %activity:
+#define REQUIRE(...) do { if (!(__VA_ARGS__)) throw omnetpp::cRuntimeError("Check failed at line %d: %s", __LINE__, #__VA_ARGS__); } while (false)
+
 using namespace inet::ais;
 std::vector<bool> bits(168, false);
 auto single = AisNmeaEncoder::encode(bits, false, 'A', 0);
-ASSERT(single.size() == 1);
-ASSERT(single[0] == "!AIVDM,1,1,,A,0000000000000000000000000000,0*26\r\n");
-auto multi = AisNmeaEncoder::encode(std::vector<bool>(424, false), false, 'B', 9);
-ASSERT(multi.size() == 2);
-ASSERT(multi[0].size() == 82);
-ASSERT(multi[0].find("!AIVDM,2,1,9,B,") == 0);
-ASSERT(multi[1].find("!AIVDM,2,2,9,B,") == 0);
-ASSERT(AisNmeaEncoder::encode(std::vector<bool>(3240, false), true, 'A', 0).size() == 9);
+REQUIRE(single.size() == 1);
+REQUIRE(single[0] == "!AIVDM,1,1,,A,0000000000000000000000000000,0*26\r\n");
+// A set bit on each side of the split and one before the two fill bits.
+// The corresponding six-bit values are 1, 32 and 4. Each checksum covers its own body.
+std::vector<bool> multipart(424, false);
+multipart[359] = multipart[360] = multipart[423] = true;
+auto multi = AisNmeaEncoder::encode(multipart, false, 'B', 9);
+REQUIRE(multi.size() == 2);
+REQUIRE(multi[0] == "!AIVDM,2,1,9,B," + std::string(59, '0') + "1,0*1E\r\n");
+REQUIRE(multi[1] == "!AIVDM,2,2,9,B,P0000000004,2*4A\r\n");
+REQUIRE(AisNmeaEncoder::encode(std::vector<bool>(3240, false), true, 'A', 0).size() == 9);
 auto sevenBits = AisNmeaEncoder::encode({true, false, false, false, false, false, true}, false, 'A', 0);
-ASSERT(sevenBits[0] == "!AIVDM,1,1,,A,PP,5*23\r\n");
-ASSERT(AisNmeaEncoder::encode(std::vector<bool>(366, false), false, 'A', 0).size() == 1);
-ASSERT(AisNmeaEncoder::encode(std::vector<bool>(367, false), false, 'A', 0).size() == 2);
+REQUIRE(sevenBits[0] == "!AIVDM,1,1,,A,PP,5*23\r\n");
+REQUIRE(AisNmeaEncoder::encode(std::vector<bool>(366, false), false, 'A', 0).size() == 1);
+REQUIRE(AisNmeaEncoder::encode(std::vector<bool>(367, false), false, 'A', 0).size() == 2);
 bool oversized = false;
 try {
     AisNmeaEncoder::encode(std::vector<bool>(3241, false), false, 'A', 0);
@@ -28,7 +33,7 @@ try {
 catch (const cRuntimeError&) {
     oversized = true;
 }
-ASSERT(oversized);
+REQUIRE(oversized);
 EV << "AIS NMEA encoding passed\n";
 
 %contains: stdout

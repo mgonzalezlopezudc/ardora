@@ -20,9 +20,29 @@ peer transmission shifts the third Message 18, and the fourth returns to
 the internal phase. The fixture compares transmit timing after removing
 the 20-bit RF start offset.
 
-A second fixture emits short bursts that end before the carrier-sense
-decision. They cover all ten candidates for the first nominal report.
-The next report transmits after the emitter stops.
+## Scheduled and unscheduled access
+
+The [sensing fixture](M13716AisClassBCsSensing.test) sends short energy
+bursts that end before the carrier-sense decision. Every scenario runs
+with the threshold and GMSK reception models, in that order. The ship
+transmits on AIS 1 and a separate station monitors the channel.
+
+| Runs | Trigger and interference | Observation |
+|---|---|---|
+| 0–1 | All ten candidates for the first scheduled position are busy | The next scheduled position reaches the monitor. |
+| 2–3 | Dimensions change at 132 s on an idle channel | One Message 24B reaches the monitor with the new dimensions. |
+| 4–5 | The same update with energy in the first 45 slots (1.2 s) | At least one candidate is busy. The ship transmits once after interference ends. |
+| 6–7 | Energy in 375 consecutive slots (10 s) | The ship senses ten busy candidates. Neither station records a Message 24 transmission or reception through 175 s. |
+
+M.1371-6 A7-3.22 calls for a Part B update when vessel dimensions
+change. This gives the test a request outside the six-minute static
+cycle. Every update run first requires a position report at the monitor.
+For successful updates the test checks the source, changed dimensions,
+frequency, arrival time and RF start at bit 20. It requires the actual
+transmission within 25 s in these seed-0 scenarios. A6-4.3.3.2 applies
+that limit to the nominal transmission time, which the probe cannot
+observe directly. These runs do not establish the response timing for
+a Message 15 interrogation.
 
 The threshold fixture raises the background power on one band. The older
 minimum ages out while the other band still rejects the same power. A

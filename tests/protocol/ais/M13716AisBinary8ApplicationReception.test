@@ -2,6 +2,7 @@
 Check Message 8 socket delivery, Class B CS opt-in, passive reporting, and close.
 
 %includes:
+#include "AisCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "ardora/linklayer/ais/AisSocket.h"
@@ -37,7 +38,7 @@ class BroadcastReceiver : public cSimpleModule, public AisSocket::Callback
 
     void socketBound(AisServiceResult result) override
     {
-        ASSERT(result == AIS_SUCCESS);
+        AIS_CHECK(result == AIS_SUCCESS);
         scheduleAt(SimTime(3) + SimTime(500, SIMTIME_MS), closeTimer);
     }
 
@@ -50,17 +51,17 @@ class BroadcastReceiver : public cSimpleModule, public AisSocket::Callback
 
     void broadcastReceived(const AisBinaryBroadcast& report, int frequency) override
     {
-        ASSERT(confirmations == 0 && deliveries == 0 && simTime() < SimTime(3));
-        ASSERT(report.getMmsi() == 250000001 && report.getDac() == 42 && report.getFi() == 7);
-        ASSERT(report.getApplicationDataArraySize() == 2);
-        ASSERT(report.getApplicationData(0) == 0xa5 && report.getApplicationData(1) == 0x5a);
-        ASSERT(frequency == 161975000);
+        AIS_CHECK(confirmations == 0 && deliveries == 0 && simTime() < SimTime(3));
+        AIS_CHECK(report.getMmsi() == 250000001 && report.getDac() == 42 && report.getFi() == 7);
+        AIS_CHECK(report.getApplicationDataArraySize() == 2);
+        AIS_CHECK(report.getApplicationData(0) == 0xa5 && report.getApplicationData(1) == 0x5a);
+        AIS_CHECK(frequency == 161975000);
         ++deliveries;
     }
 
     void finish() override
     {
-        ASSERT(confirmations == 1 && deliveries == int(par("expectedDelivery").boolValue()));
+        AIS_CHECK(confirmations == 1 && deliveries == int(par("expectedDelivery").boolValue()));
     }
 
   public:
@@ -95,12 +96,12 @@ class BroadcastStimulus : public cSimpleModule, public cListener
         payload->setApplicationData(0, 0xa5);
         payload->setApplicationData(1, 0x5a);
         const auto frame = encodeAisFrame(payload);
-        ASSERT(fitsAisSlots(frame->getChunkLength(), 1, false));
+        AIS_CHECK(fitsAisSlots(frame->getChunkLength(), 1, false));
         auto bits = frame->getBits();
         if (transmissions == 1)
             bits.at(45) = !bits.at(45);
         auto packet = new Packet("Scripted Message 8", makeShared<BitsChunk>(bits));
-        ASSERT(bool(decodeAisFrame(*packet)) == (transmissions != 1));
+        AIS_CHECK(bool(decodeAisFrame(*packet)) == (transmissions != 1));
         packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
         auto band = packet->addTag<SignalBandReq>();
         band->setCenterFrequency(Hz(transmissions == 2 ? 162025000 : 161975000));
@@ -118,18 +119,18 @@ class BroadcastStimulus : public cSimpleModule, public cListener
         if (report->getMessageId() != 8)
             return;
         const auto reference = packet->peekAtFront<AisBinaryBroadcast>();
-        ASSERT(reference->getMmsi() == 250000001 && reference->getDac() == 42 && reference->getFi() == 7);
-        ASSERT(reference->getApplicationDataArraySize() == 2);
-        ASSERT(reference->getApplicationData(0) == 0xa5 && reference->getApplicationData(1) == 0x5a);
+        AIS_CHECK(reference->getMmsi() == 250000001 && reference->getDac() == 42 && reference->getFi() == 7);
+        AIS_CHECK(reference->getApplicationDataArraySize() == 2);
+        AIS_CHECK(reference->getApplicationData(0) == 0xa5 && reference->getApplicationData(1) == 0x5a);
         passiveFrequencies[source->getParentModule()->getFullName()].push_back(
             packet->getTag<SignalBandInd>()->getCenterFrequency().get());
     }
 
     void finish() override
     {
-        ASSERT(passiveFrequencies.size() == 6);
+        AIS_CHECK(passiveFrequencies.size() == 6);
         for (const auto& entry : passiveFrequencies)
-            ASSERT((entry.second == std::vector<int>{161975000, 162025000}));
+            AIS_CHECK((entry.second == std::vector<int>{161975000, 162025000}));
         EV_INFO << "Message 8 delivery policies verified\n";
     }
 

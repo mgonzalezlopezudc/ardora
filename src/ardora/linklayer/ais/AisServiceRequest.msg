@@ -9,6 +9,8 @@ enum AisServiceOperation
     AIS_BIND = 0;
     AIS_CLOSE = 1;
     AIS_BROADCAST = 2;
+    AIS_ADDRESSED_BINARY = 3;
+    AIS_ADDRESSED_SAFETY = 4;
 }
 
 enum AisServiceResult
@@ -29,6 +31,9 @@ class AisServiceRequest extends Request
 {
     AisServiceOperation operation = AIS_BIND;
     uint64_t requestId;
+    uint32_t destination;
+    uint32_t sequence;
+    string text;
     uint32_t dac;
     uint32_t fi;
     uint8_t applicationData[];

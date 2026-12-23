@@ -1,0 +1,132 @@
+%description:
+Check Class B SO Message 16 assignment through a speed and course change and expiry.
+
+%includes:
+#include "AisTestSupport.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    virtual void verify() const override
+    {
+        const auto commands = select("ship", false, 16, 16);
+        if (commands.size() != 1)
+            throw cRuntimeError("Expected one Message 16");
+        const auto command = dynamicPtrCast<const AisAssignment>(commands.front().report);
+        if (!command || command->getAssignmentsArraySize() != 1)
+            throw cRuntimeError("Expected one assignment");
+        const auto& assignment = command->getAssignments(0);
+        // Table 65. Zero increment makes the offset a rate per ten minutes.
+        if (assignment.destination != 244001001 || assignment.increment != 0 || assignment.offset != 20)
+            throw cRuntimeError("Expected 20 reports per ten minutes for this ship");
+
+        const auto positions = select("ship", true, 18, 18);
+        int before = 0, slow = 0, fast = 0, restored = 0;
+        simtime_t firstAssigned = SIMTIME_ZERO;
+        for (size_t i = 0; i < positions.size(); ++i) {
+            const auto time = positions[i].time;
+            const auto report = dynamicPtrCast<const AisClassBPositionReport>(positions[i].report);
+            const bool turned = time >= SimTime(220);
+            if (!report || report->getCarrierSense() || report->getMmsi() != 244001001 ||
+                report->getCourseOverGround() != (turned ? 1800 : 900) ||
+                report->getSpeedOverGround() != (turned ? 175 : 97))
+                throw cRuntimeError("Unexpected Class B SO track at %s", time.str().c_str());
+            if (time < commands.front().time) {
+                if (report->getAssigned())
+                    throw cRuntimeError("Assignment flag before command");
+                ++before;
+            }
+            else if (report->getAssigned()) {
+                if (restored)
+                    throw cRuntimeError("Assignment flag returned without another command");
+                if (!slow && !fast)
+                    firstAssigned = time;
+                if (turned)
+                    ++fast;
+                else
+                    ++slow;
+            }
+            else {
+                // Expiry is randomized over 4–8 minutes. The first unassigned
+                // report can lag expiry by one assigned reporting opportunity.
+                const auto elapsed = time - firstAssigned;
+                if (!fast || (!restored && (elapsed < SimTime(240) || elapsed > SimTime(516))))
+                    throw cRuntimeError("Missing or mistimed assignment expiry");
+                ++restored;
+            }
+            if (i > 0) {
+                const double nominal = restored > 1 ? 15 : 30;
+                const auto gap = (time - positions[i - 1].time).dbl();
+                if (std::abs(gap - nominal) > nominal / 5)
+                    throw cRuntimeError("Unexpected Message 18 gap %g at %s", gap, time.str().c_str());
+            }
+        }
+        if (before < 3 || slow < 2 || fast < 3 || restored < 3)
+            throw cRuntimeError("Missing speed, course or assignment phase");
+    }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Observer compiled\n";
+
+%file: test.ned
+
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            parameters:
+                sceneLatitude = 52deg;
+                sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001; profile = "classBSo"; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AisTestNet
+sim-time-limit = 810s
+seed-set = 0
+cmdenv-event-banners = false
+*.shore.mobility.initFromDisplayString = false
+*.shore.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 1200m
+*.ship.mobility.typename = "TurtleMobility"
+*.ship.mobility.constraintAreaMinX = -10000m
+*.ship.mobility.constraintAreaMaxX = 10000m
+*.ship.mobility.constraintAreaMinY = -10000m
+*.ship.mobility.constraintAreaMaxY = 10000m
+*.ship.mobility.constraintAreaMinZ = 0m
+*.ship.mobility.constraintAreaMaxZ = 0m
+*.ship.mobility.turtleScript = xmldoc("turn.xml")
+*.shore.mac.shoreCommands = xml("<commands><command time='135s' channel='A' payload='40004b59103a2ca3a4050000'/></commands>")
+
+%file: turn.xml
+<movement>
+    <set x="0" y="0" speed="5" angle="0"/>
+    <forward t="220"/>
+    <set speed="9" angle="90"/>
+    <forward t="620"/>
+</movement>
+
+%contains: stdout
+AIS protocol observations passed

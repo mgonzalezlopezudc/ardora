@@ -2,8 +2,10 @@
 
 C7 adds shore scheduling, base reports and reservation announcements. A
 station starts on each side of the VHF link. The vessel observes shore
-reservations on both channels and verifies the decoded block size and
-repeat interval. The clock test disables direct UTC at both stations and
+reservations on both channels. It checks offset, size, timeout and
+increment for the two built-in blocks and a two-slot block repeating
+every 250 slots. On AIS 1 the initial candidate set excludes slot 2254
+and slots 2257–2258 while retaining 2253 and 2259. The clock test disables direct UTC at both stations and
 observes the resulting increase in shore report frequency. After the vessel
 shuts down at 100 s, the shore keeps the faster cadence through the
 three-minute hold and returns to ten-second opportunities.
@@ -32,3 +34,19 @@ six-slot field and transmits at slot 2256, within the advertised interval.
 The valid five-slot case transmits at 2259. The [configuration check](../../module/AisShoreReservationInvalid_1.test)
 also verifies that a shore node rejects a configured six-slot block during
 initialization with the reservation count diagnostic.
+
+## Base identity and timeout
+
+M.1371-6 A2-3.3.4.3.1 and A7-3.18 link the Message 20 reservation to
+a nearby Message 4 with the same base station identity. In the pending
+reservation fixture, runs 0, 4 and 5 keep Message 20 at slot 2248 and
+compare matching, absent and mismatched base reports. Only the matching
+report excludes slots 2254–2258. Each run checks all nine entry candidates
+and the actual first transmission.
+
+Run 6 puts a single slot at 2251 before the five-slot block in the same
+message. The first block repeats every 125 slots for two minutes. The
+second has zero increment and a one-minute timeout. Both affect entry.
+Run 7 fills AIS 1 with five-slot blocks repeated every five slots. The
+first candidate set is empty. The ship selects an eligible slot after
+the one-minute timeout and transmits in that slot.

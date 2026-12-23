@@ -2,6 +2,7 @@
 Apply a Message 16 rate command through the radio and resume the autonomous profile after timeout.
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 
 %global:
@@ -13,26 +14,26 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto commands = select("ship", false, 16, 16);
-        ASSERT(commands.size() == 2);
+        AIS_CHECK(commands.size() == 2);
         const auto tx = select("ship", true, 1, 3);
         const auto assigned = std::find_if(tx.begin(), tx.end(), [](const auto& event) { return event.report->getMessageId() == 2; });
-        ASSERT(assigned != tx.end() && assigned->time >= commands.front().time);
-        ASSERT(assigned + 1 != tx.end() && (assigned + 1)->time - assigned->time < SimTime(6));
+        AIS_CHECK(assigned != tx.end() && assigned->time >= commands.front().time);
+        AIS_CHECK(assigned + 1 != tx.end() && (assigned + 1)->time - assigned->time < SimTime(6));
         const auto group = select("ship", false, 23, 23);
-        ASSERT(group.size() == 1);
+        AIS_CHECK(group.size() == 1);
         const auto singleChannel = std::count_if(tx.begin(), tx.end(), [&](const auto& event) {
             return event.time > group.front().time && event.time < commands.back().time;
         });
-        ASSERT(singleChannel > 3);
+        AIS_CHECK(singleChannel > 3);
         for (const auto& event : tx)
             if (event.time > group.front().time && event.time < commands.back().time)
-                ASSERT(event.frequency == 161975000);
+                AIS_CHECK(event.frequency == 161975000);
         const auto firstSlot = std::llround(commands.back().frameStart.dbl() * 37.5) + 90;
         const auto explicitReport = std::find_if(tx.begin(), tx.end(), [&](const auto& event) {
             return std::llround(event.time.dbl() * 37.5) == firstSlot && event.frequency == commands.back().frequency;
         });
-        ASSERT(explicitReport != tx.end() && explicitReport->report->getMessageId() == 2);
-        ASSERT(tx.back().time - assigned->time > SimTime(480) && tx.back().report->getMessageId() != 2);
+        AIS_CHECK(explicitReport != tx.end() && explicitReport->report->getMessageId() == 2);
+        AIS_CHECK(tx.back().time - assigned->time > SimTime(480) && tx.back().report->getMessageId() != 2);
     }
 };
 

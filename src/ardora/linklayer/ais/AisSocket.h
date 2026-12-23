@@ -12,7 +12,7 @@ namespace inet::ais {
 /**
  * @ingroup maritime_ais
  *
- * Submits binary broadcasts and receives AIS indications for an application. Wait for a successful
+ * Submits binary broadcasts and addressed binary and safety messages and receives AIS indications for an application. Wait for a successful
  * bind before calling broadcast(). The returned request ID correlates the local result with the
  * submission.
  */
@@ -32,6 +32,10 @@ class INET_API AisSocket : public SocketBase
          * the socket is closing.
          */
         virtual void broadcastCompleted(uint64_t requestId, AisServiceResult result) = 0;
+        /** Report the VDL acknowledgement result for an addressed request. */
+        virtual void addressedCompleted(uint64_t requestId, AisServiceResult result) {}
+        /** Inspect a borrowed addressed message delivered to this station. */
+        virtual void addressedReceived(const AisAddressedMessage& message, int frequency) {}
         /** Inspect the borrowed binary broadcast and its reception frequency in hertz. */
         virtual void broadcastReceived(const AisBinaryBroadcast& message, int frequency) = 0;
     };
@@ -43,6 +47,7 @@ class INET_API AisSocket : public SocketBase
     Callback *callback = nullptr;
 
     void sendRequest(AisServiceRequest *request);
+    AisServiceRequest *makeAddressedRequest(AisServiceOperation operation, uint32_t destination, uint32_t sequence);
 
   public:
     /**
@@ -60,6 +65,10 @@ class INET_API AisSocket : public SocketBase
      * ID used by Callback::broadcastCompleted().
      */
     uint64_t broadcast(uint32_t dac, uint32_t fi, const std::vector<uint8_t>& data);
+    /** Submit a Message 6 using a sequence number unique within this destination and message type. */
+    uint64_t addressedBinary(uint32_t destination, uint32_t sequence, uint32_t dac, uint32_t fi, const std::vector<uint8_t>& data);
+    /** Submit a Message 12 using six-bit AIS text. */
+    uint64_t addressedSafety(uint32_t destination, uint32_t sequence, const std::string& text);
     /** Return true only after successful binding and before close begins. */
     bool isOpen() const override { return state == BOUND; }
     /** Generic packet submission is unsupported and throws. Use the typed service requests instead. */

@@ -4,6 +4,7 @@ Check Class A position cadence at the speed thresholds, after a speed decrease a
 %extraargs: -r 0..5
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "inet/common/geometry/common/GeographicCoordinateSystem.h"
 #include "inet/mobility/static/StationaryMobility.h"
@@ -38,13 +39,13 @@ class CadenceObserver : public inet::aistest::ObservationProbe
                 return (report->getCommunicationState() & 0x1FFFF) == 0;
             }), reports.end());
         }
-        ASSERT(reports.size() >= 4);
+        AIS_CHECK(reports.size() >= 4);
         int held = 0;
         int slowed = 0;
         for (size_t i = 1; i < reports.size(); ++i) {
             const auto spacing = (reports[i].time - reports[i - 1].time).dbl();
             if (!speedDecrease)
-                ASSERT(reports[i].frequency != reports[i - 1].frequency);
+                AIS_CHECK(reports[i].frequency != reports[i - 1].frequency);
             if (speedDecrease && reports[i - 1].time >= SimTime(400)) {
                 // Neighboring selection intervals can shift both ends of a report gap.
                 if (std::abs(spacing - 10) > 2.01)
@@ -52,33 +53,33 @@ class CadenceObserver : public inet::aistest::ObservationProbe
                 ++slowed;
             }
             else if (!speedDecrease || reports[i].time <= SimTime(320)) {
-                ASSERT(spacing >= interval - 0.06 && spacing <= interval * 1.1 + 0.12);
+                AIS_CHECK(spacing >= interval - 0.06 && spacing <= interval * 1.1 + 0.12);
                 if (speedDecrease && reports[i - 1].time > SimTime(310))
                     ++held;
             }
             if (speedDecrease || unavailableSpeed) {
                 const auto report = CHK(dynamicPtrCast<const ais::AisClassAPositionReport>(reports[i].report));
                 if (unavailableSpeed) {
-                    ASSERT(report->getSpeedOverGround() == 1023);
-                    ASSERT(report->getCourseOverGround() == 3600);
+                    AIS_CHECK(report->getSpeedOverGround() == 1023);
+                    AIS_CHECK(report->getCourseOverGround() == 3600);
                 }
                 else if (reports[i].time > SimTime(141))
-                    ASSERT(report->getSpeedOverGround() == 78);
+                    AIS_CHECK(report->getSpeedOverGround() == 78);
             }
         }
-        ASSERT(!speedDecrease || (held >= 3 && slowed >= 3));
+        AIS_CHECK(!speedDecrease || (held >= 3 && slowed >= 3));
         if (speedDecrease) {
             const auto entries = select("ship", true, 3, 3);
-            ASSERT(!entries.empty());
+            AIS_CHECK(!entries.empty());
             const auto& entry = entries.front();
-            ASSERT(entry.time > SimTime(60) && entry.time < SimTime(140));
+            AIS_CHECK(entry.time > SimTime(60) && entry.time < SimTime(140));
             const auto coordinates = check_and_cast<IGeographicCoordinateSystem *>(
                 getParentModule()->getSubmodule("geographicCoordinateSystem"));
             const auto report = CHK(dynamicPtrCast<const ais::AisClassAPositionReport>(entry.report));
             const auto atTransmission = coordinates->computeGeographicCoordinate(Coord(-13 * entry.time.dbl(), 0, 0));
             const auto atListenEnd = coordinates->computeGeographicCoordinate(Coord(-13 * 60, 0, 0));
-            ASSERT(report->getLongitude() == std::lround(atTransmission.longitude.get() * 600000));
-            ASSERT(report->getLongitude() != std::lround(atListenEnd.longitude.get() * 600000));
+            AIS_CHECK(report->getLongitude() == std::lround(atTransmission.longitude.get() * 600000));
+            AIS_CHECK(report->getLongitude() != std::lround(atListenEnd.longitude.get() * 600000));
         }
     }
 };

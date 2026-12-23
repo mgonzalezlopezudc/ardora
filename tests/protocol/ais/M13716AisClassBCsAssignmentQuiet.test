@@ -2,6 +2,7 @@
 Apply a new Class B CS quiet period carried with a repeated relative reporting rate.
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 
 %global:
@@ -13,7 +14,7 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto commands = select("ship", false, 23, 23);
-        ASSERT(commands.size() == 2);
+        AIS_CHECK(commands.size() == 2);
         const auto reports = select("ship", true, 18, 18);
         bool priorAssigned = false;
         bool resumed = false;
@@ -21,10 +22,10 @@ class Observer : public inet::aistest::ObservationProbe
         for (const auto& event : reports) {
             if (event.time > commands.front().time && event.time < commands.back().time)
                 priorAssigned |= inet::dynamicPtrCast<const AisClassBPositionReport>(event.report)->getAssigned();
-            ASSERT(event.time <= commands.back().time || event.time >= quietEnd);
+            AIS_CHECK(event.time <= commands.back().time || event.time >= quietEnd);
             resumed |= event.time >= quietEnd;
         }
-        ASSERT(priorAssigned && resumed);
+        AIS_CHECK(priorAssigned && resumed);
     }
 };
 

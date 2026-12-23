@@ -16,6 +16,7 @@ simple AisMac extends SimpleModule
         string reportingModule = default("^.reporting"); // Path to the local AIS reporting module.
         string radioPortModule = default("^.radio"); // Scripted stations resolve listening radios through this port's receiveOut gates.
         string transmissionCoordinatorModule = default(""); // Optional path to the coordinator. Empty selects standalone AIS operation.
+        bool randomizeEntryNominalStart = default(false); // Select the Class A nominal entry start within one reporting interval.
         bool directUtc = default(true); // Derive slot boundaries from UTC except in the carrier-sense Class B profile.
         bool receiveBinaryBroadcasts = default(false); // Enable optional Message 8 delivery for Class B CS.
         bool preferReservedBroadcastAccess = default(false); // Use announced FATDMA or ITDMA capacity for Message 8 when eligible.

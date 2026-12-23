@@ -13,12 +13,28 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto positions = select("ship", true, 18, 18);
-        ASSERT(!positions.empty() && positions.front().time >= SimTime(60));
-        ASSERT(!dynamicPtrCast<const AisClassBPositionReport>(positions.front().report)->getCarrierSense());
+        if (positions.size() != 3 || positions.front().time < SimTime(60))
+            throw cRuntimeError("Expected three stationary Message 18 reports after listening");
+        for (size_t i = 0; i < positions.size(); ++i) {
+            const auto report = dynamicPtrCast<const AisClassBPositionReport>(positions[i].report);
+            if (!report || report->getAssigned() || report->getCarrierSense() || !report->getItdma() ||
+                report->getMmsi() != 244001001 || report->getSpeedOverGround() > 20)
+                throw cRuntimeError("Expected autonomous low-speed Class B SO");
+            const auto state = report->getCommunicationState();
+            if ((state & 15) != 10)
+                throw cRuntimeError("Expected one extended ITDMA slot with keep clear");
+            if (i && (positions[i].frequency == positions[i - 1].frequency ||
+                std::abs((positions[i].time - positions[i - 1].time).dbl() - 180) >= 1))
+                throw cRuntimeError("Unexpected stationary interval or channel");
+            if (i == 0 && (positions[2].frequency != positions[0].frequency ||
+                std::llround((positions[2].time - positions[0].time).dbl() * 37.5) != 8192 + ((state >> 4) & 8191)))
+                throw cRuntimeError("Message 18 missed its announced same-channel slot");
+        }
         const auto reports = select("ship", true, 24, 24);
-        ASSERT(reports.size() >= 2 && dynamicPtrCast<const AisStaticDataReportA>(reports[0].report));
-        ASSERT(dynamicPtrCast<const AisStaticDataReportB>(reports[1].report));
-        ASSERT(reports[1].time - reports[0].time <= SimTime(60));
+        if (reports.size() < 2 || !dynamicPtrCast<const AisStaticDataReportA>(reports[0].report) ||
+            !dynamicPtrCast<const AisStaticDataReportB>(reports[1].report) ||
+            reports[1].time - reports[0].time > SimTime(60))
+            throw cRuntimeError("Missing or late Message 24 pair");
     }
 };
 

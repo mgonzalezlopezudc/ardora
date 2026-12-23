@@ -3,6 +3,7 @@ Check the MAC's observable selection purpose, priorities, and previous-frame
 occupancy for a Class B SO station without reading its private slot map.
 
 %file: test.cc
+#include "../protocol/ais/AisCheck.h"
 
 #include "ardora/linklayer/ais/AisMac.h"
 
@@ -47,13 +48,13 @@ class Probe : public cSimpleModule, public cListener
     void receiveSignal(cComponent *source, simsignal_t signal, intval_t value, cObject *) override
     {
         if (signal == registerSignal("evaluatedFrame")) {
-            ASSERT(value > frame && value == std::floor(simTime().dbl() / 60) - 1);
+            AIS_CHECK(value > frame && value == std::floor(simTime().dbl() / 60) - 1);
             frame = value;
             evaluationTime = simTime();
         }
         else {
-            ASSERT(frame >= 0 && evaluationTime == simTime());
-            ASSERT(value >= 0 && value <= 4500);
+            AIS_CHECK(frame >= 0 && evaluationTime == simTime());
+            AIS_CHECK(value >= 0 && value <= 4500);
             frames++;
         }
     }
@@ -64,7 +65,6 @@ class Probe : public cSimpleModule, public cListener
     {
         if (!candidateRequests || !currentSelections || !reservations || frames < 6)
             throw cRuntimeError("Missing AIS selection, reservation or frame observations");
-        ASSERT(candidateRequests > 0 && currentSelections > 0 && reservations > 0 && frames >= 6);
         EV << "MAC slot observations passed\n";
     }
 

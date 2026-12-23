@@ -1,0 +1,156 @@
+%description:
+Exercise both edges of an empty-channel Class A entry candidate interval with controlled draws.
+For a 10 s report interval, select the earliest, interior and latest nominal
+start, then force each eligible edge independently (M.1371-6 Table 16).
+
+%extraargs: -r 0..5
+
+%includes:
+#include "AisEntryTestSupport.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include <omnetpp/cmersennetwister.h>
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class EntryRng : public cMersenneTwister
+{
+    // Only the vessel MAC uses this stream. Other modules use the normal engine.
+    int id = -1;
+    int variant = 0;
+    bool firstDraw = true;
+
+  public:
+    void initialize(int seedSet, int rngId, int numRngs, int parsimProcId,
+                    int parsimNumPartitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seedSet, rngId, numRngs, parsimProcId, parsimNumPartitions, cfg);
+        id = rngId;
+        variant = seedSet;
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (id != 1)
+            return cMersenneTwister::intRand(n);
+        ++numDrawn;
+        if (firstDraw) {
+            firstDraw = false;
+            if (n != 376)
+                throw cRuntimeError("Expected 376 possible nominal starts, got %u", n);
+            return variant < 2 ? 0 : variant < 4 ? 150 : 375;
+        }
+        return variant % 2 == 0 ? 0 : n - 1;
+    }
+};
+
+Register_Class(EntryRng);
+
+class Observer : public inet::aistest::EntryProbe
+{
+    std::optional<int64_t> selected;
+
+    void initialize() override
+    {
+        EntryProbe::initialize();
+        getParentModule()->getSubmodule("ship")->getSubmodule("mac")->subscribe("candidateSetEvaluated", this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal == registerSignal("candidateSetEvaluated")) {
+            const auto evaluation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
+            if (selected)
+                return;
+            if (simTime() < SimTime(60) || evaluation->span != 1 ||
+                evaluation->first <= 2250 || evaluation->last <= evaluation->first)
+                throw cRuntimeError("Invalid first entry candidate interval");
+            const auto first = evaluation->first;
+            const auto last = evaluation->last;
+            // 2250 slots/minute, six reports/minute. Only whole slots
+            // inside ±37.5 are eligible after the 60 s listening period.
+            const auto nominal = par("nominal").intValue();
+            if (first != std::max<int64_t>(2251, nominal - 37) || last != nominal + 37)
+                throw cRuntimeError("Wrong selection interval around slot %lld", (long long)nominal);
+            // No other station is present, so every slot in the interval is free.
+            if (evaluation->priorities.size() != size_t(last - first + 1))
+                throw cRuntimeError("Missing candidate in empty-channel interval");
+            for (auto slot = first; slot <= last; ++slot)
+                if (!evaluation->priorities.count(slot) || evaluation->priorities.at(slot) != 0)
+                    throw cRuntimeError("Expected free candidate at slot %lld", (long long)slot);
+            selected = evaluation->selectedSlot;
+            const auto expected = par("upper").boolValue() ? last : first;
+            if (!selected || *selected != expected)
+                throw cRuntimeError("Entry interval %lld..%lld selected %lld instead of controlled edge %lld",
+                    (long long)first, (long long)last, (long long)selected.value_or(-1), (long long)expected);
+            EV << "Entry interval " << first << ".." << last << ", selected " << *selected << "\n";
+        }
+        else
+            EntryProbe::receiveSignal(source, signal, value, details);
+    }
+
+    void verify() const override
+    {
+        const auto entry = checkEntry(SIMTIME_ZERO, SimTime(60));
+        if (!selected || std::llround(entry.time.dbl() * 37.5) != *selected)
+            throw cRuntimeError("Entry RF start did not match selected interval edge");
+    }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Observer compiled\n";
+
+%file: test.ned
+
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        bool upper;
+        int nominal;
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            parameters:
+                sceneLatitude = 52deg;
+                sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; profile = "classA"; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AisTestNet
+sim-time-limit = 75s
+seed-set = ${variant=0..5}
+*.ship.mac.randomizeEntryNominalStart = true
+*.observer.nominal = ${nominal=2250,2250,2400,2400,2625,2625 ! variant}
+*.observer.upper = ${upper=false,true,false,true,false,true ! variant}
+num-rngs = 2
+rng-class = "M13716AisEntrySelection::EntryRng"
+*.ship.mac.rng-0 = 1
+*.ship.reporting.navigationStatus = 0
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 1200m
+
+
+%contains: stdout
+AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 6, successful 6

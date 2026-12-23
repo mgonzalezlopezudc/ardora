@@ -3,8 +3,16 @@
 C5 adds the Class B SO profile to vessel reporting and access. A vessel
 starts in a harbor beside an active shore station. Observe the first Message
 18 after the listen period and read its Class B unit flag. Observe the two
-static report parts and the interval between them. The case covers the
-nominal reporting path on the production MAC.
+static report parts and the interval between them. The three positions must alternate channels with
+two consecutive 180 s intervals. The first position announces the slot
+used by the third on the same channel.
+
+The [assignment fixture](M13716AisClassBSoAssignment.test) receives
+Message 16 with zero increment and offset 20, meaning 20 reports in ten
+minutes. At 220 s the vessel turns from east to south and accelerates
+from 5 to 9 m/s. The reported course and speed confirm the change. The
+assignment flag stays set and the interval stays at 30 s until expiry.
+The vessel then clears the flag and reports every 15 s.
 
 The [cadence unit test](../../unit/AisClassBSoCadence_1.test) checks the
 nominal and effective intervals before the MAC applies scheduling rules.
@@ -62,10 +70,45 @@ reservation expiry, it requires recovery on the fourth consecutive frame
 at or above 65% free. It also checks the vessel's transmitted Message 18
 spacing before congestion, during congestion, and after recovery.
 
-The debug run uses seed set 0 over 690 simulated seconds. Frames 1–4 each
+Run 0 uses seed set 0 over 750 simulated seconds. Frames 1–4 each
 have 1,782 of 4,500 slots free, and the transition occurs after frame 4.
 Frame 5 has 2,455 free slots. Frames 6–9 each have 4,500 free slots,
 and recovery occurs after frame 9.
+
+The fixture allows one frame for rescheduling after each change. In
+the following frame it excludes explicit zero-timeout, zero-offset
+releases while checking the gap across them. All other stable gaps
+must stay within 3 s of 15 s or 4 s of 30 s, as applicable.
+
+### Position renewals during static and application traffic
+
+The [congestion fixture](M13716AisClassBSoCongestion.test) also runs two
+930 s cases. Both extend the observation through the next static report
+and three additional frames. Run 2 submits a Message 8 request one tick
+before the position report at slot 26251 with reserved access enabled.
+
+After a reporting interval change, the scheduler follows the reserved
+position slots. Each position report has one communication state. Using
+it to announce another transmission can prevent the ship from reserving
+its next position slot. In run 1 the previous implementation announced
+Message 24 at slot 26830, leaving a 29.2 s gap starting at 760.64 s.
+The same gap recurred twice. In run 2 the additional application request
+increased the observed gap to 45.8933 s.
+
+The ship now uses the position reports at slots 26251 and 26830 to
+advertise their replacement slots. The two extended runs check that
+the ship actually uses each replacement on its original channel. In
+run 1 the second offset was 2249 slots, placing the next report on
+that allocation at slot 29079 (775.44 s). Both static parts were sent
+at 725.68 s and 731.173 s. Run 2 also requires a single successful
+Message 8 completion and the requested payload within four seconds.
+
+While the ship follows the migrated schedule, static and application
+messages compete for random access (RATDMA). This preserves the position
+schedule but leaves delivery of other traffic dependent on available
+candidates. These runs cover a clear channel after recovery.
+
+### Exact congestion thresholds
 
 The boundary fixture uses a scripted shore station and verifies the
 ship's decoded Message 4 and Message 20 traffic. Two repeating blocks

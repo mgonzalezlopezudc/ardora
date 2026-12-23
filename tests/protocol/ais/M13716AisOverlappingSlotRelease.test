@@ -2,6 +2,7 @@
 Keep a slot unavailable when one of two stations releases its reservation but the other station still holds it.
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
@@ -62,15 +63,15 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto received = select("ship", false, 1, 1);
-        ASSERT(received.size() == reservedSlots + 2 && received.front().report->getMmsi() == firstOwner);
-        ASSERT(received.back().report->getMmsi() == releasingOwner);
-        ASSERT(dynamicPtrCast<const AisClassAPositionReport>(received.back().report)->getCommunicationState() == 0);
+        AIS_CHECK(received.size() == reservedSlots + 2 && received.front().report->getMmsi() == firstOwner);
+        AIS_CHECK(received.back().report->getMmsi() == releasingOwner);
+        AIS_CHECK(dynamicPtrCast<const AisClassAPositionReport>(received.back().report)->getCommunicationState() == 0);
         const auto reports = select("ship", true, 1, 3);
-        ASSERT(reports.size() >= 2 && reports[1].frequency == 162025000);
+        AIS_CHECK(reports.size() >= 2 && reports[1].frequency == 162025000);
         const auto reserved = firstSlot + 3 * AIS_SLOTS_PER_FRAME + releasedOffset;
         const auto selected = std::llround(reports[1].time.dbl() * 37.5);
         std::cout << "Still-reserved slot " << reserved << ", selected slot " << selected << std::endl;
-        ASSERT(selected != reserved);
+        AIS_CHECK(selected != reserved);
     }
 
   public:

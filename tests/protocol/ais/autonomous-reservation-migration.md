@@ -18,15 +18,29 @@ each reservation by physical frequency and absolute slot. The slowdown
 cases start comparing at 320 s. The congestion case begins on the
 MAC's transition signal and verifies that the ship received Message 20.
 
-The first three runs require a previously allocated slot used with
-nonzero timeout or an ITDMA keep announcement, a zero-timeout and
-zero-offset release of an older allocation, and a keep announcement
-pointing to a received report on the announcing frequency. The fourth
-run requires old allocations to be released and observes the normal
-low-rate ITDMA messages with keep clear. The first three runs also
-observe the next-frame recurrence of a newly announced slot. Each run verifies its steady
-cadence. The receive-only station timestamps bursts independently of the
-transmitting MAC's local reservation state.
+For the selected seeds the observer checks the next occurrence of every
+old allocation. A later release supersedes any longer countdown. The
+first allocation anchors the slower schedule. On the Class A track the
+second and third retained positions are five old reporting intervals
+apart. The two Class B SO migrations to 15 and 30 s retain just the
+anchor. The low-rate schedule releases every old allocation.
+
+| Run | Old allocations | Retained | Released | New keep targets |
+|---|---:|---:|---:|---:|
+| 0 | 29 | 3 | 26 | 3 |
+| 1 | 11 | 1 | 10 | 3 |
+| 2 | 4 | 1 | 3 | 2 |
+| 3 | 11 | 0 | 11 | 0 |
+
+Each release requires zero timeout and offset and absence at the same
+slot in the next frame. In run 2 the retained anchor releases on its
+next occurrence. Every ITDMA keep target must be distinct and observed
+on the announcing channel in the target slot and again one frame later.
+The observer checks the new cadence throughout the transition, excluding
+explicit releases. These expected sets are regression controls for the
+specified tracks and seeds. Other valid random slot choices can differ.
+
+## Historical parent comparison
 
 The parent `5fd799cf50` reached the migration assertion in all four
 runs. Each run decoded prior reservations and subsequent position reports

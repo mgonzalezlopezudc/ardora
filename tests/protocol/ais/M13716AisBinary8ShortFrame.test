@@ -3,6 +3,7 @@ Decode the independently framed 112-bit Message 8, reject corrupt bursts,
 and keep the legacy frame-size limit.
 
 %includes:
+#include "AisCheck.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
 %global:
@@ -24,17 +25,17 @@ for (size_t i = 0; i < bits.size(); ++i) {
 }
 Packet input("VHF Message 8", makeShared<BitsChunk>(bits));
 const auto binary = dynamicPtrCast<const AisBinaryBroadcast>(decodeAisFrame(input));
-ASSERT(bits.size() == 112 && binary && binary->getMmsi() == 250000001);
-ASSERT(binary->getDac() == 0 && binary->getFi() == 1 && binary->getApplicationDataArraySize() == 0);
-ASSERT(encodeAisFrame(binary)->getBits() == bits);
+AIS_CHECK(bits.size() == 112 && binary && binary->getMmsi() == 250000001);
+AIS_CHECK(binary->getDac() == 0 && binary->getFi() == 1 && binary->getApplicationDataArraySize() == 0);
+AIS_CHECK(encodeAisFrame(binary)->getBits() == bits);
 input.setBitError(true);
-ASSERT(!decodeAisFrame(input));
+AIS_CHECK(!decodeAisFrame(input));
 bits[96] = !bits[96];
 Packet damaged("Corrupt VHF Message 8", makeShared<BitsChunk>(bits));
-ASSERT(!decodeAisFrame(damaged));
+AIS_CHECK(!decodeAisFrame(damaged));
 bits.pop_back();
 Packet truncated("Truncated VHF Message 8", makeShared<BitsChunk>(bits));
-ASSERT(!decodeAisFrame(truncated));
+AIS_CHECK(!decodeAisFrame(truncated));
 
 auto voyage = makeShared<AisStaticVoyageReport>();
 voyage->setMmsi(250000001);
@@ -43,11 +44,11 @@ voyage->setVesselName("????????????????????");
 voyage->setDestination("????????????????????");
 Packet payload("Message 5 with long runs of one bits", voyage);
 Packet wirePayload("Message 5 wire payload", payload.peekDataAsBytes());
-ASSERT(dynamicPtrCast<const AisStaticVoyageReport>(decodeAisPayload(wirePayload)));
+AIS_CHECK(dynamicPtrCast<const AisStaticVoyageReport>(decodeAisPayload(wirePayload)));
 Packet oversized("Heavily stuffed Message 5", encodeAisFrame(voyage));
-ASSERT(oversized.getDataLength() > b(2 * AIS_BITS_PER_SLOT));
-ASSERT(fitsAisSlots(oversized.getDataLength(), 5, false));
-ASSERT(!decodeAisFrame(oversized));
+AIS_CHECK(oversized.getDataLength() > b(2 * AIS_BITS_PER_SLOT));
+AIS_CHECK(fitsAisSlots(oversized.getDataLength(), 5, false));
+AIS_CHECK(!decodeAisFrame(oversized));
 
 EV << "Short Message 8 frame verified\n";
 

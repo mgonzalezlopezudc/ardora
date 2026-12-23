@@ -4,6 +4,7 @@ Deliver Class A voyage reports and verify startup and daily manufacturer identif
 %extraargs: -r 0..1
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 
 %global:
@@ -20,8 +21,8 @@ class Observer : public inet::aistest::ObservationProbe
         }), reports.end());
         if (reports.size() != 3 || reports.front().time < SimTime(360))
             throw cRuntimeError("Expected three voyage reports starting at or after 360 s");
-        ASSERT(reports.front().report->getChunkLength() == b(424));
-        ASSERT(std::string(dynamicPtrCast<const AisStaticVoyageReport>(reports.front().report)->getVesselName()) == "TEST VESSEL");
+        AIS_CHECK(reports.front().report->getChunkLength() == b(424));
+        AIS_CHECK(std::string(dynamicPtrCast<const AisStaticVoyageReport>(reports.front().report)->getVesselName()) == "TEST VESSEL");
         if (reports[1].frameStart < SimTime(380) || reports[1].frameStart >= SimTime(400))
             throw cRuntimeError("Expected the updated voyage report between 380 s and 400 s");
         if (par("changeShipType").boolValue()) {
@@ -45,15 +46,15 @@ class Observer : public inet::aistest::ObservationProbe
 
         const auto sent = select("ship", true, 24, 24);
         const auto received = select("shore", false, 24, 24);
-        ASSERT(sent.size() == 2 && received.size() == sent.size());
-        ASSERT(sent.front().time >= SimTime(60) && sent.front().time <= SimTime(720));
+        AIS_CHECK(sent.size() == 2 && received.size() == sent.size());
+        AIS_CHECK(sent.front().time >= SimTime(60) && sent.front().time <= SimTime(720));
         const auto interval = sent.back().time - sent.front().time;
         // The 24-hour timer schedules access, which may take a 150-slot window.
-        ASSERT(interval >= SimTime(86400) && interval < SimTime(86405));
+        AIS_CHECK(interval >= SimTime(86400) && interval < SimTime(86405));
         for (size_t i = 0; i < sent.size(); ++i) {
             const auto partB = dynamicPtrCast<const AisStaticDataReportB>(received[i].report);
-            ASSERT(partB && partB->getMmsi() == 244001001 && partB->getManufacturerId() == 0x123456789ab);
-            ASSERT(received[i].frequency == sent[i].frequency && received[i].frameStart >= sent[i].time);
+            AIS_CHECK(partB && partB->getMmsi() == 244001001 && partB->getManufacturerId() == 0x123456789ab);
+            AIS_CHECK(received[i].frequency == sent[i].frequency && received[i].frameStart >= sent[i].time);
         }
     }
 };

@@ -4,6 +4,7 @@ Verify that the old minimum expires and comparable bursts still block channel B.
 Raise channel B later and verify the upper threshold clamp with a stronger burst.
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
@@ -79,11 +80,11 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto tx = select("ship", true, 18, 18);
-        ASSERT(busy[0] == 10 && busy[1] == 0 && busy[2] == 10 && busy[3] == 10);
-        ASSERT(tx.size() == 1 && tx.front().time >= SimTime(240) && tx.front().time < SimTime(252));
-        ASSERT(tx.front().frequency == 161975000);
+        AIS_CHECK(busy[0] == 10 && busy[1] == 0 && busy[2] == 10 && busy[3] == 10);
+        AIS_CHECK(tx.size() == 1 && tx.front().time >= SimTime(240) && tx.front().time < SimTime(252));
+        AIS_CHECK(tx.front().frequency == 161975000);
         const auto phase = std::fmod(tx.front().time.dbl() * 9600, 256);
-        ASSERT(std::abs(phase - 20) < 0.001);
+        AIS_CHECK(std::abs(phase - 20) < 0.001);
     }
 
   public:

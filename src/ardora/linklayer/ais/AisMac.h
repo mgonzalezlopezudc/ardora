@@ -6,6 +6,7 @@
 #include <array>
 #include <deque>
 #include <map>
+#include <list>
 #include <optional>
 #include <set>
 #include <vector>
@@ -160,6 +161,21 @@ class INET_API AisMac : public OperationalBase, public cListener
         simtime_t duration() const { return aisBitTime(8) + aisBitTime(encodedLength.get<b>()); }
     };
 
+    struct ServiceTransmission {
+        Ptr<const AisMessage> payload;
+        int channel;
+        int span;
+        int64_t slot;
+        int64_t deadline;
+        bool exact = false;
+        int retries = 0;
+        bool waitingForAck = false;
+        bool waitingForAccessRetry = false;
+        std::vector<int64_t> candidates;
+        std::optional<uint64_t> requestId;
+        AisServiceOperation operation = AIS_ADDRESSED_BINARY;
+    };
+
     struct AdvertisedBlock {
         int frequency;
         int64_t start;
@@ -189,6 +205,8 @@ class INET_API AisMac : public OperationalBase, public cListener
     cMessage *scheduler = nullptr;
     cMessage *radioRelease = nullptr;
     cMessage *sensing = nullptr;
+    cMessage *serviceTimer = nullptr;
+    std::list<ServiceTransmission> serviceTransmissions;
     AisSlotMap slots;
     std::map<uint32_t, Peer> peers;
     std::map<uint32_t, int64_t> reusedUntil;
@@ -215,6 +233,7 @@ class INET_API AisMac : public OperationalBase, public cListener
     simtime_t readyTime;
     simtime_t entryUntil;
     simtime_t nominalPosition;
+    bool selectEntryStart = false;
     simtime_t nominalStatic;
     simtime_t nominalManufacturer;
     simtime_t supplementalPosition;
@@ -306,6 +325,15 @@ class INET_API AisMac : public OperationalBase, public cListener
     void transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reusedPeers = {});
     void receiveFrame(Packet *packet);
     void handleApplicationRequest(AisServiceRequest *request);
+    void submitAddressed(const AisServiceRequest& request);
+    void scheduleService();
+    void shiftServiceSlots(int64_t delta);
+    bool serviceBefore(const ServiceTransmission& a, const ServiceTransmission& b) const;
+    simtime_t serviceTime(const ServiceTransmission& job) const;
+    void transmitService();
+    void handleServiceMessage(const Ptr<const AisMessage>& message, int channel, int64_t receiveSlot);
+    void queueService(const Ptr<const AisMessage>& payload, int channel, int64_t exactSlot = -1, int span = 1);
+    void selectServiceCandidates(ServiceTransmission& job, int64_t first);
     void submitBroadcast(const AisServiceRequest& request);
     AisServiceResult checkBroadcastAccess() const;
     void expireApplicationRequests();
@@ -319,6 +347,7 @@ class INET_API AisMac : public OperationalBase, public cListener
     bool isReservedBroadcastCandidate(int channel, int64_t slot, simtime_t boundary) const;
     bool isApplicationCandidate(int channel, int64_t slot, simtime_t boundary) const;
     bool hasBroadcastAllowance(int64_t slot, int span) const;
+    void consumeBroadcastAllowance(int64_t slot, int span);
     bool hasOwnReservation(int channel, int64_t slot, int span, bool useOwnBroadcast = false) const;
     bool hasShoreReservation(int channel, int64_t slot, int span) const;
     void finishBroadcast(AisServiceResult result);
@@ -340,8 +369,8 @@ class INET_API AisMac : public OperationalBase, public cListener
     simtime_t getReportingInterval(bool assignmentExpired = false, simtime_t *unturnedClassBSoInterval = nullptr);
     int64_t getFixedShoreSlot(int message, int channel, simtime_t now, simtime_t due) const;
     void updateCongestion(int64_t slot);
-    std::vector<Candidate> buildCandidates(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn) const;
-    std::vector<int64_t> getRandomAccessSlots(int channel, int64_t first, int64_t last, int span, bool protectOwn = false);
+    std::vector<Candidate> buildCandidates(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn, bool applyBroadcastPolicy = true) const;
+    std::vector<int64_t> getRandomAccessSlots(int channel, int64_t first, int64_t last, int span, bool protectOwn = false, bool applyBroadcastPolicy = true);
     int64_t selectSlot(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn = false);
     void emitCandidateSet(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span,
                           const std::vector<Candidate>& candidates, const Candidate *selected);
@@ -352,7 +381,7 @@ class INET_API AisMac : public OperationalBase, public cListener
         std::vector<std::pair<uint32_t, int64_t>> peers;
     };
     Candidate classifyCandidate(int channel, int64_t slot, int span, const AisStationMotion& own, bool randomAccess,
-                                bool useOwnBroadcast = false) const;
+                                bool useOwnBroadcast = false, bool applyBroadcastPolicy = true) const;
     void commitReuse(const std::vector<std::pair<uint32_t, int64_t>>& reusedPeers);
     bool isFree(int channel, int64_t slot, int span) const;
     uint32_t makeCommunicationState(int64_t slot, int channel, bool itdma, CommunicationUpdate& update);

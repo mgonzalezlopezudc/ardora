@@ -5,6 +5,7 @@ announcements. Check exact candidate membership and distance ordering.
 %extraargs: -r 0..5
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisMac.h"
 
@@ -104,17 +105,17 @@ class Observer : public inet::aistest::ObservationProbe
         const auto observation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
         if (par("variant").intValue() == 5 && firstSelected && *firstSelected + 750 == observation->first &&
             observation->purpose == AisMac::SelectionPurpose::FUTURE_RESERVATION) {
-            ASSERT(observation->frequency == 161975000);
-            ASSERT(observation->last == observation->first + 8);
+            AIS_CHECK(observation->frequency == 161975000);
+            AIS_CHECK(observation->last == observation->first + 8);
             if (!observation->priorities.empty() || observation->selectedSlot)
                 throw cRuntimeError("A recently reused peer remained eligible for the future reservation");
             recentlyReused = true;
         }
         if (observed || observation->purpose != AisMac::SelectionPurpose::CURRENT_REPORT)
             return;
-        ASSERT(observation->frequency == 161975000);
-        ASSERT(observation->first == first && observation->last == (par("variant").intValue() == 5 ? 2288 : last));
-        ASSERT(observation->span == 1);
+        AIS_CHECK(observation->frequency == 161975000);
+        AIS_CHECK(observation->first == first && observation->last == (par("variant").intValue() == 5 ? 2288 : last));
+        AIS_CHECK(observation->span == 1);
         observed = true;
         firstCandidates = observation->priorities;
         firstSelected = observation->selectedSlot;

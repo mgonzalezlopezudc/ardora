@@ -3,6 +3,7 @@ Decode real shore reservation announcements on both receive channels.
 
 %includes:
 #include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisMac.h"
 
 %global:
 using namespace inet;
@@ -10,15 +11,52 @@ using namespace inet::ais;
 
 class Observer : public inet::aistest::ObservationProbe
 {
-    virtual void verify() const override
+    simsignal_t candidateSet;
+    bool checked = false;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        candidateSet = registerSignal("candidateSetEvaluated");
+        getParentModule()->getSubmodule("ship")->getSubmodule("mac")->subscribe(candidateSet, this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != candidateSet) {
+            ObservationProbe::receiveSignal(source, signal, value, details);
+            return;
+        }
+        const auto snapshot = check_and_cast<const AisMac::CandidateSetObservation *>(value);
+        if (checked || snapshot->purpose != AisMac::SelectionPurpose::CURRENT_REPORT)
+            return;
+        if (snapshot->frequency != 161975000 || snapshot->first != 2251 || snapshot->last < 2259 ||
+            !snapshot->priorities.count(2253) || snapshot->priorities.count(2254) ||
+            snapshot->priorities.count(2257) || snapshot->priorities.count(2258) || !snapshot->priorities.count(2259))
+            throw cRuntimeError("Wrong candidate exclusions around shore reservations");
+        checked = true;
+    }
+
+    void verify() const override
     {
         const auto reports = select("ship", false, 20, 20);
-        ASSERT(reports.size() >= 2);
-        ASSERT(reports[0].frequency != reports[1].frequency);
+        if (!checked || reports.size() < 2 || reports[0].frequency == reports[1].frequency)
+            throw cRuntimeError("Missing candidate set or dual-channel advertisements");
         for (const auto& event : reports) {
             const auto report = dynamicPtrCast<const AisDataLinkManagement>(event.report);
-            ASSERT(report->getReservationsArraySize() == 2);
-            ASSERT(report->getReservations(0).slotCount == 1 && report->getReservations(0).increment == 125);
+            if (!report || report->getMmsi() != 1234500 || report->getReservationsArraySize() != 3)
+                throw cRuntimeError("Unexpected reservation source or block count");
+            const auto slot = std::llround(event.frameStart.dbl() * 37.5);
+            const auto check = [&](int index, int phase, int count, int lifetime, int increment) {
+                const auto& block = report->getReservations(index);
+                const auto offset = increment - (slot - phase) % increment;
+                if (block.offset != offset || block.slotCount != count ||
+                    block.timeoutMinutes != lifetime || block.increment != increment)
+                    throw cRuntimeError("Incorrect block %d at slot %lld", index, slot);
+            };
+            check(0, 0, 1, 1, 125);
+            check(1, event.frequency == 161975000 ? 4 : 6, 1, 1, 125);
+            check(2, 7, 2, 2, 250);
         }
     }
 };
@@ -57,7 +95,7 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-sim-time-limit = 55s
+sim-time-limit = 95s
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
@@ -68,5 +106,6 @@ cmdenv-event-banners = false
 *.ship.mobility.initialY = 1200m
 
 
+*.shore.mac.shoreReservations = xml("<reservations><block channel='A' slot='7' count='2' increment='250' lifetime='2'/><block channel='B' slot='7' count='2' increment='250' lifetime='2'/></reservations>")
 %contains: stdout
 AIS protocol observations passed

@@ -4,6 +4,7 @@ Compare Class A and Class B SO single-slot Message 8 access when the fourth cand
 %extraargs: -r 0..9
 
 %includes:
+#include "AisCheck.h"
 #include <algorithm>
 #include <cmath>
 
@@ -41,7 +42,7 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback
 
     void socketBound(AisServiceResult result) override
     {
-        ASSERT(result == AIS_SUCCESS);
+        AIS_CHECK(result == AIS_SUCCESS);
         scheduleAt(SimTime(132), submission);
     }
 
@@ -50,7 +51,7 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback
 
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
-        ASSERT(id == requestId && !outcome.has_value());
+        AIS_CHECK(id == requestId && !outcome.has_value());
         outcome = result;
     }
 
@@ -146,10 +147,10 @@ class Observer : public inet::aistest::ObservationProbe
             const auto report = dynamicPtrCast<const AisBinaryBroadcast>(decodeAisFrame(*packet));
             if (report && report->getMmsi() == 250000001) {
                 const auto timing = packet->getTag<SignalTimeInd>();
-                ASSERT(packet->getArrivalGate()->getIndex() == 0);
-                ASSERT(report->getDac() == 0 && report->getFi() == 1);
-                ASSERT(report->getApplicationDataArraySize() == 1 && report->getApplicationData(0) == 0xa5);
-                ASSERT(timing->getEndTime() - timing->getStartTime() < aisBitTime(AIS_BITS_PER_SLOT));
+                AIS_CHECK(packet->getArrivalGate()->getIndex() == 0);
+                AIS_CHECK(report->getDac() == 0 && report->getFi() == 1);
+                AIS_CHECK(report->getApplicationDataArraySize() == 1 && report->getApplicationData(0) == 0xa5);
+                AIS_CHECK(timing->getEndTime() - timing->getStartTime() < aisBitTime(AIS_BITS_PER_SLOT));
                 rfSlots.push_back(slotAt(timing->getStartTime()));
             }
             delete packet;
@@ -165,7 +166,7 @@ class Observer : public inet::aistest::ObservationProbe
         const auto observation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
         if (observation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS &&
             simTime() >= SimTime(132) && simTime() < SimTime(136)) {
-            ASSERT(observation->frequency == ais1 && observation->span == 1);
+            AIS_CHECK(observation->frequency == ais1 && observation->span == 1);
             evaluations.push_back({observation->first, observation->last, observation->priorities});
         }
     }
@@ -177,29 +178,29 @@ class Observer : public inet::aistest::ObservationProbe
         const auto variation = par("variation").intValue();
         const auto application = check_and_cast<const AccessApp *>(vessel->getSubmodule("app"));
         const auto receptions = select("vessel", false, 3, 3);
-        ASSERT(receptions.size() == announcements.size());
+        AIS_CHECK(receptions.size() == announcements.size());
         for (size_t i = 0; i < receptions.size(); ++i) {
             const auto& reception = receptions[i];
             const auto& announcement = announcements[i];
             const auto report = dynamicPtrCast<const AisClassAPositionReport>(reception.report);
             const auto state = report->getCommunicationState();
-            ASSERT(reception.frequency == ais1 && slotAt(reception.frameStart) == announcement.at);
-            ASSERT(report->getMmsi() == mmsiFor(announcement.position));
+            AIS_CHECK(reception.frequency == ais1 && slotAt(reception.frameStart) == announcement.at);
+            AIS_CHECK(report->getMmsi() == mmsiFor(announcement.position));
             if (announcement.position == DISTANT)
-                ASSERT(report->getLatitude() == 32600000 && report->getLongitude() == 2700000);
-            ASSERT(announcement.at + (state >> 4) == unsigned(announcement.target));
-            ASSERT(1 + ((state >> 1) & 7) == unsigned(announcement.span));
+                AIS_CHECK(report->getLatitude() == 32600000 && report->getLongitude() == 2700000);
+            AIS_CHECK(announcement.at + (state >> 4) == unsigned(announcement.target));
+            AIS_CHECK(1 + ((state >> 1) & 7) == unsigned(announcement.span));
         }
 
         EV_INFO << (classB ? "Class B SO" : "Class A") << " variation " << variation << "\n";
         const auto positions = select("vessel", true, classB ? 18 : 1, classB ? 18 : 3);
         for (const auto& position : positions)
             EV_INFO << "Position report at " << position.time << "\n";
-        ASSERT(positions.size() == 2 && positions[0].time >= SimTime(60) && positions[0].time < SimTime(66));
-        ASSERT(positions[1].time > SimTime(136));
-        ASSERT(std::abs((positions[1].time - positions[0].time).dbl() - 180) <= 6);
+        AIS_CHECK(positions.size() == 2 && positions[0].time >= SimTime(60) && positions[0].time < SimTime(66));
+        AIS_CHECK(positions[1].time > SimTime(136));
+        AIS_CHECK(std::abs((positions[1].time - positions[0].time).dbl() - 180) <= 6);
         for (const auto& event : select("vessel", true, 1, 27))
-            ASSERT(event.time < SimTime(132) || event.time >= SimTime(136) || event.report->getMessageId() == 8);
+            AIS_CHECK(event.time < SimTime(132) || event.time >= SimTime(136) || event.report->getMessageId() == 8);
 
         for (const auto& evaluation : evaluations) {
             EV_INFO << "Candidate slots " << evaluation.first << ".." << evaluation.last << ":";
@@ -207,7 +208,7 @@ class Observer : public inet::aistest::ObservationProbe
                 EV_INFO << " " << slot << "=" << priority;
             EV_INFO << "\n";
         }
-        ASSERT(!evaluations.empty() && evaluations.front().first == 4951 && evaluations.front().last == 5099);
+        AIS_CHECK(!evaluations.empty() && evaluations.front().first == 4951 && evaluations.front().last == 5099);
         std::map<int64_t, int> expected{{4951, 0}, {4952, 0}, {4953, 0}};
         if (variation == LOSS)
             expected = {{4951, 0}, {4953, 0}, {4954, 0}, {4955, 0}};
@@ -215,22 +216,22 @@ class Observer : public inet::aistest::ObservationProbe
             expected.emplace(4954, 0);
         else if (variation == REUSE && !classB)
             expected.emplace(4954, 2);
-        ASSERT(evaluations.front().priorities == expected);
+        AIS_CHECK(evaluations.front().priorities == expected);
 
         if (variation == LOSS) {
-            ASSERT(receptions.back().time < aisBitTime(4953 * AIS_BITS_PER_SLOT));
+            AIS_CHECK(receptions.back().time < aisBitTime(4953 * AIS_BITS_PER_SLOT));
             expected = {{4953, 0}, {4955, 0}};
             if (!classB)
                 expected.emplace(4956, 2);
-            ASSERT(evaluations.size() == 2 && evaluations.back().first == 4952 && evaluations.back().last == 5099);
-            ASSERT(evaluations.back().priorities == expected);
+            AIS_CHECK(evaluations.size() == 2 && evaluations.back().first == 4952 && evaluations.back().last == 5099);
+            AIS_CHECK(evaluations.back().priorities == expected);
         }
         const bool refused = variation == UNAVAILABLE || (variation == REUSE && classB);
-        ASSERT(application->outcome == (refused ? AIS_NO_ACCESS : AIS_SUCCESS));
-        ASSERT(rfSlots.size() == (refused ? 0 : 1));
+        AIS_CHECK(application->outcome == (refused ? AIS_NO_ACCESS : AIS_SUCCESS));
+        AIS_CHECK(rfSlots.size() == (refused ? 0 : 1));
         if (!refused) {
-            ASSERT(expected.count(rfSlots.front()));
-            ASSERT(rfSlots.front() == (variation != LOSS ? 4954 : classB ? 4955 : 4956));
+            AIS_CHECK(expected.count(rfSlots.front()));
+            AIS_CHECK(rfSlots.front() == (variation != LOSS ? 4954 : classB ? 4955 : 4956));
             EV_INFO << "Message 8 RF slot " << rfSlots.front() << "\n";
         }
     }

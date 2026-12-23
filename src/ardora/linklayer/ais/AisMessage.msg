@@ -198,3 +198,53 @@ class AisStaticDataReportB extends AisMessage
     uint32_t positionFixingDevice = 0;
     uint32_t vdesCapabilities = 0;
 }
+
+class AisAddressedMessage extends AisMessage
+{
+    uint32_t sequence;
+    uint32_t destination;
+    bool retransmit = false;
+}
+
+class AisBinaryAddressed extends AisAddressedMessage
+{
+    chunkLength = b(88);
+    messageId = 6;
+    uint32_t dac;
+    uint32_t fi;
+    uint8_t applicationData[];
+}
+
+class AisSafetyAddressed extends AisAddressedMessage
+{
+    chunkLength = b(72);
+    messageId = 12;
+    string text = "";
+}
+
+struct AisAcknowledgedMessage
+{
+    uint32_t destination;
+    uint32_t sequence;
+}
+
+class AisAcknowledgement extends AisMessage
+{
+    chunkLength = b(72);
+    messageId = 7;
+    AisAcknowledgedMessage acknowledgements[];
+}
+
+class AisInterrogation extends AisMessage
+{
+    chunkLength = b(88);
+    messageId = 15;
+    uint32_t destination1;
+    uint32_t requestedMessage1;
+    uint32_t offset1;
+    uint32_t requestedMessage2;
+    uint32_t offset2;
+    uint32_t destination2;
+    uint32_t requestedMessage3;
+    uint32_t offset3;
+}

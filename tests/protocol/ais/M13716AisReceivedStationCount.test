@@ -2,6 +2,7 @@
 Age a departed vessel out of the shore station's advertised received-station count after nine frames.
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 
 %global:
@@ -13,7 +14,7 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto received = select("shore", false, 1, 3);
-        ASSERT(!received.empty());
+        AIS_CHECK(!received.empty());
         const auto lastReception = received.back().time;
         const auto reports = select("shore", true, 4, 4);
         bool counted = false;
@@ -24,11 +25,11 @@ class Observer : public inet::aistest::ObservationProbe
             if (((state >> 14) & 7) != 3 || event.time <= lastReception)
                 continue;
             const bool recent = event.time - lastReception < SimTime(540);
-            ASSERT((state & 0x3FFF) == (recent ? 1U : 0U));
+            AIS_CHECK((state & 0x3FFF) == (recent ? 1U : 0U));
             counted |= recent;
             agedOut |= !recent;
         }
-        ASSERT(counted && agedOut);
+        AIS_CHECK(counted && agedOut);
     }
 };
 

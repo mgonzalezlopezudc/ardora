@@ -6,6 +6,7 @@ and assigned operation, including course-over-ground fallback.
 %extraargs: -r 0..2
 
 %includes:
+#include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "inet/mobility/single/GnssTrackMobility.h"
@@ -37,7 +38,8 @@ class CourseObserver : public inet::aistest::ObservationProbe
     {
         const auto transmission = check_and_cast<const physicallayer::ITransmission *>(value);
         const auto message = decodeAisFrame(*transmission->getPacket());
-        ASSERT(message && message->getMmsi() == 244001001);
+        if (!message || message->getMmsi() != 244001001)
+            throw cRuntimeError("Unexpected ship frame");
         if (const auto position = dynamicPtrCast<const AisClassAPositionReport>(message))
             positionBursts.emplace_back(transmission->getStartTime(), position);
     }
@@ -49,9 +51,9 @@ class CourseObserver : public inet::aistest::ObservationProbe
         const unsigned regularId = assigned ? 2 : 1;
         bool westOfNorth = false;
         bool eastOfNorth = false;
-        bool regularDuringTurn = false;
-        bool pairedSupplemental = false;
-        int supplementalSinceRegular = 0;
+        std::vector<simtime_t> turn;
+        int cycles = 0;
+        int onsetReports = 0;
         simtime_t firstSupplemental = SIMTIME_ZERO;
         std::vector<simtime_t> recovered;
         for (const auto& [time, report] : positionBursts) {
@@ -60,50 +62,69 @@ class CourseObserver : public inet::aistest::ObservationProbe
             const auto id = report->getMessageId();
             const auto heading = report->getTrueHeading();
             const auto course = report->getCourseOverGround();
-            ASSERT(headingAvailable ? heading < 360 : heading == 511);
-            ASSERT(report->getSpeedOverGround() >= 96 && report->getSpeedOverGround() <= 98);
+            AIS_CHECK(headingAvailable ? heading < 360 : heading == 511);
+            AIS_CHECK(report->getSpeedOverGround() >= 96 && report->getSpeedOverGround() <= 98);
             if (time < SimTime(130)) {
-                ASSERT(id == regularId && course >= 3580 && course < 3600);
+                AIS_CHECK(id == regularId && course >= 3580 && course < 3600);
                 if (headingAvailable)
-                    ASSERT(heading >= 358);
+                    AIS_CHECK(heading >= 358);
                 westOfNorth = true;
             }
             else if (time < SimTime(165)) {
-                ASSERT(id == regularId && course > 0 && course <= 20);
+                AIS_CHECK(id == regularId && course > 0 && course <= 20);
                 if (headingAvailable)
-                    ASSERT(heading <= 2);
+                    AIS_CHECK(heading <= 2);
                 eastOfNorth = true;
             }
             else {
-                ASSERT(course >= 140 && course <= 160);
+                AIS_CHECK(course >= 140 && course <= 160);
                 if (headingAvailable)
-                    ASSERT(heading >= 14 && heading <= 16);
-                if (time < SimTime(200)) {
-                    ASSERT(id == 3 || id == regularId);
+                    AIS_CHECK(heading >= 14 && heading <= 16);
+                // The first response can split an existing interval.
+                // Compare every complete regular-to-regular cycle thereafter.
+                if (time < SimTime(210)) {
+                    const auto state = report->getCommunicationState();
                     if (id == 3) {
+                        if (state & 0x1FFFF)
+                            throw cRuntimeError("Supplemental ITDMA report reserved another slot");
                         if (firstSupplemental == SIMTIME_ZERO)
                             firstSupplemental = time;
-                        if (regularDuringTurn)
-                            ++supplementalSinceRegular;
+                        if (turn.empty())
+                            ++onsetReports;
+                        else
+                            turn.push_back(time);
                     }
                     else {
-                        pairedSupplemental |= supplementalSinceRegular == 2;
-                        supplementalSinceRegular = 0;
-                        regularDuringTurn = true;
+                        if (id != regularId || !((state >> 14) & 7))
+                            throw cRuntimeError("Missing regular SOTDMA allocation during turn");
+                        if (!turn.empty()) {
+                            if (turn.size() != 3)
+                                throw cRuntimeError("Expected two Message 3 reports between regular reports");
+                            turn.push_back(time);
+                            for (size_t i = 1; i < turn.size(); ++i) {
+                                const auto gap = (turn[i] - turn[i - 1]).dbl();
+                                if (std::abs(gap - 10.0 / 3) > 1)
+                                    throw cRuntimeError("Unexpected turn gap %g", gap);
+                            }
+                            ++cycles;
+                        }
+                        turn = {time};
                     }
                 }
-                if (time >= SimTime(220)) {
-                    ASSERT(id == regularId);
+                else {
+                    if (id != regularId)
+                        throw cRuntimeError("Unexpected position type after recovery");
                     recovered.push_back(time);
                 }
             }
         }
-        ASSERT(westOfNorth && eastOfNorth && regularDuringTurn);
-        ASSERT(firstSupplemental >= SimTime(165) && firstSupplemental <= SimTime(169));
-        ASSERT(!assigned || pairedSupplemental);
-        ASSERT(recovered.size() >= 2);
+        if (!westOfNorth || !eastOfNorth || onsetReports != 1 || cycles != 3 || turn.size() != 1 ||
+            firstSupplemental < SimTime(165) || firstSupplemental > SimTime(169) || recovered.size() < 2)
+            throw cRuntimeError("Incomplete course-change sequence");
+        recovered.insert(recovered.begin(), turn.back());
         for (size_t i = 1; i < recovered.size(); ++i)
-            ASSERT(std::abs((recovered[i] - recovered[i - 1]).dbl() - 10) < 1.2);
+            if (std::abs((recovered[i] - recovered[i - 1]).dbl() - 10) >= 1.2)
+                throw cRuntimeError("Regular cadence did not recover");
     }
 };
 
@@ -169,3 +190,6 @@ cmdenv-event-banners = false
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

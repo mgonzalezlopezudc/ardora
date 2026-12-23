@@ -1,0 +1,78 @@
+%description:
+Check the payload decoder before exercising addressed transfers and interrogation.
+
+%includes:
+#include "AisCheck.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "ardora/linklayer/ais/AisMessageSerializer.h"
+
+%activity:
+using namespace inet;
+using namespace inet::ais;
+const struct { int type; unsigned source; const char *hex; } vectors[] = {
+    // Controls from M13716AisPayloadEncoding.test.
+    {16, 123456789, "401d6f3454000001ec190020"},
+    {18, 123456789, "481d6f3454000000000000000000000000040e0006"},
+    // Annex 7 Tables 52 and 54. Sequence 2, DAC 1, FI 0, byte A5.
+    // The peer replies with the wrong sequence (1), then the matching one.
+    {6, 244001001, "183a2ca3a63a2ca3a80040a5"},
+    {7, 244001002, "1c3a2ca3a83a2ca3a5"},
+    {7, 244001002, "1c3a2ca3a83a2ca3a6"},
+    // Safety text TEST in six-bit characters, same destination and sequence.
+    {12, 244001001, "303a2ca3a63a2ca3a85054d4"},
+    {13, 244001002, "343a2ca3a83a2ca3a5"},
+    {13, 244001002, "343a2ca3a83a2ca3a6"},
+    // Table 64. Request 18, then 24. For each type poll 244001001
+    // and 244001002, first with offset zero and then with 40 slots.
+    {15, 1234500, "3c004b59103a2ca3a52000"},
+    {15, 1234500, "3c004b59103a2ca3a52028"},
+    {15, 1234500, "3c004b59103a2ca3a92000"},
+    {15, 1234500, "3c004b59103a2ca3a92028"},
+    {15, 1234500, "3c004b59103a2ca3a58000"},
+    {15, 1234500, "3c004b59103a2ca3a58028"},
+    {15, 1234500, "3c004b59103a2ca3a98000"},
+    {15, 1234500, "3c004b59103a2ca3a98028"},
+};
+for (const auto& vector : vectors) {
+    std::vector<uint8_t> bytes;
+    for (auto p = vector.hex; *p; p += 2)
+        bytes.push_back(std::stoi(std::string(p, 2), nullptr, 16));
+    Packet packet("independent AIS payload", makeShared<BytesChunk>(bytes));
+    const auto decoded = decodeAisPayload(packet);
+    AIS_CHECK(decoded && decoded->getMessageId() == vector.type && decoded->getMmsi() == vector.source);
+    AIS_CHECK(decoded->getChunkLength() == B(bytes.size()));
+    const auto index = &vector - vectors;
+    if (vector.type == 6 || vector.type == 12) {
+        const auto request = check_and_cast<const AisAddressedMessage *>(decoded.get());
+        AIS_CHECK(request->getDestination() == 244001002 && request->getSequence() == 2 && !request->getRetransmit());
+        if (vector.type == 6) {
+            const auto binary = check_and_cast<const AisBinaryAddressed *>(request);
+            AIS_CHECK(binary->getDac() == 1 && binary->getFi() == 0);
+            AIS_CHECK(binary->getApplicationDataArraySize() == 1 && binary->getApplicationData(0) == 0xa5);
+        }
+        else
+            AIS_CHECK(std::string(check_and_cast<const AisSafetyAddressed *>(request)->getText()) == "TEST");
+    }
+    else if (vector.type == 7 || vector.type == 13) {
+        const auto ack = check_and_cast<const AisAcknowledgement *>(decoded.get());
+        AIS_CHECK(ack->getAcknowledgementsArraySize() == 1);
+        AIS_CHECK(ack->getAcknowledgements(0).destination == 244001001);
+        AIS_CHECK(ack->getAcknowledgements(0).sequence == (index == 3 || index == 6 ? 1 : 2));
+    }
+    else if (vector.type == 15) {
+        const auto poll = check_and_cast<const AisInterrogation *>(decoded.get());
+        AIS_CHECK(poll->getDestination1() == (index & 2 ? 244001002 : 244001001));
+        AIS_CHECK(poll->getRequestedMessage1() == (index < 12 ? 18 : 24));
+        AIS_CHECK(poll->getOffset1() == (index & 1 ? 40 : 0));
+        AIS_CHECK(!poll->getDestination2() && !poll->getRequestedMessage2() && !poll->getRequestedMessage3());
+    }
+    // Discard the cached bytes before comparing the actual encoded fields.
+    auto copy = staticPtrCast<AisMessage>(decoded->dupShared());
+    copy->setRepeatIndicator(decoded->getRepeatIndicator());
+    Packet rebuilt("rebuilt AIS payload", copy);
+    AIS_CHECK(rebuilt.peekDataAsBytes()->getBytes() == bytes);
+}
+EV << "Addressed AIS payloads decoded\n";
+
+%contains: stdout
+Addressed AIS payloads decoded

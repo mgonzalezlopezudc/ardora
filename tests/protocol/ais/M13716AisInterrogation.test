@@ -1,0 +1,121 @@
+%description:
+Interrogate Class B stations with Message 15 over both VHF channels.
+Check destination, same-channel responses and offset-based and autonomous access.
+
+%extraargs: -r 0..71
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    void verify() const override
+    {
+        const auto interrogations = select("ship", false, 15, 15);
+        if (par("vectorIndex").intValue() == 8) {
+            AIS_CHECK(interrogations.empty());
+            for (const auto& event : select("ship", true, 18, 24))
+                if (event.report->getMessageId() == 18 || event.report->getMessageId() == 24)
+                    AIS_CHECK(event.frameStart < SimTime(100));
+            return;
+        }
+        AIS_CHECK(interrogations.size() == 1);
+        const auto& poll = interrogations.front();
+        auto request = staticPtrCast<const AisInterrogation>(poll.report);
+        // Independent expected fields in the order of the eight literal wire vectors.
+        const int index = par("vectorIndex");
+        const int id = index < 4 ? 18 : 24;
+        const int offset = index % 2 ? 40 : 0;
+        const bool addressed = (index & 2) == 0;
+        AIS_CHECK(poll.frequency == par("frequency").intValue());
+        AIS_CHECK(request->getMmsi() == 1234500);
+        AIS_CHECK(request->getDestination1() == (addressed ? 244001001 : 244001002));
+        AIS_CHECK(request->getRequestedMessage1() == id && request->getOffset1() == offset);
+        std::vector<Observation> replies, sent;
+        for (const auto& event : select("ship", true, id, id))
+            if (event.frameStart > poll.frameStart)
+                sent.push_back(event);
+        for (const auto& event : select("shore", false, id, id))
+            if (event.report->getMmsi() == 244001001 && event.frameStart > poll.frameStart)
+                replies.push_back(event);
+        // Both parts are enabled in this profile. Table 63 allows single-part stations too.
+        AIS_CHECK(sent.size() == (!addressed ? 0 : id == 18 ? 1 : 2));
+        AIS_CHECK(replies.size() == sent.size());
+        for (size_t i = 0; i < sent.size(); ++i) {
+            AIS_CHECK(sent[i].frequency == poll.frequency);
+            AIS_CHECK(sent[i].frameStart < poll.frameStart + SimTime(30));
+            AIS_CHECK(std::abs((sent[i].frameStart - replies[i].frameStart).dbl()) < 0.001);
+        }
+        bool seenA = false, seenB = false;
+        for (const auto& reply : replies) {
+            AIS_CHECK(reply.frequency == poll.frequency);
+            if (offset > 0) {
+                const auto receivedSlot = std::llround(poll.frameStart.dbl() * 37.5);
+                const auto replySlot = std::llround(reply.frameStart.dbl() * 37.5);
+                AIS_CHECK(replySlot == receivedSlot + offset + (seenA ? 1 : 0));
+            }
+            if (id == 24) {
+                seenA |= bool(dynamicPtrCast<const AisStaticDataReportA>(reply.report));
+                seenB |= bool(dynamicPtrCast<const AisStaticDataReportB>(reply.report));
+            }
+        }
+        if (id == 24 && addressed)
+            AIS_CHECK(seenA && seenB);
+    }
+};
+Define_Module(Observer);
+
+%activity:
+EV << "Interrogation probe compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int vectorIndex;
+        int frequency;
+}
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001;  }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AisTestNet
+sim-time-limit = 145s
+seed-set = 0
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 0m
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 1200m
+*.observer.vectorIndex = ${index=0..8 ! payload}
+*.observer.frequency = ${frequency=161975000,162025000 ! channel}
+*.ship.profile = ${profile="classBCs","classBSo"}
+*.shore.mac.shoreCommands = ${index} == 8 ? xml("<commands/>") : xml("<commands><command time='${time=101s,110s}' channel='${channel=A,B}' payload='${payload=3c004b59103a2ca3a52000,3c004b59103a2ca3a52028,3c004b59103a2ca3a92000,3c004b59103a2ca3a92028,3c004b59103a2ca3a58000,3c004b59103a2ca3a58028,3c004b59103a2ca3a98000,3c004b59103a2ca3a98028,3c004b59103a2ca3a52000}'/></commands>")
+
+%contains: stdout
+AIS protocol observations passed
+%contains: stdout
+Run statistics: total 72, successful 72

@@ -4,6 +4,7 @@ Exercise socket-originated four- and five-slot Message 8 bursts in committed sho
 %extraargs: -r 0..19
 
 %includes:
+#include "AisBurstCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "ardora/linklayer/ais/AisMac.h"
@@ -28,6 +29,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
         int64_t origin;
     };
 
+    aistest::BinaryBurstCheck burstCheck;
     AisSocket socket;
     cMessage *timer = nullptr;
     cMessage *rebind = nullptr;
@@ -82,6 +84,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
         socket.setCallback(this);
         socket.setOutputGate(gate("socketOut"));
         if (sender()) {
+            burstCheck.watch(getParentModule());
             transmitted = registerSignal("reportTransmitted");
             received = registerSignal("reportReceived");
             candidateSignal = registerSignal("candidateSetEvaluated");
@@ -198,8 +201,8 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
         if (signal == received) {
             if (report->getMessageId() == 8 && report->getMmsi() == 250000001) {
                 const auto timing = packet->getTag<SignalTimeInd>();
-                ASSERT(timing->getEndTime() - timing->getStartTime() == duration());
-                ASSERT(frequency == 161975000);
+                AIS_CHECK(timing->getEndTime() - timing->getStartTime() == duration());
+                AIS_CHECK(frequency == 161975000);
                 ++receptionWitnesses;
             }
             return;
@@ -209,7 +212,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
         else if (report->getMessageId() == 20) {
             const auto decoded = dynamicPtrCast<const AisDataLinkManagement>(
                 decodeAisPayload(Packet("Message 20 wire payload", packet->peekDataAsBytes())));
-            ASSERT(decoded && decoded->getMmsi() == 250000001);
+            AIS_CHECK(decoded && decoded->getMmsi() == 250000001);
             const auto slot = int64_t(std::llround(simTime().dbl() * 37.5));
             for (size_t i = 0; i < decoded->getReservationsArraySize(); ++i) {
                 const auto& block = decoded->getReservations(i);
@@ -220,31 +223,32 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
             }
         }
         else if (report->getMessageId() == 8) {
-            ASSERT(requestId && expectSuccess() && report->getMmsi() == 250000001);
-            ASSERT(frequency == 161975000);
+            AIS_CHECK(requestId && expectSuccess() && report->getMmsi() == 250000001);
+            AIS_CHECK(frequency == 161975000);
             const auto frame = encodeAisFrame(report);
-            ASSERT(frame->getChunkLength() == b(encodedBits()));
-            ASSERT(!fitsAisSlots(frame->getChunkLength(), span() - 1, false));
-            ASSERT(fitsAisSlots(frame->getChunkLength(), span(), false));
-            ASSERT(simTime() + duration() <= submittedAt + SimTime(4));
+            AIS_CHECK(frame->getChunkLength() == b(encodedBits()));
+            AIS_CHECK(!fitsAisSlots(frame->getChunkLength(), span() - 1, false));
+            AIS_CHECK(fitsAisSlots(frame->getChunkLength(), span(), false));
+            AIS_CHECK(simTime() + duration() <= submittedAt + SimTime(4));
             if (!usesRatdma()) {
                 const auto slot = int64_t(std::llround(simTime().dbl() * 37.5));
-                ASSERT(slot == expectedSlot());
+                AIS_CHECK(slot == expectedSlot());
                 unsigned supports = 0;
                 for (const auto& block : advertisements) {
                     if (block.extra && covers(block, slot, span()))
                         ++supports;
                     if (!block.extra && block.frequency == frequency && block.qualified) {
                         for (int i = 0; i < span(); ++i)
-                            ASSERT(!covers(block, slot + i, 1));
+                            AIS_CHECK(!covers(block, slot + i, 1));
                     }
                 }
-                ASSERT(supports >= 1);
+                AIS_CHECK(supports >= 1);
                 if (variant() == 10 || variant() == 11 || variant() == 16)
-                    ASSERT(slot % 64 == 52 && slot % 64 != (6750 + 32) % 64);
+                    AIS_CHECK(slot % 64 == 52 && slot % 64 != (6750 + 32) % 64);
                 if (variant() == 9)
-                    ASSERT(supports >= 2);
+                    AIS_CHECK(supports >= 2);
             }
+            burstCheck.expect(simTime(), span());
             transmittedAt = simTime();
             ++bursts;
         }
@@ -252,26 +256,26 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
 
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
-        ASSERT(id == requestId && !completed);
+        AIS_CHECK(id == requestId && !completed);
         if (expectSuccess())
-            ASSERT(result == AIS_SUCCESS && bursts == 1 && simTime() == transmittedAt);
+            AIS_CHECK(result == AIS_SUCCESS && bursts == 1 && simTime() == transmittedAt);
         else if (variant() == 2 || variant() == 3)
-            ASSERT(result == AIS_FRAME_TOO_LONG);
+            AIS_CHECK(result == AIS_FRAME_TOO_LONG);
         else if (variant() == 4)
-            ASSERT(result == AIS_EXPIRED);
+            AIS_CHECK(result == AIS_EXPIRED);
         else
-            ASSERT(result == AIS_NO_ACCESS);
+            AIS_CHECK(result == AIS_NO_ACCESS);
         completed = true;
         EV_INFO << "FATDMA variant " << variant() << " result " << result << " at " << simTime() << "\n";
     }
 
     void broadcastReceived(const AisBinaryBroadcast& payload, int frequency) override
     {
-        ASSERT(!sender() && expectSuccess());
-        ASSERT(payload.getMmsi() == 250000001 && payload.getDac() == 0 && payload.getFi() == 1);
-        ASSERT(payload.getApplicationDataArraySize() == octets() && frequency == 161975000);
+        AIS_CHECK(!sender() && expectSuccess());
+        AIS_CHECK(payload.getMmsi() == 250000001 && payload.getDac() == 0 && payload.getFi() == 1);
+        AIS_CHECK(payload.getApplicationDataArraySize() == octets() && frequency == 161975000);
         for (size_t i = 0; i < octets(); ++i)
-            ASSERT(payload.getApplicationData(i) == 0);
+            AIS_CHECK(payload.getApplicationData(i) == 0);
         ++deliveries;
     }
 
@@ -281,14 +285,15 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
     void finish() override
     {
         if (sender()) {
-            ASSERT(completed && bursts == unsigned(expectSuccess()));
-            ASSERT(receptionWitnesses == unsigned(expectSuccess()));
+            burstCheck.verify();
+            AIS_CHECK(completed && bursts == unsigned(expectSuccess()));
+            AIS_CHECK(receptionWitnesses == unsigned(expectSuccess()));
             if (variant() >= 18)
-                ASSERT(candidateChecked);
+                AIS_CHECK(candidateChecked);
             EV_INFO << "Message 8 FATDMA verified\n";
         }
         else
-            ASSERT(deliveries == unsigned(expectSuccess()));
+            AIS_CHECK(deliveries == unsigned(expectSuccess()));
     }
 
   public:

@@ -1,15 +1,75 @@
 %description:
 Verify that Class B SO changes cadence on the fourth consecutive qualifying completed frame in both directions.
 
+Run 0 checks early recovery. Runs 1 and 2 follow three more frames through
+static reporting, with an additional Message 8 request in run 2.
+
+%extraargs: -r 0..2
+
 %includes:
 #include <optional>
 
 #include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisSocket.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
 %global:
 using namespace inet;
 using namespace inet::ais;
+
+class RecoveryApp : public cSimpleModule, public AisSocket::Callback
+{
+    AisSocket socket;
+    cMessage *submit = nullptr;
+    uint64_t requestId = 0;
+    bool completed = false;
+
+    void initialize() override
+    {
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        submit = new cMessage("request before position renewal");
+        socket.bind();
+    }
+
+    void socketBound(AisServiceResult result) override
+    {
+        if (result != AIS_SUCCESS)
+            throw cRuntimeError("Cannot bind recovery application");
+        // Seed 0. The keep announcement at slot 24001 reserves its
+        // recurrence at 26251, where the SOTDMA countdown reaches zero.
+        scheduleAt(aisBitTime(26251 * 256) - SimTime::fromRaw(1), submit);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message == submit)
+            requestId = socket.broadcast(0, 1, {0xa5});
+        else
+            socket.processMessage(message);
+    }
+
+    void socketClosed() override {}
+    void broadcastReceived(const AisBinaryBroadcast&, int) override {}
+
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override
+    {
+        if (completed || id != requestId || result != AIS_SUCCESS)
+            throw cRuntimeError("Unexpected Message 8 result");
+        completed = true;
+    }
+
+    void finish() override
+    {
+        if (!completed)
+            throw cRuntimeError("Missing Message 8 completion");
+    }
+
+  public:
+    ~RecoveryApp() override { cancelAndDelete(submit); }
+};
+
+Define_Module(RecoveryApp);
 
 class Observer : public inet::aistest::ObservationProbe
 {
@@ -51,7 +111,8 @@ class Observer : public inet::aistest::ObservationProbe
 
     void receiveSignal(cComponent *, simsignal_t signal, bool value, cObject *) override
     {
-        ASSERT(signal == congestionSignal);
+        if (signal != congestionSignal)
+            throw cRuntimeError("Unexpected congestion signal");
         if (frames.empty() || frames.back().occupied < 0 || frames.back().transition.has_value())
             throw cRuntimeError("Expected one congestion transition following a frame occupancy observation");
         frames.back().transition = value;
@@ -62,6 +123,7 @@ class Observer : public inet::aistest::ObservationProbe
         constexpr int slotsOnBothChannels = 2 * AIS_SLOTS_PER_FRAME;
         int busyStreak = 0, quietStreak = 0;
         std::vector<bool> transitions;
+        std::vector<simtime_t> changes;
         for (size_t i = 0; i < frames.size(); ++i) {
             const auto& frame = frames[i];
             if ((i > 0 && frame.number != frames[i - 1].number + 1) || frame.occupied < 0 || frame.occupied > slotsOnBothChannels)
@@ -71,8 +133,10 @@ class Observer : public inet::aistest::ObservationProbe
             quietStreak = free * 100 >= 65 * slotsOnBothChannels ? quietStreak + 1 : 0;
             EV_INFO << "Completed frame " << frame.number << " free=" << free
                     << " busy streak=" << busyStreak << " quiet streak=" << quietStreak << "\n";
-            if (frame.transition.has_value())
+            if (frame.transition.has_value()) {
                 transitions.push_back(*frame.transition);
+                changes.push_back(SimTime((frame.number + 1) * 60));
+            }
             std::optional<bool> expectedTransition;
             if (busyStreak == 4)
                 expectedTransition = true;
@@ -88,18 +152,73 @@ class Observer : public inet::aistest::ObservationProbe
         const auto tx = select("ship", true, 18, 18);
         for (const auto& report : tx)
             EV_INFO << "Message 18 tick=" << report.frameStart.raw() << " frequency=" << report.frequency << "\n";
-        int early = 0, congested = 0, recovered = 0;
-        for (size_t i = 1; i < tx.size(); ++i) {
-            const auto interval = (tx[i].time - tx[i - 1].time).dbl();
-            if (tx[i].time < SimTime(220) && std::abs(interval - 15) < 3)
-                ++early;
-            if (tx[i].time > SimTime(250) && tx[i].time < SimTime(440) && std::abs(interval - 30) < 4)
-                ++congested;
-            if (tx[i].time > SimTime(620) && std::abs(interval - 15) < 3)
-                ++recovered;
+        // A2-3.3.5.5.3 permits obsolete slots to carry a final release.
+        // Allow one frame to establish the new schedule. In the next
+        // frame omit only explicit releases, retaining the gap across them.
+        const auto check = [&](simtime_t start, simtime_t end, double nominal, bool migrating) {
+            const auto stable = start + SimTime(migrating ? 60 : 0);
+            std::optional<simtime_t> previous;
+            int gaps = 0;
+            for (const auto& event : tx) {
+                if (event.time < stable || event.time >= end)
+                    continue;
+                const auto report = dynamicPtrCast<const AisClassBPositionReport>(event.report);
+                if (!report || report->getAssigned() || report->getCarrierSense())
+                    throw cRuntimeError("Expected autonomous Class B SO");
+                if (migrating && event.time < stable + SimTime(60) && !report->getItdma() &&
+                    (report->getCommunicationState() & 0x1FFFF) == 0)
+                    continue;
+                if (previous) {
+                    const auto gap = (event.time - *previous).dbl();
+                    if (std::abs(gap - nominal) >= (nominal == 15 ? 3 : 4))
+                        throw cRuntimeError("Unexpected %g s stable gap ending at %s", gap, event.time.str().c_str());
+                    ++gaps;
+                }
+                else if ((event.time - stable).dbl() > 1.2 * nominal)
+                    throw cRuntimeError("Late start of stable Message 18 sequence");
+                previous = event.time;
+            }
+            if (gaps < 3 || (end - *previous).dbl() > 1.2 * nominal)
+                throw cRuntimeError("Incomplete stable Message 18 sequence");
+        };
+        check(SimTime(60), changes[0], 15, false);
+        check(changes[0], changes[1], 30, true);
+        check(changes[1], simTime(), 15, true);
+
+        const auto parts = select("ship", true, 24, 24);
+        if (parts.size() != 4 || parts[2].time <= changes[1] ||
+            !dynamicPtrCast<const AisStaticDataReportA>(parts[2].report) ||
+            !dynamicPtrCast<const AisStaticDataReportB>(parts[3].report) ||
+            parts[3].time - parts[2].time > SimTime(60))
+            throw cRuntimeError("Missing static pair after recovery");
+        const auto ship = getParentModule()->getSubmodule("ship");
+        if (ship->par("hasApp").boolValue()) {
+            const auto broadcasts = select("ship", true, 8, 8);
+            const auto carrier = aisBitTime(26251 * 256);
+            if (broadcasts.size() != 1 || broadcasts.front().time <= carrier || broadcasts.front().time >= carrier + SimTime(4))
+                throw cRuntimeError("Missing or late Message 8 after recovery");
+            const auto data = dynamicPtrCast<const AisBinaryBroadcast>(broadcasts.front().report);
+            if (!data || data->getApplicationDataArraySize() != 1 || data->getApplicationData(0) != 0xa5)
+                throw cRuntimeError("Wrong Message 8 payload");
         }
-        if (early < 3 || congested < 2 || recovered < 2)
-            throw cRuntimeError("Too few matching Message 18 intervals before, during and after congestion (%d, %d, %d)", early, congested, recovered);
+        // Check both renewal opportunities, including the actual use
+        // of each advertised replacement in the extended runs.
+        for (const int slot : {26251, 26830}) {
+            const auto position = std::find_if(tx.begin(), tx.end(), [&](const auto& event) {
+                return std::llround(event.time.dbl() * 37.5) == slot;
+            });
+            if (position == tx.end())
+                throw cRuntimeError("Missing renewal at slot %d", slot);
+            const auto report = dynamicPtrCast<const AisClassBPositionReport>(position->report);
+            const auto state = report->getCommunicationState();
+            const auto offset = state & 0x3FFF;
+            if (report->getItdma() || ((state >> 14) & 7) != 0 || !offset)
+                throw cRuntimeError("Expected SOTDMA replacement at slot %d", slot);
+            if (simTime() > SimTime(800) && std::none_of(position + 1, tx.end(), [&](const auto& event) {
+                    return event.frequency == position->frequency && std::llround(event.time.dbl() * 37.5) == slot + offset;
+                }))
+                throw cRuntimeError("Missing announced replacement for slot %d", slot);
+        }
     }
 };
 
@@ -110,11 +229,19 @@ EV << "Observer compiled\n";
 
 %file: test.ned
 
+import inet.applications.contract.IApp;
 import inet.common.scenario.ScenarioManager;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple RecoveryApp like IApp
+{
+    gates:
+        input socketIn;
+        output socketOut;
+}
 
 simple Observer
 {
@@ -139,7 +266,10 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-sim-time-limit = 690s
+sim-time-limit = ${variant=0..2} == 0 ? 750s : 930s
+*.ship.hasApp = ${variant} == 2
+*.ship.app.typename = "RecoveryApp"
+*.ship.mac.preferReservedBroadcastAccess = ${variant} == 2
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
@@ -157,3 +287,6 @@ cmdenv-event-banners = false
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

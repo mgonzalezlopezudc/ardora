@@ -1,0 +1,211 @@
+%description:
+M.1371-6 A6-4.3.3.2. A Class B CS station acknowledges a single
+addressed Message 12 on its incoming channel. Jam zero, one, three or
+four access intervals. Observe the actual reply or exhaustion.
+
+%extraargs: -r 0..7
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/common/ProtocolTag_m.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    cMessage *pulse = nullptr;
+    int64_t slot = 0;
+    simtime_t poll;
+    cMessage *inject = nullptr;
+    int busy[4] = {};
+    int64_t lastBusySlot = -1;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        auto ship = getParentModule()->getSubmodule("ship");
+        ship->subscribe("carrierBusy", this);
+        inject = new cMessage("safety request");
+        scheduleAt(SimTime(80), inject);
+        pulse = new cMessage("short sensing-window RF burst");
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        ObservationProbe::receiveSignal(source, signal, value, details);
+        const auto& event = observations.back();
+        if (!event.transmit && event.station == "ship" && event.report->getMessageId() == 12) {
+            auto request = staticPtrCast<const AisSafetyAddressed>(event.report);
+            AIS_CHECK(poll == SIMTIME_ZERO && event.frequency == par("frequency").intValue());
+            AIS_CHECK(request->getMmsi() == 244001002 && request->getDestination() == 244001001);
+            AIS_CHECK(request->getSequence() == 2 && std::string(request->getText()) == "TEST");
+            if (!par("windows").intValue()) {
+                poll = event.frameStart;
+                return;
+            }
+            poll = event.frameStart;
+            slot = int64_t(std::floor(simTime().dbl() * 37.5)) + 1;
+            scheduleAt(aisBitTime(slot * AIS_BITS_PER_SLOT), pulse);
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, intval_t value, cObject *) override
+    {
+        if (signal == registerSignal("carrierBusy") && poll != SIMTIME_ZERO) {
+            const auto window = int((simTime() - poll).dbl() / 30);
+            AIS_CHECK(window >= 0 && window < 4);
+            const auto candidate = int64_t(std::floor(simTime().dbl() * 37.5));
+            AIS_CHECK(value == par("channelIndex").intValue() && candidate > lastBusySlot);
+            lastBusySlot = candidate;
+            ++busy[window];
+        }
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message == inject) {
+            auto payload = makeShared<AisSafetyAddressed>();
+            payload->setMmsi(244001002);
+            payload->setDestination(244001001);
+            payload->setSequence(2);
+            payload->setText("TEST");
+            payload->setChunkLength(b(96));
+            auto packet = new Packet("safety", payload);
+            packet->setKind(par("channelIndex").intValue());
+            sendDirect(packet, getParentModule()->getSubmodule("peer")->getSubmodule("mac")->gate("scriptedIn"));
+            return;
+        }
+        AIS_CHECK(message == pulse);
+        auto packet = new Packet("sensing energy", makeShared<BitsChunk>(std::vector<bool>(5)));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(par("frequency").intValue()));
+        band->setBandwidth(Hz(25000));
+        packet->addTag<SignalPowerReq>()->setPower(W(0.0001));
+        sendDirect(packet, getParentModule()->getSubmodule("emitter")->getSubmodule("radio")->gate("transmitIn"));
+        const auto next = aisBitTime(++slot * AIS_BITS_PER_SLOT);
+        if (next < poll + SimTime(30 * par("windows").intValue()))
+            scheduleAt(next, pulse);
+    }
+
+    void verify() const override
+    {
+        AIS_CHECK(poll > SIMTIME_ZERO);
+        const int windows = par("windows");
+        for (int i = 0; i < 4; ++i)
+            AIS_CHECK(busy[i] == (i < windows ? 10 : 0));
+        const auto tx = select("ship", true, 13, 13);
+        const auto rx = select("peer", false, 13, 13);
+        AIS_CHECK(tx.size() == (windows < 4 ? 1 : 0) && tx.size() == rx.size());
+        if (windows < 4) {
+            const auto ack = staticPtrCast<const AisAcknowledgement>(rx.front().report);
+            AIS_CHECK(ack->getMmsi() == 244001001 && ack->getAcknowledgementsArraySize() == 1);
+            AIS_CHECK(ack->getAcknowledgements(0).destination == 244001002 && ack->getAcknowledgements(0).sequence == 2);
+            AIS_CHECK(tx.front().frequency == par("frequency").intValue() && rx.front().frequency == tx.front().frequency);
+            AIS_CHECK(tx.front().frameStart > poll + SimTime(30 * windows));
+            AIS_CHECK(tx.front().frameStart < poll + SimTime(30 * (windows + 1)));
+        }
+    }
+
+  public:
+    ~Observer() { cancelAndDelete(inject); cancelAndDelete(pulse); }
+};
+Define_Module(Observer);
+
+%activity:
+EV << "Safety acknowledgment probe compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.linklayer.ais.AisMac;
+import ardora.applications.ais.AisReporting;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
+import inet.mobility.static.StationaryMobility;
+import inet.queueing.sink.PassivePacketSink;
+
+simple Observer
+{
+    parameters:
+        int channelIndex;
+        int frequency;
+        int windows;
+}
+module EnergyEmitter
+{
+    submodules:
+        mobility: StationaryMobility;
+        sink[2]: PassivePacketSink;
+        radio: AisRadioPort {
+            mobilityModule = "^.^.^.mobility";
+            radioMediumModule = "^.^.^.radioMedium";
+        }
+    connections allowunconnected:
+        for i=0..1 {
+            radio.receiveOut[i] --> sink[i].in;
+        }
+}
+
+module Peer
+{
+    submodules:
+        mobility: StationaryMobility;
+        mac: AisMac { profile = "scripted"; }
+        radio: AisRadioPort {
+            mobilityModule = "^.^.^.mobility";
+            radioMediumModule = "^.^.^.radioMedium";
+        }
+        reporting: AisReporting {
+            mmsi = 244001002;
+            mobilityModule = "^.mobility";
+            geographicCoordinateSystemModule = "";
+        }
+    connections allowunconnected:
+        mac.radioOut --> radio.transmitIn;
+        mac.reportOut --> reporting.receiveIn;
+        for i=0..1 {
+            radio.receiveOut[i] --> mac.receiveIn[i];
+        }
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        peer: Peer;
+        ship: AisVessel { mmsi = 244001001; profile = "classBCs"; }
+        emitter: EnergyEmitter;
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AisTestNet
+sim-time-limit = 235s
+seed-set = 0
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.peer.mobility.initialX = 0m
+*.peer.mobility.initialY = 0m
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 1200m
+*.emitter.mobility.initialX = 0m
+*.emitter.mobility.initialY = 1201m
+*.observer.windows = ${windows=0,1,3,4}
+*.observer.channelIndex = ${channel=0,1}
+*.observer.frequency = ${freq=161975000,162025000 ! channel}
+
+%contains: stdout
+AIS protocol observations passed
+%contains: stdout
+Run statistics: total 8, successful 8

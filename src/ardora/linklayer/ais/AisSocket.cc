@@ -40,6 +40,40 @@ uint64_t AisSocket::broadcast(uint32_t dac, uint32_t fi, const std::vector<uint8
     return id;
 }
 
+AisServiceRequest *AisSocket::makeAddressedRequest(AisServiceOperation operation, uint32_t destination, uint32_t sequence)
+{
+    if (!isOpen())
+        throw cRuntimeError("AIS addressed message needs a bound socket");
+    auto request = new AisServiceRequest("AIS addressed message");
+    request->setOperation(operation);
+    request->setRequestId(++nextRequestId);
+    request->setDestination(destination);
+    request->setSequence(sequence);
+    return request;
+}
+
+uint64_t AisSocket::addressedBinary(uint32_t destination, uint32_t sequence, uint32_t dac, uint32_t fi, const std::vector<uint8_t>& data)
+{
+    auto request = makeAddressedRequest(AIS_ADDRESSED_BINARY, destination, sequence);
+    request->setDac(dac);
+    request->setFi(fi);
+    request->setApplicationDataArraySize(data.size());
+    for (size_t i = 0; i < data.size(); ++i)
+        request->setApplicationData(i, data[i]);
+    const auto id = request->getRequestId();
+    sendRequest(request);
+    return id;
+}
+
+uint64_t AisSocket::addressedSafety(uint32_t destination, uint32_t sequence, const std::string& text)
+{
+    auto request = makeAddressedRequest(AIS_ADDRESSED_SAFETY, destination, sequence);
+    request->setText(text.c_str());
+    const auto id = request->getRequestId();
+    sendRequest(request);
+    return id;
+}
+
 void AisSocket::send(Packet *packet)
 {
     throw cRuntimeError("Use AisSocket::broadcast() to submit AIS data");
@@ -83,6 +117,11 @@ void AisSocket::processMessage(cMessage *message)
                         callback->socketClosed();
                 }
                 break;
+            case AIS_ADDRESSED_BINARY:
+            case AIS_ADDRESSED_SAFETY:
+                if (callback && (state == BOUND || state == CLOSING))
+                    callback->addressedCompleted(indication->getRequestId(), indication->getResult());
+                break;
             case AIS_BROADCAST:
                 if (callback && (state == BOUND || state == CLOSING))
                     callback->broadcastCompleted(indication->getRequestId(), indication->getResult());
@@ -92,7 +131,11 @@ void AisSocket::processMessage(cMessage *message)
     else if (callback && (state == BOUND || state == CLOSING)) {
         const auto packet = check_and_cast<Packet *>(message);
         const auto frequency = packet->getTag<SignalBandInd>()->getCenterFrequency();
-        callback->broadcastReceived(*packet->peekAtFront<AisBinaryBroadcast>(), frequency.get());
+        auto payload = decodeAisPayload(*packet);
+        if (const auto addressed = dynamicPtrCast<const AisAddressedMessage>(payload))
+            callback->addressedReceived(*addressed, frequency.get());
+        else
+            callback->broadcastReceived(*packet->peekAtFront<AisBinaryBroadcast>(), frequency.get());
     }
 }
 

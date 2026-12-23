@@ -5,6 +5,7 @@ for the supported terrestrial profiles.
 %extraargs: -r 0..7
 
 %includes:
+#include "AisCheck.h"
 #include <set>
 #include "AisTestSupport.h"
 
@@ -28,24 +29,24 @@ class Observer : public inet::aistest::ObservationProbe
             if (commands.size() != 1)
                 throw cRuntimeError("Expected one group command at %s", name);
             const auto clocks = select(name, false, 4, 4);
-            ASSERT(!clocks.empty() && clocks.front().time < commands.front().time);
+            AIS_CHECK(!clocks.empty() && clocks.front().time < commands.front().time);
             const auto reports = select(name, true, name == std::string("alpha") ? 1 : 18,
                                                           name == std::string("alpha") ? 3 : 18);
             if (variant == 6 && name == std::string("echo")) {
                 const auto command = dynamicPtrCast<const AisGroupAssignment>(commands.front().report);
                 const auto base = dynamicPtrCast<const AisBaseStationReport>(clocks.front().report);
-                ASSERT(base && command);
-                ASSERT(base->getMmsi() == command->getMmsi() && base->getLatitude() == 31200000);
-                ASSERT(command->getStationType() == 0 && command->getShipType() == 0 && command->getMode() == 1);
-                ASSERT(command->getNorthEastLatitude() == 32640);
-                ASSERT(!reports.empty());
+                AIS_CHECK(base && command);
+                AIS_CHECK(base->getMmsi() == command->getMmsi() && base->getLatitude() == 31200000);
+                AIS_CHECK(command->getStationType() == 0 && command->getShipType() == 0 && command->getMode() == 1);
+                AIS_CHECK(command->getNorthEastLatitude() == 32640);
+                AIS_CHECK(!reports.empty());
                 for (const auto& event : reports) {
                     const auto position = dynamicPtrCast<const AisClassBPositionReport>(event.report);
-                    ASSERT(position);
-                    ASSERT(position->getLatitude() > base->getLatitude() + 2 * 600000);
-                    ASSERT(position->getLatitude() >= command->getSouthWestLatitude() * 1000 &&
+                    AIS_CHECK(position);
+                    AIS_CHECK(position->getLatitude() > base->getLatitude() + 2 * 600000);
+                    AIS_CHECK(position->getLatitude() >= command->getSouthWestLatitude() * 1000 &&
                            position->getLatitude() <= command->getNorthEastLatitude() * 1000);
-                    ASSERT(position->getLongitude() >= command->getSouthWestLongitude() * 1000 &&
+                    AIS_CHECK(position->getLongitude() >= command->getSouthWestLongitude() * 1000 &&
                            position->getLongitude() <= command->getNorthEastLongitude() * 1000);
                 }
             }

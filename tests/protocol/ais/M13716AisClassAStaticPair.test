@@ -5,6 +5,7 @@ slot pairs in the same 150-slot scheduling window.
 %extraargs: -r 0..1
 
 %includes:
+#include "AisCheck.h"
 #include <set>
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisMac.h"
@@ -37,9 +38,9 @@ class Observer : public inet::aistest::ObservationProbe
         if (signal == registerSignal("candidateSetEvaluated")) {
             if (simTime() == trigger) {
                 const auto& evaluation = *check_and_cast<const AisMac::CandidateSetObservation *>(value);
-                ASSERT(!evaluated && evaluation.purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
-                ASSERT(evaluation.frequency == ais1 && evaluation.span == 2);
-                ASSERT(evaluation.first == 4951 && evaluation.last == 5100);
+                AIS_CHECK(!evaluated && evaluation.purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
+                AIS_CHECK(evaluation.frequency == ais1 && evaluation.span == 2);
+                AIS_CHECK(evaluation.first == 4951 && evaluation.last == 5100);
                 evaluated = true;
                 candidates = evaluation.priorities;
             }
@@ -50,14 +51,14 @@ class Observer : public inet::aistest::ObservationProbe
 
     void verify() const override
     {
-        ASSERT(evaluated);
+        AIS_CHECK(evaluated);
         std::set<int64_t> reserved;
         const auto declarations = select("ship", false, 20, 20);
         for (const auto& event : declarations) {
             if (event.time > trigger || event.frequency != ais1)
                 continue;
             const auto report = dynamicPtrCast<const AisDataLinkManagement>(event.report);
-            ASSERT(report && report->getMmsi() == 1234500);
+            AIS_CHECK(report && report->getMmsi() == 1234500);
             const auto announcedAt = slotAt(event.frameStart);
             for (size_t i = 0; i < report->getReservationsArraySize(); ++i) {
                 const auto& block = report->getReservations(i);
@@ -75,22 +76,22 @@ class Observer : public inet::aistest::ObservationProbe
             int free = 0;
             for (int64_t start = 4951; start <= 5100; ++start) {
                 free += !reserved.count(start);
-                ASSERT(reserved.count(start) || reserved.count(start + 1));
+                AIS_CHECK(reserved.count(start) || reserved.count(start + 1));
             }
-            ASSERT(free > 0 && candidates.empty() && sent.empty() && received.empty());
+            AIS_CHECK(free > 0 && candidates.empty() && sent.empty() && received.empty());
         }
         else {
-            ASSERT(sent.size() == 1 && received.size() == 1);
+            AIS_CHECK(sent.size() == 1 && received.size() == 1);
             const auto slot = slotAt(sent.front().time);
-            ASSERT(sent.front().frequency == ais1 && received.front().frequency == ais1);
-            ASSERT(candidates.count(slot) && !reserved.count(slot) && !reserved.count(slot + 1));
+            AIS_CHECK(sent.front().frequency == ais1 && received.front().frequency == ais1);
+            AIS_CHECK(candidates.count(slot) && !reserved.count(slot) && !reserved.count(slot + 1));
             const auto voyage = dynamicPtrCast<const AisStaticVoyageReport>(received.front().report);
-            ASSERT(voyage && voyage->getChunkLength() == b(424) && std::string(voyage->getDestination()) == "PORT");
+            AIS_CHECK(voyage && voyage->getChunkLength() == b(424) && std::string(voyage->getDestination()) == "PORT");
         }
         const auto positions = select("ship", true, 1, 3);
-        ASSERT(positions.size() == 2 && positions.front().time < trigger && positions.back().time > trigger);
-        ASSERT(positions.front().frequency == ais1 && positions.back().frequency == ais2);
-        ASSERT(std::abs((positions.back().time - positions.front().time).dbl() - 180) < 1);
+        AIS_CHECK(positions.size() == 2 && positions.front().time < trigger && positions.back().time > trigger);
+        AIS_CHECK(positions.front().frequency == ais1 && positions.back().frequency == ais2);
+        AIS_CHECK(std::abs((positions.back().time - positions.front().time).dbl() - 180) < 1);
     }
 };
 

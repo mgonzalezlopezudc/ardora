@@ -5,6 +5,7 @@ Check the next pair stays on its channel when the first Part B cannot transmit.
 %extraargs: -r 0..2
 
 %includes:
+#include "AisCheck.h"
 #include <algorithm>
 
 #include "AisTestSupport.h"
@@ -64,40 +65,40 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto positions = select("ship", true, 18, 18);
-        ASSERT(!positions.empty() && positions.front().time >= SimTime(60));
+        AIS_CHECK(!positions.empty() && positions.front().time >= SimTime(60));
         const auto first = dynamicPtrCast<const AisClassBPositionReport>(positions.front().report);
-        ASSERT(first->getCarrierSense() && first->getItdma() && first->getCommunicationState() == 0x60006);
+        AIS_CHECK(first->getCarrierSense() && first->getItdma() && first->getCommunicationState() == 0x60006);
         const auto reports = select("ship", true, 24, 24);
         const bool blocked = par("blockPartB").boolValue();
         if (!blocked) {
-            ASSERT(positions.size() >= 4);
+            AIS_CHECK(positions.size() >= 4);
             const auto nominal = par("positionInterval").doubleValue();
             const auto average = (positions.back().time - positions.front().time).dbl() / (positions.size() - 1);
-            ASSERT(std::abs(average - nominal) < 3);
+            AIS_CHECK(std::abs(average - nominal) < 3);
         }
-        ASSERT(reports.size() == (blocked ? 3 : 4));
-        ASSERT(dynamicPtrCast<const AisStaticDataReportA>(reports.front().report));
+        AIS_CHECK(reports.size() == (blocked ? 3 : 4));
+        AIS_CHECK(dynamicPtrCast<const AisStaticDataReportA>(reports.front().report));
         if (blocked) {
             auto received = select("ship", false, 20, 20);
             auto injected = std::find_if(received.begin(), received.end(), [](const auto& event) {
                 return event.report->getMmsi() == 250000009;
             });
-            ASSERT(injected != received.end() && injected->frequency == firstStaticFrequency);
-            ASSERT(injected->time > reports[0].time && injected->time < reports[0].time + SimTime(1));
-            ASSERT(reports[1].time > reports[0].time + SimTime(350));
-            ASSERT(reports[1].frequency == reports[0].frequency);
+            AIS_CHECK(injected != received.end() && injected->frequency == firstStaticFrequency);
+            AIS_CHECK(injected->time > reports[0].time && injected->time < reports[0].time + SimTime(1));
+            AIS_CHECK(reports[1].time > reports[0].time + SimTime(350));
+            AIS_CHECK(reports[1].frequency == reports[0].frequency);
         }
         else {
-            ASSERT(dynamicPtrCast<const AisStaticDataReportB>(reports[1].report));
-            ASSERT(reports[0].frequency == reports[1].frequency);
-            ASSERT(reports[1].time - reports[0].time <= SimTime(60));
-            ASSERT(reports[2].frequency != reports[0].frequency);
+            AIS_CHECK(dynamicPtrCast<const AisStaticDataReportB>(reports[1].report));
+            AIS_CHECK(reports[0].frequency == reports[1].frequency);
+            AIS_CHECK(reports[1].time - reports[0].time <= SimTime(60));
+            AIS_CHECK(reports[2].frequency != reports[0].frequency);
         }
         const auto& nextA = reports[reports.size() - 2];
         const auto& nextB = reports.back();
-        ASSERT(dynamicPtrCast<const AisStaticDataReportA>(nextA.report));
-        ASSERT(dynamicPtrCast<const AisStaticDataReportB>(nextB.report));
-        ASSERT(nextA.frequency == nextB.frequency && nextB.time - nextA.time <= SimTime(60));
+        AIS_CHECK(dynamicPtrCast<const AisStaticDataReportA>(nextA.report));
+        AIS_CHECK(dynamicPtrCast<const AisStaticDataReportB>(nextB.report));
+        AIS_CHECK(nextA.frequency == nextB.frequency && nextB.time - nextA.time <= SimTime(60));
         for (const auto& event : reports)
             EV_INFO << "Class B CS static report at " << event.time << " on " << event.frequency << "\n";
     }

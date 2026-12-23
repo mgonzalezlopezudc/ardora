@@ -1,9 +1,13 @@
 %description:
 Exercise production Class A and Class B SO Message 8 ITDMA carriers, default-off control, cancellation and RATDMA allowance.
+Run 22 would apply variant 10's Class A Message 1 and Message 3 size comparison
+to Class B SO, which uses Message 18. Run 10 covers that Class A-only case.
 
 %extraargs: -r 0..21,23
 
 %includes:
+#include "AisCheck.h"
+#include "AisBurstCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "ardora/linklayer/ais/AisMessageSerializer.h"
@@ -20,6 +24,7 @@ using namespace inet::units::values;
 class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Callback
 {
     enum TimerKind { SUBMIT, CANCEL, STATIC_UPDATE, PRELOAD, FOLLOWUP, RETUNE, MAP_PROBE, RESTORE_REPORT_FIELDS };
+    aistest::BinaryBurstCheck burstCheck;
     AisSocket socket;
     cMessage *timer = nullptr;
     cMessage *blockTimer = nullptr;
@@ -85,7 +90,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
         if (simTime() < afterBlocks || simTime() + SimTime(4) > nextPlanning) {
             const auto retry = std::max(simTime() + SimTime(100, SIMTIME_MS),
                 simTime() < afterBlocks ? afterBlocks : lastPositionReport + cadence + SimTime(600, SIMTIME_MS));
-            ASSERT(retry < carrierTime - SimTime::fromRaw(1));
+            AIS_CHECK(retry < carrierTime - SimTime::fromRaw(1));
             timer->setKind(PRELOAD);
             scheduleAt(retry, timer);
             return;
@@ -98,6 +103,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     void initialize() override
     {
         if (sender()) {
+            burstCheck.watch(getParentModule(), 1);
             std::vector<uint8_t> ordinary = {0x04, 0x3b, 0x9a, 0xca, 0x04, 0x00, 0x03,
                 0xc0, 0x14, 0x99, 0x6f, 0x9d, 0xc1, 0x2f, 0x13, 0xe8, 0x32, 0x28, 0x00, 0x08, 0xca};
             auto carrier = ordinary;
@@ -108,8 +114,8 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             Packet carrierPayload("ITDMA fit vector", makeShared<BytesChunk>(carrier));
             const auto ordinaryFrame = encodeAisFrame(decodeAisPayload(ordinaryPayload));
             const auto carrierFrame = encodeAisFrame(decodeAisPayload(carrierPayload));
-            ASSERT(ordinaryFrame->getChunkLength() == b(226) && fitsAisSlots(ordinaryFrame->getChunkLength(), 1, false));
-            ASSERT(carrierFrame->getChunkLength() == b(229) && !fitsAisSlots(carrierFrame->getChunkLength(), 1, false));
+            AIS_CHECK(ordinaryFrame->getChunkLength() == b(226) && fitsAisSlots(ordinaryFrame->getChunkLength(), 1, false));
+            AIS_CHECK(carrierFrame->getChunkLength() == b(229) && !fitsAisSlots(carrierFrame->getChunkLength(), 1, false));
         }
         socket.setCallback(this);
         socket.setOutputGate(gate("socketOut"));
@@ -188,14 +194,16 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
                 break;
             case SUBMIT:
                 if (variant() == 10) {
-                    ASSERT(classA());
+                    AIS_CHECK(classA());
                     auto reporting = check_and_cast<AisReporting *>(getParentModule()->getSubmodule("reporting"));
                     reporting->par("navigationStatus").setIntValue(15);
                     reporting->par("rateOfTurn").setIntValue(-117);
                     const auto proposed = encodeAisFrame(reporting->makeReport(3, 0, (51 << 4) | 2, true, false, false, false));
-                    ASSERT(proposed->getChunkLength() == b(229) && !fitsAisSlots(proposed->getChunkLength(), 1, false));
-                    for (int offset : {0, 2250, 2251, 2252, 2253, 2254, 2255, 2256, 2257, 2258})
-                        ASSERT(fitsAisSlots(encodeAisFrame(reporting->makeReport(1, 0, offset, false, false, false, false))->getChunkLength(), 1, false));
+                    AIS_CHECK(proposed->getChunkLength() == b(229) && !fitsAisSlots(proposed->getChunkLength(), 1, false));
+                    for (int offset : {0, 2250, 2251, 2252, 2253, 2254, 2255, 2256, 2257, 2258}) {
+                        const auto ordinary = encodeAisFrame(reporting->makeReport(1, 0, offset, false, false, false, false));
+                        AIS_CHECK(fitsAisSlots(ordinary->getChunkLength(), 1, false));
+                    }
                     timer->setKind(RESTORE_REPORT_FIELDS);
                     scheduleAt(carrierTime + SimTime::fromRaw(1), timer);
                 }
@@ -244,7 +252,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
 
     void socketBound(AisServiceResult result) override
     {
-        ASSERT(result == AIS_SUCCESS);
+        AIS_CHECK(result == AIS_SUCCESS);
         if (!sender()) {
             receiveBound = true;
             return;
@@ -263,52 +271,52 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
         if (!sender()) {
-            ASSERT(id == mapProbeId);
-            ASSERT(result == AIS_NO_ACCESS || result == AIS_INTERRUPTED);
+            AIS_CHECK(id == mapProbeId);
+            AIS_CHECK(result == AIS_NO_ACCESS || result == AIS_INTERRUPTED);
             return;
         }
         if (id == preloadId) {
             if (result == AIS_INTERRUPTED || result == AIS_NO_ACCESS) {
-                ASSERT(simTime() + SimTime(4) < submittedAt || submittedAt == SIMTIME_ZERO);
-                ASSERT(simTime() + SimTime(100, SIMTIME_MS) < carrierTime - SimTime::fromRaw(1));
+                AIS_CHECK(simTime() + SimTime(4) < submittedAt || submittedAt == SIMTIME_ZERO);
+                AIS_CHECK(simTime() + SimTime(100, SIMTIME_MS) < carrierTime - SimTime::fromRaw(1));
                 timer->setKind(PRELOAD);
                 scheduleAfter(SimTime(100, SIMTIME_MS), timer);
                 return;
             }
-            ASSERT(result == AIS_SUCCESS);
-            ASSERT(slotAt(simTime()) / 2250 == slotAt(carrierTime) / 2250);
+            AIS_CHECK(result == AIS_SUCCESS);
+            AIS_CHECK(slotAt(simTime()) / 2250 == slotAt(carrierTime) / 2250);
             preloadSlots += !classA() && preloadSuccesses + 1 == unsigned(preloadRequestCount()) ? 2 : 1;
             ++preloadSuccesses;
             if (preloadSuccesses < unsigned(preloadRequestCount()))
                 submitPreload();
             else {
-                ASSERT(simTime() < carrierTime - SimTime::fromRaw(1));
+                AIS_CHECK(simTime() < carrierTime - SimTime::fromRaw(1));
                 timer->setKind(SUBMIT);
                 scheduleAt(carrierTime - SimTime::fromRaw(1), timer);
             }
             return;
         }
         if (id == followupId) {
-            ASSERT(result == AIS_SUCCESS);
-            ASSERT(slotAt(simTime()) / 2250 == slotAt(carrierTime) / 2250);
+            AIS_CHECK(result == AIS_SUCCESS);
+            AIS_CHECK(slotAt(simTime()) / 2250 == slotAt(carrierTime) / 2250);
             followupCompleted = true;
             return;
         }
         if (id == reboundId) {
-            ASSERT(result == AIS_SUCCESS);
+            AIS_CHECK(result == AIS_SUCCESS);
             reboundCompleted = true;
             return;
         }
         ++outcomes;
-        ASSERT(id == requestId && outcomes == 1);
+        AIS_CHECK(id == requestId && outcomes == 1);
         EV_INFO << "ITDMA request outcome=" << int(result) << " at=" << simTime() << " carrier=" << carrierTime << "\n";
         if (variant() == 4 || variant() == 7) {
-            ASSERT(result == AIS_INTERRUPTED);
+            AIS_CHECK(result == AIS_INTERRUPTED);
             interrupted = true;
         }
         else {
-            ASSERT(result == AIS_SUCCESS && simTime() == burstTime);
-            ASSERT(simTime() + aisBitTime(8) + aisBitTime(432) <= submittedAt + SimTime(4));
+            AIS_CHECK(result == AIS_SUCCESS && simTime() == burstTime);
+            AIS_CHECK(simTime() + aisBitTime(8) + aisBitTime(432) <= submittedAt + SimTime(4));
             if (variant() == 6) {
                 timer->setKind(FOLLOWUP);
                 scheduleAfter(SimTime(100, SIMTIME_MS), timer);
@@ -320,9 +328,9 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     {
         if (sender() || binary.getMmsi() != 250000001 || binary.getFi() != 1)
             return;
-        ASSERT(binary.getApplicationDataArraySize() == 40);
+        AIS_CHECK(binary.getApplicationDataArraySize() == 40);
         for (size_t i = 0; i < 40; ++i)
-            ASSERT(binary.getApplicationData(i) == 0);
+            AIS_CHECK(binary.getApplicationData(i) == 0);
         ++payloadReceived;
     }
 
@@ -341,8 +349,8 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             if (evaluation->frequency == 161975000 && evaluation->first <= target &&
                 evaluation->last >= target + observedSpan) {
                 for (int i = 0; i < observedSpan; ++i)
-                    ASSERT(bool(evaluation->priorities.count(target + i)) == nextFrameProbe);
-                ASSERT(evaluation->priorities.count(target + observedSpan));
+                    AIS_CHECK(bool(evaluation->priorities.count(target + i)) == nextFrameProbe);
+                AIS_CHECK(evaluation->priorities.count(target + observedSpan));
                 if (nextFrameProbe)
                     frameMapChecked = true;
                 else {
@@ -362,12 +370,12 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
         const auto packet = check_and_cast<const Packet *>(value);
         Packet wire("Serialized AIS report", encodeAisFrame(packet->peekAtFront<AisMessage>()));
         const auto report = decodeAisFrame(wire);
-        ASSERT(report);
+        AIS_CHECK(report);
         if (!sender()) {
             if (variant() != 11)
                 return;
             if (signal == transmitted && source->getParentModule() == getParentModule()) {
-                ASSERT(report->getMessageId() != 8);
+                AIS_CHECK(report->getMessageId() != 8);
                 if (observedBlock >= 0 && !frameMapChecked && !mapProbeActive && !timer->isScheduled()) {
                     timer->setKind(MAP_PROBE);
                     scheduleAfter(aisBitTime(2 * 256), timer);
@@ -417,24 +425,25 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             return;
         if (const auto binary = dynamicPtrCast<const AisBinaryBroadcast>(report)) {
             if (binary->getFi() == 1) {
+                burstCheck.expect(simTime(), 2);
                 ++applicationBursts;
                 burstTime = simTime();
-                ASSERT(variant() != 2 && variant() != 4 && variant() != 7);
+                AIS_CHECK(variant() != 2 && variant() != 4 && variant() != 7);
                 if (variant() != 1 && variant() != 3 && variant() != 9 && variant() != 10)
-                    ASSERT(carrierObserved && simTime() == announcedTime && frequency == announcedFrequency);
+                    AIS_CHECK(carrierObserved && simTime() == announcedTime && frequency == announcedFrequency);
                 if (variant() == 8) {
                     const auto conflict = classA() ? 12910 : 16138;
-                    ASSERT(slotAt(simTime()) > conflict || slotAt(simTime()) + 2 <= conflict);
+                    AIS_CHECK(slotAt(simTime()) > conflict || slotAt(simTime()) + 2 <= conflict);
                 }
             }
             else if (binary->getFi() == 4) {
                 const auto ownStart = slotAt(simTime());
                 const auto reservedStart = slotAt(announcedTime);
                 const auto guard = frequency == announcedFrequency ? 0 : 1;
-                ASSERT(ownStart + 2 <= reservedStart - guard || ownStart >= reservedStart + announcedSpan + guard);
+                AIS_CHECK(ownStart + 2 <= reservedStart - guard || ownStart >= reservedStart + announcedSpan + guard);
             }
             else if (binary->getFi() == 3)
-                ASSERT(frequency == announcedFrequency);
+                AIS_CHECK(frequency == announcedFrequency);
             return;
         }
         uint32_t state;
@@ -460,7 +469,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
         // Message 20 entry reserves at most five slots. This prevents random
         // forward drift from continually abandoning the same-frame own lease.
         if (simTime() >= SimTime(120)) {
-            ASSERT(blocks.empty() && !blockTimer->isScheduled());
+            AIS_CHECK(blocks.empty() && !blockTimer->isScheduled());
             const bool classA = getParentModule()->par("profile").stdstringValue() == "classA";
             const auto cadence = classA ? 375 : 1125;
             const auto window = classA ? 37 : 112;
@@ -494,28 +503,28 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             }
         }
         if (carrierSelected && simTime() == carrierTime) {
-            ASSERT(requestId != 0);
-            ASSERT(variant() != 9);
+            AIS_CHECK(requestId != 0);
+            AIS_CHECK(variant() != 9);
             if (variant() == 1 || variant() == 3 || variant() == 10) {
-                ASSERT(!itdma);
+                AIS_CHECK(!itdma);
                 return;
             }
-            ASSERT(itdma && frequency == desiredFrequency);
+            AIS_CHECK(itdma && frequency == desiredFrequency);
             const auto increment = (state >> 4) & 0x1FFF;
             const auto spanCode = (state >> 1) & 7;
-            ASSERT(increment > 0 && spanCode == 1 && (state & 1) == 0);
+            AIS_CHECK(increment > 0 && spanCode == 1 && (state & 1) == 0);
             carrierObserved = true;
             announcedFrequency = frequency;
             announcedSpan = spanCode + 1;
             announcedTime = aisBitTime((slotAt(carrierTime) + increment) * 256);
-            ASSERT(announcedTime + aisBitTime(8) + aisBitTime(432) <= submittedAt + SimTime(4));
+            AIS_CHECK(announcedTime + aisBitTime(8) + aisBitTime(432) <= submittedAt + SimTime(4));
             EV_INFO << "ITDMA allocation start=" << announcedTime << " span=" << announcedSpan << " frequency=" << frequency << "\n";
             if (variant() == 2 || variant() == 4) {
                 timer->setKind(variant() == 2 ? CANCEL : STATIC_UPDATE);
                 scheduleAfter(SimTime::fromRaw(1), timer);
             }
             else if (variant() == 7) {
-                ASSERT(increment > 1);
+                AIS_CHECK(increment > 1);
                 timer->setKind(RETUNE);
                 scheduleAt(aisBitTime((slotAt(carrierTime) + 1) * 256), timer);
             }
@@ -525,26 +534,27 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     void finish() override
     {
         if (!sender()) {
-            ASSERT(payloadReceived == unsigned(variant() == 2 || variant() == 4 || variant() == 7 ? 0 : 1));
+            AIS_CHECK(payloadReceived == unsigned(variant() == 2 || variant() == 4 || variant() == 7 ? 0 : 1));
             if (variant() == 11)
-                ASSERT(mapChecked && frameMapChecked);
+                AIS_CHECK(mapChecked && frameMapChecked);
             return;
         }
-        ASSERT(carrierSelected && requestId != 0);
-        ASSERT(preloadSuccesses == unsigned(preloadRequestCount()) && preloadSlots == unsigned(preloadCount()));
+        burstCheck.verify();
+        AIS_CHECK(carrierSelected && requestId != 0);
+        AIS_CHECK(preloadSuccesses == unsigned(preloadRequestCount()) && preloadSlots == unsigned(preloadCount()));
         if (variant() == 2)
-            ASSERT(carrierObserved && carrierReceived && closed && reboundCompleted && outcomes == 0 && applicationBursts == 0);
+            AIS_CHECK(carrierObserved && carrierReceived && closed && reboundCompleted && outcomes == 0 && applicationBursts == 0);
         else if (variant() == 4 || variant() == 7)
-            ASSERT(carrierObserved && carrierReceived && interrupted && applicationBursts == 0);
+            AIS_CHECK(carrierObserved && carrierReceived && interrupted && applicationBursts == 0);
         else {
-            ASSERT(outcomes == 1 && applicationBursts == 1);
-            ASSERT(carrierObserved == (variant() != 1 && variant() != 3 && variant() != 9 && variant() != 10));
+            AIS_CHECK(outcomes == 1 && applicationBursts == 1);
+            AIS_CHECK(carrierObserved == (variant() != 1 && variant() != 3 && variant() != 9 && variant() != 10));
             if (carrierObserved)
-                ASSERT(carrierReceived);
+                AIS_CHECK(carrierReceived);
         }
-        ASSERT(followupCompleted == (variant() == 6));
-        ASSERT(retuneReceived == (variant() == 7));
-        ASSERT(conflictReceived == (variant() == 8 || variant() == 9));
+        AIS_CHECK(followupCompleted == (variant() == 6));
+        AIS_CHECK(retuneReceived == (variant() == 7));
+        AIS_CHECK(conflictReceived == (variant() == 8 || variant() == 9));
         EV_INFO << "Message 8 ITDMA access verified\n";
     }
 
@@ -646,3 +656,6 @@ cmdenv-log-finalization = true
 
 %contains: stdout
 Message 8 ITDMA access verified
+
+%contains: stdout
+Run statistics: total 23, successful 23

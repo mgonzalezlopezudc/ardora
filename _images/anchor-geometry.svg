@@ -8,12 +8,8 @@
   <path d="M66 261H87" stroke="#a24416" stroke-width="4"/>
   <circle cx="66" cy="261" r="6" fill="#fff" stroke="#176091" stroke-width="3"/>
   <circle cx="87" cy="261" r="6" fill="#00685e"/>
-  <g fill="#103550">
-    <rect x="59" y="44" width="14" height="14" rx="2"/>
-    <rect x="269" y="254" width="14" height="14" rx="2"/>
-  </g>
-  <text x="88" y="57" font-weight="bold">North anchor</text>
-  <text x="276" y="237" text-anchor="middle" font-weight="bold">East anchor</text>
+  <text x="97" y="57" font-weight="bold">North anchor</text>
+  <text x="276" y="229" text-anchor="middle" font-weight="bold">East anchor</text>
   <text transform="translate(51 158) rotate(-90)" text-anchor="middle" fill="#176091">100 m</text>
   <text x="92" y="160" fill="#00685e">100.5 m</text>
   <text x="172" y="248" fill="#00685e" text-anchor="middle">90 m</text>
@@ -36,4 +32,11 @@
   <text x="430" y="267">Predicted position</text>
   <circle cx="410" cy="292" r="6" fill="#00685e"/>
   <text x="430" y="298">If displaced 10 m east</text>
+  <use href="#ardora-anchor" x="41" y="26" width="50" height="50"/>
+  <use href="#ardora-anchor" x="251" y="236" width="50" height="50"/>
+  <use href="#ardora-auv" x="20.5" y="241.5" width="39" height="39"/>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-anchor" viewBox="0 0 48 48"><defs><linearGradient id="mi-anch-metal" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="40" y2="42"><stop offset="0%" stop-color="#dbe7f0" /><stop offset="50%" stop-color="#7c96ad" /><stop offset="100%" stop-color="#334e68" /></linearGradient></defs><g id="icon-anchor"><circle cx="24" cy="11.5" r="4.2" fill="none" stroke="#22d3ee" stroke-width="2.4" /><line x1="15" y1="18.5" x2="33" y2="18.5" stroke="url(#mi-anch-metal)" stroke-width="3.2" stroke-linecap="round" /><line x1="24" y1="15.5" x2="24" y2="39" stroke="url(#mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M10.5 29 Q11.5 40 24 40 Q36.5 40 37.5 29" fill="none" stroke="url(#mi-anch-metal)" stroke-width="3.6" stroke-linecap="round" /><path d="M8 31.5 L10.5 27 L14.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M40 31.5 L37.5 27 L33.5 30.5" fill="none" stroke="#1e3a56" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-auv" viewBox="0 0 48 48"><defs><linearGradient id="mi-auv-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd046" /><stop offset="45%" stop-color="#f5941d" /><stop offset="100%" stop-color="#b85706" /></linearGradient><linearGradient id="mi-auv-nose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9" /><stop offset="100%" stop-color="#0e7490" /></linearGradient></defs><g id="icon-auv"><path d="M5 17 L12 20 V28 L5 31 Z" fill="#1e3a56" stroke="#0c1d2e" stroke-width="1.1" stroke-linejoin="round" /><rect x="3.5" y="20.5" width="3.5" height="7" rx="1.2" fill="#3b5b7a" stroke="#0c1d2e" stroke-width="1" /><path d="M10 18.5 H35 Q43 18.5 44.5 24 Q43 29.5 35 29.5 H10 Q8 29.5 8 24 Q8 18.5 10 18.5 Z" fill="url(#mi-auv-body)" stroke="#6e3204" stroke-width="1.3" /><path d="M12 20.8 H34" stroke="#fff3c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85" /><path d="M36 18.8 Q42.5 19.3 44.2 24 Q42.5 28.7 36 29.2 Z" fill="url(#mi-auv-nose)" /><line x1="17" y1="18.8" x2="17" y2="29.2" stroke="#1e3a56" stroke-width="1.8" /><line x1="35.5" y1="18.8" x2="35.5" y2="29.2" stroke="#1e3a56" stroke-width="1.6" /><path d="M23 18.5 L25 13 H27 L26 18.5 Z" fill="#1e3a56" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

@@ -5,11 +5,6 @@
     <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#176091"/></marker>
     <marker id="drift" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#a24416"/></marker>
     <marker id="track" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#00685e"/></marker>
-    <g id="ship">
-      <path d="M0 -22Q11 -10 10 5L9 18H-9L-10 5Q-11 -10 0 -22Z" fill="#fff" stroke="#103550" stroke-width="2"/>
-      <rect x="-6" y="-6" width="12" height="16" rx="3" fill="#176091"/>
-      <path d="M-5 -2H5" stroke="white" stroke-width="2"/>
-    </g>
     <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse" x="30" y="12"><path d="M0 54V0H54" fill="none" stroke="#bad9e4" stroke-width="1.5"/></pattern>
   </defs>
   <rect width="720" height="336" rx="14" fill="#f3f8fb"/>
@@ -24,10 +19,14 @@
   <text x="125" y="154" fill="#176091" text-anchor="end">120 m</text>
   <text x="125" y="174" fill="#176091" text-anchor="end">north</text>
   <text x="243" y="187" fill="#00685e" font-weight="bold" transform="rotate(-53.13 243 187)">150 m</text>
-  <use href="#ship" x="138" y="282"/><use href="#ship" x="300" y="66"/>
+  <use href="#ardora-ferry" x="114" y="258" width="48" height="48" transform="rotate(-90 138 282)"/>
+  <use href="#ardora-ferry" x="276" y="42" width="48" height="48" transform="rotate(-90 300 66)"/>
   <text x="113" y="289" text-anchor="end">0 s</text><text x="320" y="72">30 s</text>
   <text x="417" y="56" font-size="21" font-weight="bold">One ferry, two views</text>
   <g fill="#176091"><text x="417" y="106" font-weight="bold">Through the water</text><text x="417" y="131">4 m/s due north</text></g>
   <g fill="#a24416"><text x="417" y="181" font-weight="bold">Tidal current</text><text x="417" y="206">3 m/s due east</text></g>
   <g fill="#00685e"><text x="417" y="256" font-weight="bold">From the quay</text><text x="417" y="281">5 m/s on a course of 037°</text></g>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-ferry" viewBox="0 0 48 48"><defs><linearGradient id="mi-fe-hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#14968c" /><stop offset="100%" stop-color="#0a4f49" /></linearGradient><linearGradient id="mi-fe-deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dae8" /></linearGradient></defs><g id="icon-ferry"><path d="M2.5 15.5 Q2.5 13 5 13 H38 Q44 13 46 24 Q44 35 38 35 H5 Q2.5 35 2.5 32.5 Z" fill="url(#mi-fe-hull)" stroke="#06312e" stroke-width="1.4" stroke-linejoin="round" /><rect x="5" y="15.5" width="33" height="17" rx="3" fill="url(#mi-fe-deck)" stroke="#334e68" stroke-width="1" /><rect x="7" y="17.5" width="29" height="5.2" rx="1.4" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="7" y="25.3" width="29" height="5.2" rx="1.4" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><path d="M10 17.5 V22.7 M16 17.5 V22.7 M22 17.5 V22.7 M28 17.5 V22.7 M10 25.3 V30.5 M16 25.3 V30.5 M22 25.3 V30.5 M28 25.3 V30.5" stroke="#e0f2fe" stroke-width="1" opacity="0.8" /><rect x="31" y="22.8" width="5.5" height="2.4" rx="0.8" fill="#f97316" stroke="#7c2d12" stroke-width="0.7" /><path d="M38 20 L42.5 24 L38 28 Z" fill="#fde047" stroke="#854d0e" stroke-width="1" stroke-linejoin="round" /><rect x="38.5" y="22.6" width="2.2" height="2.8" rx="0.5" fill="#1e3a56" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

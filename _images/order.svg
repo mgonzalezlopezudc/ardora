@@ -68,7 +68,7 @@
 <text x="573.37" y="327" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">90 s</text>
 <path d="M713.85 85 L713.85 303" stroke="#c6dce4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
 <text x="713.85" y="327" text-anchor="middle" fill="#435f71" font-size="12" font-weight="400">100 s</text>
-<text x="26" y="118" text-anchor="start" fill="#b34619" font-size="12" font-weight="700">0   /   SAT</text>
+<text x="72" y="118" text-anchor="start" fill="#b34619" font-size="12" font-weight="700">0   /   SAT</text>
 <path d="M194.05 112 L663.57 112" stroke="#b34619" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M663.57 112 L730.6 112" stroke="#435f71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 <circle cx="663.57" cy="112" r="8" fill="#b34619" stroke="white" stroke-width="2" />
@@ -77,20 +77,31 @@
 <text x="730.6" y="143" text-anchor="middle" fill="#12334c" font-size="12" font-weight="400">101.192 s</text>
 <text x="208.1" y="97" text-anchor="start" fill="#12334c" font-size="12" font-weight="700">SAT request at 64 s</text>
 <path d="M194.05 102 L194.05 122" stroke="#12334c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-<text x="26" y="173" text-anchor="start" fill="#00756f" font-size="12" font-weight="700">1   /   TER</text>
+<text x="72" y="173" text-anchor="start" fill="#00756f" font-size="12" font-weight="700">1   /   TER</text>
 <path d="M236.2 167 L236.93 167" stroke="#00756f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <circle cx="236.93" cy="167" r="8" fill="#00756f" stroke="white" stroke-width="2" />
 <text x="252.93" y="154" text-anchor="start" fill="#00756f" font-size="12" font-weight="700">66.053 s</text>
 <path d="M236.2 157 L236.2 177" stroke="#12334c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-<text x="26" y="228" text-anchor="start" fill="#00756f" font-size="12" font-weight="700">2   /   TER</text>
+<text x="72" y="228" text-anchor="start" fill="#00756f" font-size="12" font-weight="700">2   /   TER</text>
 <path d="M278.34 222 L280.02 222" stroke="#00756f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <circle cx="280.02" cy="222" r="8" fill="#00756f" stroke="white" stroke-width="2" />
 <text x="296.02" y="209" text-anchor="start" fill="#00756f" font-size="12" font-weight="700">69.119 s</text>
 <path d="M278.34 212 L278.34 232" stroke="#12334c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-<text x="26" y="283" text-anchor="start" fill="#00756f" font-size="12" font-weight="700">3   /   TER</text>
+<text x="72" y="283" text-anchor="start" fill="#00756f" font-size="12" font-weight="700">3   /   TER</text>
 <path d="M320.49 277 L349.7 277" stroke="#00756f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <circle cx="349.7" cy="277" r="8" fill="#00756f" stroke="white" stroke-width="2" />
 <text x="365.7" y="264" text-anchor="start" fill="#00756f" font-size="12" font-weight="700">74.079 s</text>
 <path d="M320.49 267 L320.49 287" stroke="#12334c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 <text x="26" y="74" text-anchor="start" fill="#435f71" font-size="12" font-weight="400">ID / bearer</text>
+  <use href="#ardora-satellite" x="21" y="93" width="40" height="40"/>
+  <use href="#ardora-coaststation" x="21" y="148" width="40" height="40"/>
+  <use href="#ardora-coaststation" x="21" y="203" width="40" height="40"/>
+  <use href="#ardora-coaststation" x="21" y="258" width="40" height="40"/>
+  <text x="728" y="79" text-anchor="end" fill="#435f71" font-size="12">Shore</text>
+  <use href="#ardora-shore" x="733" y="56" width="38" height="38"/>
+<defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-coaststation" viewBox="0 0 48 48"><defs><linearGradient id="mi-cs-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="55%" stop-color="#64748b" /><stop offset="100%" stop-color="#334155" /></linearGradient></defs><g id="icon-coaststation"><path d="M13 8 Q7 14 13 20 M35 8 Q41 14 35 20" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.75" /><path d="M16.5 11 Q12.5 14 16.5 17 M31.5 11 Q35.5 14 31.5 17" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" /><path d="M15 41 L22.2 14 H25.8 L33 41" fill="none" stroke="url(#mi-cs-tower)" stroke-width="2.6" stroke-linejoin="round" /><path d="M17.2 33 H30.8 M19.2 25 H28.8 M17.2 33 L28.8 25 M30.8 33 L19.2 25" stroke="#475569" stroke-width="1.4" /><rect x="27" y="33" width="12" height="8.5" rx="1.5" fill="#e2edf5" stroke="#334e68" stroke-width="1.1" /><rect x="29.5" y="35.5" width="3.5" height="3" rx="0.5" fill="#1e40af" /><circle cx="24" cy="12" r="3.4" fill="#f59e0b" stroke="#92400e" stroke-width="1" /><circle cx="23" cy="11" r="1.1" fill="#fef3c7" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-satellite" viewBox="0 0 48 48"><defs><linearGradient id="mi-sat-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6" /><stop offset="100%" stop-color="#1e3a8a" /></linearGradient><linearGradient id="mi-sat-bus" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient></defs><g id="icon-satellite"><g transform="rotate(-18 24 24)"><rect x="3" y="16" width="13.5" height="12" rx="1.6" fill="url(#mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="7.5" y1="16" x2="7.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="12" y1="16" x2="12" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="3" y1="22" x2="16.5" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="31.5" y="16" width="13.5" height="12" rx="1.6" fill="url(#mi-sat-wing)" stroke="#0f172a" stroke-width="1.1" /><line x1="36" y1="16" x2="36" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="40.5" y1="16" x2="40.5" y2="28" stroke="#93c5fd" stroke-width="0.8" /><line x1="31.5" y1="22" x2="45" y2="22" stroke="#93c5fd" stroke-width="0.8" /><rect x="18" y="14.5" width="12" height="15" rx="2.2" fill="url(#mi-sat-bus)" stroke="#78350f" stroke-width="1.2" /><rect x="20.5" y="17" width="7" height="4.5" rx="0.8" fill="#fef3c7" opacity="0.65" /><path d="M19 32.5 Q24 37.5 29 32.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.2" /><line x1="24" y1="29.5" x2="24" y2="35" stroke="#334155" stroke-width="1.3" /></g></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-shore" viewBox="0 0 48 48"><defs><linearGradient id="mi-shore-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#c9dce9" /></linearGradient><linearGradient id="mi-shore-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b6e94" /><stop offset="100%" stop-color="#1e4261" /></linearGradient></defs><g id="icon-shore"><rect x="7" y="19" width="34" height="21" rx="2.5" fill="url(#mi-shore-wall)" stroke="#243b53" stroke-width="1.3" /><path d="M5.5 20 L24 12 L42.5 20 Z" fill="url(#mi-shore-roof)" stroke="#102a43" stroke-width="1.2" stroke-linejoin="round" /><rect x="11" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20" y="23" width="8" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="31" y="23" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#1e3a56" stroke-width="0.8" /><rect x="20.5" y="31" width="7" height="9" rx="1" fill="#1e40af" stroke="#102a43" stroke-width="0.9" /><line x1="33" y1="7" x2="33" y2="15" stroke="#334e68" stroke-width="1.8" stroke-linecap="round" /><circle cx="33" cy="6.5" r="1.8" fill="#f59e0b" /><path d="M13 13 A4.5 4.5 0 0 1 19 10" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" /></g></symbol>
+</defs><!-- end ardora-icons -->
 </svg>

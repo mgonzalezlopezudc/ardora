@@ -612,6 +612,8 @@ reach the buoy <strong>first</strong>.</p>
   #arrival-times input { display: block; width: 100%; margin: .55rem 0; accent-color: var(--color-brand-content); }
   #arrival-times output { font-weight: bold; white-space: nowrap; font-variant-numeric: tabular-nums; }
   #arrival-times .bars { display: grid; grid-template-columns: auto 1fr; gap: .4rem .8rem; align-items: center; margin: .7rem 0; }
+  #arrival-times .station { display: flex; align-items: center; gap: .35rem; }
+  #arrival-times .station svg { width: 1.8rem; height: 1.8rem; }
   #arrival-times .track { height: 1.45rem; background: repeating-linear-gradient(to right,#89a6bf88 0 1px,transparent 1px 16.666667%); border-right: 1px solid #89a6bf88; }
   #arrival-times .track span { display: block; height: 100%; border-radius: .16rem; position: relative; }
   #arrival-times .a { background: #2276a6; }
@@ -623,8 +625,18 @@ reach the buoy <strong>first</strong>.</p>
   #arrival-times .axis span:last-child { transform: translateX(-100%); }
   #arrival-times button { padding: .3rem .7rem; font: inherit; color: inherit; background: transparent; border: 1px solid #8199ac; border-radius: .35rem; cursor: pointer; margin-top: .6rem; }
   #arrival-times button:hover { color: var(--color-brand-content); }
+  @media (max-width: 375px) {
+    #arrival-times .bars { font-size: .82rem; column-gap: .4rem; }
+    #arrival-times .station svg { width: 1.5rem; height: 1.5rem; }
+    #arrival-times .axis { font-size: .75rem; }
+  }
 </style>
 <form id="arrival-times" aria-label="Two senders and one buoy" hidden>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs id="ardora-icons">
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-buoy" viewBox="0 0 48 48"><defs><linearGradient id="mi-buoy-float" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe066" /><stop offset="50%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#b45309" /></linearGradient><linearGradient id="mi-buoy-mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#cbd5e1" /><stop offset="100%" stop-color="#64748b" /></linearGradient></defs><g id="icon-buoy"><ellipse cx="24" cy="34" rx="14.5" ry="7.5" fill="url(#mi-buoy-float)" stroke="#78350f" stroke-width="1.3" /><ellipse cx="24" cy="32.2" rx="13.2" ry="5.5" fill="#fbbf24" stroke="#b45309" stroke-width="0.9" /><ellipse cx="21" cy="31" rx="5" ry="2" fill="#fef3c7" opacity="0.7" /><path d="M17.5 31 L22 12 H26 L30.5 31" fill="none" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" /><path d="M19 25 H29 M20.5 19 H27.5 M19 25 L27.5 19 M29 25 L20.5 19" stroke="#64748b" stroke-width="1.1" /><polygon points="15,22 22,19 23.5,24 16.5,27" fill="#1d4ed8" stroke="#0f172a" stroke-width="0.9" /><rect x="21.5" y="7.5" width="5" height="4.5" rx="1.5" fill="#fb923c" stroke="#9a3412" stroke-width="0.9" /><circle cx="24" cy="9.5" r="1.6" fill="#fef08a" /><line x1="24" y1="3.5" x2="24" y2="7.5" stroke="#334155" stroke-width="1.3" stroke-linecap="round" /></g></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="ardora-sensor" viewBox="0 0 48 48"><defs><linearGradient id="mi-sens-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e2edf5" /><stop offset="50%" stop-color="#9fb8cc" /><stop offset="100%" stop-color="#53728c" /></linearGradient><radialGradient id="mi-sens-dome" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#a5f3fc" /><stop offset="55%" stop-color="#14b8a6" /><stop offset="100%" stop-color="#0f5c5c" /></radialGradient></defs><g id="icon-sensor"><path d="M13 13 A14 14 0 0 1 35 13" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" opacity="0.85" /><path d="M17 16 A10 10 0 0 1 31 16" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-linecap="round" /><path d="M16 33 L9 42 H14 L19 35 M32 33 L39 42 H34 L29 35 M24 35 V43" stroke="#334e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /><ellipse cx="24" cy="34.5" rx="10" ry="3" fill="#476680" stroke="#1e3448" stroke-width="1.1" /><rect x="17" y="19" width="14" height="15" rx="2.5" fill="url(#mi-sens-body)" stroke="#243b53" stroke-width="1.2" /><line x1="17.5" y1="24" x2="30.5" y2="24" stroke="#334e68" stroke-width="1.1" /><line x1="17.5" y1="29" x2="30.5" y2="29" stroke="#334e68" stroke-width="1.1" /><path d="M17.5 19 A6.5 6.5 0 0 1 30.5 19 Z" fill="url(#mi-sens-dome)" stroke="#0f4c5c" stroke-width="1.1" /></g></symbol>
+</defs><!-- end ardora-icons -->
+</svg>
   <div class="inputs">
     <div><label for="at-x">Buoy distance from A</label> &nbsp;<output id="at-pos" for="at-x"></output>
       <input id="at-x" type="range" min="15" max="285" step="15" value="150">
@@ -634,10 +646,10 @@ reach the buoy <strong>first</strong>.</p>
     </div>
   </div>
   <div class="bars" aria-hidden="true">
-    <span>A sends</span><div class="track"><span class="a"></span></div>
-    <span>B sends</span><div class="track"><span class="b"></span></div>
-    <span>A arrives</span><div class="track"><span class="a"></span></div>
-    <span>B arrives</span><div class="track"><span class="b"></span></div>
+    <span class="station"><svg viewBox="0 0 48 48"><use href="#ardora-sensor"/></svg>A sends</span><div class="track"><span class="a"></span></div>
+    <span class="station"><svg viewBox="0 0 48 48"><use href="#ardora-sensor"/></svg>B sends</span><div class="track"><span class="b"></span></div>
+    <span class="station"><svg viewBox="0 0 48 48"><use href="#ardora-buoy"/></svg>Buoy hears A</span><div class="track"><span class="a"></span></div>
+    <span class="station"><svg viewBox="0 0 48 48"><use href="#ardora-buoy"/></svg>Buoy hears B</span><div class="track"><span class="b"></span></div>
     <span>Overlap</span><div class="track"><span class="overlap"></span></div>
     <span>Time (ms)</span><div class="axis"><span>0</span><span>400</span><span>800</span><span>1200</span></div>
   </div>
@@ -665,7 +677,7 @@ reach the buoy <strong>first</strong>.</p>
     distance.setAttribute("aria-valuetext", pos.value);
     offset.setAttribute("aria-valuetext", delay.value);
     panel.querySelector("#at-readout").textContent =
-      "A arrives at " + a + "–" + (a + duration) + " ms. B arrives at " + b + "–" +
+      "The buoy hears A at " + a + "–" + (a + duration) + " ms and B at " + b + "–" +
       (b + duration) + " ms. " + (common ? "They overlap for " + common + " ms." :
       Math.abs(a - b) === duration ? "The frames just touch." :
       "The gap is " + (Math.abs(a - b) - duration) + " ms.");

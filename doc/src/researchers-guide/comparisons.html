@@ -561,6 +561,10 @@ example, would a gain of ten percentage points in the fraction of
 datagrams received justify the cost of listening? Ten points is an
 illustrative decision threshold. A power-constrained mission also needs
 a measurement of listening energy.</p>
+<p><strong>How this guide is organized.</strong> Start by pairing ALOHA and CSMA on identical
+per-seed traffic schedules, then read the five-seed confidence interval without
+falling into packet-level pseudoreplication, and finally size a larger
+sequential campaign before running it.</p>
 <section id="match-the-workload">
 <h2>Match the workload<a class="headerlink" href="#match-the-workload" title="Link to this heading">¶</a></h2>
 <p>The <code class="docutils literal notranslate"><span class="pre">SensorFleet</span></code> network in <code class="docutils literal notranslate"><span class="pre">tests/maritime</span></code> uses four stationary
@@ -568,6 +572,15 @@ sensors in this example. Each starts at a random time between 1 and 5 s
 and sends ten 48-byte datagrams at 5 s intervals. All are offered to
 one buoy over a 60 s simulation. ALOHA allows immediate access, while
 carrier sense multiple access (CSMA) checks the channel first.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../../_images/sensor-fleet-scenario.svg"><img alt="Left panel shows four stationary seabed sensors sending 10 datagrams each to one surface buoy. Right panel shows matched seed pairing between ALOHA and CSMA yielding one paired difference per seed." src="../../../_images/sensor-fleet-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Scenario and paired-seed design for <code class="docutils literal notranslate"><span class="pre">SensorFleet</span></code>. Running both protocols
+against the exact same per-seed transmission schedule isolates the MAC
+effect while keeping each simulation run as one independent observation.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">work</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
 python3<span class="w"> </span>tests/maritime/maritime.py<span class="w"> </span>benchmark<span class="w"> </span>--sizes<span class="w"> </span><span class="m">4</span><span class="w"> </span>--pairs<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--output<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/pairs"</span>
@@ -581,12 +594,12 @@ at the same times in both runs. It alternates which protocol runs first.</p>
 40 with CSMA and 20 with ALOHA. Divide each count by 40 and subtract
 the ALOHA fraction from the CSMA fraction. The gain for this pair is
 1.00 − 0.50 = 0.50, or <strong>50 percentage points</strong>.</p>
-<figure class="align-default" id="id1">
+<figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../../_images/paired.svg"><img alt="CSMA gains 50 percentage points for seeds 0, 3 and 4 and zero for seeds 1 and 2. The mean is 30 points and the interval extends from minus 4 to 64 points." src="../../../_images/paired.svg" style="width: 882px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Each marker on the left represents one pair of simulations. The
-interval on the right summarizes five independent seed differences.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+interval on the right summarizes five independent seed differences.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -623,6 +636,8 @@ looks and both groups. Check <code class="docutils literal notranslate"><span cl
 The cap can be reached before the target. For a fixed-size interval,
 avoid repeatedly testing whether the result has crossed a decision
 threshold.</p>
+<p>Next, verify that the physical-layer equations and stochastic receivers match
+independent references in <a class="reference internal" href="validation.html"><span class="doc">Qualify a receiver model</span></a>.</p>
 </section>
 </section>
 

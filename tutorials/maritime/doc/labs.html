@@ -568,6 +568,16 @@ prediction held and where it fell short.</p>
 verifiable <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code> checkpoints.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../../../_images/labs-scenarios.svg"><img alt="Three-panel scenario overview for Lab 1 (acoustic and optical link budgets), Lab 2 (three contending seabed sources and a four-anchor moving AUV), and Lab 3 (BPv7 buoy storage and two-satellite LEO pass handover)." src="../../../_images/labs-scenarios.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Physical topologies and workspaces exercised across the three labs. Each lab
+follows the same 60-minute structure: 10 minutes of analytical prediction in
+the Physics Explorer, 35 minutes of controlled <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code> runs, and
+15 minutes of quantitative grading checks.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p>Follow <a class="reference internal" href="../../../install.html"><span class="doc">Build and run on Linux</span></a> for a release build. Start each lab in a fresh
 Bash shell at the ARDORA root with OMNeT++, INET and ARDORA loaded.
 Each lab prints the path to a new results directory.
@@ -576,15 +586,15 @@ four decimal places in seconds and energy to two decimal places in joules.</p>
 <nav class="contents local" id="labs-on-this-page">
 <p class="topic-title">Labs on this page</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="#lab-1-underwater-acoustic-optical-link-budgets-60-min" id="id2">Lab 1: Underwater Acoustic &amp; Optical Link Budgets (60 min)</a></p></li>
-<li><p><a class="reference internal" href="#lab-2-contention-macs-mobile-3d-localization-60-min" id="id3">Lab 2: Contention MACs &amp; Mobile 3D Localization (60 min)</a></p></li>
-<li><p><a class="reference internal" href="#lab-3-dtn-storage-multi-satellite-leo-handover-60-min" id="id4">Lab 3: DTN Storage &amp; Multi-Satellite LEO Handover (60 min)</a></p></li>
-<li><p><a class="reference internal" href="#related-guides" id="id5">Related Guides</a></p></li>
+<li><p><a class="reference internal" href="#lab-1-underwater-acoustic-optical-link-budgets-60-min" id="id3">Lab 1: Underwater Acoustic &amp; Optical Link Budgets (60 min)</a></p></li>
+<li><p><a class="reference internal" href="#lab-2-contention-macs-mobile-3d-localization-60-min" id="id4">Lab 2: Contention MACs &amp; Mobile 3D Localization (60 min)</a></p></li>
+<li><p><a class="reference internal" href="#lab-3-dtn-storage-multi-satellite-leo-handover-60-min" id="id5">Lab 3: DTN Storage &amp; Multi-Satellite LEO Handover (60 min)</a></p></li>
+<li><p><a class="reference internal" href="#related-guides" id="id6">Related Guides</a></p></li>
 </ul>
 </nav>
 <p>—</p>
 <section id="lab-1-underwater-acoustic-optical-link-budgets-60-min">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">Lab 1: Underwater Acoustic &amp; Optical Link Budgets (60 min)</a><a class="headerlink" href="#lab-1-underwater-acoustic-optical-link-budgets-60-min" title="Link to this heading">¶</a></h2>
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Lab 1: Underwater Acoustic &amp; Optical Link Budgets (60 min)</a><a class="headerlink" href="#lab-1-underwater-acoustic-optical-link-budgets-60-min" title="Link to this heading">¶</a></h2>
 <p><strong>Learning Objectives</strong></p>
 <ul class="simple">
 <li><p>Decompose underwater end-to-end delay into propagation (d / 1500 m/s),
@@ -644,7 +654,7 @@ with zero receptions has no mean delivery delay.</p></li>
 <p>—</p>
 </section>
 <section id="lab-2-contention-macs-mobile-3d-localization-60-min">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">Lab 2: Contention MACs &amp; Mobile 3D Localization (60 min)</a><a class="headerlink" href="#lab-2-contention-macs-mobile-3d-localization-60-min" title="Link to this heading">¶</a></h2>
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Lab 2: Contention MACs &amp; Mobile 3D Localization (60 min)</a><a class="headerlink" href="#lab-2-contention-macs-mobile-3d-localization-60-min" title="Link to this heading">¶</a></h2>
 <p><strong>Learning Objectives</strong></p>
 <ul class="simple">
 <li><p>Diagnose why simultaneous underwater broadcasts collapse under unscheduled
@@ -697,7 +707,7 @@ estimate count and the buoy’s unique delivery count match for
 <p>—</p>
 </section>
 <section id="lab-3-dtn-storage-multi-satellite-leo-handover-60-min">
-<span id="lab-3-dtn-custody-multi-satellite-leo-handover-60-min"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Lab 3: DTN Storage &amp; Multi-Satellite LEO Handover (60 min)</a><a class="headerlink" href="#lab-3-dtn-storage-multi-satellite-leo-handover-60-min" title="Link to this heading">¶</a></h2>
+<span id="lab-3-dtn-custody-multi-satellite-leo-handover-60-min"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">Lab 3: DTN Storage &amp; Multi-Satellite LEO Handover (60 min)</a><a class="headerlink" href="#lab-3-dtn-storage-multi-satellite-leo-handover-60-min" title="Link to this heading">¶</a></h2>
 <p><strong>Learning Objectives</strong></p>
 <ul class="simple">
 <li><p>Size BPv7 contact schedules (<code class="docutils literal notranslate"><span class="pre">pacingSeconds</span></code> and
@@ -762,7 +772,7 @@ not determine how many observations are ready to send.</p></li>
 </ul>
 </section>
 <section id="related-guides">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Related Guides</a><a class="headerlink" href="#related-guides" title="Link to this heading">¶</a></h2>
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Related Guides</a><a class="headerlink" href="#related-guides" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><a class="reference internal" href="index.html"><span class="doc">Maritime Seabed-to-Shore Tutorial</span></a></p></li>
 <li><p><a class="reference internal" href="learning-map.html"><span class="doc">Maritime Learning Map, Model Decision Matrix &amp; Glossary</span></a></p></li>

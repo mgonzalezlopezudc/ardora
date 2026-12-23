@@ -564,6 +564,22 @@ identity, position, course and speed over VHF radio. ARDORA models a
 subset of ITU-R M.1371-6 framing, time division multiple access (TDMA)
 and payload encoding. Its packet-level scalar radio model lets you
 compare interference and reception at each station.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../../_images/ais-harbor-scenario.svg"><img alt="Harbor scenario showing Class A, Class B-SO, and Class B-CS vessels on AIS 1 and AIS 2, an opposing hidden-terminal vessel, and two coastal shore stations with overlapping reception coverage." src="../../../_images/ais-harbor-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Running scenario for this chapter: a mixed vessel fleet sharing AIS 1 and
+AIS 2 within overlapping coastal coverage. Because each station builds its
+slot map and vessel track from the frames <em>it</em> decodes, two shore stations
+can disagree on a ship’s position or slot occupancy.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p><strong>How this chapter is organized.</strong> Start with the 2,250-slot UTC minute and
+TDMA access rules, then launch a mixed-fleet harbor and add shore commands and
+Message 8 binary broadcasts. Next, compare packet-level receivers, configure
+shore tracking and mast geometry, and record receiver-local observations with
+<a class="reference external" href="../../../ned/ardora.applications.ais.measurement.AisMeasurementObserver.html">AisMeasurementObserver</a>. Finish by importing real tracks, exporting NMEA
+0183 sentences, and closing the loop with an external chart or autopilot.</p>
 <section id="how-ais-organizes-time-and-channels">
 <h2>How AIS organizes time and channels<a class="headerlink" href="#how-ais-organizes-time-and-channels" title="Link to this heading">¶</a></h2>
 <p>How can ships share a channel without a central scheduler? Each ship
@@ -604,14 +620,14 @@ announced future slot busy before the data burst arrives.</p></li>
 repeating reserved slot blocks (via Message 20), protecting shore schedules
 and up to five-slot broadcasts from mobile contention.</p></li>
 </ul>
-<figure class="align-default" id="id1">
+<figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../../_images/ais-tdma-slots.svg"><img alt="Diagram of the 2,250-slot AIS minute frame comparing SOTDMA, RATDMA, ITDMA, and FATDMA access schemes." src="../../../_images/ais-tdma-slots.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Anatomy of an AIS UTC minute and the four TDMA access schemes. Each station
 maintains its own <em>local</em> slot map based on frames it actually decoded; a
 missed announcement means two stations can disagree on whether a future slot
-is free.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+is free.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Because every ship builds its slot map from the transmissions it personally
@@ -651,7 +667,7 @@ time reports, shore commands, and FATDMA slot reservations.</p></li>
 anchored to a geographic coordinate system so latitude, longitude, course,
 and antenna heights map accurately to radio geometry.</p></li>
 </ul>
-<figure class="align-default" id="id2">
+<figure class="align-default" id="id3">
 <a class="only-light reference internal image-reference" href="../../../_images/ais.webp"><img alt="The LowLoad Qtenv canvas shows 101 vessels around the shore station." class="only-light" src="../../../_images/ais.webp" style="width: 85%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/ais-dark.webp"><img alt="The LowLoad Qtenv canvas shows 101 vessels around the shore station." class="only-dark" src="../../../_images/ais-dark.webp" style="width: 85%;" />
@@ -660,7 +676,7 @@ and antenna heights map accurately to radio geometry.</p></li>
 <p><span class="caption-text">The <code class="docutils literal notranslate"><span class="pre">LowLoad</span></code> topology in <code class="docutils literal notranslate"><span class="pre">showcases/ais/trafficdensity</span></code> places one
 Class B self-organizing vessel among 100 Class A ships around a shore
 station. Because channel occupancy is local to each receiver, a slot that
-looks idle to one vessel can already be busy at shore.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+looks idle to one vessel can already be busy at shore.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -675,6 +691,28 @@ station automatically transmits on the channel (AIS 1 or AIS 2) where it most
 recently heard that target. For a dual-target command, shore uses that heard
 channel whenever both targets agree or only one has been heard; otherwise—and
 for all broadcasts or unheard vessels—it falls back to the configured channel.</p>
+<p>A shore station can send a Message 15 interrogation using the same XML
+interface. Payload <code class="docutils literal notranslate"><span class="pre">3c004b59103a2ca3a52028</span></code> asks vessel 244001001
+for Message 18 at an offset of 40 slots. The response uses the poll
+channel. An offset of zero lets the station select an opportunity.
+The Class B CS profile retries once after 30 seconds if all candidates
+were busy. The tested Class B profiles supply both parts of Message 24.</p>
+<p>For <strong>addressed messages</strong>, bind an <code class="docutils literal notranslate"><span class="pre">AisSocket</span></code> and wait for network
+entry before submitting a request. For example, a Class A application can
+call <code class="docutils literal notranslate"><span class="pre">addressedBinary(244001002,</span> <span class="pre">2,</span> <span class="pre">1,</span> <span class="pre">0,</span> <span class="pre">{0xa5})</span></code> for Message 6 or
+<code class="docutils literal notranslate"><span class="pre">addressedSafety(244001002,</span> <span class="pre">2,</span> <span class="pre">&quot;TEST&quot;)</span></code> for Message 12. The second
+argument is the two-bit sequence number. The returned request ID links
+the submission to <code class="docutils literal notranslate"><span class="pre">addressedCompleted</span></code>. Messages 7 and 13 acknowledge
+the corresponding requests. The sender waits at least four seconds
+between attempts and allows three retries, except on Class B SO.
+The retry count is fixed. Mobile applications cannot initiate a Message 15
+through this socket.</p>
+<p>To randomize the <strong>Class A nominal starting slot</strong> after the listening
+minute, set <code class="docutils literal notranslate"><span class="pre">*.ship.mac.randomizeEntryNominalStart</span> <span class="pre">=</span> <span class="pre">true</span></code>. The default
+is false to preserve existing seeded entry schedules. With a ten-second
+reporting interval, the nominal start can lie up to 375 slots ahead.
+Selection considers whole slots within 37.5 slots of that start that
+are still available after listening.</p>
 <p>Applications hosted on direct-UTC Class A, Class B SO, and shore stations can
 send <strong>Message 8 binary broadcasts</strong> through an <code class="docutils literal notranslate"><span class="pre">AisSocket</span></code>:</p>
 <ul class="simple">
@@ -711,6 +749,11 @@ delivery.</p>
 </section>
 <section id="choose-a-receiver-model-and-interpret-a-vessel-track">
 <h2>Choose a receiver model and interpret a vessel track<a class="headerlink" href="#choose-a-receiver-model-and-interpret-a-vessel-track" title="Link to this heading">¶</a></h2>
+<p>Once ships and shore stations are scheduling reports on air, two questions
+determine what appears on a shore display: <em>which arriving bursts decode
+cleanly</em>, and <em>how the shore tracker bridges the gaps between them</em>?</p>
+<section id="packet-level-reception-models">
+<h3>Packet-level reception models<a class="headerlink" href="#packet-level-reception-models" title="Link to this heading">¶</a></h3>
 <p>Each AIS receive channel has its own scalar listening band. The simulator
 models RF timing, co-channel interference, and signal power at the <strong>packet
 level</strong>, abstracting away raw GMSK baseband waveforms, antenna desensitization,
@@ -732,7 +775,7 @@ supplied weak-link geometry, the GMSK model decodes 41 of 48 reports. Use
 timing of an interfering burst within a 26.67 ms slot changes decoding
 survival. Even with <code class="docutils literal notranslate"><span class="pre">gmsk</span></code> enabled, the model remains packet-level and does
 not generate baseband waveform samples.</p>
-<figure class="align-default" id="id3">
+<figure class="align-default" id="id4">
 <a class="reference internal image-reference" href="../../../_images/ais-tracking-extrapolation.svg"><img alt="True ship curved trajectory compared with discrete decoded AIS reports, constant-velocity extrapolation, and tracking error during an outage." src="../../../_images/ais-tracking-extrapolation.svg" style="width: 907px;" />
 </a>
 <figcaption>
@@ -740,9 +783,12 @@ not generate baseband waveform samples.</p>
 Between decoded reports, constant-velocity extrapolation projects the last
 valid position along its reported speed and course; if the ship turns during
 an outage or collision gap, tracking error grows until a fresh valid report
-arrives.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+arrives.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+</section>
+<section id="shore-vessel-tracking-and-extrapolation">
+<h3>Shore vessel tracking and extrapolation<a class="headerlink" href="#shore-vessel-tracking-and-extrapolation" title="Link to this heading">¶</a></h3>
 <p>Setting <code class="docutils literal notranslate"><span class="pre">enableTracker</span> <span class="pre">=</span> <span class="pre">true</span></code> on a station activates an onboard <strong>vessel
 tracker</strong> that retains the most recent decoded AIS observation for each remote
 MMSI. Importantly, the tracker ages valid positions independently of newer
@@ -756,6 +802,9 @@ extrapolates each retained track forward along its reported speed over ground
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">TrackedOpposingTraffic</span></code> showcase visualizes both the shore station’s
 observed positions and its constant-velocity predictions.</p>
+</section>
+<section id="antenna-mast-offsets-and-over-water-propagation">
+<h3>Antenna mast offsets and over-water propagation<a class="headerlink" href="#antenna-mast-offsets-and-over-water-propagation" title="Link to this heading">¶</a></h3>
 <p>If a ship’s VHF mast is offset from its navigation reference point (or mounted
 at a specific height above sea level), configure the radio port’s
 <code class="docutils literal notranslate"><span class="pre">mobilityModule</span></code> to point to the antenna module’s mobility provider. All
@@ -767,6 +816,7 @@ lossy coherent two-ray reflection over a flat Cartesian sea surface and smooth
 spherical-Earth diffraction over WGS84 ECEF geometry, alongside optional
 observation CSV exports for received power, physical arrival occupancy, report
 delivery, and information freshness.</p>
+</section>
 </section>
 <section id="measure-what-a-station-actually-knows">
 <h2>Measure what a station actually knows<a class="headerlink" href="#measure-what-a-station-actually-knows" title="Link to this heading">¶</a></h2>
@@ -819,13 +869,13 @@ comparisons, and offline calibration replays live under
 <p>On Linux, build INET and ARDORA in debug mode. For live UDP output,
 enable INET’s <code class="docutils literal notranslate"><span class="pre">NetworkEmulationSupport</span></code> before building. See
 <a class="reference internal" href="../../../COMPATIBILITY.html"><span class="doc">Using ARDORA with upstream INET</span></a> for details.</p>
-<figure class="align-center" id="id4">
+<figure class="align-center" id="id5">
 <a class="reference internal image-reference" href="../../../_images/ais-cosim-nmea-pipeline.svg"><img alt="Top panel shows one-way NMEA 0183 export via AisNmeaRecorder to shore.nmea and live UDP port 40001. Bottom panel shows bidirectional closed-loop co-simulation across fixed simulation-time barriers with session.jsonl record and replay." src="../../../_images/ais-cosim-nmea-pipeline.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Two ways to connect external maritime tools to ARDORA AIS: one-way NMEA 0183
 streaming for live charts (top) and barrier-synchronized closed-loop
-co-simulation with deterministic <code class="docutils literal notranslate"><span class="pre">session.jsonl</span></code> replay (bottom).</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+co-simulation with deterministic <code class="docutils literal notranslate"><span class="pre">session.jsonl</span></code> replay (bottom).</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p><strong>Read-only live chart feed (``AisNmeaLive``).</strong> Start a local UDP listener on
@@ -854,7 +904,8 @@ python3<span class="w"> </span>run_cosimulation.py<span class="w"> </span>--comp
 </div>
 <p>Explore the <a class="reference internal" href="../../../showcases/ais/index.html"><span class="doc">AIS showcases</span></a> for interactive
 chart views, slot occupancy maps, physical-layer overlap traces, and a full
-record-and-replay walkthrough.</p>
+record-and-replay walkthrough. When vessels also need to offload non-safety
+data onto coastal or satellite VHF channels, continue with <a class="reference internal" href="ch-vdes.html"><span class="doc">VHF data exchange (VDES)</span></a>.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>If a track looks stale, compare the ship’s slot log with the coast
@@ -927,7 +978,12 @@ receiver. If the report decoded successfully, check the track-age scalars.</p>
 <li><a class="reference internal" href="#how-ais-organizes-time-and-channels">How AIS organizes time and channels</a></li>
 <li><a class="reference internal" href="#set-up-a-harbor">Set up a harbor</a></li>
 <li><a class="reference internal" href="#schedule-reports-shore-commands-and-binary-broadcasts">Schedule reports, shore commands, and binary broadcasts</a></li>
-<li><a class="reference internal" href="#choose-a-receiver-model-and-interpret-a-vessel-track">Choose a receiver model and interpret a vessel track</a></li>
+<li><a class="reference internal" href="#choose-a-receiver-model-and-interpret-a-vessel-track">Choose a receiver model and interpret a vessel track</a><ul>
+<li><a class="reference internal" href="#packet-level-reception-models">Packet-level reception models</a></li>
+<li><a class="reference internal" href="#shore-vessel-tracking-and-extrapolation">Shore vessel tracking and extrapolation</a></li>
+<li><a class="reference internal" href="#antenna-mast-offsets-and-over-water-propagation">Antenna mast offsets and over-water propagation</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#measure-what-a-station-actually-knows">Measure what a station actually knows</a></li>
 <li><a class="reference internal" href="#import-real-tracks-and-export-nmea-0183-reports">Import real tracks and export NMEA 0183 reports</a></li>
 <li><a class="reference internal" href="#connect-a-live-chart-or-closed-loop-controller">Connect a live chart or closed-loop controller</a></li>

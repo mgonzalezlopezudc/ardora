@@ -576,14 +576,29 @@ Maritime Mobile Service Identity (MMSI), a mobility module, and a common UTC
 epoch. Connect them through a <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.vdes.VdesRadioMedium.html">VdesRadioMedium</a> anchored to a geographic
 coordinate system. Because VDES is backward-compatible, legacy AIS stations can
 operate directly on the same medium.</p>
-<figure class="align-default" id="id1">
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../../_images/vdes-harbor-scenario.svg"><img alt="Coastal and offshore VDES scenario showing a coastal VdesVessel inside a VdesShoreStation VDE-TER bulletin zone, an offshore VdesVessel using autonomous VDE-TER and VDE-SAT Pair A, and a passing LEO VdesSatellite within 3,000 km slant range." src="../../../_images/vdes-harbor-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Running scenario for this chapter: coastal and open-ocean vessels sharing
+one VHF front end across AIS, ASM, coastal VDE-TER bulletins, and passing
+LEO VDE-SAT satellites.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p><strong>How this chapter is organized.</strong> Begin with the service-comparison table to
+select the right VDES tier for your traffic. The chapter then walks down the
+priority ladder—first <strong>ASM</strong> offloading and single-radio equipment admission,
+next coastal <strong>VDE-TER</strong> bulletin zones and rate-adaptation feedback, and
+finally beyond-horizon <strong>VDE-SAT</strong> geometry, Pair-C sharing, and multi-satellite
+LEO pass handovers.</p>
+<figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../../_images/vdes-architecture.svg"><img alt="VDES four-service hierarchy (AIS, ASM, VDE-TER, VDE-SAT), WGS84 satellite slant-range geometry up to 3,000 km, and ship equipment coordinator priority order." src="../../../_images/vdes-architecture.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Architecture of the ARDORA VDES model. Four services share the vessel’s RF
 front end under a strict equipment-coordinator priority order
 (AIS &gt; ASM &gt; VDE-TER &gt; VDE-SAT), while VDE-SAT adds 3D WGS84 line-of-sight
-geometry up to a 3,000 km slant range.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+geometry up to a 3,000 km slant range.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>To see all three coastal services operating simultaneously in a single 3D Qtenv
@@ -594,9 +609,9 @@ over-the-air radio reception from application delivery at an addressed station.<
 <p>A single vessel can host all four services concurrently, so pick the one that
 matches your coverage, payload size, and acknowledgment needs. All introductory
 configurations live in <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code>:</p>
-<div class="table-wrapper colwidths-given docutils container" id="id2">
-<table class="docutils align-default" id="id2">
-<caption><span class="caption-text">Comparing the four VDES services at a glance</span><a class="headerlink" href="#id2" title="Link to this table">¶</a></caption>
+<div class="table-wrapper colwidths-given docutils container" id="id3">
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Comparing the four VDES services at a glance</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
 <colgroup>
 <col style="width: 16.0%" />
 <col style="width: 20.0%" />
@@ -644,7 +659,7 @@ configurations live in <code class="docutils literal notranslate"><span class="p
 moving application traffic onto ASM preserves AIS channel headroom. Start with
 <code class="docutils literal notranslate"><span class="pre">VdeSatAccess</span></code> to verify bulletin acquisition and short exchanges before
 scaling up to long segmented satellite transfers.</p>
-<figure class="align-default" id="id3">
+<figure class="align-default" id="id4">
 <a class="only-light reference internal image-reference" href="../../../_images/vdes.webp"><img alt="Three vessels share the coverage of a terrestrial station and a satellite." class="only-light" src="../../../_images/vdes.webp" style="width: 95%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/vdes-dark.webp"><img alt="Three vessels share the coverage of a terrestrial station and a satellite." class="only-dark" src="../../../_images/vdes-dark.webp" style="width: 95%;" />
@@ -654,7 +669,7 @@ scaling up to long segmented satellite transfers.</p>
 <code class="docutils literal notranslate"><span class="pre">showcases/vdes</span></code>. Ship 1 has a satellite acknowledgment pending while the
 coast station has assigned an overlapping terrestrial resource—illustrating
 why terrestrial and satellite scheduling must be coordinated on shared
-uplink bands.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+uplink bands.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -672,9 +687,10 @@ autonomous ASM transmission.</p>
 bandwidth of ASM alongside the <strong>25 kHz</strong> bandwidth of AIS, integrating flat
 background noise power over each listening band. Functional ASM reception
 uses a configurable SNIR threshold, while PHY modes capture both information
-capacity and RF burst duration. Forward error correction (FEC), baseband
-modulation, scrambling, and analog co-site RF hardware effects remain
-abstracted.</p>
+capacity and RF burst duration. Waveform conformance with M.2092-2 Annex 3
+§3.7 is outside the profile. Forward error correction (FEC), interleaving,
+scrambling (including uncoded modes), and baseband modulation are omitted.
+Analog co-site RF hardware effects also remain abstracted.</p>
 <p>Because a single ship shares its VHF antenna and front-end electronics across
 services, an <strong>equipment coordinator</strong> enforces single-transmission admission:</p>
 <ul class="simple">
@@ -804,12 +820,12 @@ bulletin tagged with a distinct <code class="docutils literal notranslate"><span
 its bulletin expires, each vessel’s <a class="reference external" href="../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> adopts the next rising
 satellite’s bulletin, emitting <code class="docutils literal notranslate"><span class="pre">satelliteHandover</span></code> and recording
 <code class="docutils literal notranslate"><span class="pre">activeSatelliteId:vector</span></code> and <code class="docutils literal notranslate"><span class="pre">satelliteHandovers:last</span></code>.</p>
-<figure class="align-center" id="id4">
+<figure class="align-center" id="id5">
 <a class="reference internal image-reference" href="../../../_images/vdes-ter-sat-handover.svg"><img alt="Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules." src="../../../_images/vdes-ter-sat-handover.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Coastal VDE-TER coverage regimes and rate adaptation (left) alongside
-beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div class="admonition tip">
@@ -826,11 +842,17 @@ inclination, satellite count, and minimum elevation angle.</p>
 <p>Explore the <a class="reference internal" href="../../../showcases/vdes/index.html"><span class="doc">VDES showcases</span></a>, which present measured comparisons for ASM
 offloading, terrestrial bulletin expiry, adaptive rate control, satellite
 visibility windows, and shared-channel admission. As with terrestrial VDE, the
-satellite model uses functional packet-level reception thresholds: its timing,
-resource-allocation, and interference interactions are exact within the modeled
-scenario, while absolute propagation loss, receiver error curves, and
+satellite model uses functional packet-level reception thresholds. It measures
+timing, resource allocation and interference interactions within the modeled
+scenario. The spreading-code receiver capability to detect overlapping
+satellite bulletin waveforms recommended in M.2092-2 Annex 5 §2.5.2 and
+Annex 6 §5 is outside this profile. A decoded bulletin represents a successful
+packet reception. Absolute propagation loss, receiver error curves, and
 partial-band interference require external calibration for quantitative
 field prediction.</p>
+<p>Continue with <a class="reference internal" href="ch-acoustic.html"><span class="doc">Acoustic and optical links</span></a> to move below the waterline into underwater
+acoustic and optical links, or jump to <a class="reference internal" href="ch-observations.html"><span class="doc">Marine observations and gateways</span></a> to feed seabed
+readings into a coastal VDE-TER / VDE-SAT gateway.</p>
 </section>
 </section>
 </section>

@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="338" viewBox="0 0 840 338" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>Six Reference Qualification Scenarios (make validation)</title>
+<defs>
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8f5fd" />
+    <stop offset="100%" stop-color="#cde6f6" />
+  </linearGradient>
+  <linearGradient id="mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#126c92" />
+    <stop offset="50%" stop-color="#0b4b6b" />
+    <stop offset="100%" stop-color="#062b42" />
+  </linearGradient>
+  <linearGradient id="mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <linearGradient id="mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#bde2d3" />
+    <stop offset="100%" stop-color="#84bca8" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#204a91" />
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9" />
+  </marker>
+  <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1" />
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+  </marker>
+  <marker id="arr-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e0f2fe" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="336.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">Six Reference Qualification Scenarios (make validation)</text>
+<text x="24" y="53" fill="#4b6b82" font-size="12">Each check qualifies a distinct physical-layer equation or sampler against an independent analytical reference.</text>
+
+<!-- Left: 3 Stochastic PER checks -->
+<rect x="22" y="72" width="388" height="250" rx="10" fill="#ffffff" stroke="#6b46c1" stroke-width="1.4" filter="url(#mm-shadow)"/>
+<rect x="22" y="72" width="388" height="28" rx="10" fill="#f3eefc"/>
+<rect x="22" y="88" width="388" height="12" fill="#f3eefc"/>
+<text x="38" y="91" fill="#5d3f8f" font-size="12" font-weight="700">A. Three Stochastic PER Reference Checks</text>
+
+<rect x="36" y="110" width="360" height="86" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<g transform="translate(84,152) scale(0.85)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<line x1="104" y1="152" x2="210" y2="152" stroke="#6b46c1" stroke-width="2.2" marker-end="url(#arr-purple)"/>
+<text x="157" y="142" fill="#5d3f8f" font-size="10.5" font-weight="700" text-anchor="middle">10,000 eligible</text>
+<text x="157" y="168" fill="#4b6b82" font-size="9.5" text-anchor="middle">attempts (seed 42)</text>
+<rect x="216" y="124" width="166" height="56" rx="7" fill="#ffffff" stroke="#6b46c1"/>
+<text x="299" y="143" fill="#103550" font-size="11" font-weight="700" text-anchor="middle">receiver.receiver</text>
+<text x="299" y="159" fill="#4b6b82" font-size="10" text-anchor="middle">0 out-of-table queries</text>
+<text x="299" y="173" fill="#00776f" font-size="9.5" font-weight="600" text-anchor="middle">Two-sided α = 0.01 bounds</text>
+
+<!-- Three target pills -->
+<rect x="36" y="210" width="112" height="50" rx="7" fill="#e1f5f2" stroke="#0d9488"/>
+<text x="92" y="229" fill="#00776f" font-size="11" font-weight="700" text-anchor="middle">PER = 0.1</text>
+<text x="92" y="246" fill="#103550" font-size="10" text-anchor="middle">1,022 / 10,000</text>
+
+<rect x="160" y="210" width="112" height="50" rx="7" fill="#e8f2fb" stroke="#2856a1"/>
+<text x="216" y="229" fill="#204a91" font-size="11" font-weight="700" text-anchor="middle">PER = 0.5</text>
+<text x="216" y="246" fill="#103550" font-size="10" text-anchor="middle">5,011 / 10,000</text>
+
+<rect x="284" y="210" width="112" height="50" rx="7" fill="#fff7ea" stroke="#d98218"/>
+<text x="340" y="229" fill="#ad501d" font-size="11" font-weight="700" text-anchor="middle">PER = 0.9</text>
+<text x="340" y="246" fill="#103550" font-size="10" text-anchor="middle">8,994 / 10,000</text>
+
+<text x="216" y="286" fill="#4b6b82" font-size="10.5" text-anchor="middle">Verifies RNG table sampling (sub-sensitivity drops excluded)</text>
+<text x="216" y="304" fill="#5d3f8f" font-size="10.5" font-weight="700" text-anchor="middle">SyntheticPer01 · SyntheticPer05 · SyntheticPer09</text>
+
+<!-- Right: 3 Over-Water RF Propagation Budgets -->
+<rect x="430" y="72" width="388" height="250" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" filter="url(#mm-shadow)"/>
+<rect x="430" y="72" width="388" height="28" rx="10" fill="#e1f5f2"/>
+<rect x="430" y="88" width="388" height="12" fill="#e1f5f2"/>
+<text x="446" y="91" fill="#00776f" font-size="12" font-weight="700">B. Three Over-Water RF Link-Budget Checks</text>
+
+<!-- Row 1: FreeSpace -->
+<rect x="444" y="110" width="360" height="50" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+<g transform="translate(474,136) scale(0.72,0.72)">
+  <path d="M-17,2 L-14,9 H12 L19,1 H-17 Z" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="-13" y="-4" width="7" height="6" rx="1" fill="#f8fafc" stroke="#334155" stroke-width="1.1"/>
+  <rect x="-4" y="-3" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#0369a1" stroke-width="0.9"/>
+  <rect x="3" y="-3" width="6" height="5" rx="0.8" fill="#f59e0b" stroke="#92400e" stroke-width="0.9"/>
+  <line x1="-9.5" y1="-4" x2="-9.5" y2="-9" stroke="#334155" stroke-width="1.3"/>
+</g>
+<line x1="494" y1="136" x2="626" y2="136" stroke="#2856a1" stroke-width="2" marker-end="url(#arr-blue)"/>
+<g transform="translate(646,134) scale(0.72)">
+  <path d="M-7,12 L0,-10 L7,12" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="-4.5" y1="4" x2="4.5" y2="4" stroke="#334155" stroke-width="1.5"/>
+  <line x1="-2.5" y1="-2" x2="2.5" y2="-2" stroke="#334155" stroke-width="1.4"/>
+  <circle cx="0" cy="-12" r="2.8" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <path d="M-7,-15 A8,8 0 0,0 -7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M7,-15 A8,8 0 0,1 7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<text x="560" y="128" fill="#204a91" font-size="10" font-weight="700" text-anchor="middle">FreeSpace (direct LOS)</text>
+<text x="734" y="132" fill="#0c2d48" font-size="11" font-weight="700" text-anchor="middle">−46.639 dBm</text>
+<text x="734" y="147" fill="#4b6b82" font-size="9.5" text-anchor="middle">±0.0005 dB tol</text>
+
+<!-- Row 2: LossyFlatSea -->
+<rect x="444" y="168" width="360" height="50" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+<g transform="translate(474,192) scale(0.72,0.72)">
+  <path d="M-17,2 L-14,9 H12 L19,1 H-17 Z" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="-13" y="-4" width="7" height="6" rx="1" fill="#f8fafc" stroke="#334155" stroke-width="1.1"/>
+  <rect x="-4" y="-3" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#0369a1" stroke-width="0.9"/>
+  <rect x="3" y="-3" width="6" height="5" rx="0.8" fill="#f59e0b" stroke="#92400e" stroke-width="0.9"/>
+  <line x1="-9.5" y1="-4" x2="-9.5" y2="-9" stroke="#334155" stroke-width="1.3"/>
+</g>
+<line x1="494" y1="190" x2="626" y2="190" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+<polyline points="494,195 560,210 626,195" fill="none" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="3 2"/>
+<g transform="translate(646,190) scale(0.72)">
+  <path d="M-7,12 L0,-10 L7,12" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="-4.5" y1="4" x2="4.5" y2="4" stroke="#334155" stroke-width="1.5"/>
+  <line x1="-2.5" y1="-2" x2="2.5" y2="-2" stroke="#334155" stroke-width="1.4"/>
+  <circle cx="0" cy="-12" r="2.8" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <path d="M-7,-15 A8,8 0 0,0 -7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M7,-15 A8,8 0 0,1 7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<text x="560" y="183" fill="#00776f" font-size="10" font-weight="700" text-anchor="middle">LossyFlatSea (2-ray)</text>
+<text x="734" y="190" fill="#0c2d48" font-size="11" font-weight="700" text-anchor="middle">−51.598 dBm</text>
+<text x="734" y="205" fill="#4b6b82" font-size="9.5" text-anchor="middle">Sea reflection</text>
+
+<!-- Row 3: SphericalEarth -->
+<rect x="444" y="226" width="360" height="52" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+<g transform="translate(474,258) scale(0.72,0.72)">
+  <path d="M-17,2 L-14,9 H12 L19,1 H-17 Z" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.3"/>
+  <rect x="-13" y="-4" width="7" height="6" rx="1" fill="#f8fafc" stroke="#334155" stroke-width="1.1"/>
+  <rect x="-4" y="-3" width="6" height="5" rx="0.8" fill="#0ea5e9" stroke="#0369a1" stroke-width="0.9"/>
+  <rect x="3" y="-3" width="6" height="5" rx="0.8" fill="#f59e0b" stroke="#92400e" stroke-width="0.9"/>
+  <line x1="-9.5" y1="-4" x2="-9.5" y2="-9" stroke="#334155" stroke-width="1.3"/>
+</g>
+<path d="M490,270 Q560,254 632,270" fill="none" stroke="#0284c7" stroke-width="2"/>
+<path d="M494,256 Q560,242 626,256" fill="none" stroke="#d98218" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arr-amber)"/>
+<g transform="translate(646,256) scale(0.72)">
+  <path d="M-7,12 L0,-10 L7,12" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="-4.5" y1="4" x2="4.5" y2="4" stroke="#334155" stroke-width="1.5"/>
+  <line x1="-2.5" y1="-2" x2="2.5" y2="-2" stroke="#334155" stroke-width="1.4"/>
+  <circle cx="0" cy="-12" r="2.8" fill="#f59e0b" stroke="#92400e" stroke-width="1"/>
+  <path d="M-7,-15 A8,8 0 0,0 -7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M7,-15 A8,8 0 0,1 7,-8" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<text x="560" y="239" fill="#ad501d" font-size="10" font-weight="700" text-anchor="middle">SphericalEarth (diffraction)</text>
+<text x="734" y="248" fill="#0c2d48" font-size="11" font-weight="700" text-anchor="middle">−119.660 dBm</text>
+<text x="734" y="263" fill="#4b6b82" font-size="9.5" text-anchor="middle">WGS84 horizon</text>
+
+<text x="624" y="304" fill="#00776f" font-size="10.5" font-weight="700" text-anchor="middle">Run all 6 checks with: make validation</text>
+
+</svg>

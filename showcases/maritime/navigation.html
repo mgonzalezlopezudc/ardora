@@ -558,6 +558,18 @@
 <h1>Underwater navigation and packet forwarding<a class="headerlink" href="#underwater-navigation-and-packet-forwarding" title="Link to this heading">¶</a></h1>
 <p>Can a more accurate position estimate reduce delivery? A relay uses depth-based
 routing to decide whether it can advance a packet toward the surface.</p>
+<p><strong>Scenario overview.</strong> A deep seabed source advertises 34 m in its DBR header
+while the relay sits physically at 90 m and polls four surveyed anchors for a
+live depth fix. Inspect the depth geometry below, watch the initial ranging and
+forwarding clip, and then compare <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> against the biased-depth control.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../_images/dbr-depth-bias-scenario.svg"><img alt="Depth-bias scenario comparing DbrIdeal, DbrReplayBias, and DbrLive alongside the four-module live-depth pipeline." src="../../_images/dbr-depth-bias-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Scenario geometry and live-depth module pipeline behind <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> and
+<code class="docutils literal notranslate"><span class="pre">DbrReplayBias</span></code>.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../_images/underwaterranging-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>, run 0. Follow the first two anchor exchanges. Compare observation 0 with observation 1
 at the relay and at the sink.</p>
 <section id="what-to-watch">

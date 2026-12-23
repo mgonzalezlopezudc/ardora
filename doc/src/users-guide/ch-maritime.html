@@ -577,6 +577,16 @@ lower path to study a seabed measurement that crosses acoustic relays,
 buffer storage at a surface gateway, and a separate backhaul link to shore.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<p><strong>How the User’s Guide is organized.</strong> This overview chapter introduces the
+two main maritime packet journeys, runs a minimal two-case gateway comparison
+to show how to read event logs, maps research questions to starter
+configurations, and defines delivery delay versus Age of Information (AoI).
+The seven chapters that follow form three natural reading tracks:</p>
+<ul class="simple">
+<li><p><strong>Surface radio:</strong> <a class="reference internal" href="ch-ais.html"><span class="doc">Maritime AIS</span></a> → <a class="reference internal" href="ch-vdes.html"><span class="doc">VHF data exchange (VDES)</span></a></p></li>
+<li><p><strong>Underwater links and autonomy:</strong> <a class="reference internal" href="ch-acoustic.html"><span class="doc">Acoustic and optical links</span></a> → <a class="reference internal" href="ch-underwater.html"><span class="doc">Underwater motion, access and routing</span></a> → <a class="reference internal" href="ch-janus.html"><span class="doc">Underwater acoustic communication and JANUS</span></a></p></li>
+<li><p><strong>End-to-end storage and shore gateways:</strong> <a class="reference internal" href="ch-bundles.html"><span class="doc">Delay-tolerant bundle delivery</span></a> → <a class="reference internal" href="ch-observations.html"><span class="doc">Marine observations and gateways</span></a></p></li>
+</ul>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>For a first experiment, try the two runs below. To build the network
@@ -628,6 +638,15 @@ to count distinct readings and measure their age at shore.</p></li>
 <p>If you replace the buoy’s Ethernet cable with a radio, how much later
 will the reading reach shore? Both runs use the same acoustic link from
 the seabed. Only the link from the buoy to shore changes.</p>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="../../../_images/first-experiment-scenario.svg"><img alt="Three-node comparison scenario showing sensor.app[0] sending at 1.000 s over 150 m of water to buoy.app[0] at 3.384 s, then reaching shore.app[0] via Ethernet (+0.019 ms) or radio (+0.893 ms)." src="../../../_images/first-experiment-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Scenario for the first controlled experiment in <code class="docutils literal notranslate"><span class="pre">examples/maritimegateway</span></code>.
+Keeping the 150 m underwater leg identical isolates the buoy-to-shore link
+difference (+0.874 ms for surface radio over Ethernet).</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p>Follow <a class="reference internal" href="../../../install.html"><span class="doc">Build and run on Linux</span></a> to build both libraries and load the OMNeT++, INET
 and ARDORA environments. Start in the ARDORA root. For a debug build,
 replace <code class="docutils literal notranslate"><span class="pre">--release</span></code> with <code class="docutils literal notranslate"><span class="pre">--debug</span></code>.</p>
@@ -802,14 +821,14 @@ so the displayed reading is already 13 s old.</p></li>
 <li><p>At <strong>19 s</strong>, if no newer sample has arrived, the age is 15 s. The
 original delivery delay is still 10 s.</p></li>
 </ul>
-<figure class="align-center" id="id3">
+<figure class="align-center" id="id4">
 <a class="reference internal image-reference" href="../../../_images/delay-vs-aoi.svg"><img alt="Timeline of a seabed sample created at 4 s, arriving at shore at 14 s with 10 s delivery delay, duplicated at 17 s with AoI 13 s, and queried at 19 s with AoI 15 s." src="../../../_images/delay-vs-aoi.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Why delivery delay and Age of Information answer different questions. Once
 a sample arrives ashore its delivery delay (10 s) never changes, whereas the
 operator’s Age of Information keeps climbing at one second per second—even
-when a duplicate copy arrives at 17 s.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+when a duplicate copy arrives at 17 s.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>For worked simulation studies and plots, browse the <a class="reference internal" href="../../../showcases/maritime/index.html"><span class="doc">maritime showcases</span></a>. If you plan to extend ARDORA with a new

@@ -561,6 +561,22 @@ Did its radio try to decode the frame? If decoding succeeded, did
 the relay still have a valid depth estimate when its timer fired?
 Follow those events in order. A forwarding trace alone cannot explain
 a loss at the receiver.</p>
+<p><strong>How this chapter is organized.</strong> This chapter walks up the underwater C++
+stack in six stages:</p>
+<ol class="arabic simple">
+<li><p><strong>Physical layer invariants:</strong> Departure-time channel snapshot binding,
+single-commit stochastic PER decisions, and fixed-modem/optical frame limits.</p></li>
+<li><p><strong>Channel access extensions:</strong> Slot-timing, Slotted FAMA, T-Lohi tone ports,
+and JANUS MAC hooks.</p></li>
+<li><p><strong>Live depth publication:</strong> Connecting sequential ranging through
+<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a> and <code class="docutils literal notranslate"><span class="pre">RuntimeDepthAdapter</span></code> into DBR.</p></li>
+<li><p><strong>Closed-loop waypoint guidance:</strong> Tracing noisy sensor samples through
+<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">UnderwaterPositionFusion</a> into waypoint control and anchor selection.</p></li>
+<li><p><strong>Cooperative docking state machines:</strong> Diagnosing lost confirmations and
+mid-charge crashes across station and vehicle apps.</p></li>
+<li><p><strong>Mission mobility callbacks:</strong> Coupling sampling dwell replies and
+phase-based propulsion loads.</p></li>
+</ol>
 <section id="use-the-same-channel-data-for-delay-and-gain">
 <h2>Use the same channel data for delay and gain<a class="headerlink" href="#use-the-same-channel-data-for-delay-and-gain" title="Link to this heading">¶</a></h2>
 <p>Suppose a packet leaves at 9.95 s, takes 0.10 s to travel and arrives
@@ -851,6 +867,9 @@ interval, including the final parked state. For a prepared three-dimensional
 BonnMotion track, verify the very first position and velocity before
 inspecting later mobility notifications. The initial Z coordinate determines
 which links can exist at simulation time zero.</p>
+<p>Continue with <a class="reference internal" href="ch-maritime-visualization.html"><span class="doc">Rendering a maritime survey</span></a> to see how 2D canvas and 3D
+OpenSceneGraph visualizers render underwater tracks and wavefronts without
+perturbing simulation state.</p>
 </section>
 </section>
 

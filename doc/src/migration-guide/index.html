@@ -551,8 +551,50 @@
         <article role="main" id="furo-main-content">
           <section id="migration-notes">
 <h1>Migration notes<a class="headerlink" href="#migration-notes" title="Link to this heading">¶</a></h1>
-<p>Start with <a class="reference internal" href="../../../COMPATIBILITY.html"><span class="doc">Using ARDORA with upstream INET</span></a> to move a scenario from the maritime INET
-branch to ARDORA. These notes cover earlier changes to individual models.</p>
+<p>Start with <a class="reference internal" href="../../../COMPATIBILITY.html"><span class="doc">Using ARDORA with upstream INET</span></a> if you are moving an existing scenario from
+the standalone maritime INET branch to ARDORA, checking optional INET feature
+dependencies, or updating build flags.</p>
+<p>The nine notes below document earlier targeted changes to individual ARDORA
+models. Use the table to jump directly to the subsystem affected by your
+configuration or C++ extension.</p>
+<div class="table-wrapper colwidths-given docutils container" id="id1">
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Migration notes grouped by subsystem</span><a class="headerlink" href="#id1" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 26.0%" />
+<col style="width: 42.0%" />
+<col style="width: 32.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Subsystem</p></th>
+<th class="head"><p>What changed</p></th>
+<th class="head"><p>Migration note</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>AIS &amp; VDES shore stations</strong></p></td>
+<td><p>Renamed shore base station NED types for consistent naming</p></td>
+<td><p><a class="reference internal" href="development/ais-shore-station.html"><span class="doc">Rename the AIS shore station type</span></a>, <a class="reference internal" href="development/vdes-shore-station.html"><span class="doc">Rename the VDES shore station type</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>AIS, ASM &amp; VDE-TER radio wiring</strong></p></td>
+<td><p>Tuning, sensing, and data channels now follow explicit MAC/receiver connections</p></td>
+<td><p><a class="reference internal" href="development/ais-receiver-inputs.html"><span class="doc">AIS follows receiver connections for tuning and sensing</span></a>, <a class="reference internal" href="development/asm-receiver-inputs.html"><span class="doc">ASM identifies listening radios through MAC connections</span></a>, <a class="reference internal" href="development/vdes-ter-receiver-inputs.html"><span class="doc">Terrestrial VDES data receiver connections</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Fixed acoustic modems</strong></p></td>
+<td><p>Updated receiver configuration for fixed-duration modem timing</p></td>
+<td><p><a class="reference internal" href="development/fixed-acoustic-modem-timing.html"><span class="doc">Receivers for fixed acoustic modem timing</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Observation gateways &amp; DBR</strong></p></td>
+<td><p>Updated <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> subclass hooks and DBR gateway selection</p></td>
+<td><p><a class="reference internal" href="development/maritime-observation-queue.html"><span class="doc">Update subclasses of MarineObservationGateway</span></a>, <a class="reference internal" href="development/maritimedbr-gateway-selection.html"><span class="doc">Select the gateway for depth-based observation forwarding</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>BPv7 bundle security</strong></p></td>
+<td><p>Updated primary and payload integrity provider configuration</p></td>
+<td><p><a class="reference internal" href="development/dtn-primary-payload-integrity.html"><span class="doc">Bundle security providers</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="development/ais-receiver-inputs.html">AIS follows receiver connections for tuning and sensing</a></li>

@@ -7,6 +7,11 @@ datagrams received justify the cost of listening? Ten points is an
 illustrative decision threshold. A power-constrained mission also needs
 a measurement of listening energy.
 
+**How this guide is organized.** Start by pairing ALOHA and CSMA on identical
+per-seed traffic schedules, then read the five-seed confidence interval without
+falling into packet-level pseudoreplication, and finally size a larger
+sequential campaign before running it.
+
 Match the workload
 ------------------
 
@@ -15,6 +20,15 @@ sensors in this example. Each starts at a random time between 1 and 5 s
 and sends ten 48-byte datagrams at 5 s intervals. All are offered to
 one buoy over a 60 s simulation. ALOHA allows immediate access, while
 carrier sense multiple access (CSMA) checks the channel first.
+
+.. figure:: sensor-fleet-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Left panel shows four stationary seabed sensors sending 10 datagrams each to one surface buoy. Right panel shows matched seed pairing between ALOHA and CSMA yielding one paired difference per seed.
+
+   Scenario and paired-seed design for ``SensorFleet``. Running both protocols
+   against the exact same per-seed transmission schedule isolates the MAC
+   effect while keeping each simulation run as one independent observation.
 
 .. code-block:: bash
 
@@ -74,3 +88,6 @@ looks and both groups. Check ``precision_reached`` for each group.
 The cap can be reached before the target. For a fixed-size interval,
 avoid repeatedly testing whether the result has crossed a decision
 threshold.
+
+Next, verify that the physical-layer equations and stochastic receivers match
+independent references in :doc:`validation`.

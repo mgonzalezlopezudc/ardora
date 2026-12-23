@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="286" viewBox="0 0 840 286" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>First Experiment Scenario: AcousticToWired vs. AcousticToRadio</title>
+<defs>
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8f5fd" />
+    <stop offset="100%" stop-color="#cde6f6" />
+  </linearGradient>
+  <linearGradient id="mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#126c92" />
+    <stop offset="50%" stop-color="#0b4b6b" />
+    <stop offset="100%" stop-color="#062b42" />
+  </linearGradient>
+  <linearGradient id="mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <linearGradient id="mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#bde2d3" />
+    <stop offset="100%" stop-color="#84bca8" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#204a91" />
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9" />
+  </marker>
+  <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1" />
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+  </marker>
+  <marker id="arr-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e0f2fe" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="284.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">First Experiment Scenario: AcousticToWired vs. AcousticToRadio</text>
+<text x="24" y="53" fill="#4b6b82" font-size="12">Controlled comparison in examples/maritimegateway isolating the buoy-to-shore link delay.</text>
+
+<rect x="22" y="72" width="796" height="198" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2" filter="url(#mm-shadow)"/>
+<rect x="36" y="86" width="768" height="132" rx="8" fill="url(#mm-sky-bg)" stroke="#b6d6e8"/>
+<path d="M36,154 H580 V218 H44 Q36,218 36,210 Z" fill="url(#mm-ocean-light)"/>
+<path d="M580,154 L636,136 H804 V210 Q804,218 796,218 H580 Z" fill="url(#mm-shore-bg)"/>
+<line x1="36" y1="154" x2="580" y2="154" stroke="#0284c7" stroke-width="1.5"/>
+
+<g transform="translate(104,192) scale(0.95)">
+  <path d="M-11,10 L-7,4 L7,4 L11,10" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-7" y="-5" width="14" height="11" rx="2.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>
+  <path d="M-6,-5 A6,6 0 0,1 6,-5 Z" fill="#14b8a6" stroke="#0f5c5c" stroke-width="1.2"/>
+  <path d="M-8,-10 A10,10 0 0,1 8,-10" fill="none" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<text x="104" y="212" fill="#0c2d48" font-size="10.5" font-weight="700" text-anchor="middle">sensor.app[0]</text>
+<rect x="56" y="106" width="96" height="22" rx="5" fill="#ffffff" stroke="#2856a1"/>
+<text x="104" y="121" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">Sends @ 1.000 s</text>
+
+<line x1="124" y1="186" x2="366" y2="154" stroke="#00776f" stroke-width="2.4" stroke-dasharray="6 3" marker-end="url(#arr-teal)"/>
+<rect x="146" y="172" width="214" height="36" rx="6" fill="#ffffff" stroke="#0d9488"/>
+<text x="253" y="187" fill="#00776f" font-size="11" font-weight="700" text-anchor="middle">Shared underwater leg (150 m)</text>
+<text x="253" y="202" fill="#4b6b82" font-size="10" text-anchor="middle">100 ms flight + 2.284 s frame = 2.384 s</text>
+
+<g transform="translate(396,150) scale(0.95)">
+  <ellipse cx="0" cy="6" rx="13" ry="5.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.4"/>
+  <path d="M-6,4 L-2,-11 L2,-11 L6,4 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+  <circle cx="0" cy="-13" r="2.6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+  <rect x="-8" y="-3" width="6" height="4.5" rx="1" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="0.9"/>
+</g>
+<text x="396" y="182" fill="#0c2d48" font-size="10.5" font-weight="700" text-anchor="middle">buoy.app[0]</text>
+<rect x="330" y="96" width="132" height="26" rx="5" fill="#fff7ea" stroke="#d98218"/>
+<text x="396" y="113" fill="#ad501d" font-size="10.5" font-weight="700" text-anchor="middle">Forwards @ 3.384 s</text>
+
+<!-- Two shore legs -->
+<path d="M418,144 Q550,98 708,136" fill="none" stroke="#6b46c1" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-purple)"/>
+<rect x="488" y="94" width="166" height="24" rx="5" fill="#f3eefc" stroke="#6b46c1"/>
+<text x="571" y="110" fill="#5d3f8f" font-size="10.5" font-weight="700" text-anchor="middle">AcousticToRadio: +0.893 ms</text>
+
+<path d="M418,158 Q550,188 708,154" fill="none" stroke="#2856a1" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+<rect x="488" y="170" width="166" height="24" rx="5" fill="#e8f2fb" stroke="#2856a1"/>
+<text x="571" y="186" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">AcousticToWired: +0.019 ms</text>
+
+<g transform="translate(736,146) scale(0.95)">
+  <polygon points="-14,-2 0,-12 14,-2" fill="#1e4261" stroke="#0c2d48" stroke-width="1.2"/>
+  <rect x="-11" y="-2" width="22" height="14" rx="1.5" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/>
+  <rect x="-3" y="4" width="6" height="8" rx="0.8" fill="#2563eb"/>
+  <rect x="-8.5" y="1" width="4" height="4" rx="0.5" fill="#93c5fd" stroke="#1e40af" stroke-width="0.8"/>
+  <rect x="4.5" y="1" width="4" height="4" rx="0.5" fill="#93c5fd" stroke="#1e40af" stroke-width="0.8"/>
+</g>
+<text x="736" y="178" fill="#0c2d48" font-size="10.5" font-weight="700" text-anchor="middle">shore.app[0]</text>
+<text x="736" y="192" fill="#4b6b82" font-size="10" text-anchor="middle">1 unique (11 B)</text>
+
+<!-- Summary bar -->
+<text x="420" y="242" fill="#103550" font-size="12" font-weight="700" text-anchor="middle">End-to-end delay: 2.384019 s (Ethernet) vs. 2.384893 s (Radio) — surface radio adds +0.874 ms</text>
+<text x="420" y="259" fill="#4b6b82" font-size="11" text-anchor="middle">Both configurations keep the 150 m acoustic hop identical so only the buoy-to-shore link changes.</text>
+
+</svg>

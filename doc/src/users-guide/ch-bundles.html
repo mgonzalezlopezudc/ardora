@@ -571,6 +571,12 @@ for a suitable contact. A bundle can expire before that contact opens.
 <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleUdpCla.html">BundleUdpCla</a> schedules a UDP submission. Local submission alone cannot
 confirm that the next agent received the bundle or that the destination
 accepted its contents.</p>
+<p><strong>How this chapter is organized.</strong> Start with the three-node store-and-forward
+topology to see how contact windows, path MTUs, and millisecond lifetime expiry
+work. Next, compare four forwarding policies when an onward contact arrives too
+late, and learn to author CSV contact plans. Finally, configure storage bounds,
+fragmentation, and status reports, switch to reliable TCP convergence
+(TCPCLv4), and separate hop-by-hop TLS from end-to-end BPSec protection.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/contacts.svg"><img alt="A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact." src="../../../_images/contacts.svg" style="width: 907px;" />
 </a>
@@ -587,6 +593,15 @@ connect a sensor, a relay, and a shore sink over wired PPP links with <strong>IP
 forwarding deliberately disabled at the relay</strong>—so the only way data can reach
 shore is through the Bundle Protocol agents. Compare the agents’ delivered
 counts, expired records, and retained storage bytes at each node.</p>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../../../_images/dtn-collection-scenario.svg"><img alt="Three-node DTN collection scenario from Sensor through Contact 1 (5-10 s) to Relay with IPv4 forwarding off and BundleStore, then through Contact 2 (25-30 s) to Shore Sink, paired with UDP 93 B path MTU and TCPCLv4 19 B Segment MRU framing breakdowns." src="../../../_images/dtn-collection-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Running scenario in <code class="docutils literal notranslate"><span class="pre">showcases/dtncollection</span></code> (top) and the wire framing
+limits checked along the path for UDP convergence and TCPCLv4 sessions
+(bottom).</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.sensor.app[0].peers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"relay%ppp0 9020 93"</span>
 <span class="na">*.sensor.app[0].routes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"dtn://sink/app 0"</span>
 <span class="na">*.sensor.app[0].contacts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"0 5 10"</span>
@@ -608,7 +623,7 @@ such instant is <strong>16.001 s</strong>. The second contact opens at 25 s.</p>
 <p>Look for <code class="docutils literal notranslate"><span class="pre">bundle</span> <span class="pre">expiry</span></code> in the event log. Both the sensor and the
 relay expire a copy at 16.001 s. Those two events describe one bundle.
 Count distinct readings at the sink when measuring delivery.</p>
-<figure class="align-default" id="id2">
+<figure class="align-default" id="id3">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-dtncollection.png"><img alt="Qtenv canvas of the dtncollection showcase showing sensor, relay, and sink connected across contact-gated links." class="only-light" src="../../../_images/qtenv-dtncollection.png" style="width: 72%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-dtncollection-dark.png"><img alt="Qtenv canvas of the dtncollection showcase showing sensor, relay, and sink connected across contact-gated links." class="only-dark" src="../../../_images/qtenv-dtncollection-dark.png" style="width: 72%;" />
@@ -616,7 +631,7 @@ Count distinct readings at the sink when measuring delivery.</p>
 <figcaption>
 <p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">Delivered</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/dtncollection</span></code> opened in Qtenv. Although the
 physical PPP links stay attached throughout the run, the bundle agents only
-submit datagrams during configured contact windows.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+submit datagrams during configured contact windows.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -645,9 +660,9 @@ on-time case and <code class="docutils literal notranslate"><span class="pre">de
 policies make very different energy decisions at the sensor when the
 second contact arrives too late—compare <code class="docutils literal notranslate"><span class="pre">submittedBytes</span></code> on
 <code class="docutils literal notranslate"><span class="pre">sensor.app[0].cla</span></code>:</p>
-<div class="table-wrapper colwidths-given docutils container" id="id3">
-<table class="docutils align-default" id="id3">
-<caption><span class="caption-text">Comparing forwarding policies when the onward contact misses expiry</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<div class="table-wrapper colwidths-given docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Comparing forwarding policies when the onward contact misses expiry</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
 <colgroup>
 <col style="width: 24.0%" />
 <col style="width: 34.0%" />
@@ -685,13 +700,13 @@ second contact arrives too late—compare <code class="docutils literal notransl
 </tbody>
 </table>
 </div>
-<figure class="align-center" id="id4">
+<figure class="align-center" id="id5">
 <a class="reference internal image-reference" href="../../../_images/dtn-forwarding-policies.svg"><img alt="Timeline of a bundle created at 1 s that expires at 41.001 s before Contact 2 opens at 42 s, comparing static, blind, spray, and scheduled DTN policies." src="../../../_images/dtn-forwarding-policies.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">In the <code class="docutils literal notranslate"><span class="pre">Late</span></code> scenario, only <code class="docutils literal notranslate"><span class="pre">CollectionScheduled</span></code> inspects the onward
 contact plan before transmitting at 5 s—declining the doomed first hop and
-saving 100% of sensor transmission energy.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+saving 100% of sensor transmission energy.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Only the scheduled policy uses the second contact’s timing to save the
@@ -737,6 +752,11 @@ replication, static deletion, and residence limits disabled.</p></li>
 </section>
 <section id="bound-storage-fragmentation-and-status-reports">
 <h2>Bound storage, fragmentation, and status reports<a class="headerlink" href="#bound-storage-fragmentation-and-status-reports" title="Link to this heading">¶</a></h2>
+<p>Once a basic store-and-forward path works, four operational controls govern
+how a relay behaves under memory pressure, tight link MTUs, or audit
+requirements:</p>
+<section id="storage-quotas-and-residence-limits">
+<h3>Storage quotas and residence limits<a class="headerlink" href="#storage-quotas-and-residence-limits" title="Link to this heading">¶</a></h3>
 <p>If <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> refuses a new bundle, check which
 resource ran out.</p>
 <ul class="simple">
@@ -752,6 +772,9 @@ the agent still remembers.</p></li>
 relay. It leaves the lifetime encoded in the bundle unchanged. For
 static UDP forwarding, use <code class="docutils literal notranslate"><span class="pre">deleteOnNoKnownRoute</span></code> for a missing next
 hop and <code class="docutils literal notranslate"><span class="pre">deleteOnNoTimelyContact</span></code> for a contact that opens too late.</p>
+</section>
+<section id="status-reports-and-bundle-fragmentation">
+<h3>Status reports and bundle fragmentation<a class="headerlink" href="#status-reports-and-bundle-fragmentation" title="Link to this heading">¶</a></h3>
 <p>To trace reception, forwarding, delivery or deletion, enable the
 corresponding status report at the agent and request it at the producer.
 Each report travels as a bundle. If no report comes back, check the
@@ -762,6 +785,7 @@ fits after encoding. At the destination, <code class="docutils literal notransla
 accommodate the <strong>entire</strong> original application data unit (ADU).
 Check profile support before adding refragmentation, Hop Count or
 Previous Node blocks.</p>
+</section>
 </section>
 <section id="reliable-convergence-over-tcp-tcpclv4">
 <h2>Reliable convergence over TCP (TCPCLv4)<a class="headerlink" href="#reliable-convergence-over-tcp-tcpclv4" title="Link to this heading">¶</a></h2>
@@ -800,14 +824,14 @@ primary block and payload), while a <strong>Block Confidentiality Block (BCB)</s
 encrypts payload bytes so intermediate relays cannot read them. Source and
 destination must share a compatible security profile.</p></li>
 </ul>
-<figure class="align-default" id="id5">
+<figure class="align-default" id="id6">
 <a class="reference internal image-reference" href="../../../_images/dtn-security-boundaries.svg"><img alt="Architecture diagram contrasting hop-by-hop TCPCLv4+TLS sessions with end-to-end BPSec BIB/BCB protection while a relay updates the mutable Hop Count block." src="../../../_images/dtn-security-boundaries.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Hop-by-hop TLS versus end-to-end BPSec. While TLS secures each individual
 contact link, BPSec protects the primary and payload blocks across storage
 at intermediate relays—even as the relay legitimately mutates the Hop Count
-extension block.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+extension block.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Run <code class="docutils literal notranslate"><span class="pre">sh</span> <span class="pre">showcases/dtncollection/run_contacts.sh</span> <span class="pre">waypoint</span></code> to explore a subtle
@@ -837,6 +861,8 @@ the <a class="reference internal" href="../../../tutorials/maritime/doc/explorer
 cases</span></a> before combining
 security and fragmentation features, and always remember that a successful
 transport session alone does not prove end-to-end application delivery.</p>
+<p>Continue with <a class="reference internal" href="ch-observations.html"><span class="doc">Marine observations and gateways</span></a> to feed timestamped seabed readings into
+multi-bearer and DTN surface gateways and measure Age of Information ashore.</p>
 </section>
 </section>
 
@@ -902,7 +928,11 @@ transport session alone does not prove end-to-end application delivery.</p>
 <li><a class="reference internal" href="#create-a-store-and-forward-path">Create a store-and-forward path</a></li>
 <li><a class="reference internal" href="#choose-a-forwarding-policy">Choose a forwarding policy</a></li>
 <li><a class="reference internal" href="#scheduled-bundle-forwarding-with-a-contact-plan">Scheduled bundle forwarding with a contact plan</a></li>
-<li><a class="reference internal" href="#bound-storage-fragmentation-and-status-reports">Bound storage, fragmentation, and status reports</a></li>
+<li><a class="reference internal" href="#bound-storage-fragmentation-and-status-reports">Bound storage, fragmentation, and status reports</a><ul>
+<li><a class="reference internal" href="#storage-quotas-and-residence-limits">Storage quotas and residence limits</a></li>
+<li><a class="reference internal" href="#status-reports-and-bundle-fragmentation">Status reports and bundle fragmentation</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#reliable-convergence-over-tcp-tcpclv4">Reliable convergence over TCP (TCPCLv4)</a></li>
 <li><a class="reference internal" href="#select-the-right-scope-of-security-tls-vs-bpsec">Select the right scope of security: TLS vs. BPSec</a></li>
 </ul>

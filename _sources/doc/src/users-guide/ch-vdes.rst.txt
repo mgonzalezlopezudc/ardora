@@ -22,6 +22,22 @@ epoch. Connect them through a :ned:`VdesRadioMedium` anchored to a geographic
 coordinate system. Because VDES is backward-compatible, legacy AIS stations can
 operate directly on the same medium.
 
+.. figure:: maritime/vdes-harbor-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Coastal and offshore VDES scenario showing a coastal VdesVessel inside a VdesShoreStation VDE-TER bulletin zone, an offshore VdesVessel using autonomous VDE-TER and VDE-SAT Pair A, and a passing LEO VdesSatellite within 3,000 km slant range.
+
+   Running scenario for this chapter: coastal and open-ocean vessels sharing
+   one VHF front end across AIS, ASM, coastal VDE-TER bulletins, and passing
+   LEO VDE-SAT satellites.
+
+**How this chapter is organized.** Begin with the service-comparison table to
+select the right VDES tier for your traffic. The chapter then walks down the
+priority ladder—first **ASM** offloading and single-radio equipment admission,
+next coastal **VDE-TER** bulletin zones and rate-adaptation feedback, and
+finally beyond-horizon **VDE-SAT** geometry, Pair-C sharing, and multi-satellite
+LEO pass handovers.
+
 .. figure:: maritime/vdes-architecture.svg
    :width: 100%
    :alt: VDES four-service hierarchy (AIS, ASM, VDE-TER, VDE-SAT), WGS84 satellite slant-range geometry up to 3,000 km, and ship equipment coordinator priority order.
@@ -104,9 +120,10 @@ At the physical layer, the model accounts for the narrower **16 kHz** signal
 bandwidth of ASM alongside the **25 kHz** bandwidth of AIS, integrating flat
 background noise power over each listening band. Functional ASM reception
 uses a configurable SNIR threshold, while PHY modes capture both information
-capacity and RF burst duration. Forward error correction (FEC), baseband
-modulation, scrambling, and analog co-site RF hardware effects remain
-abstracted.
+capacity and RF burst duration. Waveform conformance with M.2092-2 Annex 3
+§3.7 is outside the profile. Forward error correction (FEC), interleaving,
+scrambling (including uncoded modes), and baseband modulation are omitted.
+Analog co-site RF hardware effects also remain abstracted.
 
 Because a single ship shares its VHF antenna and front-end electronics across
 services, an **equipment coordinator** enforces single-transmission admission:
@@ -271,8 +288,15 @@ Explore the :doc:`VDES showcases
 </showcases/vdes/index>`, which present measured comparisons for ASM
 offloading, terrestrial bulletin expiry, adaptive rate control, satellite
 visibility windows, and shared-channel admission. As with terrestrial VDE, the
-satellite model uses functional packet-level reception thresholds: its timing,
-resource-allocation, and interference interactions are exact within the modeled
-scenario, while absolute propagation loss, receiver error curves, and
+satellite model uses functional packet-level reception thresholds. It measures
+timing, resource allocation and interference interactions within the modeled
+scenario. The spreading-code receiver capability to detect overlapping
+satellite bulletin waveforms recommended in M.2092-2 Annex 5 §2.5.2 and
+Annex 6 §5 is outside this profile. A decoded bulletin represents a successful
+packet reception. Absolute propagation loss, receiver error curves, and
 partial-band interference require external calibration for quantitative
 field prediction.
+
+Continue with :doc:`ch-acoustic` to move below the waterline into underwater
+acoustic and optical links, or jump to :doc:`ch-observations` to feed seabed
+readings into a coastal VDE-TER / VDE-SAT gateway.

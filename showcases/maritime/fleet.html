@@ -558,6 +558,18 @@
 <h1>An autonomous fleet recovers after lost bids<a class="headerlink" href="#an-autonomous-fleet-recovers-after-lost-bids" title="Link to this heading">¶</a></h1>
 <p>Three autonomous underwater vehicles (AUVs) must divide three tasks. Can they recover
 if every peer bid is lost in the first round?</p>
+<p><strong>Scenario overview.</strong> Three AUVs start along x = 0 m (y = 0, 2, 4 m, depth
+10 m) and broadcast task-cost bids over a shared acoustic channel; each vehicle
+must receive all three cost rows before committing to a task. Review the
+broadcast geometry below, watch the recovery clip across two bidding rounds,
+and then run <code class="docutils literal notranslate"><span class="pre">FleetTaskRecovery</span></code> in <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code>.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../_images/fleet-scenario.svg"><img alt="One vehicle broadcasts its bid over the acoustic channel to two peers." src="../../_images/fleet-scenario.svg" style="width: 756px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Three-AUV acoustic bidding scenario in <code class="docutils literal notranslate"><span class="pre">FleetTaskRecovery</span></code>.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../_images/fleet-recovery.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">FleetTaskRecovery</span></code>, run 0. Each pair of lines represents one broadcast to two peers. Times at the
 receiving vehicles mark bids accepted by their applications. The replay gives
 each step equal screen time.</p>

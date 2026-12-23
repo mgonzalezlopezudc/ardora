@@ -11,6 +11,31 @@ model**. The forwarding protocol may have an older estimate. Record the
 true depth, the estimate and the time of the last update. A packet can
 reach the vehicle even when its estimate is too old to use for forwarding.
 
+.. figure:: maritime/underwater-chapter-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Submerged coastal survey cross-section with Z = 0 m sea surface, bathymetric ridge, contending seabed sensors, multi-hop DBR/VBF relay, four ranging anchors around a moving AUV, surface buoy sink, and cooperative AUV fleet with seabed dock.
+
+   Running scenario across this chapter: submerged sensors, multi-hop relays,
+   four ranging anchors, and cooperative AUVs sharing one coordinate frame
+   (sea surface at Z = 0 m, depth negative downward).
+
+**How this chapter is organized.** This chapter moves up the underwater stack
+in four connected stages so you can isolate where a packet—or an autonomous
+decision—breaks down:
+
+1. **3D motion and bathymetry:** Coordinate frame conventions (Z ≤ 0 m),
+   bathymetric tracks, and mission-driven propulsion energy.
+2. **Acoustic MACs and multi-hop routing:** Why slow sound creates CSMA blind
+   windows, how to pick among ALOHA, TDMA, FAMA, and T-Lohi, and how Flooding,
+   DBR, VBF, and HH-VBF choose relays.
+3. **Live 4-anchor ranging and mobile forwarding:** Measuring two-way ranges,
+   wiring live depth/position adapters, diagnosing depth-bias traps, and
+   compensating for relay motion.
+4. **Uncertainty-aware navigation and cooperative missions:** Using fused
+   uncertainty for waypoint arrival, anchor selection, fleet task bids,
+   avoidance, formation tracking, and shared charging docks.
+
 Keep every depth in the same coordinate frame
 ---------------------------------------------
 
@@ -252,6 +277,12 @@ positions. Test the geometry first, then introduce motion.
 Configure the exchange
 ----------------------
 
+Before wiring live estimates into a forwarding protocol, see how the four
+modules connect inside a ranging node: :ned:`SyntheticRangingEndpoint` polls
+each anchor in turn and passes ranges to :ned:`RuntimeRangePositionEstimator`,
+which validates age and fit residual before publishing through an adapter to
+:ned:`UnderwaterDbr` or :ned:`UnderwaterForwarder`.
+
 Start with one anchor. In the first row of ``anchorList``, ``2,a,1``
 tells the requester to call responder 2, label its range ``a`` and use
 a clock rate of 1. The estimator will use that label to look up the
@@ -319,6 +350,15 @@ but deliberately advertises **34 m** in each packet. The relay is
 90 m deep. Depth-based routing (DBR) compares the advertised depth
 with the relay's own depth. Predict whether the relay sees upward
 progress before checking the three outcomes below:
+
+.. figure:: maritime/dbr-depth-bias-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Left panel shows vertical depths for DbrIdeal (90 m true relay rejecting 34 m source), DbrReplayBias (biased 4 m estimate advancing 4/4), and DbrLive (live 4 m fix advancing 2/4). Right panel shows the four-module live-depth pipeline.
+
+   Scenario geometry for the depth-bias trap (left) and the four-module
+   pipeline that feeds live ranging estimates into :ned:`UnderwaterDbr`
+   (right). Delivery counts alone would reward the biased survey.
 
 .. list-table:: Why delivery counts alone can reward a bad depth estimate
    :header-rows: 1
@@ -496,6 +536,20 @@ Use ``-r 0..2`` to compare means across the three seeds.
 Choose a cooperative mission
 -----------------------------
 
+The previous section focused on a single vehicle managing its own position
+uncertainty. When multiple AUVs divide tasks, avoid collisions, hold formation,
+or share a single charging dock, coordination depends on what survives the
+acoustic channel between peers.
+
+.. figure:: maritime/cooperative-missions-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Three cooperative AUV acoustic scenarios: three vehicles broadcasting task bids and majority leader votes, crossing vehicles exchanging state for avoidance and formation tracking, and a vehicle negotiating a berth lease and charging confirmation with a seabed dock.
+
+   Three cooperative mission patterns in ``showcases/maritimecooperation``.
+   Each isolates a different failure mode when acoustic peer messages are lost
+   or delayed.
+
 A vehicle may know its own position exactly and still have an outdated
 view of its neighbors. In ``showcases/maritimecooperation``, choose the experiment
 by the information that must cross the acoustic channel. These are
@@ -547,3 +601,8 @@ at about 31.435 J. These runs model packet-controlled permission and
 energy transfer. They do not model mechanical capture. For a lost grant
 with retransmission, compare the
 :doc:`reliable docking controls </showcases/maritimecooperation/doc/adaptive-reliable-dock>`.
+
+To study standardized multi-vendor underwater signaling next, continue with
+:doc:`ch-janus`; to connect surviving underwater observations across surface
+gateways and DTN links to shore, continue with :doc:`ch-bundles` and
+:doc:`ch-observations`.

@@ -32,6 +32,24 @@ first, then change one part of the network and check the result.
    acoustic link to hybrid optical/acoustic energy accounting, BPv7 storage,
    and live 3D OpenSceneGraph visualization.
 
+.. figure:: tutorial-scenarios.svg
+   :width: 100%
+   :align: center
+   :alt: Five-panel scenario diagram showing the physical nodes, distances, depths, optical cone, DTN contact window, and 3D observer across Steps 1 to 5.
+
+   Physical scenario evolution across Steps 1–5. Steps 1–2 use a 25 m diagonal
+   acoustic link (sensor at z = −15 m, buoy at x = 20 m); Step 3 shifts both
+   nodes to 10 m horizontal spacing at z = −5 m so they face each other inside
+   the 20° blue-green optical cone; Steps 4–5 keep that underwater leg and add
+   a scheduled [10 s, 14 s) BPv7 contact and an observer-only 3D scene.
+
+**How this tutorial is organized.** First, save all five baseline runs into a
+single temporary directory so every later exercise can compare against an
+unchanged control. Then work through Steps 1–5 in order—each step adds one
+new layer and pairs a baseline check with a one-parameter experiment. Finish
+with the five-stage packet-drop debugging checklist and the automated
+verification script before choosing your next guide.
+
 The network definitions, settings and interface configuration are in
 ``tutorials/maritime/MaritimeTutorial.ned``, ``omnetpp.ini`` and
 ``interfaces.xml``, respectively. The examples below show excerpts from
@@ -193,6 +211,11 @@ so ``shore.app[0]`` should report ``unique = 3`` and ``uniquePayloadBytes = 30``
 Step 3: Compare battery use with light and sound
 ------------------------------------------------
 
+Steps 1 and 2 placed the sensor 25 m diagonally below the surface buoy. To test
+a directional blue-green optical link alongside acoustics, Step 3 moves both
+nodes to the same depth (z = −5 m), 10 m apart, facing each other inside a 20°
+beam cone.
+
 Can you deliver all three readings with less energy? Give the
 sensor an optical interface (``wlan[0]``) and an acoustic modem
 (``wlan[1]``). Check which one it uses for each reading, then compare
@@ -264,6 +287,11 @@ consumed) and ``buoy.energyStorage residualEnergyCapacity:last ≈ 999.17 J``
 
 Step 4: Scheduled Bundle Delivery (BPv7)
 ----------------------------------------------
+
+Step 3 assumed the buoy could reach shore immediately over Ethernet. Step 4
+keeps the same hybrid optical/acoustic underwater leg from Step 3, but closes
+direct shore connectivity so the buoy must store each reading until a scheduled
+contact opens.
 
 The sensor still takes readings at 1, 4 and 7 s. The buoy cannot send
 anything to shore until 10 s. By then the oldest reading is already
@@ -465,6 +493,14 @@ and checker paths.
 Next Steps
 ----------
 
+Now that you have traced a seabed reading end to end, continue along the
+learning path that matches your goal:
+
+- Read the :doc:`User’s Guide overview </doc/src/users-guide/ch-maritime>` for
+  worked protocol traces across AIS, VDES, acoustics, optics, JANUS, routing,
+  BPv7 DTN, and multi-bearer gateways.
+- Apply the same control-versus-variant workflow to moving AUVs and fleets in
+  the :doc:`autonomous survey tutorial <autonomous-survey>`.
 - Browse the :doc:`Maritime Learning Map, Model Decision Matrix & Glossary <learning-map>`
   to choose the right MAC, routing, channel, and backhaul models for your own
   scenario.

@@ -28,6 +28,16 @@ keep the time when the sensor took the sample.
    lower path to study a seabed measurement that crosses acoustic relays,
    buffer storage at a surface gateway, and a separate backhaul link to shore.
 
+**How the User’s Guide is organized.** This overview chapter introduces the
+two main maritime packet journeys, runs a minimal two-case gateway comparison
+to show how to read event logs, maps research questions to starter
+configurations, and defines delivery delay versus Age of Information (AoI).
+The seven chapters that follow form three natural reading tracks:
+
+* **Surface radio:** :doc:`ch-ais` → :doc:`ch-vdes`
+* **Underwater links and autonomy:** :doc:`ch-acoustic` → :doc:`ch-underwater` → :doc:`ch-janus`
+* **End-to-end storage and shore gateways:** :doc:`ch-bundles` → :doc:`ch-observations`
+
 .. tip::
 
    For a first experiment, try the two runs below. To build the network
@@ -79,6 +89,15 @@ Run a first experiment
 If you replace the buoy's Ethernet cable with a radio, how much later
 will the reading reach shore? Both runs use the same acoustic link from
 the seabed. Only the link from the buoy to shore changes.
+
+.. figure:: maritime/first-experiment-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Three-node comparison scenario showing sensor.app[0] sending at 1.000 s over 150 m of water to buoy.app[0] at 3.384 s, then reaching shore.app[0] via Ethernet (+0.019 ms) or radio (+0.893 ms).
+
+   Scenario for the first controlled experiment in ``examples/maritimegateway``.
+   Keeping the 150 m underwater leg identical isolates the buoy-to-shore link
+   difference (+0.874 ms for surface radio over Ethernet).
 
 Follow :doc:`/install` to build both libraries and load the OMNeT++, INET
 and ARDORA environments. Start in the ARDORA root. For a debug build,

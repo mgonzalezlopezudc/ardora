@@ -20,6 +20,12 @@ the parameters that control the 3D scene.
    subscribes to the medium for wavefronts. The optional canvas
    exchange overlay listens to applications or radios on the subject.
 
+**How this chapter is organized.** First pick the right extension file (shared
+base, 3D OSG, or 2D canvas), then trace a mobility signal through unit-cube
+normalization, camera tracking, and 2D exchange pairing. Next, see how 3D
+acoustic wavefronts and VDES harbor arcs are drawn, follow cleanup and test
+checks, and review the opt-in 3D overlay pipeline and observer-only contract.
+
 Choose the extension point
 --------------------------
 
@@ -247,3 +253,6 @@ identities in the trace to establish which transmission arrived.
    protocol state inside a visualizer callback. Subscribe strictly to read-only
    signals, record display state in lightweight structs, and update OSG nodes
    exclusively inside ``refreshDisplay()``.
+
+Continue with :doc:`ch-maritime-delivery` for observation header serialization,
+multi-bearer gateway queues, and BPv7 bundle transport internals.

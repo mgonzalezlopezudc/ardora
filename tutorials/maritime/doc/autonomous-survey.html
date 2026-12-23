@@ -560,6 +560,22 @@
 sites. A fleet can have enough vehicles for every task and still leave
 all tasks unassigned. In four paired experiments, use recorded positions,
 decisions and battery measurements to decide what counts as success.</p>
+<p><strong>How this tutorial is organized.</strong> After completing the
+<a class="reference internal" href="index.html"><span class="doc">seabed-to-shore tutorial</span></a>, use these four independent paired
+studies to see how acoustic communication limits autonomous vehicle decisions:</p>
+<ol class="arabic simple">
+<li><p><strong>Position fusion</strong> compares biased dead reckoning against fused depth and
+4-anchor acoustic ranging on a fixed route.</p></li>
+<li><p><strong>Waypoint guidance</strong> closes the control loop over a four-waypoint survey
+to test whether faster arrival trades away sampling accuracy.</p></li>
+<li><p><strong>Fleet task allocation</strong> injects acoustic noise during a three-AUV bid
+exchange to test whether the fleet recovers in the next round.</p></li>
+<li><p><strong>Energy-aware docking</strong> compares skipping a charging dock against detouring
+to reserve and charge before the return leg.</p></li>
+</ol>
+<p>Each exercise follows the same loop: inspect the scenario geometry, predict the
+outcome, run the paired <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code> configurations, and verify the recorded
+measurements.</p>
 <section id="run-the-comparisons">
 <h2>Run the comparisons<a class="headerlink" href="#run-the-comparisons" title="Link to this heading">¶</a></h2>
 <p>Follow <a class="reference internal" href="../../../install.html"><span class="doc">Build and run on Linux</span></a> for a release build. You also need NumPy.
@@ -656,6 +672,15 @@ three seeds. To isolate the contribution of depth, compare
 <p>In <a class="reference external" href="../../../ned/ardora.showcases.underwaterranging.AcousticFusionStudy.html">AcousticFusionStudy</a>, start again at (5, 5, −12) m with the same
 filter offset. This time the controller moves the vehicle through four
 waypoints, ending at the starting point. Both policies use fused estimates.</p>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../../../_images/waypoint-scenario.svg"><img alt="Four-waypoint rectangular survey loop with 1.10 m tolerance circles and four anchors, contrasting Naive arrival acceptance against Guarded uncertainty-margin acceptance." src="../../../_images/waypoint-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Scenario geometry for Exercise 2. <code class="docutils literal notranslate"><span class="pre">Naive</span></code> accepts as soon as the estimated
+position enters the 1.10 m circle, even when true position lies outside;
+<code class="docutils literal notranslate"><span class="pre">Guarded</span></code> adds a 1.5·u uncertainty margin and pauses for tighter fixes.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p><strong>Predict</strong> which policy finishes first and which makes fewer false
 arrivals. <code class="docutils literal notranslate"><span class="pre">Naive</span></code> accepts an estimated distance of at most 1.10 m.
 <code class="docutils literal notranslate"><span class="pre">Guarded</span></code> adds an uncertainty margin and can pause motion. Check the
@@ -713,11 +738,11 @@ to see how uncertainty affects motion when ranges disappear.</p>
 <p>In <a class="reference external" href="../../../ned/ardora.showcases.maritimecooperation.CooperativeFleetTasks.html">CooperativeFleetTasks</a>, three vehicles start at x = 0 m, with
 y = 0, 2 and 4 m at 10 m depth. Each knows its own simulated position
 and broadcasts costs for three tasks. Each needs all cost rows to commit.</p>
-<figure class="align-default" id="id2">
+<figure class="align-default" id="id3">
 <a class="reference internal image-reference" href="../../../_images/fleet-scenario.svg"><img alt="One vehicle broadcasts its bid over the acoustic channel to two peers." src="../../../_images/fleet-scenario.svg" style="width: 756px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Each vehicle builds its own view of the bids it received.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Each vehicle builds its own view of the bids it received.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p><strong>Predict</strong> whether the first decision can succeed when noise disrupts
@@ -756,13 +781,13 @@ uses <a class="reference external" href="../../../ned/ardora.physicallayer.wirel
 <p>In <a class="reference external" href="../../../ned/ardora.showcases.maritimecooperation.CooperativeVehicles.html">CooperativeVehicles</a>, the vehicle starts at (0, 4, −10) m with
 30 J in a 100 J battery. It must visit (20, 4, −10) m and return.
 A station at (10, 0, −10) m can supply 8 W for 6 s.</p>
-<figure class="align-default" id="id3">
+<figure class="align-default" id="id4">
 <a class="reference internal image-reference" href="../../../_images/dock-scenario.svg"><img alt="An autonomous underwater vehicle reserves a seabed charging dock before departing toward the survey point." src="../../../_images/dock-scenario.svg" style="width: 756px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Geometry of the charging stop: detouring to reserve and charge at the dock
 adds transit time up front, but supplies the 48 J needed to complete the
-round trip.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+round trip.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p><strong>Predict</strong> whether skipping the dock saves enough time to finish.
@@ -798,6 +823,17 @@ integrated balance when comparing energy at a common end time.</p>
 <p>For a second vehicle competing for the berth, try the
 <a class="reference internal" href="../../../showcases/maritimecooperation/doc/energy-shared-dock.html"><span class="doc">shared dock study</span></a>.
 Check access to the charger before attributing a failed return to battery size.</p>
+</section>
+<section id="where-to-go-next">
+<h2>Where to go next<a class="headerlink" href="#where-to-go-next" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Dive into the underlying mobility, ranging, guidance, and cooperation models
+in <a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html"><span class="doc">Underwater motion, access and routing</span></a>.</p></li>
+<li><p>Design multi-seed paired campaigns and confidence intervals in the
+<a class="reference internal" href="../../../doc/src/researchers-guide/index.html"><span class="doc">Researcher’s guide</span></a>.</p></li>
+<li><p>Practice structured one-hour assignments in the
+<a class="reference internal" href="labs.html"><span class="doc">classroom and self-study labs</span></a>.</p></li>
+</ul>
 </section>
 </section>
 
@@ -865,6 +901,7 @@ Check access to the charger before attributing a failed return to battery size.<
 <li><a class="reference internal" href="#does-earlier-completion-mean-better-sampling">2. Does earlier completion mean better sampling?</a></li>
 <li><a class="reference internal" href="#can-the-fleet-recover-from-missing-bids">3. Can the fleet recover from missing bids?</a></li>
 <li><a class="reference internal" href="#is-there-enough-energy-to-return">4. Is there enough energy to return?</a></li>
+<li><a class="reference internal" href="#where-to-go-next">Where to go next</a></li>
 </ul>
 </li>
 </ul>

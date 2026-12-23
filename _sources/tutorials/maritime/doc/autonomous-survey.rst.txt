@@ -6,6 +6,23 @@ sites. A fleet can have enough vehicles for every task and still leave
 all tasks unassigned. In four paired experiments, use recorded positions,
 decisions and battery measurements to decide what counts as success.
 
+**How this tutorial is organized.** After completing the
+:doc:`seabed-to-shore tutorial <index>`, use these four independent paired
+studies to see how acoustic communication limits autonomous vehicle decisions:
+
+1. **Position fusion** compares biased dead reckoning against fused depth and
+   4-anchor acoustic ranging on a fixed route.
+2. **Waypoint guidance** closes the control loop over a four-waypoint survey
+   to test whether faster arrival trades away sampling accuracy.
+3. **Fleet task allocation** injects acoustic noise during a three-AUV bid
+   exchange to test whether the fleet recovers in the next round.
+4. **Energy-aware docking** compares skipping a charging dock against detouring
+   to reserve and charge before the return leg.
+
+Each exercise follows the same loop: inspect the scenario geometry, predict the
+outcome, run the paired ``Cmdenv`` configurations, and verify the recorded
+measurements.
+
 Run the comparisons
 -------------------
 
@@ -91,6 +108,15 @@ three seeds. To isolate the contribution of depth, compare
 In :ned:`AcousticFusionStudy`, start again at (5, 5, −12) m with the same
 filter offset. This time the controller moves the vehicle through four
 waypoints, ending at the starting point. Both policies use fused estimates.
+
+.. figure:: waypoint-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Four-waypoint rectangular survey loop with 1.10 m tolerance circles and four anchors, contrasting Naive arrival acceptance against Guarded uncertainty-margin acceptance.
+
+   Scenario geometry for Exercise 2. ``Naive`` accepts as soon as the estimated
+   position enters the 1.10 m circle, even when true position lies outside;
+   ``Guarded`` adds a 1.5·u uncertainty margin and pauses for tighter fixes.
 
 **Predict** which policy finishes first and which makes fewer false
 arrivals. ``Naive`` accepts an estimated distance of at most 1.10 m.
@@ -232,3 +258,13 @@ integrated balance when comparing energy at a common end time.
 For a second vehicle competing for the berth, try the
 :doc:`shared dock study </showcases/maritimecooperation/doc/energy-shared-dock>`.
 Check access to the charger before attributing a failed return to battery size.
+
+Where to go next
+----------------
+
+- Dive into the underlying mobility, ranging, guidance, and cooperation models
+  in :doc:`/doc/src/users-guide/ch-underwater`.
+- Design multi-seed paired campaigns and confidence intervals in the
+  :doc:`Researcher’s guide </doc/src/researchers-guide/index>`.
+- Practice structured one-hour assignments in the
+  :doc:`classroom and self-study labs <labs>`.

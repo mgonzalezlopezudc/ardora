@@ -10,6 +10,21 @@ defines the current JANUS baseline. The example uses frequency-hopped
 binary frequency shift keying (FH-BFSK) in Band A, 9.44–13.6 kHz. To predict when the
 buoy can act on an alert, start with the duration of a complete frame.
 
+.. figure:: maritime/janus-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Two JANUS scenarios side by side: PointToPoint and SingleRepeat across a 150 m path with 0.100 s flight and 1.100 s frame duration, and SimultaneousStart with two outer senders colliding at a central listener.
+
+   The two acoustic scenarios used in this chapter: a 150 m point-to-point
+   exchange with an optional 9 s single-repeat reservation (left), and two
+   simultaneous outer transmitters colliding at a central listener (right).
+
+**How this chapter is organized.** Begin with the 1.100 s ANEP-87 frame layout
+and 100 ms energy-sensing MAC rules, then trace one point-to-point reception in
+Qtenv. Next, distinguish measured acoustic energy (``energyBusy``) from logical
+repeat reservations (``accessBusy``) and emergency preemption, and finish by
+pairing JANUS with a packet-error-rate (PER) receiver.
+
 How JANUS structures frames and channel access
 ----------------------------------------------
 
@@ -78,8 +93,12 @@ models straight-line travel, spreading, absorption, noise and interference.
 The default receiver checks sensitivity, decides which reception to
 attempt and evaluates the minimum signal-to-noise-and-interference
 ratio (SNIR) over the frame. Use this model to study packet timing
-and contention. It omits individual frequency hops, waveform coding,
+and contention. It omits individual frequency hops, convolutional coding
+and interleaving specified by ANEP-87 Edition A Version 2 §§2.1.3–2.1.6,
 wake-up tones, extended cargo, multipath fading and Doppler shifts.
+The chip count determines the transmission duration. Waveform conformance
+is outside the scope of both the threshold and packet error probability
+receiver models.
 The configured power refers to the path-loss reference distance.
 Predicting a real modem's range requires separate calibration.
 

@@ -567,14 +567,31 @@ observations</strong>. Both copies of sequence 1 describe the same sample.</p>
 changes packet formats. The pair tells you which sample arrived. The
 creation time tells you how old it was, including time spent waiting
 at the buoy.</p>
-<figure class="align-default" id="id1">
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../../_images/observatory-scenario.svg"><img alt="End-to-end marine observatory scenario from seabed source (id=42) and underwater relays (DBR, JANUS, optical) into a surface gateway buoy ranking UDP, VDE-TER, VDE-SAT, and BPv7 DTN bearers toward a shore sink." src="../../../_images/observatory-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Running scenario for this chapter: observations carry a persistent
+<code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> identity and creation timestamp from the seabed
+through underwater hops, a multi-bearer surface gateway buoy, and competing
+shore links.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p><strong>How this chapter is organized.</strong> Begin with the Age of Information (AoI) and
+bearer-utility rules that govern freshness and link choice. Then walk along the
+observatory path from left to right: configure what the sensor reports, size
+wire budgets and gateway queues, connect heterogeneous underwater/surface
+services (imported channels, JANUS, VDE-TER, and bulk objects), trace adaptive
+multi-bearer ranking in action, and combine DBR relays with scheduled BPv7 DTN
+storage.</p>
+<figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../../_images/qtenv-maritimegateway.png"><img alt="Underwater sources send readings to a surface gateway with a link to shore." src="../../../_images/qtenv-maritimegateway.png" style="width: 88%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The charted coastal observatory in Qtenv (<code class="docutils literal notranslate"><span class="pre">showcases/maritimegateway</span></code>).
 Always inspect the buoy’s receiving interface and its surface-facing gateway
 application separately: a queued record can sit inside the buoy while both
-radios look completely idle.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+radios look completely idle.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <section id="which-reading-is-freshest-and-which-link-should-carry-it">
@@ -612,13 +629,13 @@ The sender keeps its current bearer if it is still eligible. A score
 of 1.11 clears the threshold.</p>
 </li>
 </ol>
-<figure class="align-center" id="id2">
+<figure class="align-center" id="id3">
 <a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/aoi-and-bearers.svg"><img alt="Left: Age of Information sawtooth showing linear growth between fresh samples and why duplicates do not reset age. Right: Delay and energy utility bar comparison for acoustic versus optical bearers with hysteresis rule." class="ardora-svg-light-surface" src="../../../_images/aoi-and-bearers.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">In the left plot, only a fresher <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> resets the age
 of the reading displayed at shore. The right plot compares delay and
-energy scores for the acoustic and optical links in the example below.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+energy scores for the acoustic and optical links in the example below.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -708,9 +725,9 @@ valid checksum before the deadline.</p>
 The ship reports <code class="docutils literal notranslate"><span class="pre">completedSuccess</span> <span class="pre">=</span> <span class="pre">2</span></code> in all three runs, yet shore
 outcomes diverge completely—showing why sender success cannot stand in
 for end-to-end delivery:</p>
-<div class="table-wrapper colwidths-given docutils container" id="id3">
-<table class="docutils align-default" id="id3">
-<caption><span class="caption-text">Same sender count, three different shore outcomes (<code class="docutils literal notranslate"><span class="pre">bulk-observatory.ini</span></code>)</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<div class="table-wrapper colwidths-given docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Same sender count, three different shore outcomes (<code class="docutils literal notranslate"><span class="pre">bulk-observatory.ini</span></code>)</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
 <colgroup>
 <col style="width: 28.0%" />
 <col style="width: 18.0%" />
@@ -744,14 +761,14 @@ for end-to-end delivery:</p>
 <h2>Which record goes next, and which link carries it?<a class="headerlink" href="#which-record-goes-next-and-which-link-carries-it" title="Link to this heading">¶</a></h2>
 <p>The gateway makes two decisions. First it chooses a queued record.
 Then it compares the services that could carry that record.</p>
-<figure class="align-center" id="id4">
+<figure class="align-center" id="id5">
 <a class="reference internal image-reference" href="../../../_images/gateway-queue-pipeline.svg"><img alt="Top panel compares wire-size payload budgets across 256 B acoustic IPv4 and 217 B VDE-TER short links. Bottom panel shows gateway queue admission, EDF/oldest-first record picking, bearer readiness filtering, and utility ranking." src="../../../_images/gateway-queue-pipeline.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Cross-link wire-size budget (top) and the two-stage decision pipeline inside
 <a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineMultiBearerGateway.html">MarineMultiBearerGateway</a> and <a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineSatMultiBearerGateway.html">MarineSatMultiBearerGateway</a>
 (bottom). Always check the narrowest payload limit along the route before
-tuning queue sizes or bearer scores.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+tuning queue sizes or bearer scores.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>On <a class="reference external" href="../../../ned/ardora.applications.maritimevde.MarineMultiBearerGateway.html">MarineMultiBearerGateway</a>, set <code class="docutils literal notranslate"><span class="pre">exactRecordSelection</span> <span class="pre">=</span> <span class="pre">true</span></code>
@@ -811,23 +828,24 @@ happens when a second reading arrives while the first is in flight.
 Read the <code class="docutils literal notranslate"><span class="pre">ready_mask</span></code> column of the gateway’s <code class="docutils literal notranslate"><span class="pre">handoff</span></code> rows. Add
 1 for UDP, 2 for terrestrial VDE and 4 for satellite VDE. A value of
 7 means all three are locally ready. The deadline check comes next.</p>
-<figure class="align-default" id="id5">
+<figure class="align-default" id="id6">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-adaptive.png"><img alt="Qtenv canvas of the adaptive multi-bearer showcase combining underwater sensor, surface buoy gateway, coastal station, and satellite." class="only-light" src="../../../_images/qtenv-adaptive.png" style="width: 74%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-adaptive-dark.png"><img alt="Qtenv canvas of the adaptive multi-bearer showcase combining underwater sensor, surface buoy gateway, coastal station, and satellite." class="only-dark" src="../../../_images/qtenv-adaptive-dark.png" style="width: 74%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">ShoreSat</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/maritimegatewayvde/adaptive</span></code> opened in Qtenv,
-showing the multi-bearer coastal and satellite topology.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+showing the multi-bearer coastal and satellite topology.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<figure class="align-default" id="id6">
-<a class="reference internal image-reference" href="../../../_images/sequence.svg"><img alt="Observation 1 reaches shore at 66.053 s, ahead of observation 0 at 96.421 s. Both services issue request 1." src="../../../_images/sequence.svg" style="width: 907px;" />
+<figure class="align-default" id="id7">
+<a class="reference internal image-reference" href="../../../_images/sequence.svg"><img alt="Shared simulation-time axis showing Record 42/0 on VDE-SAT arriving at shore at 96.421 s while Record 42/1 on VDE-TER overtakes it at 66.053 s, 30.368 s earlier, even though both sockets assign request ID 1." src="../../../_images/sequence.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">First two records in <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code> (run 0), with event times rounded to
-milliseconds. Notice how observation 1 overtakes observation 0 ashore even
-though both services issue request ID 1.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Timeline of the first two records in <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code> (run 0). Because
+Record 42/0 occupies the satellite link from 64.000 s to 101.192 s, Record
+42/1 takes terrestrial VDE at 66.001 s and overtakes it ashore by 30.368 s—
+even though both sockets independently issue request ID 1.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Follow source 42 in <code class="docutils literal notranslate"><span class="pre">WeightedEnergy.csv</span></code>. The time scale is

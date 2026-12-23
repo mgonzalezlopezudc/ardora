@@ -15,6 +15,25 @@ Framework.
 .. image:: showcases/maritime/sea.svg
    :alt: A vessel shares radio and satellite links while a seabed sensor sends observations through a relay and a gateway buoy.
 
+Recommended learning path
+-------------------------
+
+This manual is organized into five stages that progress from running your first
+underwater packet to qualifying research studies and extending ARDORA in C++
+and NED. New readers should move left to right through Stages 1–3; experienced
+OMNeT++/INET users can jump straight to the stage or focus track that matches
+their question.
+
+.. figure:: doc/src/learning-path.svg
+   :width: 100%
+   :align: center
+   :alt: Five-stage documentation roadmap from Start & Install through Tutorial & Labs, User's Guide, Showcases & Study, and Extend & Verify, with three focus tracks below.
+
+   How ARDORA's guides connect. Follow Stages 1–3 to build working intuition
+   across surface radio, underwater acoustics/optics, and end-to-end delivery,
+   then move to Showcases and the Researcher's, Developer's, and Contributor's
+   guides.
+
 Start where your question begins
 --------------------------------
 

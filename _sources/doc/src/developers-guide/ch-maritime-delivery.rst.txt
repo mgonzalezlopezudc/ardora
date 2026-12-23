@@ -10,6 +10,22 @@ record the new transport identifier alongside that pair. The packet
 ID helps you follow a single packet, while the observation pair lets
 you connect packets that carry the same reading.
 
+.. figure:: maritime/delivery-pipeline.svg
+   :width: 100%
+   :align: center
+   :alt: Four-column C++ module ownership pipeline from Input and Header Codec through Gateway and Queue, BPv7 Store and CLAs, to Shore Sink and Audit Recorders.
+
+   End-to-end C++ module ownership across an observation's journey. Each
+   stage may wrap the record in a new OMNeT++ packet, while
+   ``(sourceId, sequence)`` and creation time stay invariant.
+
+**How this chapter is organized.** Follow the pipeline above from left to
+right: first inspect the 23-byte observation header without consuming ownership,
+next wire heterogeneous inputs (JANUS, DBR, VDE-TER, VDE-SAT) to the owning
+gateway queue, then trace preview-then-commit bearer ranking, and finally
+inspect BPv7 bundle storage, contact routing, millisecond lifetime conversion,
+and TCPCLv4 framing.
+
 Read the observation without consuming it
 -----------------------------------------
 
@@ -211,3 +227,7 @@ regression tests start with ``BundleScheduledRouting.test``,
 ``tests/protocol/dtn``. Use ``MarineAdaptiveBackhaul.test`` and
 ``MarineDtnGateway.test`` in ``tests/protocol/maritime`` to check the
 application boundary.
+
+When you are ready to package a model change with spec-derived tests and
+evidence records, continue with the
+:doc:`Contributor’s guide <../contributors-guide/index>`.

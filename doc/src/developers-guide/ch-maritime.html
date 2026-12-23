@@ -576,6 +576,20 @@ before any receiver has decoded the frame. An acknowledged service
 adds feedback. Keep the receiver’s application event in both traces.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<p><strong>How the Developer’s Guide is organized.</strong> Start below to map your planned
+change to its owning NED/C++ file and verification workflow, then open the
+subsystem chapter that owns your boundary:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="ch-maritime-radio.html"><span class="doc">AIS and VDES applications</span></a> — AIS/VDES applications, typed sockets, MAC slot
+maps, and single-front-end equipment coordination.</p></li>
+<li><p><a class="reference internal" href="ch-maritime-underwater.html"><span class="doc">Underwater radios, motion and forwarding</span></a> — Imported acoustic channels, single-commit PER
+receivers, underwater MACs, live ranging/fusion guidance, and cooperative
+docking.</p></li>
+<li><p><a class="reference internal" href="ch-maritime-visualization.html"><span class="doc">Rendering a maritime survey</span></a> — Shared mobility tracking, 2D canvas
+exchange pairing, and observer-only 3D OpenSceneGraph overlays.</p></li>
+<li><p><a class="reference internal" href="ch-maritime-delivery.html"><span class="doc">Observation identity, queues and bundle transport</span></a> — Zero-copy observation headers, gateway queues,
+preview-then-commit bearer ranking, and BPv7 bundle storage/CLAs.</p></li>
+</ul>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="ch-maritime-radio.html">AIS and VDES applications</a></li>

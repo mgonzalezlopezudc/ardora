@@ -563,15 +563,30 @@ Which ID should you search for in the shore log?</p>
 record the new transport identifier alongside that pair. The packet
 ID helps you follow a single packet, while the observation pair lets
 you connect packets that carry the same reading.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../../_images/delivery-pipeline.svg"><img alt="Four-column C++ module ownership pipeline from Input and Header Codec through Gateway and Queue, BPv7 Store and CLAs, to Shore Sink and Audit Recorders." src="../../../_images/delivery-pipeline.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">End-to-end C++ module ownership across an observation’s journey. Each
+stage may wrap the record in a new OMNeT++ packet, while
+<code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> and creation time stay invariant.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p><strong>How this chapter is organized.</strong> Follow the pipeline above from left to
+right: first inspect the 23-byte observation header without consuming ownership,
+next wire heterogeneous inputs (JANUS, DBR, VDE-TER, VDE-SAT) to the owning
+gateway queue, then trace preview-then-commit bearer ranking, and finally
+inspect BPv7 bundle storage, contact routing, millisecond lifetime conversion,
+and TCPCLv4 framing.</p>
 <section id="read-the-observation-without-consuming-it">
 <h2>Read the observation without consuming it<a class="headerlink" href="#read-the-observation-without-consuming-it" title="Link to this heading">¶</a></h2>
-<figure class="align-default" id="id1">
+<figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../../_images/header.svg"><img alt="The 23-byte version 1 header has fields of one, four, eight, eight and two bytes, followed by the declared payload." src="../../../_images/header.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Byte offsets start at zero. The sequence identifies a record within
 its source. Creation time survives every transfer and is independent
-of when the current packet was allocated.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+of when the current packet was allocated.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Open <code class="docutils literal notranslate"><span class="pre">applications/maritime/MarineObservationHeader.msg</span></code> and
@@ -653,14 +668,14 @@ The satellite link is ready, but its predicted transfer takes 3 s.
 The link passes the readiness check and fails the deadline check.
 If the gateway popped the record the moment the link looked ready, no faster
 link could rescue it—the record would be lost prematurely.</p>
-<figure class="align-center" id="id2">
+<figure class="align-center" id="id3">
 <a class="reference internal image-reference" href="../../../_images/bearer-preview-commit.svg"><img alt="Top panel shows the four-step preview-then-commit pipeline in MarineMultiBearerGateway. Bottom panel contrasts observation expiry at 10.000 s against a 4,999 ms BPv7 bundle lifetime." src="../../../_images/bearer-preview-commit.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Top: <code class="docutils literal notranslate"><span class="pre">previewExactService()</span></code> leaves the queued entry untouched until a
 timely bearer wins <code class="docutils literal notranslate"><span class="pre">selectBearer()</span></code>. Bottom: subtracting 1 ms in
 <code class="docutils literal notranslate"><span class="pre">computeDtnLifetimeMillis()</span></code> aligns BPv7’s strict whole-millisecond expiry
-rule with the observation’s deadline.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+rule with the observation’s deadline.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> tracks queue limits, expiry and pacing.
@@ -745,6 +760,9 @@ regression tests start with <code class="docutils literal notranslate"><span cla
 <code class="docutils literal notranslate"><span class="pre">tests/protocol/dtn</span></code>. Use <code class="docutils literal notranslate"><span class="pre">MarineAdaptiveBackhaul.test</span></code> and
 <code class="docutils literal notranslate"><span class="pre">MarineDtnGateway.test</span></code> in <code class="docutils literal notranslate"><span class="pre">tests/protocol/maritime</span></code> to check the
 application boundary.</p>
+<p>When you are ready to package a model change with spec-derived tests and
+evidence records, continue with the
+<a class="reference internal" href="../contributors-guide/index.html"><span class="doc">Contributor’s guide</span></a>.</p>
 </section>
 </section>
 

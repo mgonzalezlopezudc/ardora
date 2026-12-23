@@ -13,6 +13,16 @@ prediction held and where it fell short.
    Curriculum progression across the three 60-minute maritime labs and their
    verifiable ``Cmdenv`` checkpoints.
 
+.. figure:: labs-scenarios.svg
+   :width: 100%
+   :align: center
+   :alt: Three-panel scenario overview for Lab 1 (acoustic and optical link budgets), Lab 2 (three contending seabed sources and a four-anchor moving AUV), and Lab 3 (BPv7 buoy storage and two-satellite LEO pass handover).
+
+   Physical topologies and workspaces exercised across the three labs. Each lab
+   follows the same 60-minute structure: 10 minutes of analytical prediction in
+   the Physics Explorer, 35 minutes of controlled ``Cmdenv`` runs, and
+   15 minutes of quantitative grading checks.
+
 Follow :doc:`/install` for a release build. Start each lab in a fresh
 Bash shell at the ARDORA root with OMNeT++, INET and ARDORA loaded.
 Each lab prints the path to a new results directory.

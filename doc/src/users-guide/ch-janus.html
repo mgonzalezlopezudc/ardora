@@ -563,6 +563,20 @@ announce their presence and send alerts. NATO ANEP-87 (Edition A, Version 2)
 defines the current JANUS baseline. The example uses frequency-hopped
 binary frequency shift keying (FH-BFSK) in Band A, 9.44–13.6 kHz. To predict when the
 buoy can act on an alert, start with the duration of a complete frame.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../../_images/janus-scenario.svg"><img alt="Two JANUS scenarios side by side: PointToPoint and SingleRepeat across a 150 m path with 0.100 s flight and 1.100 s frame duration, and SimultaneousStart with two outer senders colliding at a central listener." src="../../../_images/janus-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The two acoustic scenarios used in this chapter: a 150 m point-to-point
+exchange with an optional 9 s single-repeat reservation (left), and two
+simultaneous outer transmitters colliding at a central listener (right).</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p><strong>How this chapter is organized.</strong> Begin with the 1.100 s ANEP-87 frame layout
+and 100 ms energy-sensing MAC rules, then trace one point-to-point reception in
+Qtenv. Next, distinguish measured acoustic energy (<code class="docutils literal notranslate"><span class="pre">energyBusy</span></code>) from logical
+repeat reservations (<code class="docutils literal notranslate"><span class="pre">accessBusy</span></code>) and emergency preemption, and finish by
+pairing JANUS with a packet-error-rate (PER) receiver.</p>
 <section id="how-janus-structures-frames-and-channel-access">
 <h2>How JANUS structures frames and channel access<a class="headerlink" href="#how-janus-structures-frames-and-channel-access" title="Link to this heading">¶</a></h2>
 <p>At the Band A baseline rate, a JANUS packet without wake-up tones or cargo
@@ -590,14 +604,14 @@ Version 2 defines the packet layout in Table I. With scheduling enabled,
 Annex B specifies reservation durations and Annex C gives repeat intervals.
 The example uses repeat index 2 for a 9 s interval. Index 35 would schedule
 the next transmission 720 s later.</p>
-<figure class="align-default" id="id1">
+<figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../../_images/janus-timeline.svg"><img alt="NATO JANUS ANEP-87 1.1 s baseline frame anatomy (0.2 s preamble + 0.9 s encoded payload) and single-repeat reservation timeline distinguishing energyBusy from accessBusy." src="../../../_images/janus-timeline.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Anatomy of a JANUS baseline frame and the single-repeat reservation
 exchange. At the listener, <code class="docutils literal notranslate"><span class="pre">energyBusy</span></code> tracks actual acoustic power in
 the water, whereas <code class="docutils literal notranslate"><span class="pre">accessBusy</span></code> also protects future intervals reserved by
-decoded repeat announcements.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+decoded repeat announcements.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -627,11 +641,15 @@ models straight-line travel, spreading, absorption, noise and interference.</p>
 <p>The default receiver checks sensitivity, decides which reception to
 attempt and evaluates the minimum signal-to-noise-and-interference
 ratio (SNIR) over the frame. Use this model to study packet timing
-and contention. It omits individual frequency hops, waveform coding,
+and contention. It omits individual frequency hops, convolutional coding
+and interleaving specified by ANEP-87 Edition A Version 2 §§2.1.3–2.1.6,
 wake-up tones, extended cargo, multipath fading and Doppler shifts.
+The chip count determines the transmission duration. Waveform conformance
+is outside the scope of both the threshold and packet error probability
+receiver models.
 The configured power refers to the path-loss reference distance.
 Predicting a real modem’s range requires separate calibration.</p>
-<figure class="align-default" id="id2">
+<figure class="align-default" id="id3">
 <a class="only-light reference internal image-reference" href="../../../_images/janus.webp"><img alt="Two outer transmitters send to a listener in the middle." class="only-light" src="../../../_images/janus.webp" style="width: 90%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/janus-dark.webp"><img alt="Two outer transmitters send to a listener in the middle." class="only-dark" src="../../../_images/janus-dark.webp" style="width: 90%;" />
@@ -640,7 +658,7 @@ Predicting a real modem’s range requires separate calibration.</p>
 <p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">SimultaneousStart</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/janus</span></code> captured at <code class="docutils literal notranslate"><span class="pre">2.3</span> <span class="pre">s</span></code>. Both
 outer transmitters began sending at <code class="docutils literal notranslate"><span class="pre">2.2</span> <span class="pre">s</span></code>; their leading wavefronts
 arrive simultaneously at the central listener at <code class="docutils literal notranslate"><span class="pre">2.3</span> <span class="pre">s</span></code>, a full 1.1 s
-frame duration before the listener can evaluate the CRC.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+frame duration before the listener can evaluate the CRC.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -649,9 +667,9 @@ frame duration before the listener can evaluate the CRC.</span><a class="headerl
 <p>Suppose a node defers transmission even though no incoming frame is visible on
 the timeline. Read two boolean signals from the same 100 ms observation window
 to pinpoint the cause immediately:</p>
-<div class="table-wrapper colwidths-given docutils container" id="id3">
-<table class="docutils align-default" id="id3">
-<caption><span class="caption-text">Diagnosing a JANUS MAC deferral in one 100 ms window</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<div class="table-wrapper colwidths-given docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Diagnosing a JANUS MAC deferral in one 100 ms window</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
 <colgroup>
 <col style="width: 18.0%" />
 <col style="width: 18.0%" />

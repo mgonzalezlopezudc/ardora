@@ -558,6 +558,19 @@
 <h1>A seabed observatory reports to shore<a class="headerlink" href="#a-seabed-observatory-reports-to-shore" title="Link to this heading">¶</a></h1>
 <p>Where does the underwater link end? Two instruments send temperature records to a
 surface buoy. A shore station receives a new packet for each forwarded record.</p>
+<p><strong>Scenario overview.</strong> A seabed sensor and a survey vehicle transmit timestamped
+observations acoustically to a surface gateway buoy, which queues and forwards
+each record onto a separate shore link while preserving <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code>
+and creation time. Review the end-to-end observatory architecture below, watch
+the two-hop packet clip, and compare continuous vs. buffered surface links.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="../../_images/observatory-scenario.svg"><img alt="End-to-end marine observatory scenario from seabed sensor and underwater relay through a surface gateway buoy to a shore sink." src="../../_images/observatory-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">End-to-end observatory architecture uniting underwater acoustic hops, a
+surface gateway buoy, and shore delivery.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../_images/maritimegateway-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">DirectPathUdp</span></code>, run 0. Follow two rounds from the survey vehicle and the fixed sensor. Look for a
 separate Ethernet transmission after each acoustic reception at the
 buoy.</p>

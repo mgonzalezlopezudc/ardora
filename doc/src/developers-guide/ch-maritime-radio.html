@@ -583,6 +583,12 @@ timeline of <code class="docutils literal notranslate"><span class="pre">BinaryB
 completion separate from remote application receipt.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<p><strong>How this chapter is organized.</strong> Begin by tracing how an AIS station builds
+and schedules reports across <code class="docutils literal notranslate"><span class="pre">AisReporting</span></code>, <code class="docutils literal notranslate"><span class="pre">AisMac</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">AisRadioPort</span></code>. Next, implement a typed Message 8 application over
+<code class="docutils literal notranslate"><span class="pre">AisSocket</span></code>, attach read-only observers (tracker, NMEA export, and
+co-simulation), and finally navigate the VDES socket, coordinator, and radio
+port boundaries.</p>
 <section id="how-the-station-builds-and-schedules-reports">
 <h2>How the station builds and schedules reports<a class="headerlink" href="#how-the-station-builds-and-schedules-reports" title="Link to this heading">¶</a></h2>
 <p>Open <code class="docutils literal notranslate"><span class="pre">node/ais/AisVessel.ned</span></code> and locate the mobility, reporting, MAC and
@@ -753,6 +759,8 @@ vessel position and motion from navigation mobility.</p></li>
 downlink receipt, the skipped uplink opportunity and the eventual
 acknowledgment independently. An unchanged receipt time can coexist with a
 much later sender completion.</p>
+<p>Continue with <a class="reference internal" href="ch-maritime-underwater.html"><span class="doc">Underwater radios, motion and forwarding</span></a> for underwater channel imports,
+PER invariance, ranging/fusion loops, and cooperative docking handlers.</p>
 </section>
 </section>
 </section>

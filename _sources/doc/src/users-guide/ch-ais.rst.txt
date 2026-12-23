@@ -11,6 +11,23 @@ subset of ITU-R M.1371-6 framing, time division multiple access (TDMA)
 and payload encoding. Its packet-level scalar radio model lets you
 compare interference and reception at each station.
 
+.. figure:: maritime/ais-harbor-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Harbor scenario showing Class A, Class B-SO, and Class B-CS vessels on AIS 1 and AIS 2, an opposing hidden-terminal vessel, and two coastal shore stations with overlapping reception coverage.
+
+   Running scenario for this chapter: a mixed vessel fleet sharing AIS 1 and
+   AIS 2 within overlapping coastal coverage. Because each station builds its
+   slot map and vessel track from the frames *it* decodes, two shore stations
+   can disagree on a ship's position or slot occupancy.
+
+**How this chapter is organized.** Start with the 2,250-slot UTC minute and
+TDMA access rules, then launch a mixed-fleet harbor and add shore commands and
+Message 8 binary broadcasts. Next, compare packet-level receivers, configure
+shore tracking and mast geometry, and record receiver-local observations with
+:ned:`AisMeasurementObserver`. Finish by importing real tracks, exporting NMEA
+0183 sentences, and closing the loop with an external chart or autopilot.
+
 How AIS organizes time and channels
 -----------------------------------
 
@@ -128,6 +145,31 @@ recently heard that target. For a dual-target command, shore uses that heard
 channel whenever both targets agree or only one has been heard; otherwise—and
 for all broadcasts or unheard vessels—it falls back to the configured channel.
 
+A shore station can send a Message 15 interrogation using the same XML
+interface. Payload ``3c004b59103a2ca3a52028`` asks vessel 244001001
+for Message 18 at an offset of 40 slots. The response uses the poll
+channel. An offset of zero lets the station select an opportunity.
+The Class B CS profile retries once after 30 seconds if all candidates
+were busy. The tested Class B profiles supply both parts of Message 24.
+
+For **addressed messages**, bind an ``AisSocket`` and wait for network
+entry before submitting a request. For example, a Class A application can
+call ``addressedBinary(244001002, 2, 1, 0, {0xa5})`` for Message 6 or
+``addressedSafety(244001002, 2, "TEST")`` for Message 12. The second
+argument is the two-bit sequence number. The returned request ID links
+the submission to ``addressedCompleted``. Messages 7 and 13 acknowledge
+the corresponding requests. The sender waits at least four seconds
+between attempts and allows three retries, except on Class B SO.
+The retry count is fixed. Mobile applications cannot initiate a Message 15
+through this socket.
+
+To randomize the **Class A nominal starting slot** after the listening
+minute, set ``*.ship.mac.randomizeEntryNominalStart = true``. The default
+is false to preserve existing seeded entry schedules. With a ten-second
+reporting interval, the nominal start can lie up to 375 slots ahead.
+Selection considers whole slots within 37.5 slots of that start that
+are still available after listening.
+
 Applications hosted on direct-UTC Class A, Class B SO, and shore stations can
 send **Message 8 binary broadcasts** through an ``AisSocket``:
 
@@ -165,6 +207,13 @@ delivery.
 Choose a receiver model and interpret a vessel track
 ----------------------------------------------------
 
+Once ships and shore stations are scheduling reports on air, two questions
+determine what appears on a shore display: *which arriving bursts decode
+cleanly*, and *how the shore tracker bridges the gaps between them*?
+
+Packet-level reception models
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 Each AIS receive channel has its own scalar listening band. The simulator
 models RF timing, co-channel interference, and signal power at the **packet
 level**, abstracting away raw GMSK baseband waveforms, antenna desensitization,
@@ -198,6 +247,9 @@ not generate baseband waveform samples.
    an outage or collision gap, tracking error grows until a fresh valid report
    arrives.
 
+Shore vessel tracking and extrapolation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 Setting ``enableTracker = true`` on a station activates an onboard **vessel
 tracker** that retains the most recent decoded AIS observation for each remote
 MMSI. Importantly, the tracker ages valid positions independently of newer
@@ -212,6 +264,9 @@ extrapolates each retained track forward along its reported speed over ground
 
 The ``TrackedOpposingTraffic`` showcase visualizes both the shore station's
 observed positions and its constant-velocity predictions.
+
+Antenna mast offsets and over-water propagation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 If a ship's VHF mast is offset from its navigation reference point (or mounted
 at a specific height above sea level), configure the radio port's
@@ -320,7 +375,8 @@ From ``examples/aiscosimulation``, use fresh directories for each run.
 
 Explore the :doc:`AIS showcases </showcases/ais/index>` for interactive
 chart views, slot occupancy maps, physical-layer overlap traces, and a full
-record-and-replay walkthrough.
+record-and-replay walkthrough. When vessels also need to offload non-safety
+data onto coastal or satellite VHF channels, continue with :doc:`ch-vdes`.
 
 .. tip::
 

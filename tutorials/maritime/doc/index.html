@@ -584,6 +584,23 @@ acoustic link to hybrid optical/acoustic energy accounting, BPv7 storage,
 and live 3D OpenSceneGraph visualization.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../../../_images/tutorial-scenarios.svg"><img alt="Five-panel scenario diagram showing the physical nodes, distances, depths, optical cone, DTN contact window, and 3D observer across Steps 1 to 5." src="../../../_images/tutorial-scenarios.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Physical scenario evolution across Steps 1–5. Steps 1–2 use a 25 m diagonal
+acoustic link (sensor at z = −15 m, buoy at x = 20 m); Step 3 shifts both
+nodes to 10 m horizontal spacing at z = −5 m so they face each other inside
+the 20° blue-green optical cone; Steps 4–5 keep that underwater leg and add
+a scheduled [10 s, 14 s) BPv7 contact and an observer-only 3D scene.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p><strong>How this tutorial is organized.</strong> First, save all five baseline runs into a
+single temporary directory so every later exercise can compare against an
+unchanged control. Then work through Steps 1–5 in order—each step adds one
+new layer and pairs a baseline check with a one-parameter experiment. Finish
+with the five-stage packet-drop debugging checklist and the automated
+verification script before choosing your next guide.</p>
 <p>The network definitions, settings and interface configuration are in
 <code class="docutils literal notranslate"><span class="pre">tutorials/maritime/MaritimeTutorial.ned</span></code>, <code class="docutils literal notranslate"><span class="pre">omnetpp.ini</span></code> and
 <code class="docutils literal notranslate"><span class="pre">interfaces.xml</span></code>, respectively. The examples below show excerpts from
@@ -716,6 +733,10 @@ before shore transmission.</p>
 </section>
 <section id="step-3-compare-battery-use-with-light-and-sound">
 <h2>Step 3: Compare battery use with light and sound<a class="headerlink" href="#step-3-compare-battery-use-with-light-and-sound" title="Link to this heading">¶</a></h2>
+<p>Steps 1 and 2 placed the sensor 25 m diagonally below the surface buoy. To test
+a directional blue-green optical link alongside acoustics, Step 3 moves both
+nodes to the same depth (z = −5 m), 10 m apart, facing each other inside a 20°
+beam cone.</p>
 <p>Can you deliver all three readings with less energy? Give the
 sensor an optical interface (<code class="docutils literal notranslate"><span class="pre">wlan[0]</span></code>) and an acoustic modem
 (<code class="docutils literal notranslate"><span class="pre">wlan[1]</span></code>). Check which one it uses for each reading, then compare
@@ -791,6 +812,10 @@ alignment. Try the comparison again if you change the geometry.</p>
 </section>
 <section id="step-4-scheduled-bundle-delivery-bpv7">
 <span id="step-4-delay-tolerant-custody-delivery-bpv7"></span><h2>Step 4: Scheduled Bundle Delivery (BPv7)<a class="headerlink" href="#step-4-scheduled-bundle-delivery-bpv7" title="Link to this heading">¶</a></h2>
+<p>Step 3 assumed the buoy could reach shore immediately over Ethernet. Step 4
+keeps the same hybrid optical/acoustic underwater leg from Step 3, but closes
+direct shore connectivity so the buoy must store each reading until a scheduled
+contact opens.</p>
 <p>The sensor still takes readings at 1, 4 and 7 s. The buoy cannot send
 anything to shore until 10 s. By then the oldest reading is already
 9 s old. Would you still use it?</p>
@@ -890,12 +915,12 @@ for run 0. Packet timing requires a separate event or vector comparison.</p>
 </section>
 <section id="how-to-debug-a-dropped-maritime-packet">
 <h2>How to Debug a Dropped Maritime Packet<a class="headerlink" href="#how-to-debug-a-dropped-maritime-packet" title="Link to this heading">¶</a></h2>
-<figure class="align-center" id="id2">
+<figure class="align-center" id="id3">
 <a class="reference internal image-reference" href="../../../_images/debug-funnel.svg"><img alt="../../../_images/debug-funnel.svg" src="../../../_images/debug-funnel.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Five-stage bottom-up diagnostic flow for locating dropped maritime packets
-across PHY, MAC, IPv4/ARP, gateway freshness, and DTN storage layers.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+across PHY, MAC, IPv4/ARP, gateway freshness, and DTN storage layers.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>If a reading goes missing, rerun the case in Cmdenv with
@@ -929,9 +954,9 @@ match <code class="docutils literal notranslate"><span class="pre">interfaces.xm
 <h2>Check all five steps<a class="headerlink" href="#check-all-five-steps" title="Link to this heading">¶</a></h2>
 <p>Before running the automated checker, confirm that you can answer the core
 question from each step:</p>
-<div class="table-wrapper colwidths-given docutils container" id="id3">
-<table class="docutils align-default" id="id3">
-<caption><span class="caption-text">Quick checkpoint across the five tutorial steps</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<div class="table-wrapper colwidths-given docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Quick checkpoint across the five tutorial steps</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
 <colgroup>
 <col style="width: 14.0%" />
 <col style="width: 34.0%" />
@@ -989,7 +1014,14 @@ and checker paths.</p>
 </section>
 <section id="next-steps">
 <h2>Next Steps<a class="headerlink" href="#next-steps" title="Link to this heading">¶</a></h2>
+<p>Now that you have traced a seabed reading end to end, continue along the
+learning path that matches your goal:</p>
 <ul class="simple">
+<li><p>Read the <a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html"><span class="doc">User’s Guide overview</span></a> for
+worked protocol traces across AIS, VDES, acoustics, optics, JANUS, routing,
+BPv7 DTN, and multi-bearer gateways.</p></li>
+<li><p>Apply the same control-versus-variant workflow to moving AUVs and fleets in
+the <a class="reference internal" href="autonomous-survey.html"><span class="doc">autonomous survey tutorial</span></a>.</p></li>
 <li><p>Browse the <a class="reference internal" href="learning-map.html"><span class="doc">Maritime Learning Map, Model Decision Matrix &amp; Glossary</span></a>
 to choose the right MAC, routing, channel, and backhaul models for your own
 scenario.</p></li>

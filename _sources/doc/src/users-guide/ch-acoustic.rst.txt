@@ -17,6 +17,23 @@ time. Changing the bit rate changes how long the transmitter is busy.
 For a short link, you can also try a blue-green optical beam. Check
 whether the receiver lies inside the beam and how much light reaches it.
 
+.. figure:: maritime/acoustic-optical-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Three physical link scenarios: a 150 m seabed-to-buoy acoustic path, a 10 m aligned blue-green optical beam with 20 degree half-angle, and a moving AUV experiencing sound-speed profiles, ocean currents, and Doppler shift.
+
+   The three physical-link scenarios used in this chapter: a 150 m acoustic
+   seabed-to-buoy hop (A), a 10 m directional blue-green optical link (B), and
+   a moving AUV under depth-varying sound speed, currents, and Doppler (C).
+
+**How this chapter is organized.** First, assemble a point-to-point acoustic
+link and account for framing airtime and battery cost. Next, review Thorp
+absorption and Wenz ambient noise, choose between analytical, imported, and
+BELLHOP channel models, and pair them with a threshold, fixed-modem, or PER
+receiver. Finally, contrast acoustics with short-range blue-green optics and
+add opt-in ocean-environment refinements (sound-speed profiles, currents, and
+Doppler).
+
 .. figure:: maritime/airtime.svg
    :width: 100%
    :alt: A 1.18 s transmission starts at 1 s. The receiver sees the same interval 100 ms later.
@@ -238,6 +255,11 @@ plugging in your own sea-trial table.
 Point an underwater optical link
 --------------------------------
 
+When an AUV or moored sensor closes to within tens of meters of a buoy or dock
+in clear water, blue-green light trades acoustic omnidirectionality for megabit
+rates and far lower energy per bit—provided both transceivers stay pointed at
+each other.
+
 A vehicle is 10 m from a sensor and the optical receiver reports
 nothing. Check two things before increasing transmit power. How much
 light survives the trip through the water? Is the receiver facing
@@ -302,7 +324,9 @@ in ``examples/underwateroptical``, or compare the matched ``OpticalBearer`` and
 Depth-dependent sound speed, ocean currents, and Doppler
 --------------------------------------------------------
 
-Beyond constant 1500 m/s propagation, ARDORA provides three opt-in
+The acoustic configurations above assumed still water and a constant
+1,500 m/s sound speed. When vertical depth differences span hundreds of meters
+or an AUV moves rapidly relative to a mooring, ARDORA provides three opt-in
 environmental refinements for mobile underwater missions:
 
 - **Sound-speed profiles** (:ned:`AcousticSspPropagation`): Set

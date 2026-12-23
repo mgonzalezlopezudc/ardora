@@ -237,10 +237,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning paths, model choices and glossary</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-ais.html">Maritime AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
@@ -557,16 +558,15 @@
         <article role="main" id="furo-main-content">
           <section id="analytical-acoustic-links">
 <h1>Analytical Acoustic Links<a class="headerlink" href="#analytical-acoustic-links" title="Link to this heading">¶</a></h1>
-<p>Can two underwater links experience the exact same transmission loss at their
-center frequency and still deliver noticeably different amounts of signal power?
-Picture slicing a receiver’s passband into narrow frequency strips: although the
-acoustic wave in every strip travels the same distance through water, absorption
-attenuates higher frequencies far more strongly than lower ones.</p>
-<p>This showcase isolates those spectral effects by sending a single packet along a
-direct underwater path. First, we swap the background noise model while holding
-the signal fixed and observe how the receiver’s signal-quality estimate responds.
-Next, we hold the noise model fixed and compare two ways of evaluating
-attenuation across a 4.16 kHz band over a 10 km link.</p>
+<p>Can the average signal quality improve while the weakest part of the
+band gets worse? Imagine a hydrophone listening to a broadband pulse.
+Water absorbs more of the high notes than the low ones. A calculation
+at the middle frequency misses both effects.</p>
+<p>First listen at 12 kHz over a kilometre and change only the background
+noise. Then move to a separate experiment at 45 kHz over 10 km. Keep
+the noise fixed and let absorption vary across the signal. Each run
+sends one packet. Predict which part of the band will set the minimum
+before looking at the results.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/acoustic-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">AmbientNoise</span></code>, run 0. Four frames leave 100 s apart. Compare the 1.1 s
 transmission with the 667 ms travel time. The recording extends the run to
 304 s.</p>
@@ -604,9 +604,13 @@ expanding wavefront while frequency-dependent Thorp absorption <span class="math
 loss at frequency <span class="math notranslate nohighlight">\(f\)</span> is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
-\[\mathrm{TL}(d, f) = k \cdot 10 \log_{10}(d) + \alpha(f)\,d,\]</div>
+\[\mathrm{TL}(d, f) = 10k \log_{10}(d/d_0) + \alpha(f)(d-d_0)/1000.\]</div>
 </div>
-<p>where <span class="math notranslate nohighlight">\(k\)</span> is the spreading factor. Over a 10 km path, even a modest
+<p>Here both distances are in metres, the reference distance <span class="math notranslate nohighlight">\(d_0\)</span>
+is 1 m, and <span class="math notranslate nohighlight">\(k\)</span> is the spreading exponent. The factor of 1,000
+converts the absorbing path to kilometres. See the
+<a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html"><span class="doc">acoustic chapter</span></a> for the
+frequency dependence of <span class="math notranslate nohighlight">\(\alpha\)</span>. Over a 10 km path, even a modest
 difference in <span class="math notranslate nohighlight">\(\alpha(f)\)</span> across the passband compounds into a substantial
 gap in linear power. Integrating the attenuated signal power across frequency
 sub-bands,</p>
@@ -618,7 +622,7 @@ sub-bands,</p>
 whereas collapsing the entire passband onto the center-frequency loss hides it.</p>
 <p><strong>Before running</strong>, predict which measurement will expose this difference if
 both packets still clear the decoding threshold. In the attenuation pair below,
-the two bars differ by 3.14 dB—a factor of about 2.06 in linear SNIR—yet a
+the two means differ by 3.14 dB—a factor of about 2.06 in linear SNIR—yet a
 packet-success counter would report the exact same result in both runs.</p>
 </section>
 <section id="building-the-link-budget-in-inet">
@@ -651,13 +655,11 @@ changes:</p>
 <span class="na">*.radioMedium.backgroundNoise.windSpeed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">5mps</span>
 </pre></div>
 </div>
-<p>The fixed reference spreads a constant power spectral density across frequency,
-whereas the ambient model computes a frequency-dependent spectrum from the
-configured wind speed and shipping activity. Do not assume that <em>ambient</em>
-automatically means noisier: a realistic spectrum can sit above a flat reference
-in one frequency region and below it in another. Here the transmitted signal is
-identical in both runs, so the 5.38 dB SNIR improvement reflects roughly 3.45
-times less effective in-band noise power.</p>
+<p>The fixed reference has the same density at every frequency. In
+<code class="docutils literal notranslate"><span class="pre">AmbientNoise</span></code>, wind speed and shipping activity shape the spectrum.
+Which is louder? Here the ambient model gives about 19 pW integrated
+over the band, against 65 pW for the fixed reference. Another choice
+of wind, passband or reference could reverse that comparison.</p>
 </section>
 <section id="testing-the-loss-model-separately">
 <h2>Testing the Loss Model Separately<a class="headerlink" href="#testing-the-loss-model-separately" title="Link to this heading">¶</a></h2>
@@ -698,22 +700,53 @@ bitrate.</p>
 </section>
 <section id="results">
 <h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
-<figure class="align-center" id="id1">
-<a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/mean-snir.svg"><img alt="Mean SNIR rises in both the noise and attenuation comparisons." class="ardora-svg-light-surface" src="../../../_images/mean-snir.svg" style="width: 900px;" />
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../_images/mean-snir.svg"><img alt="At 45 kHz, resolving the band raises the mean from −8.34 to −5.20 dB but lowers the minimum from −8.34 to −16.76 dB." src="../../../_images/mean-snir.svg" style="width: 635px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Compare the two 12 kHz noise settings above the line and the two
-45 kHz attenuation calculations below it. Each bar represents one packet.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Each row represents one received packet. A vertical tick through
+the dot means the minimum and mean coincide. Compare rows within
+each pair. The two pairs use different ranges, powers and bands.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Switching from the flat reference to the ambient noise spectrum raises the
-measured SNIR from 33.36 dB to 38.74 dB in the 12 kHz noise pair. Resolving
-attenuation across ten frequency intervals raises the measured SNIR from
-−8.34 dB to −5.20 dB in the 45 kHz attenuation pair. Because the receiver
-threshold is set low, all four packets are decoded successfully, making the
-scalar SNIR measurements a clean window into the noise and attenuation models.</p>
+<p>In the 45 kHz experiment, applying one loss to every frequency makes
+the whole band look alike. Once we resolve the spectrum, the low
+frequencies contribute enough to raise the mean by 3.14 dB. The
+high frequencies pull the minimum down by 8.42 dB. Imagine requiring
+−10 dB. A test of the mean would pass both packets. A test of the
+minimum would reject the second. The actual receiver uses a deliberately
+low −100 dB threshold, so all four packets pass. These synthetic powers
+help compare calculations. They cannot establish a modem’s range.</p>
+<section id="which-average-did-you-measure">
+<h3>Which average did you measure?<a class="headerlink" href="#which-average-did-you-measure" title="Link to this heading">¶</a></h3>
+<p>Take two equal slices of spectrum. In arbitrary linear units let
+the signal powers be 4 and 4 and the noise powers 1 and 4. The
+ratio of total powers is 8/5 = 1.6. The mean of the two ratios is
+(4/1 + 4/4)/2 = 2.5. The ratio of totals gives more weight to
+the noisier slice. Both calculations agree when the noise density
+is flat across the band.</p>
+<p>INET’s dimensional receiver averages the <strong>linear ratios</strong> over
+time and frequency for its mean test. Convert the result to decibels
+after averaging. The scalar file also contains a histogram called
+<code class="docutils literal notranslate"><span class="pre">minSnir</span></code>. Its <code class="docutils literal notranslate"><span class="pre">mean</span></code> field averages <strong>packet minima</strong> over
+received packets. Here there is only one packet, so that field gives
+the vertical tick in the plot.</p>
+<p>With debug libraries installed, compare both readings directly from
+<code class="docutils literal notranslate"><span class="pre">showcases/acoustic</span></code>.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">run</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+ardora<span class="w"> </span>--debug<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>FrequencyResolved<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$run</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--cmdenv-express-mode<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--cmdenv-log-level<span class="o">=</span>debug<span class="w"> </span>&gt;<span class="s2">"</span><span class="nv">$run</span><span class="s2">/log"</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
+grep<span class="w"> </span><span class="s1">'Computing mean SNIR'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$run</span><span class="s2">/log"</span>
+grep<span class="w"> </span>-A2<span class="w"> </span><span class="s1">'^statistic AcousticComparison.receiver minSnir:'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$run</span><span class="s2">"</span>/*.sca
+</pre></div>
+</div>
+<p>Look for <code class="docutils literal notranslate"><span class="pre">meanSNIR</span> <span class="pre">=</span> <span class="pre">0.301694</span></code> in the log and approximately
+<code class="docutils literal notranslate"><span class="pre">0.021096</span></code> in the histogram. Apply <span class="math notranslate nohighlight">\(10\log_{10}(x)\)</span> to each
+and check the bottom row. Now try <code class="docutils literal notranslate"><span class="pre">CenterFrequency</span></code>. Why do the
+two values coincide there?</p>
 <p>The <a class="reference download internal" download="" href="../../../_downloads/a136f0ce23687842de15ba5876b32eb4/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> documents the source powers and reference
 units.</p>
+</section>
 </section>
 </section>
 
@@ -780,7 +813,10 @@ units.</p>
 <li><a class="reference internal" href="#building-the-link-budget-in-inet">Building the Link Budget in INET</a></li>
 <li><a class="reference internal" href="#testing-the-loss-model-separately">Testing the Loss Model Separately</a></li>
 <li><a class="reference internal" href="#running-the-showcase">Running the Showcase</a></li>
-<li><a class="reference internal" href="#results">Results</a></li>
+<li><a class="reference internal" href="#results">Results</a><ul>
+<li><a class="reference internal" href="#which-average-did-you-measure">Which average did you measure?</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

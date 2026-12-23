@@ -1,13 +1,14 @@
 AIS Reception and Overlapping Bursts
 ====================================
 
-Two AIS bursts that overlap on the same VHF channel can produce the exact same
-minimum signal-to-noise-and-interference ratio (SNIR) yet have opposite
-decoding outcomes. These scenarios isolate how received power, interference
-timing, and channel separation govern AIS reception by placing a dual-channel
-shore monitor opposite one or two stationary base stations. Using identical
-traffic and propagation geometry, you compare INET's default power-threshold
-receiver against the calibrated packet-level GMSK receiver.
+Two coast stations send reports on the same channel. The monitor hears
+both. Can you tell from the worst instant of interference whether it
+will recover the first report?
+
+Compare the blue training interval and the orange overlap in the
+:ref:`burst diagram <ais-phy-overlap>`. The worst signal quality is
+the same in both runs. What changes is when the interference begins
+and how much of the report it covers.
 
 .. graphviz::
 
@@ -50,21 +51,18 @@ signal :math:`P_s`:
 Outside the overlap interval, :math:`P_i = 0` and only background noise
 remains.
 
-Recording only the *minimum* SNIR across a burst discards two decisive facts:
-how long the interference lasted, and *which symbols* it corrupted. Every AIS
-burst opens with an 8-bit power ramp-up followed by a 24-bit alternating
-training sequence that the receiver uses for symbol timing and carrier
-synchronization. Interference hitting those early acquisition symbols degrades
-demodulation far more severely than an equally strong burst arriving near the
-end of the payload.
+A receiver needs to find the start of the report before reading it.
+In this experiment an 8-bit power ramp precedes 24 alternating training
+bits. Their known pattern helps the receiver align its timing. An
+interferer that starts during the ramp can disturb this process even
+before the first information bit arrives.
 
-Whereas a hard threshold model applies a deterministic pass/fail cutoff, the
-packet-level Gaussian minimum shift keying (GMSK) model evaluates the burst's
-time-varying SNIR profile and computes a packet error probability (PER). A PER
-of 0.16 means that across many independent trials under identical conditions,
-roughly 16 in 100 bursts fail—so in any single trial, both a decoded burst and
-a lost burst are physically plausible. Always inspect the computed error
-probability first, then examine the realized outcome for a chosen seed.
+The threshold model checks a minimum ratio. The Gaussian minimum shift
+keying (GMSK) model uses the history of the overlap to compute a packet
+error probability (PER). A PER of 0.16 means about 16 failures per
+100 independent attempts under identical conditions. It tells you
+neither which attempts will fail nor the fraction of bits in error.
+A single successful reception is quite compatible with that prediction.
 
 Controlling what reaches the monitor
 ------------------------------------
@@ -121,8 +119,8 @@ selects the threshold receiver and run 1 selects the calibrated GMSK receiver:
 
 .. code-block:: sh
 
-   inet -u Qtenv -c LateOverlap -r 0
-   inet -u Qtenv -c LateOverlap -r 1
+   ardora --release -u Qtenv -c LateOverlap -r 0
+   ardora --release -u Qtenv -c LateOverlap -r 1
 
 Press **Run** (F5) to watch AIS bursts propagate across the canvas; the
 monitor's annotation displays the active reception mode and updates its
@@ -132,7 +130,7 @@ all four configurations and both receiver models, run:
 .. code-block:: sh
 
    for config in WeakLink TrainingOverlap LateOverlap SeparateChannels; do
-       ardora -u Cmdenv -c "$config" -r 0..1
+       ardora --release -u Cmdenv -c "$config" -r 0..1 || exit 1
    done
 
 Generate the summary chart from the transmitted-report scalars at the sending
@@ -161,6 +159,8 @@ AIS 1 (161.975 MHz), arriving at the monitor at about −101 dBm (wanted) and
 −103 dBm (interferer). Only the interferer's shore clock shifts between the
 two configurations. For the wanted burst at 9,600 bit/s, the 8-bit ramp-up
 lasts about 0.83 ms and the 24-bit training sequence occupies the next 2.50 ms.
+
+.. _ais-phy-overlap:
 
 .. figure:: figures/overlap.svg
    :width: 100%
@@ -191,12 +191,17 @@ lasts about 0.83 ms and the 24-bit training sequence occupies the next 2.50 ms.
      - 11.7%
      - Decoded
 
-Both runs experience the same minimum SNIR during overlap—about 1.83 dB—and
-the threshold receiver rejects the wanted burst in both cases. In GMSK mode,
-however, the early interferer blanks the entire training sequence plus most of
-the payload (45.6% PER, lost), whereas the late interferer touches only the
-tail of the payload (11.7% PER, decoded). Both outcomes use the same seed set
-and receiver random-stream position.
+The minimum SNIR is about 1.83 dB in both runs. It is low enough
+to make the threshold receiver reject both wanted bursts. In the GMSK
+model the predicted error probability falls by 33.9 percentage points.
+The early overlap covers training **and** lasts 19.58 ms longer.
+To measure the cost of disrupting training alone you would have to
+hold the overlap duration fixed while changing its position.
+
+Try recovering the first row yourself. A 24.27 ms burst with interference
+starting 0.418 ms after arrival has about 23.85 ms exposed. The
+26.67 ms slot is longer than the burst. Counting the whole slot as
+radio energy would overstate the overlap.
 
 Separate channels
 -----------------
@@ -211,8 +216,8 @@ transmissions from the counts).
 Inspecting AIS VHF Bursts in Qtenv
 ----------------------------------
 
-Run ``WeakLink`` in Qtenv past ``30 s`` to watch the repeated 26.67 ms AIS
-bursts arriving at ``monitor`` in Qtenv's bottom packet log:
+Run ``WeakLink`` in Qtenv past ``30 s`` to watch the repeated AIS
+bursts in 26.67 ms slots arriving at ``monitor`` in Qtenv's bottom packet log:
 
 .. figure:: figures/qtenv-aisphy-packets.png
    :align: center

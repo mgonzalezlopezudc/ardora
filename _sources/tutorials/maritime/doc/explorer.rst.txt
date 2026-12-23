@@ -361,6 +361,13 @@ closest to the horizon, shortening both the longest radio path and
 the time available to send. Compare the gap between passes with the
 maximum age of a reading. How much time would remain for delivery?
 
+At the defaults, a sample taken just as one pass ends must wait
+about 938 s for the next. A 900 s age limit is already too short.
+Increase the limit to 960 s. How much time can the queue, uplink
+and ground relay share? About 22 s. Check the
+:doc:`pass diagram </doc/src/users-guide/ch-vdes>` before changing
+the elevation limit.
+
 This estimate assumes evenly spaced satellites passing directly
 overhead on a circular orbit around a spherical Earth. It uses the
 elevation limit alone. Check the additional 3,000 km range limit and
@@ -395,11 +402,11 @@ The receiving application can accept fewer records.
        </div>
        <div class="mpe-results">
          <div class="mpe-card">
-           <div class="mpe-card-label">Horizon slant range</div>
+           <div class="mpe-card-label">Range at minimum elevation</div>
            <div class="mpe-card-value" id="sat-out-slant">—</div>
          </div>
          <div class="mpe-card">
-           <div class="mpe-card-label">One-way RF delay (zenith–horizon)</div>
+           <div class="mpe-card-label">One-way delay (zenith to elevation limit)</div>
            <div class="mpe-card-value" id="sat-out-delay">—</div>
          </div>
          <div class="mpe-card">

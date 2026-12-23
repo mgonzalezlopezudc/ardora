@@ -237,10 +237,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/learning-map.html">Learning paths, model choices and glossary</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-ais.html">Maritime AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
@@ -557,13 +558,13 @@
         <article role="main" id="furo-main-content">
           <section id="ais-reception-and-overlapping-bursts">
 <h1>AIS Reception and Overlapping Bursts<a class="headerlink" href="#ais-reception-and-overlapping-bursts" title="Link to this heading">¶</a></h1>
-<p>Two AIS bursts that overlap on the same VHF channel can produce the exact same
-minimum signal-to-noise-and-interference ratio (SNIR) yet have opposite
-decoding outcomes. These scenarios isolate how received power, interference
-timing, and channel separation govern AIS reception by placing a dual-channel
-shore monitor opposite one or two stationary base stations. Using identical
-traffic and propagation geometry, you compare INET’s default power-threshold
-receiver against the calibrated packet-level GMSK receiver.</p>
+<p>Two coast stations send reports on the same channel. The monitor hears
+both. Can you tell from the worst instant of interference whether it
+will recover the first report?</p>
+<p>Compare the blue training interval and the orange overlap in the
+<a class="reference internal" href="#ais-phy-overlap"><span class="std std-ref">burst diagram</span></a>. The worst signal quality is
+the same in both runs. What changes is when the interference begins
+and how much of the report it covers.</p>
 <div class="graphviz"><object data="../../../../_images/graphviz-31dd02a7a89a98feecd57f880d0780f93bd6fa51.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">digraph ais_phy {
     rankdir=LR;
@@ -595,20 +596,17 @@ signal <span class="math notranslate nohighlight">\(P_s\)</span>:</p>
 </div>
 <p>Outside the overlap interval, <span class="math notranslate nohighlight">\(P_i = 0\)</span> and only background noise
 remains.</p>
-<p>Recording only the <em>minimum</em> SNIR across a burst discards two decisive facts:
-how long the interference lasted, and <em>which symbols</em> it corrupted. Every AIS
-burst opens with an 8-bit power ramp-up followed by a 24-bit alternating
-training sequence that the receiver uses for symbol timing and carrier
-synchronization. Interference hitting those early acquisition symbols degrades
-demodulation far more severely than an equally strong burst arriving near the
-end of the payload.</p>
-<p>Whereas a hard threshold model applies a deterministic pass/fail cutoff, the
-packet-level Gaussian minimum shift keying (GMSK) model evaluates the burst’s
-time-varying SNIR profile and computes a packet error probability (PER). A PER
-of 0.16 means that across many independent trials under identical conditions,
-roughly 16 in 100 bursts fail—so in any single trial, both a decoded burst and
-a lost burst are physically plausible. Always inspect the computed error
-probability first, then examine the realized outcome for a chosen seed.</p>
+<p>A receiver needs to find the start of the report before reading it.
+In this experiment an 8-bit power ramp precedes 24 alternating training
+bits. Their known pattern helps the receiver align its timing. An
+interferer that starts during the ramp can disturb this process even
+before the first information bit arrives.</p>
+<p>The threshold model checks a minimum ratio. The Gaussian minimum shift
+keying (GMSK) model uses the history of the overlap to compute a packet
+error probability (PER). A PER of 0.16 means about 16 failures per
+100 independent attempts under identical conditions. It tells you
+neither which attempts will fail nor the fraction of bits in error.
+A single successful reception is quite compatible with that prediction.</p>
 </section>
 <section id="controlling-what-reaches-the-monitor">
 <h2>Controlling what reaches the monitor<a class="headerlink" href="#controlling-what-reaches-the-monitor" title="Link to this heading">¶</a></h2>
@@ -670,8 +668,8 @@ occupy AIS 1 and AIS 2 independently.</p>
 <h2>Run the showcase<a class="headerlink" href="#run-the-showcase" title="Link to this heading">¶</a></h2>
 <p>Load the OMNeT++, INET and ARDORA environments and launch Qtenv from <code class="docutils literal notranslate"><span class="pre">showcases/ais/phy</span></code>. Run 0
 selects the threshold receiver and run 1 selects the calibrated GMSK receiver:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>inet<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>LateOverlap<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
-inet<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>LateOverlap<span class="w"> </span>-r<span class="w"> </span><span class="m">1</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>LateOverlap<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
+ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>LateOverlap<span class="w"> </span>-r<span class="w"> </span><span class="m">1</span>
 </pre></div>
 </div>
 <p>Press <strong>Run</strong> (F5) to watch AIS bursts propagate across the canvas; the
@@ -679,7 +677,7 @@ monitor’s annotation displays the active reception mode and updates its
 decoded-report counter as bursts arrive. For headless batch comparisons across
 all four configurations and both receiver models, run:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>config<span class="w"> </span><span class="k">in</span><span class="w"> </span>WeakLink<span class="w"> </span>TrainingOverlap<span class="w"> </span>LateOverlap<span class="w"> </span>SeparateChannels<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<span class="w">    </span>ardora<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>..1
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>..1<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
 <span class="k">done</span>
 </pre></div>
 </div>
@@ -707,7 +705,7 @@ AIS 1 (161.975 MHz), arriving at the monitor at about −101 dBm (wanted) and
 two configurations. For the wanted burst at 9,600 bit/s, the 8-bit ramp-up
 lasts about 0.83 ms and the 24-bit training sequence occupies the next 2.50 ms.</p>
 <figure class="align-default" id="id1">
-<a class="ardora-svg-light-surface reference internal image-reference" href="../../../../_images/overlap1.svg"><img alt="Early interference covers training and overlaps 23.85 ms of the burst. Late interference covers just the last 4.27 ms." class="ardora-svg-light-surface" src="../../../../_images/overlap1.svg" style="width: 900px;" />
+<span id="ais-phy-overlap"></span><a class="ardora-svg-light-surface reference internal image-reference" href="../../../../_images/overlap.svg"><img alt="Early interference covers training and overlaps 23.85 ms of the burst. Late interference covers just the last 4.27 ms." class="ardora-svg-light-surface" src="../../../../_images/overlap.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Time is measured from the wanted burst’s arrival at the monitor. Blue marks
@@ -743,12 +741,16 @@ sequence to interference.</span><a class="headerlink" href="#id1" title="Link to
 </tbody>
 </table>
 </div>
-<p>Both runs experience the same minimum SNIR during overlap—about 1.83 dB—and
-the threshold receiver rejects the wanted burst in both cases. In GMSK mode,
-however, the early interferer blanks the entire training sequence plus most of
-the payload (45.6% PER, lost), whereas the late interferer touches only the
-tail of the payload (11.7% PER, decoded). Both outcomes use the same seed set
-and receiver random-stream position.</p>
+<p>The minimum SNIR is about 1.83 dB in both runs. It is low enough
+to make the threshold receiver reject both wanted bursts. In the GMSK
+model the predicted error probability falls by 33.9 percentage points.
+The early overlap covers training <strong>and</strong> lasts 19.58 ms longer.
+To measure the cost of disrupting training alone you would have to
+hold the overlap duration fixed while changing its position.</p>
+<p>Try recovering the first row yourself. A 24.27 ms burst with interference
+starting 0.418 ms after arrival has about 23.85 ms exposed. The
+26.67 ms slot is longer than the burst. Counting the whole slot as
+radio energy would overstate the overlap.</p>
 </section>
 <section id="separate-channels">
 <h2>Separate channels<a class="headerlink" href="#separate-channels" title="Link to this heading">¶</a></h2>
@@ -761,8 +763,8 @@ transmissions from the counts).</p>
 </section>
 <section id="inspecting-ais-vhf-bursts-in-qtenv">
 <h2>Inspecting AIS VHF Bursts in Qtenv<a class="headerlink" href="#inspecting-ais-vhf-bursts-in-qtenv" title="Link to this heading">¶</a></h2>
-<p>Run <code class="docutils literal notranslate"><span class="pre">WeakLink</span></code> in Qtenv past <code class="docutils literal notranslate"><span class="pre">30</span> <span class="pre">s</span></code> to watch the repeated 26.67 ms AIS
-bursts arriving at <code class="docutils literal notranslate"><span class="pre">monitor</span></code> in Qtenv’s bottom packet log:</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">WeakLink</span></code> in Qtenv past <code class="docutils literal notranslate"><span class="pre">30</span> <span class="pre">s</span></code> to watch the repeated AIS
+bursts in 26.67 ms slots arriving at <code class="docutils literal notranslate"><span class="pre">monitor</span></code> in Qtenv’s bottom packet log:</p>
 <figure class="align-center" id="id2">
 <a class="only-light reference internal image-reference" href="../../../../_images/qtenv-aisphy-packets.png"><img alt="Live Qtenv capture of WeakLink showing repeated AIS VHF burst frames from source to monitor at 10.005, 16.832, 20.005, and 30.005 s." class="only-light" src="../../../../_images/qtenv-aisphy-packets.png" style="width: 92%;" />
 </a>

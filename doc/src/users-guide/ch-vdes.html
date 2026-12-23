@@ -237,10 +237,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning paths, model choices and glossary</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Maritime AIS</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
@@ -791,10 +792,39 @@ point the range equals its altitude. As it moves toward the horizon the
 range grows even if the altitude stays constant. The same transmitter
 power must now illuminate a larger area. Doubling the range costs about
 6 dB in free space and doubles the flight time.</p>
-<p>At 600 km the radio signal takes about 2 ms each way. At 3,000 km it
-takes about 10 ms. If a ship waits seconds to upload, first check when
-it learned the schedule and got a grant. If it waits minutes, check
-whether the previous pass ended before it could finish.</p>
+<section id="how-much-of-a-pass-can-you-use">
+<h3>How much of a pass can you use?<a class="headerlink" href="#how-much-of-a-pass-can-you-use" title="Link to this heading">¶</a></h3>
+<p>Stand facing the horizon. Rotate your gaze upwards until you see
+the satellite. That angle is its <strong>elevation</strong>. Straight overhead
+is the <strong>zenith</strong>, at 90°. A minimum elevation, sometimes called an
+elevation mask, excludes the low part of the sky where an obstruction
+on deck could block the path. Altitude measures height above Earth.
+Slant range measures distance from the ship.</p>
+<figure class="align-default" id="id5">
+<a class="reference internal image-reference" href="../../../_images/elevation.svg"><img alt="At 600 km altitude, a pass through the zenith lasts 510 seconds above 10 degrees and 247 seconds above 30 degrees. The corresponding longest paths are 1,932 and 1,075 km." src="../../../_images/elevation.svg" style="width: 635px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Follow the curve from left to right. At each pair of dots the
+satellite crosses the same elevation on the way up and down.
+The bars measure time above each limit. Range labels apply at
+the dots, where the path is longest for that limit.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>Try changing the minimum elevation from 10° to 30° in the
+<a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-vdesat"><span class="std std-ref">orbit calculator</span></a>. The longest
+one-way flight shrinks from about 6.4 to 3.6 ms. In exchange you give
+up <strong>263 seconds</strong> of visibility. For an upload that needs five minutes,
+the higher mask rules out a continuous transfer even with immediate
+access. The lower mask leaves time, provided you can use the service.</p>
+<p>The plot assumes a fixed observer on a spherical Earth of radius
+6,371 km and a circular orbit directly overhead. A pass to one side
+can peak below the mask. Even at zero elevation the 600 km orbit
+has a slant range of only about 2,829 km, by Pythagoras on the
+tangent to Earth. The model’s separate 3,000 km ceiling can matter
+for higher orbits.</p>
+</section>
+<section id="from-visibility-to-permission">
+<h3>From visibility to permission<a class="headerlink" href="#from-visibility-to-permission" title="Link to this heading">¶</a></h3>
 <p>For beyond-horizon maritime coverage, deploy <a class="reference external" href="../../../ned/ardora.node.vdes.VdesSatellite.html">VdesSatellite</a> and
 <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium.html">VdesSatelliteRadioMedium</a> together with
 INET’s <a class="reference external" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html">Wgs84EcefGeographicCoordinateSystem</a>. Both station coordinates and
@@ -838,32 +868,34 @@ VDE-SAT</strong>.</p></li>
 <code class="docutils literal notranslate"><span class="pre">IntegratedVdes</span></code> (all four services running together alongside a matched
 control with VDE application traffic disabled), and <code class="docutils literal notranslate"><span class="pre">VdesScalability</span></code> (fleet
 size sweeps plus a bounded stop/restart case).</p>
+</section>
 <section id="multi-satellite-leo-constellations-and-pass-handovers">
 <h3>Multi-satellite LEO constellations and pass handovers<a class="headerlink" href="#multi-satellite-leo-constellations-and-pass-handovers" title="Link to this heading">¶</a></h3>
-<p>In a multi-satellite LEO constellation, each <a class="reference external" href="../../../ned/ardora.node.vdes.VdesSatellite.html">VdesSatellite</a> advertises a
-bulletin tagged with a distinct <code class="docutils literal notranslate"><span class="pre">satelliteId</span></code>. When an active pass ends and
-its bulletin expires, each vessel’s <a class="reference external" href="../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> adopts the next rising
-satellite’s bulletin, emitting <code class="docutils literal notranslate"><span class="pre">satelliteHandover</span></code> and recording
-<code class="docutils literal notranslate"><span class="pre">activeSatelliteId:vector</span></code> and <code class="docutils literal notranslate"><span class="pre">satelliteHandovers:last</span></code>.</p>
-<figure class="align-center" id="id5">
+<p>Imagine taking a photograph of the sky at 150 s in the
+<a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html"><span class="doc">constellation experiment</span></a>.
+A satellite could appear in the picture while the ship has no usable
+schedule. The first schedule expired at 120 s. The next becomes active
+on the ship at about 182.39 s.</p>
+<p>Read <code class="docutils literal notranslate"><span class="pre">activeSatelliteId:vector</span></code> at the vessel’s <a class="reference external" href="../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a>.
+A zero means no active bulletin. The sequence 1 → 0 → 2 → 0 records
+two acquisitions separated by a gap. The scalar <code class="docutils literal notranslate"><span class="pre">satelliteHandovers:last</span></code>
+counts <strong>both acquisitions</strong>, including the first one. It cannot tell
+you the length of the gap or whether an upload reached shore.</p>
+<figure class="align-center" id="id6">
 <a class="reference internal image-reference" href="../../../_images/vdes-ter-sat-handover.svg"><img alt="Left panel shows VDE-TER coastal bulletin zones, overlap lock, autonomous fallback, and 16 kB rate-adaptation speedup from 19.6 s to 10.0 s. Right panel shows a multi-satellite VDE-SAT LEO pass handover and Pair A vs. Pair C rules." src="../../../_images/vdes-ter-sat-handover.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Coastal VDE-TER coverage regimes and rate adaptation (left) alongside
-beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<div class="admonition tip">
-<p class="admonition-title">Tip</p>
-<p>Building Custom LEO Pass Schedules</p>
-<p>See <a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html"><span class="doc">VDE-SAT LEO Constellation Pass Handover</span></a>
-for a runnable two-satellite handover with 3D <a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.VdesOsgVisualizer.html">VdesOsgVisualizer</a> sky arcs
-and a BPv7 DTN ground relay. Use <code class="docutils literal notranslate"><span class="pre">showcases/vdes/constellation/generate_leo_pass.py</span></code>
-(or Section 4 of the <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html"><span class="doc">Interactive Maritime Physics Explorer</span></a>)
-to compute circular-orbit Keplerian ECEF trajectories and matching
-<a class="reference external" href="../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> / <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleUdpCla.html">BundleUdpCla</a> contact schedules from altitude,
-inclination, satellite count, and minimum elevation angle.</p>
-</div>
+<p><strong>Plan a pass.</strong> Use the <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-vdesat"><span class="std std-ref">explorer</span></a>
+to estimate a duration and export one illustrative ground contact.
+For sampled satellite positions and bulletin schedules, use
+<code class="docutils literal notranslate"><span class="pre">showcases/vdes/constellation/generate_leo_pass.py</span></code>. The script
+accounts for orbital inclination and Earth rotation. Check the ship
+coordinates and sampling interval before comparing it with the
+overhead calculation.</p>
 <p>Explore the <a class="reference internal" href="../../../showcases/vdes/index.html"><span class="doc">VDES showcases</span></a>, which present measured comparisons for ASM
 offloading, terrestrial bulletin expiry, adaptive rate control, satellite
 visibility windows, and shared-channel admission. As with terrestrial VDE, the
@@ -948,6 +980,8 @@ readings into a coastal VDE-TER / VDE-SAT gateway.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#satellite-vde-vde-sat">Satellite VDE (VDE-SAT)</a><ul>
+<li><a class="reference internal" href="#how-much-of-a-pass-can-you-use">How much of a pass can you use?</a></li>
+<li><a class="reference internal" href="#from-visibility-to-permission">From visibility to permission</a></li>
 <li><a class="reference internal" href="#multi-satellite-leo-constellations-and-pass-handovers">Multi-satellite LEO constellations and pass handovers</a></li>
 </ul>
 </li>

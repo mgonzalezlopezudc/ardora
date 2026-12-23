@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="VHF data exchange (VDES)" href="ch-vdes.html"><link rel="prev" title="Maritime networks" href="ch-maritime.html">
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="VHF data exchange (VDES)" href="ch-vdes.html"><link rel="prev" title="Will the receiver hear the packet?" href="reception.html">
         <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
 
     <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
@@ -237,10 +237,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning paths, model choices and glossary</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Maritime AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
@@ -829,7 +830,8 @@ interference in the payload.</p></li>
 <code class="docutils literal notranslate"><span class="pre">showcases/ais/phy</span></code>: run 0 configures the monitor radio with
 <code class="docutils literal notranslate"><span class="pre">receptionModel</span> <span class="pre">=</span> <span class="pre">&quot;threshold&quot;</span></code>, whereas run 1 selects <code class="docutils literal notranslate"><span class="pre">&quot;gmsk&quot;</span></code>. Under the
 supplied weak-link geometry, the GMSK model decodes 41 of 48 reports. Use
-<code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code> and <code class="docutils literal notranslate"><span class="pre">LateOverlap</span></code> in the same showcase to see how the
+<code class="docutils literal notranslate"><span class="pre">TrainingOverlap</span></code> and <code class="docutils literal notranslate"><span class="pre">LateOverlap</span></code> in the
+<a class="reference internal" href="../../../showcases/ais/phy/doc/index.html"><span class="doc">AIS reception showcase</span></a> to see how the
 timing of an interfering burst within a 26.67 ms slot changes decoding
 survival. Even with <code class="docutils literal notranslate"><span class="pre">gmsk</span></code> enabled, the model remains packet-level and does
 not generate baseband waveform samples.</p>
@@ -1002,14 +1004,14 @@ receiver. If the report decoded successfully, check the track-age scalars.</p>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="ch-maritime.html">
+          <a class="prev-page" href="reception.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Maritime networks</div>
+                <div class="title">Will the receiver hear the packet?</div>
                 
               </div>
             </a>

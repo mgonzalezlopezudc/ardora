@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="Maritime AIS" href="ch-ais.html"><link rel="prev" title="Maritime Learning Map, Model Decision Matrix &amp; Glossary" href="../../../tutorials/maritime/doc/learning-map.html">
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="Will the receiver hear the packet?" href="reception.html"><link rel="prev" title="Learning paths, model choices and glossary" href="../../../tutorials/maritime/doc/learning-map.html">
         <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
 
     <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
@@ -237,10 +237,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning paths, model choices and glossary</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Maritime AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
@@ -583,7 +584,7 @@ network one link at a time, use the
 <a class="reference internal" href="../../../tutorials/maritime/doc/index.html"><span class="doc">seabed-to-shore tutorial</span></a>.</p>
 <section id="two-routes-through-the-chapters">
 <h2>Two routes through the chapters<a class="headerlink" href="#two-routes-through-the-chapters" title="Link to this heading">¶</a></h2>
-<p>For the ship, read the first two chapters together. The Automatic
+<p>Start both routes with <a class="reference internal" href="reception.html"><span class="doc">Will the receiver hear the packet?</span></a>. Then follow the ship. The Automatic
 Identification System (AIS) explains how ships share time on a radio
 channel. The VHF Data Exchange System (VDES) adds a second constraint.
 Even with a free channel, the ship’s transmitter may already be busy.</p>
@@ -594,6 +595,7 @@ The last chapter brings the two routes together when a gateway chooses
 how to reach shore.</p>
 <div class="toctree-wrapper compound">
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ch-ais.html">Maritime AIS</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
@@ -811,6 +813,9 @@ operator’s Age of Information keeps climbing at one second per second—even
 when a duplicate copy arrives at 17 s.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<p>A duplicate leaves the clock running. So does a missed report.
+In <a class="reference internal" href="reception.html"><span class="doc">Will the receiver hear the packet?</span></a>, watch what happens when two paths bring the same
+wave to the antenna, or two ships send different reports at once.</p>
 <p>For worked simulation studies and plots, browse the <a class="reference internal" href="../../../showcases/maritime/index.html"><span class="doc">maritime showcases</span></a>. If you plan to extend ARDORA with a new
 maritime radio, MAC protocol, or gateway adapter in C++, start with the
 <a class="reference internal" href="../developers-guide/ch-maritime.html"><span class="doc">maritime developer guide</span></a>.</p>
@@ -822,12 +827,12 @@ maritime radio, MAC protocol, or gateway adapter in C++, start with the
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="ch-ais.html">
+          <a class="next-page" href="reception.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Maritime AIS</div>
+                <div class="title">Will the receiver hear the packet?</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -838,7 +843,7 @@ maritime radio, MAC protocol, or gateway adapter in C++, start with the
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Maritime Learning Map, Model Decision Matrix &amp; Glossary</div>
+                <div class="title">Learning paths, model choices and glossary</div>
                 
               </div>
             </a>

@@ -237,10 +237,11 @@
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Interactive Maritime Physics Explorer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="learning-map.html">Learning paths, model choices and glossary</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-ais.html">Maritime AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
@@ -884,6 +885,12 @@ from the midpoint, so it cannot tell you the actual positioning error.</p>
 closest to the horizon, shortening both the longest radio path and
 the time available to send. Compare the gap between passes with the
 maximum age of a reading. How much time would remain for delivery?</p>
+<p>At the defaults, a sample taken just as one pass ends must wait
+about 938 s for the next. A 900 s age limit is already too short.
+Increase the limit to 960 s. How much time can the queue, uplink
+and ground relay share? About 22 s. Check the
+<a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html"><span class="doc">pass diagram</span></a> before changing
+the elevation limit.</p>
 <p>This estimate assumes evenly spaced satellites passing directly
 overhead on a circular orbit around a spherical Earth. It uses the
 elevation limit alone. Check the additional 3,000 km range limit and
@@ -915,11 +922,11 @@ The receiving application can accept fewer records.</p>
   </div>
   <div class="mpe-results">
     <div class="mpe-card">
-      <div class="mpe-card-label">Horizon slant range</div>
+      <div class="mpe-card-label">Range at minimum elevation</div>
       <div class="mpe-card-value" id="sat-out-slant">—</div>
     </div>
     <div class="mpe-card">
-      <div class="mpe-card-label">One-way RF delay (zenith–horizon)</div>
+      <div class="mpe-card-label">One-way delay (zenith to elevation limit)</div>
       <div class="mpe-card-value" id="sat-out-delay">—</div>
     </div>
     <div class="mpe-card">

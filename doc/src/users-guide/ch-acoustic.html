@@ -237,10 +237,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning paths, model choices and glossary</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Maritime AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Acoustic and optical links</a></li>
@@ -722,6 +723,11 @@ increase. With other transmitters active, include their in-band
 interference too. Divide signal power by the sum of noise and
 interference powers to obtain the signal-to-noise-and-interference
 ratio (SNIR), <span class="math notranslate nohighlight">\(S/(N+I)\)</span>.</p>
+<p>Which ratio would you use if absorption varies across the band?
+Averaging the ratio in each frequency slice can give a different
+answer from dividing two integrated powers. Work through the
+<a class="reference internal" href="../../../showcases/acoustic/doc/index.html"><span class="doc">two-slice example</span></a> to see
+why the mean can improve while the weakest slice gets worse.</p>
 <figure class="align-center" id="id4">
 <a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/acoustic-physics-curves.svg"><img alt="Left: Thorp acoustic absorption coefficient in dB/km versus frequency, highlighting the JANUS and 45 kHz bands. Right: Wenz ambient noise spectral density for calm and rough seas." class="ardora-svg-light-surface" src="../../../_images/acoustic-physics-curves.svg" style="width: 907px;" />
 </a>

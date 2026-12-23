@@ -98,13 +98,15 @@ calibrated SNIR levels, frame lengths, and operating modes.
 Following the Consequence into JANUS
 ------------------------------------
 
-From the repository root—with the INET protocol test runner available and a
-release build containing ``JanusPer``—run the seven JANUS reception cases:
+A JANUS station that misses a reservation might transmit during the
+reserved interval. Does the receiver's error decision reach the part
+of the modem that decides when to reply? Use the seven cases in the
+JANUS reception test to follow that decision. From the ARDORA root
+with debug libraries built, run
 
 .. code-block:: sh
 
-   opp_run_protocol_tests --load ./inet.opp -p inet -m release --no-build \
-       -w '^tests/protocol/janus$' -f 'JanusPerReception\.test$'
+   tests/run-test tests/protocol/janus/JanusPerReception.test
 
 Open ``tests/protocol/janus/JanusPerReception.test`` to trace how physical-layer
 PER outcomes propagate up into protocol behavior: case 0 delivers the frame to

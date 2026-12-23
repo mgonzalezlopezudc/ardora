@@ -237,10 +237,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../tutorials/maritime/doc/learning-map.html">Learning paths, model choices and glossary</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-ais.html">Maritime AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
@@ -557,23 +558,21 @@
         <article role="main" id="furo-main-content">
           <section id="multi-satellite-leo-constellation-and-pass-handover">
 <h1>Multi-Satellite LEO Constellation and Pass Handover<a class="headerlink" href="#multi-satellite-leo-constellation-and-pass-handover" title="Link to this heading">¶</a></h1>
-<p>This scenario demonstrates how vessels switch between two low-Earth-orbit
-(LEO) VDE-SAT satellite bulletin boards, each tagged with a unique
-<code class="docutils literal notranslate"><span class="pre">satelliteId</span></code>. As one bulletin expires and the next is decoded on pair A, each vessel’s
-<a class="reference external" href="../../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> transitions seamlessly to the new satellite’s slot map—performing
-a <strong>pass handover</strong>. A separate observation configuration uses a BPv7 DTN
-ground relay to buffer a received observation until a ground contact.</p>
-<p>This showcase pairs two orbiting LEO satellites (<code class="docutils literal notranslate"><span class="pre">sat[0]</span></code> and <code class="docutils literal notranslate"><span class="pre">sat[1]</span></code>),
-two vessels (<code class="docutils literal notranslate"><span class="pre">ship[0]</span></code> and <code class="docutils literal notranslate"><span class="pre">ship[1]</span></code>), a DTN ground relay
-(<code class="docutils literal notranslate"><span class="pre">groundRelay</span></code> → <code class="docutils literal notranslate"><span class="pre">shore</span></code>), and an interactive 3D OpenSceneGraph view
-(<a class="reference external" href="../../../../ned/ardora.visualizer.osg.scene.VdesOsgVisualizer.html">VdesOsgVisualizer</a>) displaying sky-blue <code class="docutils literal notranslate"><span class="pre">VDE-SAT</span></code> pass arcs.</p>
+<p>Two ships acquire the schedules of two successive satellites.
+Does that give them continuous service? Can a reading make it to
+both a satellite and a ground station yet never reach the operator?</p>
+<p>Start with <code class="docutils literal notranslate"><span class="pre">ConstellationHandover</span></code> to see when each ship acquires a
+<strong>bulletin</strong>, the satellite’s advertised schedule. Then give one ship
+a reading to send on each pass. The ground station stores each reading
+in a <strong>bundle</strong>, a message that can wait for the next link to open.
+You can change when the ground link opens without moving either satellite.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/constellation-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">ConstellationHandover</span></code>, run 0. Compare the bulletin, access control,
 vessel request and satellite response on the two passes. The second
 exchange starts 120 s after the first.</p>
 <section id="constellation-schedule">
 <h2>Constellation Schedule<a class="headerlink" href="#constellation-schedule" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../../_images/pass-handover.svg"><img alt="../../../../_images/pass-handover.svg" src="../../../../_images/pass-handover.svg" style="width: 880px;" />
+<a class="reference internal image-reference" href="../../../../_images/pass-handover.svg"><img alt="The first bulletin expires at 120 s. Ships acquire the next at 182.39 s. A separate ground contact spans 70 to 110 s." src="../../../../_images/pass-handover.svg" style="width: 880px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Two-satellite LEO VDE-SAT schedule showing Pass 1 (<code class="docutils literal notranslate"><span class="pre">sat[0]</span></code>) and Pass 2
@@ -596,22 +595,89 @@ t = 125 s, active during [180 s, 240 s),
 with RAC access control at t = 182 s. <code class="docutils literal notranslate"><span class="pre">ship[1]</span></code> submits an
 acknowledged short data request at t = 184 s.</p></li>
 </ul>
-<p>Each vessel’s <a class="reference external" href="../../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> emits <code class="docutils literal notranslate"><span class="pre">satelliteHandover</span></code> (with the newly adopted
-<code class="docutils literal notranslate"><span class="pre">satelliteId</span></code>) and records <code class="docutils literal notranslate"><span class="pre">activeSatelliteId:vector</span></code> and
-<code class="docutils literal notranslate"><span class="pre">satelliteHandovers:last</span></code> whenever its active board changes.</p>
 </section>
-<section id="running-the-showcase">
-<h2>Running the Showcase<a class="headerlink" href="#running-the-showcase" title="Link to this heading">¶</a></h2>
-<p>From <code class="docutils literal notranslate"><span class="pre">showcases/vdes/constellation</span></code> with the OMNeT++, INET and ARDORA environments
-active:</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>ConstellationHandover<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
-grep<span class="w"> </span>-F<span class="w"> </span><span class="s1">'satelliteHandovers'</span><span class="w"> </span><span class="s1">'results/ConstellationHandover-#0.sca'</span>
+<section id="measure-the-interruption">
+<h2>Measure the interruption<a class="headerlink" href="#measure-the-interruption" title="Link to this heading">¶</a></h2>
+<p>From <code class="docutils literal notranslate"><span class="pre">showcases/vdes/constellation</span></code> with the simulation environments
+active, run the three cases in separate result files. Read the ship’s
+active satellite and the counts at the ground relay and shore.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">results</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="k">for</span><span class="w"> </span>cfg<span class="w"> </span><span class="k">in</span><span class="w"> </span>ConstellationHandover<span class="w"> </span>ConstellationTwoPassDelivery<span class="w"> </span>ConstellationTwoPassMissedContact<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$cfg</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="k">done</span>
+awk<span class="w"> </span><span class="s1">'$1=="vector" &amp;&amp; $3=="VdesConstellationDtn.ship[0].satMac" &amp;&amp; $4=="activeSatelliteId:vector" {id=$2}</span>
+<span class="s1">     id!="" &amp;&amp; $1==id {print $3, "s, active satellite", $4}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/ConstellationHandover-#0.vec"</span>
+grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'ship\[0\].satMac satelliteHandovers:last |groundRelay.agent (accepted|udpSubmitted|expired|storedRecords) |shore.app\[1\] unique '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/ConstellationTwoPass*.sca
 </pre></div>
 </div>
-<p>Both <code class="docutils literal notranslate"><span class="pre">ship[0].satMac</span></code> and <code class="docutils literal notranslate"><span class="pre">ship[1].satMac</span></code> record
-<code class="docutils literal notranslate"><span class="pre">satelliteHandovers:last</span> <span class="pre">=</span> <span class="pre">2</span></code> (acquiring <code class="docutils literal notranslate"><span class="pre">sat[0]</span></code> at Pass 1 and handing
-over to <code class="docutils literal notranslate"><span class="pre">sat[1]</span></code> at Pass 2).</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">ConstellationObservation</span></code> configuration generates one observation at
+<p>Read the four changes of <code class="docutils literal notranslate"><span class="pre">activeSatelliteId</span></code> in order. At 62.392 s
+the ship acquires ID 1. At 120 s it loses that schedule. It acquires
+ID 2 at 182.392 s and returns to zero at 240 s. Zero means no active
+schedule. The gap lasts <strong>62.392 s</strong>, even though the advertised
+windows are only 60 s apart. The scalar <code class="docutils literal notranslate"><span class="pre">satelliteHandovers:last</span></code>
+counts entries into a satellite schedule, including initial acquisition.
+Expect two on each ship.</p>
+</section>
+<section id="where-did-the-second-reading-stop">
+<h2>Where did the second reading stop?<a class="headerlink" href="#where-did-the-second-reading-stop" title="Link to this heading">¶</a></h2>
+<p>Now follow a single source. The two delivery configurations generate
+readings at 64 and 184 s. Both reach the ground relay. Predict which
+one will be lost if the second ground contact never opens.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Ground contacts (s)</p></th>
+<th class="head"><p>Accepted at relay</p></th>
+<th class="head"><p>Submitted over UDP</p></th>
+<th class="head"><p>Unique at shore</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>110–160 and 230–240</p></td>
+<td><p>2</p></td>
+<td><p>2</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p>110–160 only</p></td>
+<td><p>2</p></td>
+<td><p>1</p></td>
+<td><p>1</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In <code class="docutils literal notranslate"><span class="pre">ConstellationTwoPassDelivery</span></code> the operator receives the readings
+at about 110.001 and 230.001 s. Each is about 46 s old. In
+<code class="docutils literal notranslate"><span class="pre">ConstellationTwoPassMissedContact</span></code> only the ground contact plan
+changes. Both satellite acquisitions still succeed. The second bundle
+is still waiting when the run ends at 240 s. Increasing satellite
+transmit power would leave that closed ground link unchanged.</p>
+<section id="why-is-there-an-expiry-in-both-runs">
+<h3>Why is there an expiry in both runs?<a class="headerlink" href="#why-is-there-an-expiry-in-both-runs" title="Link to this heading">¶</a></h3>
+<p>Both relay logs show <code class="docutils literal notranslate"><span class="pre">expired</span> <span class="pre">=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">storedRecords</span> <span class="pre">=</span> <span class="pre">1</span></code>.
+Before concluding that a reading was lost, find the time of the
+expiry. Add <code class="docutils literal notranslate"><span class="pre">--cmdenv-express-mode=false</span></code> to the run commands
+and look for <code class="docutils literal notranslate"><span class="pre">bundle</span> <span class="pre">expiry</span></code> at <code class="docutils literal notranslate"><span class="pre">groundRelay.agent</span></code>.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../../../../_images/retained.svg"><img alt="The first bundle enters the relay at 96.421 s, leaves a copy at shore just after 110 s and expires locally at 214 s." src="../../../../_images/retained.svg" style="width: 635px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The short green interval is the wait for the ground link. During
+the long blue interval the relay and shore both have a copy.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>At <strong>214 s</strong> the relay removes the first local copy, 150 s after
+sampling. The second reading only enters the relay at 216.421 s.
+It cannot be the expired bundle. At the end, one relay has sent
+this second reading and the other has yet to send it. The difference
+appears in <code class="docutils literal notranslate"><span class="pre">udpSubmitted</span></code> and the shore count. For another example
+of one bundle leaving several copies, see
+<a class="reference internal" href="../../../../doc/src/users-guide/ch-bundles.html"><span class="doc">Delay-tolerant bundle delivery</span></a>.</p>
+</section>
+<section id="follow-one-reading-through-the-ground-station">
+<h3>Follow one reading through the ground station<a class="headerlink" href="#follow-one-reading-through-the-ground-station" title="Link to this heading">¶</a></h3>
+<p>For the single-reading experiment, trace the intermediate steps.
+The <code class="docutils literal notranslate"><span class="pre">ConstellationObservation</span></code> configuration generates one observation at
 64 s and submits it through the ship’s allocated VDE-SAT service. The satellite
 validates the record and sends it over a two-second modeled ground path. A UDP
 bridge hands it to the ground relay, which submits a BPv7 bundle for delivery
@@ -620,6 +686,7 @@ The missed-contact and expired configurations are negative controls: the first
 closes the contact before the record arrives, and the second gives the bundle
 too little lifetime to reach the contact. Both leave the shore count at zero.
 These are configured demonstration schedules, not orbital visibility predictions.</p>
+</section>
 </section>
 <section id="d-multi-satellite-visualization">
 <h2>3D Multi-Satellite Visualization<a class="headerlink" href="#d-multi-satellite-visualization" title="Link to this heading">¶</a></h2>
@@ -724,7 +791,12 @@ showcase directory for model assumptions, selection policies and limitations.</p
             <ul>
 <li><a class="reference internal" href="#">Multi-Satellite LEO Constellation and Pass Handover</a><ul>
 <li><a class="reference internal" href="#constellation-schedule">Constellation Schedule</a></li>
-<li><a class="reference internal" href="#running-the-showcase">Running the Showcase</a></li>
+<li><a class="reference internal" href="#measure-the-interruption">Measure the interruption</a></li>
+<li><a class="reference internal" href="#where-did-the-second-reading-stop">Where did the second reading stop?</a><ul>
+<li><a class="reference internal" href="#why-is-there-an-expiry-in-both-runs">Why is there an expiry in both runs?</a></li>
+<li><a class="reference internal" href="#follow-one-reading-through-the-ground-station">Follow one reading through the ground station</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#d-multi-satellite-visualization">3D Multi-Satellite Visualization</a></li>
 <li><a class="reference internal" href="#generating-custom-keplerian-leo-pass-schedules">Generating Custom Keplerian LEO Pass Schedules</a></li>
 <li><a class="reference internal" href="#related-showcases">Related Showcases</a></li>

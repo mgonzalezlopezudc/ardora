@@ -184,6 +184,12 @@ interference too. Divide signal power by the sum of noise and
 interference powers to obtain the signal-to-noise-and-interference
 ratio (SNIR), :math:`S/(N+I)`.
 
+Which ratio would you use if absorption varies across the band?
+Averaging the ratio in each frequency slice can give a different
+answer from dividing two integrated powers. Work through the
+:doc:`two-slice example </showcases/acoustic/doc/index>` to see
+why the mean can improve while the weakest slice gets worse.
+
 .. figure:: maritime/acoustic-physics-curves.svg
    :width: 100%
    :align: center

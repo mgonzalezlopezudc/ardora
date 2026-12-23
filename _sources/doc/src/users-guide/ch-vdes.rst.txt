@@ -234,10 +234,41 @@ range grows even if the altitude stays constant. The same transmitter
 power must now illuminate a larger area. Doubling the range costs about
 6 dB in free space and doubles the flight time.
 
-At 600 km the radio signal takes about 2 ms each way. At 3,000 km it
-takes about 10 ms. If a ship waits seconds to upload, first check when
-it learned the schedule and got a grant. If it waits minutes, check
-whether the previous pass ended before it could finish.
+How much of a pass can you use?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Stand facing the horizon. Rotate your gaze upwards until you see
+the satellite. That angle is its **elevation**. Straight overhead
+is the **zenith**, at 90°. A minimum elevation, sometimes called an
+elevation mask, excludes the low part of the sky where an obstruction
+on deck could block the path. Altitude measures height above Earth.
+Slant range measures distance from the ship.
+
+.. figure:: maritime/elevation.svg
+   :width: 100%
+   :alt: At 600 km altitude, a pass through the zenith lasts 510 seconds above 10 degrees and 247 seconds above 30 degrees. The corresponding longest paths are 1,932 and 1,075 km.
+
+   Follow the curve from left to right. At each pair of dots the
+   satellite crosses the same elevation on the way up and down.
+   The bars measure time above each limit. Range labels apply at
+   the dots, where the path is longest for that limit.
+
+Try changing the minimum elevation from 10° to 30° in the
+:ref:`orbit calculator <maritime-explorer-vdesat>`. The longest
+one-way flight shrinks from about 6.4 to 3.6 ms. In exchange you give
+up **263 seconds** of visibility. For an upload that needs five minutes,
+the higher mask rules out a continuous transfer even with immediate
+access. The lower mask leaves time, provided you can use the service.
+
+The plot assumes a fixed observer on a spherical Earth of radius
+6,371 km and a circular orbit directly overhead. A pass to one side
+can peak below the mask. Even at zero elevation the 600 km orbit
+has a slant range of only about 2,829 km, by Pythagoras on the
+tangent to Earth. The model's separate 3,000 km ceiling can matter
+for higher orbits.
+
+From visibility to permission
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 For beyond-horizon maritime coverage, deploy :ned:`VdesSatellite` and
 :ned:`VdesSatelliteRadioMedium` together with
@@ -288,11 +319,17 @@ size sweeps plus a bounded stop/restart case).
 Multi-satellite LEO constellations and pass handovers
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In a multi-satellite LEO constellation, each :ned:`VdesSatellite` advertises a
-bulletin tagged with a distinct ``satelliteId``. When an active pass ends and
-its bulletin expires, each vessel's :ned:`VdeSatMac` adopts the next rising
-satellite's bulletin, emitting ``satelliteHandover`` and recording
-``activeSatelliteId:vector`` and ``satelliteHandovers:last``.
+Imagine taking a photograph of the sky at 150 s in the
+:doc:`constellation experiment </showcases/vdes/constellation/doc/index>`.
+A satellite could appear in the picture while the ship has no usable
+schedule. The first schedule expired at 120 s. The next becomes active
+on the ship at about 182.39 s.
+
+Read ``activeSatelliteId:vector`` at the vessel's :ned:`VdeSatMac`.
+A zero means no active bulletin. The sequence 1 → 0 → 2 → 0 records
+two acquisitions separated by a gap. The scalar ``satelliteHandovers:last``
+counts **both acquisitions**, including the first one. It cannot tell
+you the length of the gap or whether an upload reached shore.
 
 .. figure:: maritime/vdes-ter-sat-handover.svg
    :width: 100%
@@ -302,15 +339,13 @@ satellite's bulletin, emitting ``satelliteHandover`` and recording
    Coastal VDE-TER coverage regimes and rate adaptation (left) alongside
    beyond-horizon VDE-SAT LEO pass handovers and shared-uplink rules (right).
 
-.. tip:: Building Custom LEO Pass Schedules
-
-   See :doc:`VDE-SAT LEO Constellation Pass Handover </showcases/vdes/constellation/doc/index>`
-   for a runnable two-satellite handover with 3D :ned:`VdesOsgVisualizer` sky arcs
-   and a BPv7 DTN ground relay. Use ``showcases/vdes/constellation/generate_leo_pass.py``
-   (or Section 4 of the :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`)
-   to compute circular-orbit Keplerian ECEF trajectories and matching
-   :ned:`VdeSatMac` / :ned:`BundleUdpCla` contact schedules from altitude,
-   inclination, satellite count, and minimum elevation angle.
+**Plan a pass.** Use the :ref:`explorer <maritime-explorer-vdesat>`
+to estimate a duration and export one illustrative ground contact.
+For sampled satellite positions and bulletin schedules, use
+``showcases/vdes/constellation/generate_leo_pass.py``. The script
+accounts for orbital inclination and Earth rotation. Check the ship
+coordinates and sampling interval before comparing it with the
+overhead calculation.
 
 Explore the :doc:`VDES showcases
 </showcases/vdes/index>`, which present measured comparisons for ASM

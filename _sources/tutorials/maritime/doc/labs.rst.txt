@@ -208,7 +208,8 @@ generator below samples trajectories and selects visibility windows.
    grep -F 'satelliteHandovers:last' "$results/ConstellationHandover-#0.sca"
    awk '$1=="vector" && $3 ~ /ship\[0\]\.satMac$/ && $4=="activeSatelliteId:vector" {id=$2}
         id && $1==id {print $3, "s, active satellite", $4}' "$results/ConstellationHandover-#0.vec"
-   grep -F 'shore.app[1] unique ' "$results"/ConstellationTwoPass*.sca
+   grep -E 'groundRelay.agent (udpSubmitted|expired|storedRecords) |shore.app\[1\] unique ' \
+       "$results"/ConstellationTwoPass*.sca
 
    config="$results/passes.ini"
    printf 'include %s/omnetpp.ini\n\n[Config GeneratedPasses]\nextends = ConstellationObservation\n' "$PWD" > "$config"
@@ -230,6 +231,8 @@ generator below samples trajectories and selects visibility windows.
   Explain why the two delivery runs both acquire the second
   satellite but only one delivers the second record to shore. Expect two
   unique records for the delivery run and one for the missed contact.
+  Both relays report one expiry. Which copy expired? Check your
+  explanation against the :doc:`relay timeline </showcases/vdes/constellation/doc/index>`.
 - **Check 3 (35%):** Inspect the generated 4-satellite Keplerian pass windows
   and explain how ``BundleUdpCla.pacingSeconds`` limits submissions per ground
   contact. Count the opening instant and exclude the closing instant.

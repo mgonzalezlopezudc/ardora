@@ -24,7 +24,7 @@ Reading this book
    :doc:`tutorial <tutorials/maritime/doc/index>`. Find out why a buoy that
    receives three readings might forward only two.
 3. **Follow the packet.** The :doc:`user guide <doc/src/users-guide/ch-maritime>`
-   starts with ships reporting to shore, goes underwater to study sound,
+   compares reception above and below the surface, then explores ships, sound,
    light and moving relays, then brings the readings back to land.
 4. **Test an explanation.** Choose a :doc:`showcase <showcases/maritime/index>`
    and use the :doc:`researcher’s guide <doc/src/researchers-guide/index>`

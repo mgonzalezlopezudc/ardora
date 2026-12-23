@@ -94,6 +94,9 @@ such instant is **16.001 s**. The second contact opens at 25 s.
 
 Look for ``bundle expiry`` in the event log. Both the sensor and the
 relay expire a copy at 16.001 s. Those two events describe one bundle.
+An expiry can even follow a successful delivery. Follow the
+:doc:`satellite relay </showcases/vdes/constellation/doc/index>`
+to see how a copy can remain in storage after another reaches shore.
 Count distinct readings at the sink when measuring delivery.
 
 .. figure:: maritime/qtenv-dtncollection.png

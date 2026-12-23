@@ -237,10 +237,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html">Interactive Maritime Physics Explorer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Classroom &amp; Self-Study Maritime Labs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../tutorials/maritime/doc/learning-map.html">Learning paths, model choices and glossary</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Maritime AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
@@ -637,6 +638,9 @@ and expires the bundle when its age <strong>exceeds</strong> its lifetime. The f
 such instant is <strong>16.001 s</strong>. The second contact opens at 25 s.</p>
 <p>Look for <code class="docutils literal notranslate"><span class="pre">bundle</span> <span class="pre">expiry</span></code> in the event log. Both the sensor and the
 relay expire a copy at 16.001 s. Those two events describe one bundle.
+An expiry can even follow a successful delivery. Follow the
+<a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html"><span class="doc">satellite relay</span></a>
+to see how a copy can remain in storage after another reaches shore.
 Count distinct readings at the sink when measuring delivery.</p>
 <figure class="align-default" id="id3">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-dtncollection.png"><img alt="Qtenv canvas of the dtncollection showcase showing sensor, relay, and sink connected across contact-gated links." class="only-light" src="../../../_images/qtenv-dtncollection.png" style="width: 72%;" />

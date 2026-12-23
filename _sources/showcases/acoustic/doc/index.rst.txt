@@ -1,17 +1,16 @@
 Analytical Acoustic Links
 =========================
 
-Can two underwater links experience the exact same transmission loss at their
-center frequency and still deliver noticeably different amounts of signal power?
-Picture slicing a receiver's passband into narrow frequency strips: although the
-acoustic wave in every strip travels the same distance through water, absorption
-attenuates higher frequencies far more strongly than lower ones.
+Can the average signal quality improve while the weakest part of the
+band gets worse? Imagine a hydrophone listening to a broadband pulse.
+Water absorbs more of the high notes than the low ones. A calculation
+at the middle frequency misses both effects.
 
-This showcase isolates those spectral effects by sending a single packet along a
-direct underwater path. First, we swap the background noise model while holding
-the signal fixed and observe how the receiver's signal-quality estimate responds.
-Next, we hold the noise model fixed and compare two ways of evaluating
-attenuation across a 4.16 kHz band over a 10 km link.
+First listen at 12 kHz over a kilometre and change only the background
+noise. Then move to a separate experiment at 45 kHz over 10 km. Keep
+the noise fixed and let absorption vary across the signal. Each run
+sends one packet. Predict which part of the band will set the minimum
+before looking at the results.
 
 .. video:: acoustic-packets.mp4
    :width: 100%
@@ -61,9 +60,13 @@ loss at frequency :math:`f` is
 
 .. math::
 
-   \mathrm{TL}(d, f) = k \cdot 10 \log_{10}(d) + \alpha(f)\,d,
+   \mathrm{TL}(d, f) = 10k \log_{10}(d/d_0) + \alpha(f)(d-d_0)/1000.
 
-where :math:`k` is the spreading factor. Over a 10 km path, even a modest
+Here both distances are in metres, the reference distance :math:`d_0`
+is 1 m, and :math:`k` is the spreading exponent. The factor of 1,000
+converts the absorbing path to kilometres. See the
+:doc:`acoustic chapter </doc/src/users-guide/ch-acoustic>` for the
+frequency dependence of :math:`\alpha`. Over a 10 km path, even a modest
 difference in :math:`\alpha(f)` across the passband compounds into a substantial
 gap in linear power. Integrating the attenuated signal power across frequency
 sub-bands,
@@ -77,7 +80,7 @@ whereas collapsing the entire passband onto the center-frequency loss hides it.
 
 **Before running**, predict which measurement will expose this difference if
 both packets still clear the decoding threshold. In the attenuation pair below,
-the two bars differ by 3.14 dB—a factor of about 2.06 in linear SNIR—yet a
+the two means differ by 3.14 dB—a factor of about 2.06 in linear SNIR—yet a
 packet-success counter would report the exact same result in both runs.
 
 Building the Link Budget in INET
@@ -108,13 +111,11 @@ changes:
    :language: ini
    :lines: 30-37
 
-The fixed reference spreads a constant power spectral density across frequency,
-whereas the ambient model computes a frequency-dependent spectrum from the
-configured wind speed and shipping activity. Do not assume that *ambient*
-automatically means noisier: a realistic spectrum can sit above a flat reference
-in one frequency region and below it in another. Here the transmitted signal is
-identical in both runs, so the 5.38 dB SNIR improvement reflects roughly 3.45
-times less effective in-band noise power.
+The fixed reference has the same density at every frequency. In
+``AmbientNoise``, wind speed and shipping activity shape the spectrum.
+Which is louder? Here the ambient model gives about 19 pW integrated
+over the band, against 65 pW for the fixed reference. Another choice
+of wind, passband or reference could reverse that comparison.
 
 Testing the Loss Model Separately
 ---------------------------------
@@ -160,19 +161,54 @@ Results
 -------
 
 .. figure:: figures/mean-snir.svg
-   :align: center
    :width: 100%
-   :alt: Mean SNIR rises in both the noise and attenuation comparisons.
+   :alt: At 45 kHz, resolving the band raises the mean from −8.34 to −5.20 dB but lowers the minimum from −8.34 to −16.76 dB.
 
-   Compare the two 12 kHz noise settings above the line and the two
-   45 kHz attenuation calculations below it. Each bar represents one packet.
+   Each row represents one received packet. A vertical tick through
+   the dot means the minimum and mean coincide. Compare rows within
+   each pair. The two pairs use different ranges, powers and bands.
 
-Switching from the flat reference to the ambient noise spectrum raises the
-measured SNIR from 33.36 dB to 38.74 dB in the 12 kHz noise pair. Resolving
-attenuation across ten frequency intervals raises the measured SNIR from
-−8.34 dB to −5.20 dB in the 45 kHz attenuation pair. Because the receiver
-threshold is set low, all four packets are decoded successfully, making the
-scalar SNIR measurements a clean window into the noise and attenuation models.
+In the 45 kHz experiment, applying one loss to every frequency makes
+the whole band look alike. Once we resolve the spectrum, the low
+frequencies contribute enough to raise the mean by 3.14 dB. The
+high frequencies pull the minimum down by 8.42 dB. Imagine requiring
+−10 dB. A test of the mean would pass both packets. A test of the
+minimum would reject the second. The actual receiver uses a deliberately
+low −100 dB threshold, so all four packets pass. These synthetic powers
+help compare calculations. They cannot establish a modem's range.
+
+Which average did you measure?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Take two equal slices of spectrum. In arbitrary linear units let
+the signal powers be 4 and 4 and the noise powers 1 and 4. The
+ratio of total powers is 8/5 = 1.6. The mean of the two ratios is
+(4/1 + 4/4)/2 = 2.5. The ratio of totals gives more weight to
+the noisier slice. Both calculations agree when the noise density
+is flat across the band.
+
+INET's dimensional receiver averages the **linear ratios** over
+time and frequency for its mean test. Convert the result to decibels
+after averaging. The scalar file also contains a histogram called
+``minSnir``. Its ``mean`` field averages **packet minima** over
+received packets. Here there is only one packet, so that field gives
+the vertical tick in the plot.
+
+With debug libraries installed, compare both readings directly from
+``showcases/acoustic``.
+
+.. code-block:: sh
+
+   run=$(mktemp -d)
+   ardora --debug -u Cmdenv -c FrequencyResolved -r 0 --result-dir="$run" \
+       --cmdenv-express-mode=false --cmdenv-log-level=debug >"$run/log" 2>&1
+   grep 'Computing mean SNIR' "$run/log"
+   grep -A2 '^statistic AcousticComparison.receiver minSnir:' "$run"/*.sca
+
+Look for ``meanSNIR = 0.301694`` in the log and approximately
+``0.021096`` in the histogram. Apply :math:`10\log_{10}(x)` to each
+and check the bottom row. Now try ``CenterFrequency``. Why do the
+two values coincide there?
 
 The :download:`README <../README.md>` documents the source powers and reference
 units.

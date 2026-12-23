@@ -237,10 +237,11 @@
 <li class="toctree-l2"><a class="reference internal" href="explorer.html">Interactive Maritime Physics Explorer</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Classroom &amp; Self-Study Maritime Labs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="autonomous-survey.html">Can an autonomous vehicle finish a survey?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="learning-map.html">Maritime Learning Map, Model Decision Matrix &amp; Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="learning-map.html">Learning paths, model choices and glossary</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../doc/src/users-guide/ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/reception.html">Will the receiver hear the packet?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-ais.html">Maritime AIS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
@@ -744,7 +745,8 @@ grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'dtnAdmit
 grep<span class="w"> </span>-F<span class="w"> </span><span class="s1">'satelliteHandovers:last'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/ConstellationHandover-#0.sca"</span>
 awk<span class="w"> </span><span class="s1">'$1=="vector" &amp;&amp; $3 ~ /ship\[0\]\.satMac$/ &amp;&amp; $4=="activeSatelliteId:vector" {id=$2}</span>
 <span class="s1">     id &amp;&amp; $1==id {print $3, "s, active satellite", $4}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/ConstellationHandover-#0.vec"</span>
-grep<span class="w"> </span>-F<span class="w"> </span><span class="s1">'shore.app[1] unique '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/ConstellationTwoPass*.sca
+grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'groundRelay.agent (udpSubmitted|expired|storedRecords) |shore.app\[1\] unique '</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>/ConstellationTwoPass*.sca
 
 <span class="nv">config</span><span class="o">=</span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/passes.ini"</span>
 <span class="nb">printf</span><span class="w"> </span><span class="s1">'include %s/omnetpp.ini\n\n[Config GeneratedPasses]\nextends = ConstellationObservation\n'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$config</span><span class="s2">"</span>
@@ -766,7 +768,9 @@ at the buoy.</p></li>
 transition for ship 0 (1 → 0 → 2 → 0, where 0 means no active board).
 Explain why the two delivery runs both acquire the second
 satellite but only one delivers the second record to shore. Expect two
-unique records for the delivery run and one for the missed contact.</p></li>
+unique records for the delivery run and one for the missed contact.
+Both relays report one expiry. Which copy expired? Check your
+explanation against the <a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html"><span class="doc">relay timeline</span></a>.</p></li>
 <li><p><strong>Check 3 (35%):</strong> Inspect the generated 4-satellite Keplerian pass windows
 and explain how <code class="docutils literal notranslate"><span class="pre">BundleUdpCla.pacingSeconds</span></code> limits submissions per ground
 contact. Count the opening instant and exclude the closing instant.

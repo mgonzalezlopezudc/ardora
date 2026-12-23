@@ -1,5 +1,5 @@
-Maritime Learning Map, Model Decision Matrix & Glossary
-=======================================================
+Learning paths, model choices and glossary
+==========================================
 
 Choose a track if you are planning a sequence of experiments. If you
 already have a question, go straight to the model table. For example,
@@ -13,8 +13,8 @@ Those questions call for different models.
 
 ---
 
-Learning Tracks by Role
------------------------
+Where would you like to start?
+------------------------------
 
 .. figure:: learning-tracks.svg
    :width: 100%
@@ -28,7 +28,7 @@ Pick the track that matches your goal. To run a fleet without a GUI,
 start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 
 1. Follow one reading to shore
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 1. Start with :doc:`/doc/src/users-guide/at-sea`. Build a seabed-to-shore network step by step in
    :doc:`Maritime Seabed-to-Shore Tutorial </tutorials/maritime/doc/index>`.
@@ -47,10 +47,14 @@ start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 7. Work through structured 60-minute assignments in
    :doc:`Classroom & Self-Study Maritime Labs </tutorials/maritime/doc/labs>`.
 
-2. Underwater Acoustics & MAC/Routing Researcher
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2. Share an underwater channel
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-1. Compare analytical Thorp/Wenz channels with ray-traced BELLHOP replay in
+Begin with :doc:`/doc/src/users-guide/reception`. A weak signal and a
+busy channel can both leave the sink empty. First predict what reaches
+one receiver, then add a second transmitter and ask who should wait.
+
+1. Compare analytical absorption and noise with ray tracing in
    :doc:`Acoustic Channels </showcases/acousticchannels/doc/index>` and
    :doc:`BELLHOP Replay </showcases/underwater/bellhop/doc/index>`.
 2. Evaluate modem presets, energy accounting, and reception models in
@@ -65,8 +69,12 @@ start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 5. Explore hybrid short-range blue-green optical links in
    :doc:`Underwater Optical </showcases/underwateroptical/doc/index>`.
 
-3. AUV / Marine Robotics Engineer
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+3. Guide a moving underwater vehicle
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+An autonomous underwater vehicle (AUV) can follow a route even when
+there is no link to its operator. Keep two tracks as you work. Where
+is the vehicle, and where does its navigation system think it is?
 
 1. Model 3D AUV trajectories and moving acoustic channels in
    :doc:`Underwater Mobility </showcases/underwatermobility/doc/index>` and
@@ -83,10 +91,15 @@ start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 6. Combine ocean-current drift, sound-speed profiles, and optical offload in
    :doc:`AUV Data-Mule Swarm, Ocean Currents & SSP </showcases/maritimeswarm/doc/index>`.
 
-4. Maritime RF, VDES & LEO Satellite Engineer
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+4. Reach ships from shore and space
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-1. Review coastal maritime RF propagation in
+First try :doc:`/doc/src/users-guide/reception`. Then read
+:doc:`/doc/src/users-guide/ch-ais` and :doc:`/doc/src/users-guide/ch-vdes`.
+How does the wait for a free slot differ from the wait for a satellite
+to rise above the horizon?
+
+1. Review coastal radio propagation in
    :doc:`Maritime Propagation </showcases/wireless/maritimepropagation/doc/index>`.
 2. Explore VHF Data Exchange System (AIS, ASM, VDE-TER, VDE-SAT) in
    :doc:`VDES Overview </showcases/vdes/index>`,
@@ -272,12 +285,22 @@ Acronyms & Protocols
       Depth-Based Routing — greedy underwater forwarding where shallower nodes
       use shorter holding timers to suppress deeper redundant forwarders.
 
+   Elevation
+      Angle above the observer's local horizon. A satellite at 10°
+      elevation appears low in the sky even if it orbits hundreds of
+      kilometres above Earth.
+
    Hydrophone
       An underwater microphone that senses sound pressure.
 
    Knot
       One nautical mile per hour. A nautical mile is 1,852 m, so a
       vessel travelling at 10 knots covers about 5.14 m each second.
+
+   Link margin
+      Difference in decibels between a predicted or measured level
+      and a requirement. A margin of 3 dB allows about a factor of
+      two reduction in received power before reaching the limit.
 
    Mooring
       Equipment that holds a buoy or instrument near a chosen location.
@@ -294,6 +317,12 @@ Acronyms & Protocols
    MMSI
       Maritime Mobile Service Identity — 9-digit vessel or shore station
       identifier used in AIS and VDES addressing (e.g., ``244000001``).
+
+   SNIR
+      Signal-to-noise-and-interference ratio. Divide wanted power by
+      the sum of noise and interference powers in the receiving band.
+      Check whether a model uses a minimum or an average across the
+      packet and its spectrum.
 
    Slotted FAMA
       Slotted Floor Acquisition Multiple Access — RTS/CTS reservation MAC

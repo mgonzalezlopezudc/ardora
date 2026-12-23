@@ -106,7 +106,7 @@ Check the two positions
 
 .. code-block:: sh
 
-   inet -u Qtenv -c MobileNodes
+   ardora --release -u Qtenv -c MobileNodes
 
 .. list-table::
    :header-rows: 1

@@ -109,8 +109,8 @@ Compare the start times
 
 .. code-block:: sh
 
-   inet -u Qtenv -c Contention
-   inet -u Qtenv -c SimultaneousStart
+   ardora --release -u Qtenv -c Contention
+   ardora --release -u Qtenv -c SimultaneousStart
 
 In ``Contention``, ``node[0]`` queues its first packet at 0 s and transmits at
 2.2 s. ``node[1]`` queues its first packet at 0.5 s, so its 2.2 s initial

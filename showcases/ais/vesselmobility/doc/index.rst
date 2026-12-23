@@ -102,8 +102,8 @@ Load the OMNeT++, INET and ARDORA environments and launch either scenario from
 
 .. code-block:: sh
 
-   inet -u Qtenv -c OpposingTraffic
-   inet -u Qtenv -c HarborManeuver
+   ardora --release -u Qtenv -c OpposingTraffic
+   ardora --release -u Qtenv -c HarborManeuver
 
 Qtenv renders maritime vessel icons, trails, velocity arrows, and orientation
 indicators. Hover over any vessel to compare its live position and motion
@@ -193,8 +193,8 @@ the same directory:
 
 .. code-block:: sh
 
-   inet -u Qtenv -i ../../../examples/mobility/maritime/images -c ChartedOpposingTraffic
-   inet -u Qtenv -i ../../../examples/mobility/maritime/images -c ChartedHarborManeuver
+   ardora --release -u Qtenv -i ../../../examples/mobility/maritime/images -c ChartedOpposingTraffic
+   ardora --release -u Qtenv -i ../../../examples/mobility/maritime/images -c ChartedHarborManeuver
 
 Zoom out to frame the chart and UTC clock together, and watch the cargo ship's
 trail turn north and pause at the repeated waypoint in

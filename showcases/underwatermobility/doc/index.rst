@@ -106,10 +106,10 @@ from ``showcases/underwatermobility``:
 
 .. code-block:: sh
 
-   inet -u Qtenv -c Survey -r 0
-   inet -u Qtenv -c Vertical -r 0
-   inet -u Qtenv -c Drift -r 0
-   inet -u Qtenv -f waypoint-mission.ini
+   ardora --release -u Qtenv -c Survey -r 0
+   ardora --release -u Qtenv -c Vertical -r 0
+   ardora --release -u Qtenv -c Drift -r 0
+   ardora --release -u Qtenv -f waypoint-mission.ini
 
 Results
 -------

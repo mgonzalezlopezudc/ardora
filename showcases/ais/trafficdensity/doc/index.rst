@@ -196,13 +196,13 @@ vessel symbols stay legible:
 
 .. code-block:: sh
 
-   inet -u Qtenv -c CompareLowLoad -r 0 \
+   ardora --release -u Qtenv -c CompareLowLoad -r 0 \
      --network=ardora.showcases.ais.trafficdensity.AisTrafficDensityView \
      '--*.sceneVisualizer.viewScale="0.62 0.7"'
-   inet -u Qtenv -c CompareHighLoad -r 0 \
+   ardora --release -u Qtenv -c CompareHighLoad -r 0 \
      --network=ardora.showcases.ais.trafficdensity.AisTrafficDensityView \
      '--*.sceneVisualizer.viewScale="0.62 0.47"'
-   inet -u Qtenv -c CompareSeparatedHighLoad -r 0 \
+   ardora --release -u Qtenv -c CompareSeparatedHighLoad -r 0 \
      --network=ardora.showcases.ais.trafficdensity.AisTrafficDensityView \
      '--*.sceneVisualizer.viewScale="0.62 0.0157"'
 

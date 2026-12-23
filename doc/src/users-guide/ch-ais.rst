@@ -296,7 +296,8 @@ To compare the two receivers side by side, run ``WeakLink`` in
 ``showcases/ais/phy``: run 0 configures the monitor radio with
 ``receptionModel = "threshold"``, whereas run 1 selects ``"gmsk"``. Under the
 supplied weak-link geometry, the GMSK model decodes 41 of 48 reports. Use
-``TrainingOverlap`` and ``LateOverlap`` in the same showcase to see how the
+``TrainingOverlap`` and ``LateOverlap`` in the
+:doc:`AIS reception showcase </showcases/ais/phy/doc/index>` to see how the
 timing of an interfering burst within a 26.67 ms slot changes decoding
 survival. Even with ``gmsk`` enabled, the model remains packet-level and does
 not generate baseband waveform samples.

@@ -110,8 +110,8 @@ Compare the two speeds
 
 .. code-block:: sh
 
-   inet -u Qtenv -c PointToPoint
-   inet -u Qtenv -c LowerSoundSpeed
+   ardora --release -u Qtenv -c PointToPoint
+   ardora --release -u Qtenv -c LowerSoundSpeed
 
 In both configurations, the sensor listens for 2.2 s and transmits for 1.1 s;
 the buoy begins receiving once the acoustic wavefront crosses the 150 m column

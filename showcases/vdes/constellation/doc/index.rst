@@ -1,17 +1,15 @@
 Multi-Satellite LEO Constellation and Pass Handover
 ===================================================
 
-This scenario demonstrates how vessels switch between two low-Earth-orbit
-(LEO) VDE-SAT satellite bulletin boards, each tagged with a unique
-``satelliteId``. As one bulletin expires and the next is decoded on pair A, each vessel's
-:ned:`VdeSatMac` transitions seamlessly to the new satellite's slot map—performing
-a **pass handover**. A separate observation configuration uses a BPv7 DTN
-ground relay to buffer a received observation until a ground contact.
+Two ships acquire the schedules of two successive satellites.
+Does that give them continuous service? Can a reading make it to
+both a satellite and a ground station yet never reach the operator?
 
-This showcase pairs two orbiting LEO satellites (``sat[0]`` and ``sat[1]``),
-two vessels (``ship[0]`` and ``ship[1]``), a DTN ground relay
-(``groundRelay`` → ``shore``), and an interactive 3D OpenSceneGraph view
-(:ned:`VdesOsgVisualizer`) displaying sky-blue ``VDE-SAT`` pass arcs.
+Start with ``ConstellationHandover`` to see when each ship acquires a
+**bulletin**, the satellite's advertised schedule. Then give one ship
+a reading to send on each pass. The ground station stores each reading
+in a **bundle**, a message that can wait for the next link to open.
+You can change when the ground link opens without moving either satellite.
 
 .. video:: constellation-packets.mp4
    :width: 100%
@@ -27,6 +25,7 @@ Constellation Schedule
 .. figure:: pass-handover.svg
    :width: 100%
    :align: center
+   :alt: The first bulletin expires at 120 s. Ships acquire the next at 182.39 s. A separate ground contact spans 70 to 110 s.
 
    Two-satellite LEO VDE-SAT schedule showing Pass 1 (``sat[0]``) and Pass 2
    (``sat[1]``) bulletin windows, :ned:`VdeSatMac` handover transitions, and the
@@ -47,25 +46,88 @@ Both satellites follow prescribed 600 km ECEF trajectories
   with RAC access control at t = 182 s. ``ship[1]`` submits an
   acknowledged short data request at t = 184 s.
 
-Each vessel's :ned:`VdeSatMac` emits ``satelliteHandover`` (with the newly adopted
-``satelliteId``) and records ``activeSatelliteId:vector`` and
-``satelliteHandovers:last`` whenever its active board changes.
+Measure the interruption
+------------------------
 
-Running the Showcase
---------------------
-
-From ``showcases/vdes/constellation`` with the OMNeT++, INET and ARDORA environments
-active:
+From ``showcases/vdes/constellation`` with the simulation environments
+active, run the three cases in separate result files. Read the ship's
+active satellite and the counts at the ground relay and shore.
 
 .. code-block:: sh
 
-   ardora --release -u Cmdenv -c ConstellationHandover -r 0
-   grep -F 'satelliteHandovers' 'results/ConstellationHandover-#0.sca'
+   results=$(mktemp -d)
+   for cfg in ConstellationHandover ConstellationTwoPassDelivery ConstellationTwoPassMissedContact; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || exit 1
+   done
+   awk '$1=="vector" && $3=="VdesConstellationDtn.ship[0].satMac" && $4=="activeSatelliteId:vector" {id=$2}
+        id!="" && $1==id {print $3, "s, active satellite", $4}' "$results/ConstellationHandover-#0.vec"
+   grep -E 'ship\[0\].satMac satelliteHandovers:last |groundRelay.agent (accepted|udpSubmitted|expired|storedRecords) |shore.app\[1\] unique ' "$results"/ConstellationTwoPass*.sca
 
-Both ``ship[0].satMac`` and ``ship[1].satMac`` record
-``satelliteHandovers:last = 2`` (acquiring ``sat[0]`` at Pass 1 and handing
-over to ``sat[1]`` at Pass 2).
+Read the four changes of ``activeSatelliteId`` in order. At 62.392 s
+the ship acquires ID 1. At 120 s it loses that schedule. It acquires
+ID 2 at 182.392 s and returns to zero at 240 s. Zero means no active
+schedule. The gap lasts **62.392 s**, even though the advertised
+windows are only 60 s apart. The scalar ``satelliteHandovers:last``
+counts entries into a satellite schedule, including initial acquisition.
+Expect two on each ship.
 
+Where did the second reading stop?
+-----------------------------------
+
+Now follow a single source. The two delivery configurations generate
+readings at 64 and 184 s. Both reach the ground relay. Predict which
+one will be lost if the second ground contact never opens.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Ground contacts (s)
+     - Accepted at relay
+     - Submitted over UDP
+     - Unique at shore
+   * - 110–160 and 230–240
+     - 2
+     - 2
+     - 2
+   * - 110–160 only
+     - 2
+     - 1
+     - 1
+
+In ``ConstellationTwoPassDelivery`` the operator receives the readings
+at about 110.001 and 230.001 s. Each is about 46 s old. In
+``ConstellationTwoPassMissedContact`` only the ground contact plan
+changes. Both satellite acquisitions still succeed. The second bundle
+is still waiting when the run ends at 240 s. Increasing satellite
+transmit power would leave that closed ground link unchanged.
+
+Why is there an expiry in both runs?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Both relay logs show ``expired = 1`` and ``storedRecords = 1``.
+Before concluding that a reading was lost, find the time of the
+expiry. Add ``--cmdenv-express-mode=false`` to the run commands
+and look for ``bundle expiry`` at ``groundRelay.agent``.
+
+.. figure:: retained.svg
+   :width: 100%
+   :alt: The first bundle enters the relay at 96.421 s, leaves a copy at shore just after 110 s and expires locally at 214 s.
+
+   The short green interval is the wait for the ground link. During
+   the long blue interval the relay and shore both have a copy.
+
+At **214 s** the relay removes the first local copy, 150 s after
+sampling. The second reading only enters the relay at 216.421 s.
+It cannot be the expired bundle. At the end, one relay has sent
+this second reading and the other has yet to send it. The difference
+appears in ``udpSubmitted`` and the shore count. For another example
+of one bundle leaving several copies, see
+:doc:`/doc/src/users-guide/ch-bundles`.
+
+Follow one reading through the ground station
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For the single-reading experiment, trace the intermediate steps.
 The ``ConstellationObservation`` configuration generates one observation at
 64 s and submits it through the ship's allocated VDE-SAT service. The satellite
 validates the record and sends it over a two-second modeled ground path. A UDP

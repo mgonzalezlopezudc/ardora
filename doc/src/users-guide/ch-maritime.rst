@@ -35,7 +35,7 @@ network one link at a time, use the
 Two routes through the chapters
 --------------------------------
 
-For the ship, read the first two chapters together. The Automatic
+Start both routes with :doc:`reception`. Then follow the ship. The Automatic
 Identification System (AIS) explains how ships share time on a radio
 channel. The VHF Data Exchange System (VDES) adds a second constraint.
 Even with a free channel, the ship's transmitter may already be busy.
@@ -49,6 +49,7 @@ how to reach shore.
 .. toctree::
    :maxdepth: 1
 
+   reception
    ch-ais
    ch-vdes
    ch-acoustic
@@ -261,6 +262,10 @@ from that source, :math:`t_{\text{gen}}^{\text{latest}}(t)`.
    a sample arrives ashore its delivery delay (10 s) never changes, whereas the
    operator's Age of Information keeps climbing at one second per second—even
    when a duplicate copy arrives at 17 s.
+
+A duplicate leaves the clock running. So does a missed report.
+In :doc:`reception`, watch what happens when two paths bring the same
+wave to the antenna, or two ships send different reports at once.
 
 For worked simulation studies and plots, browse the :doc:`maritime showcases
 </showcases/maritime/index>`. If you plan to extend ARDORA with a new

@@ -80,6 +80,7 @@ message BundleReceptionReportIndication
     uint64_t subjectFragmentLength = 0;
     bool hasReceptionTime;
     uint64_t receptionTimeMs;
+    uint8_t reasonCode = 0; // BPv7 reception reason, including 11 for an unsupported block.
 }
 
 message BundleDispositionReportIndication

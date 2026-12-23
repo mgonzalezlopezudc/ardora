@@ -46,6 +46,8 @@ constexpr uint8_t SECURITY_SCOPE = 7;
 
 bool validStatusReason(BundleStatusAssertion assertion, uint64_t reason, bool fragment)
 {
+    if (assertion == BundleStatusAssertion::RECEPTION && reason == static_cast<uint8_t>(BundleStatusReason::BLOCK_UNSUPPORTED))
+        return true;
     if (assertion == BundleStatusAssertion::DELETION)
         return reason == static_cast<uint8_t>(BundleStatusReason::LIFETIME_EXPIRED) ||
                (!fragment && (reason == static_cast<uint8_t>(BundleStatusReason::NO_KNOWN_ROUTE) ||
@@ -682,6 +684,10 @@ class BundleReader
                 protection = BundleReader(bytes).readSecurity(encrypt, protectPrimary);
             }
             else if (opaque) {
+                // RFC 9171 section 5.6 step 4 stops processing at the first delete flag.
+                // Keep validating later CRCs before acting on any report request.
+                if (!deleteBundle && (blockFlags & 2))
+                    ++result.unsupportedBlockReportRequests;
                 deleteBundle |= (blockFlags & DELETE_IF_UNPROCESSED) != 0;
                 if ((blockFlags & REMOVE_IF_UNPROCESSED) && !discard && !deleteBundle)
                     unsupported = true;
@@ -1022,7 +1028,9 @@ BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, ui
         wire[write++] = wire[read++];
     wire.resize(write);
     // Previous Node, Age and payload offsets and the next free block number may all change.
-    return decode(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments);
+    auto updated = decode(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments);
+    updated.unsupportedBlockReportRequests = result.unsupportedBlockReportRequests;
+    return updated;
 }
 
 BundleDecodeResult BundleEncoding::decodeProtectedWaypoint(const std::vector<uint8_t>& wire, uint64_t nowMs)

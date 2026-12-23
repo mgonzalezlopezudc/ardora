@@ -1,10 +1,9 @@
 %description:
 Compare Class A and Class B SO single-slot Message 8 access when the fourth candidate is free, reusable, unavailable, distance-classified free, or lost after initialization.
 
-Runs 15 and 19 isolate the open addressed reuse finding. Run each
-separately with audit/conformance-current/check-a23.
+Runs 15 and 19 check that Messages 6 and 12 use free slots when a nearby reservation leaves three alternatives.
 
-%extraargs: -r 0..14,16..18,20..22
+%extraargs: -r 0..22
 
 %includes:
 #include "AisCheck.h"
@@ -236,6 +235,10 @@ class Observer : public inet::aistest::ObservationProbe
         AIS_CHECK(positions.size() == 2 && positions[0].time >= SimTime(60) && positions[0].time < SimTime(66));
         AIS_CHECK(positions[1].time > SimTime(136));
         AIS_CHECK(std::abs((positions[1].time - positions[0].time).dbl() - 180) <= 6);
+        const auto sent = select("vessel", true, par("messageId").intValue(), par("messageId").intValue());
+        AIS_CHECK(sent.size() == rfSlots.size());
+        for (size_t i = 0; i < sent.size(); ++i)
+            AIS_CHECK(slotAt(sent[i].time) == rfSlots[i]);
         for (const auto& event : select("vessel", true, 1, 27))
             AIS_CHECK(event.time < SimTime(132) || event.time >= SimTime(136) || event.report->getMessageId() == unsigned(par("messageId").intValue()));
 
@@ -272,15 +275,18 @@ class Observer : public inet::aistest::ObservationProbe
                 AIS_CHECK(evaluations.back().priorities == expected);
             }
         }
-        const bool refused = variation == EXHAUSTED ||
+        // With fewer than four candidates Message 8 may decline access. If sent,
+        // it must use one of the eligible slots, just like the addressed messages.
+        const bool limited =
             (par("messageId").intValue() == 8 && (variation == UNAVAILABLE || (variation == REUSE && classB)));
+        const bool refused = variation == EXHAUSTED || (limited && application->outcome == AIS_NO_ACCESS);
         AIS_CHECK(application->outcome == (refused ? AIS_NO_ACCESS : par("messageId").intValue() == 8 ? AIS_SUCCESS : AIS_EXPIRED));
         AIS_CHECK(rfSlots.size() == (refused ? 0 : 1));
         if (!refused) {
             AIS_CHECK(expected.count(rfSlots.front()));
-            if (par("messageId").intValue() == 8)
+            if (par("messageId").intValue() == 8 && !limited)
                 AIS_CHECK(rfSlots.front() == (variation != LOSS ? 4954 : classB ? 4955 : 4956));
-            EV_INFO << "Message 8 RF slot " << rfSlots.front() << "\n";
+            EV_INFO << "RF slot " << rfSlots.front() << "\n";
         }
     }
 
@@ -360,4 +366,4 @@ seed-set = 5
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 21, successful 21
+Run statistics: total 23, successful 23

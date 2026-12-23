@@ -13,7 +13,7 @@ tests/unit/AcousticSspPropagation_1.test,0,4,exception+stdout
 tests/unit/AisClassACadence_1.test,0,1,exception+stdout
 tests/unit/AisClassBSoCadence_1.test,0,1,exception+stdout
 tests/unit/BundleContactRouting_1.test,0,5,exception+stdout
-tests/unit/BundleEncoding_1.test,0,57,exception+stdout
+tests/unit/BundleEncoding_1.test,0,59,exception+stdout
 tests/unit/BundleErasureCode_1.test,0,2,exception+stdout
 tests/unit/BundleStore_1.test,0,26,exception+stdout
 tests/unit/CooperativeWireCodec_1.test,0,1,exception+stdout
@@ -143,12 +143,12 @@ tests/protocol/ais/M13716AisAssignmentExpiry.test,0,7,exception+stdout
 tests/protocol/ais/M13716AisAutonomousReservationMigration.test,0,31,exception+stdout
 tests/protocol/ais/M13716AisBinary8ApplicationReception.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisBinary8Arbitration.test,0,29,exception+stdout
-tests/protocol/ais/M13716AisBinary8ClassBSoAccess.test,0,33,exception+stdout
+tests/protocol/ais/M13716AisBinary8ClassBSoAccess.test,0,35,exception+stdout
 tests/protocol/ais/M13716AisBinary8Fatdma.test,0,40,exception+stdout
 tests/protocol/ais/M13716AisBinary8Itdma.test,0,53,exception+stdout
 tests/protocol/ais/M13716AisBinary8Lifecycle.test,0,44,exception+stdout
 tests/protocol/ais/M13716AisBinary8MobileAllowance.test,0,20,exception+stdout
-tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test,0,61,exception+stdout
+tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test,0,64,exception+stdout
 tests/protocol/ais/M13716AisBinary8Payload.test,0,5,exception+stdout
 tests/protocol/ais/M13716AisBinary8Restart.test,0,11,exception+stdout
 tests/protocol/ais/M13716AisBinary8ShortFrame.test,0,16,exception+stdout
@@ -183,9 +183,9 @@ tests/protocol/ais/M13716AisGroupAssignmentSelectors.test,0,15,exception+stdout
 tests/protocol/ais/M13716AisIntentionalMobileSlotReuse.test,0,21,exception+postrun+stdout
 tests/protocol/ais/M13716AisInterrogation.test,0,15,exception+stdout
 tests/protocol/ais/M13716AisInterrogationBusyRetry.test,0,16,exception+stdout
-tests/protocol/ais/M13716AisItdmaAllocationEdges.test,0,20,exception+stdout
+tests/protocol/ais/M13716AisItdmaAllocationEdges.test,0,22,exception+stdout
 tests/protocol/ais/M13716AisMessage22Regions.test,0,4,exception+stdout
-tests/protocol/ais/M13716AisMixedMobileAllowance.test,0,20,exception+stdout
+tests/protocol/ais/M13716AisMixedMobileAllowance.test,0,21,exception+stdout
 tests/protocol/ais/M13716AisMobileSynchronization.test,0,3,exception+stdout
 tests/protocol/ais/M13716AisOverlappingSlotRelease.test,0,5,exception+stdout
 tests/protocol/ais/M13716AisParallelReception.test,0,8,exception+stdout
@@ -207,7 +207,7 @@ tests/protocol/ais/M13716AisSlotRelease.test,0,10,exception+stdout
 tests/protocol/ais/M13716AisSlotReuse.test,0,9,exception+stdout
 tests/protocol/ais/M13716AisSotdmaReselection.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisStationRestart.test,0,3,exception+stdout
-tests/protocol/ais/M13716AisSynchronizationSourceLoss.test,0,9,exception+stdout
+tests/protocol/ais/M13716AisSynchronizationSourceLoss.test,0,14,exception+stdout
 tests/protocol/ais/M13716AisSynchronizationSourceSelection.test,0,24,exception+stdout
 tests/protocol/ais/M13716AisUnusedSlotAging.test,0,14,exception+stdout
 tests/protocol/ais/M13716AisVhfFraming.test,0,25,exception+stdout
@@ -215,10 +215,10 @@ tests/protocol/dtn/BundleBlindReplication.test,0,10,exception+file+stdout
 tests/protocol/dtn/BundleContacts.test,0,28,exception+file+stdout
 tests/protocol/dtn/BundleDeliveryReport.test,0,18,exception+file+stdout
 tests/protocol/dtn/BundleFormat.test,0,19,exception+file+stdout
-tests/protocol/dtn/BundleHopLimitReport.test,0,12,exception+file+stdout
+tests/protocol/dtn/BundleHopLimitReport.test,0,13,exception+file+stdout
 tests/protocol/dtn/BundleNoRouteReport.test,0,8,exception+file+stdout
 tests/protocol/dtn/BundleNoTimelyContactReport.test,0,7,exception+file+stdout
-tests/protocol/dtn/BundleProtectedCrc.test,0,2,exception+stdout
+tests/protocol/dtn/BundleProtectedCrc.test,0,2,exception+file+stdout
 tests/protocol/dtn/BundleReassembly.test,0,7,exception+file+stdout
 tests/protocol/dtn/BundleReportDefaults.test,0,9,exception+file+stdout
 tests/protocol/dtn/BundleScheduledRetention.test,0,0,file+stdout
@@ -231,7 +231,7 @@ tests/protocol/dtn/BundleTcpPreviousNode.test,0,10,exception+file+stdout
 tests/protocol/dtn/BundleTcpReconnect.test,0,9,exception+file+stdout
 tests/protocol/dtn/BundleTcpResidenceExpiry.test,0,27,exception+file+stdout
 tests/protocol/dtn/BundleTcpSession.test,0,65,exception+file+stdout
-tests/protocol/dtn/BundleTrafficPared.test,0,13,exception+file+stdout
+tests/protocol/dtn/BundleTrafficPared.test,0,14,exception+file+stdout
 tests/protocol/dtn/MarineDeliveryFeedback.test,0,0,file
 tests/protocol/dtn/MarineDeliveryFeedbackOrder.test,0,6,exception+file
 tests/protocol/dtn/Tcpclv4Stream.test,0,8,exception+stdout
@@ -318,7 +318,7 @@ tests/protocol/vdes/M20922VdeSatGuardSlots.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatInterference.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatMacAccessClass.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatMacVersion.test,0,0,stdout
-tests/protocol/vdes/M20922VdeSatModes.test,0,23,exception+stdout
+tests/protocol/vdes/M20922VdeSatModes.test,0,28,exception+stdout
 tests/protocol/vdes/M20922VdeSatPaging.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatPhyTiming.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatPriority.test,0,0,stdout
@@ -345,7 +345,7 @@ tests/protocol/vdes/M20922VdeTerAllocationLoss.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAutonomousAddressed.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAutonomousBroadcast.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAutonomousFreeLanes.test,0,0,stdout
-tests/protocol/vdes/M20922VdeTerAutonomousResourceReuse.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerAutonomousResourceReuse.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerAutonomousShortData.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerContinuation.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerControlledShipToShip.test,0,0,stdout

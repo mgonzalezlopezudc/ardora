@@ -32,6 +32,9 @@ network VdeSatBulletinFixture
         bool terrestrial = default(false);
         int extraVessels = default(0);
         bool monitorTer = default(false);
+        double monitorRange @unit(m) = default(1000m);
+        int thirdCode = default(0);
+        int fourthCode = default(1);
         double monitorFrequency @unit(Hz) = default(161837500Hz);
         bool sharing = default(false);
         int shoreCount = default(0);
@@ -97,14 +100,14 @@ network VdeSatBulletinFixture
             mobilityModule = "^.^.^.satellite.mobility";
         }
         third: VdeSatRadioPort if fourRadios {
-            transmitter.transmitter.satelliteSpreadingCode = 0;
+            transmitter.transmitter.satelliteSpreadingCode = parent.thirdCode;
             satellite = true;
             listen = false;
             radioMediumModule = "^.^.radioMedium";
             mobilityModule = "^.^.^.satellite.mobility";
         }
         fourth: VdeSatRadioPort if fourRadios {
-            transmitter.transmitter.satelliteSpreadingCode = 1;
+            transmitter.transmitter.satelliteSpreadingCode = parent.fourthCode;
             satellite = true;
             listen = false;
             radioMediumModule = "^.^.radioMedium";
@@ -113,7 +116,7 @@ network VdeSatBulletinFixture
         monitorSite: StationaryMobility if monitorTer {
             subjectModule = "";
             initialX = 6378137m;
-            initialY = 1000m;
+            initialY = parent.monitorRange;
             initialZ = 0m;
         }
         monitorRadio: VdesRadio if monitorTer {

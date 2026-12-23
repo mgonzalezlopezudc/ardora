@@ -90,11 +90,15 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         AsmSocket socket;
         std::vector<std::pair<uint64_t, AsmServiceResult>> outcomes;
         std::vector<Ptr<const Chunk>> deliveries;
+        simtime_t deliveredAt;
 
         virtual void socketBound(AsmServiceResult result) override { ASM_CHECK(result == ASM_SUCCESS); }
         virtual void socketClosed() override {}
         virtual void broadcastCompleted(uint64_t id, AsmServiceResult result) override { outcomes.emplace_back(id, result); }
-        virtual void broadcastReceived(const Packet& packet) override { deliveries.push_back(packet.peekData()); }
+        virtual void broadcastReceived(const Packet& packet) override {
+            deliveries.push_back(packet.peekData());
+            deliveredAt = simTime();
+        }
     };
 
     struct AirFrame
@@ -417,8 +421,17 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
                 const auto mac = getParentModule()->getSubmodule("station", i)->getSubmodule("mac");
                 ASM_CHECK(check_and_cast<DeliveryFixtureMac *>(mac)->getLateBlocks() == 2);
             }
-            for (int i = 0; i < 2; ++i)
+            // The late scripted replay must never rescue a failed automatic repeat.
+            ASM_CHECK(endpoints[1].deliveredAt < addressedBursts[4].start);
+            for (int i = 0; i < 2; ++i) {
                 ASM_CHECK(addressedBursts[i + 4].start == addressedBursts[i].start + SimTime(1190));
+                const auto& original = addressedBursts[i].scheduled;
+                const auto& repeat = addressedBursts[i + 2].scheduled;
+                ASM_CHECK(repeat->getSourceId() == original->getSourceId() && repeat->getBlockId() == original->getBlockId() &&
+                    repeat->getApplicationBitsArraySize() == original->getApplicationBitsArraySize());
+                for (size_t bit = 0; bit < original->getApplicationBitsArraySize(); ++bit)
+                    ASM_CHECK(repeat->getApplicationBits(bit) == original->getApplicationBits(bit));
+            }
             for (size_t receiver = 2; receiver < endpoints.size(); ++receiver) {
                 // These receivers did not lose either copy. A second RF chain
                 // must not cause another application delivery.

@@ -689,10 +689,10 @@ for (const auto value : {"820000", "8219010000", "8101", "83010000", "82f500", "
 
 // RFC 9171 §6.1.1. Wrap literal status items in a checksummed administrative
 // bundle. The subject's creation time and sequence differ from the reporter's.
-const auto statusVector = [&](const std::string& items, bool deletion, bool fragment = false, const char *reason = "01") {
+const auto statusVector = [&](const std::string& items, bool deletion, bool fragment = false, const char *reason = nullptr) {
     const auto header = checkedBlock(fromHex("89070602" + sensorEid + sinkEid + nullEid + "82191005001903e8"));
     const auto payload = fromHex(std::string(fragment ? "820186" : "820184") + items +
-        (deletion ? reason : "00") + sensorEid + "821907d007" + (fragment ? "0203" : ""));
+        (reason ? reason : deletion ? "01" : "00") + sensorEid + "821907d007" + (fragment ? "0203" : ""));
     auto block = fromHex("860101000258");
     block.push_back(payload.size());
     block.insert(block.end(), payload.begin(), payload.end());
@@ -741,6 +741,26 @@ for (unsigned mask = 1; mask < 16; ++mask) {
 }
 // Legal reason 8 is outside the reporting profile. It must not be
 // reinterpreted as a different reason or delivered as a partial report.
+// RFC 9171 section 5.6 step 4. Reason 11 may accompany a reception
+// assertion independently of the primary block's ordinary reception flag.
+for (bool fragment : {false, true}) {
+    for (bool timed : {false, true}) {
+        const auto result = statusVector(timed ? "8482f5190bb981f481f481f4" : "8481f581f481f481f4", false, fragment, "0b");
+        const auto& report = result.statusReport;
+        if (result.status != BundleDecodeStatus::ACCEPTED || !report || report->assertion != BundleStatusAssertion::RECEPTION ||
+            report->reason != BundleStatusReason::BLOCK_UNSUPPORTED || report->subjectSource != "dtn://sensor/" ||
+            report->subjectCreationMs != 2000 ||
+            report->subjectSequence != 7 || report->statusTimeMs != (timed ? std::optional<uint64_t>{3001} : std::nullopt) ||
+            report->fragmentExtent.has_value() != fragment ||
+            (fragment && (report->fragmentExtent->first != 2 || report->fragmentExtent->second != 3)))
+            throw cRuntimeError("Incorrect unsupported-block reception status");
+    }
+    for (auto items : {"8481f481f581f481f4", "8481f481f481f581f4", "8481f581f481f481f5"}) {
+        const auto invalid = statusVector(items, false, fragment, "0b");
+        if (invalid.status != BundleDecodeStatus::UNSUPPORTED || invalid.statusReport)
+            throw cRuntimeError("Unexpected reason 11 assertion in restricted reporting profile");
+    }
+}
 const auto unintelligible = statusVector("8481f481f481f481f5", true, false, "08");
 if (unintelligible.statusReport || unintelligible.status == BundleDecodeStatus::ACCEPTED)
     throw cRuntimeError("Unexpected report for unsupported reason 8");

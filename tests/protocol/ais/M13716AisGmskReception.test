@@ -72,10 +72,12 @@ class Observer : public GmskObservationProbe
             const auto transmission = check_and_cast<const ITransmission *>(value);
             const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(transmission->getAnalogModel());
             AIS_CHECK(transmission->getStartTime() == SimTime(0.1 + departures * 0.1));
-            AIS_CHECK(analog->getCenterFrequency() == Hz(AIS1) && analog->getPower() == W(12.5));
+            AIS_CHECK(analog->getCenterFrequency() == Hz(AIS1) && analog->getBandwidth() == Hz(25000) && analog->getPower() == W(12.5));
             const auto bits = transmission->getPacket()->getDataLength().get<b>();
             AIS_CHECK(bits == (departures == 0 ? 226 : testCase == 7 ? 219 : 480));
-            AIS_CHECK(transmission->getDuration() == ais::aisBitTime(8) + ais::aisBitTime(bits));
+            // The ramp and encoded levels each round to the simulation grid.
+            const auto nominal = SimTime(bits + 8) / 9600;
+            AIS_CHECK(std::abs((transmission->getDuration() - nominal).raw()) <= 1);
             ++departures;
         }
         else if (signal == registerSignal("receptionEnded"))

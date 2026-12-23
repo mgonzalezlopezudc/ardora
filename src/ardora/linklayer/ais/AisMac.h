@@ -165,6 +165,8 @@ class INET_API AisMac : public OperationalBase, public cListener
         simtime_t duration() const { return aisBitTime(8) + aisBitTime(encodedLength.get<b>()); }
     };
 
+    enum class AccessPolicy { APPLICATION, SERVICE, FREE_ONLY };
+
     struct ServiceTransmission {
         Ptr<const AisMessage> payload;
         int channel;
@@ -337,6 +339,7 @@ class INET_API AisMac : public OperationalBase, public cListener
     void transmitService();
     void handleServiceMessage(const Ptr<const AisMessage>& message, int channel, int64_t receiveSlot);
     void queueService(const Ptr<const AisMessage>& payload, int channel, int64_t exactSlot = -1, int span = 1);
+    AccessPolicy serviceAccessPolicy(const ServiceTransmission& job) const;
     void selectServiceCandidates(ServiceTransmission& job, int64_t first);
     void submitBroadcast(const AisServiceRequest& request);
     AisServiceResult checkBroadcastAccess() const;
@@ -374,8 +377,8 @@ class INET_API AisMac : public OperationalBase, public cListener
     simtime_t getReportingInterval(bool assignmentExpired = false, simtime_t *unturnedClassBSoInterval = nullptr);
     int64_t getFixedShoreSlot(int message, int channel, simtime_t now, simtime_t due) const;
     void updateCongestion(int64_t slot);
-    std::vector<Candidate> buildCandidates(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn, bool applyBroadcastPolicy = true) const;
-    std::vector<int64_t> getRandomAccessSlots(int channel, int64_t first, int64_t last, int span, bool protectOwn = false, bool applyBroadcastPolicy = true);
+    std::vector<Candidate> buildCandidates(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn, AccessPolicy policy = AccessPolicy::APPLICATION) const;
+    std::vector<int64_t> getRandomAccessSlots(int channel, int64_t first, int64_t last, int span, bool protectOwn = false, AccessPolicy policy = AccessPolicy::APPLICATION);
     int64_t selectSlot(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span, bool protectOwn = false,
                        const std::function<bool(int64_t)>& acceptable = {});
     void emitCandidateSet(SelectionPurpose purpose, int channel, int64_t first, int64_t last, int span,
@@ -387,7 +390,7 @@ class INET_API AisMac : public OperationalBase, public cListener
         std::vector<std::pair<uint32_t, int64_t>> peers;
     };
     Candidate classifyCandidate(int channel, int64_t slot, int span, const AisStationMotion& own, bool randomAccess,
-                                bool useOwnBroadcast = false, bool applyBroadcastPolicy = true) const;
+                                bool useOwnBroadcast = false, AccessPolicy policy = AccessPolicy::APPLICATION) const;
     void commitReuse(const std::vector<std::pair<uint32_t, int64_t>>& reusedPeers);
     bool isFree(int channel, int64_t slot, int span) const;
     uint32_t makeCommunicationState(int64_t slot, int channel, bool itdma, CommunicationUpdate& update);

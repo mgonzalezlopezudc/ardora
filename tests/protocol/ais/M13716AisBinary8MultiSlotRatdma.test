@@ -460,6 +460,13 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
                 const auto slot = std::llround(rf.start.dbl() * 37.5);
                 AIS_CHECK(rf.end <= aisBitTime((slot + 3) * AIS_BITS_PER_SLOT));
             }
+            // Allocation includes the 20-bit buffer. Only the eight ramp
+            // bits and the observed encoded bits contribute to RF duration.
+            const auto airtime = rf.end - rf.start;
+            const auto occupied = (rf.encodedBits + 28 + 255) / 256;
+            AIS_CHECK(occupied == tx.span);
+            AIS_CHECK(std::abs((airtime - SimTime(rf.encodedBits + 8) / 9600).raw()) <= 1);
+            AIS_CHECK(airtime <= SimTime(occupied * 256) / 9600);
             AIS_CHECK(rf.frequency == tx.frequency && rf.encodedBits == tx.bits && rf.data == tx.data);
             AIS_CHECK(rf.start >= tx.start && rf.start - tx.start < SimTime(10, SIMTIME_US));
             AIS_CHECK(std::abs((rf.end - rf.start - duration(tx.data)).raw()) <= 1);

@@ -962,8 +962,31 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         else if (scenario == "shared" || scenario == "sharedInterference" || scenario == "sharedOutside") {
             const auto outside = scenario == "sharedOutside";
             const auto interference = scenario == "sharedInterference";
-            if (interference)
+            if (interference) {
                 getParentModule()->getSubmodule("monitorRadio")->subscribe("packetSentToUpper", this);
+                // Fix terrestrial timing independently of satellite presence. The first
+                // satellite data burst begins at 125.598 s under this grant.
+                auto data = makeShared<VdeTerAcknowledgment>();
+                data->setSourceId(244000005);
+                data->setDestinationId(244001009);
+                for (int i = 0; i < 89; i++)
+                    at(SimTime(125601, SIMTIME_MS) + SimTime(i * 2) / 75,
+                        [this, data] { transmitTer(data, variant == 1 ? 161637500 : 161837500); });
+                at(SimTime(215), [this] {
+                    if (receivedTer.size() != 89 || terrestrial.size() != 89)
+                        throw cRuntimeError("Terrestrial monitor received %zu of %zu frames for variant %d",
+                            receivedTer.size(), terrestrial.size(), variant);
+                    for (size_t i = 0; i < receivedTer.size(); ++i)
+                        requireBulletin(receivedTer[i] > terrestrial[i] && receivedTer[i] < terrestrial[i] + SimTime(2) / 75,
+                            "Terrestrial reception outside the corresponding slot");
+                    if (variant == 2) {
+                        requireBulletin(sharedData.empty() && sharedAcks.empty(), "Satellite data in the terrestrial-only control");
+                        EV_INFO << "Satellite sharing passed\n";
+                    }
+                });
+                if (variant == 2)
+                    return;
+            }
             const bool duplex = variant >= 11;
             const auto up = outside || (variant >= 5 && !duplex);
             const auto destination = up ? 10 : shipId;
@@ -1134,11 +1157,6 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     if (interference) {
                         const auto ack = std::find_if(uplinks.begin(), uplinks.end(), [](const auto& tx) { return tx.type == 29; });
                         const int expected = variant == 0 ? 2 : 1;
-                        if (receivedTer.size() != 89)
-                            throw cRuntimeError("Terrestrial monitor received %zu frames for variant %d", receivedTer.size(), variant);
-                        for (size_t i = 0; i < receivedTer.size(); ++i)
-                            requireBulletin(receivedTer[i] > terrestrial.at(i) && receivedTer[i] < terrestrial.at(i) + SimTime(2) / 75,
-                                "Terrestrial reception outside the corresponding slot");
                         requireBulletin(terrestrial.size() == 89 && sharedFrames.size() == expected &&
                             terrestrial.front() == sharedData.front() + SimTime(3, SIMTIME_MS) &&
                             terrestrial.back() < sharedData.front() + SimTime(2392, SIMTIME_MS) &&
@@ -1336,12 +1354,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             return;
         }
         if (scenario == "sharedInterference" && type == 30 && lostControls++ == 0) {
-            auto data = makeShared<VdeTerAcknowledgment>();
-            data->setSourceId(244000005);
-            data->setDestinationId(244001009);
-            const auto arrivalOffset = SimTime(3, SIMTIME_MS);
-            for (int i = 0; i < 89; i++)
-                at(simTime() + arrivalOffset + SimTime(i * 2) / 75, [this, data] { transmitTer(data, variant == 0 ? 161837500 : 161637500); });
+            requireBulletin(variant != 2 && simTime() == SimTime(125598, SIMTIME_MS), "Unexpected satellite reference burst");
             return;
         }
         if (scenario == "reassign" && type == 13 && count(downlinks, 13) == 1) {
@@ -1503,7 +1516,14 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     // Report overlap separately. The acquisition mask identifies codes, not decoded payloads.
                     EV_INFO << "Decoded overlapping bulletins: " << decodedTraining[3].size() << "/2 and "
                             << decodedTraining[6].size() << "/4\n";
-                    requireBulletin(acquisitions == std::vector<intval_t>{1, 2, 3, 1, 2, 3}, "Four-radio training comparison failed");
+                    const int first = variant == 5 ? 2 : 1;
+                    const int second = variant < 5 || variant == 6 ? 2 : 1;
+                    const int third = variant == 7 ? 2 : 1;
+                    const int fourth = variant < 5 || variant == 8 ? 2 : 1;
+                    const auto combined = first | second | third | fourth;
+                    if (acquisitions != std::vector<intval_t>{first, second, first | second, third, fourth, combined})
+                        throw cRuntimeError("Training case %d expected mask %d, received %d", variant, combined,
+                            acquisitions.empty() ? -1 : int(acquisitions.back()));
                     EV_INFO << "Satellite training passed\n";
                 });
                 return;
@@ -1631,7 +1651,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             if (scenario == "sharedInterference") {
                 const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
                 requireBulletin(analog->getBandwidth() == Hz(100000) &&
-                    analog->getCenterFrequency() == Hz(variant == 0 ? 161837500 : 161637500), "Wrong interfering band");
+                    analog->getPower() == W(12.5) && analog->getCenterFrequency() == Hz(variant == 1 ? 161637500 : 161837500), "Wrong interfering band");
             }
             terrestrial.push_back(tx->getStartTime());
         }

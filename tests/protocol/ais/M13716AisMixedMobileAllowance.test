@@ -2,7 +2,7 @@
 Mix single-slot addressed binary and safety requests with two- and three-slot
 binary broadcasts, observe the 20-slot limit and access after frame rollover.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..3
 
 %includes:
 #include "AisCheck.h"
@@ -37,10 +37,19 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
         return phase < 7 ? 2 : 1;
     }
 
+    bool addressedRequest() const
+    {
+        return phase == 7 || phase == 8 || (phase == 9 && par("lastMessage").intValue() != 8);
+    }
+
     void submit()
     {
         AIS_CHECK(!requestId);
-        if (phase == 7)
+        if (phase == 9 && par("lastMessage").intValue() == 6)
+            requestId = socket.addressedBinary(1234500, 2, 1, 0, {0xa5});
+        else if (phase == 9 && par("lastMessage").intValue() == 12)
+            requestId = socket.addressedSafety(1234500, 2, "TEST");
+        else if (phase == 7)
             requestId = socket.addressedBinary(1234500, 0, 1, 0, {0xa5});
         else if (phase == 8)
             requestId = socket.addressedSafety(1234500, 1, "TEST");
@@ -117,7 +126,11 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
         AIS_CHECK(id == requestId);
         requestId = 0;
         if (phase == 9) {
-            AIS_CHECK(result == AIS_ALLOWANCE_EXHAUSTED && simTime() < SimTime(179) && rfSlots == (par("oneLeft").boolValue() ? 19 : 20));
+            // The addressed service reports access failure. The broadcast
+            // API distinguishes an exhausted allowance. Neither may emit RF.
+            if (result != (addressedRequest() ? AIS_NO_ACCESS : AIS_ALLOWANCE_EXHAUSTED))
+                throw cRuntimeError("Unexpected saturated Message %d outcome %d", int(par("lastMessage").intValue()), int(result));
+            AIS_CHECK(simTime() < SimTime(179) && rfSlots == (par("oneLeft").boolValue() ? 19 : 20));
             refused = true;
             ++phase;
             scheduleAt(SimTime(179), timer);
@@ -136,14 +149,14 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
 
     void addressedCompleted(uint64_t id, AisServiceResult result) override
     {
-        AIS_CHECK(phase == 7 || phase == 8);
+        AIS_CHECK(addressedRequest());
         ++addressed;
         complete(id, result);
     }
 
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
-        AIS_CHECK(phase != 7 && phase != 8);
+        AIS_CHECK(!addressedRequest());
         complete(id, result);
     }
 
@@ -151,7 +164,7 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
 
     void finish() override
     {
-        AIS_CHECK(refused && resumed && rfSlots == (par("oneLeft").boolValue() ? 19 : 20) && rfBursts == 10 && addressed == 2 && !requestId);
+        AIS_CHECK(refused && resumed && rfSlots == (par("oneLeft").boolValue() ? 19 : 20) && rfBursts == 10 && addressed == (par("lastMessage").intValue() == 8 ? 2 : 3) && !requestId);
         EV << "Mixed mobile allowance verified\n";
     }
 
@@ -175,6 +188,7 @@ simple Sender like IApp
 {
     parameters:
         bool oneLeft;
+        int lastMessage;
     gates:
         input socketIn;
         output socketOut;
@@ -198,7 +212,8 @@ network = AllowanceNetwork
 sim-time-limit = 190s
 seed-set = 1
 cmdenv-event-banners = false
-*.ship.app.oneLeft = ${oneLeft=false,true}
+*.ship.app.oneLeft = ${oneLeft=false,true,false,false}
+*.ship.app.lastMessage = ${last=8,8,6,12 ! oneLeft}
 *.ship.app.typename = "Sender"
 *.ship.reporting.navigationStatus = 1
 **.mobility.initFromDisplayString = false
@@ -211,4 +226,4 @@ cmdenv-event-banners = false
 Mixed mobile allowance verified
 
 %contains: stdout
-Run statistics: total 2, successful 2
+Run statistics: total 4, successful 4

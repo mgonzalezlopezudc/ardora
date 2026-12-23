@@ -157,6 +157,7 @@ struct BundleDecodeResult
     uint64_t firstUnusedBlockNumber = 2;
     std::optional<Fragment> fragment;
     std::optional<BundleStatusReport> statusReport;
+    size_t unsupportedBlockReportRequests = 0;
     uint64_t rawPrimaryFlags = 0;
     uint64_t rawPayloadFlags = 0;
     size_t payloadOffset = 0;

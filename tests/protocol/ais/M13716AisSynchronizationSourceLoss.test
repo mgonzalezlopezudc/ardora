@@ -2,7 +2,7 @@
 Verify that a base requires two observations within 40 seconds and that a
 Class A vessel acquires a replacement base after losing that qualification.
 
-%extraargs: -r 0..4
+%extraargs: -r 0..8
 
 %includes:
 #include "AisCheck.h"
@@ -29,9 +29,23 @@ class Observer : public inet::aistest::ObservationProbe
     size_t sent = 0;
     cMessage *timer = nullptr;
 
+    simtime_t expiryOffset() const
+    {
+        switch (par("variant").intValue()) {
+            case 5: return SimTime::fromRaw(-1);
+            case 6: return SimTime::fromRaw(1);
+            case 7: return SimTime(10, SIMTIME_MS);
+            default: return aisBitTime(AIS_BITS_PER_SLOT);
+        }
+    }
+
     simtime_t stimulusTime(size_t index) const
     {
         const auto& stimulus = stimuli[index];
+        const int variant = par("variant");
+        if (variant >= 5 && index == 0)
+            return stimulusTime(1) + aisBitTime((4178 - 3375) * AIS_BITS_PER_SLOT) - SimTime(40) -
+                aisBitTime(234) + SimTime::fromRaw(1) - expiryOffset();
         return aisBitTime(stimulus.slot * AIS_BITS_PER_SLOT) + SimTime(stimulus.phaseMilliseconds, SIMTIME_MS) + SimTime::fromRaw(stimulus.tickOffset);
     }
 
@@ -87,6 +101,11 @@ class Observer : public inet::aistest::ObservationProbe
         if (variant == 0)
             stimuli = {{2625, 2, 1234500, 2, 10}, {3375, 2, 1234500, 2, 10},
                        {4875, 11, 1234501, 2, 20}, {5250, 11, 1234501, 2, 20}};
+        else if (variant >= 5) {
+            // At seed zero the ship transmits at slot 4178 on the phase set
+            // by the second base report. Move expiration across that instant.
+            stimuli = {{2678, 2, 1234500, 2, 10}, {3375, 2, 1234500, 2, 10}};
+        }
         else if (variant == 4)
             stimuli = {{2625, 2, 1234500, 2, 10}, {3375, 2, 1234500, 2, 10},
                        {4875, 2, 1234500, 2, 10}, {5625, 2, 1234500, 2, 10}};
@@ -101,6 +120,33 @@ class Observer : public inet::aistest::ObservationProbe
     {
         const auto clocks = select("ship", false, 4, 4);
         const int variant = par("variant");
+        if (variant >= 5) {
+            AIS_CHECK(clocks.size() == 2 && clocks[0].frameEnd - clocks[0].frameStart == aisBitTime(234));
+            const auto expiry = clocks[0].time + SimTime(40);
+            const auto reports = select("ship", true, 1, 3);
+            int matches = 0;
+            for (const auto& event : reports) {
+                if (event.time - expiry != expiryOffset())
+                    continue;
+                const auto report = dynamicPtrCast<const AisClassAPositionReport>(event.report);
+                AIS_CHECK(report);
+                const auto state = report->getCommunicationState() >> 17;
+                // The transmission timestamp does not date preparation of
+                // the communication state. Expose the two sub-slot probes
+                // separately for the strict transmit-time comparison.
+                if (variant == 6 || variant == 7) {
+                    AIS_CHECK(state == 2 || state == 3);
+                    EV_INFO << "Sub-slot synchronization state " << state << "\n";
+                }
+                else
+                    AIS_CHECK(state == (variant == 5 ? 2u : 3u));
+                ++matches;
+            }
+            AIS_CHECK(matches == 1);
+            verifyState(clocks[1].time, expiry, 2, 1234500);
+            verifyState(expiry + aisBitTime(AIS_BITS_PER_SLOT), SimTime(170), 3);
+            return;
+        }
         if (variant == 4) {
             AIS_CHECK(clocks.size() == 4 && clocks[2].time - clocks[1].time == SimTime(40));
             verifyState(clocks[1].time, clocks[0].time + SimTime(40), 2, 1234500);
@@ -216,8 +262,8 @@ cmdenv-event-banners = false
 sim-time-limit = 171s
 *.ship.mac.directUtc = false
 *.ship.mac.initialPhase = 6ms
-*.observer.variant = ${variant=0..4}
-*.ship.mobility.typename = "${mobility=LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility ! variant}"
+*.observer.variant = ${variant=0..8}
+*.ship.mobility.typename = "${mobility=LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility ! variant}"
 *.ship.mobility.initialMovementHeading = 0deg
 *.ship.mobility.speed = 5mps
 
@@ -225,4 +271,4 @@ sim-time-limit = 171s
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 5, successful 5
+Run statistics: total 9, successful 9

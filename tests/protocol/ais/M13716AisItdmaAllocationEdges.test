@@ -3,7 +3,7 @@ Announce minimum and maximum ITDMA increments and allocation spans over RF.
 Check the receiving vessel excludes the complete announced span and then
 receives the scripted burst in those physical slots.
 
-%extraargs: -r 0..6
+%extraargs: -r 0..8
 
 %includes:
 #include "AisCheck.h"
@@ -53,11 +53,11 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback, public cList
     bool transmitted = false;
     bool completed = false;
 
-    int increment() const { return getParentModule()->getParentModule()->par("maximum").boolValue() ? 8191 : crossing() ? 10 : 1; }
+    int increment() const { return getSimulation()->getSystemModule()->par("increment").intValue(); }
     bool crossing() const { return getParentModule()->getParentModule()->par("crossing").boolValue(); }
     int extendedSpan() const { return getSimulation()->getSystemModule()->par("extendedSpan").intValue(); }
-    int span() const { return extendedSpan() ? extendedSpan() : crossing() || increment() != 1 ? 5 : 1; }
-    int64_t target() const { return crossing() ? 4499 : 4499 + increment() + (extendedSpan() ? 8192 : 0); }
+    int span() const { return extendedSpan() ? extendedSpan() : crossing() || increment() > 1 ? 5 : 1; }
+    int64_t target() const { return crossing() ? 4499 : increment() <= 1 && !extendedSpan() ? 4951 : 4499 + increment() + (extendedSpan() ? 8192 : 0); }
 
     void initialize() override
     {
@@ -78,7 +78,10 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback, public cList
     void socketBound(AisServiceResult result) override
     {
         AIS_CHECK(result == AIS_SUCCESS);
-        scheduleAt(aisBitTime((crossing() ? 4500 : target() - 1) * 256), timer);
+        // Submit after the one-slot announcement but before slot 4951.
+        const auto start = increment() <= 1 && !extendedSpan() ? aisBitTime(4951 * 256) - SimTime(50, SIMTIME_US) :
+            aisBitTime((crossing() ? 4500 : target() - 1) * 256);
+        scheduleAt(start, timer);
     }
     void socketClosed() override {}
     void broadcastReceived(const AisBinaryBroadcast&, int) override {}
@@ -86,13 +89,14 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback, public cList
     {
         if (signal == registerSignal("candidateSetEvaluated")) {
             const auto evaluation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
-            if (evaluation->purpose != AisMac::SelectionPurpose::RANDOM_ACCESS)
+            if (!requestId || evaluation->purpose != AisMac::SelectionPurpose::RANDOM_ACCESS)
                 return;
             AIS_CHECK(evaluation->frequency == 161975000 && evaluation->first == (crossing() ? 4501 : target()));
-            for (int i = crossing() ? 2 : 0; i < span(); ++i)
+            const int reserved = increment() == 0 ? 0 : span();
+            for (int i = crossing() ? 2 : 0; i < reserved; ++i)
                 AIS_CHECK(!evaluation->priorities.count(target() + i));
-            AIS_CHECK(evaluation->priorities.count(target() + span()));
-            selected = target() + span();
+            AIS_CHECK(evaluation->priorities.count(target() + reserved));
+            selected = target() + reserved;
         }
         else {
             const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
@@ -105,6 +109,7 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback, public cList
             AIS_CHECK(tx->getEndTime() > tx->getStartTime() && tx->getEndTime() <= aisBitTime((slot + 1) * 256));
             AIS_CHECK(report->getMmsi() == 250000001 && report->getFi() == 1 &&
                 report->getApplicationDataArraySize() == 1 && report->getApplicationData(0) == 0xa5);
+            AIS_CHECK(!transmitted);
             transmitted = true;
         }
     }
@@ -112,6 +117,7 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback, public cList
     {
         if (id != requestId || result != AIS_SUCCESS)
             throw cRuntimeError("ITDMA probe result %d, request %llu expected %llu, selected %lld", int(result), (unsigned long long)id, (unsigned long long)requestId, (long long)selected);
+        AIS_CHECK(!completed);
         completed = true;
     }
     using cListener::finish;
@@ -126,16 +132,16 @@ class Observer : public inet::aistest::ObservationProbe
     cMessage *timer = nullptr;
     bool announced = false;
     bool crossing() const { return getParentModule()->par("crossing").boolValue(); }
-    int increment() const { return getParentModule()->par("maximum").boolValue() ? 8191 : crossing() ? 10 : 1; }
+    int increment() const { return getParentModule()->par("increment").intValue(); }
     int extendedSpan() const { return getSimulation()->getSystemModule()->par("extendedSpan").intValue(); }
-    int span() const { return extendedSpan() ? extendedSpan() : crossing() || increment() != 1 ? 5 : 1; }
-    int64_t target() const { return crossing() ? 4499 : 4499 + increment() + (extendedSpan() ? 8192 : 0); }
+    int span() const { return extendedSpan() ? extendedSpan() : crossing() || increment() > 1 ? 5 : 1; }
+    int64_t target() const { return crossing() ? 4499 : increment() <= 1 && !extendedSpan() ? 4951 : 4499 + increment() + (extendedSpan() ? 8192 : 0); }
 
     void initialize() override
     {
         ObservationProbe::initialize();
         timer = new cMessage("ITDMA allocation and burst");
-        scheduleAt(aisBitTime((target() - increment() - (extendedSpan() ? 8192 : 0)) * 256), timer);
+        scheduleAt(aisBitTime((crossing() ? 4489 : target() == 4951 ? 4950 : 4499) * 256), timer);
     }
     void handleMessage(cMessage *message) override
     {
@@ -223,7 +229,7 @@ network ClassBSoAccess
 {
     parameters:
         int extendedSpan;
-        bool maximum;
+        int increment;
         bool crossing;
         bool silent;
     submodules:
@@ -232,7 +238,7 @@ network ClassBSoAccess
             sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium;
-        vessel: AisVessel { mmsi = 250000001; hasApp = parent.maximum || parent.crossing || parent.extendedSpan > 0; }
+        vessel: AisVessel { mmsi = 250000001; hasApp = true; }
         injector: AisRadioPort {
             mobilityModule = "^.^.^.vessel.mobility";
             radioMediumModule = "^.^.radioMedium";
@@ -248,11 +254,11 @@ network ClassBSoAccess
 %inifile: omnetpp.ini
 [General]
 network = ClassBSoAccess
-*.maximum = ${maximum=false,true,false,false,false,false,false}
-*.crossing = ${crossing=false,false,true,true,false,false,false ! maximum}
-*.silent = ${silent=false,false,false,true,false,false,false ! maximum}
-*.extendedSpan = ${extended=0,0,0,0,1,2,3 ! maximum}
-sim-time-limit = ${maximum} || ${extended} > 0 ? 350s : 130s
+*.increment = ${increment=1,8191,10,10,1,1,1,0,5308}
+*.crossing = ${crossing=false,false,true,true,false,false,false,false,false ! increment}
+*.silent = ${silent=false,false,false,true,false,false,false,true,false ! increment}
+*.extendedSpan = ${extended=0,0,0,0,1,2,3,0,3 ! increment}
+sim-time-limit = ${increment} == 5308 ? 490s : ${increment} == 8191 || ${extended} > 0 ? 350s : 140s
 cmdenv-express-mode = true
 cmdenv-log-finalization = true
 seed-set = 5
@@ -271,4 +277,4 @@ rng-class = "M13716AisItdmaAllocationEdges::ZeroDrawRng"
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 7, successful 7
+Run statistics: total 9, successful 9

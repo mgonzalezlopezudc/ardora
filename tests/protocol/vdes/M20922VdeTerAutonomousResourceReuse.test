@@ -1,7 +1,7 @@
 %description:
 Exercise reuse on the production terrestrial VDES access and packet-level radio paths.
 
-%extraargs: -r 0..5
+%extraargs: -r 0..6
 
 %includes:
 #include "VdeTerAutonomousTestSupport.h"
@@ -16,7 +16,15 @@ class TimedDraw : public cMersenneTwister, public inet::vdes::test::ReuseDrawTim
     {
         time = simTime();
         ++draws;
-        return cMersenneTwister::intRand(n);
+        auto result = cMersenneTwister::intRand(n);
+        if (shift && draws == 1) {
+            if (n != 69 || result != 37)
+                throw cRuntimeError("Unexpected baseline reuse draw %u of %u", result, n);
+            ++result;
+        }
+        rank = result;
+        range = n;
+        return result;
     }
 };
 Register_Class(TimedDraw);
@@ -35,10 +43,11 @@ seed-set = 0
 num-rngs = 2
 rng-class = "M20922VdeTerAutonomousResourceReuse::TimedDraw"
 *.ship[2].terMac.rng-0 = 1
+*.shiftReuseDraw = ${case} == 6
 *.boundaryReuse = ${case} >= 4
 *.controlled = ${case} % 2 == 1
 *.probe.scenario = "reuse"
-*.probe.variant = ${case=0,1,2,3,4,5} % 2
+*.probe.variant = ${case=0,1,2,3,4,5,6} % 2
 **.terMac.reuseFreeDataForRac = ${case} < 2 || ${case} >= 4
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
@@ -56,4 +65,4 @@ rng-class = "M20922VdeTerAutonomousResourceReuse::TimedDraw"
 VDE-TER autonomous observations passed
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 7, successful 7

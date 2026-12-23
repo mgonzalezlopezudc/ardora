@@ -124,7 +124,8 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         }
         action = new cMessage("submit MITDMA");
         followup = new cMessage("observe MITDMA");
-        reservedSlot = scenario == "contested" ? 2443 : scenario == "opening" ? 2250 : 0;
+        reservedSlot = scenario == "contested" ? 2443 : scenario == "opening" ? 2250 :
+            scenario == "firstSlot" ? 2442 : scenario == "lastSlot" ? 2444 : 0;
         if (reservedSlot) {
             scenario = "chain";
             scheduleAt(clock.atSlot(2210), followup);
@@ -335,15 +336,23 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             ASM_CHECK(deliveries.size() == 2 && outcomes.size() == 2 && bursts.size() == 4);
             ASM_CHECK(bursts[2].slot > bursts[1].slot);
             const auto& booking = bursts[1].message->getReservations(0);
-            if (booking.increment != 0 || booking.slots != 0)
+            EV_INFO << "Queued MITDMA reservation increment " << int(booking.increment) << " span " << int(booking.slots)
+                    << " observed gap " << bursts[2].slot - bursts[1].slot << "\n";
+            if (booking.increment != 0 || booking.slots != 0) {
                 ASM_CHECK(bursts[1].slot + booking.increment == bursts[2].slot && booking.slots == 1 &&
                     bursts[1].frequency == bursts[2].frequency);
+                EV_INFO << "Queued MITDMA transition announced\n";
+            }
             for (int i = 0; i < 2; ++i) {
                 ASM_CHECK(outcomes[i].first == i + 1 && outcomes[i].second == ASM_SUCCESS);
                 const auto& start = bursts[2 * i];
                 const auto& tail = bursts[2 * i + 1];
                 ASM_CHECK(start.linkId == (par("coded").boolValue() ? 5 : 1));
                 ASM_CHECK(start.message->getSessionId() == tail.message->getSessionId());
+                const auto& continuation = start.message->getReservations(0);
+                ASM_CHECK(continuation.increment >= 20 && start.slot + continuation.increment == tail.slot &&
+                    start.frequency == tail.frequency && continuation.slots == (tail.linkId == 1 || tail.linkId == 5 ? 1 :
+                        tail.linkId == 2 || tail.linkId == 6 ? 2 : 3));
                 if (i == 1)
                     for (int j = 0; j < 3; ++j)
                         ASM_CHECK(tail.message->getReservations(j).increment == 0 && tail.message->getReservations(j).slots == 0);

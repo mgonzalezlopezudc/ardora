@@ -276,14 +276,14 @@ bool AisMac::isFree(int channel, int64_t slot, int span) const
 }
 
 AisMac::Candidate AisMac::classifyCandidate(int channel, int64_t slot, int span, const AisStationMotion& own, bool randomAccess,
-                                            bool useOwnBroadcast, bool applyBroadcastPolicy) const
+                                            bool useOwnBroadcast, AccessPolicy policy) const
 {
     enum Use { FREE, AVAILABLE, UNAVAILABLE };
     Candidate candidate{slot};
     if (atSlot(slot) < busyUntil || (channel != lastOwnChannel && std::abs(slot - lastOwnSlot) <= 1) ||
         (!useOwnBroadcast && conflictsWithBroadcastReservation(channel, slot, span)))
         return candidate;
-    if (randomAccess && applyBroadcastPolicy && applicationAccess == BROADCAST_RATDMA && !isApplicationCandidate(channel, slot, applicationBoundary))
+    if (randomAccess && policy == AccessPolicy::APPLICATION && applicationAccess == BROADCAST_RATDMA && !isApplicationCandidate(channel, slot, applicationBoundary))
         return candidate;
     std::array<Use, 2> use{FREE, FREE};
     std::array<std::vector<std::pair<uint32_t, int64_t>>, 2> peersByBand;
@@ -315,7 +315,8 @@ AisMac::Candidate AisMac::classifyCandidate(int channel, int64_t slot, int span,
     // M.1371-6 A2-4.4.1 Rules 1–5, following slots free on both bands.
     static constexpr int priority[3][3] = {{0, 1, 4}, {2, 3, 5}, {-1, -1, -1}};
     candidate.priority = priority[use[channel]][use[1 - channel]];
-    if (randomAccess && applyBroadcastPolicy && applicationAccess == BROADCAST_RATDMA && profile == CLASS_B_SO && candidate.priority != 0)
+    const bool broadcast = policy == AccessPolicy::APPLICATION && applicationAccess == BROADCAST_RATDMA;
+    if (randomAccess && profile == CLASS_B_SO && (broadcast || policy == AccessPolicy::FREE_ONLY) && candidate.priority != 0)
         candidate.priority = -1;
     if (candidate.priority > 0 && !hasPosition(own.longitude, own.latitude))
         candidate.priority = -1;
@@ -326,14 +327,14 @@ AisMac::Candidate AisMac::classifyCandidate(int channel, int64_t slot, int span,
 }
 
 std::vector<AisMac::Candidate> AisMac::buildCandidates(SelectionPurpose purpose, int channel, int64_t first, int64_t last,
-                                                      int span, bool protectOwn, bool applyBroadcastPolicy) const
+                                                      int span, bool protectOwn, AccessPolicy policy) const
 {
     const auto own = reporting->getMotion();
     std::vector<Candidate> free, reuse;
     for (auto slot = first; slot <= last; ++slot) {
         if (protectOwn && hasOwnReservation(channel, slot, span))
             continue;
-        auto candidate = classifyCandidate(channel, slot, span, own, purpose == SelectionPurpose::RANDOM_ACCESS, false, applyBroadcastPolicy);
+        auto candidate = classifyCandidate(channel, slot, span, own, purpose == SelectionPurpose::RANDOM_ACCESS, false, policy);
         if (candidate.priority == 0)
             free.push_back(std::move(candidate));
         else if (candidate.priority > 0)
@@ -352,9 +353,9 @@ std::vector<AisMac::Candidate> AisMac::buildCandidates(SelectionPurpose purpose,
     return free;
 }
 
-std::vector<int64_t> AisMac::getRandomAccessSlots(int channel, int64_t first, int64_t last, int span, bool protectOwn, bool applyBroadcastPolicy)
+std::vector<int64_t> AisMac::getRandomAccessSlots(int channel, int64_t first, int64_t last, int span, bool protectOwn, AccessPolicy policy)
 {
-    const auto candidates = buildCandidates(SelectionPurpose::RANDOM_ACCESS, channel, first, last, span, protectOwn, applyBroadcastPolicy);
+    const auto candidates = buildCandidates(SelectionPurpose::RANDOM_ACCESS, channel, first, last, span, protectOwn, policy);
     // RATDMA visits candidates chronologically and draws only when evaluating a slot.
     std::vector<int64_t> eligible;
     eligible.reserve(candidates.size());
@@ -1378,6 +1379,13 @@ void AisMac::submitAddressed(const AisServiceRequest& request)
     job.operation = operation;
 }
 
+AisMac::AccessPolicy AisMac::serviceAccessPolicy(const ServiceTransmission& job) const
+{
+    // M.1371-6 A2-3.3.1.2 also applies when rechecking a late reservation.
+    const auto id = job.payload->getMessageId();
+    return id == 6 || id == 8 || id == 12 || id == 14 ? AccessPolicy::FREE_ONLY : AccessPolicy::SERVICE;
+}
+
 void AisMac::selectServiceCandidates(ServiceTransmission& job, int64_t first)
 {
     job.candidates.clear();
@@ -1399,7 +1407,7 @@ void AisMac::selectServiceCandidates(ServiceTransmission& job, int64_t first)
     }
     else {
         job.deadline = first + 149;
-        job.candidates = getRandomAccessSlots(job.channel, first, job.deadline, job.span, true, false);
+        job.candidates = getRandomAccessSlots(job.channel, first, job.deadline, job.span, true, serviceAccessPolicy(job));
     }
     job.slot = job.candidates.empty() ? job.deadline : job.candidates.front();
 }
@@ -1489,7 +1497,7 @@ void AisMac::transmitService()
             pendingSlot <= slot + job.span - 1 + (pendingChannel != job.channel);
         const bool candidateExists = job.exact || !job.candidates.empty();
         const auto classification = !isCarrierSense() && !job.exact ?
-            classifyCandidate(job.channel, slot, job.span, reporting->getMotion(), true, false, false) : Candidate{slot};
+            classifyCandidate(job.channel, slot, job.span, reporting->getMotion(), true, false, serviceAccessPolicy(job)) : Candidate{slot};
         const bool atCandidateTime = serviceTime(job) == simTime();
         bool free = candidateExists && atCandidateTime && !scheduledConflict && !hasOwnReservation(job.channel, slot, job.span) &&
             (job.exact || (isCarrierSense() ? isFree(job.channel, slot, job.span) : classification.priority >= 0));

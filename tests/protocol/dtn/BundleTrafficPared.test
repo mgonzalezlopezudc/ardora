@@ -140,8 +140,8 @@ class TrafficParedProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("Unexpected subject retention in case %d at %s", scenario, simTime().str().c_str());
             if (++snapshots == 1)
                 scheduleAt(SimTime(302, SIMTIME_MS), retention);
-            else if (scenario == 0 && snapshots <= 3)
-                scheduleAt(SimTime(snapshots == 2 ? 402 : 2202, SIMTIME_MS), retention);
+            else if (scenario == 0 && (snapshots == 3 || snapshots == 5))
+                scheduleAt(simTime() + SimTime(1, SIMTIME_MS) - SimTime::fromRaw(1), retention);
             return;
         }
         if (msg == postDeletion) {
@@ -219,6 +219,13 @@ class TrafficParedProbe : public cSimpleModule, public cListener
                 simTime().inUnit(SIMTIME_MS) != arrivals[ingress])
                 throw cRuntimeError("Unexpected subject bytes or arrival time");
             ++ingress;
+            if (scenario == 0 && ingress >= 3) {
+                Enter_Method_Silent();
+                if (retention->isScheduled() || snapshots != 2 * (ingress - 2))
+                    throw cRuntimeError("Unexpected replay sampling order");
+                // Sample one tick and one millisecond after actual ingress.
+                scheduleAt(simTime() + SimTime::fromRaw(1), retention);
+            }
             return;
         }
         const auto decoded = BundleEncoding::decode(data, 1000 + simTime().inUnit(SIMTIME_MS));
@@ -250,7 +257,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         if (role == 1) {
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
             const uint64_t creation = scenario >= 9 ? 0 : 1000;
-            if ((retention && snapshots != (scenario == 0 ? 4 : 2)) || ingress != (scenario == 0 ? 4 : scenario != 6) || agent->getForwardingRecords().count({"dtn://sensor/", creation, 0, std::nullopt}) != 0)
+            if ((retention && snapshots != (scenario == 0 ? 6 : 2)) || ingress != (scenario == 0 ? 4 : scenario != 6) || agent->getForwardingRecords().count({"dtn://sensor/", creation, 0, std::nullopt}) != 0)
                 throw cRuntimeError("Unexpected ingress count or residual forwarding record");
         }
         if (reports != (role == 0 && expectsReport()) ||

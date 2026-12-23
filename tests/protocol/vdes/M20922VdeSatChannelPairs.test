@@ -56,6 +56,17 @@ for (auto pair : board->pairs) {
             custom->at(first + 542).function == F::RAC && custom->at(first + 542).length == 177 &&
             custom->at(first + 718).function == F::RAC, "Guard charged to wrong channel");
     }
+    // Every changeover must recur at the same offset after a minute.
+    // Check negative time too, when reconstructing the previous frame.
+    for (int slot = 0; slot < 2250; ++slot) {
+        const auto current = custom->at(slot);
+        for (int direction : {-1, 1}) {
+            const auto adjacent = custom->at(slot + direction * 2250);
+            requireBulletin(adjacent.function == current.function && adjacent.logicalChannel == current.logicalChannel &&
+                adjacent.length == current.length && adjacent.first == current.first + direction * 2250 &&
+                adjacent.subframe == current.subframe + direction * 3, "Guard or channel moved at rollover");
+        }
+    }
     requireBulletin(custom->at(2250).function == F::BBSC, "Frame length changed");
 }
 EV << "Satellite channel pairs passed\n";

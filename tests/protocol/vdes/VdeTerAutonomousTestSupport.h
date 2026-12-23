@@ -70,6 +70,9 @@ Define_Channel(VdeTerCqiObservationChannel);
 struct ReuseDrawTime {
     simtime_t time;
     unsigned long draws = 0;
+    bool shift = false;
+    uint32_t range = 0;
+    uint32_t rank = 0;
 };
 
 class VdeTerAutonomousProbe : public cSimpleModule, public cListener
@@ -391,6 +394,11 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 macs[2]->observesUplinkAssignment(grant.channel, grant.frame + 2) &&
                 !macs[2]->observesUplinkAssignment(grant.channel, grant.frame + 3),
                 "A third vessel did not observe the grant's pending and held intervals");
+            if (getParentModule()->par("boundaryReuse").boolValue() && variant == 0) {
+                auto trace = dynamic_cast<ReuseDrawTime *>(macs[2]->getRNG(0));
+                require(trace && trace->draws == 0, "A reuse draw preceded the request");
+                trace->shift = getParentModule()->par("shiftReuseDraw").boolValue();
+            }
             for (size_t length = 7; length <= 12; ++length)
                 reuseRequests.emplace(length, apps[2]->submit(0, length, false));
             return;
@@ -705,6 +713,15 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     require(trace && trace->draws > lastDrawCount &&
                         trace->time >= clock.atSlot(VdeTerSlot::toAbsoluteSlot(frame, 0, 0)) &&
                         trace->time <= tx->getStartTime(), "DC selected before the frame began or without a new draw");
+                    if (!sawReusedDc && variant == 0 && getParentModule()->par("boundaryReuse").boolValue()) {
+                        // Paired seed-zero runs differ by one rank on the dedicated stream.
+                        const auto activation = VdeTerSlot::toAbsoluteSlot(firstGrant->frame, 0, 0);
+                        require(trace->draws == 1 && trace->time == clock.atSlot(activation) &&
+                            trace->range == 69 && trace->rank == (trace->shift ? 38 : 37),
+                            "Reuse did not draw from the expected set at frame activation");
+                        if (slot != activation + (trace->shift ? 56 : 55))
+                            throw cRuntimeError("Reuse rank %u selected offset %lld", trace->rank, (long long)(slot - activation));
+                    }
                     lastDrawCount = trace->draws;
                     sawReusedDc = true;
                     for (const auto& entry : grants) {

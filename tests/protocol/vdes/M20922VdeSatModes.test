@@ -64,6 +64,32 @@ for (const auto& [link, size, capacity, symbols, rate, slots] :
     if (bytes->getChunkLength() != B(size))
         throw cRuntimeError("Satellite block has the wrong length");
     verifyFragment(paddedBlock(message, size), link, capacity);
+    // Tables 78 and 79. Exercise the high octet of the fragment number
+    // and both upper endpoints with an asymmetric byte sequence.
+    for (int type : {31, 32}) {
+        for (int index : {1, 0x0102, type == 31 ? 65534 : 65535}) {
+            auto part = staticPtrCast<VdeSatFragment>(fragment->dupShared());
+            part->setMessageType(type);
+            part->setIndex(index);
+            auto vector = message;
+            vector[0] = type;
+            vector[13] = index >> 8;
+            vector[14] = index & 255;
+            for (int i = 0; i < capacity; ++i) {
+                vector[15 + i] = (i * 37 + 11) & 255;
+                part->setPayload(i, vector[15 + i]);
+            }
+            const auto wire = paddedBlock(vector, size);
+            const auto parsed = dynamicPtrCast<const VdeSatFragment>(
+                decodeVdeSatFrame(link, Packet("Numbered fragment", makeShared<BytesChunk>(wire))));
+            if (!parsed || parsed->getMessageType() != type || parsed->getIndex() != index ||
+                parsed->getPayloadArraySize() != size_t(capacity) || encodeVdeSatFrame(link, part)->getBytes() != wire)
+                throw cRuntimeError("Mode %d type %d fragment %d differs", link, type, index);
+            for (int i = 0; i < capacity; ++i)
+                if (parsed->getPayload(i) != vector[15 + i])
+                    throw cRuntimeError("Numbered fragment changed byte %d", i);
+        }
+    }
     // Incorrect physical block length with a valid short message and CRC.
     message.resize(16);
     message[1] = 0;
@@ -159,14 +185,36 @@ for (const auto& masks : {std::array<uint8_t, 3>{0x81, 0x5a, 0x24}, std::array<u
         if (ack->getLoss(i) != masks[i])
             throw cRuntimeError("Incorrect mixed ACK history at mask %d", i);
 }
-// Table 74. Vary only the simplified-terminal bit, use a nonzero CQI,
-// and independently protect both responses with the Link 20 CRC.
+// Table 80. Keep the two histories alive together and recheck the first
+// after decoding the second, so reusing a shared mask buffer cannot pass.
+std::vector<uint8_t> left{29, 1, 0x10, 0x20, 0x30, 0x40, 0x32, 0xfe, 0xff, 0xfe};
+std::vector<uint8_t> right{29, 2, 0x10, 0x20, 0x30, 0x41, 0x31, 0xff, 0xfe, 0xff};
+finishLink20(left);
+finishLink20(right);
+auto firstAck = dynamicPtrCast<const VdeSatDownlinkAck>(
+    decodeVdeSatFrame(20, Packet("First history", makeShared<BytesChunk>(left))));
+auto secondAck = dynamicPtrCast<const VdeSatDownlinkAck>(
+    decodeVdeSatFrame(20, Packet("Second history", makeShared<BytesChunk>(right))));
+if (!firstAck || !secondAck || firstAck->getSatelliteId() != 1 || secondAck->getSatelliteId() != 2 ||
+    firstAck->getShipId() != 0x10203040 || secondAck->getShipId() != 0x10203041 ||
+    encodeVdeSatFrame(20, firstAck)->getBytes() != left || encodeVdeSatFrame(20, secondAck)->getBytes() != right)
+    throw cRuntimeError("Interleaved acknowledgment endpoints or bytes changed");
+for (int i = 0; i < 3; ++i)
+    if (firstAck->getLoss(i) != left[7 + i] || secondAck->getLoss(i) != right[7 + i])
+        throw cRuntimeError("Interleaved acknowledgment histories changed");
+// Table 74. Vary capability and CQI independently. Alter the capability
+// again without updating its CRC to test rejection of the damaged control.
 for (uint8_t capability : {0x20, 0x21}) {
-    std::vector<uint8_t> bytes{21, 0x10, 0x20, 0x30, 0x40, capability, 0x33, 0x23, 0x23, 0x23};
-    finishLink20(bytes);
-    const auto reply = decodeVdeSatFrame(20, Packet("Paging response", makeShared<BytesChunk>(bytes)));
-    if (!reply || reply->getMessageType() != 21 || encodeVdeSatFrame(20, reply)->getBytes() != bytes)
-        throw cRuntimeError("Paging capability %02x was lost or changed", int(capability));
+    for (uint8_t quality : {0x00, 0x33}) {
+        std::vector<uint8_t> bytes{21, 0x10, 0x20, 0x30, 0x40, capability, quality, 0x23, 0x23, 0x23};
+        finishLink20(bytes);
+        const auto reply = decodeVdeSatFrame(20, Packet("Paging response", makeShared<BytesChunk>(bytes)));
+        if (!reply || reply->getMessageType() != 21 || encodeVdeSatFrame(20, reply)->getBytes() != bytes)
+            throw cRuntimeError("Paging capability %02x or CQI %02x changed", int(capability), int(quality));
+        bytes[5] ^= 1;
+        if (decodeVdeSatFrame(20, Packet("Damaged paging response", makeShared<BytesChunk>(bytes))))
+            throw cRuntimeError("Accepted an unprotected change to the simplified-terminal bit");
+    }
 }
 // A2-1.2.5 reserves the short CRC for Link 20. Table 87 has one
 // fixed data octet. Vary only the enclosing block length and its CRC.

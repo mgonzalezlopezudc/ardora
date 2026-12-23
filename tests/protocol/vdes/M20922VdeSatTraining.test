@@ -9,7 +9,7 @@ bulletins by payload before comparing aligned and staggered overlap.
 %activity:
 EV << "Satellite training fixture compiled\n";
 
-%extraargs: -r 0..4
+%extraargs: -r 0..9
 
 %inifile: omnetpp.ini
 [General]
@@ -20,13 +20,17 @@ cmdenv-event-banners = false
 *.scripted = true
 *.fourRadios = ${case} >= 3
 *.probe.scenario = "training"
-*.probe.variant = ${case=0,1,2,3,4}
-*.downlink.transmitter.transmitter.satelliteSpreadingCode = ${case} == 1 ? 0 : 1
-*.vessel.satRadio.receiver.bulletinCorrelation = ${case} == 2 ? 0.9 : 0.45
+*.probe.variant = ${case=0..9}
+# Rotate the sole SS1 transmitter through all four positions. Case 9 has no SS1.
+*.satellite.satRadio.transmitter.transmitter.satelliteSpreadingCode = ${case} == 5 ? 1 : 0
+*.downlink.transmitter.transmitter.satelliteSpreadingCode = ${case} >= 5 ? (${case} == 6 ? 1 : 0) : (${case} == 1 ? 0 : 1)
+*.thirdCode = ${case} == 7 ? 1 : 0
+*.fourthCode = ${case} < 5 || ${case} == 8 ? 1 : 0
+*.vessel.satRadio.receiver.bulletinCorrelation = ${case} == 2 ? 0.9 : (${case} >= 5 ? 0.2 : 0.45)
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
 Satellite training passed
 
 %contains: stdout
-Run statistics: total 5, successful 5
+Run statistics: total 10, successful 10

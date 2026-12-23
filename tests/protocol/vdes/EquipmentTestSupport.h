@@ -260,6 +260,14 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
             const auto state = variant == 2 ? State::FREE : variant == 3 || variant == 5 || variant == 10 || variant >= 11 ? State::AVAILABLE : State::UNAVAILABLE;
             const int expectedTier = variant >= 11 ? 5 : state == State::FREE ? 1 : state == State::AVAILABLE ? 4 : 0;
             if (variant == 12) {
+                // Slide the simultaneous reservation from last to first
+                // within a three-slot access, including a free opening.
+                for (int offset : {-2, -1}) {
+                    const auto from = clock.atSlot(target + offset);
+                    if (coordinator->getAsmCandidateTier(from, clock.atSlot(target + offset + 1), true) != 1 ||
+                        coordinator->getAsmCandidateTier(from, clock.atSlot(target + offset + 3), true) != 5)
+                        throw cRuntimeError("Missed both-channel reservation at offset %d", -offset);
+                }
                 // Both AIS channels reserved, then only A, then clear.
                 const int tiers[] = {5, 4, 1};
                 for (int i = 0; i < 3; ++i) {
@@ -267,7 +275,8 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                     const auto to = clock.atSlot(target + i + 1);
                     if (firstMac->getEquipmentSlotState(0, from, to) != (i < 2 ? State::AVAILABLE : State::FREE) ||
                         firstMac->getEquipmentSlotState(1, from, to) != (i == 0 ? State::AVAILABLE : State::FREE) ||
-                        coordinator->getAsmCandidateTier(from, to, true) != tiers[i])
+                        coordinator->getAsmCandidateTier(from, to, true) != tiers[i] ||
+                        coordinator->getAsmCandidateTier(from, clock.atSlot(target + i + 3), true) != tiers[i])
                         throw cRuntimeError("Incorrect mixed AIS candidate at offset %d", i);
                 }
                 candidateChecked = true;

@@ -753,6 +753,14 @@ BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_
     }
     const bool supportFragments = allowFragments && (maxReassemblyBytes || forwardFragments);
     const auto decoded = BundleEncoding::decodeReceived(*incoming, nowMs, supportFragments);
+    if (enableReceptionReports && decoded.primary.reportTo != "dtn:none" &&
+        (decoded.status == BundleDecodeStatus::ACCEPTED || decoded.status == BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK)) {
+        std::optional<BundleFragmentExtent> extent;
+        if (decoded.fragment)
+            extent = BundleFragmentExtent{decoded.fragment->offset, decoded.payloadLength};
+        for (size_t i = 0; i < decoded.unsupportedBlockReportRequests; ++i)
+            generateStatusReport(decoded.primary, BundleStatusAssertion::RECEPTION, nowMs, extent, BundleStatusReason::BLOCK_UNSUPPORTED);
+    }
     if (decoded.status == BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK) {
         ++refused;
         ++deletedUnsupportedBlock;
@@ -1187,6 +1195,7 @@ void BundleProtocolAgent::receiveStatusReport(const BundleIdentity& identity, ui
         if (gate("receptionReportOut")->getPathEndGate() == gate("receptionReportOut"))
             return;
         auto indication = new BundleReceptionReportIndication("bundle reception status report");
+        indication->setReasonCode(static_cast<uint8_t>(report.reason.value_or(BundleStatusReason::NO_ADDITIONAL_INFORMATION)));
         indication->setReporter(decoded.primary.source.c_str());
         indication->setSubjectSource(report.subjectSource.c_str());
         indication->setSubjectCreationMs(report.subjectCreationMs);

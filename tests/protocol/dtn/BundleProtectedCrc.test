@@ -203,6 +203,7 @@ network ProtectedCrcFixture
 network = ProtectedCrcFixture
 sim-time-limit = 2s
 simtime-resolution = ns
+output-scalar-file = "case-${case}.sca"
 **.numApps = 1
 *.sensor.app[0].typename = "ProtectedCrcSender"
 *.receiver.app[0].typename = "ProtectedCrcApp"
@@ -214,3 +215,23 @@ simtime-resolution = ns
 %extraargs: -r 0..10
 %contains: stdout
 Run statistics: total 11, successful 11
+%contains: case-5.sca
+scalar ProtectedCrcFixture.receiver.app[0].agent accepted 1
+%contains: case-5.sca
+scalar ProtectedCrcFixture.receiver.app[0].agent refused 0
+%contains: case-7.sca
+scalar ProtectedCrcFixture.receiver.app[0].agent accepted 0
+%contains: case-7.sca
+scalar ProtectedCrcFixture.receiver.app[0].agent refused 1
+%contains: case-8.sca
+scalar ProtectedCrcFixture.receiver.app[0].agent accepted 1
+%contains: case-8.sca
+scalar ProtectedCrcFixture.receiver.app[0].agent refused 0
+%contains: case-9.sca
+scalar ProtectedCrcFixture.receiver.app[0].agent accepted 0
+%contains: case-9.sca
+scalar ProtectedCrcFixture.receiver.app[0].agent refused 1
+%contains: case-10.sca
+scalar ProtectedCrcFixture.receiver.app[0].agent accepted 0
+%contains: case-10.sca
+scalar ProtectedCrcFixture.receiver.app[0].agent refused 1

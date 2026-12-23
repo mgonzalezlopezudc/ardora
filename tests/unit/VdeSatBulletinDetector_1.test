@@ -15,24 +15,24 @@ const char *vectors[] = {
     "04614fd68ea363ec4b7ebb3d353643dff9fad33ea313de25c9c8f63fd2a58148124bbc77cef2df66e3b61e71cec11230",
     "410b5799a0d194c93d6b736010007e06ae7be380ebfeb53d26a2ae58edddd26be7cfcec0c395c00ab810b9f6fdbec222"
 };
+auto add = [&](std::vector<Sample>& samples, int code, Start start, Sample amplitude, double offset) {
+    if (!start)
+        return;
+    for (size_t i = 0; i < 96; ++i) {
+        const char c = vectors[code][i];
+        const unsigned nibble = c <= '9' ? c - '0' : 10 + c - 'a';
+        for (int j = 0; j < 4; ++j) {
+            const auto k = 4 * i + j;
+            const double angle = 2 * M_PI * k * offset;
+            const auto chip = amplitude * Sample(std::cos(angle), std::sin(angle));
+            samples.at(*start + k) += (nibble & (8 >> j)) ? -chip : chip;
+        }
+    }
+};
 auto check = [&](Start first, Start second, Sample gain, bool shifted = false) {
     std::vector<Sample> samples(384 + 67);
-    auto add = [&](int code, Start start, Sample amplitude) {
-        if (!start)
-            return;
-        for (size_t i = 0; i < 96; ++i) {
-            const char c = vectors[code][i];
-            const unsigned nibble = c <= '9' ? c - '0' : 10 + c - 'a';
-            for (int j = 0; j < 4; ++j) {
-                const auto k = 4 * i + j;
-                const double angle = shifted ? (code ? -1 : 2) * M_PI * k / 64 : 0;
-                const auto chip = amplitude * Sample(std::cos(angle), std::sin(angle));
-                samples.at(*start + k) += (nibble & (8 >> j)) ? -chip : chip;
-            }
-        }
-    };
-    add(0, first, 1.);
-    add(1, second, gain);
+    add(samples, 0, first, 1., shifted ? 1./64 : 0);
+    add(samples, 1, second, gain, shifted ? -1./128 : 0);
     // 0.45 is a fixture choice. No threshold is specified in Annex 6 §5.
     if (shifted) {
         const auto uncorrected = detectVdeSatBulletins(samples, 0.45);
@@ -56,6 +56,26 @@ for (const auto& samples : {std::vector<Sample>(383, 1.), std::vector<Sample>(51
     if (peaks[0] || peaks[1])
         throw cRuntimeError("False bulletin detection on truncated or constant input");
 }
+// Four overlapping training sequences reuse SS0/SS1 in two known
+// carrier bins. Each search sees the entire composite capture.
+std::vector<Sample> four(451);
+for (int group = 0; group < 2; ++group)
+    for (int code = 0; code < 2; ++code)
+        add(four, code, 40 * group + 17 * code, 1., group ? 1./64 : -1./64);
+for (int group = 0; group < 2; ++group) {
+    const auto peaks = detectVdeSatBulletins(four, 0.35, {group ? 1./64 : -1./64});
+    if (peaks[0] != Start(40 * group) || peaks[1] != Start(40 * group + 17))
+        throw cRuntimeError("Could not separate the four code and carrier combinations");
+}
+const auto wrongBin = detectVdeSatBulletins(four, 0.35);
+if (wrongBin[0] || wrongBin[1])
+    throw cRuntimeError("False acquisition outside both carrier bins");
+// Same-code, same-delay signals can be indistinguishable or cancel.
+std::vector<Sample> cancelled(384);
+add(cancelled, 0, 0, 1., 0);
+add(cancelled, 0, 0, -1., 0);
+if (detectVdeSatBulletins(cancelled, 0.35)[0])
+    throw cRuntimeError("Acquisition after exact cancellation");
 EV << "Two-code bulletin acquisition passed\n";
 
 %contains: stdout

@@ -4,6 +4,11 @@
 
 #include <algorithm>
 
+#include "ardora/physicallayer/wireless/vdes/VdeSatBulletinDetector.h"
+#include "ardora/physicallayer/wireless/vdes/VdesModeReq_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarReceptionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IInterference.h"
+
 #include "inet/physicallayer/wireless/common/signal/WirelessSignal.h"
 
 namespace inet::physicallayer {
@@ -19,8 +24,48 @@ void VdesCoSiteRadio::initialize(int stage)
         if (value < 0 || value > 3)
             throw cRuntimeError("Invalid VDES reception service");
         service = static_cast<IVdesOwnTransmissionState::Service>(value);
+        const double threshold = par("bulletinCorrelation");
+        if (!(threshold >= 0 && threshold <= 1))
+            throw cRuntimeError("Invalid bulletin correlation threshold");
         coSiteDrop = registerSignal("coSiteDrop");
     }
+}
+
+void VdesCoSiteRadio::observeTraining(const ITransmission *transmission)
+{
+    const auto wanted = medium->getReception(this, transmission);
+    const auto band = check_and_cast<const ScalarReceptionAnalogModel *>(wanted->getAnalogModel());
+    // Reconstruct just the carrier-corrected training sequences from
+    // overlapping arrivals. Scalar receptions supply power and delay,
+    // but no phase, noise samples or payload waveform.
+    constexpr int chips = 384;
+    std::vector<std::complex<double>> capture(3 * chips);
+    const auto add = [&](const IReception *arrival) {
+        const auto tx = arrival->getTransmission();
+        const auto packet = tx->getPacket();
+        const auto mode = packet ? packet->findTag<VdesModeReq>() : nullptr;
+        if (!mode || (mode->getLinkId() != 25 && mode->getLinkId() != 32))
+            return false;
+        const auto analog = check_and_cast<const ScalarReceptionAnalogModel *>(arrival->getAnalogModel());
+        if (analog->getCenterFrequency() != band->getCenterFrequency() || analog->getBandwidth() != band->getBandwidth())
+            return false;
+        const auto offset = std::lround((arrival->getStartTime() - wanted->getStartTime()).dbl() * 4200 * 8);
+        if (std::abs(offset) >= chips)
+            return false;
+        const auto transmitter = check_and_cast<const cModule *>(tx->getTransmitterRadio()->getTransmitter());
+        const auto sequence = vdeSatTrainingSequence(transmitter->par("satelliteSpreadingCode").intValue());
+        const auto amplitude = std::sqrt(analog->getPower().get());
+        for (int i = 0; i < chips; ++i)
+            capture[chips + offset + i] += amplitude * sequence[i];
+        return true;
+    };
+    if (!add(wanted))
+        return;
+    const auto interference = medium->getInterference(this, transmission);
+    for (const auto arrival : *interference->getInterferingReceptions())
+        add(arrival);
+    const auto peaks = detectVdeSatBulletins(capture, par("bulletinCorrelation").doubleValue());
+    emit(registerSignal("bulletinCodes"), (peaks[0] ? 1L : 0L) | (peaks[1] ? 2L : 0L));
 }
 
 void VdesCoSiteRadio::endReception(cMessage *timer)
@@ -32,6 +77,8 @@ void VdesCoSiteRadio::endReception(cMessage *timer)
             abortReception(timer);
             emit(coSiteDrop, 1L);
         }
+        else if (service == IVdesOwnTransmissionState::Service::SAT && par("bulletinCorrelation").doubleValue() > 0)
+            observeTraining(signal->getTransmission());
     }
     AisTunableRadio::endReception(timer);
 }

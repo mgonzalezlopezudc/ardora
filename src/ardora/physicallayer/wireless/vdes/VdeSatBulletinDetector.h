@@ -12,6 +12,9 @@
 
 namespace inet::physicallayer {
 
+// Bipolar, chip-rate training sequence for SS0 or SS1.
+INET_API std::array<double, 384> vdeSatTrainingSequence(int code);
+
 /**
  * @ingroup maritime_vdes
  *

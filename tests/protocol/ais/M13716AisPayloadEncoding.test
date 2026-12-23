@@ -416,6 +416,30 @@ AIS_CHECK(decodedGroupLimits->getSouthWestLongitude() == -108000 && decodedGroup
 AIS_CHECK(decodedGroupLimits->getStationType() == 5 && decodedGroupLimits->getShipType() == 99);
 AIS_CHECK(decodedGroupLimits->getMode() == 2 && decodedGroupLimits->getReportingInterval() == 10 && decodedGroupLimits->getQuietTime() == 15);
 
+// Tables 74 and 75. Start from the literal geographic field prefix,
+// then pack the selectors and controls by their independent bit offsets.
+for (int interval = 0; interval <= 11; ++interval) {
+    for (int mode = 0; mode <= 2; ++mode) {
+        const int station = interval == 11 ? 1 : interval;
+        const int ship = mode == 0 ? 0 : mode == 1 ? 70 : 99;
+        const int quiet = (interval + 4 * mode) % 16;
+        auto command = makeShared<AisGroupAssignment>();
+        setVectorRegion(command);
+        command->setStationType(station);
+        command->setShipType(ship);
+        command->setMode(mode);
+        command->setReportingInterval(interval);
+        command->setQuietTime(quiet);
+        std::ostringstream wire;
+        wire << "5c1d6f3454fb780ccd9f62d190" << std::hex << std::setfill('0')
+             << std::setw(6) << ((0x14 << 18) | (station << 14) | (ship << 6))
+             << "0000" << std::setw(4) << ((mode << 14) | (interval << 10) | (quiet << 6));
+        const auto decoded = checkTypedVector(command, wire.str().c_str());
+        AIS_CHECK(decoded->getStationType() == station && decoded->getShipType() == ship);
+        AIS_CHECK(decoded->getMode() == mode && decoded->getReportingInterval() == interval && decoded->getQuietTime() == quiet);
+    }
+}
+
 auto reservedStatic = makeShared<AisStaticDataReportB>();
 reservedStatic->setShipType(255);
 reservedStatic->setPositionFixingDevice(0);

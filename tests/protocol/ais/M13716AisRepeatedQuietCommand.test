@@ -1,7 +1,7 @@
 %description:
 Keep the original quiet deadline when a second Message 23 arrives during silence.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..3
 
 %includes:
 #include "AisCheck.h"
@@ -49,13 +49,27 @@ class Observer : public inet::aistest::ObservationProbe
         AIS_CHECK(commands.back().time < quietEnd);
         for (const auto& event : rfStarts)
             if (event.time > commands.front().time && event.time < quietEnd)
-                AIS_CHECK(event.report->getMessageId() != 18);
+                AIS_CHECK(event.report->getMessageId() != 18 &&
+                    (par("late").boolValue() || event.report->getMessageId() != 24));
         AIS_CHECK(std::none_of(reports.begin(), reports.end(), [&](const auto& event) {
             return commands.front().time < event.time && event.time < quietEnd;
         }));
         AIS_CHECK(std::any_of(reports.begin(), reports.end(), [&](const auto& event) {
             return quietEnd <= event.time && event.time < extendedEnd;
         }));
+        if (par("quietOnly").boolValue()) {
+            // At 8 m/s the 15 s position schedule has 5 s selection
+            // windows. Quiet alone must preserve their original phase.
+            const auto first = par("late").boolValue() ? 450 : 210;
+            for (int window = first; window < first + 90; window += 15)
+                AIS_CHECK(std::count_if(rfStarts.begin(), rfStarts.end(), [window](const auto& event) {
+                    return event.report->getMessageId() == 18 && event.time >= SimTime(window + 2.5) &&
+                        event.time < SimTime(window + 7.5);
+                }) == 1);
+            AIS_CHECK(std::count_if(rfStarts.begin(), rfStarts.end(), [=](const auto& event) {
+                return event.report->getMessageId() == 18 && event.time >= quietEnd && event.time < SimTime(first + 90);
+            }) == 6);
+        }
         if (par("late").boolValue()) {
             const auto polls = select("ship", false, 15, 15);
             AIS_CHECK(polls.size() == 1 && polls.front().time > commands.front().time &&
@@ -99,6 +113,7 @@ simple Observer
 {
     parameters:
         bool late;
+        bool quietOnly;
 }
 
 network AisTestNet
@@ -121,6 +136,7 @@ network AisTestNet
 network = AisTestNet
 sim-time-limit = ${late=false,true} ? 810s : 390s
 *.observer.late = ${late}
+*.observer.quietOnly = ${quietOnly=false,true}
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
@@ -133,7 +149,10 @@ cmdenv-event-banners = false
 *.ship.mobility.initialMovementHeading = 0deg
 *.ship.mobility.speed = 8mps
 
-*.shore.mac.shoreCommands = ${late} ? xml("<commands><command time='320s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001c80'/><command time='350s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001d00'/><command time='380s' channel='B' payload='3c004b59103a2ca3a58028'/></commands>") : xml("<commands><command time='86s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001c80'/><command time='116s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001d00'/></commands>")
+*.shore.mac.shoreCommands = ${quietOnly} ? (${late} ? xml("<commands><command time='320s' channel='A' payload='5c004b591002aa8f3fc05371e709400000000080'/><command time='350s' channel='A' payload='5c004b591002aa8f3fc05371e709400000000100'/><command time='380s' channel='B' payload='3c004b59103a2ca3a58028'/></commands>") : xml("<commands><command time='86s' channel='A' payload='5c004b591002aa8f3fc05371e709400000000080'/><command time='116s' channel='A' payload='5c004b591002aa8f3fc05371e709400000000100'/></commands>")) : (${late} ? xml("<commands><command time='320s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001c80'/><command time='350s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001d00'/><command time='380s' channel='B' payload='3c004b59103a2ca3a58028'/></commands>") : xml("<commands><command time='86s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001c80'/><command time='116s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001d00'/></commands>"))
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

@@ -1,7 +1,7 @@
 %description:
 Verify actual satellite pair C resources, reception and terrestrial sharing.
 
-%extraargs: -r 0..10
+%extraargs: -r 0..14
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -18,9 +18,13 @@ sim-time-limit = 216s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "shared"
-*.probe.variant = ${case=0,1,2,3,4,5,6,7,8,9,10}
+*.probe.variant = ${case=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14}
 *.sharing = true
-*.shoreCount = 2
+*.shoreCount = ${case} >= 11 ? 1 : 2
+*.shore[*].terMac.duplex = ${case} >= 11
+*.shore[*].terMac.sharingSimplex = ${case} < 11
+*.shore[*].terMac.firstAscPosition = ${case} >= 11 ? 10 : 9
+*.shore[*].terMac.lastAscPosition = ${case} >= 11 ? 10 : 9
 *.terrestrial = true
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
@@ -34,4 +38,4 @@ seed-set = 0
 Satellite sharing passed
 
 %contains: stdout
-Run statistics: total 11, successful 11
+Run statistics: total 15, successful 15

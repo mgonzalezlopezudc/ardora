@@ -16,14 +16,14 @@ sim-time-limit = ${variant} >= 3 ? 132s : 70s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "fatdma"
-*.probe.variant = ${variant=0,1,2,3,4}
+*.probe.variant = ${variant=0,1,2,3,4,5}
 *.first.aisProfile = "shore"
 *.first.aisMac.shoreSlot = 100
 *.first.hasAsmApp = true
 *.first.asmApp.typename = "AsmTrafficApp"
 *.first.asmApp.sendTime = 9s
 *.first.asmApp.applicationData = "shore data"
-*.first.asmMac.fixedSchedule = ${variant} >= 3 ? xml("<schedule endFrame='3'><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>") : ${variant} == 1 ? xml("<schedule endFrame='2'><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>") : xml("<schedule><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>")
+*.first.asmMac.fixedSchedule = ${variant} == 5 ? xml("<schedule endFrame='3'><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='410' span='15' incrementCode='13'/></schedule>") : ${variant} >= 3 ? xml("<schedule endFrame='3'><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>") : ${variant} == 1 ? xml("<schedule endFrame='2'><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>") : xml("<schedule><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>")
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -34,7 +34,11 @@ seed-set = 0
 *.peer.asmApp.sendTime = 9s
 *.peer.asmApp.applicationData = "peer data"
 *.peer.asmApp.requireDesignatedAccess = true
-*.peer.asmMac.fixedSchedule = xml("<schedule><block channel='1' slot='400'/></schedule>")
+*.peer.asmMac.fixedSchedule = ${variant} == 5 ? xml("<schedule><block channel='1' slot='424'/></schedule>") : xml("<schedule><block channel='1' slot='400'/></schedule>")
 
 %contains: stdout
 ASM fixed access observations passed
+
+%extraargs: -r 0..5
+%contains: stdout
+Run statistics: total 6, successful 6

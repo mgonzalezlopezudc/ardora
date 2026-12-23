@@ -4,6 +4,36 @@ Classify all five terrestrial RAC tiers using over-the-air AIS reservations and 
 %includes:
 #include "VdeTerShortTestSupport.h"
 
+#include "omnetpp/cmersennetwister.h"
+
+%global:
+// Select the last entry of the ordered RAC candidate list in the
+// fallback runs. The order within a tier is immaterial here.
+class TierDraw : public cMersenneTwister
+{
+    bool fallback = false;
+
+  public:
+    void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
+        fallback = id == 1 && seed > 5;
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (!fallback)
+            return cMersenneTwister::intRand(n);
+        if (n != 8)
+            throw cRuntimeError("Expected eight RAC candidates, got %u", n);
+        ++numDrawn;
+        return 7;
+    }
+};
+Register_Class(TierDraw);
+
+%extraargs: -r 0..8
+
 %activity:
 EV << "VDE-TER RAC tier fixture compiled\n";
 
@@ -14,11 +44,14 @@ network = VdeTerShortFixture
 ned-path = ../../fixture
 sim-time-limit = 35s
 cmdenv-event-banners = false
-seed-set = 0
+seed-set = ${tier}
+num-rngs = 2
+rng-class = "M20922VdeTerRacTiers::TierDraw"
+*.ship.terMac.rng-0 = 1
 *.racTierStimulus = true
 *.probe.scenario = "tiers"
-*.probe.variant = ${tier=1..5}
-*.shore.terMac.bulletinRacInterval = 60
+*.probe.variant = ${tier=1..9}
+*.shore.terMac.bulletinRacInterval = ${tier} > 5 ? 17 : 60
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -31,3 +64,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER short access observations passed
+
+%contains: stdout
+Run statistics: total 9, successful 9

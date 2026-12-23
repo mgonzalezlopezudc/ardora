@@ -57,11 +57,11 @@ network VdeSatBulletinFixture
             utcEpochSeconds = 946684800;
             enableTer = true;
             terMac.controllerId = 1 + index;
-            terMac.sharingSimplex = true;
+            terMac.sharingSimplex = default(true);
             terMac.bulletinFrameOffset = index * 3;
             terMac.bulletinPriority = index;
-            terMac.firstAscPosition = 9;
-            terMac.lastAscPosition = 9;
+            terMac.firstAscPosition = default(9);
+            terMac.lastAscPosition = default(9);
             mobility.initialX = 6378137m;
             mobility.initialY = 75m * (index + 1);
             mobility.initialZ = 0m;

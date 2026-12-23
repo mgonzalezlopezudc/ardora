@@ -342,6 +342,7 @@ class INET_API VdeTerMac : public OperationalBase, public cListener
     bool observesDataOccupancy(simtime_t start, simtime_t end) const;
     bool hasEquipmentCommitment(simtime_t start, simtime_t end) const;
     bool protectsSharedSatelliteUplink(simtime_t start, simtime_t end) const;
+    bool protectsSharedSatelliteDownlink(simtime_t start, simtime_t end) const;
     const VdeTerAssignment *getUplinkAssignment(int64_t slot) const;
     bool observesUplinkAssignment(int logicalChannel, int64_t frame) const;
     bool permitsAssignedData(int64_t slot) const;

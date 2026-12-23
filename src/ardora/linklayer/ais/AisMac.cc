@@ -451,7 +451,8 @@ AisMac::ReportPlan AisMac::getReportPlan(simtime_t now, std::optional<simtime_t>
             }
         }
     }
-    else if (!position && profile == CLASS_A && !assigned && positionInterval <= SimTime(30) &&
+    else if (!position && !assigned && ((profile == CLASS_A && positionInterval <= SimTime(30)) ||
+             (profile == CLASS_B_SO && positionInterval > SimTime(30))) &&
              announcedSlots[positionChannel] > currentSlot) {
         // Wake in time for the advertised ITDMA slot even if the intervening
         // report on the other channel was delayed within its selection window.

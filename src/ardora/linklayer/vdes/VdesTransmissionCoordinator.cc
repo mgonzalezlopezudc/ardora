@@ -60,6 +60,11 @@ bool VdesTransmissionCoordinator::canUseSharedSatelliteUplink(simtime_t start, s
     return canAccess(Service::SAT, start, end) && (!terMac || !terMac->protectsSharedSatelliteUplink(start, end));
 }
 
+bool VdesTransmissionCoordinator::canReceiveSharedSatelliteDownlink(simtime_t start, simtime_t end) const
+{
+    return !terMac || !terMac->protectsSharedSatelliteDownlink(start, end);
+}
+
 int VdesTransmissionCoordinator::getAsmCandidateTier(simtime_t start, simtime_t end, bool otherAsmFree) const
 {
     if (!canAccess(Service::ASM, start, end))

@@ -167,6 +167,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     std::vector<simtime_t> sharedAcks;
     std::vector<simtime_t> shortReplyEnds;
     std::vector<simtime_t> sharedData;
+    std::vector<intval_t> acquisitions;
     int pagingQueriesChecked = 0;
     int pagingResponsesChecked = 0;
     VdeSatSocketProbe *shipApp = nullptr;
@@ -660,7 +661,9 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 // guard. Two more are required by the selection interval.
                 const int slot = variant < 35 ? 2880 + 5 * variant : 3600 + 5 * (variant - 35);
                 requireBulletin(count(uplinks, 23) == 1 && uplinks.front().start == slotStart(slot) &&
-                    satApp->delivered.size() == 1, "RAC draw selected an unexpected RF opportunity");
+                    satApp->delivered.size() == 1 &&
+                    satApp->delivered.front() == std::make_tuple(shipId, 7u, std::vector<uint8_t>{0x5a}),
+                    "RAC draw selected an unexpected RF opportunity or delivered the wrong payload");
                 EV_INFO << "RAC selection passed\n";
             });
         }
@@ -936,13 +939,34 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         else if (scenario == "shared" || scenario == "sharedInterference" || scenario == "sharedOutside") {
             const auto outside = scenario == "sharedOutside";
             const auto interference = scenario == "sharedInterference";
-            const auto up = outside || variant >= 5;
+            const bool duplex = variant >= 11;
+            const auto up = outside || (variant >= 5 && !duplex);
             const auto destination = up ? 10 : shipId;
             const auto blocked = variant == 1 || variant == 2 || variant == 3;
             auto sender = up ? shipApp : satApp;
             auto recipient = up ? satApp : shipApp;
             at(SimTime(100), [=] { sender->submitSegment(destination, 500); });
-            if (!up && !interference && variant != 0) {
+            if (duplex && variant != 11) {
+                // Upper ASC position 10 announces lane 1 for the next
+                // three frames. The first pair C burst starts in frame 52.
+                const VdesSlotClock clock;
+                at(clock.atSlot((variant == 13 ? 48 : 51) * 90 + 60), [this] {
+                    auto request = makeShared<VdeTerResourceRequest>();
+                    request->setSourceId(244000001);
+                    request->setOriginalSourceId(244000001);
+                    request->setDestinationId(244001010);
+                    request->setOriginalDestinationId(244001010);
+                    auto grant = makeShared<VdeTerResourceAllocation>();
+                    grant->setSourceId(244000001);
+                    grant->setDestinationId(244001010);
+                    // An uplink grant reverses the legs. Its reply
+                    // occupies the upper DSCH at position 14 of lane 1.
+                    grant->setTransmitChannel(variant == 14 ? 2 : 15);
+                    grant->setReceiveChannel(variant == 14 ? 16 : 3);
+                    transmitTer(grant, 161837500, variant == 14 ? nullptr : request);
+                });
+            }
+            if (!up && !duplex && !interference && variant != 0) {
                 const auto announce = [this](bool renewal) {
                     auto grant = makeShared<VdeTerResourceAllocation>();
                     grant->setSourceId(244000002);
@@ -1005,7 +1029,25 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                         "The contested uplink slot did not reflect the decoded active, renewed or expired grant");
                 });
             }
-            if (!up && !interference) {
+            if (duplex) {
+                at(SimTime(119), [this] {
+                    const auto ter = check_and_cast<const VdeTerMac *>(getParentModule()->getSubmodule("vessel")->getSubmodule("terMac"));
+                    const VdesSlotClock clock;
+                    requireBulletin(ter->protectsSharedSatelliteDownlink(clock.atSlot(4465), clock.atSlot(4466)) == (variant == 13),
+                        "Expiry control lacked a live downlink grant");
+                });
+                at(SimTime(125), [this] {
+                    const auto ter = check_and_cast<const VdeTerMac *>(getParentModule()->getSubmodule("vessel")->getSubmodule("terMac"));
+                    const auto board = ter->getActiveBoard();
+                    requireBulletin(board && board->value.duplex, "Missing duplex board");
+                    const VdesSlotClock clock;
+                    requireBulletin(ter->protectsSharedSatelliteDownlink(clock.atSlot(4711), clock.atSlot(4712)) == (variant == 12),
+                        "Wrong duplex grant at contested downlink");
+                    requireBulletin(ter->protectsSharedSatelliteDownlink(clock.atSlot(4765), clock.atSlot(4766)) == (variant == 14),
+                        "Wrong duplex grant at contested reply");
+                });
+            }
+            if (!up && !duplex && !interference) {
                 at(SimTime(136), [this, blocked] {
                     const auto ter = check_and_cast<const VdeTerMac *>(getParentModule()->getSubmodule("vessel")->getSubmodule("terMac"));
                     const auto board = ter->getActiveBoard();
@@ -1017,6 +1059,20 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     requireBulletin(ter->protectsSharedSatelliteUplink(clock.atSlot(5094), clock.atSlot(5095)),
                         "The lower-only map did not protect advertised ASC");
                 });
+            }
+            if (duplex) {
+                // Check the first reception before the DSCH opens. The
+                // lower duplex RAC also constrains later acknowledgments.
+                at(SimTime(130), [=] {
+                    requireBulletin(sharedData.size() == 1 && sharedData.front() == SimTime(125598, SIMTIME_MS),
+                        "Missing contested pair C data burst");
+                    if (variant == 12 || variant == 14)
+                        requireBulletin(recipient->segments.empty(), "Satellite data displaced a duplex assignment");
+                    else
+                        expectSegment(*recipient, 1, destination, 500);
+                    EV_INFO << "Satellite sharing passed\n";
+                });
+                return;
             }
             at(SimTime(215), [=] {
                 expectResults(*sender, {VDE_SUCCESS});
@@ -1374,6 +1430,27 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
         scenario = par("scenario").stdstringValue();
         variant = par("variant");
+        if (scenario == "training") {
+            auto receiver = ship->getSubmodule("satRadio")->getSubmodule("receiver");
+            receiver->subscribe("bulletinCodes", this);
+            const auto first = makeBulletin(1, 0, 5).encode().front();
+            const auto second = makeBulletin(2, 0, 5).encode().front();
+            at(SimTime(1), [=] { transmit(first, 32); });
+            at(SimTime(2), [=] { transmit(second, 32, "interfering"); });
+            at(SimTime(3), [=] {
+                transmit(first, 32);
+                transmit(second, 32, "interfering");
+            });
+            at(SimTime(4), [this] {
+                const auto secondCode = variant == 1 ? 1 : 2;
+                const auto combined = variant == 2 ? 0 : (1 | secondCode);
+                requireBulletin(acquisitions.size() == 3 && acquisitions[0] == 1 && acquisitions[1] == secondCode &&
+                    std::all_of(acquisitions.begin() + 2, acquisitions.end(), [combined](auto value) { return value == combined; }),
+                    "Incorrect satellite training acquisition");
+                EV_INFO << "Satellite training passed\n";
+            });
+            return;
+        }
         if (scenario != "guard" && scenario != "broadcast" && scenario != "reception") {
             setupAccess();
             return;
@@ -1446,6 +1523,16 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         auto action = actions.extract(message);
         delete message;
         action.mapped()();
+    }
+
+    virtual void receiveSignal(cComponent *, simsignal_t signal, intval_t value, cObject *) override
+    {
+        if (signal == registerSignal("bulletinCodes")) {
+            const auto sent = SimTime(1 + int(acquisitions.size()));
+            requireBulletin(simTime() > sent + SimTime(390, SIMTIME_MS) && simTime() < sent + SimTime(400, SIMTIME_MS),
+                "Acquisition did not coincide with the end of the received Link ID 32 burst");
+            acquisitions.push_back(value);
+        }
     }
 
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override

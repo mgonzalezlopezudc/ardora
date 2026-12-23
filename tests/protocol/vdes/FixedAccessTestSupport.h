@@ -4,6 +4,7 @@
 #define __INET_FIXEDACCESSTESTSUPPORT_H
 
 #include "AsmCheck.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/common/ModuleAccess.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
@@ -97,7 +98,19 @@ class FixedAccessProbe : public cSimpleModule, public cListener
     {
         auto peer = getParentModule()->getSubmodule("peer");
         auto mac = check_and_cast<AsmMac *>(peer->getSubmodule("asmMac"));
-        if (inspection++ == 0) {
+        if (variant == 5) {
+            // Table 33 increment 13 repeats the 15-slot block after
+            // 1125 slots. Test the first and last slot and both neighbors.
+            for (const int start : {410, 1535}) {
+                const auto block = start + inspection * 2250;
+                for (int i = -1; i <= 15; ++i)
+                    ASM_CHECK(mac->isFatdmaExcluded(block + i) == (inspection < 2 && i >= 0 && i < 15));
+                ASM_CHECK(!mac->isFatdmaExcluded(block + 2250));
+            }
+            if (++inspection < 3)
+                scheduleAt(simTime() + SimTime(60), inspect);
+        }
+        else if (inspection++ == 0) {
             const bool near = variant != 2 && variant != 4;
             ASM_CHECK(getAisMac("peer")->hasNearbyEquipmentBase(244001001) == near);
             ASM_CHECK(mac->isFatdmaExcluded(400) == near);
@@ -127,8 +140,12 @@ class FixedAccessProbe : public cSimpleModule, public cListener
         if (strcmp(node->getName(), "first") != 0)
             return;
         if (strcmp(packet->getName(), "ASM Message 7") == 0) {
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            ASM_CHECK(analog->getCenterFrequency() == Hz(161950000));
             const auto frame = decodeAsmFatdmaFrame(*packet);
-            ASM_CHECK(frame && frame->getBlocks(0).offset == 100 && frame->getBlocks(0).channel == 1);
+            ASM_CHECK(frame && frame->getBlocks(0).offset == (variant == 5 ? 110 : 100) && frame->getBlocks(0).channel == 1);
+            ASM_CHECK(frame->getBlocks(0).span == (variant == 5 ? 15 : 2) &&
+                frame->getBlocks(0).increment == (variant == 5 ? 13 : 0) && frame->getBlocks(0).timeout == 1);
             ASM_CHECK(tx->getEndTime() - tx->getStartTime() == getVdesPhyMode(5).getDuration());
             advertisements++;
         }
@@ -140,12 +157,12 @@ class FixedAccessProbe : public cSimpleModule, public cListener
     {
         if (scenario == "fatdma") {
             ASM_CHECK(advertisements == (variant == 1 ? 1 : 2));
-            ASM_CHECK(broadcasts == std::vector<int64_t>{400});
+            ASM_CHECK(broadcasts == std::vector<int64_t>{variant == 5 ? 410 : 400});
             if (variant >= 3) {
                 // The peer is assigned the same opportunity each minute.
                 // While the decoded shore reservation remains protected, only
                 // the later post-expiry opportunity may carry the peer data.
-                ASM_CHECK(peerBroadcasts == (variant == 3 ? std::vector<int64_t>{4900} : std::vector<int64_t>{400}));
+                ASM_CHECK(peerBroadcasts == (variant == 5 ? std::vector<int64_t>{4924} : variant == 3 ? std::vector<int64_t>{4900} : std::vector<int64_t>{400}));
                 ASM_CHECK(inspection == 3);
             }
         }

@@ -11,6 +11,7 @@ import inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter;
 module VdesTransmitter extends TransmitterBase like ITransmitter
 {
     parameters:
+        int satelliteSpreadingCode = default(0); // SS0 or SS1 for satellite training sequences.
         @class(VdesTransmitter);
         @display("i=ardora/block/rf_tx");
 }

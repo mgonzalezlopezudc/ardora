@@ -432,7 +432,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         else if (scenario == "freeLanes") {
             submit(0, second, 100 + step);
             ++step;
-            if (step < 30)
+            if (!variant && step < 30)
                 scheduleAt(simTime() + SimTime(15), action);
         }
         else if (scenario == "addressed" || scenario == "reuse")
@@ -795,11 +795,13 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     "Autonomous allocation was outside the legal free lanes");
                 selected.insert(grant.lane);
             }
-            if (selected != std::set<int>{1, 2, 3, 4, 5} || grants.size() != 30 || dataFragments != 30 || dataAcks != 30 ||
-                outcomes.size() != 30 || apps[1]->segments.size() != 30 || !apps[2]->segments.empty())
+            const int trials = variant ? 1 : 30;
+            const auto expectedLanes = variant ? std::set<int>{variant} : std::set<int>{1, 2, 3, 4, 5};
+            if (selected != expectedLanes || grants.size() != trials || dataFragments != trials || dataAcks != trials ||
+                outcomes.size() != trials || apps[1]->segments.size() != trials || !apps[2]->segments.empty())
                 throw cRuntimeError("Observed %zu free lanes, %zu grants, %d fragments, %d ACKs, %zu outcomes, %zu deliveries",
                     selected.size(), grants.size(), dataFragments, dataAcks, outcomes.size(), apps[1]->segments.size());
-            for (size_t trial = 0; trial < 30; ++trial) {
+            for (size_t trial = 0; trial < trials; ++trial) {
                 const auto& segment = apps[1]->segments.at(trial);
                 const auto expected = payload(100 + trial);
                 require(outcomes.at(trial + 1).first == VDE_SUCCESS && segment->getSourceId() == first &&

@@ -4,12 +4,10 @@
 
 namespace inet::physicallayer {
 
-std::array<std::optional<size_t>, 2> detectVdeSatBulletins(
-        const std::vector<std::complex<double>>& chips, double minimumCorrelation,
-        const std::vector<double>& offsetsPerChip)
+std::array<double, 384> vdeSatTrainingSequence(int code)
 {
-    if (!(minimumCorrelation > 0 && minimumCorrelation <= 1))
-        throw cRuntimeError("Bulletin correlation limit must be in (0, 1]");
+    if (code != 0 && code != 1)
+        throw cRuntimeError("Expected spreading code SS0 or SS1");
     // Only the first 48 octets of Table 62 participate in the Table 1
     // training sequence. Each sync bit spreads to eight chips, MSB first.
     constexpr uint64_t sync = 0x11e6c15dade8ULL;
@@ -22,14 +20,25 @@ std::array<std::optional<size_t>, 2> detectVdeSatBulletins(
          0x18,0xcf,0x31,0xc0,0x3c,0x6a,0xc0,0xf5,0x47,0xef,0x46,0xf6,0x02,0xbe,0xc2,0x22}
     };
     constexpr size_t length = 48 * 8;
+    std::array<double, length> reference;
+    for (size_t i = 0; i < length; ++i) {
+        const bool symbol = (sync >> (47 - i / 8)) & 1;
+        const bool chip = (gold[code][i / 8] >> (7 - i % 8)) & 1;
+        reference[i] = symbol == chip ? 1 : -1;
+    }
+    return reference;
+}
+
+std::array<std::optional<size_t>, 2> detectVdeSatBulletins(
+        const std::vector<std::complex<double>>& chips, double minimumCorrelation,
+        const std::vector<double>& offsetsPerChip)
+{
+    if (!(minimumCorrelation > 0 && minimumCorrelation <= 1))
+        throw cRuntimeError("Bulletin correlation limit must be in (0, 1]");
+    constexpr size_t length = 384;
     std::array<std::optional<size_t>, 2> starts;
     for (size_t code = 0; code < starts.size(); ++code) {
-        std::array<double, length> reference;
-        for (size_t i = 0; i < length; ++i) {
-            const bool symbol = (sync >> (47 - i / 8)) & 1;
-            const bool chip = (gold[code][i / 8] >> (7 - i % 8)) & 1;
-            reference[i] = symbol == chip ? 1 : -1;
-        }
+        const auto reference = vdeSatTrainingSequence(code);
         // Normalize to reject silence and remove absolute gain. Magnitude
         // makes the peak independent of a constant residual phase.
         double best = 0;

@@ -96,7 +96,7 @@ class Observer : public inet::aistest::ObservationProbe
         });
         AIS_CHECK(nextPosition != bursts.end());
         const auto slot = slotAt(nextPosition->start);
-        if (std::abs(slot - target) > 675)
+        if (slot != target || nextPosition->frequency != frequency)
             throw cRuntimeError("Autonomous position moved from slot %lld to %lld", (long long)target, (long long)slot);
     }
 

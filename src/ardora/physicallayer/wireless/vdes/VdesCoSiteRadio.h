@@ -22,6 +22,7 @@ class INET_API VdesCoSiteRadio : public AisTunableRadio
     simsignal_t coSiteDrop = SIMSIGNAL_NULL;
 
   protected:
+    void observeTraining(const ITransmission *transmission);
     virtual void initialize(int stage) override;
     virtual void endReception(cMessage *timer) override;
 };

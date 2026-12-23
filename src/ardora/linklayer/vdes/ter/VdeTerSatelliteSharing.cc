@@ -79,6 +79,31 @@ void VdeTerMac::observeSharedAllocation(const VdeTerResourceAllocation& grant, i
     }
 }
 
+bool VdeTerMac::protectsSharedSatelliteDownlink(simtime_t start, simtime_t end) const
+{
+    if (!isUp() || role != Role::SHIP || start >= end)
+        return false;
+    // Pair C spans all 100 kHz of the duplex upper leg. A ship can
+    // prioritize a decoded shore grant, but cannot silence the satellite.
+    for (const auto& [identity, assignment] : sharingAssignments) {
+        const auto board = boards.find(identity);
+        if (board == boards.end() || !board->second.value.duplex || !isApplicable(board->second))
+            continue;
+        const auto limit = std::min(end, board->second.expiry);
+        for (auto slot = clock.slotAt(start); clock.atSlot(slot) < limit; ++slot) {
+            const auto upper = getVdeTerOpportunity(VdeTerMap::DEFAULT_UPPER, slot);
+            if (!assignment.isActive(upper.slot.frame) || upper.slot.frame < board->second.eligibleFrame)
+                continue;
+            if ((assignment.dataMap == VdeTerMap::DEFAULT_UPPER && upper.function == Function::DC &&
+                    upper.logicalChannel == assignment.transmitChannel) ||
+                (assignment.replyMap == VdeTerMap::DEFAULT_UPPER && upper.function == Function::DSCH &&
+                    upper.logicalChannel == assignment.receiveChannel))
+                return true;
+        }
+    }
+    return false;
+}
+
 bool VdeTerMac::protectsSharedSatelliteUplink(simtime_t start, simtime_t end) const
 {
     if (!isUp() || role != Role::SHIP || start >= end)

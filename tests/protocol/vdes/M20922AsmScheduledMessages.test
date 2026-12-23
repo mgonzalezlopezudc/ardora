@@ -1,5 +1,5 @@
 %description:
-Recover a repeat-enabled scheduled broadcast and deliver it once.
+Recover a repeat-enabled scheduled broadcast and count deliveries through the full 20-minute repeat window.
 
 %includes:
 #include "AsmDeliveryTestSupport.h"
@@ -12,7 +12,7 @@ EV << "ASM delivery fixture compiled\n";
 [General]
 network = VdesAsmDeliveryFixture
 ned-path = ../../fixture
-sim-time-limit = 105s
+sim-time-limit = 1300s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "repeat"

@@ -3,7 +3,7 @@ Avoid a valid shore reservation learned before transmission, preserve explicit s
 and ignore a decoded reservation with an invalid span. Compare matching, absent and
 mismatched base reports, a distinct second reservation and one-minute expiry.
 
-%extraargs: -r 0..9
+%extraargs: -r 0..12
 
 %includes:
 #include "AisTestSupport.h"
@@ -25,6 +25,9 @@ class Observer : public inet::aistest::ObservationProbe
     static constexpr int assignedSlot = 2256;
     static constexpr int assignmentCommandSlot = 2253;
     int announcementSlot = 0;
+    bool single = false;
+    bool renew = false;
+    bool foreign = false;
     bool pair = false;
     bool expiry = false;
     bool absent = false;
@@ -47,8 +50,11 @@ class Observer : public inet::aistest::ObservationProbe
         getParentModule()->getSubmodule("ship")->getSubmodule("mac")->subscribe(candidateSet, this);
         getParentModule()->getSubmodule("ship")->getSubmodule("radio")
             ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
-        pair = par("variant").stdstringValue() == "pair";
-        expiry = par("variant").stdstringValue() == "expiry";
+        single = par("variant").stdstringValue() == "single";
+        foreign = par("variant").stdstringValue() == "foreign";
+        renew = foreign || par("variant").stdstringValue() == "renew";
+        pair = single || par("variant").stdstringValue() == "pair";
+        expiry = renew || par("variant").stdstringValue() == "expiry";
         absent = par("variant").stdstringValue() == "absent";
         mismatch = par("variant").stdstringValue() == "mismatch";
         outsideRange = par("variant").stdstringValue() == "outsideRange";
@@ -75,13 +81,16 @@ class Observer : public inet::aistest::ObservationProbe
         }
         else if (message->getKind() == RESERVATION) {
             auto management = makeShared<AisDataLinkManagement>();
-            management->setMmsi(baseMmsi);
+            const bool second = simTime() > SimTime(60);
+            management->setMmsi(baseMmsi + (second && foreign));
+            if (renew && !second)
+                scheduleAt(aisBitTime((announcementSlot + 1125) * AIS_BITS_PER_SLOT), message);
             management->setChunkLength(b(pair ? 104 : 72));
             management->setReservationsArraySize(pair ? 2 : 1);
             if (pair) {
                 AisReservation first;
                 first.offset = 2251 - announcementSlot;
-                first.slotCount = 1;
+                first.slotCount = single ? 3 : 1;
                 first.timeoutMinutes = 2;
                 first.increment = 125;
                 management->setReservations(0, first);
@@ -143,7 +152,7 @@ class Observer : public inet::aistest::ObservationProbe
         if (snapshot->frequency != 161975000 || snapshot->first != 2251 || snapshot->last != 2259)
             throw cRuntimeError("Unexpected initial candidate interval");
         for (int slot = 2251; slot <= 2259; ++slot) {
-            const bool eligible = !expiry && !(pair && slot == 2251) &&
+            const bool eligible = !expiry && !(pair && slot <= (single ? 2253 : 2251)) &&
                 (absent || mismatch || outsideRange || late || slot < blockStart || slot >= blockStart + blockSize);
             if (bool(snapshot->priorities.count(slot)) != eligible)
                 throw cRuntimeError("Wrong eligibility of slot %d in %s", slot, par("variant").stringValue());
@@ -160,11 +169,20 @@ class Observer : public inet::aistest::ObservationProbe
             throw cRuntimeError("No entry in %s", par("variant").stringValue());
         if (!checked || base.size() != (absent ? 0u : 1u) ||
             (!absent && (base.front().time >= SimTime(60) || base.front().report->getMmsi() != baseMmsi + mismatch)) ||
-            received.size() != 1 || received.front().report->getMmsi() != baseMmsi ||
+            received.size() != (renew ? 2 : 1) || received.front().report->getMmsi() != baseMmsi ||
             reports.front().frequency != 161975000 ||
             (received.front().time > SimTime(60)) != late || received.front().time >= reports.front().time)
             throw cRuntimeError("Missing or mistimed FATDMA stimulus or entry");
         const auto firstSlot = std::llround(reports.front().time.dbl() * 37.5);
+        if (single && firstSlot != 2259)
+            throw cRuntimeError("Did not use the single free entry slot");
+        if (renew) {
+            const auto update = dynamicPtrCast<const AisDataLinkManagement>(received.back().report);
+            if (!update || update->getMmsi() != baseMmsi + foreign ||
+                std::llround((received.back().frameStart - received.front().frameStart).dbl() * 37.5) != 1125 ||
+                (firstSlot < announcementSlot + 3375) != foreign)
+                throw cRuntimeError("Source-specific renewal failed at slot %lld", firstSlot);
+        }
         if (airStarts.empty() || airStarts.front().first != reports.front().time ||
             airStarts.front().second != 161975000 || airStarts.front().first < SimTime(60))
             throw cRuntimeError("Missing or premature RF entry");
@@ -180,7 +198,7 @@ class Observer : public inet::aistest::ObservationProbe
         }
         if (pair) {
             const auto& first = management->getReservations(0);
-            if (first.offset != 2251 - announcementSlot || first.slotCount != 1 ||
+            if (first.offset != 2251 - announcementSlot || first.slotCount != (single ? 3 : 1) ||
                 first.timeoutMinutes != 2 || first.increment != 125 || firstSlot == 2251)
                 throw cRuntimeError("Wrong first reservation or entry in its slot");
         }
@@ -218,7 +236,7 @@ import ardora.physicallayer.wireless.ais.AisRadioPort;
 simple Observer
 {
     parameters:
-        string variant @enum("early", "late", "assigned", "oversized", "absent", "mismatch", "pair", "expiry", "insideRange", "outsideRange");
+        string variant @enum("early", "late", "assigned", "oversized", "absent", "mismatch", "pair", "expiry", "insideRange", "outsideRange", "single", "renew", "foreign");
 }
 
 module ScriptedStation
@@ -265,8 +283,8 @@ network AisFatdmaReservationTiming
 
 [General]
 network = AisFatdmaReservationTiming
-*.observer.variant = ${variant="early","late","assigned","oversized","absent","mismatch","pair","expiry","insideRange","outsideRange"}
-sim-time-limit = ${limit=62s,62s,62s,62s,62s,62s,62s,130s,62s,62s ! variant}
+*.observer.variant = ${variant="early","late","assigned","oversized","absent","mismatch","pair","expiry","insideRange","outsideRange","single","renew","foreign"}
+sim-time-limit = ${limit=62s,62s,62s,62s,62s,62s,62s,130s,62s,62s,62s,158s,158s ! variant}
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
@@ -280,4 +298,4 @@ cmdenv-event-banners = false
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 10, successful 10
+Run statistics: total 13, successful 13

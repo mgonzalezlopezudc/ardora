@@ -2,7 +2,7 @@
 Observe Message 23 geographic, range, station-type and ship-type selectors
 for the supported terrestrial profiles.
 
-%extraargs: -r 0..7
+%extraargs: -r 0..8
 
 %includes:
 #include "AisCheck.h"
@@ -20,7 +20,7 @@ class Observer : public inet::aistest::ObservationProbe
         const std::set<std::string> matchingByVariant[] = {
             {"bravo"}, {"alpha", "bravo", "charlie", "delta"}, {"alpha"},
             {"bravo", "charlie", "delta"}, {"bravo", "charlie"}, {"delta"},
-            {"alpha", "bravo", "charlie", "delta"}, {"bravo", "charlie"}
+            {"alpha", "bravo", "charlie", "delta"}, {"bravo", "charlie"}, {"alpha"}
         };
         const auto variant = par("variant").intValue();
         const auto& matching = matchingByVariant[variant];
@@ -49,6 +49,17 @@ class Observer : public inet::aistest::ObservationProbe
                     AIS_CHECK(position->getLongitude() >= command->getSouthWestLongitude() * 1000 &&
                            position->getLongitude() <= command->getNorthEastLongitude() * 1000);
                 }
+            }
+            if (variant == 8) {
+                const auto group = dynamicPtrCast<const AisGroupAssignment>(commands.front().report);
+                AIS_CHECK(group && group->getStationType() == 0 && group->getReportingInterval() == 11);
+                // Only Class A may take the two-second assignment. The fastest
+                // autonomous Class B interval is five seconds. Allow endpoint jitter.
+                const auto count = std::count_if(reports.begin(), reports.end(), [](const auto& event) {
+                    return event.time >= SimTime(110) && event.time < SimTime(230);
+                });
+                if (name == std::string("alpha") ? count < 58 || count > 62 : count > 26)
+                    throw cRuntimeError("Unexpected count %lld for %s", (long long)count, name);
             }
             std::set<int> frequencies;
             for (const auto& event : reports) {
@@ -127,11 +138,14 @@ rng-grouping = "node"
 *.echo.mobility.trackData = ${variant} == 6 ? "54.2,4.5,0,0\n54.21799,4.5,0,250" : "52,4.6,0,0\n52.01799,4.6,0,250"
 *.charlie.reporting.shipType = 80
 **.reporting.shipType = 70
-*.observer.variant = ${variant=0..7}
+*.observer.variant = ${variant=0..8}
 *.scenarioManager.script = ${variant} == 7 ? xml("<scenario><set-param t='90s' module='charlie.reporting' par='shipType' value='70'/></scenario>") : xml("<scenario/>")
-*.shore.mac.shoreCommands = xml("<commands><command time='100s' channel='A' payload='${command=5c004b591002aa8f3fc05371e709118000004000,5c004b591002aa8f3fc05371e708000000004000,5c004b591002aa8f3fc05371e708400000004000,5c004b591002aa8f3fc05371e708800000004000,5c004b591002aa8f3fc05371e709000000004000,5c004b591002aa8f3fc05371e709400000004000,5c004b591002aa8ff0005371e708000000004000,5c004b591002aa8f3fc05371e709118000004000 ! variant}'/></commands>")
+*.shore.mac.shoreCommands = xml("<commands><command time='100s' channel='A' payload='${command=5c004b591002aa8f3fc05371e709118000004000,5c004b591002aa8f3fc05371e708000000004000,5c004b591002aa8f3fc05371e708400000004000,5c004b591002aa8f3fc05371e708800000004000,5c004b591002aa8f3fc05371e709000000004000,5c004b591002aa8f3fc05371e709400000004000,5c004b591002aa8ff0005371e708000000004000,5c004b591002aa8f3fc05371e709118000004000,5c004b591002aa8f3fc05371e708000000006c00 ! variant}'/></commands>")
 
 %contains: stdout
 AIS protocol observations passed
 %contains: stdout
 Assignment charlie
+
+%contains: stdout
+Run statistics: total 9, successful 9

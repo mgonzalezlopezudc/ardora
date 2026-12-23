@@ -49,6 +49,8 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
     simtime_t ordinaryStart = SIMTIME_ZERO;
     std::vector<std::pair<int64_t, int>> usedSlots;
     int ordinaryBursts = 0;
+    int loadSent = 0;
+    int loadObserved = 0;
 
     AsmMac *mac(int index) const
     {
@@ -121,6 +123,8 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         }
         action = new cMessage("submit MITDMA");
         followup = new cMessage("observe MITDMA");
+        if (par("loadSlots").intValue() > 0)
+            scheduleAt(clock.atSlot(1450), followup);
         scheduleAt(scenario == "periodic" ? SimTime(119) : scenario == "expiry" ? SimTime(60) : SimTime(59), action);
     }
 
@@ -128,6 +132,14 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
     {
         auto& socket = endpoints[0].socket;
         if (message == followup) {
+            if (loadSent < par("loadSlots").intValue()) {
+                auto ordinary = makeShared<AsmBroadcastMessage>();
+                ordinary->setSourceId(244001004);
+                submitScripted(encodeAsmFrame(ordinary), Hz(161950000));
+                if (++loadSent < par("loadSlots").intValue())
+                    scheduleAt(clock.atSlot(1450 + loadSent), followup);
+                return;
+            }
             if (scenario == "interrupt") {
                 const auto ordinary = makeShared<AsmBroadcastMessage>();
                 ordinary->setSourceId(244001004);
@@ -195,7 +207,14 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
     {
         Enter_Method_Silent();
         const auto tx = check_and_cast<const ITransmission *>(value);
+        if (scenario == "chainQuiet" && strcmp(tx->getPacket()->getName(), "Scripted MITDMA observation") == 0) {
+            const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            ASM_CHECK(analog->getCenterFrequency() == Hz(161950000));
+            ASM_CHECK(tx->getStartTime() == clock.atSlot(1450 + loadObserved));
+            ++loadObserved;
+        }
         if (strcmp(tx->getPacket()->getName(), "ASM broadcast") == 0) {
+            ASM_CHECK(tx->getEndTime() - tx->getStartTime() == SimTime(248) / 9600);
             ordinaryStart = tx->getStartTime();
             ordinaryBursts++;
             if (scenario == "dutyChain") {
@@ -276,11 +295,19 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         }
         else if (scenario == "chainQuiet") {
             ASM_CHECK(deliveries.size() == 1 && outcomes.size() == 2 && bursts.size() >= 2 && ordinaryBursts == 1);
+            ASM_CHECK(bursts.size() <= 15 && bursts.front().linkId == 1);
+            ASM_CHECK(bursts.front().slot / 2250 == bursts.back().slot / 2250);
             int slots = 0;
             for (const auto& burst : bursts)
                 slots += burst.linkId == 1 || burst.linkId == 5 ? 1 : burst.linkId == 2 || burst.linkId == 6 ? 2 : 3;
-            const auto deadline = bursts.back().end + SimTime(slots);
-            ASM_CHECK(ordinaryStart >= deadline && ordinaryStart < deadline + SimTime(60) / 2250);
+            ASM_CHECK(loadObserved == par("loadSlots").intValue());
+            ASM_CHECK(!loadObserved || bursts.back().end < clock.atSlot(1450 + 2250));
+            const int multiplier = loadObserved < 225 ? 1 : loadObserved <= 675 ? 2 : 3;
+            const auto deadline = bursts.back().end + SimTime(slots * multiplier);
+            ASM_CHECK(ordinaryStart >= deadline);
+            // Under this idle-channel profile the queued request must
+            // complete within the first 235-slot selection interval.
+            ASM_CHECK(ordinaryStart < deadline + SimTime(236 * 60) / 2250);
             verifyPayload(*deliveries[0], 0x3c7d, payload);
         }
         else if (scenario == "dutyChain") {

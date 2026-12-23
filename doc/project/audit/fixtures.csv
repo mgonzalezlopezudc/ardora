@@ -38,7 +38,7 @@ tests/unit/SphericalEarthDiffractionPathLoss_1.test,0,1,exception+stdout
 tests/unit/UnderwaterRoutingHeader_1.test,0,1,exception+stdout
 tests/unit/VbfForwarderHistory_1.test,0,1,exception+stdout
 tests/unit/VbfHop_1.test,0,1,exception+stdout
-tests/unit/VdeSatBulletinDetector_1.test,0,3,exception+stdout
+tests/unit/VdeSatBulletinDetector_1.test,0,6,exception+stdout
 tests/unit/VdesSlotClock_1.test,0,2,exception+stdout
 tests/module/AcousticChannelBinding_1.test,0,3,exception+diagnostic+postrun+stdout
 tests/module/AcousticFamaPhyFraming_1.test,0,21,exception+stdout
@@ -179,7 +179,7 @@ tests/protocol/ais/M13716AisExactSlotAssignment.test,0,9,exception+stdout
 tests/protocol/ais/M13716AisGmskInterference.test,0,45,exception+stdout
 tests/protocol/ais/M13716AisGmskReception.test,0,19,exception+stdout
 tests/protocol/ais/M13716AisGmskRetune.test,0,22,exception+postrun+stdout
-tests/protocol/ais/M13716AisGroupAssignmentSelectors.test,0,13,exception+stdout
+tests/protocol/ais/M13716AisGroupAssignmentSelectors.test,0,15,exception+stdout
 tests/protocol/ais/M13716AisIntentionalMobileSlotReuse.test,0,13,exception+stdout
 tests/protocol/ais/M13716AisInterrogation.test,0,15,exception+stdout
 tests/protocol/ais/M13716AisInterrogationBusyRetry.test,0,16,exception+stdout
@@ -189,15 +189,15 @@ tests/protocol/ais/M13716AisMixedMobileAllowance.test,0,20,exception+stdout
 tests/protocol/ais/M13716AisMobileSynchronization.test,0,3,exception+stdout
 tests/protocol/ais/M13716AisOverlappingSlotRelease.test,0,5,exception+stdout
 tests/protocol/ais/M13716AisParallelReception.test,0,8,exception+stdout
-tests/protocol/ais/M13716AisPayloadEncoding.test,0,80,exception+stdout
-tests/protocol/ais/M13716AisPendingShoreReservation.test,0,13,exception+stdout
+tests/protocol/ais/M13716AisPayloadEncoding.test,0,82,exception+stdout
+tests/protocol/ais/M13716AisPendingShoreReservation.test,0,15,exception+stdout
 tests/protocol/ais/M13716AisPollCollision.test,0,11,exception+stdout
 tests/protocol/ais/M13716AisPositionBoundaries.test,0,12,exception+stdout
 tests/protocol/ais/M13716AisPostAssignmentCadence.test,0,3,exception+stdout
 tests/protocol/ais/M13716AisRatdmaCandidateMaintenance.test,0,32,exception+stdout
 tests/protocol/ais/M13716AisRatdmaState.test,0,8,exception+stdout
 tests/protocol/ais/M13716AisReceivedStationCount.test,0,5,exception+stdout
-tests/protocol/ais/M13716AisRepeatedQuietCommand.test,0,14,exception+stdout
+tests/protocol/ais/M13716AisRepeatedQuietCommand.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisReservationRollover.test,0,5,exception+stdout
 tests/protocol/ais/M13716AisShoreAssignments.test,0,8,exception+stdout
 tests/protocol/ais/M13716AisShoreChannelManagement.test,0,11,exception+stdout
@@ -217,7 +217,7 @@ tests/protocol/dtn/BundleDeliveryReport.test,0,18,exception+file+stdout
 tests/protocol/dtn/BundleFormat.test,0,19,exception+file+stdout
 tests/protocol/dtn/BundleHopLimitReport.test,0,11,exception+file+stdout
 tests/protocol/dtn/BundleNoRouteReport.test,0,8,exception+file+stdout
-tests/protocol/dtn/BundleNoTimelyContactReport.test,0,5,exception+file+stdout
+tests/protocol/dtn/BundleNoTimelyContactReport.test,0,7,exception+file+stdout
 tests/protocol/dtn/BundleProtectedCrc.test,0,2,exception+stdout
 tests/protocol/dtn/BundleReassembly.test,0,7,exception+file+stdout
 tests/protocol/dtn/BundleReportDefaults.test,0,9,exception+file+stdout
@@ -334,6 +334,7 @@ tests/protocol/vdes/M20922VdeSatSbbReception.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatSbbTransition.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatShortDownlink.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatShortUplink.test,0,0,stdout
+tests/protocol/vdes/M20922VdeSatTraining.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatUplinkAckHistory.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatUplinkAckRollover.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatUplinkSession.test,0,0,stdout
@@ -367,7 +368,7 @@ tests/protocol/vdes/M20922VdeTerPhyTiming.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerPriority.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerRacRetry.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerRacSelection.test,0,0,stdout
-tests/protocol/vdes/M20922VdeTerRacTiers.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerRacTiers.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerResourceExhaustion.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerResourceRelease.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerResourceRequest.test,0,0,stdout

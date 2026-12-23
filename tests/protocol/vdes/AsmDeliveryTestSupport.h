@@ -101,6 +101,7 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
     std::vector<AirFrame> addressedBursts;
     std::vector<AirFrame> acknowledgments;
     std::vector<AirFrame> otherBursts;
+    std::vector<int64_t> broadcasts;
     std::string scenario;
     int variant = 0;
     cMessage *action = nullptr;
@@ -186,9 +187,10 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         const auto& outcomes = endpoints[0].outcomes;
         const auto& deliveries = endpoints[1].deliveries;
         const size_t sessions = pair ? 2 : 1;
-        if (outcomes.size() != sessions || !otherBursts.empty())
+        const size_t prefix = scenario == "mixed" ? 5 : 0;
+        if (outcomes.size() != sessions + prefix || !otherBursts.empty())
             throw cRuntimeError("Incorrect number of addressed requests");
-        size_t cursor = 0, ack = 0, delivered = 0;
+        size_t cursor = 0, ack = 0, delivered = prefix;
         simtime_t firstRetry;
         std::vector<int64_t> occupiedRetrySlots;
         for (size_t i = 0; i < sessions; ++i) {
@@ -213,7 +215,7 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("Unexpected retry demand of %d slots", requested);
             const auto initial = cursor;
             cursor += count;
-            if (outcomes[i].first != i + 1 || outcomes[i].second != (requested > 22 ? ASM_NO_ACK : ASM_SUCCESS))
+            if (outcomes[i + prefix].first != i + prefix + 1 || outcomes[i + prefix].second != (requested > 22 ? ASM_NO_ACK : ASM_SUCCESS))
                 throw cRuntimeError("Wrong ASM allowance outcome for request %zu", i + 1);
             if (requested > 22)
                 continue;
@@ -249,6 +251,25 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
                 verifyPayload(*message, 0x31c9, std::vector<uint8_t>(request.bytes, 0xab));
             else
                 verifyPayload(*message, 0x31c8, payload);
+        }
+        if (prefix) {
+            ASM_CHECK(broadcasts.size() == prefix && broadcasts.back() < addressedBursts.front().slot);
+            if (occupiedRetrySlots.size() != 22 || occupiedRetrySlots.back() - broadcasts.front() >= 2250)
+                throw cRuntimeError("Observed %zu retry slots over %lld slots", occupiedRetrySlots.size(), (long long)(occupiedRetrySlots.back() - broadcasts.front()));
+            int originalSlots = prefix;
+            for (const auto& burst : addressedBursts)
+                if (!burst.scheduled->getRetransmit())
+                    originalSlots += occupiedSlots(burst);
+            ASM_CHECK(originalSlots == 30);
+            for (size_t i = 0; i < prefix; ++i) {
+                ASM_CHECK(outcomes[i].first == i + 1 && outcomes[i].second == ASM_SUCCESS);
+                for (size_t station = 1; station < endpoints.size(); ++station) {
+                    const auto frame = dynamicPtrCast<const AsmBroadcastMessage>(endpoints[station].deliveries.at(i));
+                    ASM_CHECK(frame && frame->getSourceId() == sender);
+                    verifyPayload(*frame, 0x2718, {uint8_t(i)});
+                }
+            }
+            ASM_CHECK(endpoints[2].deliveries.size() == prefix && endpoints[3].deliveries.size() == prefix);
         }
         if (cursor != addressedBursts.size() || ack != acknowledgments.size() || delivered != deliveries.size())
             throw cRuntimeError("Extra allowance traffic or delivery");
@@ -288,11 +309,14 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
             return;
         }
         auto& socket = endpoints[0].socket;
-        const size_t size = scenario == "allowance" ? firstRequests[variant].bytes :
+        const size_t size = (scenario == "allowance" || scenario == "mixed") ? firstRequests[variant].bytes :
             (scenario == "retries" ? (variant == 3 ? 490 : 330) : 65);
         payload.resize(size);
         for (size_t i = 0; i < size; i++)
             payload[i] = i % 251;
+        if (scenario == "mixed")
+            for (int i = 0; i < 5; ++i)
+                socket.broadcast(0x2718, {uint8_t(i)});
         if (scenario == "individual") {
             socket.sendAddressed(receiver, 0x5bc0, {0xaa, 0x55});
             socket.sendAddressed(receiver, 0x31c8, payload, true);
@@ -319,6 +343,14 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto packet = tx->getPacket();
         const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        if (scenario == "mixed" && packet->isName("ASM broadcast")) {
+            const auto frame = decodeAsmFrame(*packet);
+            ASM_CHECK(frame && frame->getSourceId() == sender && analog->getCenterFrequency() == Hz(161950000));
+            ASM_CHECK(tx->getEndTime() - tx->getStartTime() == SimTime(248) / 9600);
+            verifyPayload(*frame, 0x2718, {uint8_t(broadcasts.size())});
+            broadcasts.push_back(clock.slotAt(tx->getStartTime()));
+            return;
+        }
         AirFrame air{clock.slotAt(tx->getStartTime()), analog->getCenterFrequency(), tx->getStartTime(),
             tx->getEndTime(), decodeAsmMitdmaFrame(*packet), decodeAsmDeliveryFrame(*packet)};
         if (air.scheduled)
@@ -369,11 +401,18 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
             }
             const auto& first = addressedBursts.front();
             ASM_CHECK(addressedBursts[2].start <= first.start + SimTime(180));
+            const auto deadline = first.start + SimTime(1200);
+            ASM_CHECK(simTime() >= deadline && addressedBursts.back().end <= deadline);
             for (const auto& air : addressedBursts)
                 ASM_CHECK(air.scheduled->getRetransmit() && air.scheduled->getSessionId() == first.scheduled->getSessionId() &&
                        air.frequency == first.frequency);
             verifyPayload(*dynamicPtrCast<const AsmScheduledBroadcastData>(deliveries.front()), 0x1082, payload);
             EV << "ASM delivery observations passed\n";
+            return;
+        }
+        if (scenario == "mixed") {
+            verifyAllowance();
+            EV << "Mixed ASM delivery passed\n";
             return;
         }
         if (!endpoints[2].deliveries.empty() || !endpoints[3].deliveries.empty())

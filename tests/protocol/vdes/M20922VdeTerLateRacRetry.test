@@ -15,6 +15,9 @@ ned-path = ../../fixture
 sim-time-limit = 55s
 cmdenv-event-banners = false
 seed-set = 0
+num-rngs = 2
+*.ship.terMac.rng-0 = 0
+**.rng-0 = 1
 *.probe.scenario = "lateRetry"
 *.probe.variant = ${variant=0,1,2}
 *.shore.terMac.bulletinRacInterval = 60

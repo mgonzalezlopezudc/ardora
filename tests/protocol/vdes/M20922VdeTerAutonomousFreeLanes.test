@@ -4,6 +4,34 @@ Exercise repeated autonomous peer allocations with all five logical data lanes i
 %includes:
 #include "VdeTerAutonomousTestSupport.h"
 
+#include "omnetpp/cmersennetwister.h"
+
+%global:
+// Control only the peer's five-way choice. Keep the unforced run as
+// a separate regression for the ordinary random stream.
+class LaneDraw : public cMersenneTwister
+{
+    int lane = 0;
+
+  public:
+    void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
+        lane = id == 1 ? seed : 0;
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (n != 5 || lane == 0)
+            return cMersenneTwister::intRand(n);
+        ++numDrawn;
+        return lane - 1;
+    }
+};
+Register_Class(LaneDraw);
+
+%extraargs: -r 0..5
+
 %activity:
 EV << "VDE-TER autonomous fixture compiled\n";
 
@@ -12,12 +40,15 @@ EV << "VDE-TER autonomous fixture compiled\n";
 [General]
 network = VdeTerAutonomousFixture
 ned-path = ../../fixture
-sim-time-limit = 470s
+sim-time-limit = ${lane} == 0 ? 470s : 45s
 cmdenv-event-banners = false
-seed-set = 0
+seed-set = ${lane}
+num-rngs = 2
+rng-class = "M20922VdeTerAutonomousFreeLanes::LaneDraw"
+*.ship[1].terMac.rng-0 = 1
 *.controlled = false
 *.probe.scenario = "freeLanes"
-*.probe.variant = 0
+*.probe.variant = ${lane=0..5}
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -32,3 +63,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER autonomous observations passed
+
+%contains: stdout
+Run statistics: total 6, successful 6

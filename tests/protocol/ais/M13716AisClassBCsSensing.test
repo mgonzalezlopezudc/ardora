@@ -5,7 +5,7 @@ The interferer stops before each carrier-sense decision and before the next nomi
 Runs 2–7 change the vessel dimensions and observe unscheduled Message 24B
 on a clear channel, after brief interference and with all ten candidates busy.
 
-%extraargs: -r 0..12
+%extraargs: -r 0..16
 
 %includes:
 #include "AisCheck.h"
@@ -32,7 +32,18 @@ class Observer : public GmskObservationProbe
     int attempted = 0;
     simsignal_t busySignal;
 
-    simtime_t pulseTime() const { return aisBitTime(period * AIS_BITS_PER_SLOT + par("pulseOffset").intValue()); }
+    simtime_t pulseTime() const
+    {
+        const int offset = par("pulseOffset").intValue();
+        if (std::abs(offset) < 100)
+            return aisBitTime(period * AIS_BITS_PER_SLOT + offset);
+        // Place the pulse end on either side of 833 us, or its start
+        // on either side of 1979 us. The 299.792458 m path takes 1 us.
+        const auto edge = std::abs(offset) == 833 ?
+            SimTime(833, SIMTIME_US) - aisBitTime(8) - aisBitTime(5) : SimTime(1979, SIMTIME_US);
+        return aisBitTime(period * AIS_BITS_PER_SLOT) + edge - SimTime(1, SIMTIME_US) +
+            SimTime::fromRaw(offset > 0 ? 1 : -1);
+    }
 
     virtual void initialize() override
     {
@@ -136,7 +147,7 @@ class Observer : public GmskObservationProbe
             // RF pulses occupy 13 bits including the ramp. The sensing
             // period spans bits 8 to 19. Sweep immediately outside and
             // inside each endpoint, across all first-report candidates.
-            const bool inside = offset == -4 || offset == 18;
+            const bool inside = offset == -4 || offset == 18 || offset == 833 || offset == -1979;
             AIS_CHECK(busy == (inside ? 10 : 0));
             AIS_CHECK(!tx.empty());
             if (inside)
@@ -264,14 +275,14 @@ network AisSensingTest
 
 [General]
 network = AisSensingTest
-*.observer.scenario = ${case=0,0,1,1,2,2,3,3,0,0,0,0,1}
-*.observer.pulseOffset = ${offset=0,0,0,0,0,0,0,0,-6,-4,18,20,0 ! case}
+*.observer.scenario = ${case=0,0,1,1,2,2,3,3,0,0,0,0,1,0,0,0,0}
+*.observer.pulseOffset = ${offset=0,0,0,0,0,0,0,0,-6,-4,18,20,0,-833,833,-1979,1979 ! case}
 sim-time-limit = ${case} == 0 ? 252s : ${updateTime} == 178 ? 210s : 175s
-*.observer.updateTime = ${updateTime=132,132,132,132,132,132,132,132,132,132,132,132,178 ! case}
+*.observer.updateTime = ${updateTime=132,132,132,132,132,132,132,132,132,132,132,132,178,132,132,132,132 ! case}
 cmdenv-event-banners = false
 seed-set = 0
 num-rngs = 5
-*.ship.radio.receptionModel = ${mode="threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","threshold","threshold","threshold","threshold" ! case}
+*.ship.radio.receptionModel = ${mode="threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold" ! case}
 *.monitor.radio.receptionModel = ${mode}
 *.ship.radio.receiver[*].receiver.typename = "ObservedAisReceiver"
 *.monitor.radio.receiver[*].receiver.typename = "ObservedAisReceiver"
@@ -283,11 +294,11 @@ num-rngs = 5
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
 *.emitter.mobility.initialX = 0m
-*.ship.mobility.initialX = 100m
+*.ship.mobility.initialX = (${offset} >= 100 || ${offset} <= -100) ? 299.792458m : 100m
 *.monitor.mobility.initialX = 200m
 
 %contains: stdout
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 13, successful 13
+Run statistics: total 17, successful 17

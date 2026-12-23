@@ -332,6 +332,8 @@ void VdeSatMac::receivePacket(Packet *packet)
             (satellite ? 157312500 : 161912500)) || band->getBandwidth() != Hz(shared && !satellite ? 100000 : 50000))
         return;
     const auto time = packet->getTag<SignalTimeInd>()->getStartTime();
+    if (shared && !satellite && coordinator && !coordinator->canReceiveSharedSatelliteDownlink(time, simTime()))
+        return;
     const auto lead = satellite ? SIMTIME_ZERO : downlinkLead();
     const auto span = satellite ? 5 : slotsPerFragment;
     const auto slot = clock.slotAt(time + lead);

@@ -1,0 +1,30 @@
+%description:
+Observe SS0 and SS1 acquisition at the ship radio with isolated and
+simultaneous pair A arrivals. Repeat with code reuse and a high threshold.
+
+%includes:
+#include "VdeSatBulletinTestSupport.h"
+
+%activity:
+EV << "Satellite training fixture compiled\n";
+
+%extraargs: -r 0..2
+
+%inifile: omnetpp.ini
+[General]
+network = VdeSatBulletinFixture
+ned-path = ../../fixture
+sim-time-limit = 5s
+cmdenv-event-banners = false
+*.scripted = true
+*.probe.scenario = "training"
+*.probe.variant = ${case=0,1,2}
+*.downlink.transmitter.transmitter.satelliteSpreadingCode = ${case} == 1 ? 0 : 1
+*.vessel.satRadio.receiver.bulletinCorrelation = ${case} == 2 ? 0.9 : 0.45
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Satellite training passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

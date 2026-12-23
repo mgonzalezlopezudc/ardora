@@ -140,7 +140,7 @@ class VdeTerShoreSharingProbe : public cSimpleModule, public cListener
                 }
                 if (handoffCase == 4) {
                     step = 6;
-                    scheduleAt(SimTime(83), action);
+                    scheduleAt(SimTime(56), action);
                 }
                 else if (expire)
                     scheduleAt(SimTime(65), action);
@@ -179,13 +179,20 @@ class VdeTerShoreSharingProbe : public cSimpleModule, public cListener
                 // from the centre, still inside both service areas.
                 expectShore(0, 244000001);
                 expectShore(1, 244000002);
-                scheduleAt(SimTime(85), action);
+                if (simTime() < SimTime(83)) {
+                    step = 6;
+                    scheduleAt(simTime() + SimTime(1), action);
+                }
+                else
+                    scheduleAt(SimTime(85), action);
                 break;
             case 7:
                 // At 300 m each has left only its original shore's area.
                 expectShore(0, 244000002);
                 expectShore(1, 244000001);
-                EV << "Terrestrial shore sharing passed\n";
+                postHandoffRequest = apps[0]->submit(244000002, 1, false, SimTime(105));
+                step = 5;
+                scheduleAt(SimTime(108), action);
                 break;
             case 5: {
                 const bool blocked = handoffCase == 2;
@@ -228,7 +235,7 @@ class VdeTerShoreSharingProbe : public cSimpleModule, public cListener
         for (const auto& message : decodeVdeTerFrames(*packet)) {
             if (message->getMessageType() == 93 && std::string(node->getName()) == "vessel" && index == 0) {
                 const auto data = staticPtrCast<const VdeTerShortData>(message);
-                if (tx->getStartTime() >= SimTime(95))
+                if (tx->getStartTime() >= SimTime(handoffCase == 4 ? 85 : 95))
                     postHandoffShortBursts++;
                 else if (handoffCase == 3 && tx->getStartTime() >= SimTime(65) &&
                     (data->getDestinationId() != 244000001 ||

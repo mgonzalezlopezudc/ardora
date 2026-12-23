@@ -88,6 +88,7 @@ class INET_API VdesTransmissionCoordinator : public SimpleModule, public ais::IA
      */
     bool canAccess(Service service, simtime_t start, simtime_t end) const;
     bool canUseSharedSatelliteUplink(simtime_t start, simtime_t end) const;
+    bool canReceiveSharedSatelliteDownlink(simtime_t start, simtime_t end) const;
     bool hasNearbyAisBase(uint32_t mmsi) const;
     /**
      * Return zero when the interval is excluded, otherwise rank it using observed occupancy of

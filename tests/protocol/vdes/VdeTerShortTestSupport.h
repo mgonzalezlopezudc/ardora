@@ -259,17 +259,19 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
         else if (scenario == "selection")
             ship->submit(controller, 6, false);
         else if (scenario == "tiers") {
+            const bool fallback = variant > 5;
+            const int expectedTier = fallback ? variant - 4 : variant;
             if (current == 0) {
-                if (variant >= 4)
+                if (expectedTier >= 4)
                     announceReusableAis(0, 300);
-                if (variant == 5)
+                if (expectedTier == 5)
                     announceReusableAis(1, 300);
                 scheduleAt(clock.atSlot(tierSlot) - SimTime(1, SIMTIME_MS), action);
             }
             else if (current == 1) {
-                if (variant == 2 || variant == 3)
+                if (expectedTier == 2 || expectedTier == 3)
                     announceAsmOccupancy(0);
-                if (variant == 3)
+                if (expectedTier == 3)
                     announceAsmOccupancy(1);
                 scheduleAt(clock.atSlot(tierSlot), action);
             }
@@ -277,19 +279,24 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
                 auto coordinator = check_and_cast<VdesTransmissionCoordinator *>(
                     getParentModule()->getSubmodule("ship")->getSubmodule("coordinator"));
                 const auto tier = coordinator->getTerCandidateTier(clock.atSlot(tierSlot), clock.atSlot(tierSlot + 1));
-                if (tier != variant)
-                    throw cRuntimeError("RAC tier was %d instead of %d after the scripted RF", tier, variant);
-                // From the decoded 60-hexslot interval, independently enumerate
+                if (tier != expectedTier)
+                    throw cRuntimeError("RAC tier was %d instead of %d after the scripted RF", tier, expectedTier);
+                // From the decoded configured interval, independently enumerate
                 // all lane-zero hexslots 3..8 of each available frame.
-                for (int64_t slot = tierSlot; slot < tierSlot + 360; ++slot) {
+                for (int64_t slot = tierSlot; slot < tierSlot + (fallback ? 102 : 360); ++slot) {
                     const auto hexslot = slot % 90 / 6;
                     if (slot % 6 || hexslot < 3 || hexslot > 8)
                         continue;
-                    if (coordinator->getTerCandidateTier(clock.atSlot(slot), clock.atSlot(slot + 1)) == 1)
+                    // Only the first slot has a scripted competing reservation.
+                    const bool free = slot != tierSlot || expectedTier == 1;
+                    require((coordinator->getTerCandidateTier(clock.atSlot(slot), clock.atSlot(slot + 1)) == 1) == free,
+                        "RAC map disagrees with scripted occupancy");
+                    if (free)
                         liveFreeCandidates.insert(slot);
                 }
-                require(liveFreeCandidates.size() >= 8 && liveFreeCandidates.count(tierSlot) == (variant == 1),
-                    "The independently enumerated interval did not offer enough rule-1 candidates");
+                require((fallback ? liveFreeCandidates.size() == 7 : liveFreeCandidates.size() >= 8) &&
+                    liveFreeCandidates.count(tierSlot) == (expectedTier == 1),
+                    "The independently enumerated interval had the wrong rule-1 candidates");
                 ship->submit(controller, 6, false);
             }
         }
@@ -456,9 +463,16 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
         else if (scenario == "tiers") {
             require(shortData.size() == 1 && ship->outcomes.size() == 1 && ship->outcomes.at(1).first == VDE_SUCCESS &&
                 shore->received.size() == 1, "The RAC tier fixture did not complete the short-data exchange");
-            require(liveFreeCandidates.count(shortData.front().slot), "RAC chose a lower tier despite sufficient rule-1 candidates");
+            if (variant > 5)
+                require(shortData.front().slot == tierSlot, "Missing lower-tier RAC transmission with seven free choices");
+            else
+                require(liveFreeCandidates.count(shortData.front().slot), "RAC chose a lower tier despite sufficient rule-1 candidates");
         }
         else if (scenario == "lateRetry") {
+            const auto mac = getParentModule()->getSubmodule("ship")->getSubmodule("terMac");
+            const auto draws = mac->getRNG(0)->getNumbersDrawn();
+            if ((variant != 1 && draws != 4) || (variant == 1 && (draws < 1 || draws > 4)))
+                throw cRuntimeError("Unexpected number of RAC random draws %lld", (long long)draws);
             std::set<int64_t> actual;
             for (const auto& burst : bursts)
                 if (burst.node == "ship" && burst.name == "AIS VHF burst" && lateBlockSlots.count(burst.slot))

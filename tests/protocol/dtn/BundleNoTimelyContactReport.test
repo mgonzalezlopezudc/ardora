@@ -105,7 +105,19 @@ class ContactFailureProbe : public cSimpleModule, public cListener
 
     void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override
     {
-        check_and_cast<Packet *>(object);
+        const auto packet = check_and_cast<Packet *>(object);
+        const auto wire = packet->peekDataAsBytes()->getBytes();
+        const bool prime = (scenario == 5 || scenario == 6) && submissions.empty();
+        // Unfragmented BPv7 primary block with CRC32C. Skip the CBOR
+        // unsigned flags field and check the destination at its wire position.
+        if (wire.size() < 4 || wire[0] != 0x9f || wire[1] != 0x89 || wire[2] != 7 || wire[3] > 27)
+            throw cRuntimeError("Unexpected BPv7 primary block");
+        const size_t crcType = 4 + (wire[3] < 24 ? 0 : 1 << (wire[3] - 24));
+        const std::string destination = prime ? "l//sink/prime" : "k//sink/data";
+        if (wire.size() < crcType + 3 + destination.size() || wire[crcType] != 2 ||
+            wire[crcType + 1] != 0x82 || wire[crcType + 2] != 1 ||
+            !std::equal(destination.begin(), destination.end(), wire.begin() + crcType + 3))
+            throw cRuntimeError("Wrong submitted bundle destination for contact %zu", submissions.size());
         submissions.push_back(simTime());
     }
 

@@ -9,7 +9,7 @@ question of baseline symbol values.
 All 404 native fixtures passed in both modes. The suite grew by 27
 fixtures including the [follow-up](followup.md). The [latest review](round24.md)
 reassesses the previous 24 partial items. The A23 checks now pass.
-Four separate A02 and V18 comparisons fail in both modes. Each comparison here supplements
+Five [A02 and V18 comparisons](boundaries.md) fail in both modes. Each comparison here supplements
 the prior evidence in the
 [requirements ledger](requirements.csv). The table counts requirements,
 so a single fixture may contribute to several rows.
@@ -24,7 +24,7 @@ so a single fixture may contribute to several rows.
 
 The A02 transmitter advertises state 2 one tick and 10 ms after the
 40-second cutoff and state 3 one slot after it. The exact source decision
-remains unobserved. See the [strict comparisons](round24.md#separate-diagnostics).
+remains unobserved. See the [strict comparisons](boundaries.md).
 
 ## What changed for P1
 

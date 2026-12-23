@@ -157,7 +157,7 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 156,tests/protocol/ais/M13716AisSlotRelease.test,acdb4207d322a16513b850fde6819643e44c5c6a3bd84925ca9e14e6ce70e6b1,%extraargs: -r 0..1,PASS,PASS,Same
 157,tests/protocol/ais/M13716AisSlotReuse.test,49061386607dd2ae5e539416c6c98d0ae849d5396aa7a2b3355b9b3248b01bc1,%extraargs: -r 0..1,PASS,PASS,Changed
 158,tests/protocol/ais/M13716AisStationRestart.test,47c5e08dfb27a15d43645b52e802687735939547d4e9447875ffb2af33fbb433,Harness default,PASS,PASS,Same
-159,tests/protocol/ais/M13716AisSynchronizationSourceLoss.test,0011b38e80fe5a2477e8be2b008e3dc7f995c7d15a020dbaaa677b64c5e98728,%extraargs: -r 0..8,PASS,PASS,Changed
+159,tests/protocol/ais/M13716AisSynchronizationSourceLoss.test,8753a79be19b0cade80d1a07e4bbf9a4a63eff0a6b1047d5e150431204704722,%extraargs: -r 0..11,PASS,PASS,Changed
 160,tests/protocol/ais/M13716AisSynchronizationSourceSelection.test,36e098c2716395de21675983fb225a39655b19a466f5f2aa97753044d9742efa,%extraargs: -r 0..22,PASS,PASS,Changed
 161,tests/protocol/ais/M13716AisVhfFraming.test,f6ca15ecdaa99ba3f4b33682b62d071c3adc335dc7df7fc2385a78438e0cf5cd,%extraargs: --cmdenv-event-banners=false,PASS,PASS,Changed
 162,tests/protocol/dtn/BundleBlindReplication.test,71897b9a98dc7935a5a1efef04aee79b78aa968cf2e6cd2200e881d9564e8e90,%extraargs: -r 0..2,PASS,PASS,Same
@@ -234,7 +234,7 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 233,tests/protocol/vdes/M20922AsmFatdma.test,4b99f53b184b346e3070c032222ee924bfc0ab6f13afe11e8b49d421b353bba6,%extraargs: -r 0..5,PASS,PASS,Changed
 234,tests/protocol/vdes/M20922AsmFrameEncoding.test,fef62a308365798abc2dbf69e350da67993dfe73f6bca3d8c5f80576a95cdbeb,Harness default,PASS,PASS,Changed
 235,tests/protocol/vdes/M20922AsmGeographicalMulticast.test,181dfc13b74b49227cabf5e356896c62f8f6cdbd4d63a02090af730a9700b21e,Harness default,PASS,PASS,Changed
-236,tests/protocol/vdes/M20922AsmMitdmaChain.test,9b1befa2535895a2fd65be16c12711a12f8fa013834b2cab1537747cc207d4e5,%extraargs: -r 0..11,PASS,PASS,Changed
+236,tests/protocol/vdes/M20922AsmMitdmaChain.test,21996d7f8444527abee0b25e727ed24e4a829ef030359b8790d0f4fae29cd676,%extraargs: -r 0..13,PASS,PASS,Changed
 237,tests/protocol/vdes/M20922AsmMitdmaEncoding.test,4a93fd45c3c6ac940043333326c8e093d6621490b330e6ac13f7ef7a7feb62f7,Harness default,PASS,PASS,Same
 238,tests/protocol/vdes/M20922AsmMitdmaExpiry.test,3f2b5d7b7c45e00f5b97a661b8ecd0de97d0fb0984330e923078d30b3c16db3e,Harness default,PASS,PASS,Same
 239,tests/protocol/vdes/M20922AsmMitdmaInterrupted.test,3e4985240d92c78b95770085966168de039954815539b133f563948b8905e738,Harness default,PASS,PASS,Same

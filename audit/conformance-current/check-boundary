@@ -1,26 +1,42 @@
 #!/usr/bin/env bash
-# Apply one stricter comparison to a single native run.
+# Run a strict comparison or reproduce the recorded observation.
 set -eu
 cd "$(dirname "$0")/../.."
-case ${1:-} in
-    A02-tick|A02-10ms)
+usage() {
+    echo "Usage: $0 A02-tick|A02-10ms|A02-before-slot|V18-uncoded|V18-coded [--observed]" >&2
+    exit 2
+}
+[[ $# == 1 || ( $# == 2 && $2 == --observed ) ]] || usage
+case $1 in
+    A02-tick|A02-10ms|A02-before-slot)
         suite=tests/protocol/ais
         fixture=M13716AisSynchronizationSourceLoss
         expected="Sub-slot synchronization state 3"
-        run=6
-        if [[ $1 == A02-10ms ]]; then run=7; fi ;;
+        observed="Sub-slot synchronization state 2"
+        case $1 in
+            A02-tick) run=6 ;;
+            A02-10ms) run=7 ;;
+            A02-before-slot) run=10 ;;
+        esac ;;
     V18-uncoded|V18-coded)
         suite=tests/protocol/vdes
         fixture=M20922AsmMitdmaChain
         expected="Queued MITDMA transition announced"
+        observed="Queued MITDMA independent chains after quiet time"
         run=2
         if [[ $1 == V18-coded ]]; then run=3; fi ;;
-    *) echo "Usage: $0 A02-tick|A02-10ms|V18-uncoded|V18-coded" >&2; exit 2 ;;
+    *) usage ;;
 esac
 probe=$(mktemp "$suite/BoundaryCheckXXXXXXXX.test")
 trap 'rm -f "$probe"' EXIT
 sed -e "s/^%extraargs:.*/%extraargs: -r $run/" \
     -e '/^%contains: stdout$/{N;/Run statistics:/d;}' \
     "$suite/$fixture.test" >"$probe"
+if [[ ${2:-} == --observed ]]; then
+    expected=$observed
+    if [[ $1 == A02-* ]]; then
+        printf '\n%%contains: stdout\nRadio packet created at transmission start\n' >>"$probe"
+    fi
+fi
 printf '\n%%contains: stdout\n%s\n' "$expected" >>"$probe"
 MODE=${MODE:-debug} .agents/skills/ardora-simulation/scripts/with-ardora tests/run-test "$probe"

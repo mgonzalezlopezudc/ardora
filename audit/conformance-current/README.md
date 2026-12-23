@@ -5,10 +5,11 @@ partial evidence, six are outside the selected profile and one needs
 licensed source text. All 404 native fixtures and 19 supplemental DTN
 cases passed in each build mode.
 
-The [latest review](round24.md) resolves both previously failing Class B SO
-comparisons and the missing DTN reception report. **Four separate
-comparisons still fail per mode** for AIS synchronization timing and
-queued ASM announcements. The [24 decisions](round24.csv),
+The [24-item review](round24.md) resolves both previously failing Class B SO
+comparisons and the missing DTN reception report. The [boundary follow-up](boundaries.md)
+narrows the AIS state change to a single tick and checks queued ASM
+traffic with one and two channels. **Five strict comparisons fail per
+mode** including the added AIS sample immediately before one slot. The [24 decisions](round24.csv),
 [22 fixture reviews](round24-review.csv) and [assertion groups](round24-groups.csv)
 explain the evidence and its limits. Of the 147 prioritized selections,
 126 are covered and 21 remain partial.
@@ -142,7 +143,9 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The current native replay includes all ten migration runs. The extended
+runs. The last full replay includes all ten migration runs. The boundary
+follow-up reran all six affected fixtures in both modes. Other results
+carry forward from the full replay. The extended
 entry sweep is a historical result. The three supplementary DTN checks
 were repeated separately. TLS uses the delivery probe with both plaintext
 traces disabled.
@@ -151,8 +154,8 @@ traces disabled.
 |---|---:|---:|
 | Current native fixtures | 404/404 | 404/404 |
 | [A23 separate comparisons](check-a23) | 2/2 | 2/2 |
-| [A02 and V18 strict comparisons](check-boundary) | 4 failures | 4 failures |
-| A02 and V18 observed-value controls | 4/4 | 4/4 |
+| [A02 and V18 strict comparisons](check-boundary) | 5 failures | 5 failures |
+| A02 and V18 observed-value controls | 5/5 | 5/5 |
 | A11 turn and straight controls, also in native suite | 2/2 | 2/2 |
 | Earlier extended entry runs | 64/64 | 64/64 |
 | [S01 two-node TLS](../../doc/project/evidence/model/dtn/verify_tcpcl_tls.py) | 8/8 | 8/8 |

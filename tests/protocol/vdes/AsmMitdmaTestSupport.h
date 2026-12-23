@@ -335,13 +335,42 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         else if (scenario == "queued") {
             ASM_CHECK(deliveries.size() == 2 && outcomes.size() == 2 && bursts.size() == 4);
             ASM_CHECK(bursts[2].slot > bursts[1].slot);
-            const auto& booking = bursts[1].message->getReservations(0);
-            EV_INFO << "Queued MITDMA reservation increment " << int(booking.increment) << " span " << int(booking.slots)
-                    << " observed gap " << bursts[2].slot - bursts[1].slot << "\n";
-            if (booking.increment != 0 || booking.slots != 0) {
-                ASM_CHECK(bursts[1].slot + booking.increment == bursts[2].slot && booking.slots == 1 &&
-                    bursts[1].frequency == bursts[2].frequency);
+            // Table 20 offsets are relative to the preceding reservation.
+            // A booking for the next message can appear before the final
+            // block. Check every nonzero field against the actual radio.
+            bool announced = false;
+            for (size_t i = 0; i < bursts.size(); ++i) {
+                auto slot = bursts[i].slot;
+                bool ended = false;
+                for (size_t j = 0; j < 3; ++j) {
+                    const auto& booking = bursts[i].message->getReservations(j);
+                    if (booking.increment == 0) {
+                        ASM_CHECK(booking.slots == 0);
+                        ended = true;
+                        continue;
+                    }
+                    const auto target = i + j + 1;
+                    ASM_CHECK(!ended && booking.increment >= 20 && target < bursts.size());
+                    slot += booking.increment;
+                    const auto& next = bursts[target];
+                    ASM_CHECK(slot == next.slot && bursts[i].frequency == next.frequency);
+                    ASM_CHECK(booking.slots == (target % 2 == 0 ? 1 : 2));
+                    if (target == 2)
+                        announced = true;
+                }
+            }
+            if (announced)
                 EV_INFO << "Queued MITDMA transition announced\n";
+            else {
+                // A3-5.3.1. One plus two slots at low load require three
+                // seconds of quiet before a new independent chain.
+                const auto deadline = bursts[1].end + SimTime(3);
+                const auto start = clock.atSlot(bursts[2].slot);
+                ASM_CHECK(start >= deadline && start < deadline + SimTime(236 * 60) / 2250);
+                const bool dual = mac(0)->par("asm2Enabled").boolValue();
+                ASM_CHECK(bursts[0].frequency == Hz(161950000));
+                ASM_CHECK(bursts[2].frequency == Hz(dual ? 162000000 : 161950000));
+                EV_INFO << "Queued MITDMA independent chains after quiet time\n";
             }
             for (int i = 0; i < 2; ++i) {
                 ASM_CHECK(outcomes[i].first == i + 1 && outcomes[i].second == ASM_SUCCESS);
@@ -349,13 +378,8 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
                 const auto& tail = bursts[2 * i + 1];
                 ASM_CHECK(start.linkId == (par("coded").boolValue() ? 5 : 1));
                 ASM_CHECK(start.message->getSessionId() == tail.message->getSessionId());
-                const auto& continuation = start.message->getReservations(0);
-                ASM_CHECK(continuation.increment >= 20 && start.slot + continuation.increment == tail.slot &&
-                    start.frequency == tail.frequency && continuation.slots == (tail.linkId == 1 || tail.linkId == 5 ? 1 :
-                        tail.linkId == 2 || tail.linkId == 6 ? 2 : 3));
-                if (i == 1)
-                    for (int j = 0; j < 3; ++j)
-                        ASM_CHECK(tail.message->getReservations(j).increment == 0 && tail.message->getReservations(j).slots == 0);
+                ASM_CHECK(tail.linkId == (par("coded").boolValue() ? 6 : 2));
+                ASM_CHECK(start.message->getReservations(0).slots == 2);
                 ASM_CHECK(start.message->getBlockCounter() == 2 && tail.message->getBlockCounter() == 1);
                 ASM_CHECK(start.message->getBlockId() == 0 && tail.message->getBlockId() == 1);
                 verifyPayload(*deliveries[i], 0x3710 + i, std::vector<uint8_t>(65, 0x40 + i));

@@ -2,11 +2,13 @@
 Verify that a base requires two observations within 40 seconds and that a
 Class A vessel acquires a replacement base after losing that qualification.
 
-%extraargs: -r 0..8
+%extraargs: -r 0..11
 
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
 %global:
@@ -29,13 +31,24 @@ class Observer : public inet::aistest::ObservationProbe
     size_t sent = 0;
     cMessage *timer = nullptr;
 
+    struct RadioReport {
+        simtime_t start;
+        simtime_t created;
+        unsigned state;
+    };
+    std::vector<RadioReport> radioReports;
+
     simtime_t expiryOffset() const
     {
         switch (par("variant").intValue()) {
             case 5: return SimTime::fromRaw(-1);
             case 6: return SimTime::fromRaw(1);
             case 7: return SimTime(10, SIMTIME_MS);
-            default: return aisBitTime(AIS_BITS_PER_SLOT);
+            case 8: return aisBitTime(AIS_BITS_PER_SLOT);
+            case 9: return SIMTIME_ZERO;
+            case 10: return aisBitTime(AIS_BITS_PER_SLOT) - SimTime::fromRaw(1);
+            case 11: return aisBitTime(AIS_BITS_PER_SLOT) + SimTime::fromRaw(1);
+            default: throw cRuntimeError("No expiry offset for this variant");
         }
     }
 
@@ -98,6 +111,8 @@ class Observer : public inet::aistest::ObservationProbe
     {
         ObservationProbe::initialize();
         const int variant = par("variant");
+        if (variant >= 5)
+            getParentModule()->getSubmodule("radioMedium")->subscribe(physicallayer::IRadioMedium::signalAddedSignal, this);
         if (variant == 0)
             stimuli = {{2625, 2, 1234500, 2, 10}, {3375, 2, 1234500, 2, 10},
                        {4875, 11, 1234501, 2, 20}, {5250, 11, 1234501, 2, 20}};
@@ -116,6 +131,19 @@ class Observer : public inet::aistest::ObservationProbe
         scheduleAt(stimulusTime(0), timer);
     }
 
+    void receiveSignal(cComponent *source, simsignal_t id, cObject *value, cObject *details) override
+    {
+        if (id != physicallayer::IRadioMedium::signalAddedSignal) {
+            ObservationProbe::receiveSignal(source, id, value, details);
+            return;
+        }
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto report = dynamicPtrCast<const AisClassAPositionReport>(decodeAisFrame(*packet));
+        if (report && report->getMmsi() == 244001001)
+            radioReports.push_back({tx->getStartTime(), packet->getCreationTime(), unsigned(report->getCommunicationState() >> 17)});
+    }
+
     void verify() const override
     {
         const auto clocks = select("ship", false, 4, 4);
@@ -131,10 +159,16 @@ class Observer : public inet::aistest::ObservationProbe
                 const auto report = dynamicPtrCast<const AisClassAPositionReport>(event.report);
                 AIS_CHECK(report);
                 const auto state = report->getCommunicationState() >> 17;
+                const auto radio = std::find_if(radioReports.begin(), radioReports.end(),
+                    [&](const auto& frame) { return frame.start == event.time; });
+                AIS_CHECK(radio != radioReports.end() && radio->state == state);
+                AIS_CHECK(radio->created <= radio->start);
+                if (radio->created == radio->start)
+                    EV_INFO << "Radio packet created at transmission start\n";
                 // The transmission timestamp does not date preparation of
-                // the communication state. Expose the two sub-slot probes
+                // the communication state. Expose the sub-slot probes
                 // separately for the strict transmit-time comparison.
-                if (variant == 6 || variant == 7) {
+                if (expiryOffset() >= SIMTIME_ZERO && expiryOffset() < aisBitTime(AIS_BITS_PER_SLOT)) {
                     AIS_CHECK(state == 2 || state == 3);
                     EV_INFO << "Sub-slot synchronization state " << state << "\n";
                 }
@@ -262,8 +296,8 @@ cmdenv-event-banners = false
 sim-time-limit = 171s
 *.ship.mac.directUtc = false
 *.ship.mac.initialPhase = 6ms
-*.observer.variant = ${variant=0..8}
-*.ship.mobility.typename = "${mobility=LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility ! variant}"
+*.observer.variant = ${variant=0..11}
+*.ship.mobility.typename = "${mobility=LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility ! variant}"
 *.ship.mobility.initialMovementHeading = 0deg
 *.ship.mobility.speed = 5mps
 
@@ -271,4 +305,4 @@ sim-time-limit = 171s
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 9, successful 9
+Run statistics: total 12, successful 12

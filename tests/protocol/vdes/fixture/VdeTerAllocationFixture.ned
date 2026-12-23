@@ -5,6 +5,11 @@ import ardora.node.vdes.VdesVessel;
 import ardora.physicallayer.wireless.vdes.VdesRadio;
 import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
 
+channel VdeTerInvalidGrant extends ned.IdealChannel
+{
+    @class(::inet::vdes::test::VdeTerInvalidGrantChannel);
+}
+
 simple VdeTerAllocationProbe
 {
     parameters:

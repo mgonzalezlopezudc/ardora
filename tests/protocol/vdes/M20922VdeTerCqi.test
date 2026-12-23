@@ -1,0 +1,42 @@
+%description:
+Measure CQI averaging, saturation and adjacent 0.25 dB quantization levels from independent linear carrier-SNIR indications.
+
+%extraargs: -r 0..8
+
+%includes:
+#include "VdeTerAutonomousTestSupport.h"
+
+%activity:
+EV << "VDE-TER adaptive fixture compiled\n";
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeTerAutonomousFixture
+ned-path = ../../fixture
+sim-time-limit = 140s
+cmdenv-event-banners = false
+seed-set = 0
+*.controlled = true
+*.bulletinMinutes = 5
+*.probe.scenario = "cqi"
+*.probe.variant = ${case=0,1,2,3,4,5,6,7,8}
+**.terMac.adaptiveMode = false
+*.ship[0].terMac.transmitPower = 12.5W
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship[0].mobility.initialX = 200m
+*.ship[1].mobility.initialX = -200m
+*.ship[2].mobility.initialX = 400m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = ${case} == 3 ? 200m : 0m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+VDE-TER autonomous observations passed
+
+%contains: stdout
+Run statistics: total 9, successful 9

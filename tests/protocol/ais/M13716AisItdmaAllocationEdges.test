@@ -1,0 +1,251 @@
+%description:
+Announce minimum and maximum ITDMA increments and allocation spans over RF.
+Check the receiving vessel excludes the complete announced span and then
+receives the scripted burst in those physical slots.
+
+%extraargs: -r 0..1
+
+%includes:
+#include "AisCheck.h"
+#include <omnetpp/cmersennetwister.h>
+#include <algorithm>
+#include <cmath>
+
+#include "AisTestSupport.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/ais/AisSocket.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::units::values;
+
+class ZeroDrawRng : public cMersenneTwister
+{
+    int stream = -1;
+  public:
+    void initialize(int seedSet, int rngId, int numRngs, int parsimProcId,
+                    int parsimNumPartitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seedSet, rngId, numRngs, parsimProcId, parsimNumPartitions, cfg);
+        stream = rngId;
+    }
+    double doubleRand() override
+    {
+        if (stream == 1 && simTime() >= SimTime(119)) {
+            ++numDrawn;
+            return 0;
+        }
+        return cMersenneTwister::doubleRand();
+    }
+};
+Register_Class(ZeroDrawRng);
+
+class AccessApp : public cSimpleModule, public AisSocket::Callback, public cListener
+{
+    AisSocket socket;
+    cMessage *timer = nullptr;
+    uint64_t requestId = 0;
+    int64_t selected = -1;
+    bool transmitted = false;
+    bool completed = false;
+
+    int increment() const { return getParentModule()->getParentModule()->par("maximum").boolValue() ? 8191 : 1; }
+    int span() const { return increment() == 1 ? 1 : 5; }
+    int64_t target() const { return 4499 + increment(); }
+
+    void initialize() override
+    {
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        timer = new cMessage("probe announced block");
+        getParentModule()->getSubmodule("mac")->subscribe("candidateSetEvaluated", this);
+        getParentModule()->getSubmodule("radio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+        socket.bind();
+    }
+    void handleMessage(cMessage *message) override
+    {
+        if (message == timer)
+            requestId = socket.broadcast(0, 1, {0xa5});
+        else
+            socket.processMessage(message);
+    }
+    void socketBound(AisServiceResult result) override
+    {
+        AIS_CHECK(result == AIS_SUCCESS);
+        scheduleAt(aisBitTime((target() - 1) * 256), timer);
+    }
+    void socketClosed() override {}
+    void broadcastReceived(const AisBinaryBroadcast&, int) override {}
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("candidateSetEvaluated")) {
+            const auto evaluation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
+            if (evaluation->purpose != AisMac::SelectionPurpose::RANDOM_ACCESS)
+                return;
+            AIS_CHECK(evaluation->frequency == 161975000 && evaluation->first == target());
+            for (int i = 0; i < span(); ++i)
+                AIS_CHECK(!evaluation->priorities.count(target() + i));
+            AIS_CHECK(evaluation->priorities.count(target() + span()));
+            selected = target() + span();
+        }
+        else {
+            const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+            const auto report = dynamicPtrCast<const AisBinaryBroadcast>(decodeAisFrame(*tx->getPacket()));
+            if (!report)
+                return;
+            const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const auto slot = std::llround(tx->getStartTime().dbl() * 37.5);
+            AIS_CHECK(slot == selected && analog->getCenterFrequency() == Hz(161975000));
+            AIS_CHECK(tx->getEndTime() > tx->getStartTime() && tx->getEndTime() <= aisBitTime((slot + 1) * 256));
+            AIS_CHECK(report->getMmsi() == 250000001 && report->getFi() == 1 &&
+                report->getApplicationDataArraySize() == 1 && report->getApplicationData(0) == 0xa5);
+            transmitted = true;
+        }
+    }
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override
+    {
+        if (id != requestId || result != AIS_SUCCESS)
+            throw cRuntimeError("ITDMA probe result %d, request %llu expected %llu, selected %lld", int(result), (unsigned long long)id, (unsigned long long)requestId, (long long)selected);
+        completed = true;
+    }
+    using cListener::finish;
+    void finish() override { AIS_CHECK(transmitted && completed && selected > 0); }
+  public:
+    ~AccessApp() override { cancelAndDelete(timer); }
+};
+Define_Module(AccessApp);
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    cMessage *timer = nullptr;
+    bool announced = false;
+    int increment() const { return getParentModule()->par("maximum").boolValue() ? 8191 : 1; }
+    int span() const { return increment() == 1 ? 1 : 5; }
+    int64_t target() const { return 4499 + increment(); }
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        timer = new cMessage("ITDMA allocation and burst");
+        scheduleAt(aisBitTime(4499 * 256), timer);
+    }
+    void handleMessage(cMessage *message) override
+    {
+        AIS_CHECK(message == timer);
+        Ptr<AisMessage> report;
+        if (!announced) {
+            auto allocation = makeShared<AisClassAPositionReport>();
+            allocation->setMessageId(3);
+            allocation->setCommunicationState((increment() << 4) | ((span() - 1) << 1));
+            report = allocation;
+        }
+        else {
+            auto data = makeShared<AisBinaryBroadcast>();
+            data->setFi(19);
+            const int count = span() == 1 ? 1 : 119;
+            data->setChunkLength(b(56 + 8 * count));
+            data->setApplicationDataArraySize(count);
+            report = data;
+        }
+        report->setMmsi(250000009);
+        auto packet = new Packet("Scripted ITDMA allocation/burst", encodeAisFrame(report));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(161975000));
+        band->setBandwidth(Hz(25000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        sendDirect(packet, getParentModule()->getSubmodule("injector")->gate("transmitIn"));
+        if (!announced) {
+            announced = true;
+            scheduleAt(aisBitTime(target() * 256), timer);
+        }
+    }
+    void verify() const override
+    {
+        const auto allocations = select("vessel", false, 3, 3);
+        const auto data = select("vessel", false, 8, 8);
+        AIS_CHECK(allocations.size() == 1 && data.size() == 1);
+        const auto allocation = dynamicPtrCast<const AisClassAPositionReport>(allocations.front().report);
+        AIS_CHECK(allocation->getMmsi() == 250000009 && data.front().report->getMmsi() == 250000009);
+        const auto state = allocation->getCommunicationState();
+        AIS_CHECK(((state >> 4) & 8191) == unsigned(increment()) && 1 + ((state >> 1) & 7) == unsigned(span()));
+        AIS_CHECK(std::llround(data.front().frameStart.dbl() * 37.5) == target());
+        AIS_CHECK(data.front().frequency == allocations.front().frequency);
+        const auto duration = data.front().frameEnd - data.front().frameStart;
+        AIS_CHECK(duration > aisBitTime((span() - 1) * 256) && duration <= aisBitTime(span() * 256));
+    }
+  public:
+    ~Observer() override { cancelAndDelete(timer); }
+};
+Define_Module(Observer);
+
+%activity:
+EV << "ITDMA boundary probe compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
+import inet.queueing.sink.PassivePacketSink;
+
+simple AccessApp like IApp
+{
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+simple Observer
+{
+}
+
+network ClassBSoAccess
+{
+    parameters:
+        bool maximum;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        vessel: AisVessel { mmsi = 250000001; hasApp = parent.maximum; }
+        injector: AisRadioPort {
+            mobilityModule = "^.^.^.vessel.mobility";
+            radioMediumModule = "^.^.radioMedium";
+        }
+        observer: Observer;
+        sink[2]: PassivePacketSink;
+    connections allowunconnected:
+        for i=0..1 {
+            injector.receiveOut[i] --> sink[i].in;
+        }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ClassBSoAccess
+*.maximum = ${maximum=false,true}
+sim-time-limit = ${maximum} ? 350s : 130s
+cmdenv-express-mode = true
+cmdenv-log-finalization = true
+seed-set = 5
+*.vessel.profile = "classBSo"
+num-rngs = 2
+rng-class = "M13716AisItdmaAllocationEdges::ZeroDrawRng"
+*.vessel.mac.rng-0 = 1
+*.vessel.app.typename = "AccessApp"
+*.vessel.reporting.navigationStatus = 5
+*.vessel.mobility.initFromDisplayString = false
+*.vessel.mobility.initialX = 0m
+*.vessel.mobility.initialY = 1000m
+*.vessel.mobility.initialZ = 0m
+
+%contains: stdout
+AIS protocol observations passed

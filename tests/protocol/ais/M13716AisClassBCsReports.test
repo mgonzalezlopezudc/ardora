@@ -2,7 +2,7 @@
 Observe the Class B CS first report, communication state and static pair.
 Check the next pair stays on its channel when the first Part B cannot transmit.
 
-%extraargs: -r 0..2
+%extraargs: -r 0..6
 
 %includes:
 #include "AisCheck.h"
@@ -66,15 +66,23 @@ class Observer : public inet::aistest::ObservationProbe
     {
         const auto positions = select("ship", true, 18, 18);
         AIS_CHECK(!positions.empty() && positions.front().time >= SimTime(60));
-        const auto first = dynamicPtrCast<const AisClassBPositionReport>(positions.front().report);
-        AIS_CHECK(first->getCarrierSense() && first->getItdma() && first->getCommunicationState() == 0x60006);
+        const auto all = select("ship", true, 0, 63);
+        AIS_CHECK(!all.empty() && all.front().time == positions.front().time);
+        for (const auto& event : all)
+            AIS_CHECK(event.time >= SimTime(60));
+        for (const auto& event : positions) {
+            const auto report = dynamicPtrCast<const AisClassBPositionReport>(event.report);
+            AIS_CHECK(report && report->getCarrierSense() && report->getItdma() &&
+                report->getCommunicationState() == 0x60006);
+        }
         const auto reports = select("ship", true, 24, 24);
         const bool blocked = par("blockPartB").boolValue();
         if (!blocked) {
             AIS_CHECK(positions.size() >= 4);
             const auto nominal = par("positionInterval").doubleValue();
-            const auto average = (positions.back().time - positions.front().time).dbl() / (positions.size() - 1);
-            AIS_CHECK(std::abs(average - nominal) < 3);
+            const auto window = std::min(nominal / 3, 10.0);
+            for (size_t i = 1; i < positions.size(); ++i)
+                AIS_CHECK(std::abs((positions[i].time - positions[i-1].time).dbl() - nominal) <= window + 0.06);
         }
         AIS_CHECK(reports.size() == (blocked ? 3 : 4));
         AIS_CHECK(dynamicPtrCast<const AisStaticDataReportA>(reports.front().report));
@@ -99,6 +107,7 @@ class Observer : public inet::aistest::ObservationProbe
         AIS_CHECK(dynamicPtrCast<const AisStaticDataReportA>(nextA.report));
         AIS_CHECK(dynamicPtrCast<const AisStaticDataReportB>(nextB.report));
         AIS_CHECK(nextA.frequency == nextB.frequency && nextB.time - nextA.time <= SimTime(60));
+        AIS_CHECK(std::abs((nextA.time - reports.front().time).dbl() - 360) <= 10.06);
         for (const auto& event : reports)
             EV_INFO << "Class B CS static report at " << event.time << " on " << event.frequency << "\n";
     }
@@ -165,10 +174,10 @@ unused-entry-check = off
 *.shore.mobility.initialY = 0m
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
-*.observer.blockPartB = ${blockPartB=false,true,false}
-*.observer.positionInterval = ${nominal=180s,180s,15s ! blockPartB}
-*.ship.mobility.typename = ${mobility="StationaryMobility","StationaryMobility","LinearMobility" ! blockPartB}
-*.ship.mobility.speed = 8mps
+*.observer.blockPartB = ${blockPartB=false,true,false,false,false,false,false}
+*.observer.positionInterval = ${nominal=180s,180s,15s,180s,30s,30s,15s ! blockPartB}
+*.ship.mobility.typename = ${mobility="StationaryMobility","StationaryMobility","LinearMobility","LinearMobility","LinearMobility","LinearMobility","LinearMobility" ! blockPartB}
+*.ship.mobility.speed = ${speed=8mps,8mps,8mps,1.02mps,1.04mps,7.20mps,7.21mps ! blockPartB}
 *.ship.mobility.initialMovementHeading = 90deg
 *.ship.mobility.constraintAreaMinY = -10000m
 *.ship.mobility.constraintAreaMaxY = 10000m

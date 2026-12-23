@@ -1,0 +1,161 @@
+%description:
+ANEP-87 A v2 §§2.1.3–10, Annex B and Annex D Table XXIX. Send "OK"
+as 011-02 chat, verify every tone on air and the recovered peer bytes.
+Compare a short reservation, wrong size, encryption, absent schedule,
+repeat, bad CRCs and the default profile.
+
+%extraargs: -r 0..1 --check-signals=true
+
+%file: observer.cc
+#include <set>
+#include "JanusCheck.h"
+#include "inet/common/Simsignals.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
+#include "inet/queueing/contract/IPassivePacketSink.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+
+class ChatProbe : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int sent = 0, received = 0;
+    std::set<long> rejected;
+    long valid = -1;
+    simtime_t start;
+    // 640 ms reservation, four cargo bytes, sender 17, broadcast.
+    // MSB-first polynomial division with zero initial registers.
+    const std::vector<uint8_t> frame{0x46,11,8,8,0x18,0x8f,0xf8,0x74,0x4f,0x4b,0xa3,0xbc};
+
+    void initialize() override
+    {
+        auto source = getParentModule()->getSubmodule("source");
+        source->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+        source->getSubmodule("mac")->subscribe(packetDroppedSignal, this);
+        getParentModule()->getSubmodule("sink")->getSubmodule("app")->subscribe(registerSignal("baselineReceived"), this);
+        scheduleAt(SimTime(50, SIMTIME_MS), new cMessage("enqueue"));
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        delete message;
+        auto module = getParentModule()->getSubmodule("source")->getSubmodule("queue");
+        auto queue = check_and_cast<queueing::IPassivePacketSink *>(module);
+        auto push = [&](int offset, uint8_t value, uint8_t crc) {
+            auto bytes = frame;
+            bytes[offset] = value;
+            bytes[7] = crc;
+            auto packet = new Packet("chat", makeShared<BytesChunk>(bytes));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&janus::janusProtocol);
+            if (bytes == frame && par("enabled").boolValue())
+                valid = packet->getTreeId();
+            else
+                rejected.insert(packet->getTreeId());
+            queue->pushPacket(packet, module->gate("in"));
+        };
+        push(3, 4, 0x9c); // 480 ms cannot contain 80 chips
+        push(4, 0x20, 0xc4);
+        push(6, 0xf9, 0x73);
+        push(0, 0x42, 0x01);
+        push(2, 10, 0xb0);
+        push(11, 0xbd, 0x74);
+        push(11, 0xbc, 0x75);
+        push(11, 0xbc, 0x74);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t id, cObject *value, cObject *) override
+    {
+        if (id == packetDroppedSignal) {
+            const auto removed = rejected.erase(check_and_cast<const Packet *>(value)->getTreeId());
+            JANUS_CHECK(removed == 1);
+        }
+        else if (id == transmissionStartedSignal) {
+            const auto tx = check_and_cast<const ITransmission *>(value);
+            JANUS_CHECK(tx->getPacket()->getTreeId() == valid);
+            start = tx->getStartTime();
+            JANUS_CHECK(tx->getDuration() == SimTime(1.6));
+            JANUS_CHECK(tx->getStartTime(IRadioSignal::SIGNAL_PART_DATA) == start + SimTime(0.2));
+            // A..Z denote bins 0..25. Fixed vector from the polynomial taps,
+            // strides 13 and 11 and successive powers of 2 modulo 13.
+            const std::string expected =
+                "FIRGNZXSLVOCMPPZHBEYJNIFUUNQACMEGEDGDBLJUEUKEXXIKHIAPGCQDPRKTMHS"
+                "JIKXBGKMBTFLDKTDYYFPIZCCWMAIXQYQREBUROJOUISTZLYNLRQUSANUGQXFFSZA"
+                "QSGXOWUXZUHGPLBYWDTPSXPNNCUAJRGMYWTKUOCEQWFFSZAQSGXHZCCWMBIXRYQI"
+                "GIBPHDQCORKLOOYGAEYJNIFMXVXZUGGOKBYOEBVRPIPUJTTQMHSIIKXBGKMSVNRB";
+            auto tones = tx->getPacket()->peekDataAsBytes();
+            JANUS_CHECK(tones->getBytes().size() == expected.size());
+            for (size_t i = 0; i < expected.size(); ++i)
+                JANUS_CHECK(tones->getByte(i) == expected[i] - 'A');
+            ++sent;
+        }
+        else {
+            auto packet = check_and_cast<const Packet *>(value);
+            JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == frame);
+            JANUS_CHECK(packet->getTag<PacketProtocolTag>()->getProtocol() == &janus::janusProtocol);
+            JANUS_CHECK(packet->getTag<SignalTimeInd>()->getStartTime() == start + SimTime(0.1));
+            JANUS_CHECK(simTime() == start + SimTime(1.7));
+            ++received;
+        }
+    }
+
+    void finish() override
+    {
+        int expected = par("enabled").boolValue();
+        JANUS_CHECK(rejected.empty() && sent == expected && received == expected);
+    }
+
+  public:
+    ~ChatProbe() { unsubscribeAll(); }
+};
+
+Define_Module(ChatProbe);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+
+simple ChatProbe
+{
+    parameters:
+        @class(::ChatProbe);
+        bool enabled;
+}
+
+network ChatTest
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        source: JanusNode;
+        sink: JanusNode;
+        probe: ChatProbe;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ChatTest
+simtime-resolution = ns
+sim-time-limit = 12s
+seed-set = 0
+*.probe.enabled = ${enabled=true,false}
+**.mac.enableChatCargo = ${enabled}
+**.app.startTime = 100s
+**.mac.reservationWakeTones = false
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+**.radio.receiver.snirThreshold = 3dB
+*.source.mobility.initialX = 150m
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 2, successful 2
+
+%not-contains: stderr
+undisposed object:

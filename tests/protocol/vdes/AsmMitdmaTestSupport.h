@@ -47,6 +47,8 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
     VdesSlotClock clock;
     std::vector<uint8_t> payload;
     simtime_t ordinaryStart = SIMTIME_ZERO;
+    std::vector<std::pair<int64_t, int>> usedSlots;
+    int ordinaryBursts = 0;
 
     AsmMac *mac(int index) const
     {
@@ -131,8 +133,10 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
                 ordinary->setSourceId(244001004);
                 submitScripted(encodeAsmFrame(ordinary), bursts.front().frequency);
             }
+            else if (scenario == "chainQuiet")
+                socket.broadcast(0x2718, {0xaa});
             else {
-                const auto next = bursts.front().slot + 300;
+                const auto next = bursts.front().slot + mac(0)->par("periodicIntervalSlots").intValue();
                 ASM_CHECK(mac(1)->isMitdmaExcluded(next));
                 ASM_CHECK(!mac(1)->isMitdmaExcluded(next - 1) && !mac(1)->isMitdmaExcluded(next + 1));
             }
@@ -169,16 +173,21 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
                 injectChainBlock(1, 0);
             }
         }
+        else if (scenario == "dutyChain" && index == 0) {
+            for (int i = 0; i < 48; ++i)
+                socket.broadcast(0x1000 + i, {});
+        }
         else {
-            const auto size = scenario == "interrupt" ? 65 : 520;
+            const auto size = scenario == "interrupt" ? 65 : scenario == "chainQuiet" ? 520 : scenario == "dutyChain" ? 160 :
+                (par("coded").boolValue() ? 1642 : 2270);
             payload.resize(size);
             for (int i = 0; i < size; i++)
                 payload[i] = i % 251;
             socket.scheduledBroadcast(0x3c7d, payload, 1, SIMTIME_ZERO, par("coded").boolValue());
             if (scenario == "interrupt")
                 socket.broadcast(0x2718, {0xaa});
-            else
-                socket.scheduledBroadcast(0, std::vector<uint8_t>(3000));
+            else if (scenario == "chain")
+                socket.scheduledBroadcast(0, std::vector<uint8_t>(size + 1), 0, SIMTIME_ZERO, par("coded").boolValue());
         }
     }
 
@@ -188,6 +197,12 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         const auto tx = check_and_cast<const ITransmission *>(value);
         if (strcmp(tx->getPacket()->getName(), "ASM broadcast") == 0) {
             ordinaryStart = tx->getStartTime();
+            ordinaryBursts++;
+            if (scenario == "dutyChain") {
+                usedSlots.emplace_back(clock.slotAt(ordinaryStart), 1);
+                if (ordinaryBursts == 48)
+                    scheduleAt(tx->getEndTime() + SimTime::fromRaw(1), action);
+            }
             return;
         }
         if (strcmp(tx->getPacket()->getName(), "ASM Message 1") != 0)
@@ -200,7 +215,7 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         const auto slot = clock.slotAt(tx->getStartTime());
         ASM_CHECK(clock.atSlot(slot) == tx->getStartTime());
         ASM_CHECK(tx->getEndTime() - tx->getStartTime() == getVdesPhyMode(linkId).getDuration());
-        if (!bursts.empty()) {
+        if (!bursts.empty() && (scenario != "dutyChain" || bursts.back().message->getSessionId() == frame->getSessionId())) {
             const auto& prior = bursts.back();
             const auto& next = prior.message->getReservations(0);
             const auto increment = scenario == "periodic" ?
@@ -214,6 +229,13 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         else if (scenario == "periodic")
             scheduleAt(tx->getEndTime() + SimTime(0.001), followup);
         bursts.push_back({slot, linkId, analog->getCenterFrequency(), tx->getEndTime(), frame});
+        if (scenario == "chainQuiet" && frame->getBlockCounter() == 1)
+            scheduleAt(tx->getEndTime() + SimTime::fromRaw(1), followup);
+        if (scenario == "dutyChain") {
+            usedSlots.emplace_back(slot, linkId == 1 || linkId == 5 ? 1 : linkId == 2 || linkId == 6 ? 2 : 3);
+            if (bursts.size() == 1)
+                scheduleAt(SimTime(125), action);
+        }
     }
 
     virtual void finish() override
@@ -221,7 +243,9 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         const auto& deliveries = endpoints[1].deliveries;
         const auto& outcomes = endpoints[0].outcomes;
         if (scenario == "chain") {
-            ASM_CHECK(deliveries.size() == 1 && bursts.size() >= 5 && outcomes.size() == 2);
+            if (deliveries.size() != 1 || bursts.size() != 15 || outcomes.size() != 2)
+                throw cRuntimeError("Expected one delivery and 15 bursts, got %zu deliveries, %zu bursts, %zu outcomes (coded=%d)",
+                    deliveries.size(), bursts.size(), outcomes.size(), par("coded").boolValue());
             ASM_CHECK(outcomes[0].first == 2 && outcomes[0].second == ASM_FRAME_TOO_LONG);
             ASM_CHECK(outcomes[1].first == 1 && outcomes[1].second == ASM_SUCCESS);
             ASM_CHECK(bursts.front().slot / 2250 == bursts.back().slot / 2250);
@@ -229,11 +253,59 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             ASM_CHECK(bursts.back().message->getBlockCounter() == 1 && bursts.back().message->getBlockId() + 1 == bursts.size());
             ASM_CHECK(bursts.front().linkId == (par("coded").boolValue() ? 5 : 1));
             ASM_CHECK(bursts[1].linkId == (par("coded").boolValue() ? 7 : 3));
+            // Every announced reservation must identify the corresponding later RF burst.
+            for (size_t i = 0; i < bursts.size(); ++i) {
+                const auto& burst = bursts[i];
+                ASM_CHECK(burst.message->getBlockId() == i);
+                ASM_CHECK(burst.message->getBlockCounter() == bursts.size() - i);
+                if (i > 0)
+                    ASM_CHECK(burst.linkId == (par("coded").boolValue() ? 7 : 3));
+                auto slot = burst.slot;
+                for (size_t j = 0; j < 3; ++j) {
+                    const auto& reservation = burst.message->getReservations(j);
+                    if (i + j + 1 < bursts.size()) {
+                        ASM_CHECK(reservation.increment >= 20 && reservation.slots == 3);
+                        slot += reservation.increment;
+                        ASM_CHECK(slot == bursts[i + j + 1].slot);
+                    }
+                    else
+                        ASM_CHECK(reservation.increment == 0 && reservation.slots == 0);
+                }
+            }
+            verifyPayload(*deliveries[0], 0x3c7d, payload);
+        }
+        else if (scenario == "chainQuiet") {
+            ASM_CHECK(deliveries.size() == 1 && outcomes.size() == 2 && bursts.size() >= 2 && ordinaryBursts == 1);
+            int slots = 0;
+            for (const auto& burst : bursts)
+                slots += burst.linkId == 1 || burst.linkId == 5 ? 1 : burst.linkId == 2 || burst.linkId == 6 ? 2 : 3;
+            const auto deadline = bursts.back().end + SimTime(slots);
+            ASM_CHECK(ordinaryStart >= deadline && ordinaryStart < deadline + SimTime(60) / 2250);
+            verifyPayload(*deliveries[0], 0x3c7d, payload);
+        }
+        else if (scenario == "dutyChain") {
+            if (ordinaryBursts != 48 || deliveries.size() != 1 || outcomes.size() != 50 || bursts.size() < 3)
+                throw cRuntimeError("Expected rolling duty interruption and recovery, got %d broadcasts, %zu deliveries, %zu outcomes, %zu chain bursts",
+                    ordinaryBursts, deliveries.size(), outcomes.size(), bursts.size());
+            ASM_CHECK(outcomes[48].second == ASM_INTERRUPTED && outcomes[49].second == ASM_SUCCESS);
+            int total = 0;
+            std::vector<int64_t> occupied;
+            for (const auto& [start, count] : usedSlots) {
+                total += count;
+                for (int i = 0; i < count; ++i) {
+                    const auto slot = start + i;
+                    occupied.push_back(slot);
+                    const auto first = std::lower_bound(occupied.begin(), occupied.end(), slot - 2249);
+                    ASM_CHECK(std::distance(first, occupied.end()) <= 50);
+                }
+            }
+            ASM_CHECK(total > 50 && usedSlots[47].first < usedSlots.front().first + 2250);
             verifyPayload(*deliveries[0], 0x3c7d, payload);
         }
         else if (scenario == "periodic") {
             ASM_CHECK(deliveries.size() == 2 && bursts.size() == 2 && outcomes.size() == 2);
-            ASM_CHECK(bursts.front().slot / 2250 + 1 == bursts.back().slot / 2250);
+            const auto interval = mac(0)->par("periodicIntervalSlots").intValue();
+            ASM_CHECK(bursts.back().slot - bursts.front().slot == interval);
             ASM_CHECK(bursts[0].message->getBlockCounter() == 0 && bursts[1].message->getBlockCounter() == 0);
             verifyPayload(*deliveries[0], 0x7476, {0});
             verifyPayload(*deliveries[1], 0x7476, {1});

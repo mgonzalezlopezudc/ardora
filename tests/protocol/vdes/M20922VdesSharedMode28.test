@@ -1,7 +1,7 @@
 %description:
 Verify actual satellite pair C resources, reception and terrestrial sharing.
 
-%extraargs: -r 0..4
+%extraargs: -r 0..10
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -18,7 +18,7 @@ sim-time-limit = 216s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "shared"
-*.probe.variant = ${case=0,1,2,3,4}
+*.probe.variant = ${case=0,1,2,3,4,5,6,7,8,9,10}
 *.sharing = true
 *.shoreCount = 2
 *.terrestrial = true
@@ -27,10 +27,11 @@ seed-set = 0
 *.satellite.hasSatApp = true
 *.satellite.satApp.typename = "VdeSatSocketProbe"
 *.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+*.satellite.satMac.preferSharedUplink = ${case} >= 5 && ${case} <= 8
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
 Satellite sharing passed
 
 %contains: stdout
-Run statistics: total 5, successful 5
+Run statistics: total 11, successful 11

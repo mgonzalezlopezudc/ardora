@@ -84,7 +84,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
 
     // Seed 1, variant 0. Check the control on air before relying on its
     // last constituent as the conflict target in variant 8.
-    int controlIncrement() const { return classA() ? 132 : 141; }
+    int controlIncrement() const { return classA() ? 15 : 141; }
 
     void submitPreload()
     {
@@ -200,8 +200,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
                 if (variant() == 10) {
                     AIS_CHECK(classA());
                     auto reporting = check_and_cast<AisReporting *>(getParentModule()->getSubmodule("reporting"));
-                    reporting->par("navigationStatus").setIntValue(15);
-                    reporting->par("rateOfTurn").setIntValue(58);
+                    reporting->par("rateOfTurn").setIntValue(-5);
                     const auto proposed = encodeAisFrame(reporting->makeReport(3, 0, (controlIncrement() << 4) | 2, true, false, false, false));
                     AIS_CHECK(proposed->getChunkLength() == b(229) && !fitsAisSlots(proposed->getChunkLength(), 1, false));
                     for (int offset : {0, 2250, 2251, 2252, 2253, 2254, 2255, 2256, 2257, 2258}) {

@@ -1,7 +1,7 @@
 %description:
 Exercise production Message 8 multi-slot RATDMA, deadlines, complete-span eligibility and the mobile slot allowance.
 
-%extraargs: -r 0..15
+%extraargs: -r 0..20
 
 %includes:
 #include "AisCheck.h"
@@ -79,9 +79,13 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
     bool candidateLossChecked = false;
     bool oppositeReservationSeen = false;
     int announcementIndex = 0;
+    std::vector<std::pair<int, int>> frameEdgeBlocks;
 
     int variant() const { return par("variant").intValue(); }
     bool sender() const { return par("sender").boolValue(); }
+    bool frameEdgeCase() const { return variant() >= 18; }
+    bool guardCase() const { return variant() == 10 || variant() == 16; }
+    int guardFrequency() const { return variant() == 16 ? 162025000 : 161975000; }
     bool allowanceCase() const { return variant() == 11 || variant() == 12; }
 
     Ptr<AisBinaryBroadcast> payload(const std::vector<uint8_t>& data) const
@@ -143,12 +147,18 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
             return;
         if (variant() >= 3 && variant() <= 5)
             scheduleAt(SimTime(132) + duration(std::vector<uint8_t>(40)) + SimTime::fromRaw(variant() - 4), timer);
+        else if (variant() == 16)
+            scheduleAt(SimTime(127), timer);
         else if (variant() == 10)
             scheduleAt(SimTime(131940, SIMTIME_MS), timer);
         else if (variant() == 6)
             scheduleAt(SimTime(132026600, SIMTIME_US), timer);
         else if (allowanceCase())
             scheduleAt(SimTime(125), timer);
+        else if (frameEdgeCase())
+            scheduleAt(SimTime(178), timer);
+        else if (variant() == 17)
+            scheduleAt(aisBitTime(6747 * AIS_BITS_PER_SLOT), timer);
         else if (variant() == 13 || variant() == 14)
             scheduleAt(SimTime(179), timer);
         else
@@ -157,14 +167,28 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
             scheduleAt(aisBitTime(4700 * AIS_BITS_PER_SLOT), announcement);
         else if (variant() == 15)
             scheduleAt(SimTime(132000001, SIMTIME_US), announcement);
+        else if (frameEdgeCase()) {
+            auto fill = [&](int first, int last) {
+                for (int slot = first; slot <= last; slot += 5)
+                    frameEdgeBlocks.emplace_back(slot, std::min(5, last - slot + 1));
+            };
+            fill(6676, variant() == 20 ? 6744 : 6747);
+            if (variant() == 18) {
+                fill(6749, 6749);
+                fill(6751, 6825);
+            }
+            else
+                fill(6750, 6825);
+            scheduleAt(aisBitTime(6500 * AIS_BITS_PER_SLOT), announcement);
+        }
     }
 
     void handleMessage(cMessage *message) override
     {
         if (message == announcement) {
-            const auto at = variant() == 15 ? 4950 : 4700 + 3 * announcementIndex;
-            const auto target = variant() == 15 ? 4955 : announcementIndex == 0 ? 4952 : 4957 + 5 * (announcementIndex - 1);
-            const auto span = announcementIndex == 0 ? 1 : std::min(5, 5101 - target);
+            const auto at = frameEdgeCase() ? 6500 + 3 * announcementIndex : variant() == 15 ? 4950 : 4700 + 3 * announcementIndex;
+            const auto target = frameEdgeCase() ? frameEdgeBlocks.at(announcementIndex).first : variant() == 15 ? 4955 : announcementIndex == 0 ? 4952 : 4957 + 5 * (announcementIndex - 1);
+            const auto span = frameEdgeCase() ? frameEdgeBlocks.at(announcementIndex).second : announcementIndex == 0 ? 1 : std::min(5, 5101 - target);
             auto report = makeShared<AisClassAPositionReport>();
             report->setMessageId(3);
             report->setMmsi(announcementIndex == 0 ? 250000009 : 250000010);
@@ -184,17 +208,25 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
             packet->addTag<SignalPowerReq>()->setPower(W(12.5));
             auto radio = getParentModule()->getParentModule()->getSubmodule("injector");
             sendDirect(packet, radio->gate("transmitIn"));
-            if ((variant() == 8 || variant() == 9) && target < 5097) {
+            if (frameEdgeCase()) {
+                if (++announcementIndex < int(frameEdgeBlocks.size()))
+                    scheduleAt(aisBitTime((6500 + 3 * announcementIndex) * AIS_BITS_PER_SLOT), announcement);
+            }
+            else if ((variant() == 8 || variant() == 9) && target < 5097) {
                 ++announcementIndex;
                 scheduleAt(aisBitTime((4700 + 3 * announcementIndex) * AIS_BITS_PER_SLOT), announcement);
             }
         }
         else if (message != timer)
             socket.processMessage(message);
+        else if (variant() == 16 && phase == 0)
+            submit({0xa5});
         else if (allowanceCase())
             submit(phase == 0 ? std::vector<uint8_t>{0xa5} : std::vector<uint8_t>(40));
         else if (variant() == 6)
             submit(std::vector<uint8_t>(14, 0xff));
+        else if (variant() == 17)
+            submit(std::vector<uint8_t>(70));
         else if (variant() < 3) {
             if (phase == 0)
                 submit(std::vector<uint8_t>(40));
@@ -211,7 +243,7 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
 
     void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
     {
-        if (signal == candidateSignal && requestId && ((variant() == 15 && !candidateLossChecked) || !candidateChecked)) {
+        if (signal == candidateSignal && requestId && !(variant() == 16 && phase == 0) && ((variant() == 15 && !candidateLossChecked) || !candidateChecked)) {
             const auto observation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
             AIS_CHECK(observation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
             const auto& candidates = observation->priorities;
@@ -240,13 +272,29 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
                 AIS_CHECK(candidates.count(4951) && candidates.at(4951) > 0);
                 AIS_CHECK(candidates.count(4953) && candidates.at(4953) == 0);
             }
-            else if (variant() == 10) {
+            else if (guardCase()) {
                 AIS_CHECK(oppositeReservationSeen);
                 // Two occupied slots and a one-slot switching guard on each side of B:4953.
                 AIS_CHECK(observation->span == 2 && candidates.count(4950) && candidates.count(4955));
                 for (int start = 4951; start <= 4954; ++start)
                     AIS_CHECK(!candidates.count(start));
                 AIS_CHECK(aisBitTime(4951 * AIS_BITS_PER_SLOT) + duration(pendingData) < aisBitTime(4953 * AIS_BITS_PER_SLOT));
+            }
+            else if (frameEdgeCase()) {
+                AIS_CHECK(observation->span == 2);
+                if (variant() == 18)
+                    AIS_CHECK(candidates.empty());
+                else if (variant() == 19)
+                    AIS_CHECK(candidates.size() == 1 && candidates.count(6748));
+                else {
+                    AIS_CHECK(candidates.size() == 4);
+                    for (int slot = 6745; slot <= 6748; ++slot)
+                        AIS_CHECK(candidates.count(slot));
+                }
+            }
+            else if (variant() == 17) {
+                AIS_CHECK(observation->span == 3);
+                AIS_CHECK(!candidates.count(6748) && !candidates.count(6749) && candidates.count(6750));
             }
             else if (variant() == 13 || variant() == 14 || (allowanceCase() && phase == 2))
                 AIS_CHECK(!candidates.count(6749) && candidates.count(6750));
@@ -256,7 +304,7 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
             const auto packet = check_and_cast<const Packet *>(value);
             const auto report = packet->peekAtFront<AisMessage>();
             const auto frequency = int(packet->getTag<SignalBandInd>()->getCenterFrequency().get());
-            if (variant() == 10 && report->getMessageId() == 20 && frequency == 162025000) {
+            if (guardCase() && report->getMessageId() == 20 && frequency != guardFrequency()) {
                 const auto management = dynamicPtrCast<const AisDataLinkManagement>(report);
                 const auto slot = std::llround(simTime().dbl() * 37.5);
                 for (size_t i = 2; i < management->getReservationsArraySize(); ++i) {
@@ -298,7 +346,7 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
         requestId = 0;
         EV_INFO << "Multi-slot outcome variant=" << variant() << " phase=" << phase
             << " time=" << simTime() << " result=" << int(result) << "\n";
-        if (variant() == 9) {
+        if (variant() == 9 || variant() == 18 || variant() == 19) {
             AIS_CHECK(result == AIS_NO_ACCESS);
             ++refusals;
             return;
@@ -348,8 +396,13 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
             }
             return;
         }
-        AIS_CHECK(result == AIS_SUCCESS);
+        if (result != AIS_SUCCESS)
+            throw cRuntimeError("Unexpected multi-slot result %d in variant %d phase %u, candidate evaluated %d", int(result), variant(), phase, candidateChecked);
         ++successes;
+        if (variant() == 16 && phase == 0) {
+            phase = 1;
+            scheduleAt(SimTime(131940, SIMTIME_MS), timer);
+        }
         if (variant() < 3 && ++phase <= 3)
             scheduleAt(SimTime(132 + phase * 10), timer);
     }
@@ -377,8 +430,8 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
         if (!sender())
             return;
         burstCheck.verify();
-        const auto expectedSuccesses = allowanceCase() ? 26U : variant() < 3 ? 3U : variant() == 9 ? 0U : 1U;
-        const auto expectedRefusals = allowanceCase() ? 2U : variant() < 3 || variant() == 9 ? 1U : 0U;
+        const auto expectedSuccesses = allowanceCase() ? 26U : variant() < 3 ? 3U : variant() == 16 ? 2U : (variant() == 9 || variant() == 18 || variant() == 19) ? 0U : 1U;
+        const auto expectedRefusals = allowanceCase() ? 2U : variant() < 3 || variant() == 9 || variant() == 18 || variant() == 19 ? 1U : 0U;
         AIS_CHECK(!requestId && successes == expectedSuccesses && refusals == expectedRefusals);
         AIS_CHECK(candidateChecked && sent.size() == successes);
         if (variant() == 15)
@@ -390,9 +443,18 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
         for (size_t i = 0; i < sent.size(); ++i) {
             const auto& rf = capture->bursts[i];
             const auto& tx = sent[i];
-            if (variant() == 10) {
+            if (guardCase() && !(variant() == 16 && i == 0)) {
                 const auto start = std::llround(rf.start.dbl() * 37.5);
-                AIS_CHECK(rf.frequency == 161975000 && (start <= 4950 || start >= 4955));
+                AIS_CHECK(rf.frequency == guardFrequency() && (start <= 4950 || start >= 4955));
+            }
+            if (variant() == 20) {
+                const auto slot = std::llround(rf.start.dbl() * 37.5);
+                AIS_CHECK(slot >= 6745 && slot <= 6748 && rf.end <= SimTime(180));
+            }
+            if (variant() == 17) {
+                AIS_CHECK(tx.span == 3 && rf.start >= SimTime(180));
+                const auto slot = std::llround(rf.start.dbl() * 37.5);
+                AIS_CHECK(rf.end <= aisBitTime((slot + 3) * AIS_BITS_PER_SLOT));
             }
             AIS_CHECK(rf.frequency == tx.frequency && rf.encodedBits == tx.bits && rf.data == tx.data);
             AIS_CHECK(rf.start >= tx.start && rf.start - tx.start < SimTime(10, SIMTIME_US));
@@ -485,13 +547,13 @@ cmdenv-log-finalization = true
 *.receiver.mobility.initialY = 500m
 *.vessel.reporting.navigationStatus = 5
 *.receiver.reporting.navigationStatus = 5
-*.vessel.profile = "${profile=classA,classBSo,classA,classA,classA,classA,classA,classA,classA,classBSo,classA,classA,classBSo,classA,classBSo,classA}"
-*.shoreCase = ${shore=false,false,true,false,false,false,false,false,false,false,true,false,false,false,false,false ! profile}
-*.shore.mac.shoreReservations = ${tail=false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false ! profile} ? xml("<reservations><block channel='B' slot='453' count='1' increment='0' lifetime='7'/></reservations>") : xml("<reservations/>")
+*.vessel.profile = "${profile=classA,classBSo,classA,classA,classA,classA,classA,classA,classA,classBSo,classA,classA,classBSo,classA,classBSo,classA,classA,classA,classA,classA,classA}"
+*.shoreCase = ${shore=false,false,true,false,false,false,false,false,false,false,true,false,false,false,false,false,true,false,false,false,false ! profile}
+*.shore.mac.shoreReservations = ${tail=false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false ! profile} ? xml("<reservations><block channel='B' slot='453' count='1' increment='0' lifetime='7'/></reservations>") : (${variant} == 16 ? xml("<reservations><block channel='A' slot='453' count='1' increment='0' lifetime='7'/></reservations>") : xml("<reservations/>"))
 **.app.typename = "MultiSlotProbe"
 *.vessel.app.sender = true
 *.shore.app.sender = true
-**.app.variant = ${variant=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 ! profile}
+**.app.variant = ${variant=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20 ! profile}
 
 %contains: stdout
 Multi-slot RATDMA verified

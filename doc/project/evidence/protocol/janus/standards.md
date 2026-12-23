@@ -14,6 +14,10 @@ Waveform generation and decoding are explicitly outside this profile (audit F16)
 
 Acceptance for the selected abstraction compares independent baseline bytes and CRC, modeled RF timing and observable packet delivery. Extending the scope to waveform conformance requires an independent comparison of the encoder output, interleaved bit sequence and chip frequencies on an asymmetric payload, including receiver recovery of the original bits. See the [coverage ledger](../../model/janus/coverage.md#physical-layer-exclusion-f16) for the corresponding implementation and test evidence.
 
+## Optional Generic Text Chat
+
+With `enableChatCargo`, Band A also accepts unencrypted 8-bit 011-02 cargo as specified in Annex D Table XXIX. The [profile and evidence](../../../../../audit/conformance-current/janus.md) distinguish the transmitted chip sequence and recovered bytes from the whole-packet acoustic decision. The baseline-only profile remains the default.
+
 ## Source identity
 
 Use the local file `ardora-standards/ANEP-87 EDA V2 E.pdf`, SHA-256 `dc198a479157a891abe87987180ed2969647b24ed7644f2091b7790d84111549`. All 108 pages are indexed as `anep-87-a-v2`. Page numbers in the catalog include front matter. From the project root run

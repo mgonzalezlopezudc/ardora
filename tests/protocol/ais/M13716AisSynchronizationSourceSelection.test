@@ -3,7 +3,7 @@ Verify UTC, base, base-relay and mobile-semaphore selection from radio reports,
 including ties, qualification, source loss and Class B SO exclusion. Check
 Class A semaphore reporting cadence, release and announced slot alignment.
 
-%extraargs: -r 0..16
+%extraargs: -r 0..20
 
 %includes:
 #include "AisCheck.h"
@@ -82,7 +82,9 @@ class Observer : public inet::aistest::ObservationProbe
             if (event.time <= start || event.time >= end)
                 continue;
             const auto payload = dynamicPtrCast<const AisClassAPositionReport>(event.report);
-            AIS_CHECK(payload && (payload->getCommunicationState() >> 17) == unsigned(state));
+            if (!payload || (payload->getCommunicationState() >> 17) != unsigned(state))
+                throw cRuntimeError("Expected sync state %d at %s, actual %u", state, event.time.str().c_str(),
+                    payload ? payload->getCommunicationState() >> 17 : 99);
             if (source != 0) {
                 const auto clock = std::find_if(clocks.rbegin(), clocks.rend(), [&](const auto& observation) {
                     return observation.time < event.time && observation.report->getMmsi() == source;
@@ -93,7 +95,8 @@ class Observer : public inet::aistest::ObservationProbe
             }
             checked++;
         }
-        AIS_CHECK(checked > 0);
+        if (!checked)
+            throw cRuntimeError("No report between %s and %s", start.str().c_str(), end.str().c_str());
     }
 
     void verifyCadence(simtime_t start, simtime_t end, simtime_t minimum, simtime_t maximum,
@@ -146,6 +149,21 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK((state & 0x3FFF) == unsigned(expected));
             checked++;
         }
+        // Locate the last and first reports around the source's next
+        // minute boundary. The announced slot index is deliberately 100,
+        // so the source's frame boundary does not coincide with sim time 0.
+        const auto boundary = clock.frameStart + aisBitTime((2250 - slotNumber) * 256);
+        const auto reports = select("ship", true, 1, 1);
+        const auto firstNextFrame = std::find_if(reports.begin(), reports.end(), [&](const auto& event) {
+            return event.time >= boundary;
+        });
+        AIS_CHECK(firstNextFrame != reports.begin() && firstNextFrame != reports.end());
+        const auto before = (firstNextFrame - 1)->time;
+        const auto after = firstNextFrame->time;
+        const auto lastSlot = std::llround((before - boundary).dbl() * 37.5);
+        const auto firstSlot = std::llround((after - boundary).dbl() * 37.5);
+        AIS_CHECK(lastSlot < 0 && lastSlot >= -450 && firstSlot >= 0 && firstSlot < 450);
+        AIS_CHECK(std::abs((after - before).dbl() * 37.5 - (firstSlot - lastSlot)) < 0.0001);
         AIS_CHECK(checked >= 2);
     }
 
@@ -165,6 +183,33 @@ class Observer : public inet::aistest::ObservationProbe
                 stimuli.push_back({3455, 10, 1234501, 2, 20});
             if (variant == 0)
                 stimuli.push_back({3750, 16, 1234502, 0, 1, 1});
+        }
+        else if (variant == 20) {
+            // Reverse the identities in the tied base-station case. The
+            // lower identity now qualifies later and has a different phase.
+            stimuli = {{2625, 2, 1234501, 2, 20},
+                       {2663, 10, 1234500, 2, 20},
+                       {3375, 2, 1234501, 2, 20},
+                       {3455, 10, 1234500, 2, 20}};
+        }
+        else if (variant == 17) {
+            stimuli = {{2625, 2, 244001002, 3, 20, 0, CLASS_A},
+                       {2663, 10, 244001003, 3, 20, 0, CLASS_A},
+                       {3375, 2, 244001002, 3, 20, 0, CLASS_A},
+                       {3455, 10, 244001003, 3, 20, 0, CLASS_A}};
+        }
+        else if (variant >= 18) {
+            stimuli = {{2625, 2, 1234500, 2, 20},
+                       {2663, 10, 1234501, 2, 30},
+                       {3375, 2, 1234500, 2, 20},
+                       {3455, 10, 1234501, 2, 30},
+                       {4125, 16, 1234502, 0, 1, 1},
+                       {4500, 2, 1234500, 2, 20},
+                       {4538, 10, 1234501, 2, 30},
+                       {4875, 2, 1234500, 2, 20},
+                       {4913, 10, 1234501, 2, 30},
+                       {5438, 2, 1234500, 2, 20},
+                       {5475, 10, 1234501, 2, 30}};
         }
         else if (variant == 9) {
             stimuli = {{2625, 2, 244001003, 3, 20, 0, CLASS_A},
@@ -210,6 +255,17 @@ class Observer : public inet::aistest::ObservationProbe
         if (variant < 4)
             verifyState(SimTime(101), SimTime(109), variant == 0 ? 1 : 2,
                         variant == 0 ? 1234502 : variant == 1 ? 1234501 : 1234500);
+        else if (variant == 20)
+            verifyState(SimTime(101), SimTime(109), 2, 1234500);
+        else if (variant == 17)
+            verifyState(SimTime(101), SimTime(109), 3, 244001002);
+        else if (variant == 18) {
+            verifyState(SimTime(93), SimTime(109), 2, 1234501);
+            verifyState(SimTime(111), SimTime(148), 1, 1234502);
+            verifyState(SimTime(151), SimTime(168), 2, 1234501);
+        }
+        else if (variant == 19)
+            verifyState(SimTime(101), SimTime(158), 0);
         else if (variant == 9) {
             const auto clocks = select("ship", false, 1, 18);
             AIS_CHECK(clocks.size() == stimuli.size());
@@ -331,9 +387,9 @@ cmdenv-event-banners = false
 *.peer.mobility.initialY = 0m
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
-sim-time-limit = (${case} >= 10 && ${case} <= 13) || ${case} == 16 ? 345s : ${case} == 9 || ${case} == 14 ? 161s : 111s
-*.observer.variant = ${case=0..16}
-*.ship.mac.directUtc = false
+sim-time-limit = (${case} >= 10 && ${case} <= 13) || ${case} == 16 ? 345s : ${case} == 9 || ${case} == 14 ? 161s : ${case} >= 18 ? 171s : 111s
+*.observer.variant = ${case=0..20}
+*.ship.mac.directUtc = ${case} == 19
 *.ship.mac.initialPhase = 6ms
 *.ship.mobility.typename = "LinearMobility"
 *.ship.mobility.initialMovementHeading = 0deg

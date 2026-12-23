@@ -3,6 +3,7 @@ Send BPv7 wire fixtures through UDP. Check parser rejection, peer and size admis
 Cases 21–24 exercise retain, discard, delete and both flags on a private extension.
 Cases 25–26 check primary immutability and block numbers during forwarding
 with and without an unassigned processing flag.
+Cases 27–48 isolate malformed blocks and compare independent positive controls.
 
 %file: BundleFormatProbe.cc
 #include "ardora/applications/dtn/BundleEncoding.h"
@@ -27,8 +28,104 @@ std::vector<uint8_t> fromHex(std::string_view hex)
     return bytes;
 }
 
+struct WireCase {
+    const char *input;
+    const char *output;
+    const char *secondOutput = nullptr;
+};
+
+// Independently constructed CBOR and CRC-32C vectors. Each negative case
+// changes only the relevant property of one valid reference structure.
+const WireCase isolatedCases[] = {
+        // 27: Duplicate primary.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee5428907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860101000241aa446c831d64ff",
+         nullptr},
+        // 28: Payload before an extension.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860101000241aa446c831d648618c009000241ab4412a5b3e8ff",
+         nullptr},
+        // 29: Duplicate payload.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860101000241aa446c831d64860101000241aa446c831d64ff",
+         nullptr},
+        // 30: Valid nonconsecutive block numbers.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee5428618c009000241ab4412a5b3e88618c103000241cd44b2c7f44e860101000241aa446c831d64ff",
+         "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee5428618c009000241ab4412a5b3e88618c103000241cd44b2c7f44e860101000241aa446c831d64ff"},
+        // 31: Duplicate number across different types.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee5428618c009000241ab4412a5b3e88618c109000241cd44675d9efb860101000241aa446c831d64ff",
+         nullptr},
+        // 32: Primary without CRC and without BIB.
+        {"9f8807040082016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d0860101000241aa446c831d64ff",
+         nullptr},
+        // 33: Corrupt primary CRC.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee543860101000241aa446c831d64ff",
+         nullptr},
+        // 34: Zero creation without Age.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008200001907d044827c09e1860101000241aa446c831d64ff",
+         nullptr},
+        // 35: Zero creation with duplicate Age blocks.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008200001907d044827c09e186070200024100446bf355688607030002410044a0a52ecd860101000241aa446c831d64ff",
+         nullptr},
+        // 36: Zero creation with exactly one Age block.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008200001907d044827c09e186070200024100446bf35568860101000241aa446c831d64ff",
+         "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008200001907d044827c09e18607020002431901f344e9d5a551860101000241aa446c831d64ff"},
+        // 37: Bad CRC on block marked discard.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee5428618c002100241ab4479623126860101000241aa446c831d64ff",
+         nullptr},
+        // 38: CRC-less canonical payload (plain wire profile excludes it).
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542850101000041aaff",
+         nullptr},
+        // 39: CRC-less canonical payload with indefinite byte string.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542850101005f41aaffff",
+         nullptr},
+        // 40: Unknown primary flag alone.
+        {"9f89071a002000040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044cd6d19cb860101000241aa446c831d64ff",
+         "9f89071a002000040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044cd6d19cb860101000241aa446c831d64ff"},
+        // 41: Unknown extension flag alone.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee5428618c00918800241ab44f05e4c18860101000241aa446c831d64ff",
+         "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee5428618c00918800241ab44f05e4c18860101000241aa446c831d64ff"},
+        // 42: Hop limit 0.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a0210024382000044e6e145ef860101000241aa446c831d64ff",
+         nullptr},
+        // 43: Hop limit 1.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a02100243820100448ee26927860101000241aa446c831d64ff",
+         "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a021002438201014461d2023e860101000241aa446c831d64ff"},
+        // 44: Hop limit 255.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a021002448218ff0044447a2110860101000241aa446c831d64ff",
+         "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a021002448218ff0144ab4a4a09860101000241aa446c831d64ff"},
+        // 45: Hop limit 256.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a021002458219010000441ce43a96860101000241aa446c831d64ff",
+         nullptr},
+        // 46: Duplicate Hop Count with distinct block numbers.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a02100243820100448ee26927860a0310024382010044bf93bd17860101000241aa446c831d64ff",
+         nullptr},
+        // 47: CRC-bearing payload with indefinite byte string.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee54286010100025f41aaff443bbf0752ff",
+         nullptr},
+        // 48: Valid discard block control.
+        {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee5428618c002100241ab4479623127860101000241aa446c831d64ff",
+         "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860101000241aa446c831d64ff"},
+    // 49: Insert Previous Node at relay one, strip it at relay two.
+    {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860605000245820282170044a5b33c5b860a021002438202004436e71c7f860101000241aa446c831d64ff",
+     "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee54286060500024b8201682f2f72656c61792f447ce846c1860a0210024382020144d9d77766860101000241aa446c831d64ff",
+     "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a0210024382020244ed6bbcbc860101000241aa446c831d64ff"},
+    // 50: Strip Previous Node at relay one and insert relay two's identity.
+    {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860605000245820282170044a5b33c5b860a021002438202004436e71c7f860101000241aa446c831d64ff",
+     "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a0210024382020144d9d77766860101000241aa446c831d64ff",
+     "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee54286060300024c8201692f2f72656c6179322f441180453f860a0210024382020244ed6bbcbc860101000241aa446c831d64ff"},
+    // 51: Relay two receives count equal to the limit and must not forward.
+    {"9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a02100243820100448ee26927860101000241aa446c831d64ff",
+     "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542860a021002438201014461d2023e860101000241aa446c831d64ff",
+     nullptr},
+};
+
 std::vector<uint8_t> expectedWire(int scenario, bool afterForwarding = false, int attempt = 0)
 {
+    if (scenario >= 27) {
+        const auto& vector = isolatedCases[scenario - 27];
+        const auto bytes = afterForwarding ? vector.output : vector.input;
+        if (!bytes)
+            throw cRuntimeError("Unexpected forwarding of malformed vector %d", scenario);
+        return fromHex(bytes);
+    }
     if (scenario >= 14) {
         const auto plainPrimary = "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542";
         const auto agePrimary = "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008200001907d044827c09e1";
@@ -190,7 +287,7 @@ class BundleFormatProbe : public cSimpleModule, public cListener
         role = par("role");
         auto cla = getParentModule()->getSubmodule("cla");
         cla->subscribe("bundleSubmitted", this);
-        if (role == 1)
+        if (role == 1 || role == 3)
             cla->subscribe("bundleReceived", this);
         if (role == 2) {
             action = new cMessage("register");
@@ -218,7 +315,7 @@ class BundleFormatProbe : public cSimpleModule, public cListener
                                       std::string(delivery->getSource()) != "ipn:43.0"))
                     throw cRuntimeError("Expected normalized IPN bundle endpoints at the sink");
                 const auto length = scenario == 3 ? 6 : 1;
-                const auto created = scenario == 5 || scenario == 9 || scenario == 14 ? 0 : 1000;
+                const auto created = scenario == 5 || scenario == 9 || scenario == 14 || scenario == 36 ? 0 : 1000;
                 if (role != 2 || delivery->getCreationMs() != created || delivery->getSequence() != (scenario == 3 ? 1 : 0) ||
                     delivery->getAduArraySize() != static_cast<size_t>(length))
                     throw cRuntimeError("Unexpected delivery identity or length in scenario %d", scenario);
@@ -237,6 +334,13 @@ class BundleFormatProbe : public cSimpleModule, public cListener
         if (id == cComponent::registerSignal("bundleSubmitted")) {
             const auto time = (scenario == 5 || scenario == 6 || scenario == 15) && submissions == 1 ?
                 SimTime(800, SIMTIME_MS) : SimTime(700, SIMTIME_MS);
+            if (role == 3) {
+                const auto expected = isolatedCases[scenario - 27].secondOutput;
+                if (simTime() != SimTime(800, SIMTIME_MS) || arrivals != 1 || !expected || bytes != fromHex(expected))
+                    throw cRuntimeError("Unexpected second relay forwarding bytes or time in case %d", scenario);
+                ++submissions;
+                return;
+            }
             if (role != 1 || simTime() != time)
                 throw cRuntimeError("Unexpected submission time");
             if (scenario == 5 && (arrivals != 1 || simTime().inUnit(SIMTIME_MS) - ingress.inUnit(SIMTIME_MS) != 499 + 100 * submissions))
@@ -246,6 +350,11 @@ class BundleFormatProbe : public cSimpleModule, public cListener
             ++submissions;
         }
         else {
+            if (role == 3) {
+                if (++arrivals != 1 || bytes != expectedWire(scenario, true) || simTime() <= SimTime(700, SIMTIME_MS) || simTime() >= SimTime(800, SIMTIME_MS))
+                    throw cRuntimeError("Unexpected second relay ingress bytes or time");
+                return;
+            }
             if (scenario == 5) {
                 ++arrivals;
                 ingress = simTime();
@@ -253,7 +362,7 @@ class BundleFormatProbe : public cSimpleModule, public cListener
             if (scenario >= 21) {
                 ++arrivals;
                 if (bytes != expectedWire(scenario) || arrivals != 1)
-                    throw cRuntimeError("Expected the intact private extension input at the relay");
+                    throw cRuntimeError("Expected the intact wire input at the relay");
             }
             if (role != 1 || simTime() >= SimTime(300, SIMTIME_MS))
                 throw cRuntimeError("Unexpected arrival time or receiver in scenario %d", scenario);
@@ -265,11 +374,14 @@ class BundleFormatProbe : public cSimpleModule, public cListener
     void finish() override
     {
         if (role == 1 && scenario >= 21 && arrivals != 1)
-            throw cRuntimeError("Private extension did not reach relay");
-        const bool forwarded = scenario == 21 || scenario == 22 || scenario >= 25 ||
+            throw cRuntimeError("Wire input did not reach relay");
+        const bool forwarded = scenario >= 27 ? isolatedCases[scenario - 27].output != nullptr : scenario == 21 || scenario == 22 || scenario >= 25 ||
             (scenario < 17 && scenario != 7 && scenario != 8 && scenario != 10 && scenario != 12 && scenario != 13);
-        const int expectedSubmissions = role == 1 && forwarded ? (scenario == 5 || scenario == 6 || scenario == 15 ? 2 : 1) : 0;
-        if (submissions != expectedSubmissions || deliveries != (role == 2 && forwarded ? 1 : 0))
+        const bool secondForwarded = scenario >= 49 && isolatedCases[scenario - 27].secondOutput;
+        if (role == 3 && arrivals != 1)
+            throw cRuntimeError("No observed ingress at relay two");
+        const int expectedSubmissions = role == 3 ? int(secondForwarded) : role == 1 && forwarded ? (scenario == 5 || scenario == 6 || scenario == 15 ? 2 : 1) : 0;
+        if (submissions != expectedSubmissions || deliveries != (role == 2 && (scenario >= 49 ? secondForwarded : forwarded) ? 1 : 0))
             throw cRuntimeError("Scenario %d role %d expected %d submissions, observed %d and %d deliveries",
                     scenario, role, expectedSubmissions, submissions, deliveries);
         if (role == 1 && scenario >= 6) {
@@ -277,6 +389,11 @@ class BundleFormatProbe : public cSimpleModule, public cListener
             const bool retained = !agent->getForwardingRecords().empty();
             if (retained != (forwarded || scenario == 10 || scenario == 20))
                 throw cRuntimeError("Unexpected relay retention after wire admission or MTU check");
+        }
+        if (role == 3) {
+            const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+            if (!agent->getForwardingRecords().empty() != secondForwarded)
+                throw cRuntimeError("Second relay retained a deleted subject or lost a forwarded one");
         }
         if (role == 2)
             EV << "Wire checks passed for scenario " << scenario << "\n";
@@ -361,6 +478,8 @@ module BundleFormatApp like IApp
 
 network BundleFormatFixture
 {
+    parameters:
+        bool twoRelays = default(false);
     types:
         channel Wire extends ned.DatarateChannel
         {
@@ -371,10 +490,13 @@ network BundleFormatFixture
         configurator: Ipv4NetworkConfigurator;
         sensor: StandardHost;
         relay: StandardHost;
+        relay2: StandardHost if twoRelays;
         receiver: StandardHost;
     connections:
         sensor.pppg++ <--> Wire <--> relay.pppg++;
-        relay.pppg++ <--> Wire <--> receiver.pppg++;
+        relay.pppg++ <--> Wire <--> receiver.pppg++ if !twoRelays;
+        relay.pppg++ <--> Wire <--> relay2.pppg++ if twoRelays;
+        relay2.pppg++ <--> Wire <--> receiver.pppg++ if twoRelays;
 }
 
 %inifile: omnetpp.ini
@@ -389,7 +511,9 @@ cmdenv-express-mode = false
 *.sensor.app[0].typename = "BundleFormatSender"
 *.relay.app[0].typename = "BundleFormatApp"
 *.receiver.app[0].typename = "BundleFormatApp"
-*.sensor.app[0].scenario = ${case=0..26}
+*.relay2.app[0].typename = "BundleFormatApp"
+*.twoRelays = ${case} >= 49
+*.sensor.app[0].scenario = ${case=0..51}
 *.relay.app[0].scenario = ${case}
 *.receiver.app[0].scenario = ${case}
 *.relay.app[0].role = 1
@@ -400,21 +524,32 @@ cmdenv-express-mode = false
 *.receiver.app[0].serviceEid = ${case} == 4 ? "ipn:977000.100.1" : "dtn://sink/app"
 *.relay.app[0].localPort = 9020
 *.receiver.app[0].localPort = 9030
-*.relay.app[0].peers = ${case} >= 14 ? "sensor 9010 160 receiver 9030 160" : (${case} >= 5 ? "sensor 9010 120 receiver 9030 120" : "sensor 9010 93 receiver 9030 93")
-*.receiver.app[0].peers = ${case} >= 14 ? "relay%ppp1 9020 160" : (${case} >= 5 ? "relay%ppp1 9020 120" : "relay%ppp1 9020 93")
+*.relay.app[0].peers = ${case} >= 49 ? "sensor 9010 160 relay2 9040 160" : ${case} >= 14 ? "sensor 9010 160 receiver 9030 160" : (${case} >= 5 ? "sensor 9010 120 receiver 9030 120" : "sensor 9010 93 receiver 9030 93")
+*.receiver.app[0].peers = ${case} >= 49 ? "relay2%ppp1 9040 160" : ${case} >= 14 ? "relay%ppp1 9020 160" : (${case} >= 5 ? "relay%ppp1 9020 120" : "relay%ppp1 9020 93")
 *.relay.app[0].routes = ${case} == 4 ? "ipn:977000.100.1 1" : "dtn://sink/app 1"
 *.receiver.app[0].routes = ""
 *.relay.app[0].contacts = ${case} == 5 || ${case} == 6 || ${case} == 15 ? "1 0.7 0.75 1 0.8 0.9" : "1 0.7 0.9"
 *.relay.app[0].cla.pacingSeconds = "0.1"
 *.receiver.app[0].contacts = ""
 *.relay.app[0].maxBundleBytes = ${case} == 3 ? 64B : (${case} == 10 || ${case} == 20 ? 74B : 65507B)
-*.relay.app[0].agent.forwardHopCount = (${case} >= 6 && ${case} <= 10 && ${case} != 8) || ${case} == 14
-*.relay.app[0].agent.attachPreviousNode = ${case} == 14 || ${case} == 15 || ${case} == 20 || ${case} >= 25
+*.relay.app[0].agent.forwardHopCount = (${case} >= 6 && ${case} <= 10 && ${case} != 8) || ${case} == 14 || (${case} >= 42 && ${case} <= 46) || ${case} >= 49
+*.relay.app[0].agent.attachPreviousNode = ${case} == 14 || ${case} == 15 || ${case} == 20 || (${case} >= 25 && ${case} <= 26) || ${case} == 49
+*.relay2.app[0].scenario = ${case}
+*.relay2.app[0].role = 3
+*.relay2.app[0].sourceEid = "dtn://relay2/"
+*.relay2.app[0].serviceEid = "dtn://relay2/app"
+*.relay2.app[0].localPort = 9040
+*.relay2.app[0].peers = "relay%ppp1 9020 160 receiver 9030 160"
+*.relay2.app[0].routes = "dtn://sink/app 1"
+*.relay2.app[0].contacts = "1 0.8 0.9"
+*.relay2.app[0].cla.pacingSeconds = "0.1"
+*.relay2.app[0].agent.forwardHopCount = true
+*.relay2.app[0].agent.attachPreviousNode = ${case} == 50
 **.ppp[*].ppp.mtu = ${case} >= 14 ? 160B : (${case} == 0 || ${case} >= 5 ? 120B : 93B)
 
-%extraargs: -r 0..26
+%extraargs: -r 0..51
 %contains: stdout
-Run statistics: total 27, successful 27
+Run statistics: total 52, successful 52
 
 %contains-regex: stdout
 Wire checks passed for scenario 0

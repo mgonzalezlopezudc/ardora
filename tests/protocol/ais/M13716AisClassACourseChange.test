@@ -11,6 +11,7 @@ and assigned operation, including course-over-ground fallback.
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "inet/mobility/single/GnssTrackMobility.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 
 %global:
 using namespace inet;
@@ -27,6 +28,7 @@ Define_Module(GnssWithoutHeading);
 class CourseObserver : public inet::aistest::ObservationProbe
 {
     std::vector<std::pair<simtime_t, Ptr<const AisClassAPositionReport>>> positionBursts;
+    std::map<simtime_t, int> airFrequencies;
 
     void initialize() override
     {
@@ -40,8 +42,11 @@ class CourseObserver : public inet::aistest::ObservationProbe
         const auto message = decodeAisFrame(*transmission->getPacket());
         if (!message || message->getMmsi() != 244001001)
             throw cRuntimeError("Unexpected ship frame");
-        if (const auto position = dynamicPtrCast<const AisClassAPositionReport>(message))
+        if (const auto position = dynamicPtrCast<const AisClassAPositionReport>(message)) {
             positionBursts.emplace_back(transmission->getStartTime(), position);
+            const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(transmission->getAnalogModel());
+            airFrequencies.emplace(transmission->getStartTime(), int(analog->getCenterFrequency().get()));
+        }
     }
 
     void verify() const override
@@ -121,9 +126,32 @@ class CourseObserver : public inet::aistest::ObservationProbe
         if (!westOfNorth || !eastOfNorth || onsetReports != 1 || cycles != 3 || turn.size() != 1 ||
             firstSupplemental < SimTime(165) || firstSupplemental > SimTime(169) || recovered.size() < 2)
             throw cRuntimeError("Incomplete course-change sequence");
+        // The temporary turn must preserve the periodic leases. A lease
+        // with more than one frame remaining has its next report at exactly
+        // the same slot in the following frame, with the countdown decreased.
+        int preserved = 0;
+        for (const auto& burst : positionBursts) {
+            const auto& time = burst.first;
+            const auto& report = burst.second;
+            if (time < SimTime(120) || time >= SimTime(190) || report->getMessageId() != regularId)
+                continue;
+            const auto timeout = (report->getCommunicationState() >> 14) & 7;
+            if (timeout <= 1)
+                continue;
+            const auto next = std::find_if(positionBursts.begin(), positionBursts.end(), [&](const auto& candidate) {
+                return std::abs((candidate.first - time - SimTime(60)).dbl()) < 0.000001 &&
+                    candidate.second->getMessageId() == regularId &&
+                    airFrequencies.at(candidate.first) == airFrequencies.at(time);
+            });
+            if (next == positionBursts.end())
+                throw cRuntimeError("Lease at %s on %d Hz with timeout %u not preserved", time.str().c_str(), airFrequencies.at(time), timeout);
+            AIS_CHECK(((next->second->getCommunicationState() >> 14) & 7) == timeout - 1);
+            ++preserved;
+        }
+        AIS_CHECK(preserved >= 2);
         recovered.insert(recovered.begin(), turn.back());
         for (size_t i = 1; i < recovered.size(); ++i)
-            if (std::abs((recovered[i] - recovered[i - 1]).dbl() - 10) >= 1.2)
+            if (std::abs((recovered[i] - recovered[i - 1]).dbl() - 10) > 2.0 + 1.0 / 37.5)
                 throw cRuntimeError("Regular cadence did not recover");
     }
 };

@@ -26,8 +26,10 @@ class Observer : public inet::aistest::ObservationProbe
             const auto spacing = (reports[i].time - reports[i - 1].time).dbl();
             if (reports[i].time < mobiles.front().time)
                 ordinaryBefore += std::abs(spacing - 10) < 0.001;
-            if (reports[i - 1].time > release - SimTime(30) && reports[i].time < release)
-                fastBeforeRelease += std::abs(spacing - 10.0 / 3) < 0.001;
+            if (reports[i - 1].time > mobiles.front().time + SimTime(10) && reports[i].time < release) {
+                AIS_CHECK(std::abs(spacing - 10.0 / 3) < 0.001);
+                ++fastBeforeRelease;
+            }
             if (reports[i - 1].time > release + SimTime(10)) {
                 if (std::abs(spacing - 10) >= 0.001)
                     throw cRuntimeError("Expected 10 s cadence at %s after hold ending %s, got %.6g s",
@@ -35,7 +37,7 @@ class Observer : public inet::aistest::ObservationProbe
                 ++ordinaryAfter;
             }
         }
-        AIS_CHECK(ordinaryBefore >= 3 && fastBeforeRelease >= 3 && ordinaryAfter >= 2);
+        AIS_CHECK(ordinaryBefore >= 3 && fastBeforeRelease >= 45 && ordinaryAfter >= 2);
     }
 };
 

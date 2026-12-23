@@ -1,0 +1,168 @@
+%description:
+Deliver two independently framed commands per station with identical payloads.
+The first contains a single incorrect FCS bit, with stuffing recomputed.
+Verify that neither an assignment nor an interrogation changes behavior until the valid frame arrives.
+
+%extraargs: -r 0..1
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/common/ProtocolTag_m.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::units::values;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    cMessage *timer = nullptr;
+    int sent = 0;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        timer = new cMessage("Send CRC test command");
+        scheduleAt(SimTime(130), timer);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        AIS_CHECK(message == timer && sent < 2);
+        // Annex 7 Message 16, 40004b59103a2ca3a4168010, FCS 0x686c.
+        // Annex 7 Message 15, 3c004b59103a2ca3a58000, FCS 0xd220.
+        // LSB-first HDLC octets, X.25 FCS and NRZI. Bit zero of the
+        // reflected FCS is complemented in each invalid literal.
+        const char *vectors[2][2] = {
+            {
+                "11001100110011001100110011111110101010010101010111001001101110010101101011000010100011011101001101101100111001010101010010100101100011101011000100000001",
+                "11001100110011001100110011111110101010010101010111001001101110010101101011000010100011011101001101101100111001010101010010100101011100010100111011111110"
+            },
+            {
+                "110011001100110011001100111111101000001010101010001101100100011010100101001111010111001000101100011011001010101101010101101011010010011100000001",
+                "110011001100110011001100111111101000001010101010001101100100011010100101001111010111001000101100011011001010101101010101010100101101100011111110"
+            }
+        };
+        std::vector<bool> bits;
+        for (auto bit = vectors[par("carrierSense").boolValue()][sent]; *bit; ++bit)
+            bits.push_back(*bit == '1');
+        auto packet = new Packet("Scripted command", makeShared<BitsChunk>(bits));
+        AIS_CHECK(bool(decodeAisFrame(*packet)) == (sent == 1));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(161975000));
+        band->setBandwidth(Hz(25000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        sendDirect(packet, getParentModule()->getSubmodule("emitter")->gate("transmitIn"));
+        if (++sent == 1)
+            scheduleAt(SimTime(180), timer);
+    }
+
+    void verify() const override
+    {
+        const bool cs = par("carrierSense").boolValue();
+        const int commandId = cs ? 15 : 16;
+        const auto commands = select("ship", false, commandId, commandId);
+        AIS_CHECK(sent == 2 && commands.size() == 1);
+        AIS_CHECK(commands.front().frameStart >= SimTime(180) && commands.front().frameStart < SimTime(181));
+        AIS_CHECK(commands.front().report->getMmsi() == 1234500 && commands.front().frequency == 161975000);
+        if (cs) {
+            const auto command = dynamicPtrCast<const AisInterrogation>(commands.front().report);
+            AIS_CHECK(command && command->getDestination1() == 244001001 && command->getRequestedMessage1() == 24);
+            const auto reports = select("ship", true, 24, 24);
+            AIS_CHECK(reports.size() == 2);
+            AIS_CHECK(std::count_if(reports.begin(), reports.end(), [](const auto& event) {
+                return bool(dynamicPtrCast<const AisStaticDataReportA>(event.report));
+            }) == 1);
+            AIS_CHECK(std::count_if(reports.begin(), reports.end(), [](const auto& event) {
+                return bool(dynamicPtrCast<const AisStaticDataReportB>(event.report));
+            }) == 1);
+            for (const auto& event : reports)
+                AIS_CHECK(event.time >= commands.front().time && event.time < commands.front().time + SimTime(30) &&
+                    event.frequency == commands.front().frequency);
+        }
+        else {
+            const auto command = dynamicPtrCast<const AisAssignment>(commands.front().report);
+            AIS_CHECK(command && command->getAssignmentsArraySize() == 1 && command->getAssignments(0).destination == 244001001);
+            const auto reports = select("ship", true, 2, 2);
+            AIS_CHECK(reports.size() >= 3);
+            for (const auto& event : reports)
+                AIS_CHECK(event.time >= commands.front().time);
+            // The station continued autonomous reporting between the two frames.
+            const auto autonomous = select("ship", true, 1, 1);
+            AIS_CHECK(std::count_if(autonomous.begin(), autonomous.end(), [&](const auto& event) {
+                return event.time > SimTime(130) && event.time < commands.front().time;
+            }) >= 3);
+        }
+    }
+
+  public:
+    ~Observer() override { cancelAndDelete(timer); }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "CRC command probe compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
+import inet.queueing.sink.PassivePacketSink;
+
+simple Observer
+{
+    parameters:
+        bool carrierSense;
+}
+
+network CrcCommandNetwork
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; }
+        emitterMobility: StationaryMobility;
+        emitter: AisRadioPort {
+            mobilityModule = "^.^.^.emitterMobility";
+            radioMediumModule = "^.^.radioMedium";
+        }
+        sink[2]: PassivePacketSink;
+        observer: Observer;
+    connections allowunconnected:
+        for i=0..1 {
+            emitter.receiveOut[i] --> sink[i].in;
+        }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = CrcCommandNetwork
+sim-time-limit = 230s
+seed-set = 0
+cmdenv-event-banners = false
+*.ship.profile = "${profile=classA,classBCs}"
+*.observer.carrierSense = ${cs=false,true ! profile}
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialY = 500m
+**.mobility.initialZ = 0m
+*.emitterMobility.initFromDisplayString = false
+*.emitterMobility.subjectModule = ""
+*.emitterMobility.initialX = 0m
+*.emitterMobility.initialY = 0m
+*.emitterMobility.initialZ = 0m
+
+%contains: stdout
+AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

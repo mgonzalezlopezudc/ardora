@@ -1,9 +1,14 @@
 %description:
 Keep the original quiet deadline when a second Message 23 arrives during silence.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
 using namespace inet;
@@ -11,6 +16,29 @@ using namespace inet::ais;
 
 class Observer : public inet::aistest::ObservationProbe
 {
+    std::vector<Observation> rfStarts;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        getParentModule()->getSubmodule("ship")->getSubmodule("radio")
+            ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != registerSignal("transmissionStarted")) {
+            ObservationProbe::receiveSignal(source, signal, value, details);
+            return;
+        }
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto report = decodeAisFrame(*tx->getPacket());
+        const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        AIS_CHECK(report && report->getMmsi() == 244001001);
+        rfStarts.push_back({"ship", true, tx->getStartTime(), tx->getStartTime(),
+            int(analog->getCenterFrequency().get()), report, analog->getBandwidth().get(), tx->getEndTime()});
+    }
+
     virtual void verify() const override
     {
         const auto commands = select("ship", false, 23, 23);
@@ -19,12 +47,39 @@ class Observer : public inet::aistest::ObservationProbe
         const auto quietEnd = commands.front().time + SimTime(120);
         const auto extendedEnd = commands.back().time + SimTime(240);
         AIS_CHECK(commands.back().time < quietEnd);
+        for (const auto& event : rfStarts)
+            if (event.time > commands.front().time && event.time < quietEnd)
+                AIS_CHECK(event.report->getMessageId() != 18);
         AIS_CHECK(std::none_of(reports.begin(), reports.end(), [&](const auto& event) {
             return commands.front().time < event.time && event.time < quietEnd;
         }));
         AIS_CHECK(std::any_of(reports.begin(), reports.end(), [&](const auto& event) {
             return quietEnd <= event.time && event.time < extendedEnd;
         }));
+        if (par("late").boolValue()) {
+            const auto polls = select("ship", false, 15, 15);
+            AIS_CHECK(polls.size() == 1 && polls.front().time > commands.front().time &&
+                      polls.front().time < quietEnd);
+            const auto request = dynamicPtrCast<const AisInterrogation>(polls.front().report);
+            AIS_CHECK(request && request->getDestination1() == 244001001 &&
+                      request->getRequestedMessage1() == 24 && request->getOffset1() == 40);
+            const auto staticReports = select("ship", true, 24, 24);
+            std::vector<Observation> duringQuiet;
+            for (const auto& event : rfStarts)
+                if (event.report->getMessageId() == 24 && event.time > commands.front().time && event.time < quietEnd)
+                    duringQuiet.push_back(event);
+            AIS_CHECK(duringQuiet.size() == 2);
+            AIS_CHECK(dynamicPtrCast<const AisStaticDataReportA>(duringQuiet[0].report));
+            AIS_CHECK(dynamicPtrCast<const AisStaticDataReportB>(duringQuiet[1].report));
+            for (size_t i = 0; i < duringQuiet.size(); ++i) {
+                const auto& event = duringQuiet[i];
+                AIS_CHECK(event.frequency == polls.front().frequency);
+                AIS_CHECK(std::llround((event.frameStart - polls.front().frameStart).dbl() * 37.5) == 40 + i);
+            }
+            AIS_CHECK(std::count_if(staticReports.begin(), staticReports.end(), [&](const auto& event) {
+                return event.time >= quietEnd;
+            }) >= 2);
+        }
     }
 };
 
@@ -42,6 +97,8 @@ import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 simple Observer
 {
+    parameters:
+        bool late;
 }
 
 network AisTestNet
@@ -62,7 +119,8 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-sim-time-limit = 390s
+sim-time-limit = ${late=false,true} ? 810s : 390s
+*.observer.late = ${late}
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
@@ -75,7 +133,7 @@ cmdenv-event-banners = false
 *.ship.mobility.initialMovementHeading = 0deg
 *.ship.mobility.speed = 8mps
 
-*.shore.mac.shoreCommands = xml("<commands><command time='86s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001c80'/><command time='116s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001d00'/></commands>")
+*.shore.mac.shoreCommands = ${late} ? xml("<commands><command time='320s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001c80'/><command time='350s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001d00'/><command time='380s' channel='B' payload='3c004b59103a2ca3a58028'/></commands>") : xml("<commands><command time='86s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001c80'/><command time='116s' channel='A' payload='5c004b591002aa8f3fc05371e709400000001d00'/></commands>")
 
 %contains: stdout
 AIS protocol observations passed

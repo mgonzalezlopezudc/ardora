@@ -3,6 +3,7 @@ Check a local BPv7 lifetime override, exact expiry, and deletion reporting witho
 
 %file: TrafficParedProbe.cc
 #include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -26,6 +27,18 @@ static std::vector<uint8_t> offeredBundle(int scenario)
         primary.reportTo = "dtn://sensor/";
         primary.requestDeletionReport = true;
         primary.reportStatusTime = true;
+    }
+    if (scenario >= 9) {
+        // Independent CRC-32C vectors with zero creation and explicit Age.
+        // At DTN time 1201 ms, 1899 ms leaves 102 ms and 1901 ms leaves 100 ms.
+        const std::string hex = std::string("9f89071a000400440282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201692f2f73656e736f722f8200001907d044b605e03c") +
+            (scenario == 11 ? "86070200024319076d4449483153" : scenario == 12 ? "8607020002431907d0442d7be447" :
+             scenario == 13 ? "8607020002431907d144c24b8f5e" : "86070200024319076b442031a6e7") +
+            "860101000241aa446c831d64ff";
+        std::vector<uint8_t> wire;
+        for (size_t i = 0; i < hex.size(); i += 2)
+            wire.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
+        return wire;
     }
     return BundleEncoding::encode(primary, payload);
 }
@@ -82,12 +95,13 @@ class TrafficParedProbe : public cSimpleModule, public cListener
     int reports = 0;
     int reportSubmissions = 0;
     int dataSubmissions = 0;
+    int ingress = 0;
     int deliveries = 0;
 
-    bool expectsReport() const { return scenario == 0 || scenario == 1 || scenario == 2 || scenario == 5 || scenario == 6 || scenario == 8; }
-    bool ordinaryExpiry() const { return scenario == 1 || scenario == 2 || scenario == 8; }
+    bool expectsReport() const { return scenario == 0 || scenario == 1 || scenario == 2 || scenario == 5 || scenario == 6 || scenario == 8 || (scenario >= 9 && scenario < 13); }
+    bool ordinaryExpiry() const { return scenario == 1 || scenario == 2 || scenario == 8 || scenario == 9 || scenario >= 11; }
     int expectedReason() const { return ordinaryExpiry() ? 1 : 10; }
-    uint64_t expectedReportTime() const { return ordinaryExpiry() ? 3001 : scenario == 6 ? 1300 : 1301; }
+    uint64_t expectedReportTime() const { return scenario == 9 ? 1303 : scenario == 12 ? 1202 : scenario >= 10 ? 1301 : ordinaryExpiry() ? 3001 : scenario == 6 ? 1300 : 1301; }
 
   protected:
     using cListener::finish;
@@ -97,8 +111,11 @@ class TrafficParedProbe : public cSimpleModule, public cListener
     {
         role = par("role");
         scenario = par("scenario");
-        if (role == 1)
+        if (role == 1) {
             getParentModule()->getSubmodule("cla")->subscribe("bundleSubmitted", this);
+            if (scenario >= 9)
+                getParentModule()->getSubmodule("cla")->subscribe("bundleReceived", this);
+        }
         if (role == 2 || (role == 0 && scenario == 6)) {
             action = new cMessage("register or originate");
             scheduleAt(SimTime(role == 2 ? 100 : 200, SIMTIME_MS), action);
@@ -144,7 +161,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
                 report->getStatusTimeMs() != expectedReportTime() || report->getSubjectIsFragment() ||
                 std::string(report->getReporter()) != (scenario == 6 ? "dtn://sensor/" : "dtn://relay/") ||
                 std::string(report->getSubjectSource()) != "dtn://sensor/" ||
-                report->getSubjectCreationMs() != (scenario == 6 ? 1200 : 1000) || report->getSubjectSequence() != 0 ||
+                report->getSubjectCreationMs() != (scenario >= 9 ? 0 : scenario == 6 ? 1200 : 1000) || report->getSubjectSequence() != 0 ||
                 (scenario == 6 && simTime() != SimTime(300, SIMTIME_MS)))
                 throw cRuntimeError("Unexpected deletion indication in case %d (reason %u, time %llu)", scenario,
                                     report->getReasonCode(), static_cast<unsigned long long>(report->getStatusTimeMs()));
@@ -158,10 +175,16 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         }
     }
 
-    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    void receiveSignal(cComponent *, simsignal_t id, cObject *value, cObject *) override
     {
         const auto packet = check_and_cast<Packet *>(value);
         const auto data = packet->peekDataAsBytes()->getBytes();
+        if (id == cComponent::registerSignal("bundleReceived")) {
+            if (data != offeredBundle(scenario) || simTime().inUnit(SIMTIME_MS) != 201)
+                throw cRuntimeError("Unexpected Age-bearing ingress vector or arrival time");
+            ++ingress;
+            return;
+        }
         const auto decoded = BundleEncoding::decode(data, 1000 + simTime().inUnit(SIMTIME_MS));
         if (decoded.primary.destination == "dtn://sensor/") {
             if (!expectsReport() || scenario == 6 || !decoded.statusReport ||
@@ -181,6 +204,11 @@ class TrafficParedProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        if (role == 1 && scenario >= 9) {
+            const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+            if (ingress != 1 || agent->getForwardingRecords().count({"dtn://sensor/", 0, 0, std::nullopt}) != 0)
+                throw cRuntimeError("Expected one Age-bearing ingress and no residual forwarding record");
+        }
         if (reports != (role == 0 && expectsReport()) ||
             reportSubmissions != (role == 1 && expectsReport() && scenario != 6) ||
             dataSubmissions != (role == 1 && scenario == 5) ||
@@ -299,7 +327,7 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[1].typename = "TrafficParedSender"
 *.relay.app[0].typename = "TrafficParedApp"
 *.receiver.app[0].typename = "TrafficParedApp"
-**.app[*].scenario = ${case=0..8}
+**.app[*].scenario = ${case=0..13}
 *.sensor.app[0].role = 0
 *.relay.app[0].role = 1
 *.receiver.app[0].role = 2
@@ -316,18 +344,18 @@ output-scalar-file = "case-${case}.sca"
 *.relay.app[0].routes = "dtn://sensor/ 1 dtn://sink/app 2"
 *.receiver.app[0].routes = ""
 *.sensor.app[0].contacts = ""
-*.relay.app[0].contacts = ${case} == 5 ? "2 0.3 0.3005 2 0.301 0.35 1 0.6 0.7" : ${case} == 1 || ${case} == 2 || ${case} == 8 ? "1 2.2 2.5" : "1 0.6 0.7"
+*.relay.app[0].contacts = ${case} >= 9 ? "2 0.5 0.6 1 0.6 0.7 2 2.5 2.7" : ${case} == 5 ? "2 0.3 0.3005 2 0.301 0.35 1 0.6 0.7" : ${case} == 1 || ${case} == 2 || ${case} == 8 ? "1 2.2 2.5" : "1 0.6 0.7"
 *.receiver.app[0].contacts = ""
 *.relay.app[0].cla.pacingSeconds = "0.001"
-*.relay.app[0].agent.maxDataBundleResidence = ${case} == 1 ? 0ms : ${case} == 2 ? 1800ms : ${case} == 8 ? 1801ms : 100ms
+*.relay.app[0].agent.maxDataBundleResidence = ${case} == 1 || ${case} == 9 ? 0ms : ${case} == 2 ? 1800ms : ${case} == 8 ? 1801ms : 100ms
 *.sensor.app[0].agent.maxDataBundleResidence = ${case} == 6 ? 100ms : 0ms
 *.relay.app[0].agent.enableDeletionReports = ${case} != 4
 *.sensor.app[0].agent.enableDeletionReports = true
 seed-set = 0
 
-%extraargs: -r 0..8
+%extraargs: -r 0..13
 %contains: stdout
-Run statistics: total 9, successful 9
+Run statistics: total 14, successful 14
 %contains: case-0.sca
 scalar BundleTrafficParedFixture.relay.app[0].agent expired 1
 %contains: case-0.sca
@@ -345,4 +373,8 @@ scalar BundleTrafficParedFixture.relay.app[0].agent expired 1
 %contains: case-7.sca
 scalar BundleTrafficParedFixture.relay.app[0].agent expired 1
 %contains: case-7.sca
+scalar BundleTrafficParedFixture.relay.app[0].agent deletionReportsGenerated 0
+%contains: case-13.sca
+scalar BundleTrafficParedFixture.relay.app[0].agent refused 1
+%contains: case-13.sca
 scalar BundleTrafficParedFixture.relay.app[0].agent deletionReportsGenerated 0

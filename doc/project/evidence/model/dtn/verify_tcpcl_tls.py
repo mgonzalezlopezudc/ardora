@@ -61,6 +61,7 @@ def run_case(work, fixture, mode, name, source="source", sink="sink", source_ca=
         "[Config TlsControl]", f'output-scalar-file = "{scalar_path}"',
         # This control loads only the delivery probe. The session trace parses plaintext.
         "*.sensor.app[0].traceSender = false",
+        "*.receiver.app[0].traceSender = false",
         f"*.receiver.app[0].delivery.expected = {int(succeed)}",
         "record-eventlog = false", "**.vector-recording = false",
     ]

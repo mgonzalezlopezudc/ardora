@@ -1,5 +1,5 @@
 %description:
-Verify disjoint allocations, same-shore predecessor selection and rejection of the former shore's MAC override.
+Verify disjoint allocations, same-shore predecessor selection rejection of the former shore’s MAC override and both directions across a live overlap.
 
 %includes:
 #include "VdeTerShoreSharingTestSupport.h"
@@ -15,8 +15,8 @@ ned-path = ../../fixture
 sim-time-limit = 109s
 cmdenv-event-banners = false
 seed-set = 0
-*.expire = true
-*.handoffCase = ${case=0,1,2,3}
+*.expire = ${case} != 4
+*.handoffCase = ${case=0..4}
 *.vessel[*].terMac.reuseFreeDataForRac = false
 *.vessel[0].mobility.trajectory = xml("<trajectory><sample time='0' x='-600' y='0' z='0'/><sample time='20' x='0' y='0' z='0'/><sample time='80' x='0' y='0' z='0'/><sample time='90' x='600' y='0' z='0'/></trajectory>")
 *.vessel[1].mobility.trajectory = xml("<trajectory><sample time='0' x='600' y='50' z='0'/><sample time='20' x='0' y='50' z='0'/><sample time='80' x='0' y='50' z='0'/><sample time='90' x='-600' y='50' z='0'/></trajectory>")
@@ -24,3 +24,7 @@ seed-set = 0
 
 %contains: stdout
 Terrestrial shore sharing passed
+
+%extraargs: -r 0..4
+%contains: stdout
+Run statistics: total 5, successful 5

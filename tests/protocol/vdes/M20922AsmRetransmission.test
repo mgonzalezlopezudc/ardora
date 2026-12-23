@@ -1,7 +1,7 @@
 %description:
 Check selective scheduled retries, repeated NACKs and a lost scheduled acknowledgment.
 
-%extraargs: -r 0..2
+%extraargs: -r 0..3
 
 %includes:
 #include "AsmDeliveryTestSupport.h"
@@ -18,7 +18,7 @@ sim-time-limit = 115s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "retries"
-*.probe.variant = ${variant=0,1,2}
+*.probe.variant = ${variant=0,1,2,3}
 *.station[0].mac.drop = ${variant} == 2 ? "scheduledAck" : ""
 *.station[1].mac.drop = ${variant} == 2 ? "" : "selective"
 *.station[1].mac.variant = ${variant}
@@ -37,4 +37,4 @@ seed-set = 0
 ASM delivery observations passed
 
 %contains: stdout
-Run statistics: total 3, successful 3
+Run statistics: total 4, successful 4

@@ -2,6 +2,7 @@
 Check M.2092-2 Table 80 and A5-3.11. Lose a data burst and zero, one or
 two ACKs. Check recovery from each mask and the per-fragment retry limit.
 
+Case 7 loses two different originals before a single cumulative reply.
 %includes:
 #include "VdeSatBulletinTestSupport.h"
 
@@ -17,16 +18,16 @@ sim-time-limit = 286s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "downlinkHistory"
-*.probe.variant = ${case=0..6}
+*.probe.variant = ${case=0..7}
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
 *.satellite.satApp.typename = "VdeSatSocketProbe"
-*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='${limit=3,3,3,3,2,2,3 ! case}'/></controls>")
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='${limit=3,3,3,3,2,2,3,3 ! case}'/></controls>")
 **.mobility.initFromDisplayString = false
 
-%extraargs: -r 0..6
+%extraargs: -r 0..7
 %contains: stdout
-Run statistics: total 7, successful 7
+Run statistics: total 8, successful 8
 %contains: stdout
 Downlink ACK history passed

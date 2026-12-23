@@ -14,6 +14,7 @@
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "ardora/physicallayer/wireless/janus/JanusChannelObservation.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
 #include "ardora/physicallayer/wireless/janus/JanusPhyProfile.h"
 
 namespace inet::janus {
@@ -54,6 +55,8 @@ void JanusMac::initialize(int stage)
         auto module = getModuleFromPar<cModule>(par("radioModule"), this);
         radio = check_and_cast<IRadio *>(module);
         Hz bandwidth(module->par("bandwidth"));
+        if (par("enableChatCargo") && (bandwidth != Hz(4160) || Hz(module->par("centerFrequency")) != Hz(11520)))
+            throw cRuntimeError("JANUS chat cargo requires Band A");
         double backgroundPower = par("backgroundPower");
         if (!std::isfinite(backgroundPower) || backgroundPower <= 0)
             throw cRuntimeError("JANUS backgroundPower must be finite and positive");
@@ -249,6 +252,11 @@ void JanusMac::acquirePacket()
         auto request = packet->findTag<JanusScheduleReq>();
         if (!singleRepeatService || !request) {
             auto header = decodeJanusHeader(*packet);
+            if (!header && par("enableChatCargo") && !packet->hasBitError()) {
+                auto protocol = packet->findTag<PacketProtocolTag>();
+                if (protocol && protocol->getProtocol() == &janusProtocol)
+                    header = validateJanusChat(*packet, baselineDuration);
+            }
             if (header && header->getVersion() == janusPacketVersion) {
                 pendingPacket = provider.pullPacket();
                 break;
@@ -483,6 +491,8 @@ bool JanusMac::needsWakeTones() const
 {
     if (!wakeTimer || !pendingPacket)
         return false;
+    if (pendingPacket->getDataLength() > b(64))
+        return true; // Validated reservation with cargo.
     auto header = decodeJanusHeader(*pendingPacket);
     auto schedule = header ? decodeJanusSchedule(*header) : std::nullopt;
     return schedule && !schedule->repeat;
@@ -490,7 +500,9 @@ bool JanusMac::needsWakeTones() const
 
 bool JanusMac::canTransmit() const
 {
-    const auto duration = needsWakeTones() ? baselineDuration + 3 * (windowDuration / 4) + SimTime(400, SIMTIME_MS) : baselineDuration;
+    auto duration = needsWakeTones() ? baselineDuration + 3 * (windowDuration / 4) + SimTime(400, SIMTIME_MS) : baselineDuration;
+    if (pendingPacket && pendingPacket->getDataLength() > b(64))
+        duration += windowDuration * (pendingPacket->getDataLength().get<B>() - 8 + 1);
     if (duration > SimTime::getMaxTime() - simTime())
         throw cRuntimeError("JANUS transmission end exceeds the simulation time range");
     return (!lastBusyEnd || simTime() - *lastBusyEnd >= baselineDuration) &&
@@ -535,6 +547,12 @@ void JanusMac::sendWakePart()
     }
     auto packet = pendingPacket;
     pendingPacket = nullptr;
+    if (packet->getDataLength() > b(64)) {
+        const auto tones = encodeJanusTones(packet->peekDataAsBytes()->getBytes());
+        packet->eraseAll();
+        packet->insertAtBack(makeShared<BytesChunk>(tones));
+        packet->getTagForUpdate<PacketProtocolTag>()->setProtocol(&janusToneProtocol);
+    }
     send(packet, "radioOut");
 }
 
@@ -592,11 +610,22 @@ void JanusMac::handleReceivedPacket(Packet *packet)
         return;
     }
     auto protocol = packet->findTag<PacketProtocolTag>();
-    if (protocol == nullptr || protocol->getProtocol() != &janusProtocol) {
+    Ptr<const JanusHeader> header;
+    if (protocol && protocol->getProtocol() == &janusToneProtocol && par("enableChatCargo")) {
+        const auto frame = recoverJanusFrame(packet->peekDataAsBytes()->getBytes());
+        if (!frame.empty()) {
+            packet->eraseAll();
+            packet->insertAtBack(makeShared<BytesChunk>(frame));
+            packet->getTagForUpdate<PacketProtocolTag>()->setProtocol(&janusProtocol);
+            header = validateJanusChat(*packet, baselineDuration);
+        }
+    }
+    else if (protocol && protocol->getProtocol() == &janusProtocol)
+        header = decodeJanusHeader(*packet);
+    else {
         discardPacket(packet, NO_PROTOCOL_FOUND);
         return;
     }
-    auto header = decodeJanusHeader(*packet);
     if (header == nullptr || header->getVersion() != janusPacketVersion || computeJanusCrc(*header) != header->getCrc()) {
         discardPacket(packet, INCORRECTLY_RECEIVED);
         return;
@@ -642,7 +671,9 @@ void JanusMac::recordOccupancy(const Packet& packet, const JanusHeader& header)
         throw cRuntimeError("A JANUS schedule requires receive timestamps");
     if (phase == IDLE || phase == TRANSMITTING)
         removeExpiredOccupancy();
-    if (auto slot = schedule->occupancy(timing->getStartTime(), timing->getEndTime(), baselineDuration))
+    // Annex B reserves time following the baseline, including the cargo.
+    const auto baselineEnd = packet.getDataLength() > b(64) ? timing->getStartTime() + baselineDuration : timing->getEndTime();
+    if (auto slot = schedule->occupancy(timing->getStartTime(), baselineEnd, baselineDuration))
         occupiedIntervals.push_back(*slot);
 }
 

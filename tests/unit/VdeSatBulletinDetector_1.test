@@ -1,0 +1,62 @@
+%description:
+Detect simultaneous Link ID 25/32 bulletin preambles in a chip-synchronous
+capture. Check both Gold sequences separately, together and at unequal delays.
+
+%includes:
+#include "ardora/physicallayer/wireless/vdes/VdeSatBulletinDetector.h"
+
+%activity:
+using namespace inet::physicallayer;
+using Sample = std::complex<double>;
+using Start = std::optional<size_t>;
+// M.2092-2 Tables 1 and 62. Independently complement each octet whose
+// corresponding bit in the 48-bit word 11 e6 c1 5d ad e8 is one.
+const char *vectors[] = {
+    "04614fd68ea363ec4b7ebb3d353643dff9fad33ea313de25c9c8f63fd2a58148124bbc77cef2df66e3b61e71cec11230",
+    "410b5799a0d194c93d6b736010007e06ae7be380ebfeb53d26a2ae58edddd26be7cfcec0c395c00ab810b9f6fdbec222"
+};
+auto check = [&](Start first, Start second, Sample gain, bool shifted = false) {
+    std::vector<Sample> samples(384 + 67);
+    auto add = [&](int code, Start start, Sample amplitude) {
+        if (!start)
+            return;
+        for (size_t i = 0; i < 96; ++i) {
+            const char c = vectors[code][i];
+            const unsigned nibble = c <= '9' ? c - '0' : 10 + c - 'a';
+            for (int j = 0; j < 4; ++j) {
+                const auto k = 4 * i + j;
+                const double angle = shifted ? (code ? -1 : 2) * M_PI * k / 64 : 0;
+                const auto chip = amplitude * Sample(std::cos(angle), std::sin(angle));
+                samples.at(*start + k) += (nibble & (8 >> j)) ? -chip : chip;
+            }
+        }
+    };
+    add(0, first, 1.);
+    add(1, second, gain);
+    // 0.45 is a fixture choice. No threshold is specified in Annex 6 §5.
+    if (shifted) {
+        const auto uncorrected = detectVdeSatBulletins(samples, 0.45);
+        if (uncorrected[0] || uncorrected[1])
+            throw cRuntimeError("Carrier control unexpectedly acquired a signal");
+    }
+    const auto peaks = detectVdeSatBulletins(samples, 0.45, {-1./128, 0., 1./64});
+    if (peaks[0] != first || peaks[1] != second)
+        throw cRuntimeError("Incorrect satellite identity or detection delay");
+};
+check({}, {}, 1.);
+check(0, {}, 1.);
+check({}, 67, 1.);
+check(0, 0, 1.);
+check(0, 0, -1.);
+check(13, 61, Sample(0.7, 0.3), true);
+check(7, 29, Sample(0, 0.65));
+check(67, 2, Sample(-0.4, 1.2));
+for (const auto& samples : {std::vector<Sample>(383, 1.), std::vector<Sample>(512, 1.)}) {
+    const auto peaks = detectVdeSatBulletins(samples, 0.45);
+    if (peaks[0] || peaks[1])
+        throw cRuntimeError("False bulletin detection on truncated or constant input");
+}
+EV << "Two-code bulletin acquisition passed\n";
+
+%contains: stdout
+Two-code bulletin acquisition passed

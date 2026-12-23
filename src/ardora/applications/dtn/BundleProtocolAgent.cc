@@ -995,7 +995,7 @@ BundleStore::Admission BundleProtocolAgent::mergeMaterial(const BundleIdentity& 
         reassemblyReportSubjects -= assembly.expiryReports.size();
         std::vector<BundleStore::ExpiredReportSubject>().swap(assembly.expiryReports);
         const auto& service = services.at(assembly.destination);
-        if (service.active)
+        if (service.active && gate("consumerOut", service.gateIndex)->isConnected())
             deliverReassembly(identity, assembly, service.gateIndex);
     }
     else if (reportSubject) {
@@ -1072,7 +1072,9 @@ void BundleProtocolAgent::handleAccepted(const BundleIdentity& identity, const s
                                                               std::move(previousNodeRewrite), false, routingDeletionExpiry});
         return;
     }
-    if (service->second.active)
+    // A disconnected consumer may still be registered. Keep the bundle
+    // in the store until reactivation or expiry (RFC 9171 section 5.7).
+    if (service->second.active && gate("consumerOut", service->second.gateIndex)->isConnected())
         deliver(identity, service->second.gateIndex, nowMs);
     else
         pendingLocalDelivery.emplace(identity, destination);

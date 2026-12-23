@@ -1,7 +1,7 @@
 %description:
 Check Class B SO congestion at exactly 50% and immediately below it, and recovery at exactly 65% free.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..3
 
 %includes:
 #include "AisCheck.h"
@@ -44,8 +44,44 @@ class Observer : public inet::aistest::ObservationProbe
 
     void handleMessage(cMessage *) override
     {
+        if (par("brokenStreak").boolValue()) {
+            Ptr<AisMessage> report;
+            const int channel = step == 2 || step == 3 ? 1 : 0;
+            if (step == 0) {
+                auto base = makeShared<AisBaseStationReport>();
+                base->setLatitude(31200000);
+                base->setLongitude(2700000);
+                base->setChunkLength(b(168));
+                report = base;
+            }
+            else {
+                const bool single = step == 2 || step == 3;
+                auto management = makeShared<AisDataLinkManagement>();
+                management->setChunkLength(b(single ? 72 : 104));
+                management->setReservationsArraySize(single ? 1 : 2);
+                AisReservation block;
+                block.offset = step == 1 ? 50 : step == 2 ? 47 : step == 3 ? 1 : 10;
+                block.slotCount = single ? 1 : 5;
+                block.timeoutMinutes = step == 1 ? 7 : step == 2 ? 3 : 5;
+                block.increment = single ? 0 : 10;
+                management->setReservations(0, block);
+                if (!single) {
+                    block.offset += 5;
+                    management->setReservations(1, block);
+                }
+                report = management;
+            }
+            report->setMmsi(250000009);
+            auto packet = new Packet("Scripted interrupted congestion streak", report);
+            packet->setKind(channel);
+            sendDirect(packet, getParentModule()->getSubmodule("shore")->getSubmodule("mac")->gate("scriptedIn"));
+            const int times[] = {2200, 2203, 11250, 15740};
+            if (++step <= 4)
+                scheduleAt(atSlot(times[step - 1]), timer);
+            return;
+        }
         Ptr<AisMessage> report;
-        const auto channel = step == 2 ? 1 : 0;
+        const auto channel = step == 2 || step == 4 ? 1 : 0;
         if (step == 0) {
             auto position = makeShared<AisBaseStationReport>();
             position->setLatitude(31200000);
@@ -56,13 +92,13 @@ class Observer : public inet::aistest::ObservationProbe
         }
         else {
             auto management = makeShared<AisDataLinkManagement>();
-            const auto oneSlot = step == 2;
+            const auto oneSlot = step == 2 || step == 4;
             management->setChunkLength(b(oneSlot ? 72 : 104));
             management->setReservationsArraySize(oneSlot ? 1 : 2);
             AisReservation block;
             block.timeoutMinutes = 5;
             block.increment = oneSlot ? 0 : 10;
-            block.offset = step == 3 ? 10 : step == 2 ? 47 : 50;
+            block.offset = step == 4 ? 7 : step == 3 ? 10 : step == 2 ? 47 : 50;
             block.slotCount = oneSlot ? 1 : 5;
             management->setReservations(0, block);
             if (!oneSlot) {
@@ -80,6 +116,8 @@ class Observer : public inet::aistest::ObservationProbe
             }
             else if (step == 2)
                 scheduleAt(atSlot(13490), timer);
+            else if (step == 3 && par("belowRecovery").boolValue())
+                scheduleAt(atSlot(13493), timer);
             report = management;
         }
         report->setMmsi(250000009);
@@ -108,8 +146,18 @@ class Observer : public inet::aistest::ObservationProbe
 
     void verify() const override
     {
+        if (par("brokenStreak").boolValue()) {
+            AIS_CHECK(select("ship", false, 4, 4).size() == 1 && select("ship", false, 20, 20).size() == 4);
+            for (int frame = 1; frame <= 3; ++frame)
+                AIS_CHECK(freeCounts.at(frame) < 2250);
+            AIS_CHECK(freeCounts.at(4) == 2250);
+            for (int frame = 5; frame <= 8; ++frame)
+                AIS_CHECK(freeCounts.at(frame) < 2250);
+            AIS_CHECK((transitions == std::vector<std::pair<intval_t, bool>>{{8, true}}));
+            return;
+        }
         const auto busy = par("busy").boolValue();
-        if (select("ship", false, 4, 4).size() != 1 || select("ship", false, 20, 20).size() != (busy ? 3 : 2))
+        if (select("ship", false, 4, 4).size() != 1 || select("ship", false, 20, 20).size() != (par("belowRecovery").boolValue() ? 4 : busy ? 3 : 2))
             throw cRuntimeError("Unexpected number of decoded shore reports or reservation messages");
         for (const auto& [number, count] : freeCounts)
             EV_INFO << "Completed frame " << number << " had " << count << " free slots\n";
@@ -121,8 +169,9 @@ class Observer : public inet::aistest::ObservationProbe
         for (auto number = 1; number <= 4; ++number)
             checkFreeSlots(number, busy ? 2249 : 2250);
         for (auto number = 6; number <= 9; ++number)
-            checkFreeSlots(number, 2925);
-        const std::vector<std::pair<intval_t, bool>> expected{{4, true}, {9, false}};
+            checkFreeSlots(number, par("belowRecovery").boolValue() ? 2924 : 2925);
+        const std::vector<std::pair<intval_t, bool>> expected = par("belowRecovery").boolValue() ?
+            std::vector<std::pair<intval_t, bool>>{{4, true}} : std::vector<std::pair<intval_t, bool>>{{4, true}, {9, false}};
         if (busy ? transitions != expected : !transitions.empty())
             throw cRuntimeError("Unexpected congestion transitions with %d free slots", busy ? 2249 : 2250);
     }
@@ -149,6 +198,8 @@ simple Observer
 {
     parameters:
         bool busy;
+        bool belowRecovery;
+        bool brokenStreak;
 }
 
 module ScriptedShore
@@ -201,7 +252,9 @@ cmdenv-log-finalization = true
 *.ship.mobility.typename = "LinearMobility"
 *.ship.mobility.speed = 8mps
 *.ship.mobility.initialMovementHeading = 0deg
-*.observer.busy = ${busy=false,true}
+*.observer.busy = ${busy=false,true,true,true}
+*.observer.belowRecovery = ${below=false,false,true,false ! busy}
+*.observer.brokenStreak = ${broken=false,false,false,true ! busy}
 
 %contains: stdout
 AIS protocol observations passed

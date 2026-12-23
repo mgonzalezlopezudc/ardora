@@ -4,6 +4,7 @@
 #define __INET_ASMACCESSTESTSUPPORT_H
 
 #include "AsmCheck.h"
+#include <set>
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisMessage_m.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
@@ -27,6 +28,19 @@ class FixtureAsmMac : public AsmMac
   protected:
     virtual double drawAccessProbability() override
     {
+        if (par("scenario").stdstringValue() == "liveRatdma") {
+            const int pattern = par("accessPattern").intValue();
+            if (pattern < 2)
+                return 0;
+            const int trial = (pattern - 2) % 6;
+            const auto attempt = draws++;
+            if (attempt < unsigned(trial / 3))
+                return 99;
+            if (attempt > unsigned(trial / 3))
+                return 0;
+            const double threshold = trial < 3 ? 12.5 : 23.4375;
+            return threshold + (trial % 3 - 1) * 0.0001;
+        }
         if (par("scenario").stdstringValue() != "ratdma")
             return 0;
         const auto pattern = par("accessPattern").intValue();
@@ -82,11 +96,16 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         AsmSocket socket;
         std::vector<std::pair<uint64_t, AsmServiceResult>> outcomes;
         std::vector<Ptr<const Chunk>> deliveries;
+        std::vector<simtime_t> deliveryTimes;
 
         virtual void socketBound(AsmServiceResult result) override { ASM_CHECK(result == ASM_SUCCESS); }
         virtual void socketClosed() override {}
         virtual void broadcastCompleted(uint64_t id, AsmServiceResult result) override { outcomes.emplace_back(id, result); }
-        virtual void broadcastReceived(const Packet& packet) override { deliveries.push_back(packet.peekData()); }
+        virtual void broadcastReceived(const Packet& packet) override
+        {
+            deliveries.push_back(packet.peekData());
+            deliveryTimes.push_back(simTime());
+        }
     };
 
     struct Sent
@@ -104,6 +123,34 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     std::array<uint64_t, 3> queuedIds;
     int loadSlots = 0;
     int loadSent = -2;
+    int reservedSlots = 0;
+    bool submitted = false;
+    bool lateReservationChecked = false;
+    std::vector<std::pair<int64_t, int>> advertised;
+    std::array<std::set<int64_t>, 2> detectedLoad;
+    bool earlyLoad = false;
+
+    void reserveSlots(int64_t first, int span)
+    {
+        const auto message = makeShared<AsmMitdmaMessage>();
+        message->setSessionId(1);
+        message->setSourceId(244002000 + advertised.size());
+        message->setBlockCounter(2);
+        message->setApplicationBitsArraySize(24);
+        const auto now = VdesSlotClock().slotAt(simTime());
+        AsmMitdmaReservation next;
+        next.increment = first - now;
+        next.slots = span;
+        message->setReservations(0, next);
+        auto packet = new Packet("Scripted reservation", encodeAsmMitdmaFrame(1, message));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(161950000));
+        band->setBandwidth(Hz(16000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        send(packet, "scriptedOut");
+        advertised.emplace_back(first, span);
+    }
 
     void submitScripted(int channel = 0, W power = W(12.5), bool corrupt = false)
     {
@@ -140,7 +187,8 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             endpoint.socket.bind();
         }
         action = new cMessage("submit ASM");
-        scheduleAt(SimTime(1), action);
+        scheduleAt(scenario == "quietWindow" ? VdesSlotClock().atSlot(par("accessPattern").intValue() ? 2 : 0) :
+            scenario == "encapsulation" ? SimTime(61) : SimTime(1), action);
     }
 
     virtual void handleMessage(cMessage *message) override
@@ -150,7 +198,20 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             return;
         }
         auto& socket = endpoints[0].socket;
-        if (simTime() == SimTime(1)) {
+        if (scenario == "encapsulation") {
+            if (simTime() == SimTime(61)) {
+                socket.broadcast(0x45ab, {0xaa, 0x55}, 0, SIMTIME_ZERO, 0);
+                scheduleAt(SimTime(70), action);
+            }
+            else
+                socket.broadcast(0x72cd, {0x3c, 0x96}, 0, SIMTIME_ZERO, 0);
+        }
+        else if (scenario == "quietWindow" && !earlyLoad) {
+            submitScripted(par("accessPattern").intValue() == 2 ? 1 : 0);
+            earlyLoad = true;
+            scheduleAt(SimTime(1), action);
+        }
+        else if (simTime() == SimTime(1)) {
             if (scenario == "delivery") {
                 socket.broadcast(0x45ab, {0xaa, 0x55}, 0, SIMTIME_ZERO, 0);
                 socket.broadcast(0x1234, {0x87});
@@ -164,10 +225,17 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 socket.broadcast(10, {4}, 2, SimTime(1.25));
                 scheduleAt(SimTime(3.1), action);
             }
+            else if (scenario == "liveRatdma") {
+                scheduleAt(VdesSlotClock().atSlot(2266), action);
+            }
             else if (scenario == "entry") {
                 socket.broadcast(11, {});
                 socket.broadcast(12, {}, 0, SimTime(2));
                 scheduleAt(SimTime(3), action);
+            }
+            else if (scenario == "entryLearned") {
+                socket.broadcast(0x3711, {});
+                scheduleAt(VdesSlotClock().atSlot(2200), action);
             }
             else if (scenario == "quiet" && loadSlots == 0) {
                 for (int i = 0; i < 51; i++)
@@ -175,15 +243,77 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             }
             else {
                 socket.broadcast(13, {});
-                if (scenario == "channel" || scenario == "quiet")
+                if (scenario == "channel" || scenario == "quiet" || scenario == "quietWindow")
                     socket.broadcast(14, {});
                 if (scenario == "channel")
                     socket.broadcast(15, {});
-                if (scenario == "quiet")
+                if (scenario == "quiet" || scenario == "quietWindow")
                     scheduleAt(SimTime(39), action);
             }
         }
-        else if (scenario == "quiet") {
+        else if (scenario == "liveRatdma") {
+            const int blocked = par("accessPattern").intValue() == 1 ? 228 : 227;
+            if (reservedSlots < blocked) {
+                const int span = std::min(3, blocked - reservedSlots);
+                reserveSlots(2500 + reservedSlots, span);
+                reservedSlots += span;
+                scheduleAt(reservedSlots < blocked ? VdesSlotClock().atSlot(2266 + reservedSlots) : VdesSlotClock().atSlot(2500) - SimTime::fromRaw(1), action);
+            }
+            else if (submitted) {
+                if (!lateReservationChecked) {
+                    reserveSlots(2727, 1);
+                    lateReservationChecked = true;
+                    scheduleAt(VdesSlotClock().atSlot(2701), action);
+                }
+                else {
+                    const auto mac = check_and_cast<AsmMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
+                    ASM_CHECK(mac->isMitdmaExcluded(2727));
+                }
+            }
+            else {
+                const auto mac = check_and_cast<AsmMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
+                // Confirm the live MAC learned every independently advertised slot before its first access.
+                for (int i = 0; i < 235; ++i)
+                    if (mac->isMitdmaExcluded(2500 + i) != (i < blocked))
+                        throw cRuntimeError("Live reservation differs at slot %d", 2500 + i);
+                const int pattern = par("accessPattern").intValue();
+                if (!submitted) {
+                    socket.broadcast(0x7365, {});
+                    submitted = true;
+                    if (pattern >= 8)
+                        scheduleAt(VdesSlotClock().atSlot(2700), action);
+                }
+            }
+        }
+        else if (scenario == "entryLearned") {
+            if (simTime() == VdesSlotClock().atSlot(2200)) {
+                auto message = makeShared<AsmMitdmaMessage>();
+                message->setSessionId(1);
+                message->setSourceId(244002000);
+                message->setBlockCounter(0);
+                message->setApplicationBitsArraySize(24);
+                AsmMitdmaReservation high;
+                AsmMitdmaReservation low;
+                low.increment = 50;
+                low.slots = 1;
+                message->setReservations(0, high);
+                message->setReservations(1, low);
+                auto packet = new Packet("Startup periodic reservation", encodeAsmMitdmaFrame(1, message));
+                packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
+                auto band = packet->addTag<SignalBandReq>();
+                band->setCenterFrequency(Hz(161950000));
+                band->setBandwidth(Hz(16000));
+                packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+                send(packet, "scriptedOut");
+                scheduleAt(SimTime(59), action);
+            }
+            else {
+                const auto mac = check_and_cast<AsmMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
+                ASM_CHECK(mac->isMitdmaExcluded(2250));
+                ASM_CHECK(!mac->isMitdmaExcluded(2251));
+            }
+        }
+        else if (scenario == "quiet" || scenario == "quietWindow") {
             if (loadSent == -2) {
                 submitScripted(0, W(1e-12));
                 scheduleAt(SimTime(39.1), action);
@@ -217,7 +347,13 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     {
         const auto tx = check_and_cast<const ITransmission *>(object);
         const auto packet = tx->getPacket();
-        if (packet == nullptr || !packet->isName("ASM broadcast"))
+        if (packet == nullptr)
+            return;
+        if (scenario == "quietWindow" && packet->isName("Scripted ASM") && tx->getStartTime() != SimTime(39)) {
+            const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            detectedLoad[band->getCenterFrequency() == Hz(161950000) ? 0 : 1].insert(VdesSlotClock().slotAt(tx->getStartTime()));
+        }
+        if (!packet->isName("ASM broadcast"))
             return;
         const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
         const auto frame = decodeAsmFrame(*packet);
@@ -244,15 +380,78 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 inner->getApplicationDataArraySize() != 2 || inner->getApplicationData(0) != 0xaa || inner->getApplicationData(1) != 0x55)
                 throw cRuntimeError("Encapsulated AIS Message 8 identity or data changed");
         }
+        else if (scenario == "encapsulation") {
+            ASM_CHECK(sent.size() == 2 && to.deliveries.size() == 2 && from.outcomes.size() == 2);
+            const std::array<uint16_t, 2> identifiers{0x45ab, 0x72cd};
+            const std::array<std::array<uint8_t, 2>, 2> data{{{0xaa, 0x55}, {0x3c, 0x96}}};
+            const std::array<simtime_t, 2> submitted{SimTime(61), SimTime(70)};
+            for (size_t i = 0; i < sent.size(); ++i) {
+                // AIS Message 8: message ID, repeat, MMSI, spare, DAC/FI and application bytes.
+                std::vector<bool> bits;
+                const auto append = [&bits](uint32_t value, unsigned width) {
+                    for (int bit = width - 1; bit >= 0; --bit)
+                        bits.push_back((value >> bit) & 1);
+                };
+                append(8, 6);
+                append(0, 2);
+                append(244001001, 30);
+                append(0, 2);
+                append(identifiers[i], 16);
+                append(data[i][0], 8);
+                append(data[i][1], 8);
+                const auto& burst = sent[i];
+                ASM_CHECK(burst.frame->getMessageId() == 0 && burst.frame->getSourceId() == 244001001 &&
+                    burst.frame->getPayloadBitsArraySize() == bits.size() && burst.start >= submitted[i] &&
+                    burst.start <= submitted[i] + SimTime(60) / 2250 && from.outcomes[i].second == ASM_SUCCESS);
+                for (size_t bit = 0; bit < bits.size(); ++bit)
+                    ASM_CHECK(burst.frame->getPayloadBits(bit) == bits[bit]);
+                const auto inner = dynamicPtrCast<const ais::AisBinaryBroadcast>(to.deliveries[i]);
+                ASM_CHECK(inner && inner->getMmsi() == 244001001 && inner->getDac() == (identifiers[i] >> 6) &&
+                    inner->getFi() == (identifiers[i] & 63) && inner->getApplicationDataArraySize() == 2 &&
+                    inner->getApplicationData(0) == data[i][0] && inner->getApplicationData(1) == data[i][1]);
+                const auto expectedArrival = burst.end + SimTime(200.0 / 299792458.0);
+                ASM_CHECK(std::abs((to.deliveryTimes[i] - expectedArrival).dbl()) <= 1e-9);
+            }
+        }
         else if (scenario == "ratdma") {
             const std::array<int, 16> expected{2487, 2721, 2488, 2721,
                 2486, 2486, 2487, 2487, 2487, 2488,
                 2487, 2487, 2488, 2488, 2488, 2489};
             ASM_CHECK(sent.size() == 1 && sent.front().start == VdesSlotClock().atSlot(expected.at(par("accessPattern").intValue())));
         }
+        else if (scenario == "liveRatdma") {
+            const int blocked = par("accessPattern").intValue() == 1 ? 228 : 227;
+            ASM_CHECK(sent.size() == 1 && reservedSlots == blocked && from.outcomes.size() == 1 &&
+                from.outcomes.front().second == ASM_SUCCESS);
+            const auto used = VdesSlotClock().slotAt(sent.front().start);
+            const int pattern = par("accessPattern").intValue();
+            if (pattern == 1)
+                ASM_CHECK(used >= 2735 && used < 2970);
+            else if (pattern < 8) {
+                const std::array<int, 8> expected{2727, 0, 2727, 2727, 2728, 2728, 2728, 2729};
+                if (used != expected.at(pattern))
+                    throw cRuntimeError("Pattern %d used slot %lld, expected %d", pattern, (long long)used, expected.at(pattern));
+            }
+            else {
+                // The late reservation invalidates the first candidate; the seven
+                // remaining slots cannot sustain the candidate set of eight.
+                ASM_CHECK(lateReservationChecked && used >= 2735 && used < 2970);
+            }
+        }
         else if (scenario == "channel") {
             ASM_CHECK(sent.size() == 3 && sent[0].frequency == Hz(161950000) && sent[1].frequency == Hz(162000000));
             ASM_CHECK(sent[2].frequency == Hz(162000000) && sent[2].start - sent[1].end >= SimTime(235 * 60) / 2250);
+        }
+        else if (scenario == "quietWindow") {
+            ASM_CHECK(sent.size() == 2 && loadSent == 224 && earlyLoad);
+            const auto boundary = VdesSlotClock().slotAt(sent.front().end) - 2249;
+            std::array<int, 2> count{};
+            for (int channel = 0; channel < 2; ++channel)
+                count[channel] = std::distance(detectedLoad[channel].lower_bound(boundary), detectedLoad[channel].end());
+            const int pattern = par("accessPattern").intValue();
+            ASM_CHECK(count[0] == (pattern == 1 ? 225 : 224) && count[1] == (pattern == 2 ? 2 : 1));
+            const auto deadline = sent.front().end + SimTime(count[0] >= 225 ? 2 : 1);
+            ASM_CHECK(sent[1].start >= deadline && sent[1].start < deadline + SimTime(60) / 2250);
         }
         else if (scenario == "quiet") {
             if (loadSlots == 0) {
@@ -275,6 +474,11 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                     throw cRuntimeError("At load %d the second start %s missed the first slot after %s",
                             loadSlots, sent[1].start.str().c_str(), deadline.str().c_str());
             }
+        }
+        else if (scenario == "entryLearned") {
+            ASM_CHECK(sent.size() == 1 && sent.front().start == VdesSlotClock().atSlot(2251) &&
+                sent.front().frame->getApplicationId() == 0x3711 && from.outcomes.size() == 1 &&
+                from.outcomes.front().second == ASM_SUCCESS);
         }
         else if (scenario == "entry") {
             ASM_CHECK(sent.size() == 1 && sent[0].frame->getApplicationId() == 11);

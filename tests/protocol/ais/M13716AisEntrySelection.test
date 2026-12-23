@@ -3,7 +3,7 @@ Exercise both edges of an empty-channel Class A entry candidate interval with co
 For a 10 s report interval, select the earliest, interior and latest nominal
 start, then force each eligible edge independently (M.1371-6 Table 16).
 
-%extraargs: -r 0..5
+%extraargs: -r 0..80
 
 %includes:
 #include "AisEntryTestSupport.h"
@@ -39,9 +39,9 @@ class EntryRng : public cMersenneTwister
             firstDraw = false;
             if (n != 376)
                 throw cRuntimeError("Expected 376 possible nominal starts, got %u", n);
-            return variant < 2 ? 0 : variant < 4 ? 150 : 375;
+            return variant < 2 ? 0 : variant < 4 || variant >= 6 ? 150 : 375;
         }
-        return variant % 2 == 0 ? 0 : n - 1;
+        return variant >= 6 ? (variant - 6) % n : variant % 2 == 0 ? 0 : n - 1;
     }
 };
 
@@ -80,7 +80,8 @@ class Observer : public inet::aistest::EntryProbe
                 if (!evaluation->priorities.count(slot) || evaluation->priorities.at(slot) != 0)
                     throw cRuntimeError("Expected free candidate at slot %lld", (long long)slot);
             selected = evaluation->selectedSlot;
-            const auto expected = par("upper").boolValue() ? last : first;
+            const auto draw = par("draw").intValue();
+            const auto expected = draw >= 0 ? first + draw : par("upper").boolValue() ? last : first;
             if (!selected || *selected != expected)
                 throw cRuntimeError("Entry interval %lld..%lld selected %lld instead of controlled edge %lld",
                     (long long)first, (long long)last, (long long)selected.value_or(-1), (long long)expected);
@@ -127,6 +128,7 @@ simple Observer
 {
     parameters:
         bool upper;
+        int draw;
         int nominal;
 }
 
@@ -148,10 +150,11 @@ network AisTestNet
 [General]
 network = AisTestNet
 sim-time-limit = 85s
-seed-set = ${variant=0..5}
+seed-set = ${variant=0..80}
 *.ship.mac.randomizeEntryNominalStart = true
-*.observer.nominal = ${nominal=2250,2250,2400,2400,2625,2625 ! variant}
-*.observer.upper = ${upper=false,true,false,true,false,true ! variant}
+*.observer.nominal = ${variant} < 2 ? 2250 : (${variant} < 4 || ${variant} >= 6 ? 2400 : 2625)
+*.observer.upper = ${variant} % 2 == 1
+*.observer.draw = ${variant} - 6
 num-rngs = 2
 rng-class = "M13716AisEntrySelection::EntryRng"
 *.ship.mac.rng-0 = 1
@@ -167,4 +170,4 @@ cmdenv-event-banners = false
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 81, successful 81

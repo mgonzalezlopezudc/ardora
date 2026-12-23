@@ -1,0 +1,164 @@
+%description:
+Interrogate a Class B SO station for Message 24 two slots before its independently
+announced autonomous position lease recurs. Check the same-channel replies
+and absence of overlapping physical transmissions.
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::units::values;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    struct Burst {
+        simtime_t start;
+        simtime_t end;
+        int frequency;
+        Ptr<const AisMessage> report;
+    };
+    cMessage *timer = nullptr;
+    int64_t target = -1;
+    int frequency = 0;
+    std::vector<Burst> bursts;
+
+    static int64_t slotAt(simtime_t time) { return std::llround(time.dbl() * 37.5); }
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        timer = new cMessage("Offset interrogation");
+        getParentModule()->getSubmodule("ship")->getSubmodule("radio")
+            ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != registerSignal("transmissionStarted"))
+            return ObservationProbe::receiveSignal(source, signal, value, details);
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        const auto report = decodeAisFrame(*tx->getPacket());
+        AIS_CHECK(report && report->getMmsi() == 244001001);
+        const auto band = int(analog->getCenterFrequency().get());
+        if (!bursts.empty())
+            AIS_CHECK(tx->getStartTime() >= bursts.back().end);
+        bursts.push_back({tx->getStartTime(), tx->getEndTime(), band, report});
+        const auto position = dynamicPtrCast<const AisClassBPositionReport>(report);
+        if (target < 0 && position) {
+            AIS_CHECK(position->getItdma() && ((position->getCommunicationState() >> 1) & 7) == 5);
+            target = slotAt(tx->getStartTime()) + 8192 + ((position->getCommunicationState() >> 4) & 8191);
+            frequency = band;
+            scheduleAt(aisBitTime((target - 42) * 256), timer);
+        }
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        AIS_CHECK(message == timer);
+        const std::vector<uint8_t> bytes{0x3c, 0x00, 0x4b, 0x59, 0x10, 0x3a, 0x2c, 0xa3, 0xa5, 0x80, 0x28};
+        Packet payload("Independent Message 15", makeShared<BytesChunk>(bytes));
+        const auto request = dynamicPtrCast<const AisInterrogation>(decodeAisPayload(payload));
+        AIS_CHECK(request && request->getDestination1() == 244001001 &&
+            request->getRequestedMessage1() == 24 && request->getOffset1() == 40);
+        auto packet = new Packet("Offset interrogation", encodeAisFrame(request));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(frequency));
+        band->setBandwidth(Hz(25000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        sendDirect(packet, getParentModule()->getSubmodule("emitter")->gate("transmitIn"));
+    }
+
+    void verify() const override
+    {
+        const auto polls = select("ship", false, 15, 15);
+        AIS_CHECK(target > 0 && polls.size() == 1 && polls.front().frequency == frequency);
+        AIS_CHECK(slotAt(polls.front().frameStart) + 40 == target - 2);
+        const auto first = std::find_if(bursts.begin(), bursts.end(), [&](const auto& event) {
+            return slotAt(event.start) == target - 2;
+        });
+        AIS_CHECK(first != bursts.end() && first + 1 != bursts.end() &&
+            dynamicPtrCast<const AisStaticDataReportA>(first->report) && first->frequency == frequency);
+        const auto second = first + 1;
+        AIS_CHECK(slotAt(second->start) == target - 1 && second->frequency == frequency &&
+            dynamicPtrCast<const AisStaticDataReportB>(second->report));
+        const auto nextPosition = std::find_if(second + 1, bursts.end(), [](const auto& event) {
+            return event.report->getMessageId() == 18;
+        });
+        AIS_CHECK(nextPosition != bursts.end());
+        const auto slot = slotAt(nextPosition->start);
+        if (std::abs(slot - target) > 675)
+            throw cRuntimeError("Autonomous position moved from slot %lld to %lld", (long long)target, (long long)slot);
+    }
+
+  public:
+    ~Observer() override { cancelAndDelete(timer); }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Poll collision observer compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
+import inet.queueing.sink.PassivePacketSink;
+
+simple Observer
+{
+}
+
+network PollCollisionNetwork
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; profile = "classBSo"; }
+        emitterMobility: StationaryMobility;
+        emitter: AisRadioPort {
+            mobilityModule = "^.^.^.emitterMobility";
+            radioMediumModule = "^.^.radioMedium";
+        }
+        sink[2]: PassivePacketSink;
+        observer: Observer;
+    connections allowunconnected:
+        for i=0..1 {
+            emitter.receiveOut[i] --> sink[i].in;
+        }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = PollCollisionNetwork
+sim-time-limit = 800s
+seed-set = 0
+cmdenv-event-banners = false
+*.ship.reporting.navigationStatus = 0
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialY = 500m
+**.mobility.initialZ = 0m
+*.emitterMobility.initFromDisplayString = false
+*.emitterMobility.subjectModule = ""
+*.emitterMobility.initialX = 0m
+*.emitterMobility.initialY = 0m
+*.emitterMobility.initialZ = 0m
+
+%contains: stdout
+AIS protocol observations passed

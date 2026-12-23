@@ -26,6 +26,7 @@ class FixedAccessProbe : public cSimpleModule, public cListener
     int inspection = 0;
     int advertisements = 0;
     std::vector<int64_t> broadcasts;
+    std::vector<int64_t> peerBroadcasts;
     VdesSlotClock clock;
 
     void verifyWireVector()
@@ -97,14 +98,20 @@ class FixedAccessProbe : public cSimpleModule, public cListener
         auto peer = getParentModule()->getSubmodule("peer");
         auto mac = check_and_cast<AsmMac *>(peer->getSubmodule("asmMac"));
         if (inspection++ == 0) {
-            ASM_CHECK(getAisMac("peer")->hasNearbyEquipmentBase(244001001) == (variant != 2));
-            ASM_CHECK(mac->isFatdmaExcluded(400) == (variant != 2));
-            ASM_CHECK(mac->isFatdmaExcluded(401) == (variant != 2));
+            const bool near = variant != 2 && variant != 4;
+            ASM_CHECK(getAisMac("peer")->hasNearbyEquipmentBase(244001001) == near);
+            ASM_CHECK(mac->isFatdmaExcluded(400) == near);
+            ASM_CHECK(mac->isFatdmaExcluded(401) == near);
             ASM_CHECK(!mac->isFatdmaExcluded(402) && !mac->isFatdmaExcluded(2650));
             scheduleAt(SimTime(69), inspect);
         }
+        else if (inspection == 2) {
+            ASM_CHECK(mac->isFatdmaExcluded(2650) == (variant == 0 || variant == 3));
+            if (variant >= 3)
+                scheduleAt(SimTime(129), inspect);
+        }
         else
-            ASM_CHECK(mac->isFatdmaExcluded(2650) == (variant == 0));
+            ASM_CHECK(!mac->isFatdmaExcluded(4900));
     }
 
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
@@ -112,9 +119,13 @@ class FixedAccessProbe : public cSimpleModule, public cListener
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto radio = medium->getRadio(tx->getTransmitterRadioId());
         const auto node = findContainingNode(dynamic_cast<const cModule *>(radio));
-        if (node == nullptr || strcmp(node->getName(), "first") != 0)
+        if (node == nullptr)
             return;
         const auto packet = tx->getPacket();
+        if (strcmp(node->getName(), "peer") == 0 && strcmp(packet->getName(), "ASM broadcast") == 0)
+            peerBroadcasts.push_back(clock.slotAt(tx->getStartTime()));
+        if (strcmp(node->getName(), "first") != 0)
+            return;
         if (strcmp(packet->getName(), "ASM Message 7") == 0) {
             const auto frame = decodeAsmFatdmaFrame(*packet);
             ASM_CHECK(frame && frame->getBlocks(0).offset == 100 && frame->getBlocks(0).channel == 1);
@@ -130,6 +141,13 @@ class FixedAccessProbe : public cSimpleModule, public cListener
         if (scenario == "fatdma") {
             ASM_CHECK(advertisements == (variant == 1 ? 1 : 2));
             ASM_CHECK(broadcasts == std::vector<int64_t>{400});
+            if (variant >= 3) {
+                // The peer is assigned the same opportunity each minute.
+                // While the decoded shore reservation remains protected, only
+                // the later post-expiry opportunity may carry the peer data.
+                ASM_CHECK(peerBroadcasts == (variant == 3 ? std::vector<int64_t>{4900} : std::vector<int64_t>{400}));
+                ASM_CHECK(inspection == 3);
+            }
         }
         else if (scenario == "designated") {
             if (variant == 0)

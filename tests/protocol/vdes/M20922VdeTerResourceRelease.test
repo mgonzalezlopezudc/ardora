@@ -16,6 +16,9 @@ sim-time-limit = 60s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "release"
+*.probe.variant = ${case=0,1}
+*.shore.hasTerApp = ${case} == 1
+*.shore.terApp.typename = "VdeTerSocketProbe"
 *.shore.terMac.uplinkLanes = 1
 *.shore.terMac.allocationDelay = 4
 **.mobility.initFromDisplayString = false

@@ -1,6 +1,6 @@
 %description:
 Check M.2092-2 A5-3.11 on a six-fragment downlink. Lose the first one or two
-ACKs with N=2, then two, three or two separated pairs with N=3.
+ACKs with N=2, then two, three or two separated pairs with N=3. Check immediate loss with N=1 and three versus four losses with N=4.
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -17,16 +17,16 @@ sim-time-limit = 236s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "downlinkLimit"
-*.probe.variant = ${case=0..4}
+*.probe.variant = ${case=0..7}
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
 *.satellite.satApp.typename = "VdeSatSocketProbe"
-*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='${limit=2,2,3,3,3 ! case}'/></controls>")
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='${limit=2,2,3,3,3,1,4,4 ! case}'/></controls>")
 **.mobility.initFromDisplayString = false
 
-%extraargs: -r 0..4
+%extraargs: -r 0..7
 %contains: stdout
-Run statistics: total 5, successful 5
+Run statistics: total 8, successful 8
 %contains: stdout
 Downlink ACK limit passed

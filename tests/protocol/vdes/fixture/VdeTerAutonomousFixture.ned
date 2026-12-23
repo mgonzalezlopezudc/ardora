@@ -10,6 +10,11 @@ channel VdeTerModeControlLoss extends ned.IdealChannel
     @class(::inet::vdes::test::VdeTerModeControlChannel);
 }
 
+channel VdeTerCqiObservation extends ned.IdealChannel
+{
+    @class(::inet::vdes::test::VdeTerCqiObservationChannel);
+}
+
 simple VdeTerAutonomousProbe
 {
     parameters:

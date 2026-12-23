@@ -75,6 +75,31 @@ input.setBitError(true);
 AIS_CHECK(!decodeAisFrame(input));
 AIS_CHECK(printer.printPacketToString(&input, "%i") == "Invalid AIS VHF frame");
 AIS_CHECK(!fitsAisSlots(b(256), 1, false));
+// Independent reflected X.25 FCS for 203b9aca04000100e1 is 8f79
+// (low octet first). The final three payload bits and first two FCS
+// bits are ones; stuffing inserts a zero at NRZI index 106.
+const char *crossing = "110011001100110011001100111111101010110111000010110001001100100010010101010101011010101010101010010100000011101000100000100000001";
+const char *unstuffed = "11001100110011001100110011111110101011011100001011000100110010001001010101010101101010101010101001010000000010111011111011111110";
+Packet stuffedFrame("Payload/FCS stuffing boundary", levels(crossing));
+const auto binary = dynamicPtrCast<const AisBinaryBroadcast>(decodeAisFrame(stuffedFrame));
+AIS_CHECK(binary && binary->getMmsi() == 250000001 && binary->getFi() == 1);
+AIS_CHECK(binary->getChunkLength() == b(72) && binary->getApplicationDataArraySize() == 2);
+AIS_CHECK(binary->getApplicationData(0) == 0 && binary->getApplicationData(1) == 0xe1);
+AIS_CHECK(encodeAisFrame(binary)->getBits() == levels(crossing)->getBits());
+Packet missingStuff("Missing boundary stuff bit", levels(unstuffed));
+AIS_CHECK(!decodeAisFrame(missingStuff));
+for (const size_t index : {24, 126}) {
+    auto flagError = levels(crossing)->getBits();
+    // Invert the suffix so exactly one logical bit in the flag changes.
+    for (size_t j = index; j < flagError.size(); ++j)
+        flagError[j] = !flagError[j];
+    Packet badFlag("Invalid opening or closing flag", makeShared<BitsChunk>(flagError));
+    AIS_CHECK(!decodeAisFrame(badFlag));
+}
+auto truncated = levels(crossing)->getBits();
+truncated.resize(truncated.size() - 1);
+Packet shortFrame("Truncated closing flag", makeShared<BitsChunk>(truncated));
+AIS_CHECK(!decodeAisFrame(shortFrame));
 EV << "AIS framing vectors passed\n";
 
 %contains: stdout

@@ -1,7 +1,7 @@
 %description:
 Check decoded AIS timeout-zero targets, ITDMA occupancy, and near and distant FATDMA allocations.
 
-%extraargs: -r 0..6
+%extraargs: -r 0..10
 
 %includes:
 #include "EquipmentTestSupport.h"
@@ -18,7 +18,7 @@ sim-time-limit = 2s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "candidate"
-*.probe.candidateVariant = ${case=0..6}
+*.probe.candidateVariant = ${case=0..10}
 *.distantObserverPresent = ${case} == 6
 *.distantObserver.utcEpochSeconds = 946684937
 *.first.utcEpochSeconds = 946684937
@@ -38,4 +38,4 @@ seed-set = 0
 VDES equipment observations passed
 
 %contains: stdout
-Run statistics: total 7, successful 7
+Run statistics: total 11, successful 11

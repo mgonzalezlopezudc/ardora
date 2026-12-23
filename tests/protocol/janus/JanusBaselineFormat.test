@@ -15,6 +15,37 @@ Verify the JANUS baseline format through the packet serializer, filter, and prin
 using namespace inet;
 using namespace inet::janus;
 
+// ANEP-87 A v2 Table I. Vary all four flags independently of the
+// asymmetric class, application type and 34-bit application data.
+for (int flags = 0; flags < 16; ++flags) {
+    std::vector<uint8_t> bytes{uint8_t(0x40 | flags), 0x59, 0x96, 0xd3, 0x08, 0xb4, 0x71};
+    uint8_t crc = 0;
+    for (auto byte : bytes) {
+        crc ^= byte;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc << 1) ^ ((crc & 128) ? 7 : 0);
+    }
+    bytes.push_back(crc);
+    auto typed = makeShared<JanusHeader>();
+    typed->setMobilityFlag(flags & 8);
+    typed->setScheduleFlag(flags & 4);
+    typed->setTxRxFlag(flags & 2);
+    typed->setForwardingFlag(flags & 1);
+    typed->setClassUserId(0x59);
+    typed->setApplicationType(0x25);
+    typed->setApplicationData(0x2d308b471ULL);
+    typed->setCrc(computeJanusCrc(*typed));
+    Packet outgoing("Flag combination", typed);
+    JANUS_CHECK(outgoing.peekDataAsBytes()->getBytes() == bytes);
+    Packet incoming("Independent baseline", makeShared<BytesChunk>(bytes));
+    const auto decoded = decodeJanusHeader(incoming);
+    JANUS_CHECK(decoded && decoded->getVersion() == 4 && decoded->getCrc() == crc);
+    JANUS_CHECK(decoded->getMobilityFlag() == bool(flags & 8) && decoded->getScheduleFlag() == bool(flags & 4));
+    JANUS_CHECK(decoded->getTxRxFlag() == bool(flags & 2) && decoded->getForwardingFlag() == bool(flags & 1));
+    JANUS_CHECK(decoded->getClassUserId() == 0x59 && decoded->getApplicationType() == 0x25);
+    JANUS_CHECK(decoded->getApplicationData() == 0x2d308b471ULL);
+}
+
 const auto& expected = janus_reference::baseline;
 Packet raw("Reference baseline", makeShared<BytesChunk>(expected));
 raw.addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);

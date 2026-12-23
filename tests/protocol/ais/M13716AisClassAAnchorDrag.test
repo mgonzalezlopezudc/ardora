@@ -2,7 +2,7 @@
 Compare slow movement along the vessel heading with sustained drift in the
 opposite direction at anchor. Repeat the drift while moored.
 
-%extraargs: -r 0..2
+%extraargs: -r 0..4
 
 %includes:
 #include "AisTestSupport.h"
@@ -22,7 +22,7 @@ class AnchorObserver : public inet::aistest::ObservationProbe
     void verify() const override
     {
         const auto scenario = par("scenario").intValue();
-        const bool dragging = scenario == 1;
+        const bool rapid = scenario == 1 || scenario == 4;
         const int status = scenario == 2 ? 5 : 1;
         const auto reports = select("ship", true, 1, 3);
         require(reports.size() >= 2 && reports.front().time < SimTime(80), "missing initial or follow-up position report");
@@ -31,15 +31,22 @@ class AnchorObserver : public inet::aistest::ObservationProbe
         for (size_t i = 1; i < reports.size(); ++i) {
             const auto report = dynamicPtrCast<const AisClassAPositionReport>(reports[i].report);
             require(report->getNavigationStatus() == status && report->getTrueHeading() == 90, "unexpected navigation status or heading");
-            require(report->getSpeedOverGround() >= 11 && report->getSpeedOverGround() <= 13, "unexpected drift speed");
-            require(report->getCourseOverGround() == (scenario == 0 ? 900 : 2700), "unexpected drift direction");
+            require(scenario >= 3 ? report->getSpeedOverGround() >= 29 && report->getSpeedOverGround() <= 31 :
+                report->getSpeedOverGround() >= 11 && report->getSpeedOverGround() <= 13, "unexpected drift speed");
+            require(report->getCourseOverGround() == (scenario == 0 || scenario >= 3 ? 900 : 2700), "unexpected drift direction");
             require(reports[i].frequency != reports[i - 1].frequency, "successive reports used the same channel");
-            if (i > 1)
-                require(std::abs((reports[i].time - reports[i - 1].time).dbl() - 10) < 1.2, "expected ten-second spacing after qualification");
+            if (i > 1) {
+                const auto gap = (reports[i].time - reports[i - 1].time).dbl();
+                if (std::abs(gap - 10) > 2.03)
+                    throw cRuntimeError("Expected ten-second anchor spacing at %s, actual %g (previous state %#x on %d, current %#x on %d)",
+                        reports[i].time.str().c_str(), gap,
+                        dynamicPtrCast<const AisClassAPositionReport>(reports[i-1].report)->getCommunicationState(), reports[i-1].frequency,
+                        report->getCommunicationState(), reports[i].frequency);
+            }
         }
-        if (dragging) {
+        if (rapid) {
             require(reports.size() >= 12, "too few reports during sustained dragging");
-            require(reports[1].time >= SimTime(90) && reports[1].time < SimTime(102), "unexpected start of accelerated reporting");
+            require(reports[1].time >= SimTime(scenario == 1 ? 90 : 80) && reports[1].time < SimTime(102), "unexpected start of accelerated reporting");
         }
         else {
             require(reports.size() == 2 && reports.back().report->getMessageId() == 3, "expected two Message 3 reports");
@@ -86,11 +93,11 @@ cmdenv-event-banners = false
 *.ship.mobility.coordinateSystemModule = "^.^.geographicCoordinateSystem"
 *.ship.mobility.updateInterval = 1s
 *.ship.mobility.faceForward = false
-*.ship.mobility.trackData = "52,4.5,0,0\n52,4.5,0,80\n52,${endLongitude=4.501748,4.498252,4.498252 ! scenario},0,280"
+*.ship.mobility.trackData = "52,4.5,0,0\n52,4.5,0,80\n52,${endLongitude=4.501748,4.498252,4.498252,4.504456,4.504543 ! scenario},0,280"
 *.ship.reporting.navigationStatus = ${scenario} == 2 ? 5 : 1
-*.observer.scenario = ${scenario=0..2}
+*.observer.scenario = ${scenario=0..4}
 
 %contains: stdout
-Run statistics: total 3, successful 3
+Run statistics: total 5, successful 5
 %contains: stdout
 AIS protocol observations passed

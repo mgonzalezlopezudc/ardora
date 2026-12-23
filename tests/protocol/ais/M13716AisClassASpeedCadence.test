@@ -40,6 +40,7 @@ class CadenceObserver : public inet::aistest::ObservationProbe
             }), reports.end());
         }
         AIS_CHECK(reports.size() >= 4);
+
         int held = 0;
         int slowed = 0;
         for (size_t i = 1; i < reports.size(); ++i) {
@@ -53,7 +54,13 @@ class CadenceObserver : public inet::aistest::ObservationProbe
                 ++slowed;
             }
             else if (!speedDecrease || reports[i].time <= SimTime(320)) {
-                AIS_CHECK(spacing >= interval - 0.06 && spacing <= interval * 1.1 + 0.12);
+                // Each endpoint may move by 10% of the nominal interval.
+                // Compare both adjacent gaps and elapsed time from the first
+                // report to catch cumulative drift.
+                const auto elapsed = (reports[i].time - reports.front().time).dbl();
+                AIS_CHECK(std::abs(spacing - interval) <= interval * 0.2 + 0.03);
+                if (std::abs(elapsed - i * interval) > interval * 0.2 + 0.03)
+                    throw cRuntimeError("Cadence %.2f drifted by %.3f s at report %zu first=%s last=%s", interval, elapsed - i * interval, i, reports.front().time.str().c_str(), reports[i].time.str().c_str());
                 if (speedDecrease && reports[i - 1].time > SimTime(310))
                     ++held;
             }

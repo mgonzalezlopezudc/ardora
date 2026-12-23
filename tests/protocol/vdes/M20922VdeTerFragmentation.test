@@ -1,7 +1,7 @@
 %description:
 Check complete unsigned segments, fragment envelope, padding, the 255-to-zero wrap with loss, and rejected oversize input.
 
-%extraargs: -r 0..3
+%extraargs: -r 0..5
 
 %includes:
 #include "VdeTerSessionTestSupport.h"
@@ -18,7 +18,7 @@ sim-time-limit = 140s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "fragmentation"
-*.probe.variant = ${case=0,1,2,3}
+*.probe.variant = ${case=0,1,2,3,4,5}
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -34,4 +34,4 @@ seed-set = 0
 VDE-TER session observations passed
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 6, successful 6

@@ -3,6 +3,9 @@ Check Class B SO Message 16 assignment through a speed and course change and exp
 
 %includes:
 #include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
 using namespace inet;
@@ -10,6 +13,30 @@ using namespace inet::ais;
 
 class Observer : public inet::aistest::ObservationProbe
 {
+    struct AirReport {
+        simtime_t start;
+        int frequency;
+        Ptr<const AisClassBPositionReport> report;
+    };
+    std::vector<AirReport> airReports;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        getParentModule()->getSubmodule("ship")->getSubmodule("radio")
+            ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != registerSignal("transmissionStarted"))
+            return ObservationProbe::receiveSignal(source, signal, value, details);
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        if (const auto report = dynamicPtrCast<const AisClassBPositionReport>(decodeAisFrame(*tx->getPacket())))
+            airReports.push_back({tx->getStartTime(), int(analog->getCenterFrequency().get()), report});
+    }
+
     virtual void verify() const override
     {
         const auto commands = select("ship", false, 16, 16);
@@ -24,11 +51,15 @@ class Observer : public inet::aistest::ObservationProbe
             throw cRuntimeError("Expected 20 reports per ten minutes for this ship");
 
         const auto positions = select("ship", true, 18, 18);
+        if (positions.size() != airReports.size())
+            throw cRuntimeError("Reported and physical position counts disagree");
         int before = 0, slow = 0, fast = 0, restored = 0;
         simtime_t firstAssigned = SIMTIME_ZERO;
         for (size_t i = 0; i < positions.size(); ++i) {
             const auto time = positions[i].time;
-            const auto report = dynamicPtrCast<const AisClassBPositionReport>(positions[i].report);
+            const auto report = airReports[i].report;
+            if (time != airReports[i].start || positions[i].frequency != airReports[i].frequency)
+                throw cRuntimeError("Expected RF burst at reported time and frequency");
             const bool turned = time >= SimTime(220);
             if (!report || report->getCarrierSense() || report->getMmsi() != 244001001 ||
                 report->getCourseOverGround() != (turned ? 1800 : 900) ||

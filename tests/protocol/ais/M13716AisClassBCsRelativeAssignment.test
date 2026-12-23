@@ -1,0 +1,128 @@
+%description:
+Apply concurrent Class B CS station, ship and geographic selectors.
+Compare shortened cadence, channel and timeout with an outside-region station
+and a ship-type mismatch.
+
+%extraargs: -r 0..2
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    void verify() const override
+    {
+        const auto commands = select("ship", false, 23, 23);
+        AIS_CHECK(commands.size() == 1);
+        const auto command = dynamicPtrCast<const AisGroupAssignment>(commands.front().report);
+        AIS_CHECK(command && command->getStationType() == 5 && command->getShipType() == 70 &&
+            command->getSouthWestLatitude() == 31200 && command->getReportingInterval() == 9 &&
+            command->getMode() == 1);
+        const bool matching = par("variant").intValue() == 0;
+        const auto reports = select("ship", true, 18, 18);
+        AIS_CHECK(reports.size() >= 4 && reports.front().time < commands.front().time);
+        std::vector<simtime_t> assigned;
+        std::vector<simtime_t> autonomous;
+        bool resumed = false;
+        int previousFrequency = 0;
+        int resumedFrequency = 0;
+        std::vector<simtime_t> restored;
+        for (const auto& event : reports) {
+            const auto report = dynamicPtrCast<const AisClassBPositionReport>(event.report);
+            AIS_CHECK(report && report->getCarrierSense() && report->getItdma() &&
+                report->getCommunicationState() == 0x60006);
+            if (report->getAssigned()) {
+                AIS_CHECK(matching && event.time > commands.front().time && !resumed && event.frequency == 161975000);
+                assigned.push_back(event.time);
+            }
+            else {
+                if (!assigned.empty()) {
+                    resumed = true;
+                    if (resumedFrequency)
+                        AIS_CHECK(event.frequency != resumedFrequency);
+                    resumedFrequency = event.frequency;
+                    restored.push_back(event.time);
+                }
+                autonomous.push_back(event.time);
+                if (!matching && previousFrequency)
+                    AIS_CHECK(event.frequency != previousFrequency);
+            }
+            previousFrequency = event.frequency;
+        }
+        if (matching) {
+            AIS_CHECK(assigned.size() >= 4 && resumed);
+            AIS_CHECK(assigned.front() <= commands.front().time + SimTime(60));
+            for (size_t i = 1; i < assigned.size(); ++i)
+                AIS_CHECK(std::abs((assigned[i] - assigned[i-1]).dbl() - 60) <= 10.03);
+            const auto firstUnassigned = std::find_if(autonomous.begin(), autonomous.end(), [&](simtime_t time) {
+                return time > assigned.back();
+            });
+            AIS_CHECK(firstUnassigned != autonomous.end());
+            AIS_CHECK(*firstUnassigned >= assigned.front() + SimTime(240));
+            AIS_CHECK(*firstUnassigned <= assigned.front() + SimTime(670));
+            AIS_CHECK(restored.size() >= 2);
+            for (size_t i = 1; i < restored.size(); ++i)
+                AIS_CHECK(std::abs((restored[i] - restored[i-1]).dbl() - 180) <= 10.03);
+        }
+        else {
+            AIS_CHECK(assigned.empty());
+            for (size_t i = 1; i < autonomous.size(); ++i)
+                AIS_CHECK(std::abs((autonomous[i] - autonomous[i-1]).dbl() - 180) <= 10.03);
+        }
+    }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Class B CS relative assignment probe compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        int variant;
+}
+
+network ClassBCsAssignmentNetwork
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001; profile = "classBCs"; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ClassBCsAssignmentNetwork
+sim-time-limit = 1100s
+seed-set = 0
+cmdenv-event-banners = false
+*.observer.variant = ${variant=0..2}
+**.mobility.coordinateSystemModule = "^.^.geographicCoordinateSystem"
+**.mobility.initFromDisplayString = false
+*.shore.mobility.initialLatitude = 52.01deg
+*.shore.mobility.initialLongitude = 4.5deg
+*.shore.mobility.initialAltitude = 0m
+*.ship.mobility.typename = "GnssTrackMobility"
+*.ship.mobility.trackData = ${variant} == 1 ? "51.9999,4.5,0,0\n51.9999,4.5,0,1150" : "52.0001,4.5,0,0\n52.0001,4.5,0,1150"
+*.ship.reporting.shipType = ${variant} == 2 ? 80 : 70
+*.shore.mac.shoreCommands = xml("<commands><command time='100s' channel='A' payload='5c004b591002aa8f3fc05371e781518000006400'/></commands>")
+
+%contains: stdout
+AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

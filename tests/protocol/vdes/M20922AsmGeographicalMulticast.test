@@ -1,5 +1,5 @@
 %description:
-Deliver to inside and boundary receivers and reject an outside receiver on ordinary and antimeridian rectangles.
+Deliver to inside and boundary receivers and reject an outside receiver on each edge, including an antimeridian rectangle.
 
 %includes:
 #include "AsmDeliveryTestSupport.h"
@@ -16,18 +16,21 @@ sim-time-limit = 65s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "geographic"
-*.probe.variant = ${variant=0,1}
-*.geographicCoordinateSystem.sceneLongitude = ${variant} == 0 ? 4.5deg : 180deg
+*.probe.variant = ${variant=0,1,3,4,5}
+*.geographicCoordinateSystem.sceneLongitude = ${variant} == 1 ? 180deg : 4.5deg
 **.mac.drop = ""
 **.mac.variant = 0
 **.mac.asm2Enabled = false
 **.mobility.initFromDisplayString = false
-**.mobility.initialY = 0m
 **.mobility.initialZ = 0m
 *.station[0].mobility.initialX = -100m
 *.station[1].mobility.initialX = 0m
-*.station[2].mobility.initialX = -50m
-*.station[3].mobility.initialX = 250m
+*.station[2].mobility.initialX = ${variant} == 0 ? -1m : ${variant} == 1 ? -50m : ${variant} == 3 ? 1m : 0m
+*.station[2].mobility.initialY = ${variant} == 4 ? -1m : ${variant} == 5 ? 1m : 0m
+*.station[3].mobility.initialX = ${variant} == 0 ? 1m : ${variant} == 1 ? 250m : ${variant} == 3 ? -1m : 0m
+*.station[3].mobility.initialY = ${variant} == 4 ? 1m : ${variant} == 5 ? -1m : 0m
+
+**.mobility.initialY = 0m
 
 %contains: stdout
 ASM delivery observations passed

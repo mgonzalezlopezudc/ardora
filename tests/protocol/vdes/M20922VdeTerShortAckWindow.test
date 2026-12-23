@@ -1,5 +1,7 @@
 %description:
-Reject a wrong-peer short-data ACK at the first ASC opportunity and accept the matching peer at the last opportunity.
+Reject the wrong peer and accept the matching peer at the last ASC opportunity.
+Also schedule ASM data at the exact addressed reply or bulletin slot. Check
+actual deferral, later access and the unopposed ASM transmission control.
 
 %includes:
 #include "VdeTerShortTestSupport.h"
@@ -16,6 +18,13 @@ sim-time-limit = 30s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "shortAckWindow"
+*.probe.variant = ${case=0,1,2,3}
+*.ship.hasAsmApp = ${case} != 0
+*.ship.asmApp.typename = "AsmTrafficApp"
+*.ship.asmApp.sendTime = 6s
+*.ship.asmApp.applicationData = "shared equipment"
+*.ship.asmApp.requireDesignatedAccess = true
+*.ship.asmMac.fixedSchedule = ${case} == 3 ? xml("<schedule><block channel='1' slot='270'/><block channel='1' slot='745'/></schedule>") : xml("<schedule><block channel='1' slot='438'/><block channel='1' slot='745'/></schedule>")
 *.shore.terMac.bulletinRacInterval = 60
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
@@ -29,3 +38,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER short access observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

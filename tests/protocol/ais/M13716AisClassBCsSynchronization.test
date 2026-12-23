@@ -1,7 +1,7 @@
 %description:
 Check Class B CS acquisition, hold, fallback and peer correction. Exercise the rolling 60-second Annex 2 mean across sample expiry.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..2
 
 %includes:
 #include "AisCheck.h"
@@ -24,8 +24,8 @@ class Observer : public inet::aistest::ObservationProbe
     // common 7 ms phase by 300 us in opposite directions.
     simtime_t sampleTime(int index) const
     {
-        const int seconds[] = {8, 12, 16, 20, 44, 72, 80};
-        return SimTime(seconds[index]) + SimTime(index < 4 ? 6700 : 7300, SIMTIME_US);
+        const int seconds[] = {8, 12, 16, 20, 44, 72, 80, 85, 100, 140};
+        return SimTime(seconds[index]) + SimTime(index >= 7 ? 16000 : index < 4 ? 6700 : 7300, SIMTIME_US);
     }
 
     void initialize() override
@@ -45,11 +45,17 @@ class Observer : public inet::aistest::ObservationProbe
             position->setLongitude(2700000);
             position->setLatitude(31200000);
             position->setChunkLength(b(168));
+            if (message->getKind() == 7 || message->getKind() == 9)
+                position->setRepeatIndicator(1);
+            if (message->getKind() == 8) {
+                position->setLongitude(108600000);
+                position->setLatitude(54600000);
+            }
             report = position;
             message->setKind(message->getKind() + 1);
             if (!par("rolling").boolValue())
                 scheduleAt(SimTime(105) + SimTime(11, SIMTIME_MS) + aisBitTime(20), message);
-            else if (message->getKind() < 7)
+            else if (message->getKind() < (par("invalid").boolValue() ? 10 : 7))
                 scheduleAt(sampleTime(message->getKind()), message);
         }
         else {
@@ -79,7 +85,7 @@ class Observer : public inet::aistest::ObservationProbe
         const auto period = aisBitTime(AIS_BITS_PER_SLOT).dbl();
         const auto jitter = aisBitTime(3).dbl();
         if (par("rolling").boolValue()) {
-            AIS_CHECK(annex2.size() == 7 && peer.empty() && reports.size() == 4);
+            AIS_CHECK(annex2.size() == (par("invalid").boolValue() ? 10 : 7) && peer.empty() && reports.size() == 4);
             for (size_t j = 0; j < annex2.size(); ++j)
                 AIS_CHECK(annex2[j].report->getMmsi() == 250000001 + j);
             for (size_t i = 0; i < 2; ++i) {
@@ -88,7 +94,7 @@ class Observer : public inet::aistest::ObservationProbe
                 double sum = 0;
                 int count = 0;
                 for (const auto& source : annex2)
-                    if (source.time <= time && time - source.time < SimTime(60)) {
+                    if (source.time <= time && time - source.time < SimTime(60) && source.report->getMmsi() < 250000008) {
                         sum += std::remainder(source.frameStart.dbl(), period);
                         ++count;
                     }
@@ -99,6 +105,16 @@ class Observer : public inet::aistest::ObservationProbe
                 const auto error = std::remainder((time - aisBitTime(20)).dbl() - sum / count, period);
                 if (std::abs(error) > jitter)
                     throw cRuntimeError("Rolling synchronization error %g s at report %zu", error, i);
+            }
+            if (par("invalid").boolValue()) {
+                const auto repeated = dynamicPtrCast<const AisClassAPositionReport>(annex2[7].report);
+                const auto unavailable = dynamicPtrCast<const AisClassAPositionReport>(annex2[8].report);
+                AIS_CHECK(repeated->getRepeatIndicator() == 1 && unavailable->getLatitude() == 54600000 &&
+                    unavailable->getLongitude() == 108600000);
+                for (size_t i = 2; i < reports.size(); ++i) {
+                    const auto error = std::remainder((reports[i].time - aisBitTime(20)).dbl() - 0.003, period);
+                    AIS_CHECK(std::abs(error) <= jitter);
+                }
             }
             return;
         }
@@ -142,6 +158,7 @@ simple Observer
 {
     parameters:
         bool rolling;
+        bool invalid;
 }
 
 network ClassBCsSynchronization
@@ -173,7 +190,8 @@ network ClassBCsSynchronization
 network = ClassBCsSynchronization
 sim-time-limit = 156s
 seed-set = 0
-*.observer.rolling = ${rolling=false,true}
+*.observer.rolling = ${variant=0..2} != 0
+*.observer.invalid = ${variant} == 2
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 *.sourceMobility.initFromDisplayString = false
@@ -196,4 +214,4 @@ cmdenv-event-banners = false
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 2, successful 2
+Run statistics: total 3, successful 3

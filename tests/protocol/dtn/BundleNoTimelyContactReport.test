@@ -3,6 +3,7 @@ Exercise static UDP contact feasibility, deletion precedence and the local BPv7 
 
 %file: ContactFailureProbe.cc
 #include "ardora/applications/dtn/BundleRequest_m.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "inet/common/packet/Packet.h"
 
 using namespace inet;
@@ -11,6 +12,8 @@ using namespace inet::dtn;
 class ContactFailureProbe : public cSimpleModule, public cListener
 {
     cMessage *action = nullptr;
+    cMessage *storageCheck = nullptr;
+    int storageChecks = 0;
     int scenario = 0;
     int admissions = 0;
     simtime_t reportTime;
@@ -53,10 +56,26 @@ class ContactFailureProbe : public cSimpleModule, public cListener
         getParentModule()->getSubmodule("cla")->subscribe("bundleSubmitted", this);
         action = new cMessage("submit");
         scheduleAt(SimTime(200, SIMTIME_MS), action);
+        storageCheck = new cMessage("inspect subject retention");
+        scheduleAt(SimTime(350, SIMTIME_MS), storageCheck);
     }
 
     void handleMessage(cMessage *msg) override
     {
+        if (msg == storageCheck) {
+            // Inspect the specific data subject. A failed transfer in a local
+            // window retains its record until ordinary expiry; declaring a
+            // forwarding failure removes that record before the late contact.
+            const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+            const bool retained = agent->getForwardingRecords().count({"dtn://source/", 1200, uint64_t(scenario == 5 || scenario == 6), std::nullopt}) != 0;
+            const bool expected = ! (scenario == 0 || scenario == 1 || scenario == 6 || scenario == 7 || scenario == 8 || scenario == 10);
+            if (retained != expected)
+                throw cRuntimeError("Case %d subject retention after attempted contact differs from policy", scenario);
+            ++storageChecks;
+            if (storageChecks == 1)
+                scheduleAt(SimTime(550, SIMTIME_MS), storageCheck);
+            return;
+        }
         if (msg == action) {
             if (scenario == 5 || scenario == 6)
                 submit(true);
@@ -92,6 +111,9 @@ class ContactFailureProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+        if (storageChecks != 2 || !agent->getForwardingRecords().empty())
+            throw cRuntimeError("Deleted subject left a pending forwarding record in case %d", scenario);
         std::vector<simtime_t> expectedSubmissions;
         if (scenario == 2)
             expectedSubmissions = {SimTime(999999999, SIMTIME_NS)};
@@ -107,7 +129,7 @@ class ContactFailureProbe : public cSimpleModule, public cListener
     }
 
   public:
-    ~ContactFailureProbe() override { unsubscribeAll(); cancelAndDelete(action); }
+    ~ContactFailureProbe() override { unsubscribeAll(); cancelAndDelete(action); cancelAndDelete(storageCheck); }
 };
 
 Define_Module(ContactFailureProbe);
@@ -187,19 +209,19 @@ simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
 *.source.numApps = 1
 *.source.app[0].typename = "ContactFailureApp"
-*.source.app[0].probe.scenario = ${case=0..12}
+*.source.app[0].probe.scenario = ${case=0..13}
 *.scenarioManager.script = xmldoc(${case} >= 11 ? "restart.xml" : "inactive.xml")
 *.source.app[0].cla.routes = ${case} == 3 || ${case} == 8 ? "" : "dtn://sink/data 0 dtn://sink/prime 0"
-*.source.app[0].cla.contacts = ${case} == 1 ? "0 1 1.1" : ${case} == 2 ? "0 0.999999999 1.1" : ${case} == 5 ? "0 0.3 0.35 0 0.5 0.55" : ${case} == 4 || ${case} == 6 || ${case} == 9 || ${case} >= 11 ? "0 0.3 0.35" : ${case} == 7 ? "0 0.1 0.2" : ""
-*.source.app[0].cla.maxBundleBytes = ${case} == 9 || ${case} == 12 ? 1B : 256B
+*.source.app[0].cla.contacts = ${case} == 1 ? "0 1 1.1" : ${case} == 2 ? "0 0.999999999 1.1" : ${case} == 13 ? "0 0.3 0.35 0 0.6 0.65" : ${case} == 5 ? "0 0.3 0.35 0 0.5 0.55" : ${case} == 4 || ${case} == 6 || ${case} == 9 || ${case} >= 11 ? "0 0.3 0.35" : ${case} == 7 ? "0 0.1 0.2" : ""
+*.source.app[0].cla.maxBundleBytes = ${case} == 9 || ${case} >= 12 ? 1B : 256B
 *.source.app[0].agent.deleteOnNoKnownRoute = ${case} == 7 || ${case} == 8
 *.source.app[0].agent.deleteOnNoTimelyContact = true
 *.source.app[0].agent.enableDeletionReports = ${case} != 10
 seed-set = 0
 
-%extraargs: -r 0..12
+%extraargs: -r 0..13
 %contains: stdout
-Run statistics: total 13, successful 13
+Run statistics: total 14, successful 14
 %contains: case-0.sca
 scalar BundleContactFailureFixture.source.app[0].agent deletedNoTimelyContact 1
 %contains: case-0.sca
@@ -220,3 +242,9 @@ scalar BundleContactFailureFixture.source.app[0].agent deletedNoTimelyContact 1
 scalar BundleContactFailureFixture.source.app[0].agent expired 1
 %contains: case-12.sca
 scalar BundleContactFailureFixture.source.app[0].agent expired 1
+%contains: case-13.sca
+scalar BundleContactFailureFixture.source.app[0].agent udpRefused 2
+%contains: case-13.sca
+scalar BundleContactFailureFixture.source.app[0].agent expired 1
+%contains: case-13.sca
+scalar BundleContactFailureFixture.source.app[0].agent storedRecords 0

@@ -2,7 +2,7 @@
 Verify local bundle admission, registration, duplicate handling, expiry and lifecycle through connected gates.
 Isolate the live record, serialized byte and retained identity limits.
 
-%extraargs: -r 0..3
+%extraargs: -r 0..4
 
 %file: BundleAgentProbe.cc
 #include "ardora/applications/dtn/BundleRequest_m.h"
@@ -79,6 +79,29 @@ class BundleAgentProbe : public cSimpleModule, public LifecycleController
             throw cRuntimeError("Lifecycle operation did not complete synchronously");
     }
 
+    void checkUnavailableRegistration()
+    {
+        // RFC 9171 §5.7 step 2. Establish an active registration, then
+        // remove its delivery path before admission. The selected deferral
+        // policy must preserve the identity until the path becomes usable.
+        registerService(true, true);
+        auto input = gate("consumer");
+        auto output = input->getPreviousGate();
+        output->disconnect();
+        submit(0, "dtn://node/service", 2000);
+        expectResult(1, BUNDLE_ACCEPTED, 1000, 0);
+        wait(SimTime(1, SIMTIME_MS));
+        output->connectTo(input);
+        registerService(false, true);
+        registerService(true, true);
+        expectDelivery(1000, 0);
+        submit(1, "dtn://node/service", 2000);
+        expectResult(2, BUNDLE_ACCEPTED, 1001, 0);
+        expectDelivery(1001, 0);
+        wait(SimTime(1, SIMTIME_MS));
+        EV << "Unavailable registration checks passed\n";
+    }
+
     void checkCapacity(int limit)
     {
         // The serialized bundle occupies 61 bytes. Delivery frees its bytes
@@ -109,6 +132,10 @@ class BundleAgentProbe : public cSimpleModule, public LifecycleController
     void activity() override
     {
         const int limit = par("limit");
+        if (limit == 4) {
+            checkUnavailableRegistration();
+            return;
+        }
         if (limit != 0) {
             checkCapacity(limit);
             return;
@@ -212,7 +239,7 @@ network = BundleAgentFixture
 sim-time-limit = 5s
 simtime-resolution = ns
 cmdenv-express-mode = false
-*.peer.limit = ${limit=0..3}
+*.peer.limit = ${limit=0..4}
 *.agent.maxRecords = ${limit} == 1 ? 1 : 2
 *.agent.maxTombstones = ${limit} == 3 ? 1 : 2
 *.agent.maxStoredBytes = ${limit} == 2 ? 61B : 1MiB
@@ -228,7 +255,7 @@ Capacity check passed 2
 %contains: stdout
 Capacity check passed 3
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 5, successful 5
 
 %contains-regex: evidence-2.sca
 scalar\s+BundleAgentFixture\.agent\s+peakStoredBytes\s+61(?:\s|$)
@@ -265,3 +292,9 @@ scalar\s+BundleAgentFixture\.agent\s+stoppedDiscards\s+1(?:\s|$)
 
 %contains-regex: evidence-0.sca
 scalar\s+BundleAgentFixture\.agent\s+storedRecords\s+0(?:\s|$)
+
+%contains: stdout
+Unavailable registration checks passed
+
+%contains-regex: evidence-4.sca
+scalar\s+BundleAgentFixture\.agent\s+delivered\s+2(?:\s|$)

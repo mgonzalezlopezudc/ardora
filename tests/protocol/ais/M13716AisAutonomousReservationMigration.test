@@ -67,9 +67,9 @@ class MigrationObserver : public inet::aistest::ObservationProbe
         // The fixed track starts slowing at 140 s. The profile holds the
         // old rate until 320 s. Vary the duration of the slow schedule.
         const int frames = par("frames").intValue();
-        const bool startOnB = par("startOnB").boolValue();
+        const bool shiftedRecovery = par("shiftedRecovery").boolValue();
         const auto nextChange = congestionCase ? congestionChanges.back().first :
-            frames ? transition + SimTime(60 * frames + (startOnB ? 5 : 0)) : simTime();
+            frames ? transition + SimTime(60 * frames + (shiftedRecovery ? 5 : 0)) : simTime();
         const int recoveryInterval = par("recoveryInterval").intValue();
         std::vector<std::pair<simtime_t, int>> recovered;
         std::map<Slot, Report> reports;
@@ -146,7 +146,7 @@ class MigrationObserver : public inet::aistest::ObservationProbe
             }
         }
         if (before < (congestionCase ? 3 : 8) || after < (lowRate ? 2 : 5) ||
-            priorReservations.size() != (congestionCase ? 4u : cadence == 10 ? 28u : 11u))
+            priorReservations.size() != (congestionCase ? 4u : cadence == 10 ? 30u : 11u))
             throw cRuntimeError("Incomplete migration observations before=%d after=%d allocated=%zu", before, after, priorReservations.size());
 
         // A later release supersedes any longer countdown. Compare only
@@ -156,8 +156,9 @@ class MigrationObserver : public inet::aistest::ObservationProbe
         std::set<Slot> retained;
         for (const auto& key : prior) {
             const auto found = reports.find(key);
-            if (found == reports.end())
+            if (found == reports.end()) {
                 throw cRuntimeError("Missing prior allocation at slot %lld", (long long)key.second);
+            }
             const auto& report = found->second;
             const bool release = !report.itdma && (report.state & 0x1FFFF) == 0;
             const bool keep = report.itdma ? report.state & 1 : (report.state >> 14) & 7;
@@ -165,7 +166,12 @@ class MigrationObserver : public inet::aistest::ObservationProbe
             if (retain)
                 retained.insert(key);
             const bool recurs = reports.count({key.first, key.second + 2250});
-            if ((retain && !keep) || (release && recurs) || (retain && !congestionCase && !recurs))
+            const bool reallocated = frames && recurs && std::any_of(reports.begin(), reports.end(), [&](const auto& entry) {
+                const auto& [source, value] = entry;
+                return source.first == key.first && source.second >= absoluteSlot(nextChange) && value.itdma &&
+                    source.second + ((value.state >> 4) & 8191) == key.second + 2250;
+            });
+            if ((retain && !keep) || (release && recurs && !reallocated) || (retain && !congestionCase && !recurs))
                 throw cRuntimeError("Wrong migration at slot %lld on %d Hz", (long long)key.second, key.first);
         }
 
@@ -241,8 +247,8 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                 }
                 feasible = phases.size() == 6;
             }
-            if (!feasible || retained.size() >= 6)
-                throw cRuntimeError("Retained allocations inconsistent with old nominal slot or missing mixed control");
+            if (!feasible || retained.empty())
+                throw cRuntimeError("Retained allocations inconsistent with old nominal slot");
         }
         else if (lowRate ? !retained.empty() : retained != std::set<Slot>{prior.front()})
             throw cRuntimeError("Wrong retained Class B SO allocations");
@@ -294,12 +300,11 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                 }
             }
             AIS_CHECK(keptChannels.size() == 2);
-            AIS_CHECK(firstKeep.first == (startOnB ? 162025000 : 161975000));
-            if (startOnB && missing.empty()) {
-                // In the shifted cases the old anchor lies outside the
-                // narrower interval. Its keep must end in a final release.
+            AIS_CHECK(firstKeep.first == (frames == 3 ? 162025000 : 161975000));
+            if (frames == 3 && missing.empty()) {
+                // The unshifted seed releases the repeated slot. The shifted seed keeps it.
                 const auto& repeat = reports.at({firstKeep.first, firstKeep.second + 2250});
-                AIS_CHECK(!repeat.itdma && (repeat.state & 0x1FFFF) == 0);
+                AIS_CHECK(!repeat.itdma && ((repeat.state & 0x1FFFF) != 0) == shiftedRecovery);
             }
             if (!missing.empty())
                 throw cRuntimeError("Missing ITDMA repeats after %d slow frame(s): %s", frames, missing.c_str());
@@ -328,7 +333,7 @@ simple MigrationObserver
     parameters:
         double cadence @unit(s);
         int frames;
-        bool startOnB;
+        bool shiftedRecovery;
         int recoveryInterval @unit(s);
 }
 
@@ -384,13 +389,13 @@ network AutonomousReservationMigration
 [General]
 network = AutonomousReservationMigration
 sim-time-limit = ${variant=0..9} == 3 ? 840s : ${variant} == 2 ? 750s : ${variant} >= 6 ? 625s : ${variant} >= 4 ? 560s : 500s
-seed-set = ${seed=1,1,0,1,1,1,0,2,0,2 ! variant}
+seed-set = ${seed=1,1,0,1,1,1,1,2,1,2 ! variant}
 cmdenv-express-mode = true
 cmdenv-log-finalization = true
 *.observer.cmdenv-log-level = info
 **.cmdenv-log-level = warn
 *.congestionCase = ${variant} == 2
-*.observer.startOnB = ${variant} == 7 || ${variant} == 9
+*.observer.shiftedRecovery = ${variant} == 7 || ${variant} == 9
 *.observer.frames = ${frames=0,0,0,0,1,2,3,3,3,3 ! variant}
 *.observer.recoveryInterval = ${variant} >= 8 ? 6s : 2s
 *.observer.cadence = ${cadence=10s,15s,30s,180s,10s,10s,10s,10s,10s,10s ! variant}

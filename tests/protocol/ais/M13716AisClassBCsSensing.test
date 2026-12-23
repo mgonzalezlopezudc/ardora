@@ -5,7 +5,7 @@ The interferer stops before each carrier-sense decision and before the next nomi
 Runs 2–7 change the vessel dimensions and observe unscheduled Message 24B
 on a clear channel, after brief interference and with all ten candidates busy.
 
-%extraargs: -r 0..7
+%extraargs: -r 0..12
 
 %includes:
 #include "AisCheck.h"
@@ -28,8 +28,11 @@ class Observer : public GmskObservationProbe
     cMessage *update = nullptr;
     simtime_t lastBusy;
     int busy = 0;
+    std::vector<std::pair<int64_t, intval_t>> busySlots;
     int attempted = 0;
     simsignal_t busySignal;
+
+    simtime_t pulseTime() const { return aisBitTime(period * AIS_BITS_PER_SLOT + par("pulseOffset").intValue()); }
 
     virtual void initialize() override
     {
@@ -41,10 +44,10 @@ class Observer : public GmskObservationProbe
         pulse = new cMessage("short RF burst");
         scenario = par("scenario").intValue();
         if (scenario == SCHEDULED)
-            scheduleAt(SimTime(60), pulse);
+            scheduleAt(pulseTime(), pulse);
         else {
             update = new cMessage("change vessel dimensions");
-            scheduleAt(SimTime(132), update);
+            scheduleAt(SimTime(par("updateTime").intValue()), update);
             period = 4950; // 132 seconds at 37.5 slots per second
             stop = period + (scenario == BRIEF_INTERFERENCE ? 45 : 375);
             if (scenario != CLEAR_CHANNEL)
@@ -68,6 +71,9 @@ class Observer : public GmskObservationProbe
             if (scenario != SCHEDULED && simTime() >= aisBitTime(stop * AIS_BITS_PER_SLOT))
                 throw cRuntimeError("Carrier busy after interference stopped");
             lastBusy = simTime();
+            const auto slot = static_cast<int64_t>(std::floor(simTime().dbl() * 37.5));
+            AIS_CHECK(busySlots.empty() || slot > busySlots.back().first);
+            busySlots.emplace_back(slot, value);
             ++busy;
         }
     }
@@ -89,7 +95,7 @@ class Observer : public GmskObservationProbe
         packet->addTag<SignalPowerReq>()->setPower(W(0.0001));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->getSubmodule("radio")->gate("transmitIn"));
         if (++period < stop)
-            scheduleAt(aisBitTime(period * AIS_BITS_PER_SLOT), message);
+            scheduleAt(pulseTime(), message);
     }
 
     void verifyUpdate() const
@@ -114,7 +120,8 @@ class Observer : public GmskObservationProbe
             received.frameStart < sent.time || received.frameStart >= sent.time + SimTime(1, SIMTIME_MS))
             throw cRuntimeError("Wrong Message 24B identity, dimensions, channel or arrival");
         const auto phase = std::fmod(sent.time.dbl() * 9600, 256);
-        if (sent.time < SimTime(132) || sent.time > SimTime(157) || std::abs(phase - 20) > 0.001 ||
+        const auto requestTime = SimTime(par("updateTime").intValue());
+        if (sent.time < requestTime || sent.time > requestTime + SimTime(25) || std::abs(phase - 20) > 0.001 ||
             (scenario == BRIEF_INTERFERENCE && (sent.time <= lastBusy || sent.time < aisBitTime(stop * AIS_BITS_PER_SLOT))))
             throw cRuntimeError("Unexpected unscheduled transmission time %s", sent.time.str().c_str());
     }
@@ -124,6 +131,23 @@ class Observer : public GmskObservationProbe
         if (scenario != SCHEDULED)
             return verifyUpdate();
         const auto tx = select("ship", true, 18, 18);
+        const int offset = par("pulseOffset").intValue();
+        if (offset != 0) {
+            // RF pulses occupy 13 bits including the ramp. The sensing
+            // period spans bits 8 to 19. Sweep immediately outside and
+            // inside each endpoint, across all first-report candidates.
+            const bool inside = offset == -4 || offset == 18;
+            AIS_CHECK(busy == (inside ? 10 : 0));
+            AIS_CHECK(!tx.empty());
+            if (inside)
+                AIS_CHECK(tx.size() == 1 && tx.front().time >= SimTime(240));
+            else
+                AIS_CHECK(tx.front().time >= SimTime(60) && tx.front().time < SimTime(71));
+            return;
+        }
+        AIS_CHECK(busySlots.size() == 10);
+        for (const auto& [slot, channel] : busySlots)
+            AIS_CHECK(slot >= 2250 && slot < 2625 && channel == 0);
         if (busy != 10 || tx.size() != 1 || tx.front().time < SimTime(240))
             throw cRuntimeError("Expected ten busy candidates and the next scheduled position");
         const auto phase = std::fmod(tx.front().time.dbl() * 9600, 256);
@@ -173,6 +197,8 @@ simple Observer
 {
     parameters:
         int scenario;
+        int pulseOffset;
+        int updateTime;
 }
 
 module ObservedAisReceiver extends AisReceiver
@@ -238,12 +264,14 @@ network AisSensingTest
 
 [General]
 network = AisSensingTest
-*.observer.scenario = ${case=0,0,1,1,2,2,3,3}
-sim-time-limit = ${case} == 0 ? 252s : 175s
+*.observer.scenario = ${case=0,0,1,1,2,2,3,3,0,0,0,0,1}
+*.observer.pulseOffset = ${offset=0,0,0,0,0,0,0,0,-6,-4,18,20,0 ! case}
+sim-time-limit = ${case} == 0 ? 252s : ${updateTime} == 178 ? 210s : 175s
+*.observer.updateTime = ${updateTime=132,132,132,132,132,132,132,132,132,132,132,132,178 ! case}
 cmdenv-event-banners = false
 seed-set = 0
 num-rngs = 5
-*.ship.radio.receptionModel = ${mode="threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","gmsk" ! case}
+*.ship.radio.receptionModel = ${mode="threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","threshold","threshold","threshold","threshold" ! case}
 *.monitor.radio.receptionModel = ${mode}
 *.ship.radio.receiver[*].receiver.typename = "ObservedAisReceiver"
 *.monitor.radio.receiver[*].receiver.typename = "ObservedAisReceiver"
@@ -262,4 +290,4 @@ num-rngs = 5
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 8, successful 8
+Run statistics: total 13, successful 13

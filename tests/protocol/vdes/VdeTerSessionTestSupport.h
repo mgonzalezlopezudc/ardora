@@ -107,6 +107,8 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
     std::map<int64_t, uint16_t> oldestFeedback;
     std::vector<int64_t> firstFragmentFrames;
     std::map<int64_t, std::vector<unsigned>> ackRows;
+    std::map<int64_t, unsigned> inducedLossMasks;
+    std::map<unsigned, int> receiverRequests;
     int64_t lostFrame = -1;
     int interferenceCount = 0;
     size_t initialLength = 0;
@@ -137,6 +139,10 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
     int competingGrants = 0;
     int64_t competingFrame = -1;
     int competingFragments = 0;
+    bool retryAfterDenial = false;
+    simtime_t retryStart;
+    int freshGrants = 0;
+    int freshFragments = 0;
 
     bool continuationDownlink() const
     {
@@ -323,7 +329,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         require(continuationFragments == (renewed ? 15 : 14) && continuationGrants == (renewed ? 2 : 1) &&
             continuationAcks == continuationGrants, "Unexpected continuation exchange length");
         const auto& result = results.at(1);
-        require(results.size() == 1 && result.first == (denied ? VDE_NO_ACK : VDE_SUCCESS) &&
+        require(results.size() == (retryAfterDenial ? 2 : 1) && result.first == (denied ? VDE_NO_ACK : VDE_SUCCESS) &&
             result.second >= lastAckEnd && result.second < clock.atSlot(clock.slotAt(lastAckEnd) + 1),
             "Request did not complete on receipt of its final DSCH response");
         if (denied) {
@@ -344,6 +350,11 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 "Competing request did not contend during continuation and complete later");
             verifyDelivery(firstVessel + 1, 700, 41);
         }
+        if (retryAfterDenial) {
+            require(retryStart > result.second && freshGrants == 2 && freshFragments == 15 && results.at(2).first == VDE_SUCCESS,
+                "Fresh request after resource denial did not complete on its own allocations");
+            verifyDelivery(firstVessel, initialLength, 99);
+        }
     }
 
   protected:
@@ -358,6 +369,10 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             return;
         scenario = par("scenario").stdstringValue();
         variant = par("variant");
+        if (scenario == "continuation" && variant == 7) {
+            retryAfterDenial = true;
+            variant = 6;
+        }
         auto network = getParentModule();
         shore = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
         for (size_t i = 0; i < ships.size(); i++)
@@ -397,7 +412,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         aisConflict = new cMessage("Submit AIS after the announced fragment count");
         stop = new cMessage("Stop vessel after first data burst");
         restart = new cMessage("Restart vessel before fresh access");
-        initialLength = scenario == "fragmentation" ? std::array<size_t, 4>{211, 212, 500, 65535}.at(variant) :
+        initialLength = scenario == "fragmentation" ? std::array<size_t, 6>{211, 212, 500, 65535, 426, 427}.at(variant) :
             scenario == "ack" ? 500 : 1200;
         if (scenario == "continuation")
             initialLength = variant == 0 || variant == 2 ? 3006 : 3007;
@@ -524,8 +539,17 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             if (scenario == "ack" || scenario == "lifecycle")
                 scheduleAt(SimTime(scenario == "lifecycle" ? 126 : variant >= 5 ? 100 : 75), action);
         }
-        else if (scenario == "continuation" && (variant == 5 || variant == 6))
-            submit(1, 700, 41);
+        else if (scenario == "continuation" && (variant == 5 || variant == 6)) {
+            if (actionIndex == 2) {
+                submit(1, 700, 41);
+                if (retryAfterDenial)
+                    scheduleAt(SimTime(45), action);
+            }
+            else {
+                retryStart = simTime();
+                submit(0, initialLength, 99);
+            }
+        }
         else if (scenario == "downlink")
             shore->submitSegment(firstVessel, payload(700, 41));
         else if (scenario == "relay")
@@ -566,7 +590,8 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             }
             return;
         }
-        if (scenario == "continuation")
+        const bool fresh = retryAfterDenial && retryStart != SIMTIME_ZERO;
+        if (scenario == "continuation" && !fresh)
             observeContinuation(tx, messages);
         const auto downlink = scenario == "downlink" || scenario == "shoreBroadcast" || continuationDownlink();
         for (const auto& message : messages) {
@@ -600,6 +625,8 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             }
             if (const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(message)) {
                 grants[{grant->getDestinationId(), frame + grant->getFrameDelay()}] = grant->getTransmitChannel();
+                if (fresh && grant->getDestinationId() == firstVessel)
+                    ++freshGrants;
                 if (downlink) {
                     require(opportunity.function == VdeTerSlotFunction::ASC, "Downlink grants require ASC");
                     downlinkGrantSlots[frame + grant->getFrameDelay()] = clock.slotAt(tx->getStartTime());
@@ -636,6 +663,16 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     position : fragment->getFragmentNumber()), "Wrong fragment wire fields");
                 for (size_t i = 1 + 15 + length; i < bytes.size() - 4; i++)
                     require(bytes[i] == 81, "Wrong data padding");
+                if (scenario == "fragmentation" && variant != 3) {
+                    const size_t total = segmentHeader + initialLength;
+                    const size_t expectedCount = (total + fragmentCapacity - 1) / fragmentCapacity;
+                    const size_t expectedPosition = ordinals[key.first].size() + 1;
+                    require(count == expectedCount && position == expectedPosition &&
+                        length == std::min<size_t>(fragmentCapacity, total - (expectedPosition - 1) * fragmentCapacity),
+                        "Incorrect capacity boundary, fragment position or terminal payload length");
+                }
+                if (fresh && fragment->getSourceId() == firstVessel)
+                    require(fragment->getFragmentNumber() == freshFragments++, "Fresh continuation did not restart from ordinal zero");
                 ordinals[key.first].push_back(fragment->getFragmentNumber());
                 if (scenario == "relay" && !relayed && simTime() < SimTime(75))
                     lastInitialUplinkEnd = tx->getEndTime();
@@ -661,8 +698,16 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     firstFragmentFrames.push_back(frame);
                 if (scenario == "ack" && (variant == 2 || variant >= 5) && !interferenceCount)
                     jam(frame);
+                if (scenario == "loss" && (variant == 3 || variant == 6)) {
+                    auto& row = ackRows[frame];
+                    require(position == row.size() + 1, "Nonconsecutive fragment position during loss fixture");
+                    row.push_back(fragment->getFragmentNumber());
+                    if (fragment->getFragmentNumber() == 0 || (variant == 6 && fragment->getFragmentNumber() == 2 && frame == lostFrame))
+                        inducedLossMasks[frame] |= 1u << (position - 1);
+                }
                 if (scenario == "loss" && ((variant == 4 && (lostFrame < 0 || frame == lostFrame)) ||
-                    (variant == 3 && fragment->getFragmentNumber() == 0) ||
+                    ((variant == 3 || variant == 6) && fragment->getFragmentNumber() == 0) ||
+                    (variant == 6 && fragment->getFragmentNumber() == 2 && frame == lostFrame) ||
                     (variant < 3 && !interferenceCount && (variant == 0 ? position == 1 : variant == 1 ? position == count : position == 2))))
                     jam(frame);
                 if (scenario == "loss" && variant == 5 && lostFrame < 0) {
@@ -681,6 +726,17 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 previousFeedback[{peer, frame}] = ack->getNackMask(1);
                 feedbackSlot[{peer, frame}] = clock.slotAt(tx->getStartTime());
                 adaptations[{peer, frame}] = ack->getAdaptation();
+                if (scenario == "loss" && (variant == 3 || variant == 6)) {
+                    for (int history = 0; history < 3; ++history)
+                        require(ack->getNackMask(2 - history) == inducedLossMasks[frame - history],
+                            "ACK/NACK mask does not represent the independently induced fragment losses");
+                    if (ack->getAdaptation() != 3) {
+                        const auto& row = ackRows.at(frame);
+                        for (size_t position = 0; position < row.size(); ++position)
+                            if (ack->getNackMask(2) & (1u << position))
+                                require(++receiverRequests[row[position]] <= 3, "Receiver requested an ordinal more than three times");
+                    }
+                }
                 if (scenario == "relay" && variant == 1 && feedback.size() == 1) {
                     for (auto block = frame + 1; block <= frame + 3; block++)
                         for (auto position = 9; position < VdeTerSlot::FRAME_SLOTS_PER_CHANNEL; position++)
@@ -824,6 +880,13 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         else if (scenario == "fragmentation") {
             require(results.at(1).first == VDE_SUCCESS, "Allocated transfer did not complete");
             verifyDelivery(firstVessel, initialLength, 17);
+            if (variant != 3) {
+                const auto& wire = ordinals.at(firstVessel);
+                require(wire.size() == (segmentHeader + initialLength + fragmentCapacity - 1) / fragmentCapacity,
+                    "Unexpected additional or missing fragments at capacity boundary");
+                for (size_t i = 0; i < wire.size(); ++i)
+                    require(wire[i] == i, "Incorrect fragment ordinal at capacity boundary");
+            }
             if (variant == 3) {
                 require(results.at(2).first == VDE_FRAME_TOO_LONG, "Oversize segment was not rejected");
                 const auto& wire = ordinals.at(firstVessel);
@@ -835,7 +898,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         else if (scenario == "loss") {
             const auto key = std::make_pair(firstVessel, lostFrame);
             const auto& sent = ordinals.at(firstVessel);
-            if (variant != 3) {
+            if (variant != 3 && variant != 6) {
                 // 1,200 payload bytes plus four framing bytes need six fragments.
                 std::vector<unsigned> expected{0, 1, 2, 3, 4, 5};
                 if (variant == 5)
@@ -844,8 +907,19 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     expected.push_back(variant == 0 ? 0 : variant == 1 ? 5 : 1);
                 require(sent == expected, "Wrong selective fragment sequence");
             }
-            else
-                require(std::count(sent.begin(), sent.end(), 0u) == 4, "Expected initial fragment and three retries");
+            else {
+                const std::vector<unsigned> missing = variant == 3 ? std::vector<unsigned>{0} : std::vector<unsigned>{0, 2};
+                for (auto ordinal : sent)
+                    if (std::find(missing.begin(), missing.end(), ordinal) == missing.end())
+                        require((variant == 3 || ordinal < 6) && std::count(sent.begin(), sent.end(), ordinal) == 1,
+                            "Unexpected or repeated fragment without a receiver request");
+                for (auto ordinal : missing)
+                    if (std::count(sent.begin(), sent.end(), ordinal) != receiverRequests.at(ordinal) + 1 ||
+                        receiverRequests.at(ordinal) > 3 || (variant == 3 && receiverRequests.at(ordinal) != 3) ||
+                        (variant == 6 && ordinal == 2 && receiverRequests.at(ordinal) != 1))
+                        throw cRuntimeError("Ordinal %u transmitted %d times and requested %d times", ordinal,
+                            int(std::count(sent.begin(), sent.end(), ordinal)), receiverRequests.at(ordinal));
+            }
             if (variant < 3 || variant == 5) {
                 const auto bit = variant == 0 ? 1u : variant == 1 ? (1u << (counts.at(key) - 1)) : 2u;
                 require(feedback.at(key) == bit && results.at(1).first == VDE_SUCCESS, "Selective retry did not recover");
@@ -855,7 +929,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 require(results.at(1).first == VDE_NO_ACK && shore->segments.empty(), "Incomplete transfer was not discarded");
                 if (variant == 4)
                     require(feedback.count(key) == 0 && counts.size() == 1, "An entirely lost row authorized another row");
-                else
+                else if (variant == 3)
                     require(adaptations.rbegin()->second == 3, "Retry exhaustion did not end the transfer");
             }
         }

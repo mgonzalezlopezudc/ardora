@@ -6,7 +6,7 @@ Compare mode-32 BBSC and ASC blocks with independently packed fields and CRCs.
 
 %activity:
 using namespace inet::vdes::test;
-const auto board = makeBulletin(1, 0, 5);
+const auto board = makeBulletin(0x1234, 0x01020304, 0x0102);
 auto fragments = board.encode();
 const std::vector<uint8_t> channels{
     0x02, 0x08, 0xb2, 0x04, 0xca, 0x11, 0x66, 0x26, 0x66, 0x62, 0x2c, 0x00, 0x01, 0x44, 0x44, 0x44, 0x23, 0x55,
@@ -17,8 +17,63 @@ control.resize(35, 0x23);
 control.insert(control.end(), {0x9b, 0xff, 0x95, 0xa0});
 requireBulletin(encodeVdeSatFrame(32, fragments[1])->getBytes() == channels &&
     encodeVdeSatFrame(32, makeMacControl(1, 2))->getBytes() == control, "Satellite wire vectors differed");
-const auto decoded = VdeSatBulletin::decode(fragments);
-requireBulletin(decoded && decoded->signature == board.signature, "Satellite signatures were not preserved");
+// Independently pack Tables 66-71, including four complete frequency pairs
+// beyond the already checked A/B fragment and the two opaque signature parts.
+const auto crcBlock = [](std::vector<uint8_t> bytes) {
+    bytes.resize(35, 0x23);
+    uint32_t crc = 0xffffffff;
+    for (const auto byte : bytes) {
+        crc ^= uint32_t(byte) << 24;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
+    }
+    for (int shift = 24; shift >= 0; shift -= 8)
+        bytes.push_back(crc >> shift);
+    return bytes;
+};
+std::vector<uint8_t> start{1, 1, 2, 3, 0x12, 0x34, 1, 2, 3, 4, 1, 2, 0x20, 0x08, 0xb2, 0, 0, 0, 0, 0xc5};
+start.resize(26, 0);
+const std::vector<uint8_t> cd{3, 0x08, 0xec, 0x04, 0xc9, 0x21, 0x66, 0x26, 0x66, 0x62, 0x2c, 0,
+    0x55, 0x44, 0x44, 0x44, 0x23, 0x55, 0x05, 0x04, 0x08, 0xb1, 0x21, 0x66, 0x26, 0x66, 0x62, 0x2c, 0,
+    0x55, 0x44, 0x44, 0x44, 0x23, 0x55};
+const std::vector<uint8_t> ef{4, 0x08, 0xb1, 0x04, 0xc8, 0x31, 0x66, 0x26, 0x66, 0x62, 0x2c, 0,
+    0x55, 0x44, 0x44, 0x44, 0x23, 0x55, 0x04, 0xc9, 0x08, 0xb0, 0x31, 0x66, 0x26, 0x66, 0x62, 0x2c, 0,
+    0x55, 0x44, 0x44, 0x44, 0x23, 0x55};
+std::vector<uint8_t> sig1{5}, sig2{6};
+for (int byte = 1; byte <= 32; ++byte) {
+    sig1.push_back(byte);
+    sig2.push_back(byte + 32);
+}
+const std::array<std::vector<uint8_t>, 6> expected{crcBlock(start), channels, crcBlock(cd), crcBlock(ef), crcBlock(sig1), crcBlock(sig2)};
+auto received = fragments;
+for (size_t i = 0; i < expected.size(); ++i) {
+    if (encodeVdeSatFrame(32, fragments[i])->getBytes() != expected[i])
+        throw cRuntimeError("Independent bulletin fragment %zu differs", i + 1);
+    received[i] = decodeVdeSatFrame(32, inet::Packet("Independent bulletin fragment", inet::makeShared<inet::BytesChunk>(expected[i])));
+    requireBulletin(received[i] != nullptr, "Independent bulletin fragment failed decode");
+}
+const auto decoded = VdeSatBulletin::decode(received);
+requireBulletin(decoded && decoded->start->getVersion() == 0x1234 && decoded->start->getStartSeconds() == 0x01020304 &&
+    decoded->start->getLifetimeMinutes() == 0x0102 && decoded->start->getSatelliteId() == 1 &&
+    decoded->start->getPrimaryNetworkId() == 2 && decoded->start->getRoamingNetworkId() == 3 &&
+    decoded->start->getBackupFrequency() == 2226 && decoded->start->getTotalBytes() == 197,
+    "Satellite reassembly changed start fields");
+for (size_t i = 0; i < 64; ++i)
+    requireBulletin(decoded->signature[i] == i + 1, "Satellite reassembly changed signature bytes");
+const std::array<int, 6> down{2226, 1226, 2284, 1284, 2225, 1225};
+const std::array<int, 6> up{1226, 2226, 1225, 2225, 1224, 2224};
+using Function = VdeSatSlotFunction;
+const std::array<uint8_t, 12> lengths{6, 6, 2, 6, 6, 6, 6, 2, 2, 12, 0, 0};
+for (size_t i = 0; i < down.size(); ++i) {
+    const auto& pair = decoded->pairs[i];
+    const std::array<Function, 12> functions{
+        i < 2 ? Function::BBSC : Function::EMPTY, i < 2 ? Function::ASC : Function::EMPTY,
+        Function::DC, Function::DC, Function::DC, Function::DC, Function::DC, Function::DC,
+        Function::DSCH, Function::RAC, Function::EMPTY, Function::EMPTY};
+    requireBulletin(pair.downlinkChannel == down[i] && pair.uplinkChannel == up[i] &&
+        pair.downlinkBandwidth == 1 + i / 2 && pair.uplinkBandwidth == 1 &&
+        pair.lengths == lengths && pair.functions == functions, "Satellite reassembly changed a resource pair");
+}
 auto invalid = inet::makeShared<VdeSatSbbChannels>(*inet::staticPtrCast<const VdeSatSbbChannels>(fragments[1]));
 invalid->setFields(5, 0xf6);
 fragments[1] = invalid;

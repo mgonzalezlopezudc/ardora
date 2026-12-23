@@ -82,6 +82,49 @@ for (const auto& mode : modes) {
         getAsmMitdmaCapacity(mode.linkId) != mode.appBits || encodeAsmMitdmaFrame(mode.linkId, decoded)->getBytes() != expected)
         throw cRuntimeError("Wrong ASM capacity, fields or encoding for Link ID %d", int(mode.linkId));
 }
+// Full-capacity Table 27 blocks in all six terrestrial modes, and a
+// one-bit overclaim in the Data count field with an independently valid CRC.
+for (const auto& [link, capacity, bytes] : std::array<std::tuple<int, int, int>, 6>{{
+        {1, 256, 48}, {2, 768, 112}, {3, 1280, 176}, {5, 160, 36}, {6, 544, 84}, {7, 928, 132}}}) {
+    auto message = makeShared<AsmMitdmaMessage>();
+    message->setSourceId(0x12345678);
+    message->setSessionId(3);
+    message->setBlockCounter(1);
+    message->setApplicationBitsArraySize(capacity);
+    for (int bit = 0; bit < capacity; ++bit)
+        message->setApplicationBits(bit, bit % 3 == 0);
+    auto full = encodeAsmMitdmaFrame(link, message)->getBytes();
+    const auto decoded = decodeAsmMitdmaFrame(Packet("Full MITDMA block", makeShared<BytesChunk>(full)));
+    if (full.size() != bytes + 1 || !decoded || decoded->getApplicationBitsArraySize() != capacity)
+        throw cRuntimeError("Full logical block rejected for Link ID %d", link);
+    for (int bit = 0; bit < capacity; ++bit)
+        if (decoded->getApplicationBits(bit) != (bit % 3 == 0))
+            throw cRuntimeError("Full block changed bit %d", bit);
+    // Data Count starts at bit 45 of the information block.
+    full[6] = (full[6] & 0xf8) | ((capacity + 1) >> 8);
+    full[7] = (capacity + 1) & 255;
+    uint32_t crc = 0xffffffff;
+    for (size_t i = 1; i < full.size() - 4; ++i) {
+        crc ^= uint32_t(full[i]) << 24;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
+    }
+    for (int i = 0; i < 4; ++i)
+        full[full.size() - 4 + i] = crc >> (24 - 8 * i);
+    if (decodeAsmMitdmaFrame(Packet("One-bit excessive Data Count", makeShared<BytesChunk>(full))))
+        throw cRuntimeError("Accepted excessive Data Count on Link ID %d", link);
+    auto oversized = staticPtrCast<AsmMitdmaMessage>(message->dupShared());
+    oversized->setApplicationBitsArraySize(capacity + 1);
+    bool rejected = false;
+    try {
+        encodeAsmMitdmaFrame(link, oversized);
+    }
+    catch (const cRuntimeError&) {
+        rejected = true;
+    }
+    if (!rejected)
+        throw cRuntimeError("Encoded excessive Data Count on Link ID %d", link);
+}
 // Table 31, using the A3-8 example identifiers. The second mask marks blocks
 // 0, 2 and 14 as missing. Both CRCs cover 256 bits including 153 padding bits.
 const auto checkAck = [](const std::vector<uint8_t>& bytes, unsigned mask) {

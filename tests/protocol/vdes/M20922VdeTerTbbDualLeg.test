@@ -1,0 +1,36 @@
+%description:
+Alternate valid and CRC-corrupted bulletin fragments on both 1024 and 2024, then compare priority and expiry despite reversed arrival order.
+
+%includes:
+#include "VdeTerBulletinTestSupport.h"
+
+%activity:
+EV << "VDE-TER bulletin fixture compiled\n";
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeTerBulletinFixture
+ned-path = ../../fixture
+sim-time-limit = 85s
+cmdenv-event-banners = false
+*.probe.scenario = ${case} == 0 ? "dualLeg" : "priorityVersions"
+*.probe.variant = ${case=0,1,2} - 1
+*.ship.hasTerApp = true
+*.ship.terApp.typename = "VdeTerSocketProbe"
+*.ship.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+VDE-TER bulletin observations passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

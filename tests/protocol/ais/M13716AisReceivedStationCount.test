@@ -3,6 +3,7 @@ Age a departed vessel out of the shore station's advertised received-station cou
 
 %includes:
 #include "AisCheck.h"
+#include <set>
 #include "AisTestSupport.h"
 
 %global:
@@ -15,21 +16,30 @@ class Observer : public inet::aistest::ObservationProbe
     {
         const auto received = select("shore", false, 1, 3);
         AIS_CHECK(!received.empty());
-        const auto lastReception = received.back().time;
         const auto reports = select("shore", true, 4, 4);
-        bool counted = false;
-        bool agedOut = false;
+        std::set<unsigned> observedCounts;
+        bool countedWhileActive = false;
+        std::map<uint32_t, unsigned> receptions;
+        for (const auto& event : received)
+            ++receptions[event.report->getMmsi()];
+        AIS_CHECK(receptions.size() == 2);
+        for (const auto& [identity, count] : receptions)
+            AIS_CHECK(identity != 1234500 && count >= 2);
         for (const auto& event : reports) {
             const auto report = dynamicPtrCast<const AisBaseStationReport>(event.report);
             const auto state = report->getCommunicationState();
-            if (((state >> 14) & 7) != 3 || event.time <= lastReception)
+            const auto timeout = (state >> 14) & 7;
+            if (!(timeout & 1) || timeout == 1 || event.time <= received.front().time)
                 continue;
-            const bool recent = event.time - lastReception < SimTime(540);
-            AIS_CHECK((state & 0x3FFF) == (recent ? 1U : 0U));
-            counted |= recent;
-            agedOut |= !recent;
+            std::set<uint32_t> current;
+            for (const auto& reception : received)
+                if (reception.time < event.time && event.time - reception.time < SimTime(540))
+                    current.insert(reception.report->getMmsi());
+            AIS_CHECK((state & 0x3FFF) == current.size());
+            observedCounts.insert(current.size());
+            countedWhileActive |= current.size() == 2 && event.time < received.back().time;
         }
-        AIS_CHECK(counted && agedOut);
+        AIS_CHECK((observedCounts == std::set<unsigned>{0, 1, 2}) && countedWhileActive);
     }
 };
 
@@ -61,6 +71,7 @@ network AisTestNet
         radioMedium: AisRadioMedium;
         shore: AisShoreStation { mmsi = 1234500; }
         ship: AisVessel { mmsi = 244001001; profile = "classA"; }
+        second: AisVessel { mmsi = 244001002; profile = "classA"; }
         scenarioManager: ScenarioManager;
         observer: Observer;
 }
@@ -69,7 +80,7 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-sim-time-limit = 660s
+sim-time-limit = 780s
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
@@ -78,7 +89,9 @@ cmdenv-event-banners = false
 *.shore.mobility.initialY = 0m
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
-*.scenarioManager.script = xml("<scenario><shutdown t='80s' module='ship'/></scenario>")
+*.second.mobility.initialX = 0m
+*.second.mobility.initialY = 1800m
+*.scenarioManager.script = xml("<scenario><shutdown t='100s' module='ship'/><shutdown t='190s' module='second'/></scenario>")
 
 %contains: stdout
 AIS protocol observations passed

@@ -3,7 +3,7 @@ A Class B CS station interrogated for Message 18 encounters ten busy candidate p
 When energy clears after the first 30 s, the station responds during its single retry.
 If energy persists through the retry, there is no further response.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..7
 
 %includes:
 #include "AisCheck.h"
@@ -22,6 +22,8 @@ class Observer : public inet::aistest::ObservationProbe
     simtime_t poll;
     int busy[2] = {};
     int64_t lastBusySlot = -1;
+    int frequency() const { return par("frequency").intValue(); }
+    int requestedId() const { return par("requestedId").intValue(); }
 
     void initialize() override
     {
@@ -37,9 +39,9 @@ class Observer : public inet::aistest::ObservationProbe
         const auto& event = observations.back();
         if (!event.transmit && event.station == "ship" && event.report->getMessageId() == 15) {
             auto request = staticPtrCast<const AisInterrogation>(event.report);
-            AIS_CHECK(poll == SIMTIME_ZERO && event.frequency == 161975000);
+            AIS_CHECK(poll == SIMTIME_ZERO && event.frequency == frequency());
             AIS_CHECK(request->getMmsi() == 1234500 && request->getDestination1() == 244001001);
-            AIS_CHECK(request->getRequestedMessage1() == 18 && request->getOffset1() == 0);
+            AIS_CHECK(request->getRequestedMessage1() == requestedId() && request->getOffset1() == 0);
             poll = event.frameStart;
             slot = int64_t(std::floor(simTime().dbl() * 37.5)) + 1;
             scheduleAt(aisBitTime(slot * AIS_BITS_PER_SLOT), pulse);
@@ -51,7 +53,7 @@ class Observer : public inet::aistest::ObservationProbe
         if (signal == registerSignal("carrierBusy") && poll != SIMTIME_ZERO) {
             AIS_CHECK(simTime() < poll + SimTime(60));
             const auto candidate = int64_t(std::floor(simTime().dbl() * 37.5));
-            AIS_CHECK(value == 0 && candidate > lastBusySlot);
+            AIS_CHECK(value == (frequency() == 161975000 ? 0 : 1) && candidate >= lastBusySlot);
             lastBusySlot = candidate;
             ++busy[simTime() >= poll + SimTime(30)];
         }
@@ -63,7 +65,7 @@ class Observer : public inet::aistest::ObservationProbe
         auto packet = new Packet("sensing energy", makeShared<BitsChunk>(std::vector<bool>(5)));
         packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
         auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(161975000));
+        band->setCenterFrequency(Hz(frequency()));
         band->setBandwidth(Hz(25000));
         packet->addTag<SignalPowerReq>()->setPower(W(0.0001));
         sendDirect(packet, getParentModule()->getSubmodule("emitter")->getSubmodule("radio")->gate("transmitIn"));
@@ -76,22 +78,31 @@ class Observer : public inet::aistest::ObservationProbe
     {
         AIS_CHECK(poll > SIMTIME_ZERO);
         std::vector<Observation> replies;
-        for (const auto& event : select("shore", false, 18, 18))
+        for (const auto& event : select("shore", false, requestedId(), requestedId()))
             if (event.report->getMmsi() == 244001001 && event.frameStart > poll)
                 replies.push_back(event);
         size_t sent = 0;
-        for (const auto& event : select("ship", true, 18, 18))
+        for (const auto& event : select("ship", true, requestedId(), requestedId()))
             if (event.frameStart > poll) {
-                AIS_CHECK(sent < replies.size() && event.frequency == 161975000);
+                AIS_CHECK(sent < replies.size() && event.frequency == frequency());
                 AIS_CHECK(std::abs((event.frameStart - replies[sent].frameStart).dbl()) < 0.001);
                 ++sent;
             }
         AIS_CHECK(sent == replies.size());
-        AIS_CHECK(busy[0] == 10 && busy[1] == (par("persistent").boolValue() ? 10 : 0));
-        AIS_CHECK(replies.size() == (par("persistent").boolValue() ? 0 : 1));
-        if (!replies.empty()) {
-            AIS_CHECK(replies.front().frequency == 161975000);
-            AIS_CHECK(replies.front().frameStart >= poll + SimTime(30) && replies.front().frameStart < poll + SimTime(60));
+        const int responses = requestedId() == 18 ? 1 : 2;
+        AIS_CHECK(busy[0] == 10 * responses && busy[1] == (par("persistent").boolValue() ? 10 * responses : 0));
+        AIS_CHECK(replies.size() == (par("persistent").boolValue() ? 0 : responses));
+        for (const auto& reply : replies) {
+            AIS_CHECK(reply.frequency == frequency());
+            AIS_CHECK(reply.frameStart >= poll + SimTime(30) && reply.frameStart < poll + SimTime(60));
+        }
+        if (requestedId() == 24 && !replies.empty()) {
+            AIS_CHECK(std::count_if(replies.begin(), replies.end(), [](const auto& event) {
+                return bool(dynamicPtrCast<const AisStaticDataReportA>(event.report));
+            }) == 1);
+            AIS_CHECK(std::count_if(replies.begin(), replies.end(), [](const auto& event) {
+                return bool(dynamicPtrCast<const AisStaticDataReportB>(event.report));
+            }) == 1);
         }
     }
 
@@ -116,6 +127,8 @@ simple Observer
 {
     parameters:
         bool persistent;
+        int requestedId;
+        int frequency;
 }
 module EnergyEmitter
 {
@@ -161,9 +174,11 @@ cmdenv-event-banners = false
 *.emitter.mobility.initialX = 0m
 *.emitter.mobility.initialY = 1201m
 *.observer.persistent = ${persistent=false,true}
-*.shore.mac.shoreCommands = xml("<commands><command time='105s' channel='A' payload='3c004b59103a2ca3a52000'/></commands>")
+*.observer.requestedId = ${requested=18,24 ! payload}
+*.observer.frequency = ${frequency=161975000,162025000 ! channel}
+*.shore.mac.shoreCommands = xml("<commands><command time='105s' channel='${channel=A,B}' payload='${payload=3c004b59103a2ca3a52000,3c004b59103a2ca3a58000}'/></commands>")
 
 %contains: stdout
 AIS protocol observations passed
 %contains: stdout
-Run statistics: total 2, successful 2
+Run statistics: total 8, successful 8

@@ -2,6 +2,8 @@
 Verify that a base requires two observations within 40 seconds and that a
 Class A vessel acquires a replacement base after losing that qualification.
 
+%extraargs: -r 0..3
+
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
@@ -20,6 +22,7 @@ class Observer : public inet::aistest::ObservationProbe
         int state;
         int heardCount;
         int channel = 0;
+        int tickOffset = 0;
     };
 
     std::vector<ClockReport> stimuli;
@@ -29,7 +32,7 @@ class Observer : public inet::aistest::ObservationProbe
     simtime_t stimulusTime(size_t index) const
     {
         const auto& stimulus = stimuli[index];
-        return aisBitTime(stimulus.slot * AIS_BITS_PER_SLOT) + SimTime(stimulus.phaseMilliseconds, SIMTIME_MS);
+        return aisBitTime(stimulus.slot * AIS_BITS_PER_SLOT) + SimTime(stimulus.phaseMilliseconds, SIMTIME_MS) + SimTime::fromRaw(stimulus.tickOffset);
     }
 
     void handleMessage(cMessage *message) override
@@ -80,8 +83,13 @@ class Observer : public inet::aistest::ObservationProbe
     void initialize() override
     {
         ObservationProbe::initialize();
-        stimuli = {{2625, 2, 1234500, 2, 10}, {3375, 2, 1234500, 2, 10},
-                   {4875, 11, 1234501, 2, 20}, {5250, 11, 1234501, 2, 20}};
+        const int variant = par("variant");
+        if (variant == 0)
+            stimuli = {{2625, 2, 1234500, 2, 10}, {3375, 2, 1234500, 2, 10},
+                       {4875, 11, 1234501, 2, 20}, {5250, 11, 1234501, 2, 20}};
+        else
+            stimuli = {{2625, 2, 1234500, 2, 10}, {4125, 2, 1234500, 2, 10, 0, variant - 2},
+                       {4875, 2, 1234500, 2, 10}};
         timer = new cMessage("scripted clock");
         scheduleAt(stimulusTime(0), timer);
     }
@@ -89,6 +97,17 @@ class Observer : public inet::aistest::ObservationProbe
     void verify() const override
     {
         const auto clocks = select("ship", false, 4, 4);
+        const int variant = par("variant");
+        if (variant != 0) {
+            AIS_CHECK(clocks.size() == 3);
+            // Same waveform, same source and stationary receiver: the
+            // reception end times differ by exactly 40 seconds ± one tick.
+            AIS_CHECK((clocks[1].time - clocks[0].time - SimTime(40)).raw() == variant - 2);
+            verifyState(clocks[0].time, clocks[1].time, 3);
+            verifyState(clocks[1].time + SimTime::fromRaw(2), clocks[2].time, 3);
+            verifyState(clocks[2].time, clocks[1].time + SimTime(40), 2, 1234500);
+            return;
+        }
         AIS_CHECK(clocks.size() == 4);
         verifyState(clocks[0].time, clocks[1].time, 3);
         verifyState(clocks[1].time, clocks[0].time + SimTime(40), 2, 1234500);
@@ -186,7 +205,8 @@ cmdenv-event-banners = false
 sim-time-limit = 171s
 *.ship.mac.directUtc = false
 *.ship.mac.initialPhase = 6ms
-*.ship.mobility.typename = "LinearMobility"
+*.observer.variant = ${variant=0..3}
+*.ship.mobility.typename = "${mobility=LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility ! variant}"
 *.ship.mobility.initialMovementHeading = 0deg
 *.ship.mobility.speed = 5mps
 

@@ -31,6 +31,28 @@ for (size_t block = 0; block + 1 < boundaries.size(); block++) {
     }
 }
 requireBulletin(map->at(-1).function == F::GUARD && map->at(2250).subframe == 3, "Satellite resource map failed across a minute boundary");
+// Annex 5 §3.6. Force DSCH to DC and DC to ASC as well as the
+// final RAC to ASC/BBSC change. The following RAC gives up two
+// additional slots. The 720-slot subframe must not move.
+for (auto pair : board->pairs) {
+    pair.functions[0] = F::BBSC;
+    pair.functions[1] = F::ASC;
+    pair.functions[2] = F::DSCH;
+    pair.functions[4] = F::ASC;
+    pair.functions[8] = F::DC;
+    const auto custom = VdeSatSlotMap::expand(pair);
+    requireBulletin(custom.has_value(), "Guard matrix rejected");
+    for (int first : {90, 810, 1530}) {
+        for (auto offset : {120, 211, 719})
+            requireBulletin(custom->at(first + offset).function == F::GUARD &&
+                custom->at(first + offset).length == 1, "Missing changeover slot");
+        requireBulletin(custom->at(first + 119).function == F::DSCH && custom->at(first + 121).function == F::DC &&
+            custom->at(first + 210).function == F::DC && custom->at(first + 212).function == F::ASC &&
+            custom->at(first + 542).function == F::RAC && custom->at(first + 542).length == 177 &&
+            custom->at(first + 718).function == F::RAC, "Guard charged to wrong channel");
+    }
+    requireBulletin(custom->at(2250).function == F::BBSC, "Frame length changed");
+}
 EV << "Satellite channel pairs passed\n";
 
 %contains: stdout

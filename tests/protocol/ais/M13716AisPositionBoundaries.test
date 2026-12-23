@@ -1,0 +1,141 @@
+%description:
+Receive independent Annex 7 Message 1 and 18 wire vectors at maximum and
+unavailable position, speed, course, heading and timestamp values.
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/common/ProtocolTag_m.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::units::values;
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    cMessage *timer = nullptr;
+    int sent = 0;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        timer = new cMessage("Transmit independent position vector");
+        scheduleAt(SimTime(10), timer);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        AIS_CHECK(message == timer && sent < 4);
+        const char *vectors[] = {
+            "041d6f3456607fecc806804c80680e0fb3f7880000",
+            "041d6f3457e03ff33c8d603412140e10fff8000000",
+            "481d6f345403feb37f980337f980e0fb3f60000000",
+            "481d6f345403ff33c8d603412140e10fff840e0006"
+        };
+        std::vector<uint8_t> bytes;
+        for (auto hex = vectors[sent]; *hex; hex += 2)
+            bytes.push_back(std::stoi(std::string(hex, 2), nullptr, 16));
+        Packet wire("Annex 7 literal", makeShared<BytesChunk>(bytes));
+        const auto report = decodeAisPayload(wire);
+        AIS_CHECK(report && report->getChunkLength() == b(168));
+        auto packet = new Packet("Position vector", encodeAisFrame(report));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(sent % 2 ? 162025000 : 161975000));
+        band->setBandwidth(Hz(25000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        sendDirect(packet, getParentModule()->getSubmodule("emitter")->gate("transmitIn"));
+        if (++sent < 4)
+            scheduleAfter(SimTime(1), timer);
+    }
+
+    template<typename T>
+    static void compare(const Ptr<const T>& report, bool unavailable, bool negative)
+    {
+        AIS_CHECK(report && report->getMmsi() == 123456789 && report->getChunkLength() == b(168));
+        AIS_CHECK(report->getLongitude() == (unavailable ? 108600000 : negative ? -108000000 : 108000000));
+        AIS_CHECK(report->getLatitude() == (unavailable ? 54600000 : negative ? -54000000 : 54000000));
+        AIS_CHECK(report->getSpeedOverGround() == (unavailable ? 1023 : 1022));
+        AIS_CHECK(report->getCourseOverGround() == (unavailable ? 3600 : 3599));
+        AIS_CHECK(report->getTrueHeading() == (unavailable ? 511 : 359));
+        AIS_CHECK(report->getUtcSecond() == (unavailable ? 60 : 59));
+    }
+
+    void verify() const override
+    {
+        const auto classA = select("ship", false, 1, 1);
+        const auto classB = select("ship", false, 18, 18);
+        AIS_CHECK(sent == 4 && classA.size() == 2 && classB.size() == 2);
+        for (size_t i = 0; i < 2; ++i) {
+            AIS_CHECK(classA[i].frequency == (i ? 162025000 : 161975000));
+            AIS_CHECK(classB[i].frequency == (i ? 162025000 : 161975000));
+            compare(dynamicPtrCast<const AisClassAPositionReport>(classA[i].report), i == 1, true);
+            compare(dynamicPtrCast<const AisClassBPositionReport>(classB[i].report), i == 1, false);
+        }
+    }
+
+  public:
+    ~Observer() override { cancelAndDelete(timer); }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Position boundary probe compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
+import inet.queueing.sink.PassivePacketSink;
+
+simple Observer
+{
+}
+
+network PositionBoundaryNetwork
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; }
+        emitterMobility: StationaryMobility;
+        emitter: AisRadioPort {
+            mobilityModule = "^.^.^.emitterMobility";
+            radioMediumModule = "^.^.radioMedium";
+        }
+        sink[2]: PassivePacketSink;
+        observer: Observer;
+    connections allowunconnected:
+        for i=0..1 {
+            emitter.receiveOut[i] --> sink[i].in;
+        }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = PositionBoundaryNetwork
+sim-time-limit = 15s
+seed-set = 0
+cmdenv-event-banners = false
+*.ship.profile = "classA"
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialY = 500m
+**.mobility.initialZ = 0m
+*.emitterMobility.initFromDisplayString = false
+*.emitterMobility.subjectModule = ""
+*.emitterMobility.initialX = 0m
+*.emitterMobility.initialY = 0m
+*.emitterMobility.initialZ = 0m
+
+%contains: stdout
+AIS protocol observations passed

@@ -11,6 +11,7 @@ simple JanusMac extends SimpleModule
         string radioModule = default("^.radio"); // Path to the radio used for channel observations.
         double backgroundPower @unit(W) = default(1pW); // Fixed in-band background estimate for carrier sensing. Match it to the scenario's acoustic noise.
         string backgroundEstimationMode @enum("fixed","adaptive") = default("fixed"); // Use configured background power or adapt it from successive channel observations.
+        bool enableChatCargo = default(false); // Band A, Annex D 011-02 with unencrypted 8-bit text.
         bool singleRepeatService = default(false); // Initial-band, fixed-sensing baseline service.
         bool reservationWakeTones = default(false); // ANEP-87 A v2 §2.1.5 optional three-tone prefix for reservations.
         bool experimentWakeReceiver = default(false); // Receive-only decoder duty cycling with a low-power marker detector. The underlying radio listens continuously.

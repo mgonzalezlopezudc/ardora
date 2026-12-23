@@ -1,0 +1,233 @@
+%description:
+Find an expiring Class A SOTDMA lease, advertise busy slots around its
+next recurrence, and follow the decoded offset to a new RF transmission.
+
+%extraargs: -r 0..1
+
+%includes:
+#include "AisCheck.h"
+#include <set>
+#include <omnetpp/cmersennetwister.h>
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::units::values;
+
+class InitialNominalRng : public cMersenneTwister
+{
+    int stream = -1;
+    bool first = true;
+  public:
+    void initialize(int seedSet, int rngId, int numRngs, int parsimProcId,
+                    int parsimNumPartitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seedSet, rngId, numRngs, parsimProcId, parsimNumPartitions, cfg);
+        stream = rngId;
+    }
+    uint32_t intRand(uint32_t n) override
+    {
+        if (stream == 1 && first) {
+            AIS_CHECK(n == 376);
+            first = false;
+            ++numDrawn;
+            return 150;
+        }
+        return cMersenneTwister::intRand(n);
+    }
+};
+Register_Class(InitialNominalRng);
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    cMessage *timer = nullptr;
+    int64_t expirySlot = -1;
+    int64_t renewalNominal = -1;
+    int frequency = 0;
+    int sent = 0;
+    int64_t newSlot = -1;
+    unsigned renewedTimeout = 0;
+    bool renewed = false;
+    std::set<std::pair<int64_t, int>> airStarts;
+    std::map<unsigned, int> timeoutHistogram;
+    std::set<int64_t> blocked;
+
+    static int64_t slotAt(simtime_t time) { return std::llround(time.dbl() * 37.5); }
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        timer = new cMessage("Competing future lease");
+        getParentModule()->getSubmodule("ship")->getSubmodule("radio")
+            ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != registerSignal("transmissionStarted"))
+            return ObservationProbe::receiveSignal(source, signal, value, details);
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        const auto slot = slotAt(tx->getStartTime());
+        const auto band = int(analog->getCenterFrequency().get());
+        AIS_CHECK(airStarts.emplace(slot, band).second);
+        const auto report = dynamicPtrCast<const AisClassAPositionReport>(decodeAisFrame(*tx->getPacket()));
+        if (!report || report->getMessageId() != 1)
+            return;
+        const auto state = report->getCommunicationState();
+        const auto timeout = (state >> 14) & 7;
+        ++timeoutHistogram[timeout];
+        if (expirySlot < 0 && simTime() >= SimTime(120) && timeout == 1) {
+            // The controlled entry NSS is absolute slot 2400. With
+            // NI=375, each later nominal position lies on that grid.
+            const auto nominal = 2400 + 375 * std::llround((slot - 2400) / 375.0);
+            AIS_CHECK(std::abs(slot - nominal) <= 37);
+            expirySlot = slot + 2250;
+            renewalNominal = nominal + 4500;
+            frequency = band;
+            scheduleAt(aisBitTime((slot + 30) * 256), timer);
+        }
+        else if (slot == expirySlot && band == frequency) {
+            AIS_CHECK(timeout == 0);
+            const auto offset = state & 0x3FFF;
+            AIS_CHECK(offset > 0);
+            newSlot = slot + offset;
+            AIS_CHECK(!blocked.count(newSlot));
+            AIS_CHECK(std::abs(newSlot - renewalNominal) <= 37);
+            if (par("blockOld").boolValue())
+                AIS_CHECK(newSlot != expirySlot + 2250);
+        }
+        else if (newSlot > 0 && slot == newSlot && band == frequency) {
+            AIS_CHECK(timeout >= 3 && timeout <= 7);
+            renewedTimeout = timeout;
+        }
+        else if (newSlot > 0 && slot == newSlot + 2250 && band == frequency) {
+            AIS_CHECK(renewedTimeout > 0 && timeout == renewedTimeout - 1);
+            renewed = true;
+        }
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        AIS_CHECK(message == timer);
+        // Occupy multiple slots on either side of the old recurrence.
+        // In the second case the old slot itself is unavailable.
+        const int blockedOffset = par("blockOld").boolValue() ? 0 : 1;
+        const int64_t targets[] = {expirySlot + 2240, expirySlot + 2245,
+            expirySlot + 2250 + blockedOffset, expirySlot + 2255 + blockedOffset};
+        const auto target = targets[sent];
+        const auto increment = target - slotAt(simTime());
+        auto report = makeShared<AisClassAPositionReport>();
+        report->setMessageId(3);
+        report->setMmsi(250000009 + sent);
+        report->setCommunicationState((increment << 4) | (4 << 1));
+        for (auto slot = target; slot < target + 5; ++slot)
+            blocked.insert(slot);
+        auto packet = new Packet("Competing ITDMA allocation", encodeAisFrame(report));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(frequency));
+        band->setBandwidth(Hz(25000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        sendDirect(packet, getParentModule()->getSubmodule("emitter")->gate("transmitIn"));
+        if (++sent < 4)
+            scheduleAfter(aisBitTime(3 * 256), timer);
+    }
+
+    void verify() const override
+    {
+        const auto received = select("ship", false, 3, 3);
+        if (expirySlot <= 0 || received.size() != 4 || sent != 4) {
+            for (const auto& entry : timeoutHistogram)
+                EV << "Timeout " << entry.first << " count " << entry.second << "\n";
+            throw cRuntimeError("Expiry slot %lld, received %zu, sent %d", (long long)expirySlot, received.size(), sent);
+        }
+        AIS_CHECK(newSlot > 0 && renewedTimeout && renewed);
+        if (newSlot != expirySlot + 2250)
+            AIS_CHECK(!airStarts.count({expirySlot + 2250, frequency}));
+        for (const auto& event : received) {
+            const auto report = dynamicPtrCast<const AisClassAPositionReport>(event.report);
+            const auto state = report->getCommunicationState();
+            const auto slot = slotAt(event.frameStart) + ((state >> 4) & 8191);
+            AIS_CHECK(blocked.count(slot) && ((state >> 1) & 7) == 4);
+            AIS_CHECK(event.frequency == frequency && slotAt(event.time) < expirySlot);
+        }
+    }
+
+  public:
+    ~Observer() override { cancelAndDelete(timer); }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "SOTDMA reselection observer compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
+import inet.queueing.sink.PassivePacketSink;
+
+simple Observer
+{
+    parameters:
+        bool blockOld;
+}
+
+network ReselectionNetwork
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; profile = "classA"; }
+        emitterMobility: StationaryMobility;
+        emitter: AisRadioPort {
+            mobilityModule = "^.^.^.emitterMobility";
+            radioMediumModule = "^.^.radioMedium";
+        }
+        sink[2]: PassivePacketSink;
+        observer: Observer;
+    connections allowunconnected:
+        for i=0..1 {
+            emitter.receiveOut[i] --> sink[i].in;
+        }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ReselectionNetwork
+sim-time-limit = 850s
+seed-set = 0
+*.observer.blockOld = ${blockOld=false,true}
+num-rngs = 2
+rng-class = "M13716AisSotdmaReselection::InitialNominalRng"
+*.ship.mac.rng-0 = 1
+*.ship.mac.randomizeEntryNominalStart = true
+cmdenv-event-banners = false
+*.ship.reporting.navigationStatus = 0
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialY = 500m
+**.mobility.initialZ = 0m
+*.emitterMobility.initFromDisplayString = false
+*.emitterMobility.subjectModule = ""
+*.emitterMobility.initialX = 0m
+*.emitterMobility.initialY = 0m
+*.emitterMobility.initialZ = 0m
+
+%contains: stdout
+AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

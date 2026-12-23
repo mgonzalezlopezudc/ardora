@@ -203,7 +203,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
     {
         using State = ais::AisMac::EquipmentSlotState;
         const auto variant = par("candidateVariant").intValue();
-        const bool block = variant == 4 || variant == 5;
+        const bool block = variant == 4 || variant == 5 || variant == 9 || variant == 10;
         const bool distant = variant == 1 || variant == 2 || variant == 5;
         const VdesSlotClock clock(firstMac->getParentModule()->par("utcEpochSeconds").intValue());
         const auto firstReport = clock.slotAt(SimTime(1.6));
@@ -222,6 +222,10 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 auto report = makeAisReport(peerMac, variant == 2 || block ? 0 : 8);
                 if (distant)
                     report->setLatitude(28800000);
+                // From 52 degrees north these positions straddle 120 NM.
+                // Timeout-zero targets stay protected on either side.
+                if (variant >= 7)
+                    report->setLatitude(variant % 2 ? 32388000 : 32412000);
                 payload = report;
             }
             sendDirect(new Packet("Scripted AIS candidate", payload), peerMac->gate("scriptedIn"));
@@ -241,7 +245,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         }
         else {
             const auto target = firstReport + (block ? 11 : 8);
-            const auto state = variant == 2 ? State::FREE : variant == 3 || variant == 5 ? State::AVAILABLE : State::UNAVAILABLE;
+            const auto state = variant == 2 ? State::FREE : variant == 3 || variant == 5 || variant == 10 ? State::AVAILABLE : State::UNAVAILABLE;
             const int expectedTier = state == State::FREE ? 1 : state == State::AVAILABLE ? 4 : 0;
             if (firstMac->getEquipmentSlotState(0, clock.atSlot(target), clock.atSlot(target + 1)) != state ||
                 coordinator->getAsmCandidateTier(clock.atSlot(target), clock.atSlot(target + 1), true) != expectedTier ||
@@ -421,18 +425,21 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         else if (scenario == "recheckMitdma") {
             const VdesSlotClock clock;
             if (index == 0) {
-                submitAis(peerMac, par("announce").boolValue() ? 1 : 0);
+                submitAis(peerMac, par("announce").boolValue() ? 1 + par("candidateVariant").intValue() : 0);
                 // Run after normal radio delivery and before the ASM timer at priority 20.
                 step->setSchedulingPriority(15);
                 scheduleAt(clock.atSlot(continuationSlot), step);
             }
             else {
                 using State = ais::AisMac::EquipmentSlotState;
-                const auto start = clock.atSlot(continuationSlot);
-                const auto end = clock.atSlot(continuationSlot + 1);
+                const auto interior = par("candidateVariant").intValue();
+                const auto start = clock.atSlot(continuationSlot + interior);
+                const auto end = clock.atSlot(continuationSlot + interior + 1);
                 if (firstMac->getEquipmentSlotState(0, start, end) !=
                     (par("announce").boolValue() ? State::UNAVAILABLE : State::FREE))
                     throw cRuntimeError("Unexpected AIS state at the scheduled continuation");
+                if (interior && firstMac->getEquipmentSlotState(0, clock.atSlot(continuationSlot), clock.atSlot(continuationSlot + 1)) != State::FREE)
+                    throw cRuntimeError("The interior-slot reservation also affected the free start slot");
             }
         }
         else if (scenario == "priorityQueued" || scenario == "priorityReversed") {
@@ -539,7 +546,10 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                     const auto target = clock.atSlot(continuationSlot);
                     if (coordinator->getAsmCandidateTier(target, clock.atSlot(continuationSlot + 1), true) == 0)
                         throw cRuntimeError("ASM continuation was already blocked before the late AIS report");
-                    const auto report = makeAisReport(peerMac, par("announce").boolValue() ? 1 : 0);
+                    const auto interior = par("candidateVariant").intValue();
+                    if (frame->getReservations(0).slots <= interior)
+                        throw cRuntimeError("The fixture did not select a multi-slot continuation");
+                    const auto report = makeAisReport(peerMac, par("announce").boolValue() ? 1 + interior : 0);
                     const auto duration = ais::aisBitTime(8) + ais::aisBitTime(ais::encodeAisFrame(report)->getChunkLength().get<b>());
                     const auto propagation = SimTime(200.0 / 299792458.0);
                     const auto sendTime = target - duration - propagation;
@@ -568,8 +578,12 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                     ASM_CHECK(report);
                     retirementSent = report->getMessageId() == 1 && (report->getCommunicationState() & 0x1FFFF) == 0;
                 }
-                else if (report && report->getMessageId() == 3 && (report->getCommunicationState() & 1) != 0 &&
-                    simTime() < migrationTarget + SimTime(20))
+                // The new cadence can retain a prior SOTDMA position or
+                // announce a new ITDMA keep. A retirement alone cannot
+                // establish that the schedule resumed.
+                else if (report && simTime() < migrationTarget + SimTime(20) &&
+                    ((report->getMessageId() == 3 && (report->getCommunicationState() & 1)) ||
+                     (report->getMessageId() == 1 && (report->getCommunicationState() & 0x1FFFF))))
                     migrationRecovered = true;
             }
             if (scenario == "cositeMatrix" && localService == 3 && localStart == SIMTIME_ZERO &&
@@ -654,6 +668,13 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
             const auto target = VdesSlotClock().atSlot(continuationSlot);
             if (hasBurst("first", target, target + SimTime::fromRaw(1), "ASM Message 1") == par("announce").boolValue())
                 throw cRuntimeError("Continuation did not reflect the late AIS reservation");
+            if (par("announce").boolValue()) {
+                const auto occupied = continuationSlot + par("candidateVariant").intValue();
+                for (const auto& burst : bursts)
+                    if (burst.node == "first" && burst.name.find("ASM") == 0 &&
+                        burst.start < VdesSlotClock().atSlot(occupied + 1) && VdesSlotClock().atSlot(occupied) < burst.end)
+                        throw cRuntimeError("ASM transmission overlapped the reserved slot");
+            }
         }
         else if (scenario == "cosite")
             ASM_CHECK(coSiteDrops == 1 && hasBurst("first", SimTime(1.6), SimTime(1.601)));

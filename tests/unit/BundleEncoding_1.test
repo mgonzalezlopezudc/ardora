@@ -188,6 +188,28 @@ expectStatus("Before creation", BundleEncoding::decode(golden, 999).status, Bund
 expectStatus("At lifetime", BundleEncoding::decode(golden, 3000).status, BundleDecodeStatus::ACCEPTED);
 expectStatus("After lifetime", BundleEncoding::decode(golden, 3001).status, BundleDecodeStatus::EXPIRED);
 
+// RFC 9171 §4.3.1. Independent whole-bundle vectors vary all three
+// integers asymmetrically across the 23/24, 255/256 and 65535/65536
+// CBOR boundaries. Comparing the complete encoder output detects field
+// order as well as an incorrect integer width or CRC.
+const struct { uint64_t creation; uint64_t sequence; uint64_t lifetime; const char *wire; } integerBoundaries[] = {
+    {23, 24, 255, "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008217181818ff445cde0948860101000241aa446c831d64ff"},
+    {24, 23, 256, "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f82010082181817190100449704191c860101000241aa446c831d64ff"},
+    {255, 256, 23, "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008218ff1901001744d6ce950a860101000241aa446c831d64ff"},
+    {256, 255, 24, "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008219010018ff1818441519f1ba860101000241aa446c831d64ff"},
+    {65535, 65536, 255, "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008219ffff1a0001000018ff44511e018f860101000241aa446c831d64ff"},
+    {65536, 65535, 256, "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821a0001000019ffff19010044a27015cc860101000241aa446c831d64ff"},
+};
+for (const auto& fixture : integerBoundaries) {
+    auto fields = primary;
+    fields.creationMs = fixture.creation;
+    fields.sequence = fixture.sequence;
+    fields.lifetimeMs = fixture.lifetime;
+    const auto expected = fromHex(fixture.wire);
+    if (BundleEncoding::encode(fields, {0xaa}) != expected || BundleEncoding::getEncodedSize(fields, 1) != expected.size())
+        throw cRuntimeError("Independent primary encoder vector differs at creation %llu", (unsigned long long)fixture.creation);
+}
+
 auto later = primary;
 later.creationMs = 0x100000000ULL;
 later.lifetimeMs = 0;
@@ -251,6 +273,55 @@ if (BundleEncoding::decode(ipnLocal, 1000).status != BundleDecodeStatus::MALFORM
     BundleEncoding::isSupportedDestination("ipn:0.0.7") ||
     BundleEncoding::isSupportedDestination("ipn:42.18446744073709551616"))
     throw cRuntimeError("IPN accepted an unsupported or malformed endpoint");
+
+// RFC 9758 §§5–6. Independently encode the nondefault allocator's
+// unpacked and packed wire forms at integer size transitions. Both must
+// resolve to the same numeric identity, and the sender emits the triple.
+const struct { const char *endpoint; const char *triple; const char *packed; } ipnBoundaries[] = {
+    {"ipn:23.255.24",
+     "9f890704028202831718ff18188201692f2f73656e736f722f820100821903e8001907d044cbd0e351860101000241aa446c831d64ff",
+     "9f890704028202821b00000017000000ff18188201692f2f73656e736f722f820100821903e8001907d044e20e9764860101000241aa446c831d64ff"},
+    {"ipn:24.256.23",
+     "9f890704028202831818190100178201692f2f73656e736f722f820100821903e8001907d044842eafe8860101000241aa446c831d64ff",
+     "9f890704028202821b0000001800000100178201692f2f73656e736f722f820100821903e8001907d044c822c7c5860101000241aa446c831d64ff"},
+    {"ipn:255.23.256",
+     "9f8907040282028318ff171901008201692f2f73656e736f722f820100821903e8001907d0449e14dd34860101000241aa446c831d64ff",
+     "9f890704028202821b000000ff000000171901008201692f2f73656e736f722f820100821903e8001907d0440df2688e860101000241aa446c831d64ff"},
+    {"ipn:256.24.255",
+     "9f89070402820283190100181818ff8201692f2f73656e736f722f820100821903e8001907d0446d19ea2a860101000241aa446c831d64ff",
+     "9f890704028202821b000001000000001818ff8201692f2f73656e736f722f820100821903e8001907d044806e151c860101000241aa446c831d64ff"},
+    {"ipn:4294967295.4294967294.18446744073709551615",
+     "9f890704028202831affffffff1afffffffe1bffffffffffffffff8201692f2f73656e736f722f820100821903e8001907d044e1896f12860101000241aa446c831d64ff",
+     "9f890704028202821bfffffffffffffffe1bffffffffffffffff8201692f2f73656e736f722f820100821903e8001907d044321afb08860101000241aa446c831d64ff"},
+};
+for (const auto& fixture : ipnBoundaries) {
+    auto fields = primary;
+    fields.destination = fixture.endpoint;
+    if (BundleEncoding::encode(fields, {0xaa}) != fromHex(fixture.triple))
+        throw cRuntimeError("IPN encoder disagrees with triple at %s", fixture.endpoint);
+    for (const char *wire : {fixture.triple, fixture.packed}) {
+        const auto bytes = fromHex(wire);
+        const auto parsed = BundleEncoding::decode(bytes, 1000);
+        if (parsed.status != BundleDecodeStatus::ACCEPTED || parsed.primary.destination != fixture.endpoint ||
+            parsed.primary.source != primary.source || parsed.payloadLength != 1 || bytes.at(parsed.payloadOffset) != 0xaa)
+            throw cRuntimeError("IPN wire forms disagree at %s", fixture.endpoint);
+    }
+}
+// The two URI scheme-specific strings straddle the CBOR text length boundary.
+const struct { const char *endpoint; const char *wire; } uriBoundaries[] = {
+    {"dtn://aaaaaaaaaaaaaaaaa/app", "9f890704028201772f2f61616161616161616161616161616161612f6170708201692f2f73656e736f722f820100821903e8001907d0448505a9d6860101000241aa446c831d64ff"},
+    {"dtn://aaaaaaaaaaaaaaaaaa/app", "9f89070402820178182f2f6161616161616161616161616161616161612f6170708201692f2f73656e736f722f820100821903e8001907d0442f8c1729860101000241aa446c831d64ff"},
+};
+for (const auto& fixture : uriBoundaries) {
+    auto fields = primary;
+    fields.destination = fixture.endpoint;
+    const auto bytes = fromHex(fixture.wire);
+    const auto parsed = BundleEncoding::decode(bytes, 1000);
+    if (BundleEncoding::encode(fields, {0xaa}) != bytes || parsed.status != BundleDecodeStatus::ACCEPTED ||
+        parsed.primary.destination != fixture.endpoint || parsed.primary.source != primary.source ||
+        parsed.payloadLength != 1 || bytes.at(parsed.payloadOffset) != 0xaa)
+        throw cRuntimeError("URI length boundary failed for %s", fixture.endpoint);
+}
 
 const auto forwardingPayload = fromHex("8201848481f482f519100581f481f4008201692f2f73656e736f722f821907d000");
 const BundleStatusReport forwarding{"dtn://sensor/", 2000, 0, 4101, BundleStatusAssertion::FORWARDING};
@@ -448,6 +519,29 @@ for (const auto& request : requests) {
         if (flagStatus(request.administrative, sinkEid, recipient, true) != BundleDecodeStatus::MALFORMED)
             throw cRuntimeError("Expected malformed administrative %s request", request.name);
     }
+}
+
+// The research encoder does not originate anonymous bundles. Verify
+// rejection separately for the syntactically valid control and each status
+// request; the decoder checks the normative flag distinctions above.
+for (int status = 0; status < 5; ++status) {
+    auto unnamed = primary;
+    unnamed.source = "dtn:none";
+    unnamed.requestReceptionReport = status == 1;
+    unnamed.requestForwardingReport = status == 2;
+    unnamed.requestDeliveryReport = status == 3;
+    unnamed.requestDeletionReport = status == 4;
+    if (status != 0)
+        unnamed.reportTo = "dtn://sensor/";
+    bool refused = false;
+    try {
+        BundleEncoding::encode(unnamed, {0xaa});
+    }
+    catch (const std::invalid_argument&) {
+        refused = true;
+    }
+    if (!refused)
+        throw cRuntimeError("Restricted encoder originated anonymous bundle with status case %d", status);
 }
 
 // RFC 9171 §4.3.1. The CBOR array size includes the CRC field. Every

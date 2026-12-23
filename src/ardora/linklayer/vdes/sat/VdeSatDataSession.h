@@ -59,6 +59,7 @@ struct VdeSatDataSession
     struct Fragment
     {
         std::optional<int64_t> firstTransmission;
+        int64_t lastTransmission = -1;
         bool confirmed = false;
         bool retry = false;
         unsigned transmissions = 0;

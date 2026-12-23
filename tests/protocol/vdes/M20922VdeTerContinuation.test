@@ -3,8 +3,9 @@ M.2092-2 A4-4.17. Compare a full 14-fragment frame with one additional byte
 in both directions. Run 4 replaces the shore renewal with an on-air EDN 3. Run 5 contends
 for the incumbent lane with a second vessel during the first data frame. Run 6
 preallocates the only lane to a second vessel within the renewal hold interval.
+Run 7 repeats that denial and sends a fresh distinct payload after the competitor completes.
 
-%extraargs: -r 0..6
+%extraargs: -r 0..7
 
 %includes:
 #include "VdeTerSessionTestSupport.h"
@@ -21,10 +22,10 @@ sim-time-limit = 90s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "continuation"
-*.probe.variant = ${case=0,1,2,3,4,5,6}
+*.probe.variant = ${case=0,1,2,3,4,5,6,7}
 *.shore.terMac.firstAllocationLane = 2
 *.shore.terMac.uplinkLanes = 2
-*.shore.terMac.allocationDelay = ${delay=1,1,1,1,1,1,4 ! case}
+*.shore.terMac.allocationDelay = ${delay=1,1,1,1,1,1,4,4 ! case}
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -40,4 +41,4 @@ seed-set = 0
 VDE-TER session observations passed
 
 %contains: stdout
-Run statistics: total 7, successful 7
+Run statistics: total 8, successful 8

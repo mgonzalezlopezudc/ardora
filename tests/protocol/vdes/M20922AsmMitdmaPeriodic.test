@@ -12,11 +12,11 @@ EV << "ASM MITDMA fixture compiled\n";
 [General]
 network = AsmMitdmaFixture
 ned-path = ../../fixture
-sim-time-limit = 137s
+sim-time-limit = ${interval} == 300 ? 137s : 245s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "periodic"
-*.station[0].mac.periodicIntervalSlots = 300
+*.station[0].mac.periodicIntervalSlots = ${interval=300,4499,4500}
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m

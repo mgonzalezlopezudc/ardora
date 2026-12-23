@@ -1,7 +1,7 @@
 %description:
 Exercise reuse on the production terrestrial VDES access and packet-level radio paths.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..3
 
 %includes:
 #include "VdeTerAutonomousTestSupport.h"
@@ -17,9 +17,10 @@ ned-path = ../../fixture
 sim-time-limit = 140s
 cmdenv-event-banners = false
 seed-set = 0
-*.controlled = ${case} == 1
+*.controlled = ${case} % 2 == 1
 *.probe.scenario = "reuse"
-*.probe.variant = ${case=0,1}
+*.probe.variant = ${case=0,1,2,3} % 2
+**.terMac.reuseFreeDataForRac = ${case} < 2
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -36,4 +37,4 @@ seed-set = 0
 VDE-TER autonomous observations passed
 
 %contains: stdout
-Run statistics: total 2, successful 2
+Run statistics: total 4, successful 4

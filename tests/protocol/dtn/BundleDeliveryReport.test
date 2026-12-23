@@ -1,7 +1,8 @@
 %description:
 Check BPv7 status reports delivered locally or returned as separately
 paced administrative bundles over UDP. Cases 20 and 21 request both
-reception and delivery, with and without the status time flag.
+reception and delivery, with and without the status time flag. Case 22
+compares timed reception reports for every fragment against literal CBOR/CRC vectors.
 
 %file: observer.cc
 #include <set>
@@ -20,6 +21,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
     int testCase = 0;
     bool producer = false;
     bool paired = false;
+    bool timedFragments = false;
     int reports = 0;
     int localExpiryReports = 0;
     int remoteExpiryReports = 0;
@@ -33,6 +35,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
         testCase = par("testCase");
         producer = par("producer");
         paired = par("paired");
+        timedFragments = par("timedFragments");
         action = new cMessage("activate endpoint");
         scheduleAt(producer ? SimTime(1) : SimTime(testCase == 3 || testCase == 12 ? 6000 : 3250, SIMTIME_MS), action);
         if (!producer)
@@ -51,7 +54,7 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
                 request->setRequestDeliveryReport(paired || (testCase < 8 && testCase != 6));
                 request->setRequestReceptionReport((testCase >= 8 && testCase <= 11) || testCase == 13);
                 request->setRequestDeletionReport(testCase == 12 || testCase >= 14);
-                request->setReportStatusTime(testCase != 2 && testCase != 6 && testCase != 9 && testCase != 13);
+                request->setReportStatusTime(timedFragments || (testCase != 2 && testCase != 6 && testCase != 9 && testCase != 13));
                 request->setAduArraySize(testCase >= 13 ? 5 : 1);
                 for (size_t i = 0; i < request->getAduArraySize(); ++i)
                     request->setAdu(i, 0xbc + i);
@@ -94,7 +97,10 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
         }
         else if (auto indication = dynamic_cast<BundleReceptionReportIndication *>(msg)) {
             if (testCase == 13) {
-                if (!producer || !indication->getSubjectIsFragment() || indication->getHasReceptionTime() ||
+                const auto offset = indication->getSubjectFragmentOffset();
+                const auto expectedTime = timedFragments ? 3001 + (offset / 2) * 1000 : 0;
+                if (!producer || !indication->getSubjectIsFragment() || indication->getHasReceptionTime() != timedFragments ||
+                    indication->getReceptionTimeMs() != expectedTime ||
                     std::string(indication->getReporter()) != "dtn://sink/" ||
                     std::string(indication->getSubjectSource()) != "dtn://sensor/" ||
                     indication->getSubjectCreationMs() != 2000 || indication->getSubjectSequence() != 0 ||
@@ -151,6 +157,28 @@ class DeliveryReportProbe : public cSimpleModule, public cListener
     {
         const auto packet = check_and_cast<Packet *>(value);
         const auto data = packet->peekDataAsBytes();
+        if (timedFragments) {
+            // Each subject fragment first leaves at 2, 3 or 4 s; one 1 ms
+            // propagation delay plus serialization takes less than another
+            // millisecond. DTN reception timestamps are 3001, 4001, 5001.
+            // Compare complete administrative bundles at the 9/10/11 s
+            // reverse-contact submissions, not just decoded report fields.
+            static const char *vectors[] = {
+                "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f82010082190bb90019ea6044293b52c7860101000258238201868482f5190bb981f481f481f4008201692f2f73656e736f722f821907d000000244c2ee1727ff",
+                "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f82010082190fa10019ea6044b44b5d33860101000258238201868482f5190fa181f481f481f4008201692f2f73656e736f722f821907d0000202444363f3f0ff",
+                "9f890706028201692f2f73656e736f722f8201672f2f73696e6b2f820100821913890019ea60444ba786b7860101000258238201868482f519138981f481f481f4008201692f2f73656e736f722f821907d000040144416a7c67ff"
+            };
+            if (reportSubmissions >= 3 || simTime() != SimTime(9 + reportSubmissions))
+                throw cRuntimeError("Unexpected timed fragment report submission");
+            const std::string hex = vectors[reportSubmissions];
+            std::vector<uint8_t> expected;
+            for (size_t i = 0; i < hex.size(); i += 2)
+                expected.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
+            if (data->getBytes() != expected)
+                throw cRuntimeError("Timed fragment report bytes differ for fragment %d", reportSubmissions);
+            ++reportSubmissions;
+            return;
+        }
         if (testCase == 13 || testCase == 14 || testCase >= 16) {
             const auto assertion = testCase == 13 ? BundleStatusAssertion::RECEPTION : BundleStatusAssertion::DELETION;
             const auto statusTime = testCase == 13 ? std::nullopt : std::optional<uint64_t>{6501};
@@ -240,6 +268,7 @@ simple DeliveryReportProbe
         bool producer;
         int testCase;
         bool paired = default(false);
+        bool timedFragments = default(false);
         @class(::DeliveryReportProbe);
     gates:
         output requestOut;
@@ -311,16 +340,17 @@ network DeliveryReportFixture
 %inifile: omnetpp.ini
 [General]
 network = DeliveryReportFixture
-sim-time-limit = ${case} == 13 || ${case} == 14 || (${case} >= 16 && ${case} < 20) ? 13s : 7s
+sim-time-limit = ${case} == 22 || ${case} == 13 || ${case} == 14 || (${case} >= 16 && ${case} < 20) ? 13s : 7s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
 **.numApps = 1
 **.app[0].typename = "DeliveryReportApp"
 # Reuse reception cases 8 and 9 with a second request on the same subject.
-**.app[0].testCase = ${case=0..21} >= 20 ? ${case} - 12 : ${case}
-**.app[0].probe.paired = ${case} >= 20
+**.app[0].testCase = ${case=0..22} == 22 ? 13 : ${case} >= 20 ? ${case} - 12 : ${case}
+**.app[0].probe.paired = ${case} == 20 || ${case} == 21
+**.app[0].probe.timedFragments = ${case} == 22
 # Reserve room for two submissions during the one-second return contact.
-*.sink.app[0].cla.pacingSeconds = ${case} >= 20 ? "0.1" : "1"
+*.sink.app[0].cla.pacingSeconds = ${case} == 20 || ${case} == 21 ? "0.1" : "1"
 *.scenarioManager.script = ${case} == 15 ? xml("<scenario><shutdown t='1.5s' module='sensor'/></scenario>") : ${case} == 18 ? xml("<scenario><shutdown t='4.75s' module='sink'/></scenario>") : xml("<scenario/>")
 *.sensor.app[0].producer = true
 *.sink.app[0].producer = false
@@ -331,15 +361,15 @@ output-scalar-file = "case-${case}.sca"
 **.agent.enableDeletionReports = ${case} == 12 || (${case} >= 14 && ${case} < 20)
 *.sink.app[0].agent.deliveryReportLifetimeMs = ${case} == 4 ? 100 : 60000
 *.sink.app[0].agent.maxTombstones = ${case} == 5 || ${case} == 11 ? 1 : 128
-*.sensor.app[0].agent.fragmentPayloadBytes = ${case} >= 13 && ${case} < 20 ? 2B : 0B
-*.sink.app[0].agent.maxReassemblyBytes = ${case} == 13 || (${case} >= 16 && ${case} < 20) ? 5B : 0B
+*.sensor.app[0].agent.fragmentPayloadBytes = ${case} == 22 || (${case} >= 13 && ${case} < 20) ? 2B : 0B
+*.sink.app[0].agent.maxReassemblyBytes = ${case} == 22 || ${case} == 13 || (${case} >= 16 && ${case} < 20) ? 5B : 0B
 *.sink.app[0].agent.maxReassemblyReportSubjects = ${case} == 17 ? 1 : 128
 *.sink.app[0].agent.forwardFragments = ${case} == 14
 *.sink.app[0].agent.refragmentPayloadBytes = ${case} == 14 ? 1B : 0B
 
-%extraargs: -r 0..21
+%extraargs: -r 0..22
 %contains: stdout
-Run statistics: total 22, successful 22
+Run statistics: total 23, successful 23
 %contains: case-0.sca
 scalar DeliveryReportFixture.sink.app[0].agent duplicates 1
 %contains: case-3.sca
@@ -396,3 +426,5 @@ scalar DeliveryReportFixture.sensor.app[0].agent deliveryReportsReceived 1
 scalar DeliveryReportFixture.sensor.app[0].agent receptionReportsReceived 1
 %contains: case-21.sca
 scalar DeliveryReportFixture.sensor.app[0].agent deliveryReportsReceived 1
+%contains: case-22.sca
+scalar DeliveryReportFixture.sensor.app[0].agent receptionReportsReceived 3

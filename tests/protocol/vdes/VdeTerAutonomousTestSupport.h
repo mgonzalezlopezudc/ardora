@@ -42,6 +42,31 @@ class VdeTerModeControlChannel : public cIdealChannel
 
 Define_Channel(VdeTerModeControlChannel);
 
+// Control the receiver's measured mean carrier SNIR after successful PHY
+// decoding to exercise CQI calculation below the PHY reception threshold.
+class VdeTerCqiObservationChannel : public cIdealChannel
+{
+  public:
+    std::array<double, 3> ratios{};
+    int observations = 0;
+
+    virtual Result processMessage(cMessage *message, const SendOptions&, simtime_t) override
+    {
+        auto packet = check_and_cast<Packet *>(message);
+        const auto frames = decodeVdeTerFrames(*packet);
+        if (!frames.empty() && dynamicPtrCast<const VdeTerDataFragment>(frames.front())) {
+            auto tag = packet->addTagIfAbsent<SnirInd>();
+            const auto ratio = ratios.at(observations);
+            tag->setAverageSnir(ratio);
+            tag->setMinimumSnir(ratio);
+            ++observations;
+        }
+        return Result();
+    }
+};
+
+Define_Channel(VdeTerCqiObservationChannel);
+
 class VdeTerAutonomousProbe : public cSimpleModule, public cListener
 {
   private:
@@ -68,6 +93,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     cMessage *check = nullptr;
     cMessage *bandProbe = nullptr;
     cMessage *reducePower = nullptr;
+    cMessage *aisPriority = nullptr;
+    int64_t aisPrioritySlot = -1;
+    bool priorityAisObserved = false;
     std::string scenario;
     int step = 0;
     int variant = 0;
@@ -105,6 +133,11 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     std::map<int64_t, uint8_t> adaptiveQuality;
     std::map<int64_t, uint8_t> recommendations;
     std::map<int64_t, int> adaptiveNacks;
+    VdeTerCqiObservationChannel *cqiChannel = nullptr;
+    std::map<unsigned, size_t> adaptiveOffsets;
+    size_t adaptivePayloadOffset = 0;
+    int resegmentedModes = 0;
+    int precedingMode = 0;
     size_t mode17Bytes = 0;
     size_t mode19Bytes = 0;
     std::optional<Grant> firstGrant;
@@ -162,7 +195,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     void verifyReuse() const
     {
         const auto& results = apps[2]->outcomes;
-        require(sawReusedDc && reuseRequests.size() == 6 && reuseEnds.size() == 6 && results.size() == 6,
+        require(sawReusedDc == macs[2]->par("reuseFreeDataForRac").boolValue() && reuseRequests.size() == 6 && reuseEnds.size() == 6 && results.size() == 6,
             "Expected six short-data transmissions including free DC reuse");
         for (const auto& [length, id] : reuseRequests) {
             const auto& result = results.at(id);
@@ -201,6 +234,24 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         check = new cMessage("Check decoded grant observations");
         bandProbe = new cMessage("Check radio switch with in-flight arrivals");
         reducePower = new cMessage("Reduce mode 19 link quality before its first frame");
+        aisPriority = new cMessage("AIS report at assigned duplex DC");
+        if (scenario == "cqi") {
+            auto source = network->getSubmodule("shore")->getSubmodule("terRadio")->gate("receiveOut", 2);
+            auto destination = source->getNextGate();
+            source->disconnect();
+            cqiChannel = check_and_cast<VdeTerCqiObservationChannel *>(cChannelType::get("VdeTerCqiObservation")->create("cqiObservation"));
+            const std::array<double, 8> symbolSinr{-10.25, -10.0, -9.75, -9.5, 53.5, 53.75, 54, 10.25};
+            // A2-1.2.8 and Table 8: carrier SNIR = symbol SINR * Rs / BW.
+            // In the mixed case the per-fragment CQIs are 40, 60 and 140.
+            // Their mean differs from every individual value and from
+            // quantizing the arithmetic mean of the three linear ratios.
+            const std::array<double, 3> mixed{0, 5, 25};
+            for (size_t i = 0; i < mixed.size(); ++i) {
+                const auto db = variant == 8 ? mixed[i] : symbolSinr.at(variant);
+                cqiChannel->ratios[i] = std::pow(10.0, db / 10) * 76800.0 / 100000.0;
+            }
+            source->connectTo(destination, cqiChannel);
+        }
         if (scenario == "adaptive" && variant == 2) {
             auto source = network->getSubmodule("ship", 0)->getSubmodule("terRadio")->gate("receiveOut", 2);
             auto destination = source->getNextGate();
@@ -225,6 +276,15 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         if (message->arrivedOn("decodedIn")) {
             switchDecoded.insert(message->getName());
             delete message;
+            return;
+        }
+        if (message == aisPriority) {
+            auto report = makeShared<ais::AisClassAPositionReport>();
+            report->setMmsi(first);
+            report->setLatitude(31200000);
+            report->setLongitude(2700000);
+            auto node = getParentModule()->getSubmodule("ship", 0);
+            sendDirect(new Packet("Competing AIS on assigned DC", report), node->getSubmodule("aisMac")->gate("scriptedIn"));
             return;
         }
         if (message == reducePower) {
@@ -327,7 +387,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 reuseRequests.emplace(length, apps[2]->submit(0, length, false));
             return;
         }
-        if (scenario == "adaptive") {
+        if (scenario == "cqi")
+            submit(0, controller, 500);
+        else if (scenario == "adaptive") {
             if (step++ == 0) {
                 if (variant == 4) {
                     auto shoreApp = check_and_cast<VdeTerSocketProbe *>(getParentModule()->getSubmodule("shore")->getSubmodule("terApp"));
@@ -367,6 +429,12 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             submit(0, 0, 500);
             submit(0, 0, 3007);
         }
+        else if (scenario == "freeLanes") {
+            submit(0, second, 100 + step);
+            ++step;
+            if (step < 30)
+                scheduleAt(simTime() + SimTime(15), action);
+        }
         else if (scenario == "addressed" || scenario == "reuse")
             submit(0, scenario == "reuse" && variant == 1 ? controller : second, 5000);
         else if (scenario == "short") {
@@ -390,8 +458,13 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         Enter_Method_Silent();
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto packet = tx->getPacket();
-        if (strcmp(packet->getName(), "AIS VHF burst") == 0)
+        if (strcmp(packet->getName(), "AIS VHF burst") == 0) {
             sawAisRf = true;
+            if (scenario == "duplex" && variant == 2 && clock.slotAt(tx->getStartTime()) == aisPrioritySlot) {
+                const auto report = dynamicPtrCast<const ais::AisClassAPositionReport>(ais::decodeAisFrame(*packet));
+                priorityAisObserved |= report && report->getMmsi() == first;
+            }
+        }
         if (strstr(packet->getName(), "ASM broadcast") != nullptr)
             sawAsmRf = true;
         if ((scenario == "transition" && variant == 1) || scenario == "modeError")
@@ -406,7 +479,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         const auto opportunity = getVdeTerOpportunity(upper ? VdeTerMap::DEFAULT_UPPER :
             duplex ? VdeTerMap::DEFAULT_LOWER : VdeTerMap::CONTROLLED_SIMPLEX, slot);
         const auto frame = opportunity.slot.frame;
-        if (scenario == "adaptive") {
+        if (scenario == "adaptive" || scenario == "cqi") {
             require(!upper, "An adaptive data burst left the selected simplex band");
             const auto mode = packet->peekAtFront<BytesChunk>(B(1))->getByte(0);
             const auto current = adaptiveData.size();
@@ -417,11 +490,28 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     require(opportunity.function == VdeTerSlotFunction::DC && adaptiveGrants.at(frame) == mode,
                         "A switched fragment missed its grant or active frame");
                     adaptiveData[frame] = mode;
+                    if (scenario == "adaptive" && variant != 1 && variant != 2) {
+                        const auto expected = payload(variant == 5 ? 50000 : 16000);
+                        const auto ordinal = fragment->getFragmentNumber();
+                        const auto entry = adaptiveOffsets.emplace(ordinal, adaptivePayloadOffset);
+                        const auto offset = entry.first->second;
+                        if (entry.second) {
+                            if (precedingMode && precedingMode != mode)
+                                ++resegmentedModes;
+                            precedingMode = mode;
+                            adaptivePayloadOffset += fragment->getPayloadArraySize();
+                        }
+                        else
+                            require(precedingMode == mode, "Adaptation restarted at a previously confirmed fragment ordinal");
+                        for (size_t i = 0; i < fragment->getPayloadArraySize(); ++i)
+                            if (offset + i >= 4)
+                                require(fragment->getPayload(i) == expected.at(offset + i - 4), "Refragmented bytes did not begin at the first unconfirmed offset");
+                    }
                     if (mode == 17)
                         mode17Bytes = std::max(mode17Bytes, fragment->getPayloadArraySize());
                     else
                         mode19Bytes = std::max(mode19Bytes, fragment->getPayloadArraySize());
-                    if (variant == 3 && current == 0 && interferenceCount == 0) {
+                    if (scenario == "adaptive" && variant == 3 && current == 0 && interferenceCount == 0) {
                         lostFrame = frame;
                         interferenceCount++;
                         scheduleAt(simTime() + SimTime::fromRaw(1), script);
@@ -434,12 +524,12 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     adaptiveQuality[frame] = ack->getChannelQuality();
                     recommendations[frame] = ack->getAdaptation();
                     adaptiveNacks[frame] = ack->getNackMask(0) | ack->getNackMask(1) | ack->getNackMask(2);
-                    if (variant == 1 && interferenceCount == 0 && ack->getAdaptation() == 1) {
+                    if (scenario == "adaptive" && variant == 1 && interferenceCount == 0 && ack->getAdaptation() == 1) {
                         lostFrame = frame;
                         interferenceCount++;
                         scheduleAt(simTime() + SimTime::fromRaw(1), script);
                     }
-                    if (variant == 5 && ack->getAdaptation() == 1)
+                    if (scenario == "adaptive" && variant == 5 && ack->getAdaptation() == 1)
                         scheduleAt(clock.atSlot(VdeTerSlot::toAbsoluteSlot(frame + 1, 0, 0)), reducePower);
                 }
             }
@@ -489,6 +579,10 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 const Grant observed{lane, activation, channel, txUpper, tx->getEndTime()};
                 grants[{grant->getDestinationId(), activation}] = observed;
                 if (duplex) {
+                    if (variant == 2 && !txUpper && grant->getDestinationId() == first && aisPrioritySlot < 0) {
+                        aisPrioritySlot = VdeTerSlot::toAbsoluteSlot(activation, lane, 0);
+                        scheduleAt(clock.atSlot(aisPrioritySlot), aisPriority);
+                    }
                     require(upper && (opportunity.function == VdeTerSlotFunction::ASC ||
                         (opportunity.function == VdeTerSlotFunction::DSCH && !txUpper)) &&
                         grant->getReceiveChannel() == (txUpper ? 3 : 16) + 2 * (lane - 1),
@@ -513,6 +607,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 require(opportunity.function == VdeTerSlotFunction::DC &&
                     assigned.channel == opportunity.logicalChannel && assigned.upper == upper,
                     "Data was transmitted outside the decoded autonomous assignment");
+                if (duplex && variant == 2 && fragment->getSourceId() == first)
+                    require(slot != aisPrioritySlot, "A local VDE fragment occupied the due AIS report slot");
                 dataFragments++;
                 if (!upper)
                     lowerFragments++;
@@ -611,6 +707,15 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             require(!switchDecoded.count("Low-SNIR mode 19") && switchDecoded.count("High-SNIR mode 19") &&
                 switchDecoded.count("Low-SNIR mode 17"), "The mode-19 functional threshold disagreed with the reference power cases");
         }
+        else if (scenario == "cqi") {
+            const std::array<int, 9> expected{0, 0, 1, 2, 254, 255, 255, 81, 80};
+            require(cqiChannel != nullptr && cqiChannel->observations == 3 && adaptiveQuality.size() == 1,
+                "The fixture did not supply three measured SINR indications and observe their ACK");
+            if (adaptiveQuality.begin()->second != expected.at(variant))
+                throw cRuntimeError("CQI case %d measured %d expected %d", variant, int(adaptiveQuality.begin()->second), expected.at(variant));
+            const auto shoreApp = check_and_cast<const VdeTerSocketProbe *>(getParentModule()->getSubmodule("shore")->getSubmodule("terApp"));
+            verify(shoreApp->segments, first, controller, 500);
+        }
         else if (scenario == "adaptive") {
             const auto shoreApp = check_and_cast<const VdeTerSocketProbe *>(getParentModule()->getSubmodule("shore")->getSubmodule("terApp"));
             require(!adaptiveData.empty(), "No adaptive data transmission observed");
@@ -621,6 +726,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 verify(shoreApp->segments, first, controller, 500);
             }
             else {
+                require(adaptivePayloadOffset == (variant == 5 ? 50004 : 16004) && resegmentedModes == (variant == 5 ? 2 : 1),
+                    "Adaptation skipped or duplicated an application byte across the mode boundary");
                 require(mode17Bytes == 215 && mode19Bytes == 683 && !recommendations.empty(),
                     "The fixed and adapted information capacities did not reach actual DC");
                 auto firstNew = std::find_if(adaptiveData.begin(), adaptiveData.end(), [](const auto& entry) {
@@ -671,7 +778,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     shoreApp->outcomes.at(2).second >= validShortAckEnd,
                     "The wrong-leg ACK did not precede the valid ACK or completed the shore request early");
             if (variant == 2)
-                require(sawAisRf && sawAsmRf && sawBandOverlap, "The coexistence fixture did not produce both services and simultaneous leg use");
+                require(sawAisRf && sawAsmRf && sawBandOverlap && priorityAisObserved && aisPrioritySlot >= 0,
+                    "The coexistence fixture did not produce all services, the due AIS report and simultaneous leg use");
         }
         else if (scenario == "broadcast") {
             require(announcements == 1 && dataFragments == 3 && dataAcks == 0 &&
@@ -679,6 +787,27 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 "Autonomous broadcast RF, completion or oversize behavior disagreed");
             verify(apps[1]->segments, first, 0, 500);
             verify(apps[2]->segments, first, 0, 500);
+        }
+        else if (scenario == "freeLanes") {
+            std::set<int> selected;
+            for (const auto& [key, grant] : grants) {
+                require(grant.channel == 15 + 2 * (grant.lane - 1) && grant.lane >= 1 && grant.lane <= 5 && grant.upper,
+                    "Autonomous allocation was outside the legal free lanes");
+                selected.insert(grant.lane);
+            }
+            if (selected != std::set<int>{1, 2, 3, 4, 5} || grants.size() != 30 || dataFragments != 30 || dataAcks != 30 ||
+                outcomes.size() != 30 || apps[1]->segments.size() != 30 || !apps[2]->segments.empty())
+                throw cRuntimeError("Observed %zu free lanes, %zu grants, %d fragments, %d ACKs, %zu outcomes, %zu deliveries",
+                    selected.size(), grants.size(), dataFragments, dataAcks, outcomes.size(), apps[1]->segments.size());
+            for (size_t trial = 0; trial < 30; ++trial) {
+                const auto& segment = apps[1]->segments.at(trial);
+                const auto expected = payload(100 + trial);
+                require(outcomes.at(trial + 1).first == VDE_SUCCESS && segment->getSourceId() == first &&
+                    segment->getDestinationId() == second && segment->getPayloadArraySize() == expected.size(),
+                    "Autonomous randomized-lane exchange failed");
+                for (size_t i = 0; i < expected.size(); ++i)
+                    require(segment->getPayload(i) == expected[i], "Randomized lane changed payload bytes");
+            }
         }
         else if (scenario == "addressed" || scenario == "reuse") {
             if (scenario == "addressed" && variant == 1)
@@ -730,6 +859,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         cancelAndDelete(check);
         cancelAndDelete(bandProbe);
         cancelAndDelete(reducePower);
+        cancelAndDelete(aisPriority);
     }
 };
 

@@ -1,0 +1,62 @@
+%description:
+M.2092-2 A5-3.14. Force every selection index across the last complete
+burst of a guarded RAC and the beginning of the next RAC.
+
+%includes:
+#include "VdeSatBulletinTestSupport.h"
+#include "omnetpp/cmersennetwister.h"
+
+%global:
+class RacDraw : public cMersenneTwister
+{
+    int stream = -1;
+    int selected = 0;
+
+  public:
+    void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
+        stream = id;
+        selected = seed;
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (stream != 1)
+            return cMersenneTwister::intRand(n);
+        if (n != 37)
+            throw cRuntimeError("Expected 37 RAC starts, got %u", n);
+        ++numDrawn;
+        return selected;
+    }
+};
+Register_Class(RacDraw);
+
+%activity:
+EV << "RAC selection compiled\n";
+
+%extraargs: -r 0..36
+
+%inifile: omnetpp.ini
+[General]
+network = VdeSatBulletinFixture
+ned-path = ../../fixture
+sim-time-limit = 99s
+cmdenv-event-banners = false
+seed-set = ${case=0..36}
+num-rngs = 2
+rng-class = "M20922VdeSatRacDraw::RacDraw"
+*.vessel.satMac.rng-0 = 1
+*.probe.scenario = "racDraw"
+*.probe.variant = ${case}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 37, successful 37
+
+%contains: stdout
+RAC selection passed

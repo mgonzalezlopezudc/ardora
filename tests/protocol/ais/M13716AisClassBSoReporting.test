@@ -13,28 +13,45 @@ class Observer : public inet::aistest::ObservationProbe
     virtual void verify() const override
     {
         const auto positions = select("ship", true, 18, 18);
-        if (positions.size() != 3 || positions.front().time < SimTime(60))
-            throw cRuntimeError("Expected three stationary Message 18 reports after listening");
+        if (positions.size() != 5 || positions.front().time < SimTime(60))
+            throw cRuntimeError("Expected five stationary Message 18 reports after listening");
         for (size_t i = 0; i < positions.size(); ++i) {
             const auto report = dynamicPtrCast<const AisClassBPositionReport>(positions[i].report);
             if (!report || report->getAssigned() || report->getCarrierSense() || !report->getItdma() ||
                 report->getMmsi() != 244001001 || report->getSpeedOverGround() > 20)
                 throw cRuntimeError("Expected autonomous low-speed Class B SO");
             const auto state = report->getCommunicationState();
-            if ((state & 15) != 10)
-                throw cRuntimeError("Expected one extended ITDMA slot with keep clear");
+            if ((state & 15) != 10) {
+                // A position report can announce a nearer static-report
+                // opportunity in place of its extended position increment.
+                const auto increment = (state >> 4) & 8191;
+                const auto announced = positions[i].time + SimTime(increment / 37.5);
+                const auto staticReports = select("ship", true, 24, 24);
+                if (i < 3 || (state & 15) != 0 || !increment ||
+                    (announced < simTime() && std::none_of(staticReports.begin(), staticReports.end(), [&](const auto& event) {
+                        return event.frequency == positions[i].frequency && std::abs((event.time - announced).raw()) <= 1;
+                    })))
+                    throw cRuntimeError("Unexpected ITDMA allocation from %s", positions[i].time.str().c_str());
+            }
             if (i && (positions[i].frequency == positions[i - 1].frequency ||
                 std::abs((positions[i].time - positions[i - 1].time).dbl() - 180) >= 1))
                 throw cRuntimeError("Unexpected stationary interval or channel");
-            if (i == 0 && (positions[2].frequency != positions[0].frequency ||
-                std::llround((positions[2].time - positions[0].time).dbl() * 37.5) != 8192 + ((state >> 4) & 8191)))
+            if ((state & 15) == 10 && i + 2 < positions.size() && (positions[i+2].frequency != positions[i].frequency ||
+                std::llround((positions[i+2].time - positions[i].time).dbl() * 37.5) != 8192 + ((state >> 4) & 8191)))
                 throw cRuntimeError("Message 18 missed its announced same-channel slot");
         }
         const auto reports = select("ship", true, 24, 24);
-        if (reports.size() < 2 || !dynamicPtrCast<const AisStaticDataReportA>(reports[0].report) ||
-            !dynamicPtrCast<const AisStaticDataReportB>(reports[1].report) ||
-            reports[1].time - reports[0].time > SimTime(60))
-            throw cRuntimeError("Missing or late Message 24 pair");
+        if (reports.size() != 4)
+            throw cRuntimeError("Expected two complete Message 24 pairs");
+        for (size_t i = 0; i < reports.size(); i += 2)
+            if (!dynamicPtrCast<const AisStaticDataReportA>(reports[i].report) ||
+                !dynamicPtrCast<const AisStaticDataReportB>(reports[i+1].report) ||
+                reports[i+1].frequency != reports[i].frequency ||
+                reports[i+1].time - reports[i].time > SimTime(60))
+                throw cRuntimeError("Missing or late Message 24 pair");
+        const auto period = (reports[2].time - reports[0].time).dbl();
+        if (std::abs(period - 360) > 5)
+            throw cRuntimeError("Unexpected six-minute static report period %g", period);
     }
 };
 
@@ -72,7 +89,7 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-sim-time-limit = 435s
+sim-time-limit = 805s
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false

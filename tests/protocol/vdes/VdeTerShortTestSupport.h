@@ -3,6 +3,8 @@
 #ifndef __INET_VDETERSHORTTESTSUPPORT_H
 #define __INET_VDETERSHORTTESTSUPPORT_H
 
+#include <set>
+
 #include "inet/applications/base/ApplicationBase.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -115,6 +117,8 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
     int variant = 0;
     int64_t lastShortAckSlot = -1;
     bool sawManufacturerReport = false;
+    std::set<int64_t> lateBlockSlots;
+    std::set<int64_t> liveFreeCandidates;
     static constexpr int tierSlot = 384;
     VdesSlotClock clock;
 
@@ -233,6 +237,8 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
                     !coordinator->canAccess(Service::ASM, bulletin, bulletin + tick) &&
                     coordinator->canAccess(Service::AIS, bulletin, bulletin + tick),
                     "Incorrect equipment priority at the start of a terrestrial bulletin slot");
+                if (variant >= 2)
+                    return;
                 auto mac = getParentModule()->getSubmodule("shore")->getSubmodule("terMac");
                 auto receiver = check_and_cast<IRadio *>(mac->gate("radioIn", 0)->getPathStartGate()->getOwnerModule());
                 receiver->setRadioMode(IRadio::RADIO_MODE_OFF);
@@ -248,7 +254,7 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
             ack->setDestinationId(shipMmsi);
             transmitControl(ack, "Scripted short-data ACK");
             if (current == 1)
-                scheduleAt(clock.atSlot(lastShortAckSlot), action);
+                scheduleAt(clock.atSlot(variant == 1 ? 438 : lastShortAckSlot), action);
         }
         else if (scenario == "selection")
             ship->submit(controller, 6, false);
@@ -273,7 +279,37 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
                 const auto tier = coordinator->getTerCandidateTier(clock.atSlot(tierSlot), clock.atSlot(tierSlot + 1));
                 if (tier != variant)
                     throw cRuntimeError("RAC tier was %d instead of %d after the scripted RF", tier, variant);
+                // From the decoded 60-hexslot interval, independently enumerate
+                // all lane-zero hexslots 3..8 of each available frame.
+                for (int64_t slot = tierSlot; slot < tierSlot + 360; ++slot) {
+                    const auto hexslot = slot % 90 / 6;
+                    if (slot % 6 || hexslot < 3 || hexslot > 8)
+                        continue;
+                    if (coordinator->getTerCandidateTier(clock.atSlot(slot), clock.atSlot(slot + 1)) == 1)
+                        liveFreeCandidates.insert(slot);
+                }
+                require(liveFreeCandidates.size() >= 8 && liveFreeCandidates.count(tierSlot) == (variant == 1),
+                    "The independently enumerated interval did not offer enough rule-1 candidates");
                 ship->submit(controller, 6, false);
+            }
+        }
+        else if (scenario == "lateRetry") {
+            const auto nextRac = [](int64_t slot) {
+                while (slot % 6 != 0 || slot % 90 < 18 || slot % 90 > 48)
+                    ++slot;
+                return slot;
+            };
+            if (current == 0) {
+                ship->submit(controller, 6, false);
+                scheduleAt(clock.atSlot(nextRac(clock.slotAt(simTime()) + 1)), action);
+            }
+            else {
+                const auto slot = clock.slotAt(simTime());
+                lateBlockSlots.insert(slot);
+                submitAis();
+                const auto next = nextRac(slot + 1);
+                if (next < (variant == 0 ? 1687 : variant == 1 ? 340 : 1278))
+                    scheduleAt(clock.atSlot(next), action);
             }
         }
         else if (scenario == "retry") {
@@ -377,10 +413,27 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
                     "Short data payload length changed on the air");
         }
         else if (scenario == "shortAckWindow") {
+            if (variant) {
+                std::vector<int64_t> slots;
+                for (const auto& burst : bursts)
+                    if (burst.node == "ship" && burst.name == "ASM broadcast")
+                        slots.push_back(burst.slot);
+                const auto expected = variant == 2 ? 438 : 745;
+                if (slots.size() != 1 || slots.front() != expected)
+                    throw cRuntimeError("Expected ASM at %d, observed %zu bursts from slot %lld", expected, slots.size(),
+                        slots.empty() ? -1LL : (long long)slots.front());
+                if (variant >= 2) {
+                    require(shortData.empty() && replies.empty(), "Unexpected VDE traffic in the ASM control");
+                    EV << "VDE-TER short access observations passed\n";
+                    return;
+                }
+                require(replies.size() == 2 && replies.front().slot < 438 && replies.back().slot == 438,
+                    "Addressed reply missed the competing ASM opportunity");
+            }
             require(shortData.size() == 1 && replies.size() == 2 && shore->received.empty() &&
-                replies[1].slot == lastShortAckSlot, "Short-data ACK fixture omitted the two scripted responses");
+                replies[1].slot == (variant == 1 ? 438 : lastShortAckSlot), "Short-data ACK fixture omitted the two scripted responses");
             require(ship->outcomes.size() == 1 && ship->outcomes.at(1).first == VDE_SUCCESS &&
-                ship->outcomes.at(1).second >= replies[1].end, "The last matching ASC ACK did not complete the request");
+                ship->outcomes.at(1).second >= replies[1].end, "The matching ASC ACK did not complete the request");
         }
         else if (scenario == "selection") {
             require(shortData.size() == 1 && replies.empty() && shore->received.size() == 1 &&
@@ -403,6 +456,24 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
         else if (scenario == "tiers") {
             require(shortData.size() == 1 && ship->outcomes.size() == 1 && ship->outcomes.at(1).first == VDE_SUCCESS &&
                 shore->received.size() == 1, "The RAC tier fixture did not complete the short-data exchange");
+            require(liveFreeCandidates.count(shortData.front().slot), "RAC chose a lower tier despite sufficient rule-1 candidates");
+        }
+        else if (scenario == "lateRetry") {
+            std::set<int64_t> actual;
+            for (const auto& burst : bursts)
+                if (burst.node == "ship" && burst.name == "AIS VHF burst" && lateBlockSlots.count(burst.slot))
+                    actual.insert(burst.slot);
+            require(!lateBlockSlots.empty() && actual == lateBlockSlots && ship->outcomes.size() == 1,
+                "Not every late competing slot had actual own AIS RF");
+            if (variant == 0)
+                require(ship->outcomes.at(1).second == clock.atSlot(1278) && shortData.empty() && shore->received.empty() && ship->outcomes.at(1).first == VDE_NO_ACCESS,
+                    "Late AIS conflicts did not exhaust the RAC retry budget");
+            else
+                require(shortData.size() == 1 && shore->received.size() == 1 && shortData.front().slot > *lateBlockSlots.rbegin() &&
+                    ship->outcomes.at(1).first == VDE_SUCCESS, "RAC did not resume after late conflicts ceased");
+            // In the paired seed, remove interference only for the final attempt.
+            if (variant == 2)
+                require(shortData.front().slot == 1278, "Missing final RAC opportunity before exhaustion");
         }
         else if (scenario == "retry") {
             if (variant == 0)

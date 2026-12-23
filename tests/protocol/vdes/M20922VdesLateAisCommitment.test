@@ -1,7 +1,7 @@
 %description:
 Check late AIS and ASM conflicts and the recheck of an already advertised MITDMA continuation.
 
-%extraargs: -r 0..3
+%extraargs: -r 0..4
 
 %includes:
 #include "EquipmentTestSupport.h"
@@ -14,11 +14,12 @@ EV << "Equipment probe compiled\n";
 [General]
 network = VdesEquipmentFixture
 ned-path = ../../fixture
-sim-time-limit = ${case=0..3} == 0 ? 2s : 75s
+sim-time-limit = ${case=0..4} == 0 ? 2s : 75s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = ${case} == 0 ? "late" : ${case} == 1 ? "lateMitdma" : "recheckMitdma"
-*.probe.announce = ${case} == 2
+*.probe.announce = ${case} == 2 || ${case} == 4
+*.probe.candidateVariant = ${case} == 4 ? 1 : 0
 *.first.hasAsmApp = ${case} != 0
 *.first.asmApp.typename = "AsmTrafficApp"
 *.first.asmApp.scheduled = true
@@ -39,4 +40,4 @@ seed-set = 0
 VDES equipment observations passed
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 5, successful 5

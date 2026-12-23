@@ -12,23 +12,29 @@ EV << "ASM fixed access fixture compiled\n";
 [General]
 network = VdesFixedAccessFixture
 ned-path = ../../fixture
-sim-time-limit = 70s
+sim-time-limit = ${variant} >= 3 ? 132s : 70s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "fatdma"
-*.probe.variant = ${variant=0,1,2}
+*.probe.variant = ${variant=0,1,2,3,4}
 *.first.aisProfile = "shore"
 *.first.aisMac.shoreSlot = 100
 *.first.hasAsmApp = true
 *.first.asmApp.typename = "AsmTrafficApp"
 *.first.asmApp.sendTime = 9s
 *.first.asmApp.applicationData = "shore data"
-*.first.asmMac.fixedSchedule = ${variant} == 1 ? xml("<schedule endFrame='2'><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>") : xml("<schedule><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>")
+*.first.asmMac.fixedSchedule = ${variant} >= 3 ? xml("<schedule endFrame='3'><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>") : ${variant} == 1 ? xml("<schedule endFrame='2'><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>") : xml("<schedule><advertisement channel='1' slot='300' timeout='1'/><block channel='2' slot='400' span='2'/></schedule>")
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
 *.first.mobility.initialX = 0m
-*.peer.mobility.initialX = ${variant} == 2 ? 240000m : 200m
+*.peer.mobility.initialX = ${variant} == 2 ? 240000m : ${variant} == 3 ? 221000m : ${variant} == 4 ? 223500m : 200m
+*.peer.hasAsmApp = ${variant} >= 3
+*.peer.asmApp.typename = "AsmTrafficApp"
+*.peer.asmApp.sendTime = 9s
+*.peer.asmApp.applicationData = "peer data"
+*.peer.asmApp.requireDesignatedAccess = true
+*.peer.asmMac.fixedSchedule = xml("<schedule><block channel='1' slot='400'/></schedule>")
 
 %contains: stdout
 ASM fixed access observations passed

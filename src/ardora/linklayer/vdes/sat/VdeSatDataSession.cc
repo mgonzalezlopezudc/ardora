@@ -316,6 +316,7 @@ void VdeSatMac::transmitDataPosition(VdeSatDataSession& session, VdeSatDataSessi
             row.transmitted[ordinal] = index;
             if (!fragment->firstTransmission)
                 fragment->firstTransmission = subframe;
+            fragment->lastTransmission = subframe;
             fragment->retry = false;
             fragment->transmissions++;
             if (session.downlink() && session.ship() == 0) {
@@ -514,6 +515,13 @@ void VdeSatMac::applyDownlinkAck(VdeSatDataSession& session, const VdeSatDownlin
     if (simTime() > downstreamDeadline(current) || current.acknowledged)
         return;
     current.acknowledged = true;
+    // A5-3.11 assumes success during a missing reply. Once replies
+    // resume, the three masks can no longer contradict that assumption
+    // for older bursts. Keep explicit retry requests and unsent data.
+    if (session.missedAcks >= 3)
+        for (auto& fragment : session.fragments)
+            if (fragment.lastTransmission >= 0 && fragment.lastTransmission < subframe - 2 && !fragment.retry)
+                fragment.confirmed = true;
     session.missedAcks = 0;
     for (int history = 0; history < 3; history++) {
         const auto row = session.rows.find(subframe - 2 + history);

@@ -1,7 +1,7 @@
 %description:
 Compare Class A and Class B SO single-slot Message 8 access when the fourth candidate is free, reusable, unavailable, distance-classified free, or lost after initialization.
 
-%extraargs: -r 0..9
+%extraargs: -r 0..14
 
 %includes:
 #include "AisCheck.h"
@@ -34,8 +34,15 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback
 
     void handleMessage(cMessage *message) override
     {
-        if (message == submission)
-            requestId = socket.broadcast(0, 1, {0xa5});
+        if (message == submission) {
+            const int id = par("messageId").intValue();
+            if (id == 6)
+                requestId = socket.addressedBinary(250000010, 2, 0, 1, {0xa5});
+            else if (id == 12)
+                requestId = socket.addressedSafety(250000010, 2, "TEST");
+            else
+                requestId = socket.broadcast(0, 1, {0xa5});
+        }
         else
             socket.processMessage(message);
     }
@@ -48,6 +55,12 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback
 
     void socketClosed() override {}
     void broadcastReceived(const AisBinaryBroadcast&, int) override {}
+
+    void addressedCompleted(uint64_t id, AisServiceResult result) override
+    {
+        AIS_CHECK(id == requestId && !outcome.has_value());
+        outcome = result;
+    }
 
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
@@ -65,7 +78,7 @@ Define_Module(AccessApp);
 
 class Observer : public inet::aistest::ObservationProbe
 {
-    enum Variation { FREE, REUSE, UNAVAILABLE, FAR, LOSS };
+    enum Variation { FREE, REUSE, UNAVAILABLE, FAR, LOSS, EXHAUSTED };
     enum Position { UNKNOWN, NEAR, DISTANT };
     struct Announcement {
         int at;
@@ -95,7 +108,12 @@ class Observer : public inet::aistest::ObservationProbe
         getParentModule()->getSubmodule("vessel")->getSubmodule("mac")->subscribe(candidateSignal, this);
         const auto variation = par("variation").intValue();
         int at = 4700;
-        if (variation == LOSS) {
+        const int end = par("messageId").intValue() == 8 ? 5100 : 5101;
+        if (variation == EXHAUSTED) {
+            for (int target = 4951; target < end; target += 5, at += 3)
+                announcements.push_back({at, target, std::min(5, end - target), UNKNOWN});
+        }
+        else if (variation == LOSS) {
             announcements.push_back({at, 4952, 1, UNKNOWN});
             at += 3;
             announcements.push_back({at, 4956, 1, NEAR});
@@ -106,8 +124,8 @@ class Observer : public inet::aistest::ObservationProbe
             announcements.push_back({at, 4954, 1, position});
             at += 3;
         }
-        for (auto target = variation == LOSS ? 4957 : 4955; target <= 5099; target += 5, at += 3)
-            announcements.push_back({at, target, std::min(5, 5100 - target), UNKNOWN});
+        for (auto target = variation == EXHAUSTED ? end : variation == LOSS ? 4957 : 4955; target < end; target += 5, at += 3)
+            announcements.push_back({at, target, std::min(5, end - target), UNKNOWN});
         if (variation == LOSS)
             announcements.push_back({4952, 4954, 1, UNKNOWN});
         timer = new cMessage("ITDMA announcement");
@@ -144,12 +162,26 @@ class Observer : public inet::aistest::ObservationProbe
         }
         else {
             auto packet = check_and_cast<Packet *>(message);
-            const auto report = dynamicPtrCast<const AisBinaryBroadcast>(decodeAisFrame(*packet));
-            if (report && report->getMmsi() == 250000001) {
+            const auto report = decodeAisFrame(*packet);
+            if (report && report->getMmsi() == 250000001 && report->getMessageId() == unsigned(par("messageId").intValue())) {
                 const auto timing = packet->getTag<SignalTimeInd>();
                 AIS_CHECK(packet->getArrivalGate()->getIndex() == 0);
-                AIS_CHECK(report->getDac() == 0 && report->getFi() == 1);
-                AIS_CHECK(report->getApplicationDataArraySize() == 1 && report->getApplicationData(0) == 0xa5);
+                if (const auto binary = dynamicPtrCast<const AisBinaryBroadcast>(report)) {
+                    AIS_CHECK(binary->getDac() == 0 && binary->getFi() == 1);
+                    AIS_CHECK(binary->getApplicationDataArraySize() == 1 && binary->getApplicationData(0) == 0xa5);
+                }
+                else {
+                    const auto addressed = dynamicPtrCast<const AisAddressedMessage>(report);
+                    AIS_CHECK(addressed && addressed->getDestination() == 250000010 && addressed->getSequence() == 2);
+                    if (const auto binary = dynamicPtrCast<const AisBinaryAddressed>(addressed)) {
+                        AIS_CHECK(binary->getDac() == 0 && binary->getFi() == 1);
+                        AIS_CHECK(binary->getApplicationDataArraySize() == 1 && binary->getApplicationData(0) == 0xa5);
+                    }
+                    else {
+                        const auto safety = dynamicPtrCast<const AisSafetyAddressed>(addressed);
+                        AIS_CHECK(safety && std::string(safety->getText()) == "TEST");
+                    }
+                }
                 AIS_CHECK(timing->getEndTime() - timing->getStartTime() < aisBitTime(AIS_BITS_PER_SLOT));
                 rfSlots.push_back(slotAt(timing->getStartTime()));
             }
@@ -200,7 +232,7 @@ class Observer : public inet::aistest::ObservationProbe
         AIS_CHECK(positions[1].time > SimTime(136));
         AIS_CHECK(std::abs((positions[1].time - positions[0].time).dbl() - 180) <= 6);
         for (const auto& event : select("vessel", true, 1, 27))
-            AIS_CHECK(event.time < SimTime(132) || event.time >= SimTime(136) || event.report->getMessageId() == 8);
+            AIS_CHECK(event.time < SimTime(132) || event.time >= SimTime(136) || event.report->getMessageId() == unsigned(par("messageId").intValue()));
 
         for (const auto& evaluation : evaluations) {
             EV_INFO << "Candidate slots " << evaluation.first << ".." << evaluation.last << ":";
@@ -208,9 +240,11 @@ class Observer : public inet::aistest::ObservationProbe
                 EV_INFO << " " << slot << "=" << priority;
             EV_INFO << "\n";
         }
-        AIS_CHECK(!evaluations.empty() && evaluations.front().first == 4951 && evaluations.front().last == 5099);
+        AIS_CHECK(!evaluations.empty() && evaluations.front().first == 4951 && evaluations.front().last == (par("messageId").intValue() == 8 ? 5099 : 5100));
         std::map<int64_t, int> expected{{4951, 0}, {4952, 0}, {4953, 0}};
-        if (variation == LOSS)
+        if (variation == EXHAUSTED)
+            expected.clear();
+        else if (variation == LOSS)
             expected = {{4951, 0}, {4953, 0}, {4954, 0}, {4955, 0}};
         else if (variation == FREE || variation == FAR)
             expected.emplace(4954, 0);
@@ -226,12 +260,13 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK(evaluations.size() == 2 && evaluations.back().first == 4952 && evaluations.back().last == 5099);
             AIS_CHECK(evaluations.back().priorities == expected);
         }
-        const bool refused = variation == UNAVAILABLE || (variation == REUSE && classB);
-        AIS_CHECK(application->outcome == (refused ? AIS_NO_ACCESS : AIS_SUCCESS));
+        const bool refused = variation == EXHAUSTED || variation == UNAVAILABLE || (variation == REUSE && classB);
+        AIS_CHECK(application->outcome == (refused ? AIS_NO_ACCESS : par("messageId").intValue() == 8 ? AIS_SUCCESS : AIS_EXPIRED));
         AIS_CHECK(rfSlots.size() == (refused ? 0 : 1));
         if (!refused) {
             AIS_CHECK(expected.count(rfSlots.front()));
-            AIS_CHECK(rfSlots.front() == (variation != LOSS ? 4954 : classB ? 4955 : 4956));
+            if (par("messageId").intValue() == 8)
+                AIS_CHECK(rfSlots.front() == (variation != LOSS ? 4954 : classB ? 4955 : 4956));
             EV_INFO << "Message 8 RF slot " << rfSlots.front() << "\n";
         }
     }
@@ -254,6 +289,8 @@ import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple AccessApp like IApp
 {
+    parameters:
+        int messageId;
     gates:
         input socketIn;
         output socketOut;
@@ -263,6 +300,7 @@ simple Observer
 {
     parameters:
         int variation;
+        int messageId;
     gates:
         input rf[2];
 }
@@ -294,8 +332,10 @@ sim-time-limit = 285s
 cmdenv-express-mode = true
 cmdenv-log-finalization = true
 seed-set = 5
-*.vessel.profile = "${profile=classA,classBSo}"
-*.observer.variation = ${variation=0..4}
+*.vessel.profile = "${profile=classA,classA,classA,classA,classA,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo}"
+*.observer.variation = ${variation=0,1,2,3,4,0,1,2,3,4,5,0,5,0,5 ! profile}
+*.observer.messageId = ${messageId=8,8,8,8,8,8,8,8,8,8,8,6,6,12,12 ! profile}
+*.vessel.app.messageId = ${messageId}
 *.vessel.app.typename = "AccessApp"
 *.vessel.reporting.navigationStatus = 5
 *.vessel.mobility.initFromDisplayString = false

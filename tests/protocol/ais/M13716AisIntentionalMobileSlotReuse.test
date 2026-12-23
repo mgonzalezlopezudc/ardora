@@ -2,12 +2,15 @@
 Build the five intentional mobile reuse priorities with decoded ITDMA
 announcements. Check exact candidate membership and distance ordering.
 
-%extraargs: -r 0..5
+%extraargs: -r 0..9
 
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
 using namespace inet;
@@ -33,6 +36,7 @@ class Observer : public inet::aistest::ObservationProbe
     size_t sent = 0;
     simsignal_t candidateSet;
     cMessage *timer = nullptr;
+    std::map<int64_t, int> airStarts;
 
     int transmitSlot() const { return 2100 + 3 * sent; }
 
@@ -41,6 +45,8 @@ class Observer : public inet::aistest::ObservationProbe
         ObservationProbe::initialize();
         candidateSet = registerSignal("candidateSetEvaluated");
         getParentModule()->getSubmodule("ship")->getSubmodule("mac")->subscribe(candidateSet, this);
+        getParentModule()->getSubmodule("ship")->getSubmodule("radio")
+            ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
         const int variant = par("variant");
         if (variant == 5) {
             // Fill the first 10-second interval and all possible ITDMA
@@ -53,7 +59,7 @@ class Observer : public inet::aistest::ObservationProbe
         std::array<std::array<Use, 2>, 9> matrix = {{
             {FREE, FREE}, {FREE, FREE}, {FREE, AVAILABLE}, {AVAILABLE, FREE}, {AVAILABLE, AVAILABLE},
             {FREE, UNAVAILABLE}, {AVAILABLE, UNAVAILABLE}, {UNAVAILABLE, FREE}, {UNAVAILABLE, AVAILABLE}}};
-        if (variant == 4) {
+        if (variant == 4 || variant >= 8) {
             matrix = {{{FREE, FREE}, {FREE, FREE}, {FREE, FREE}, {AVAILABLE, FREE}, {AVAILABLE, FREE},
                        {UNAVAILABLE, FREE}, {UNAVAILABLE, FREE}, {UNAVAILABLE, FREE}, {UNAVAILABLE, FREE}}};
         }
@@ -62,12 +68,18 @@ class Observer : public inet::aistest::ObservationProbe
             for (int i = 0; i < blocked; ++i)
                 matrix[i + 2][0] = UNAVAILABLE;
         }
+        if (variant == 6 || variant == 7) {
+            matrix[0][0] = UNAVAILABLE;
+            if (variant == 7)
+                matrix[1][0] = UNAVAILABLE;
+        }
         if (variant != 5) {
             for (size_t offset = 0; offset < matrix.size(); ++offset)
                 for (int channel = 0; channel < 2; ++channel)
                     if (matrix[offset][channel] != FREE)
                         reservations.push_back({first + int(offset), channel, matrix[offset][channel],
-                                                variant == 4 && offset == 4 ? 30.0 : 10.0});
+                                                variant >= 8 && offset == 3 ? (variant == 8 ? 119.5 : 120.5) :
+                                                (variant == 4 || variant >= 8) && offset == 4 ? 30.0 : 10.0});
         }
         timer = new cMessage("scripted ITDMA reservation");
         scheduleAt(aisBitTime(transmitSlot() * AIS_BITS_PER_SLOT), timer);
@@ -86,7 +98,11 @@ class Observer : public inet::aistest::ObservationProbe
         report->setUtcSecond(25);
         report->setCommunicationState(((reservation.slot - transmitSlot()) << 4) | ((reservation.span - 1) << 1));
         if (reservation.use == AVAILABLE) {
-            report->setLatitude(31200000 + std::lround(1200.0 / 1852 * 10000 + reservation.distanceNm * 10000));
+            // Positive Y is south in this geographic scene. For the
+            // boundary cases derive the advertised latitude from the ship's
+            // latitude rather than the scene origin.
+            const auto displacement = par("variant").intValue() >= 8 ? -1200.0 : 1200.0;
+            report->setLatitude(31200000 + std::lround(displacement / 1852 * 10000 + reservation.distanceNm * 10000));
             report->setLongitude(2700000);
         }
         auto packet = new Packet("scripted ITDMA reservation", report);
@@ -98,6 +114,15 @@ class Observer : public inet::aistest::ObservationProbe
 
     void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
     {
+        if (signal == registerSignal("transmissionStarted")) {
+            const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+            const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const auto report = decodeAisFrame(*tx->getPacket());
+            AIS_CHECK(report && report->getMmsi() == 244001001);
+            AIS_CHECK(airStarts.emplace(std::llround(tx->getStartTime().dbl() * 37.5),
+                int(analog->getCenterFrequency().get())).second);
+            return;
+        }
         if (signal != candidateSet) {
             ObservationProbe::receiveSignal(source, signal, value, details);
             return;
@@ -129,18 +154,27 @@ class Observer : public inet::aistest::ObservationProbe
             {{2251, 0}, {2252, 0}, {2255, 3}, {2256, 4}},
             {{2251, 0}, {2252, 0}, {2257, 5}},
             {{2251, 0}, {2252, 0}, {2253, 0}, {2255, 2}},
-            {{2251, 2}, {2252, 2}, {2253, 2}, {2254, 2}}
+            {{2251, 2}, {2252, 2}, {2253, 2}, {2254, 2}},
+            {{2252, 0}, {2253, 1}, {2254, 2}, {2255, 3}},
+            {{2253, 1}, {2254, 2}, {2255, 3}, {2256, 4}},
+            {{2251, 0}, {2252, 0}, {2253, 0}, {2254, 2}},
+            {{2251, 0}, {2252, 0}, {2253, 0}, {2254, 0}}
         };
         if (select("ship", false, 3, 3).size() != reservations.size())
             throw cRuntimeError("Missing reservation announcements");
         const int variant = par("variant");
-        if (!observed || firstCandidates != expected[variant] || !firstSelected || !firstCandidates.count(*firstSelected))
-            throw cRuntimeError("Incorrect AIS candidate set or selected slot in variant %d", variant);
+        if (!observed || firstCandidates != expected[variant] || !firstSelected || !firstCandidates.count(*firstSelected)) {
+            std::ostringstream actual;
+            for (const auto& entry : firstCandidates)
+                actual << entry.first << "=" << entry.second << " ";
+            throw cRuntimeError("Incorrect AIS candidate set or selected slot in variant %d: %s", variant, actual.str().c_str());
+        }
         if (variant == 5 && !recentlyReused)
             throw cRuntimeError("Missing reuse exclusion check");
         const auto transmissions = select("ship", true, 1, 3);
         if (transmissions.empty() || std::llround(transmissions.front().time.dbl() * 37.5) != *firstSelected)
             throw cRuntimeError("First report did not use the selected slot");
+        AIS_CHECK(!airStarts.empty() && airStarts.begin()->first == *firstSelected && airStarts.begin()->second == 161975000);
     }
 
   public:
@@ -234,11 +268,11 @@ cmdenv-event-banners = false
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
 sim-time-limit = 66s
-*.observer.variant = ${case=0..5}
-*.ship.mobility.typename = "${mobility=StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,LinearMobility ! case}"
+*.observer.variant = ${case=0..9}
+*.ship.mobility.typename = "${mobility=StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility ! case}"
 *.ship.mobility.initialMovementHeading = 0deg
 *.ship.mobility.speed = 5mps
-*.ship.reporting.navigationStatus = ${status=1,1,1,1,1,0 ! case}
+*.ship.reporting.navigationStatus = ${status=1,1,1,1,1,0,1,1,1,1 ! case}
 
 %contains: stdout
 AIS protocol observations passed

@@ -1,0 +1,328 @@
+%description:
+Exercise actual TCPCL idle termination just before, at and just after the
+negotiated receive deadline. Delay a real peer's KEEPALIVE at the CLA socket
+boundary. A preceding data ACK resets the outgoing one-second timer.
+
+%file: KeepaliveProbe.cc
+#include "BundleDeliveryProbe.h"
+#include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/networklayer/common/L3AddressResolver.h"
+#include "inet/transportlayer/contract/tcp/TcpSocket.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+namespace KeepaliveBoundary {
+
+std::vector<uint8_t> hex(std::string_view value)
+{
+    std::vector<uint8_t> bytes;
+    for (size_t i = 0; i < value.size(); i += 2)
+        bytes.push_back(std::stoul(std::string(value.substr(i, 2)), nullptr, 16));
+    return bytes;
+}
+
+class DeadlineTrace : public cSimpleModule
+{
+    struct Stream {
+        bool contact = true;
+        std::vector<uint8_t> unread;
+    } inbound, outbound;
+    Tcpclv4StreamFramer framer{256, 1024};
+    cMessage *delayedRead = nullptr;
+    simtime_t lastRead;
+    simtime_t lastWrite;
+    simtime_t deadline;
+    simtime_t ackTime;
+    simtime_t expectedTermination;
+    int offset = 0;
+    int deliveredKeepalives = 0;
+    int observedKeepalives = 0;
+    bool captured = false;
+    bool terminated = false;
+
+    void initialize() override { offset = par("offset"); }
+
+    void observe(Stream& stream, const std::vector<uint8_t>& bytes, bool outgoing)
+    {
+        stream.unread.insert(stream.unread.end(), bytes.begin(), bytes.end());
+        while (!stream.unread.empty()) {
+            const auto length = stream.contact ? framer.contactLength(stream.unread) : framer.messageLength(stream.unread);
+            if (!length)
+                return;
+            const std::vector<uint8_t> frame(stream.unread.begin(), stream.unread.begin() + *length);
+            stream.unread.erase(stream.unread.begin(), stream.unread.begin() + *length);
+            if (stream.contact) {
+                if (frame != hex("64746e210400"))
+                    throw cRuntimeError("Wrong contact header");
+                stream.contact = false;
+                continue;
+            }
+            if (outgoing) {
+                if (frame.front() == 2) {
+                    if (frame != hex("02030000000000000000000000000000003b") || ackTime != SIMTIME_ZERO)
+                        throw cRuntimeError("Wrong final data ACK");
+                    ackTime = simTime();
+                }
+                else if (frame.front() == 4) {
+                    if (terminated || ackTime == SIMTIME_ZERO || simTime() != lastWrite + SimTime(1))
+                        throw cRuntimeError("Outgoing keepalive missed its message-reset deadline");
+                    ++observedKeepalives;
+                }
+                else if (frame.front() == 5) {
+                    if (terminated || frame != hex("050001") || expectedTermination == SIMTIME_ZERO || simTime() != expectedTermination)
+                        throw cRuntimeError("Wrong idle termination time or reason: %s vs %s", simTime().str().c_str(), expectedTermination.str().c_str());
+                    terminated = true;
+                }
+                lastWrite = simTime();
+            }
+            else if (!terminated) {
+                lastRead = simTime();
+                deadline = lastRead + SimTime(2);
+            }
+        }
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (msg == delayedRead) {
+            delayedRead = nullptr;
+            if (simTime() != deadline + SimTime(offset, SIMTIME_NS))
+                throw cRuntimeError("Delayed input missed its prescribed tick");
+            ++deliveredKeepalives;
+            if (offset <= 0)
+                expectedTermination = simTime() + SimTime(2);
+            observe(inbound, hex("04"), false);
+            send(msg, "claOut");
+            return;
+        }
+        const bool outgoing = msg->arrivedOn("claIn");
+        if (const auto packet = dynamic_cast<Packet *>(msg)) {
+            const auto bytes = packet->peekDataAsBytes()->getBytes();
+            if (!outgoing && bytes == hex("04")) {
+                if (captured || ackTime == SIMTIME_ZERO || deadline <= simTime())
+                    throw cRuntimeError("Expected the early peer keepalive following the data ACK");
+                captured = true;
+                delayedRead = msg;
+                expectedTermination = deadline;
+                // At the exact boundary deliver the input before the timer.
+                msg->setSchedulingPriority(-1);
+                scheduleAt(deadline + SimTime(offset, SIMTIME_NS), delayedRead);
+                return;
+            }
+            observe(outgoing ? outbound : inbound, bytes, outgoing);
+        }
+        send(msg, outgoing ? "socketOut" : "claOut");
+    }
+
+    void finish() override
+    {
+        if (!captured || deliveredKeepalives != 1 || !terminated || observedKeepalives == 0 || !inbound.unread.empty() || !outbound.unread.empty())
+            throw cRuntimeError("Incomplete keepalive boundary observation");
+    }
+
+  public:
+    ~DeadlineTrace() override { cancelAndDelete(delayedRead); }
+};
+
+Define_Module(DeadlineTrace);
+
+class Peer : public cSimpleModule, public TcpSocket::ICallback
+{
+    TcpSocket socket;
+    Tcpclv4StreamFramer framer{256, 1024};
+    cMessage *action = nullptr;
+    std::vector<uint8_t> unread;
+    int phase = 0;
+    bool closed = false;
+    bool termination = false;
+
+    void sendBytes(const std::vector<uint8_t>& bytes)
+    {
+        socket.send(new Packet("scripted TCPCL message", makeShared<BytesChunk>(bytes)));
+    }
+
+    void initialize() override
+    {
+        socket.setOutputGate(gate("socketOut"));
+        socket.setCallback(this);
+        socket.setAutoRead(true);
+        action = new cMessage("open or send data");
+        scheduleAt(SimTime(100, SIMTIME_MS), action);
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (msg == action) {
+            if (phase == 0)
+                socket.connect(L3AddressResolver().resolve("receiver"), 4556);
+            else {
+                // One whole 59-byte BPv7 bundle with valid primary and payload CRCs.
+                auto bytes = hex("0103000000000000000000000000000000000000003b");
+                const auto bundle = hex("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e800199c404482c71ef3860101000241aa446c831d64ff");
+                bytes.insert(bytes.end(), bundle.begin(), bundle.end());
+                sendBytes(bytes);
+            }
+        }
+        else
+            socket.processMessage(msg);
+    }
+
+    void socketEstablished(TcpSocket *) override { sendBytes(hex("64746e210400")); }
+
+    void socketDataArrived(TcpSocket *, Packet *packet, bool urgent) override
+    {
+        const std::unique_ptr<Packet> owner(packet);
+        if (urgent)
+            throw cRuntimeError("Unexpected urgent data");
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        unread.insert(unread.end(), bytes.begin(), bytes.end());
+        while (!unread.empty()) {
+            const auto size = phase == 0 ? framer.contactLength(unread) : framer.messageLength(unread);
+            if (!size)
+                return;
+            std::vector<uint8_t> frame(unread.begin(), unread.begin() + *size);
+            unread.erase(unread.begin(), unread.begin() + *size);
+            if (phase == 0 && frame == hex("64746e210400"))
+                sendBytes(hex("07000100000000000001000000000000010000000d64746e3a2f2f73656e736f722f00000000"));
+            else if (phase == 1 && frame.front() == 7) {
+                if (frame[1] != 0 || frame[2] != 1)
+                    throw cRuntimeError("Expected one-second peer keepalive");
+                scheduleAfter(SimTime(500, SIMTIME_MS), action);
+            }
+            else if (phase == 2 && frame == hex("02030000000000000000000000000000003b")) {
+                // The ACK must reset the outgoing keepalive timer.
+            }
+            else if (phase == 3 && frame == hex("04"))
+                sendBytes(hex("04"));
+            else if (phase >= 4 && frame == hex("04"))
+                continue;
+            else if (phase >= 4 && frame == hex("050001")) {
+                sendBytes(hex("050101"));
+                termination = true;
+            }
+            else
+                throw cRuntimeError("Unexpected peer response phase %d type %d", phase, frame.front());
+            ++phase;
+        }
+    }
+    void socketAvailable(TcpSocket *, TcpAvailableInfo *) override {}
+    void socketPeerClosed(TcpSocket *) override { closed = true; socket.close(); }
+    void socketClosed(TcpSocket *) override {}
+    void socketFailure(TcpSocket *, int code) override { throw cRuntimeError("TCP failure %d", code); }
+    void socketStatusArrived(TcpSocket *, TcpStatusInfo *) override {}
+    void socketDeleted(TcpSocket *) override {}
+
+    void finish() override
+    {
+        if (!termination || !closed || !unread.empty())
+            throw cRuntimeError("Peer did not observe idle termination and FIN");
+    }
+
+  public:
+    ~Peer() override { cancelAndDelete(action); }
+};
+
+Define_Module(Peer);
+
+} // namespace KeepaliveBoundary
+
+%file: fixture.ned
+import inet.applications.contract.IApp;
+import ardora.applications.dtn.BundleExampleEndpoint;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.tcpcl.BundleTcpCla;
+import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
+import inet.node.inet.StandardHost;
+
+simple KeepaliveBoundaryPeer like IApp
+{
+    parameters:
+        @class(::KeepaliveBoundary::Peer);
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+simple DeadlineTrace
+{
+    parameters:
+        int offset;
+        @class(::KeepaliveBoundary::DeadlineTrace);
+    gates:
+        input socketIn;
+        output socketOut;
+        input claIn;
+        output claOut;
+}
+
+simple BundleDeliveryProbe
+{
+    parameters:
+        int expected;
+        @class(::BundleDeliveryProbe);
+    gates:
+        input in;
+        output out;
+}
+
+module KeepaliveBoundaryApp like IApp
+{
+    gates:
+        input socketIn;
+        output socketOut;
+    submodules:
+        trace: DeadlineTrace;
+        agent: BundleProtocolAgent {
+            sourceEid = "dtn://sink/";
+            epochOffsetMs = 1000;
+            localServiceEids = "dtn://sink/app";
+        }
+        cla: BundleTcpCla {
+            agentModule = "^.agent";
+            peerNodeId = "dtn://sensor/";
+            active = false;
+            keepaliveInterval = 1;
+            sessionTimeout = 10s;
+            segmentMru = 256B;
+            readSize = 7B;
+        }
+        delivery: BundleDeliveryProbe { expected = 1; }
+        endpoint: BundleExampleEndpoint { role = "consume"; }
+    connections allowunconnected:
+        socketIn --> trace.socketIn;
+        trace.socketOut --> socketOut;
+        trace.claOut --> cla.socketIn;
+        cla.socketOut --> trace.claIn;
+        endpoint.registrationOut --> agent.registrationIn++;
+        agent.consumerOut++ --> delivery.in;
+        delivery.out --> endpoint.consumerIn;
+}
+
+network KeepaliveBoundaryFixture
+{
+    submodules:
+        configurator: Ipv4NetworkConfigurator;
+        sensor: StandardHost;
+        receiver: StandardHost;
+    connections:
+        sensor.pppg++ <--> { datarate = 100Mbps; delay = 1ms; } <--> receiver.pppg++;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = KeepaliveBoundaryFixture
+sim-time-limit = 7s
+simtime-resolution = ns
+**.numApps = 1
+*.sensor.app[0].typename = "KeepaliveBoundaryPeer"
+*.receiver.app[0].typename = "KeepaliveBoundaryApp"
+*.receiver.app[0].trace.offset = ${offset=-1,0,1}
+**.tcp.nagleEnabled = false
+**.tcp.delayedAcksEnabled = false
+
+%extraargs: -r 0..2
+%contains: stdout
+Run statistics: total 3, successful 3

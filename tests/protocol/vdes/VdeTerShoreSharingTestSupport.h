@@ -138,7 +138,11 @@ class VdeTerShoreSharingProbe : public cSimpleModule, public cListener
                         throw cRuntimeError("Shore %d did not use its disjoint allocation", i);
                     expectShore(i, 244000001 + i);
                 }
-                if (expire)
+                if (handoffCase == 4) {
+                    step = 6;
+                    scheduleAt(SimTime(83), action);
+                }
+                else if (expire)
                     scheduleAt(SimTime(65), action);
                 else
                     EV << "Terrestrial shore sharing passed\n";
@@ -168,6 +172,20 @@ class VdeTerShoreSharingProbe : public cSimpleModule, public cListener
                 postHandoffRequest = apps[0]->submit(244000002, 1, false, SimTime(105));
                 step = 5;
                 scheduleAt(SimTime(108), action);
+                break;
+            case 6:
+                // At 52° latitude the two service boundaries are about
+                // 229 m either side of the origin. Both ships are 180 m
+                // from the centre, still inside both service areas.
+                expectShore(0, 244000001);
+                expectShore(1, 244000002);
+                scheduleAt(SimTime(85), action);
+                break;
+            case 7:
+                // At 300 m each has left only its original shore's area.
+                expectShore(0, 244000002);
+                expectShore(1, 244000001);
+                EV << "Terrestrial shore sharing passed\n";
                 break;
             case 5: {
                 const bool blocked = handoffCase == 2;

@@ -1,0 +1,32 @@
+%description:
+Time quiet after the last block and count every occupied slot in a rolling minute, including a multi-slot chain.
+
+%includes:
+#include "AsmMitdmaTestSupport.h"
+
+%activity:
+EV << "ASM MITDMA fixture compiled\n";
+
+%inifile: omnetpp.ini
+
+[General]
+network = AsmMitdmaFixture
+ned-path = ../../fixture
+sim-time-limit = 185s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = ${variant=0,1} == 0 ? "chainQuiet" : "dutyChain"
+*.probe.coded = false
+**.mac.asm2Enabled = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.station[0].mobility.initialX = 0m
+*.station[1].mobility.initialX = 200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+ASM MITDMA observations passed

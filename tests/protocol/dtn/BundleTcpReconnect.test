@@ -11,6 +11,7 @@ Check refusal backoff, recovery, retry limits and forwarding reports.
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/transportlayer/tcp_common/TcpHeader_m.h"
+#include "inet/transportlayer/contract/tcp/TcpCommand_m.h"
 
 using namespace inet;
 using namespace inet::dtn;
@@ -101,7 +102,20 @@ class ReconnectProbe : public cSimpleModule, public cListener
     int accepted = 0;
     int pendingPort = -1;
     simtime_t lastRefusal;
+    int timeouts = 0;
+    int synRetransmissions = 0;
 
+  public:
+    void timedOut()
+    {
+        if (!par("silent") || pendingPort == -1 || simTime() <= attempts.back())
+            throw cRuntimeError("Unassociated TCP connection timeout");
+        ++timeouts;
+        pendingPort = -1;
+        lastRefusal = simTime();
+    }
+
+  private:
     void initialize() override
     {
         auto host = getParentModule()->getSubmodule("sensor");
@@ -117,11 +131,16 @@ class ReconnectProbe : public cSimpleModule, public cListener
         if (id == packetSentToLowerSignal) {
             if (header->getDestPort() != 4556 || !header->getSynBit() || header->getAckBit())
                 return;
+            if (par("silent") && pendingPort == header->getSrcPort()) {
+                ++synRetransmissions;
+                return; // SYN retry by the same TCP connection, not a TCPCL open.
+            }
             if (pendingPort != -1 || accepted || (!attempts.empty() && simTime() <= attempts.back()))
                 throw cRuntimeError("Overlapping, repeated or undelayed TCPCL open");
             static const int delays[] = {1, 2, 4, 8, 16, 32, 60};
-            if (refusals > 7 || (refusals && simTime() - lastRefusal != SimTime(delays[refusals - 1])))
-                throw cRuntimeError("Wrong retry delay after refusal %d", refusals);
+            const int failures = refusals + timeouts;
+            if (failures > 7 || (failures && simTime() - lastRefusal != SimTime(delays[failures - 1])))
+                throw cRuntimeError("Wrong retry delay after failure %d", failures);
             pendingPort = header->getSrcPort();
             attempts.push_back(simTime());
         }
@@ -145,7 +164,9 @@ class ReconnectProbe : public cSimpleModule, public cListener
         const bool listening = getParentModule()->getSubmodule("receiver")->par("numApps").intValue() == 1;
         if (attempts.empty() || attempts.front() != SimTime(2) || pendingPort != -1 ||
             accepted != int(listening) || refusals != par("expectedRefusals").intValue() ||
-            attempts.size() != size_t(accepted + refusals))
+            attempts.size() != size_t(accepted + refusals + timeouts) ||
+            timeouts != (par("silent").boolValue() ? 3 : 0) ||
+            (par("silent").boolValue() && synRetransmissions < timeouts))
             throw cRuntimeError("Unexpected TCPCL connection attempts or responses");
         recordScalar("activeOpens", attempts.size());
         recordScalar("refusals", refusals);
@@ -159,6 +180,22 @@ class ReconnectProbe : public cSimpleModule, public cListener
 };
 
 Define_Module(ReconnectProbe);
+
+// Observe the TCP timeout indication at the real CLA socket boundary.
+class TimeoutTrace : public cSimpleModule
+{
+    void handleMessage(cMessage *msg) override
+    {
+        const bool inbound = msg->arrivedOn("socketIn");
+        if (inbound && msg->getKind() == TCP_I_TIMED_OUT) {
+            auto probe = check_and_cast<ReconnectProbe *>(getSimulation()->getSystemModule()->getSubmodule("probe"));
+            probe->timedOut();
+        }
+        send(msg, inbound ? "claOut" : "socketOut");
+    }
+};
+
+Define_Module(TimeoutTrace);
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
@@ -190,12 +227,24 @@ simple ForwardingRequest
         input dispositionIn;
 }
 
-simple ReconnectProbe { int expectedRefusals; @class(::ReconnectProbe); }
+simple ReconnectProbe { int expectedRefusals; bool silent; @class(::ReconnectProbe); }
+
+simple TimeoutTrace
+{
+    parameters:
+        @class(::TimeoutTrace);
+    gates:
+        input socketIn;
+        output socketOut;
+        input claIn;
+        output claOut;
+}
 
 module ReconnectApp like IApp
 {
     parameters:
         bool active = default(false);
+        bool silent = default(false);
     gates:
         input socketIn;
         output socketOut;
@@ -211,14 +260,19 @@ module ReconnectApp like IApp
             active = parent.active;
             peerNodeId = parent.active ? "dtn://sink/" : "dtn://sensor/";
         }
+        trace: TimeoutTrace if active && silent;
         producer: ForwardingRequest if active;
         delivery: BundleDeliveryProbe if !active { expected = 1; }
         endpoint: BundleExampleEndpoint if !active {
             role = "consume";
         }
     connections allowunconnected:
-        socketIn --> cla.socketIn;
-        cla.socketOut --> socketOut;
+        socketIn --> cla.socketIn if !(active && silent);
+        cla.socketOut --> socketOut if !(active && silent);
+        socketIn --> trace.socketIn if active && silent;
+        trace.claOut --> cla.socketIn if active && silent;
+        cla.socketOut --> trace.claIn if active && silent;
+        trace.socketOut --> socketOut if active && silent;
         producer.bundleOut --> agent.bundleIn if active;
         agent.dispositionReportOut --> producer.dispositionIn if active;
         endpoint.registrationOut --> agent.registrationIn++ if !active;
@@ -228,6 +282,8 @@ module ReconnectApp like IApp
 
 network ReconnectFixture
 {
+    parameters:
+        bool silent = default(false);
     submodules:
         configurator: Ipv4NetworkConfigurator;
         sensor: StandardHost;
@@ -235,7 +291,7 @@ network ReconnectFixture
         probe: ReconnectProbe;
         scenarioManager: ScenarioManager;
     connections:
-        sensor.pppg++ <--> { datarate = 100Mbps; delay = 1ms; } <--> receiver.pppg++;
+        sensor.pppg++ <--> { datarate = 100Mbps; delay = 1ms; per = parent.silent ? 1 : 0; } <--> receiver.pppg++;
 }
 
 %inifile: omnetpp.ini
@@ -245,21 +301,26 @@ sim-time-limit = ${case} == 4 ? 190s : 125s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
 *.sensor.numApps = 1
-*.receiver.numApps = ${case=0..6} == 1 || ${case} == 2 || ${case} == 5 ? 1 : 0
-*.probe.expectedRefusals = ${expected=1,0,0,1,8,2,2 ! case}
+*.receiver.numApps = ${case=0..7} == 1 || ${case} == 2 || ${case} == 5 ? 1 : 0
+*.silent = ${case} == 7
+*.probe.silent = ${case} == 7
+*.sensor.app[0].silent = ${case} == 7
+*.sensor.tcp.synRetries = ${case} == 7 ? 2 : 12
+*.sensor.app[0].cla.sessionTimeout = ${case} == 7 ? 30s : 20s
+*.probe.expectedRefusals = ${expected=1,0,0,1,8,2,2,0 ! case}
 *.scenarioManager.script = ${case} == 5 ? xml("<scenario><shutdown t='1s' module='receiver.app[0].cla'/><startup t='4s' module='receiver.app[0].cla'/></scenario>") : xml("<scenario/>")
-*.sensor.app[0].cla.maxConnectRetries = ${retries=default,default,default,default,7,7,1 ! case}
+*.sensor.app[0].cla.maxConnectRetries = ${retries=default,default,default,default,7,7,1,2 ! case}
 **.app[0].typename = "ReconnectApp"
 *.sensor.app[0].active = true
 *.sensor.app[0].cla.peerAddress = "receiver"
 *.sensor.app[0].cla.connectDelay = 2s
 *.sensor.app[0].producer.expectAck = ${case} == 1 || ${case} == 2 || ${case} == 5
 *.sensor.app[0].producer.expectReport = ${case} == 2 || ${case} == 5
-*.sensor.app[0].agent.enableForwardingReports = ${policy=default,default,true,true,true,true,true ! case}
+*.sensor.app[0].agent.enableForwardingReports = ${policy=default,default,true,true,true,true,true,true ! case}
 
-%extraargs: -r 0..6
+%extraargs: -r 0..7
 %contains: stdout
-Run statistics: total 7, successful 7
+Run statistics: total 8, successful 8
 %contains-regex: case-0.sca
 scalar ReconnectFixture\.probe activeOpens 1(?=\s|$)
 %contains-regex: case-0.sca
@@ -293,4 +354,10 @@ scalar ReconnectFixture\.sensor\.app\[0\]\.cla failed 0(?=\s|$)
 %contains-regex: case-5.sca
 scalar ReconnectFixture\.receiver\.app\[0\]\.agent delivered 1(?=\s|$)
 %contains-regex: case-6.sca
+scalar ReconnectFixture\.sensor\.app\[0\]\.cla failed 1(?=\s|$)
+%contains-regex: case-7.sca
+scalar ReconnectFixture\.probe activeOpens 3(?=\s|$)
+%contains-regex: case-7.sca
+scalar ReconnectFixture\.probe refusals 0(?=\s|$)
+%contains-regex: case-7.sca
 scalar ReconnectFixture\.sensor\.app\[0\]\.cla failed 1(?=\s|$)

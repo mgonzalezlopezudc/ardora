@@ -5,6 +5,7 @@ and keep the legacy frame-size limit.
 %includes:
 #include "AisCheck.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
 
 %global:
 using namespace inet;
@@ -49,6 +50,29 @@ Packet oversized("Heavily stuffed Message 5", encodeAisFrame(voyage));
 AIS_CHECK(oversized.getDataLength() > b(2 * AIS_BITS_PER_SLOT));
 AIS_CHECK(fitsAisSlots(oversized.getDataLength(), 5, false));
 AIS_CHECK(!decodeAisFrame(oversized));
+
+// A2-5.2.1 requires variable messages to be aligned to byte boundaries.
+// A zero-filled Message 8 crosses the one-slot limit between 14 and
+// 15 application octets when the actual stuffing length is used.
+for (int octets : {14, 15}) {
+    std::vector<uint8_t> data{0x20, 0x3b, 0x9a, 0xca, 0x04, 0x00, 0x01};
+    data.resize(7 + octets);
+    Packet payload("Independent boundary payload", makeShared<BytesChunk>(data));
+    const auto report = dynamicPtrCast<const AisBinaryBroadcast>(decodeAisPayload(payload));
+    AIS_CHECK(report && report->getChunkLength() == b(56 + 8 * octets));
+    AIS_CHECK(report->getApplicationDataArraySize() == unsigned(octets));
+    const auto frame = encodeAisFrame(report);
+    AIS_CHECK(frame->getChunkLength() == b(octets == 14 ? 224 : 232));
+    AIS_CHECK(fitsAisSlots(frame->getChunkLength(), 1, false) == (octets == 14));
+    AIS_CHECK(fitsAisSlots(frame->getChunkLength(), 2, false));
+    std::vector<bool> nonAligned;
+    for (auto byte : data)
+        for (int bit = 7; bit >= 0; --bit)
+            nonAligned.push_back((byte >> bit) & 1);
+    nonAligned.pop_back();
+    Packet candidate("Non-byte-aligned Message 8", makeShared<BitsChunk>(nonAligned));
+    AIS_CHECK(!decodeAisPayload(candidate));
+}
 
 EV << "Short Message 8 frame verified\n";
 

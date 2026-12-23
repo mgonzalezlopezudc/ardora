@@ -457,6 +457,24 @@ AisMac::ReportPlan AisMac::getReportPlan(simtime_t now, std::optional<simtime_t>
         // report on the other channel was delayed within its selection window.
         due = atSlot(announcedSlots[positionChannel]);
     }
+    // Wake before the reserved slot, even if a previous late selection
+    // moved the nominal wake-up past it. Supplemental reports during a
+    // turn can change positionChannel but cannot move the SOTDMA lease.
+    // Include the last entry report when planning the first recurrence.
+    // Opposite selection-window edges can differ by 20% of the interval.
+    if (!position && positionSlot < 0 && !positionMigration && profile == CLASS_A &&
+        !positionMigrationRequested && !useMigratedReservations &&
+        assignedSlotIncrement == 0 && txMode == 0 &&
+        (!assigned || positionInterval >= SimTime(6)) && positionInterval <= SimTime(30)) {
+        for (int band = 0; band < 2; ++band) {
+            const auto next = ownSlots[band].upper_bound(currentSlot);
+            if (next != ownSlots[band].end() && atSlot(next->first) <= due + positionInterval / 5 + aisBitTime(AIS_BITS_PER_SLOT) &&
+                (positionSlot < 0 || next->first < positionSlot)) {
+                positionBand = band;
+                positionSlot = next->first;
+            }
+        }
+    }
     if (positionSlot >= 0)
         due = atSlot(positionSlot);
     plan.positionDue = due;
@@ -500,7 +518,11 @@ AisMac::ReportPlan AisMac::getReportPlan(simtime_t now, std::optional<simtime_t>
         plan.channel = staticChannel;
         plan.update = true;
     }
-    else if ((!isCarrierSense() || sentFirstPosition) && nominalStatic < due) {
+    // A two-slot voyage report cannot preempt a reserved position.
+    // Leave room for four candidate starts and the switching guard.
+    else if ((!isCarrierSense() || sentFirstPosition) && nominalStatic < due &&
+             !(profile == CLASS_A && positionSlot >= 0 && announcedStaticSlot <= currentSlot &&
+               positionSlot <= slotAt(std::max(now, nominalStatic)) + 6)) {
         due = nominalStatic;
         plan.message = profile == CLASS_A ? 5 : 24;
         plan.channel = staticChannel;
@@ -543,9 +565,16 @@ AisMac::ReportPlan AisMac::getReportPlan(simtime_t now, std::optional<simtime_t>
             // keep in that gap before the last migration report passes it.
             const bool obsolete = target.nominal < 0 ? !next->second.migrated :
                 next->first < (target.slot < 0 ? target.nominal - positionMigration->increment / 20 : target.slot);
-            if (obsolete &&
-                (otherSlot < 0 || std::abs(next->first - otherSlot) > 1) &&
-                atSlot(next->first) < due) {
+            if (obsolete && (otherSlot < 0 || std::abs(next->first - otherSlot) > 1)) {
+                if (plan.message == 5 && announcedStaticSlot <= currentSlot) {
+                    // End random access before the next retirement. If
+                    // there is no room, send the retirement first.
+                    plan.positionDue = std::min(plan.positionDue, atSlot(next->first));
+                    if (next->first > slotAt(std::max(now, due)) + 6)
+                        continue;
+                }
+                else if (atSlot(next->first) >= due)
+                    continue;
                 retiring = next->first;
                 due = atSlot(retiring);
                 plan.channel = band;
@@ -716,7 +745,7 @@ void AisMac::scheduleReport()
     else if (pendingMessage == 5 || pendingMessage == 24 || pendingCommand) {
         // A2-3.3.4.2.1 gives unscheduled traffic a 150-slot selection interval.
         auto randomAccessEnd = first + 149;
-        const bool protectPosition = positionMigration || useMigratedReservations;
+        const bool protectPosition = positionMigration || useMigratedReservations || (profile == CLASS_A && changingCourse);
         if (isMobile() && plan.positionDue > now) {
             const auto switchingGuard = protectPosition ? 1 : 0;
             randomAccessEnd = std::min(randomAccessEnd, slotAt(plan.positionDue) - span - switchingGuard);
@@ -741,9 +770,10 @@ void AisMac::scheduleReport()
             allocations.begin()->first <= first + window)
             pendingSlot = allocations.begin()->first;
         else {
-            const bool protectPosition = positionMigration || useMigratedReservations;
+            const bool protectPosition = positionMigration || useMigratedReservations || (profile == CLASS_A && changingCourse);
             const bool supplemental = protectPosition && pendingMessage == 3 && plan.positionDue > now;
-            const auto last = supplemental ? std::min(first + window, slotAt(plan.positionDue) - 2) : first + window;
+            // The supplemental interval is one third of the regular one.
+            const auto last = supplemental ? std::min(first + window / 3, slotAt(plan.positionDue) - 2) : first + window;
             pendingSlot = selectSlot(SelectionPurpose::CURRENT_REPORT, pendingChannel, first, last, span, protectPosition);
             if (supplemental && pendingSlot < 0) {
                 supplementalPosition = plan.positionDue + aisBitTime(2 * AIS_BITS_PER_SLOT);
@@ -782,11 +812,12 @@ void AisMac::deferReport(simtime_t time)
     else if (pendingMessage == 24 && pendingUpdate)
         partBUpdatePending = false;
     else if (pendingMessage == 24 && profile == CLASS_A)
-        nominalManufacturer = time + SimTime(86400);
+        nominalManufacturer = time + SimTime(1);
     else if (pendingMessage == 24)
         partBPending = false;
     const auto retry = time + SimTime(1);
-    if ((positionMigration || useMigratedReservations) && (pendingMessage == 5 || pendingMessage == 24))
+    // Deferring static traffic must not skip the next advertised position.
+    if ((profile == CLASS_A || positionMigration || useMigratedReservations) && (pendingMessage == 5 || pendingMessage == 24))
         schedulePlan(std::min(retry, getReportPlan(simTime()).planningTime()));
     else
         schedulePlan(retry);
@@ -980,7 +1011,15 @@ void AisMac::transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reu
     std::optional<PositionMigration> migration;
     bool migrationItdma = false;
     const auto id = pendingMessage;
-    const auto nextPosition = isCarrierSense() ? nominalPosition + positionInterval : now + positionInterval - aisBitTime(AIS_BITS_PER_SLOT);
+    // A faster autonomous rate or rate-only assignment can start without
+    // SOTDMA reservations. Keep the nominal phase until the first recurrence
+    // so late selections cannot accumulate across the new reports.
+    const bool acquiring = id == 1 && profile == CLASS_A && assignedSlotIncrement == 0 && txMode == 0 &&
+        (!assigned || positionInterval >= SimTime(6)) &&
+        now >= entryUntil && positionInterval <= SimTime(30) && !positionMigrationRequested &&
+        !positionMigration && !useMigratedReservations && !pendingRetirement &&
+        ownSlots[pendingChannel].count(pendingSlot) == 0 && nominalPosition + positionInterval > now;
+    const auto nextPosition = (isCarrierSense() || acquiring) ? nominalPosition + positionInterval : now + positionInterval - aisBitTime(AIS_BITS_PER_SLOT);
     const auto nextSupplemental = id == 1 && changingCourse && positionInterval >= SimTime(6) && positionInterval < SimTime(180) ?
         std::optional<simtime_t>(now + positionInterval / 3) : std::nullopt;
     int64_t reservedSlot = -1;
@@ -1068,14 +1107,17 @@ void AisMac::transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reu
         if (sent && migration)
             commitPositionMigration(*migration, migrationItdma);
         if (nextSupplemental) {
+            // Space both insertions between actual regular slots. A retained
+            // reservation may be earlier than the nominal interval suggests.
             supplementalRemaining = 2;
-            supplementalPosition = *nextSupplemental;
+            supplementalPosition = now + (getReportPlan(now).positionDue - now) / 3;
         }
     }
     else if (id == 3) {
         positionChannel = 1 - pendingChannel;
         --supplementalRemaining;
-        supplementalPosition += positionInterval / 3;
+        if (supplementalRemaining > 0)
+            supplementalPosition = now + (getReportPlan(now).positionDue - now) / 2;
     }
     else if (id == 20) {
         nextReservation = now + SimTime(15);
@@ -1084,7 +1126,7 @@ void AisMac::transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reu
     else if (id == 5)
         nominalStatic = now + SimTime(360);
     else if (id == 24 && profile == CLASS_A)
-        nominalManufacturer = now + SimTime(86400);
+        nominalManufacturer = now + SimTime(sent ? 86400 : 1);
     else if (id == 24 && pendingUpdate)
         partBUpdatePending = false;
     else if (id == 24 && pendingPart == 0) {
@@ -2173,8 +2215,13 @@ void AisMac::observe(const Ptr<const AisMessage>& message, int channel, simtime_
         const auto submessage = state & 0x3FFF;
         if (!itdma && timeout >= 3 && timeout % 2)
             peer.heardCount = submessage;
-        if (message->getRepeatIndicator() == 0)
+        if (message->getRepeatIndicator() == 0) {
+            peer.arrival = arrival;
+            peer.reportedSlot = !itdma && (timeout == 2 || timeout == 4 || timeout == 6) ? submessage : -1;
             updateSynchronization(peer, message->getMmsi(), itdma ? 0 : timeout, submessage, arrival);
+        }
+        else
+            peer.arrival = -1; // A retransmission cannot provide a fresh clock sample.
         const auto adjustedSlot = slotAt(arrival + aisBitTime(3));
         slots.reserve(frequency, adjustedSlot, 1, message->getMmsi(), peer.base);
         if (peer.carrierSense)
@@ -2298,20 +2345,7 @@ void AisMac::updateSynchronization(const Peer& peer, uint32_t mmsi, int timeout,
         }
         return;
     }
-    const bool twice = peer.previous > SIMTIME_ZERO && simTime() - peer.previous <= SimTime(40);
-    // Annex 2 Table 9 assigns distinct source priorities to base relays and
-    // mobile semaphores even though both produce synchronization state 3.
-    auto source = SynchronizationSource::NONE;
-    if (!peer.carrierSense) {
-        if (peer.synchronization == 0)
-            source = SynchronizationSource::UTC_DIRECT;
-        else if (twice && peer.base)
-            source = SynchronizationSource::BASE_STATION;
-        else if (twice && peer.synchronization == 2)
-            source = SynchronizationSource::BASE_RELAY;
-        else if (twice && peer.synchronization == 3 && !peer.classB)
-            source = SynchronizationSource::MOBILE_SEMAPHORE;
-    }
+    const auto source = qualifySource(peer);
     if (source == SynchronizationSource::NONE) {
         if (synchronizationPeer == mmsi)
             clearSynchronizationSource();
@@ -2350,11 +2384,54 @@ void AisMac::updateSynchronization(const Peer& peer, uint32_t mmsi, int timeout,
     }
 }
 
+AisMac::SynchronizationSource AisMac::qualifySource(const Peer& peer) const
+{
+    if (peer.last <= SIMTIME_ZERO || simTime() - peer.last >= SimTime(40) || peer.arrival < SIMTIME_ZERO ||
+        (profile == SHORE && !peer.base && peer.synchronization != 0))
+        return SynchronizationSource::NONE;
+    const bool twice = peer.previous > SIMTIME_ZERO && simTime() - peer.previous < SimTime(40);
+    // Annex 2 Table 9 assigns distinct source priorities to base relays and
+    // mobile semaphores even though both produce synchronization state 3.
+    auto source = SynchronizationSource::NONE;
+    if (!peer.carrierSense) {
+        if (peer.synchronization == 0)
+            source = SynchronizationSource::UTC_DIRECT;
+        else if (twice && peer.base)
+            source = SynchronizationSource::BASE_STATION;
+        else if (twice && peer.synchronization == 2)
+            source = SynchronizationSource::BASE_RELAY;
+        else if (twice && peer.synchronization == 3 && !peer.classB)
+            source = SynchronizationSource::MOBILE_SEMAPHORE;
+    }
+    return source;
+}
+
 void AisMac::clearSynchronizationSource()
 {
     synchronizationPeer = 0;
     synchronizationSource = SynchronizationSource::NONE;
     synchronization = 3;
+
+    // Qualifying reports received while a higher priority clock was
+    // selected are still valid. Apply only the winner's phase adjustment.
+    uint32_t winner = 0;
+    auto best = SynchronizationSource::NONE;
+    int count = 0;
+    for (const auto& [mmsi, peer] : peers) {
+        const auto candidate = qualifySource(peer);
+        if (candidate == SynchronizationSource::NONE)
+            continue;
+        if (candidate < best || (candidate == best && peer.heardCount > count) ||
+            (candidate == best && peer.heardCount == count && mmsi < winner)) {
+            winner = mmsi;
+            best = candidate;
+            count = peer.heardCount;
+        }
+    }
+    if (winner) {
+        const auto& peer = peers.at(winner);
+        updateSynchronization(peer, winner, peer.reportedSlot >= 0 ? 2 : 0, peer.reportedSlot, peer.arrival);
+    }
 }
 
 void AisMac::updateTiming()
@@ -2784,8 +2861,14 @@ uint32_t AisMac::makeCommunicationState(int64_t slot, int channel, bool itdma, C
         const auto fitsRenewal = [&](int64_t target) {
             return !useMigratedReservations || profile != CLASS_A || fitsReport(sync | (target - slot));
         };
-        const auto candidate = selectSlot(SelectionPurpose::FUTURE_RESERVATION, channel, first, last, 1,
+        auto candidate = selectSlot(SelectionPurpose::FUTURE_RESERVATION, channel, first, last, 1,
             useMigratedReservations, fitsRenewal);
+        // A busy recurrence and its immediate neighbors do not exhaust the
+        // selection interval. Search the rest before releasing the slot.
+        if (candidate < 0 && !useMigratedReservations && profile == CLASS_A && !assigned)
+            candidate = selectSlot(SelectionPurpose::FUTURE_RESERVATION, channel,
+                nextNominal - margin, nextNominal + margin, 1, false,
+                [&](int64_t target) { return fitsReport(sync | (target - slot)); });
         if (candidate >= 0)
             update.allocation.emplace(candidate, PositionAllocation{intuniform(3, 7), nextNominal, false, true});
         return sync | (candidate < 0 ? 0 : candidate - slot);

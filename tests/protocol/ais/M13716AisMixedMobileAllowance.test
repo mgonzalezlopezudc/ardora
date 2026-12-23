@@ -1,0 +1,202 @@
+%description:
+Mix single-slot addressed binary and safety requests with two- and three-slot
+binary broadcasts, observe the 20-slot limit and access after frame rollover.
+
+%includes:
+#include "AisCheck.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "ardora/linklayer/ais/AisSocket.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Sender : public cSimpleModule, public AisSocket::Callback, public cListener
+{
+    AisSocket socket;
+    cMessage *timer = nullptr;
+    uint64_t requestId = 0;
+    unsigned phase = 0;
+    unsigned rfSlots = 0;
+    unsigned rfBursts = 0;
+    unsigned addressed = 0;
+    bool refused = false;
+    bool resumed = false;
+
+    static int span(unsigned phase)
+    {
+        if (phase < 4 || phase == 10)
+            return 3;
+        return phase < 7 ? 2 : 1;
+    }
+
+    void submit()
+    {
+        AIS_CHECK(!requestId);
+        if (phase == 7)
+            requestId = socket.addressedBinary(1234500, 0, 1, 0, {0xa5});
+        else if (phase == 8)
+            requestId = socket.addressedSafety(1234500, 1, "TEST");
+        else
+            requestId = socket.broadcast(0, 1, std::vector<uint8_t>(span(phase) == 3 ? 70 : span(phase) == 2 ? 40 : 1));
+    }
+
+    void initialize() override
+    {
+        timer = new cMessage("submit mixed request");
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        getParentModule()->getSubmodule("radio")->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+        socket.bind();
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message == timer)
+            submit();
+        else
+            socket.processMessage(message);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto report = decodeAisFrame(*tx->getPacket());
+        AIS_CHECK(report && report->getMmsi() == 244001001);
+        const auto id = report->getMessageId();
+        if (id != 6 && id != 8 && id != 12)
+            return;
+        AIS_CHECK(requestId && phase != 9);
+        AIS_CHECK(id == (phase == 7 ? 6 : phase == 8 ? 12 : 8));
+        const auto slot = std::llround(tx->getStartTime().dbl() * 37.5);
+        const auto end = aisBitTime((slot + span(phase)) * 256);
+        const int occupiedSlots = span(phase);
+        AIS_CHECK(tx->getEndTime() <= end && tx->getEndTime() > aisBitTime((slot + occupiedSlots - 1) * 256));
+        if (const auto binary = dynamicPtrCast<const AisBinaryBroadcast>(report)) {
+            const size_t count = occupiedSlots == 3 ? 70 : occupiedSlots == 2 ? 40 : 1;
+            AIS_CHECK(binary->getFi() == 1 && binary->getDac() == 0 && binary->getApplicationDataArraySize() == count);
+            for (size_t i = 0; i < count; ++i)
+                AIS_CHECK(binary->getApplicationData(i) == 0);
+        }
+        else if (const auto binary = dynamicPtrCast<const AisBinaryAddressed>(report)) {
+            AIS_CHECK(binary->getDestination() == 1234500 && binary->getSequence() == 0);
+            AIS_CHECK(binary->getFi() == 0 && binary->getDac() == 1 && binary->getApplicationDataArraySize() == 1 &&
+                binary->getApplicationData(0) == 0xa5);
+        }
+        else {
+            const auto safety = dynamicPtrCast<const AisSafetyAddressed>(report);
+            AIS_CHECK(safety && safety->getDestination() == 1234500 && safety->getSequence() == 1 &&
+                std::string(safety->getText()) == "TEST");
+        }
+        if (phase == 10)
+            AIS_CHECK(tx->getStartTime() >= SimTime(180) && !resumed);
+        else {
+            AIS_CHECK(tx->getStartTime() >= SimTime(120) && end <= SimTime(180));
+            rfSlots += span(phase);
+        }
+        ++rfBursts;
+    }
+
+    void socketBound(AisServiceResult result) override
+    {
+        AIS_CHECK(result == AIS_SUCCESS);
+        scheduleAt(SimTime(125), timer);
+    }
+    void socketClosed() override {}
+    void broadcastReceived(const AisBinaryBroadcast&, int) override {}
+
+    void complete(uint64_t id, AisServiceResult result)
+    {
+        AIS_CHECK(id == requestId);
+        requestId = 0;
+        if (phase == 9) {
+            AIS_CHECK(result == AIS_ALLOWANCE_EXHAUSTED && simTime() < SimTime(179) && rfSlots == 20);
+            refused = true;
+            ++phase;
+            scheduleAt(SimTime(179), timer);
+            return;
+        }
+        AIS_CHECK(result == AIS_SUCCESS);
+        if (phase == 10) {
+            AIS_CHECK(simTime() >= SimTime(180));
+            resumed = true;
+        }
+        else {
+            ++phase;
+            submit();
+        }
+    }
+
+    void addressedCompleted(uint64_t id, AisServiceResult result) override
+    {
+        AIS_CHECK(phase == 7 || phase == 8);
+        ++addressed;
+        complete(id, result);
+    }
+
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override
+    {
+        AIS_CHECK(phase != 7 && phase != 8);
+        complete(id, result);
+    }
+
+    using cListener::finish;
+
+    void finish() override
+    {
+        AIS_CHECK(refused && resumed && rfSlots == 20 && rfBursts == 10 && addressed == 2 && !requestId);
+        EV << "Mixed mobile allowance verified\n";
+    }
+
+  public:
+    ~Sender() override { cancelAndDelete(timer); }
+};
+
+Define_Module(Sender);
+
+%activity:
+EV << "Mixed allowance app compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.node.ais.AisShoreStation;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Sender like IApp
+{
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+network AllowanceNetwork
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; profile = "classA"; hasApp = true; }
+        shore: AisShoreStation { mmsi = 1234500; }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AllowanceNetwork
+sim-time-limit = 190s
+seed-set = 1
+cmdenv-event-banners = false
+*.ship.app.typename = "Sender"
+*.ship.reporting.navigationStatus = 1
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialZ = 0m
+*.ship.mobility.initialY = 500m
+*.shore.mobility.initialY = 0m
+
+%contains: stdout
+Mixed mobile allowance verified

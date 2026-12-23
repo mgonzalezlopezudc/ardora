@@ -8,6 +8,7 @@
 #include "inet/mobility/contract/IMobility.h"
 #include "inet/physicallayer/wireless/generic/GenericTransmission.h"
 #include "ardora/physicallayer/wireless/janus/JanusPhyProfile.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
 
 namespace inet::physicallayer {
 
@@ -44,6 +45,17 @@ const ITransmission *JanusTransmitter::createTransmission(const IRadio *radio, c
             nullptr, nullptr, nullptr, nullptr, analog);
     }
     auto protocol = packet->findTag<PacketProtocolTag>();
+    if (protocol && protocol->getProtocol() == &janus::janusToneProtocol) {
+        const auto chips = packet->getDataLength().get<B>();
+        if (chips < janus::baselineChips + 64 || chips > janus::baselineChips + 481 * 16 ||
+            chips % 16 || packet->getDataLength() != B(chips))
+            throw cRuntimeError("Invalid JANUS cargo chip count");
+        const auto data = janus::janusChipDuration(Hz(par("bandwidth")), chips - janus::preambleChips);
+        auto analog = getAnalogModel()->createAnalogModel(preambleDuration, SIMTIME_ZERO, data, Hz(NaN), Hz(NaN), W(NaN));
+        return new GenericTransmission(radio, packet, startTime, startTime + preambleDuration + data,
+            preambleDuration, SIMTIME_ZERO, data, position, position, orientation, orientation,
+            nullptr, nullptr, nullptr, nullptr, analog);
+    }
     if (packet->getDataLength() != b(64) || protocol == nullptr || protocol->getProtocol() != &janus::janusProtocol)
         throw cRuntimeError("JANUS transmitter requires a tagged 64-bit baseline packet");
     auto header = janus::decodeJanusHeader(*packet);

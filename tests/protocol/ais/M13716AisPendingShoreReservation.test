@@ -3,12 +3,14 @@ Avoid a valid shore reservation learned before transmission, preserve explicit s
 and ignore a decoded reservation with an invalid span. Compare matching, absent and
 mismatched base reports, a distinct second reservation and one-minute expiry.
 
-%extraargs: -r 0..7
+%extraargs: -r 0..9
 
 %includes:
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
 using namespace inet;
@@ -26,6 +28,8 @@ class Observer : public inet::aistest::ObservationProbe
     bool pair = false;
     bool expiry = false;
     bool absent = false;
+    bool outsideRange = false;
+    bool insideRange = false;
     bool mismatch = false;
     simsignal_t candidateSet;
     bool checked = false;
@@ -34,16 +38,21 @@ class Observer : public inet::aistest::ObservationProbe
     bool explicitAssignment = false;
     bool oversized = false;
     cMessage *stimulus = nullptr;
+    std::vector<std::pair<simtime_t, int>> airStarts;
 
     virtual void initialize() override
     {
         ObservationProbe::initialize();
         candidateSet = registerSignal("candidateSetEvaluated");
         getParentModule()->getSubmodule("ship")->getSubmodule("mac")->subscribe(candidateSet, this);
+        getParentModule()->getSubmodule("ship")->getSubmodule("radio")
+            ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
         pair = par("variant").stdstringValue() == "pair";
         expiry = par("variant").stdstringValue() == "expiry";
         absent = par("variant").stdstringValue() == "absent";
         mismatch = par("variant").stdstringValue() == "mismatch";
+        outsideRange = par("variant").stdstringValue() == "outsideRange";
+        insideRange = par("variant").stdstringValue() == "insideRange";
         oversized = par("variant").stdstringValue() == "oversized";
         late = oversized || par("variant").stdstringValue() == "late";
         explicitAssignment = par("variant").stdstringValue() == "assigned";
@@ -58,7 +67,7 @@ class Observer : public inet::aistest::ObservationProbe
         if (message->getKind() == BASE_REPORT) {
             auto base = makeShared<AisBaseStationReport>();
             base->setMmsi(baseMmsi + mismatch);
-            base->setLatitude(31200000);
+            base->setLatitude(outsideRange ? 32412000 : insideRange ? 32388000 : 31200000);
             base->setLongitude(2700000);
             payload = base;
             message->setKind(RESERVATION);
@@ -108,6 +117,15 @@ class Observer : public inet::aistest::ObservationProbe
 
     void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
     {
+        if (signal == registerSignal("transmissionStarted")) {
+            const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+            const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const auto report = decodeAisFrame(*tx->getPacket());
+            if (!report || report->getMmsi() != 244001001)
+                throw cRuntimeError("Invalid ship RF frame");
+            airStarts.emplace_back(tx->getStartTime(), int(analog->getCenterFrequency().get()));
+            return;
+        }
         if (signal != candidateSet) {
             ObservationProbe::receiveSignal(source, signal, value, details);
             return;
@@ -126,7 +144,7 @@ class Observer : public inet::aistest::ObservationProbe
             throw cRuntimeError("Unexpected initial candidate interval");
         for (int slot = 2251; slot <= 2259; ++slot) {
             const bool eligible = !expiry && !(pair && slot == 2251) &&
-                (absent || mismatch || late || slot < blockStart || slot >= blockStart + blockSize);
+                (absent || mismatch || outsideRange || late || slot < blockStart || slot >= blockStart + blockSize);
             if (bool(snapshot->priorities.count(slot)) != eligible)
                 throw cRuntimeError("Wrong eligibility of slot %d in %s", slot, par("variant").stringValue());
         }
@@ -147,9 +165,19 @@ class Observer : public inet::aistest::ObservationProbe
             (received.front().time > SimTime(60)) != late || received.front().time >= reports.front().time)
             throw cRuntimeError("Missing or mistimed FATDMA stimulus or entry");
         const auto firstSlot = std::llround(reports.front().time.dbl() * 37.5);
+        if (airStarts.empty() || airStarts.front().first != reports.front().time ||
+            airStarts.front().second != 161975000 || airStarts.front().first < SimTime(60))
+            throw cRuntimeError("Missing or premature RF entry");
+        if (expiry && airStarts.front().first < received.front().frameStart + SimTime(60))
+            throw cRuntimeError("RF transmission before fully reserved interval expired");
         const auto management = dynamicPtrCast<const AisDataLinkManagement>(received.front().report);
         if (!management || management->getReservationsArraySize() != (pair ? 2 : 1))
             throw cRuntimeError("Wrong number of reservations");
+        if (outsideRange || insideRange) {
+            const auto clock = dynamicPtrCast<const AisBaseStationReport>(base.front().report);
+            if (!clock || clock->getLatitude() != (outsideRange ? 32412000 : 32388000))
+                throw cRuntimeError("Unexpected decoded base position");
+        }
         if (pair) {
             const auto& first = management->getReservations(0);
             if (first.offset != 2251 - announcementSlot || first.slotCount != 1 ||
@@ -160,7 +188,7 @@ class Observer : public inet::aistest::ObservationProbe
         if (block.slotCount != (oversized ? blockSize + 1 : blockSize) || block.offset != (expiry ? 2251 : blockStart) - announcementSlot ||
             block.timeoutMinutes != 1 || block.increment != (expiry ? 5 : 0) ||
             (expiry && resumedSlot != firstSlot) ||
-            (firstSlot >= blockStart && firstSlot < blockStart + blockSize) != (oversized || absent || mismatch))
+            (firstSlot >= blockStart && firstSlot < blockStart + blockSize) != (oversized || absent || mismatch || outsideRange))
             throw cRuntimeError("Unexpected reservation or entry slot %lld in %s", firstSlot, par("variant").stringValue());
         if (explicitAssignment && (select("ship", false, 16, 16).size() != 1 || reports.size() != 2 ||
             reports.back().report->getMessageId() != 2 || reports.back().frequency != 161975000 ||
@@ -190,7 +218,7 @@ import ardora.physicallayer.wireless.ais.AisRadioPort;
 simple Observer
 {
     parameters:
-        string variant @enum("early", "late", "assigned", "oversized", "absent", "mismatch", "pair", "expiry");
+        string variant @enum("early", "late", "assigned", "oversized", "absent", "mismatch", "pair", "expiry", "insideRange", "outsideRange");
 }
 
 module ScriptedStation
@@ -237,8 +265,8 @@ network AisFatdmaReservationTiming
 
 [General]
 network = AisFatdmaReservationTiming
-*.observer.variant = ${variant="early","late","assigned","oversized","absent","mismatch","pair","expiry"}
-sim-time-limit = ${limit=62s,62s,62s,62s,62s,62s,62s,130s ! variant}
+*.observer.variant = ${variant="early","late","assigned","oversized","absent","mismatch","pair","expiry","insideRange","outsideRange"}
+sim-time-limit = ${limit=62s,62s,62s,62s,62s,62s,62s,130s,62s,62s ! variant}
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
@@ -252,4 +280,4 @@ cmdenv-event-banners = false
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 8, successful 8
+Run statistics: total 10, successful 10

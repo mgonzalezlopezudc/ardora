@@ -1,5 +1,6 @@
 %description:
-Exercise version on the production satellite VDES transmit and receive paths.
+Reject a wrong network and foreign satellite controls for both active and future boards.
+Also enable Link ID 21 alongside the default and verify version-scoped quota and signaling.
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -16,7 +17,7 @@ sim-time-limit = 256s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "version"
-*.probe.variant = ${case=0}
+*.probe.variant = ${case=0..4}
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
@@ -27,3 +28,7 @@ seed-set = 0
 
 %contains: stdout
 Satellite access passed
+
+%extraargs: -r 0..4
+%contains: stdout
+Run statistics: total 5, successful 5

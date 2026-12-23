@@ -24,19 +24,39 @@ class Observer : public inet::aistest::ObservationProbe
         const auto first = std::find_if(tx.begin(), tx.end(), [&](const auto& event) { return event.time > received.front().time; });
         if (first == tx.begin() || first == tx.end() || tx.back().time - first->time < SimTime(60))
             throw cRuntimeError("Insufficient assigned observation window");
+        bool expired = false;
+        int assignedCount = 0, autonomousCount = 0;
         for (auto event = first; event != tx.end(); ++event) {
             const auto report = dynamicPtrCast<const AisClassAPositionReport>(event->report);
-            if (!report || report->getMessageId() != 2 || report->getMmsi() != 244001001)
-                throw cRuntimeError("Expected Message 2 after assignment");
+            if (!report || report->getMmsi() != 244001001)
+                throw cRuntimeError("Expected addressed vessel position report");
             const auto state = report->getCommunicationState();
             const auto timeout = (state >> 14) & 7;
             const auto slot = std::llround(event->time.dbl() * 37.5) % 2250;
-            if (!timeout || (timeout % 2 == 0 && (state & 16383) != slot))
-                throw cRuntimeError("Invalid SOTDMA timeout or slot submessage");
+            if (report->getMessageId() != 3 && timeout && timeout % 2 == 0 && (state & 16383) != slot)
+                throw cRuntimeError("Invalid SOTDMA slot submessage");
+            if (report->getMessageId() == 2) {
+                if (expired)
+                    throw cRuntimeError("Assignment resumed without a command");
+                ++assignedCount;
+            }
+            else if (report->getMessageId() == 1 || report->getMessageId() == 3) {
+                if (!expired) {
+                    const auto elapsed = event->time - first->time;
+                    if (elapsed < SimTime(240) || elapsed > SimTime(492))
+                        throw cRuntimeError("Expired assignment at %s after first assigned report", elapsed.str().c_str());
+                    expired = true;
+                }
+                autonomousCount += report->getMessageId() == 1;
+            }
+            else
+                throw cRuntimeError("Unexpected report type after assignment");
             const auto gap = (event->time - (event - 1)->time).dbl();
-            if (gap < 8 || gap > 12)
-                throw cRuntimeError("Expected autonomous 10 s cadence, got %g s", gap);
+            if (gap < 7.97 || gap > 12.03)
+                throw cRuntimeError("Expected autonomous 10 s cadence, got %g s at %s message %d assigned %d autonomous %d", gap, event->time.str().c_str(), report->getMessageId(), assignedCount, autonomousCount);
         }
+        if (!expired || assignedCount < 24 || autonomousCount < 5)
+            throw cRuntimeError("Incomplete assignment and autonomous recovery");
     }
 };
 
@@ -74,7 +94,7 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-sim-time-limit = 190s
+sim-time-limit = 720s
 seed-set = 0
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false

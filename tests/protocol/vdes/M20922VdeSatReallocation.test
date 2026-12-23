@@ -1,0 +1,33 @@
+%description:
+M.2092-2 A5-3.2. After an uplink renewal, move LC 7 to another ship or session.
+A grant on LC 6 must leave the original session active.
+
+%includes:
+#include "VdeSatBulletinTestSupport.h"
+
+%activity:
+EV << "Satellite segment fixture compiled\n";
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeSatBulletinFixture
+ned-path = ../../fixture
+sim-time-limit = 200s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "reassign"
+*.probe.variant = ${case=0..2}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.maximumUplinkKilobytes = 20
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='15'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%extraargs: -r 0..2
+%contains: stdout
+Satellite reallocation passed
+%contains: stdout
+Run statistics: total 3, successful 3

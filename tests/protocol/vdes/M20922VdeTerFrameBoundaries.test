@@ -1,0 +1,226 @@
+%description:
+Compare two independently packed messages, full-capacity blocks and malformed block lengths for terrestrial Link IDs 11, 17 and 19.
+
+%includes:
+#include "ardora/linklayer/vdes/ter/VdeTerFrameCodec.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+#include "ardora/linklayer/vdes/ter/VdeTerDataFragment_m.h"
+
+%global:
+using namespace inet;
+using namespace inet::vdes::ter;
+
+// A2-1.2.5 CRC polynomial; the link identifier is outside the information block.
+static std::vector<uint8_t> block(int link, size_t size, std::vector<uint8_t> message)
+{
+    message.resize(size - 4, 81);
+    uint32_t crc = 0xffffffff;
+    for (auto byte : message) {
+        crc ^= uint32_t(byte) << 24;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
+    }
+    for (int shift = 24; shift >= 0; shift -= 8)
+        message.push_back(crc >> shift);
+    message.insert(message.begin(), link);
+    return message;
+}
+
+static Ptr<VdeTerShortData> shortData(uint32_t source, uint32_t destination, size_t count)
+{
+    auto message = makeShared<VdeTerShortData>();
+    message->setSourceId(source);
+    message->setDestinationId(destination);
+    message->setPayloadArraySize(count);
+    for (size_t i = 0; i < count; ++i)
+        message->setPayload(i, 0x9b);
+    message->setChunkLength(B(12 + count));
+    return message;
+}
+
+static void check(const char *text, bool condition)
+{
+    if (!condition)
+        throw cRuntimeError("%s", text);
+}
+
+%activity:
+for (const auto& [link, size] : std::array<std::pair<int, int>, 3>{{{11, 54}, {17, 234}, {19, 702}}}) {
+    Ptr<VdeTerMessage> full;
+    std::vector<uint8_t> message;
+    if (link == 11) {
+        auto start = makeShared<VdeTerTbbStart>();
+        start->setSourceId(0x10203040);
+        start->setControllerId(7);
+        start->setVersion(0x1234);
+        start->setFragmentCount(4);
+        start->setPayloadArraySize(38);
+        for (size_t i = 0; i < 38; ++i)
+            start->setPayload(i, 0x9b);
+        start->setChunkLength(B(50));
+        full = start;
+        message = {20, 0, 50, 0x10, 0x20, 0x30, 0x40, 7, 2, 0x12, 0x34, 4};
+        // Table 42 payload begins after the fixed header.
+        message.resize(50, 0x9b);
+    }
+    else if (link == 17) {
+        auto ack = makeShared<VdeTerAcknowledgment>();
+        ack->setSourceId(0x10203040);
+        ack->setDestinationId(0x50607080);
+        ack->setNackMask(0, 0x1234);
+        ack->setNackMask(1, 0x2345);
+        ack->setNackMask(2, 0x3456);
+        ack->setChannelQuality(0x53);
+        ack->setChunkLength(B(21));
+        auto grant = makeShared<VdeTerResourceAllocation>();
+        grant->setSourceId(0x10203040);
+        grant->setDestinationId(0x50607080);
+        grant->setTransmitChannel(5);
+        grant->setReceiveChannel(6);
+        grant->setLinkId(link);
+        grant->setFrameDelay(1);
+        grant->setChannelQuality(0x53);
+        grant->setChunkLength(B(17));
+        const std::vector<uint8_t> multiple{13, 0, 21, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80,
+            0, 0x12, 0x34, 0x23, 0x45, 0x34, 0x56, 0x53, 0, 0,
+            4, 0, 17, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 5, 6, uint8_t(link), 1, 0, 0x53};
+        const auto expected = block(link, size, multiple);
+        check("Wrong independently packed multi-message frame", encodeVdeTerFrames(link, {ack, grant})->getBytes() == expected);
+        const auto received = decodeVdeTerFrames(Packet("Independent two-message block", makeShared<BytesChunk>(expected)));
+        check("Multiple messages did not decode separately", received.size() == 2);
+        const auto reply = dynamicPtrCast<const VdeTerAcknowledgment>(received[0]);
+        const auto allocation = dynamicPtrCast<const VdeTerResourceAllocation>(received[1]);
+        check("Wrong acknowledgment fields", reply && reply->getSourceId() == 0x10203040 &&
+            reply->getDestinationId() == 0x50607080 && reply->getNackMask(0) == 0x1234 &&
+            reply->getNackMask(1) == 0x2345 && reply->getNackMask(2) == 0x3456 && reply->getChannelQuality() == 0x53);
+        check("Wrong grant fields", allocation && allocation->getSourceId() == 0x10203040 &&
+            allocation->getDestinationId() == 0x50607080 && allocation->getTransmitChannel() == 5 &&
+            allocation->getReceiveChannel() == 6 && allocation->getFrameDelay() == 1 &&
+            allocation->getLinkId() == link && allocation->getChannelQuality() == 0x53);
+        const int length = size - 4;
+        full = shortData(0x10203040, 0x50607080, length - 12);
+        message = {93, uint8_t(length >> 8), uint8_t(length), 0x10, 0x20, 0x30, 0x40, 0, 0x50, 0x60, 0x70, 0x80};
+        message.resize(length, 0x9b);
+    }
+    else {
+        auto fragment = makeShared<VdeTerDataFragment>();
+        fragment->setMessageType(74);
+        fragment->setSourceId(0x10203040);
+        fragment->setDestinationId(0x50607080);
+        fragment->setFragmentCount(1);
+        fragment->setFramePosition(1);
+        fragment->setPayloadArraySize(683);
+        for (size_t i = 0; i < 683; ++i)
+            fragment->setPayload(i, 0x9b);
+        fragment->setChunkLength(B(698));
+        full = fragment;
+        message = {74, 2, 0xba, 0x10, 0x20, 0x30, 0x40, 0, 0x50, 0x60, 0x70, 0x80, 1, 0, 0};
+        message.resize(698, 0x9b);
+    }
+    const auto expected = block(link, size, message);
+    const auto encoded = encodeVdeTerFrame(link, full);
+    check("Wrong full-capacity information-block vector", encoded->getBytes() == expected);
+    const auto decoded = decodeVdeTerFrames(Packet("Full block", makeShared<BytesChunk>(expected)));
+    check("Full block was rejected", decoded.size() == 1 && decoded.front()->getSourceId() == 0x10203040 &&
+        decoded.front()->getMessageType() == message.front());
+    const auto checkPayload = [](const auto& data, size_t count) {
+        check("Wrong decoded payload length", data->getPayloadArraySize() == count);
+        for (size_t i = 0; i < count; ++i)
+            check("Wrong decoded payload byte", data->getPayload(i) == 0x9b);
+    };
+    if (link == 11) {
+        const auto start = dynamicPtrCast<const VdeTerTbbStart>(decoded.front());
+        check("Wrong bulletin header", start && start->getControllerId() == 7 &&
+            start->getVersion() == 0x1234 && start->getFragmentCount() == 4);
+        checkPayload(start, 38);
+    }
+    else if (link == 17) {
+        const auto data = dynamicPtrCast<const VdeTerShortData>(decoded.front());
+        check("Wrong recipient", data && data->getDestinationId() == 0x50607080);
+        checkPayload(data, 218);
+    }
+    else {
+        const auto data = dynamicPtrCast<const VdeTerDataFragment>(decoded.front());
+        check("Wrong fragment fields", data && data->getDestinationId() == 0x50607080 &&
+            data->getFragmentCount() == 1 && data->getFramePosition() == 1 && data->getFragmentNumber() == 0);
+        checkPayload(data, 683);
+    }
+    // Correct CRC on both malformed lengths controls for a CRC-only rejection.
+    auto prefix = message;
+    prefix.resize(link == 19 ? 16 : 13);
+    prefix[1] = 0;
+    prefix[2] = prefix.size();
+    for (const int wrongSize : {size - 1, size + 1})
+        check("Accepted wrong padded block length", decodeVdeTerFrames(Packet("Wrong length", makeShared<BytesChunk>(block(link, wrongSize, prefix)))).empty());
+    full = staticPtrCast<VdeTerMessage>(full->dupShared());
+    if (link == 11)
+        staticPtrCast<VdeTerTbbStart>(full)->setPayloadArraySize(39);
+    else if (link == 17)
+        staticPtrCast<VdeTerShortData>(full)->setPayloadArraySize(size - 15);
+    else
+        staticPtrCast<VdeTerDataFragment>(full)->setPayloadArraySize(684);
+    full->setChunkLength(B(size - 3));
+    bool rejected = false;
+    try {
+        encodeVdeTerFrame(link, full);
+    }
+    catch (const cRuntimeError&) {
+        rejected = true;
+    }
+    check("Accepted one-byte oversized message", rejected);
+}
+// A4-4.8.1: only bulletin messages may be encoded with Link ID 11.
+// The field mismatch diagnostic verifies rejection is attributable to the
+// selected Link ID rather than an unrelated invalid message field.
+std::vector<Ptr<const VdeTerMessage>> forbidden;
+forbidden.push_back(shortData(0x10203040, 0x50607080, 1));
+auto acknowledged = staticPtrCast<VdeTerShortData>(forbidden.front()->dupShared());
+acknowledged->setMessageType(92);
+acknowledged->setChunkLength(B(14));
+forbidden.push_back(acknowledged);
+auto request = makeShared<VdeTerResourceRequest>();
+request->setSourceId(0x10203040);
+request->setOriginalSourceId(0x10203040);
+request->setDestinationId(0x50607080);
+request->setOriginalDestinationId(0x50607080);
+request->setChunkLength(B(24));
+forbidden.push_back(request);
+auto grant = makeShared<VdeTerResourceAllocation>();
+grant->setSourceId(0x10203040);
+grant->setDestinationId(0x50607080);
+grant->setTransmitChannel(5);
+grant->setReceiveChannel(6);
+grant->setFrameDelay(1);
+grant->setLinkId(17);
+grant->setChunkLength(B(17));
+forbidden.push_back(grant);
+auto ack = makeShared<VdeTerAcknowledgment>();
+ack->setSourceId(0x10203040);
+ack->setDestinationId(0x50607080);
+ack->setChunkLength(B(21));
+forbidden.push_back(ack);
+auto data = makeShared<VdeTerDataFragment>();
+data->setSourceId(0x10203040);
+data->setDestinationId(0x50607080);
+data->setMessageType(74);
+data->setFragmentCount(1);
+data->setFramePosition(1);
+data->setPayloadArraySize(1);
+data->setChunkLength(B(16));
+forbidden.push_back(data);
+for (const auto& message : forbidden) {
+    bool rejected = false;
+    try {
+        encodeVdeTerFrame(11, message);
+    }
+    catch (const cRuntimeError& error) {
+        if (std::string(error.what()).find("VDE-TER Link ID does not support this message") == std::string::npos)
+            throw;
+        rejected = true;
+    }
+    check("Encoded a non-bulletin message on Link ID 11", rejected);
+}
+EV << "Terrestrial frame boundaries passed\n";
+
+%contains: stdout
+Terrestrial frame boundaries passed

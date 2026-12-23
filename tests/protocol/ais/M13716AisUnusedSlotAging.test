@@ -1,0 +1,232 @@
+%description:
+Age SOTDMA slots last occupied in frame 1. Submit requests on alternating
+channels over the next four frames and observe when those slots become free.
+
+%includes:
+#include "AisCheck.h"
+#include <omnetpp/cmersennetwister.h>
+#include <algorithm>
+#include <cmath>
+
+#include "AisTestSupport.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/ais/AisSocket.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::units::values;
+
+class ZeroDrawRng : public cMersenneTwister
+{
+    int stream = -1;
+  public:
+    void initialize(int seedSet, int rngId, int numRngs, int parsimProcId,
+                    int parsimNumPartitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seedSet, rngId, numRngs, parsimProcId, parsimNumPartitions, cfg);
+        stream = rngId;
+    }
+    double doubleRand() override
+    {
+        if (stream == 1 && simTime() >= SimTime(150)) {
+            ++numDrawn;
+            return 0;
+        }
+        return cMersenneTwister::doubleRand();
+    }
+};
+Register_Class(ZeroDrawRng);
+
+class AccessApp : public cSimpleModule, public AisSocket::Callback, public cListener
+{
+    AisSocket socket;
+    cMessage *timer = nullptr;
+    uint64_t requestId = 0;
+    int phase = 0;
+    int evaluations = 0;
+    int sent = 0;
+    int64_t firstEligible = -1;
+    static int64_t target(int phase) { return 3700 + 2250 * (phase + 1) + phase % 2; }
+
+    void initialize() override
+    {
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        timer = new cMessage("probe unused slot");
+        getParentModule()->getSubmodule("mac")->subscribe("candidateSetEvaluated", this);
+        getParentModule()->getSubmodule("mac")->subscribe("reportTransmitted", this);
+        socket.bind();
+    }
+    void handleMessage(cMessage *message) override
+    {
+        if (message == timer)
+            requestId = socket.broadcast(0, 1, {0xa5});
+        else
+            socket.processMessage(message);
+    }
+    void socketBound(AisServiceResult result) override
+    {
+        AIS_CHECK(result == AIS_SUCCESS);
+        scheduleAt(aisBitTime((target(phase) - 1) * 256), timer);
+    }
+    void socketClosed() override {}
+    void broadcastReceived(const AisBinaryBroadcast&, int) override {}
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("candidateSetEvaluated")) {
+            const auto evaluation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
+            if (evaluation->purpose != AisMac::SelectionPurpose::RANDOM_ACCESS)
+                return;
+            AIS_CHECK(evaluation->frequency == (phase % 2 ? 162025000 : 161975000));
+            AIS_CHECK(evaluation->first == target(phase));
+            AIS_CHECK(evaluation->priorities.count(target(phase)) == (phase == 3));
+            if (phase == 3)
+                AIS_CHECK(evaluation->priorities.at(target(phase)) == 0);
+            AIS_CHECK(!evaluation->priorities.empty());
+            firstEligible = evaluation->priorities.begin()->first;
+            ++evaluations;
+        }
+        else {
+            const auto packet = check_and_cast<const Packet *>(value);
+            if (packet->peekAtFront<AisMessage>()->getMessageId() != 8)
+                return;
+            const auto slot = std::llround(simTime().dbl() * 37.5);
+            AIS_CHECK(slot == firstEligible && (phase != 3 || slot == target(phase)));
+            ++sent;
+        }
+    }
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override
+    {
+        AIS_CHECK(id == requestId && result == AIS_SUCCESS);
+        requestId = 0;
+        if (++phase < 4)
+            scheduleAt(aisBitTime((target(phase) - 1) * 256), timer);
+    }
+    using cListener::finish;
+    void finish() override { AIS_CHECK(phase == 4 && sent == 4 && evaluations >= 4); }
+  public:
+    ~AccessApp() override { cancelAndDelete(timer); }
+};
+Define_Module(AccessApp);
+
+class Observer : public inet::aistest::ObservationProbe
+{
+    cMessage *timer = nullptr;
+    int sent = 0;
+    std::vector<int64_t> airSlots;
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        getParentModule()->getSubmodule("vessel")->getSubmodule("radio")
+            ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+        timer = new cMessage("Announce SOTDMA slot");
+        scheduleAt(aisBitTime(3700 * 256), timer);
+    }
+    void handleMessage(cMessage *message) override
+    {
+        AIS_CHECK(message == timer && sent < 2);
+        auto report = makeShared<AisClassAPositionReport>();
+        report->setMmsi(250000009);
+        report->setCommunicationState(7 << 14);
+        auto packet = new Packet("Unrenewed SOTDMA allocation", encodeAisFrame(report));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(sent ? 162025000 : 161975000));
+        band->setBandwidth(Hz(25000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        sendDirect(packet, getParentModule()->getSubmodule("injector")->gate("transmitIn"));
+        if (++sent == 1)
+            scheduleAt(aisBitTime(3701 * 256), timer);
+    }
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != registerSignal("transmissionStarted"))
+            return ObservationProbe::receiveSignal(source, signal, value, details);
+        const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+        const auto report = decodeAisFrame(*tx->getPacket());
+        if (report && report->getMessageId() == 8) {
+            AIS_CHECK(report->getMmsi() == 250000001);
+            airSlots.push_back(std::llround(tx->getStartTime().dbl() * 37.5));
+        }
+    }
+
+    void verify() const override
+    {
+        const auto announcements = select("vessel", false, 1, 1);
+        AIS_CHECK(announcements.size() == 2);
+        AIS_CHECK(airSlots.size() == 4 && airSlots[0] != 5950 && airSlots[1] != 8201 && airSlots[2] != 10450 && airSlots[3] == 12701);
+        for (const auto& event : announcements)
+            AIS_CHECK(event.report->getMmsi() == 250000009 &&
+                dynamicPtrCast<const AisClassAPositionReport>(event.report)->getCommunicationState() == (7 << 14));
+    }
+  public:
+    ~Observer() override { cancelAndDelete(timer); }
+};
+Define_Module(Observer);
+
+%activity:
+EV << "Unused slot aging compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
+import inet.queueing.sink.PassivePacketSink;
+
+simple AccessApp like IApp
+{
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+simple Observer
+{
+}
+
+network ClassBSoAccess
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        vessel: AisVessel { mmsi = 250000001; hasApp = true; }
+        injector: AisRadioPort {
+            mobilityModule = "^.^.^.vessel.mobility";
+            radioMediumModule = "^.^.radioMedium";
+        }
+        observer: Observer;
+        sink[2]: PassivePacketSink;
+    connections allowunconnected:
+        for i=0..1 {
+            injector.receiveOut[i] --> sink[i].in;
+        }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ClassBSoAccess
+sim-time-limit = 345s
+cmdenv-express-mode = true
+cmdenv-log-finalization = true
+seed-set = 5
+*.vessel.profile = "classBSo"
+num-rngs = 2
+rng-class = "M13716AisUnusedSlotAging::ZeroDrawRng"
+*.vessel.mac.rng-0 = 1
+*.vessel.app.typename = "AccessApp"
+*.vessel.reporting.navigationStatus = 5
+*.vessel.mobility.initFromDisplayString = false
+*.vessel.mobility.initialX = 0m
+*.vessel.mobility.initialY = 1000m
+*.vessel.mobility.initialZ = 0m
+
+%contains: stdout
+AIS protocol observations passed

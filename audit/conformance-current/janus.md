@@ -1,53 +1,45 @@
-# JANUS symbol coverage decision
+# JANUS timing and cargo evidence
 
-Keep the existing packet profile for timing and channel-access work.
-Do not add an encoded-symbol trace to that profile. A trace would only
-demonstrate how its own encoder works unless the transmitted sequence
-also determined what the receiver could recover.
+**J08a measures time.** On Band A each chip lasts 6.25 ms. The
+[wake-tone test](../../tests/protocol/janus/JanusWakeTones.test) checks
+the actual start and end of both transmission parts. The 32-chip preamble
+ends at 200 ms, when the 144-chip data part starts. Data ends at 1.1 s.
+Those boundaries also hold without the optional wake-up prefix.
 
-## What the simulation observes
+**J08b concerns symbol values.** Exchanging two unequal encoded bits would
+leave all three times unchanged. Ordinary baseline packets carry logical
+bytes and provide no evidence for that comparison.
 
-The [transmitter](../../src/ardora/physicallayer/wireless/janus/JanusTransmitter.cc)
-checks the 64-bit packet, protocol tag and decoded version. It constructs
-a baseline transmission with a preamble interval, data interval and
-analog model. The [profile](../../src/ardora/physicallayer/wireless/janus/JanusPhyProfile.h)
-uses 32 and 144 chip durations, respectively. The
-[wake-tone fixture](../../tests/protocol/janus/JanusWakeTones.test)
-compares both intervals and their common boundary. The
-[selected receiver model](../../doc/project/evidence/protocol/janus/standards.md#physical-layer-profile-boundary)
-uses a signal threshold or whole-packet error probability.
+## J09 and the optional Generic Text Chat profile
 
-For example, exchanging two unequal encoded bits would leave the
-144-chip duration unchanged. A timing test has no way to detect that
-exchange. The independently timed wake tones also cannot tell us the
-order of the data symbols.
+Set `*.node.mac.enableChatCargo = true` on both Band A endpoints and allow
+the medium cache to retain the longest transmission in the experiment.
+The maximum supported frame lasts 49.2 s. Submit a packet tagged JANUS
+with a version 4 baseline followed by unencrypted 8-bit text and its CRC.
+This selects ANEP-87 Edition A Version 2 Annex D, Table XXIX, class 11,
+application 2. The option defaults to false. It does not change ordinary
+baseline packets or the private three-packet wake exchange.
 
-| ANEP-87 Edition A Version 2 | Evidence available | Decision |
-|---|---|---|
-| §2.1.3, J03 | No encoded bit stream | Keep outside the packet profile |
-| §2.1.4, J04 | No observable permutation | Keep outside the packet profile |
-| §2.1.6, J07 | No data-chip hopping trace | Keep outside the packet profile |
-| §2.1.10, J08 | Preamble and data timing, including contiguity | Retain partial coverage |
+The [radio test](../../tests/protocol/janus/JanusChatCargo.test) sends
+“OK”. Its two text bytes and two CRC bytes need 80 chips, including
+the eight leading zero bits and rate-1/2 coding. A 480 ms reservation
+is too short. A 640 ms reservation covers the 500 ms cargo and leaves
+140 ms of silence. The test compares all 256 ordered tone indices
+against a fixed vector and requires the original bytes at the peer
+after 100 ms of propagation. The vector uses separate interleaver
+depths of 13 and 11. The first cargo chip uses hop 176, counting from
+zero. Both parts occupy one continuous transmission. Disabling the
+option prevents the same frame from going on air.
 
-## When a separate waveform profile would be useful
+The [coding test](../../tests/unit/JanusChatCoding_1.test) checks the
+generator example in §2.1.3, the four length ranges through 480 bytes,
+the hopping period and rejection of altered tones. Table XXIX gives
+the cargo CRC polynomial. This profile uses a zero initial register,
+MSB first, no final XOR and high byte first. These choices need
+interoperability checks before use with another implementation.
 
-Revisit the decision if a study needs frequency-selective interference,
-interoperability with a modem or receiver behavior under symbol errors.
-That model should expose the actual transmitted sequence and the
-receiver's recovered bits. Keep the existing packet model selectable so
-that protocol studies retain their current cost and assumptions.
-
-1. Choose an asymmetric 64-bit baseline with an independently checked
-   CRC. Confirm the generator orientation with the example in §2.1.3.
-2. Compare all 144 coded bits against a reference independent of the
-   transmitter. Account for the eight initial zero bits. Check the
-   baseline interleaver against input index `(13 * i) % 144` for every
-   output index under §2.1.4.
-3. Compare each selected tone and start time with §2.1.6, then recover
-   the original baseline through the receiving path.
-4. Swap two different symbols without changing airtime. The symbol
-   comparison must fail. Check the receiver separately because error
-   correction may still recover the original packet.
-
-These are acceptance criteria for a future model. The current replay
-establishes no waveform-level result.
+The receiver recovers the logical bytes from the transmitted bins and
+checks the code and CRC. The medium still computes whole-packet success
+over the band. There is no per-tone interference calculation, soft
+decoding, error correction or modem waveform claim. Evidence for
+§§2.1.3, 2.1.4 and 2.1.6 here is specific to the optional chat profile.

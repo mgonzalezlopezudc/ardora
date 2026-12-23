@@ -2,7 +2,7 @@
 Exercise the production acoustic radio, energy measurement, ordinary access,
 contention, emergency FIFO and same-time reservation admission paths.
 
-%extraargs: -r 0..53
+%extraargs: -r 0..59
 
 %file: fixture.cc
 #include "JanusRawTransmitter.h"
@@ -39,13 +39,16 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
                     PHY_NONOVERLAP, EARLY_GUARD, COMMITTED_QUEUE, SCHEDULE_DISABLED,
                     FUTURE_VERSION, SHORT_FRAME, LONG_FRAME, REPEAT_OFF, SHORT_OFF,
                     RESERVATION_END, LONG_REPEAT, FREE_GAP, LONG_OFF, DATA_ERROR, NO_RESERVATION, NO_REPEAT,
-                    SAME_SLOT, SUCCESSIVE_SLOTS };
+                    SAME_SLOT, SUCCESSIVE_SLOTS, COUNT4, COUNT5, COUNT6, COUNT7,
+                    FIRST_WINDOW, LAST_WINDOW };
     static constexpr uint64_t queuedApplicationData = 42;
     cModule *node = nullptr;
     IRadio *radio = nullptr;
     cMessage *primary = nullptr;
     cMessage *secondary = nullptr;
     int testCase = 0;
+    long firstQueuedTree = -1;
+    int thresholdWindows = 0;
     int measurementCount = 0;
     int busyCount = 0;
     int deliveries = 0;
@@ -80,6 +83,8 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
         radioModule->subscribe(transmissionStartedSignal, this);
         radioModule->subscribe(receptionStartedSignal, this);
         radioModule->subscribe(receptionEndedSignal, this);
+        if (testCase == EXHAUSTION)
+            node->getSubmodule("queue")->subscribe(packetPulledSignal, this);
         if (testCase == COMMITTED_QUEUE) {
             radioModule->subscribe(IRadio::radioModeChangedSignal, this);
             node->getSubmodule("queue")->subscribe(packetPulledSignal, this);
@@ -144,6 +149,15 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
                 break;
             case EARLY_GUARD:
                 scheduleAt(0.6, primary);
+                break;
+            case COUNT4:
+            case COUNT5:
+            case COUNT6:
+            case COUNT7:
+            case FIRST_WINDOW:
+            case LAST_WINDOW:
+                scheduleAt(1.8, primary);
+                scheduleAt(testCase == LAST_WINDOW ? 3.0 : 2.3, secondary);
                 break;
             case SAME_SLOT:
             case SUCCESSIVE_SLOTS:
@@ -270,6 +284,12 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
                 JANUS_CHECK(std::abs(power.get() / expected - 1) < 1e-8);
             }
         }
+        else if (testCase >= COUNT4) {
+            sendInterferer();
+            if (message == secondary && testCase <= COUNT7 &&
+                simTime() < SimTime(2300 + (testCase - COUNT4 + 2) * 1100, SIMTIME_MS))
+                scheduleAt(simTime() + SimTime(1.1), secondary);
+        }
         else if (testCase == SAME_SLOT || testCase == SUCCESSIVE_SLOTS) {
             sendInterferer();
             if (message == secondary && simTime() == SimTime(2.3))
@@ -356,7 +376,15 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
             const auto frequency = testCase == OUT_OF_BAND && source != node->getSubmodule("radio") ? Hz(16000) : Hz(11520);
             JANUS_CHECK(analog->getCenterFrequency() == frequency && analog->getBandwidth() == Hz(4160));
             if (source == node->getSubmodule("radio")) {
+                // Figure II. Observe the boundary as well as total airtime.
+                const auto chip = SimTime(6250, SIMTIME_US);
+                const auto boundary = transmission->getStartTime() + 32 * chip;
+                JANUS_CHECK(transmission->getEndTime(IRadioSignal::SIGNAL_PART_PREAMBLE) == boundary);
+                JANUS_CHECK(transmission->getStartTime(IRadioSignal::SIGNAL_PART_DATA) == boundary);
+                JANUS_CHECK(transmission->getEndTime(IRadioSignal::SIGNAL_PART_DATA) == boundary + 144 * chip);
                 departures.push_back(simTime());
+                if (testCase == EXHAUSTION)
+                    JANUS_CHECK(firstQueuedTree >= 0 && transmission->getPacket()->getTreeId() != firstQueuedTree);
                 if (testCase == HALF_DUPLEX)
                     JANUS_CHECK(attemptedJanus == 1 && radio->getRadioMode() == IRadio::RADIO_MODE_TRANSMITTER);
                 if (testCase == COMMITTED_QUEUE) {
@@ -405,8 +433,11 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
                 }
             }
         }
-        else if (signal == packetPulledSignal)
+        else if (signal == packetPulledSignal) {
+            if (testCase == EXHAUSTION && queuePullTimes.empty())
+                firstQueuedTree = check_and_cast<const Packet *>(value)->getTreeId();
             queuePullTimes.push_back(simTime());
+        }
         else if (signal == packetDroppedSignal) {
             auto drop = check_and_cast<const PacketDropDetails *>(details);
             if (drop->getReason() == INCORRECTLY_RECEIVED)
@@ -415,8 +446,10 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
                 protocolDrops++;
             if (drop->getReason() == CONGESTION) {
                 contentionDrops.push_back(simTime());
-                if (testCase == EXHAUSTION)
+                if (testCase == EXHAUSTION) {
+                    JANUS_CHECK(firstQueuedTree >= 0 && check_and_cast<const Packet *>(value)->getTreeId() == firstQueuedTree);
                     JANUS_CHECK(contentionRng->getNumbersDrawn() == 0);
+                }
             }
         }
         else if (signal == registerSignal("baselineReceived")) {
@@ -447,6 +480,13 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
     virtual void receiveSignal(cComponent *, simsignal_t, double value, cObject *) override
     {
         JANUS_CHECK(value >= 1e-12 * (1 - 1e-8));
+        if (testCase >= BUSY_BELOW && testCase <= BUSY_ABOVE &&
+            simTime() > SimTime(1.8) && simTime() <= SimTime(2.2)) {
+            const double threshold = 1e-12 * std::pow(10, 0.3);
+            JANUS_CHECK(simTime() == SimTime(1900 + 100 * thresholdWindows, SIMTIME_MS));
+            JANUS_CHECK(testCase == BUSY_BELOW ? value < threshold : testCase == BUSY_EQUAL ? value == threshold : value > threshold);
+            ++thresholdWindows;
+        }
         if (simTime() == SimTime(2.2)) {
             measuredPower = value;
             if (testCase == RESERVATION || testCase == SCHEDULE_DISABLED)
@@ -485,7 +525,24 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
 
     virtual void finish() override
     {
-        if (testCase == IDLE) {
+        if (testCase >= COUNT4 && testCase <= COUNT7) {
+            // ANEP-87 A v2 §2.2.2. Seed 2647 draws 0.20385 then
+            // 0.18214, on opposite sides of the common 1/5 threshold.
+            const int count = 4 + testCase - COUNT4;
+            JANUS_CHECK(busyCount == 4 * count && contentionDrops.empty());
+            JANUS_CHECK(contentionRng->getNumbersDrawn() == 2);
+            JANUS_CHECK(departures == std::vector<simtime_t>{SimTime(2300 + (count + 1) * 1100, SIMTIME_MS)});
+        }
+        else if (testCase == FIRST_WINDOW || testCase == LAST_WINDOW) {
+            // The busy slot spans 2.3 to 3.4 s. The next slot is protected
+            // even when the last busy sample came early (§2.2.2–3).
+            JANUS_CHECK(energyBusyEnds.size() == 8);
+            JANUS_CHECK(energyBusyEnds.back() == SimTime(testCase == FIRST_WINDOW ? 2.7 : 3.4));
+            JANUS_CHECK(departures == std::vector<simtime_t>{SimTime(4.5)});
+            JANUS_CHECK(departures.front() - energyBusyEnds.back() >= SimTime(1.1));
+            JANUS_CHECK(contentionRng->getNumbersDrawn() == 1);
+        }
+        else if (testCase == IDLE) {
             JANUS_CHECK(departures == std::vector<simtime_t>{SimTime(2.2)});
             JANUS_CHECK(measurementCount == 22 && busyCount == 0);
         }
@@ -602,6 +659,7 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
             JANUS_CHECK(departures == std::vector<simtime_t>{SimTime(2.2)});
         }
         else if (testCase <= BUSY_ABOVE) {
+            JANUS_CHECK(thresholdWindows == 4);
             const double threshold = node->getSubmodule("mac")->par("backgroundPower").doubleValue() * std::pow(10, 0.3);
             JANUS_CHECK(testCase == BUSY_BELOW ? measuredPower < threshold :
                    testCase == BUSY_EQUAL ? measuredPower == threshold : measuredPower > threshold);
@@ -675,7 +733,7 @@ class JanusProtocolProbe : public cSimpleModule, public cListener
             testCase != BUSY && testCase != PARTIAL_BAND && testCase != RECENT_GUARD && testCase != BUSY_SLOT &&
             testCase != PARTIAL_EXPIRY && testCase != OVERLAPPING && testCase != WEAK_BOTH &&
             testCase != BUSY_ABOVE && testCase != WINDOW_BOUNDARY && testCase != EXHAUSTION &&
-            testCase != SAME_SLOT && testCase != SUCCESSIVE_SLOTS)
+            testCase != SAME_SLOT && testCase != SUCCESSIVE_SLOTS && testCase < COUNT4)
             JANUS_CHECK(contentionRng->getNumbersDrawn() == 0);
         EV << "JANUS protocol scenario " << testCase << " verified\n";
     }
@@ -741,15 +799,15 @@ network JanusProtocolFixture
 [General]
 network = JanusProtocolFixture
 simtime-resolution = ns
-*.probe.testCase = ${case=0..53}
-sim-time-limit = ${limit=4,4,4,4,4.6,4.8,9.8,10.8,4,4,12.5,4,5.9,41,114,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,21.4,4.8,4.8,4,6.7,4,4,4,4,11,6,105,730,15,725,4,105,730,10,8 ! case}s
+*.probe.testCase = ${case=0..59}
+sim-time-limit = ${limit=4,4,4,4,4.6,4.8,9.8,10.8,4,4,12.5,4,5.9,41,114,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,21.4,4.8,4.8,4,6.7,4,4,4,4,11,6,105,730,15,725,4,105,730,10,8,12,12,12,12,12,12 ! case}s
 num-rngs = 2
 seed-set = 0
 *.announcer.transmitter.typename = "JanusRawTransmitter"
-seed-1-mt = ${seed=1,1,1,1,1,1,1,1,1,1,3,1,8,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,40,40 ! case}
+seed-1-mt = ${seed=1,1,1,1,1,1,1,1,1,1,3,1,8,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,40,40,2647,2647,2647,2647,1,1 ! case}
 *.local.mac.rng-0 = 1
-*.local.app.startTime = ${start=0,0,0,0,10,2.3,7.3,2.2,10,0,0,0,0,3,12.9,30,30,30,30,30,30,30,0,0,0,0,30,0,0,0,0,0,0,0,17,2.3,2.3,0,0,0,0,0,0,7.3,2.2,99,718.3,10,718.3,0,99,718.3,0,0 ! case}s
-*.local.app.sendInterval = ${interval=30,30,30,30,30,30,30,30,30,30,8.95,30,30,800,800,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,800,800,800,800,30,800,800,6,30 ! case}s
+*.local.app.startTime = ${start=0,0,0,0,10,2.3,7.3,2.2,10,0,0,0,0,3,12.9,30,30,30,30,30,30,30,0,0,0,0,30,0,0,0,0,0,0,0,17,2.3,2.3,0,0,0,0,0,0,7.3,2.2,99,718.3,10,718.3,0,99,718.3,0,0,0,0,0,0,0,0 ! case}s
+*.local.app.sendInterval = ${interval=30,30,30,30,30,30,30,30,30,30,8.95,30,30,800,800,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,800,800,800,800,30,800,800,6,30,30,30,30,30,30,30 ! case}s
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 1.1s
 # All receivers listen over 4160 Hz. Derive noise density from the same
 # integrated power as the 1 pW SNIR equality stimulus.
@@ -760,22 +818,22 @@ seed-1-mt = ${seed=1,1,1,1,1,1,1,1,1,1,3,1,8,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
 **.initialY = 0m
 **.initialZ = 0m
 *.announcer.initialRadioMode = "transmitter"
-*.announcer.centerFrequency = ${announcementBand=11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,16000,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520 ! case}Hz
-*.announcer.transmitter.analogModel.power = ${wanted=0.5,0.5,0.5,0.5,0.5,100,0.5,0.5,100,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.99,1,1.01,0.99,1,1.01,0.5,0.5,0.5,100,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,100,100,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5 ! case}pW
+*.announcer.centerFrequency = ${announcementBand=11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,16000,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520 ! case}Hz
+*.announcer.transmitter.analogModel.power = ${wanted=0.5,0.5,0.5,0.5,0.5,100,0.5,0.5,100,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.99,1,1.01,0.99,1,1.01,0.5,0.5,0.5,100,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,100,100,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5 ! case}pW
 *.interferer[*].initialRadioMode = "transmitter"
 *.interferer[*].signalAnalogRepresentation = "dimensional"
 *.interferer[*].transmitter.bitrate = 250bps
-*.interferer[*].transmitter.analogModel.centerFrequency = ${frequency=11520,11520,11520,11520,11520,11520,11520,11520,11520,13600,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520 ! case}Hz
+*.interferer[*].transmitter.analogModel.centerFrequency = ${frequency=11520,11520,11520,11520,11520,11520,11520,11520,11520,13600,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520,11520 ! case}Hz
 *.interferer[*].transmitter.analogModel.bandwidth = 4160Hz
-*.interferer[1].transmitter.analogModel.power = ${second=3,3,3,3,3,100,3,3,100,3,3,3,3,3,3,3,3,3,3,3,3,3,0.6,0.6,0.6,3,3,3,0.5,3,0.9,0.9952623149688795,1.1,6,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3 ! case}pW
-*.interferer[0].transmitter.analogModel.power = ${interference=3,3,3,3,3,100,3,3,100,3,3,3,3,3,3,3,3,3,3,3,3,3,0.6,0.6,0.6,3,3,3,0.5,3,0.9,0.9952623149688795,1.1,3,3,3,100,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3 ! case}pW
+*.interferer[1].transmitter.analogModel.power = ${second=3,3,3,3,3,100,3,3,100,3,3,3,3,3,3,3,3,3,3,3,3,3,0.6,0.6,0.6,3,3,3,0.5,3,0.9,0.9952623149688795,1.1,6,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3 ! case}pW
+*.interferer[0].transmitter.analogModel.power = ${interference=3,3,3,3,3,100,3,3,100,3,3,3,3,3,3,3,3,3,3,3,3,3,0.6,0.6,0.6,3,3,3,0.5,3,0.9,0.9952623149688795,1.1,3,3,3,100,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3 ! case}pW
 **.transmitter.analogModel.power = 100pW
-*.local.radio.receiver.analogModel.defaultSensitivity = ${sensitivity=-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-90,-90,-90,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963 ! case}dBm
-*.local.radio.receiver.snirThreshold = ${snir=-6,-6,-6,-6,-6,3,-6,-6,3,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,0,0,0,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,3,3,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6 ! case}dB
+*.local.radio.receiver.analogModel.defaultSensitivity = ${sensitivity=-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-90,-90,-90,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963,-96.02059991327963 ! case}dBm
+*.local.radio.receiver.snirThreshold = ${snir=-6,-6,-6,-6,-6,3,-6,-6,3,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,0,0,0,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,3,3,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6,-6 ! case}dB
 *.announcer.receiver.analogModel.defaultSensitivity = -90dBm
 *.interferer[*].receiver.analogModel.defaultSensitivity = -90dBm
 *.interferer[*].receiver.analogModel.defaultCenterFrequency = 11520Hz
 *.interferer[*].receiver.analogModel.defaultBandwidth = 4160Hz
 
 %contains: stdout
-Run statistics: total 54, successful 54
+Run statistics: total 60, successful 60

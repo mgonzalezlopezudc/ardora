@@ -7,6 +7,8 @@ Cases 23–26 cover delayed contact, reserved flags, refusal after START
 and invalid magic. Cases 27–29 check missing headers and crossed refusals.
 Cases 30–31 check unsupported version and a nonzero termination reason.
 Case 32 refuses transfer zero after a TCP prefix of the first segment.
+Cases 33–40 exercise unacceptable session parameters, message rejection,
+and declared transfer lengths under segmentation.
 
 %file: fixture.ned
 import inet.applications.contract.IApp;
@@ -238,6 +240,7 @@ Define_Module(SecondBundleConsumer);
 
 %file: FragmentReplayPeer.cc
 #include <set>
+#include <map>
 
 #include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
 #include "inet/common/packet/Packet.h"
@@ -273,8 +276,18 @@ class SenderTrace : public cSimpleModule
         uint64_t id;
         uint8_t flags;
         uint64_t cumulative;
+        simtime_t time;
     };
     std::vector<Segment> sentSegments, acks;
+    std::map<uint64_t, std::vector<uint8_t>> transferBytes;
+
+    static std::vector<uint8_t> hex(const std::string& value)
+    {
+        std::vector<uint8_t> bytes;
+        for (size_t i = 0; i < value.size(); i += 2)
+            bytes.push_back(std::stoul(value.substr(i, 2), nullptr, 16));
+        return bytes;
+    }
     std::set<uint64_t> completedIds;
     uint64_t cumulative = 0;
     uint64_t activeId = 0;
@@ -319,7 +332,7 @@ class SenderTrace : public cSimpleModule
             // The interval only applies once both SESS_INIT messages are available.
             if (localInit && peerInit)
                 lastWrite = simTime();
-            if (!outgoing) {
+            if (active != outgoing) {
                 segmentLimit = segment;
                 transferLimit = transfer;
             }
@@ -359,13 +372,24 @@ class SenderTrace : public cSimpleModule
             const std::vector<uint8_t> frame(stream.unread.begin(), stream.unread.begin() + *length);
             stream.unread.erase(stream.unread.begin(), stream.unread.begin() + *length);
             if (stream.contact) {
+                const bool active = getParentModule()->par("active").boolValue();
+                if (frame != hex("64746e210400"))
+                    throw cRuntimeError("Invalid contact header or transmitted reserved flag");
+                if (active && outgoing && simTime() != connected)
+                    throw cRuntimeError("Active contact was delayed after TCP establishment");
+                if (active != outgoing && (outgoing ? receivedStream.contact : sentStream.contact))
+                    throw cRuntimeError("Passive contact preceded the active contact");
                 stream.contact = false;
                 continue;
             }
             checkSession(outgoing, frame);
-            if (!getParentModule()->par("active").boolValue())
+            const bool active = getParentModule()->par("active").boolValue();
+            const int scenario = par("scenario");
+            if (!active && scenario != 1 && scenario != 10 && scenario != 14 && scenario != 44)
                 continue;
-            if (outgoing && frame[0] == 1) {
+            // At the passive endpoint a frame is visible only after its final
+            // read. Use the same ID and cumulative-length oracle for outgoing ACKs.
+            if (active == outgoing && frame[0] == 1) {
                 const auto id = readUnsigned(frame, 2, 8);
                 const auto flags = frame[1];
                 if (flags & 2) {
@@ -384,18 +408,20 @@ class SenderTrace : public cSimpleModule
                 if (payloadLength != frame.size() - dataOffset)
                     throw cRuntimeError("Inconsistent segment data length");
                 cumulative += payloadLength;
-                sentSegments.push_back({id, flags, cumulative});
+                auto& contiguous = transferBytes[id];
+                contiguous.insert(contiguous.end(), frame.begin() + dataOffset, frame.end());
+                sentSegments.push_back({id, flags, cumulative, simTime()});
                 if (flags & 1) {
                     completedIds.insert(id);
                     transferOpen = false;
                 }
             }
-            else if (!outgoing && frame[0] == 2) {
-                const Segment ack{readUnsigned(frame, 2, 8), frame[1], readUnsigned(frame, 10, 8)};
+            else if (active != outgoing && frame[0] == 2) {
+                const Segment ack{readUnsigned(frame, 2, 8), frame[1], readUnsigned(frame, 10, 8), simTime()};
                 if (acks.size() >= sentSegments.size())
                     throw cRuntimeError("Unassociated transfer ACK");
                 const auto& segment = sentSegments[acks.size()];
-                if (ack.id != segment.id || ack.flags != segment.flags || ack.cumulative != segment.cumulative)
+                if (ack.id != segment.id || ack.flags != segment.flags || ack.cumulative != segment.cumulative || ack.time < segment.time)
                     throw cRuntimeError("ACK disagrees with transfer ID, flags or cumulative bytes");
                 acks.push_back(ack);
             }
@@ -409,7 +435,7 @@ class SenderTrace : public cSimpleModule
             connected = simTime();
         if (const auto packet = dynamic_cast<Packet *>(msg)) {
             const auto bytes = packet->peekDataAsBytes()->getBytes();
-            if (par("scenario").intValue() != 25 && par("scenario").intValue() != 32)
+            if (par("scenario").intValue() != 25 && par("scenario").intValue() != 32 && par("scenario").intValue() != 41)
                 observeTransfer(outgoing, bytes);
             else if (!outgoing) {
                 received.insert(received.end(), bytes.begin(), bytes.end());
@@ -430,7 +456,7 @@ class SenderTrace : public cSimpleModule
                     throw cRuntimeError("Sender terminated before receiving XFER_REFUSE");
                 terminated = true;
             }
-            else if (refused != SIMTIME_ZERO)
+            else if (refused != SIMTIME_ZERO && (par("scenario").intValue() != 41 || bytes.size() < 10 || bytes[0] != 1 || readUnsigned(bytes, 2, 8) != 1))
                 throw cRuntimeError("Unexpected sender data after refusal at %s", refused.str().c_str());
         }
         send(msg, outgoing ? "socketOut" : "claOut");
@@ -439,13 +465,13 @@ class SenderTrace : public cSimpleModule
     void finish() override
     {
         const int scenario = par("scenario");
-        if (scenario != 25 && scenario != 32) {
+        if (scenario != 25 && scenario != 32 && scenario != 41) {
             const bool active = getParentModule()->par("active").boolValue();
             if (!localInit || !peerInit || !sentStream.unread.empty() || !receivedStream.unread.empty())
                 throw cRuntimeError("Missing or incomplete TCPCL negotiation or frame");
             if ((scenario == 7 && !keepalives) || (scenario == 9 && (!idleTimeout || keepalives != 1)))
                 throw cRuntimeError("Missing KEEPALIVE or idle termination");
-            if (!active)
+            if (!active && scenario != 1 && scenario != 10 && scenario != 14 && scenario != 44)
                 return;
             if (scenario == 5) {
                 if (!sentSegments.empty() || !acks.empty() || !closing)
@@ -465,7 +491,29 @@ class SenderTrace : public cSimpleModule
                     if (sentSegments[i].cumulative != expected[i])
                         throw cRuntimeError("Unexpected cumulative size of segment %zu", i);
             }
-            const size_t expectedTransfers = scenario == 10 ? 2 : 1;
+            const size_t expectedTransfers = scenario == 14 ? 3 : scenario == 10 || scenario == 44 ? 2 : 1;
+            if (scenario == 10 || scenario == 14 || scenario == 44) {
+                // Compare every complete source-generated transfer to an
+                // independent CBOR/CRC-32C golden vector. Case 14's three
+                // primary blocks preserve the source, timestamp, total length
+                // and offsets 0, 2, 4, while payloads reconstruct 42 43 44 45 46.
+                const std::set<std::vector<uint8_t>> expected = scenario == 10 ? std::set<std::vector<uint8_t>>{
+                    hex("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d000199c40440130cbce860101000241aa446c831d64ff"),
+                    hex("9f8907040282016d2f2f73696e6b2f7365636f6e648201692f2f73656e736f722f8201008219080200199c40449a7ef12386010100024142449b7dffcbff")
+                } : scenario == 44 ? std::set<std::vector<uint8_t>>{
+                    hex("9f8b07010282016d2f2f73696e6b2f7365636f6e648201692f2f73656e736f722f8201008219080200199c4000181944356bb43d8601010002581842434445464748494a4b4c4d4e4f5051525354555657585944a53957b7ff"),
+                    hex("9f8b07010282016d2f2f73696e6b2f7365636f6e648201692f2f73656e736f722f8201008219080200199c4018181819445c278bbd8601010002415a443b77d7eaff")
+                } : std::set<std::vector<uint8_t>>{
+                    hex("9f8b071a000100410282016d2f2f73696e6b2f7365636f6e648201692f2f73656e736f722f8201692f2f73656e736f722f8219080200199c40000544747630d086010100024242434482fb0c8bff"),
+                    hex("9f8b071a000100410282016d2f2f73696e6b2f7365636f6e648201692f2f73656e736f722f8201692f2f73656e736f722f8219080200199c40020544a47069408601010002424445449e64077eff"),
+                    hex("9f8b071a000100410282016d2f2f73696e6b2f7365636f6e648201692f2f73656e736f722f8201692f2f73656e736f722f8219080200199c40040544d196f50186010100024146442988c8bcff")
+                };
+                std::set<std::vector<uint8_t>> observed;
+                for (const auto& entry : transferBytes)
+                    observed.insert(entry.second);
+                if (transferBytes.size() != expectedTransfers || observed != expected)
+                    throw cRuntimeError("Case %d transfer byte streams differ from reference", scenario);
+            }
             if (completedIds.size() != expectedTransfers || sentSegments.size() != acks.size() ||
                 transferOpen ||
                 (scenario == 0 && (sentSegments.size() != 1 || sentSegments.front().flags != 3 ||
@@ -489,7 +537,8 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
     std::vector<uint8_t> unread;
     size_t phase = 0;
     enum Scenario { BASELINE = 17, UNKNOWN_ACK, SESSION_OPTIONAL, SESSION_CRITICAL, TRANSFER_OPTIONAL, TRANSFER_CRITICAL,
-                    DELAYED, RESERVED, REFUSE_START, BAD_MAGIC, MISSING, CROSSED, ACTIVE_MISSING, BAD_VERSION, NONZERO_TERM, REFUSE_PREFIX };
+                    DELAYED, RESERVED, REFUSE_START, BAD_MAGIC, MISSING, CROSSED, ACTIVE_MISSING, BAD_VERSION, NONZERO_TERM, REFUSE_PREFIX,
+                    ZERO_SEGMENT, ZERO_TRANSFER, INVALID_NODE, DOUBLE_INIT, UNKNOWN_TYPE, LENGTH_MATCH, LENGTH_SHORT, LENGTH_LONG, REFUSE_QUEUED, CROSS_TERM, CONTINUATION_EXTENSION, FRAGMENT_WIDTH, MRU_CROSS_OK, MRU_CROSS_SMALL, DISABLED_KEEPALIVE };
     bool refusedPrefix = false;
     bool contactSent = false;
     bool peerClosed = false;
@@ -497,6 +546,20 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
     int refusals = 0;
     int scenario = BASELINE;
     bool rejectSeen = false;
+    bool lengthAck = false;
+    size_t queuedBytes = 0;
+    int queuedSegments = 0;
+    std::vector<uint8_t> queuedWire;
+
+    bool listens() const { return scenario == REFUSE_START || scenario == REFUSE_PREFIX || scenario == ACTIVE_MISSING || scenario == REFUSE_QUEUED || scenario == CROSS_TERM || scenario == MRU_CROSS_OK || scenario == MRU_CROSS_SMALL; }
+    bool refusesPrefix() const { return scenario == REFUSE_PREFIX || scenario == REFUSE_QUEUED; }
+    bool invalidInit() const { return scenario == ZERO_SEGMENT || scenario == ZERO_TRANSFER || scenario == INVALID_NODE; }
+    bool lengthCase() const { return scenario >= LENGTH_MATCH && scenario <= LENGTH_LONG || scenario == CONTINUATION_EXTENSION; }
+
+    std::vector<uint8_t> sessionInit() const
+    {
+        return hex("07000000000000000001000000000000010000000d64746e3a2f2f73656e736f722f00000000");
+    }
 
     // RFC 9174 §§4.8 and 5.2.5. Private type 0x8001, one value octet.
     void appendExtension(std::vector<uint8_t>& bytes)
@@ -549,6 +612,32 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
         sendBytes(bytes);
     }
 
+    void sendLengthStart()
+    {
+        // RFC 9174 §5.2.5.1. START carries a single 13-byte Transfer
+        // Length extension (critical, type 1, eight-byte value), then ten
+        // bytes of fragment zero. The continuation must omit extensions.
+        auto bytes = hex("010200000000000000000000000d01000100080000000000000000000000000000000a");
+        bytes[26] = fragments.front().size() + (scenario == LENGTH_SHORT ? -1 : scenario == LENGTH_LONG ? 1 : 0);
+        bytes.insert(bytes.end(), fragments.front().begin(), fragments.front().begin() + 10);
+        sendBytes(bytes);
+    }
+
+    void sendLengthEnd()
+    {
+        auto bytes = hex("010100000000000000000000000000000000");
+        if (scenario == CONTINUATION_EXTENSION) {
+            // Deliberately insert an extension list after a continuation header.
+            // Without START, the first eight octets are a data length, not
+            // extension metadata. They are far above the advertised MRU.
+            const auto misplaced = hex("000000060180010001ab");
+            bytes.insert(bytes.begin() + 10, misplaced.begin(), misplaced.end());
+        }
+        bytes.back() = fragments.front().size() - 10;
+        bytes.insert(bytes.end(), fragments.front().begin() + 10, fragments.front().end());
+        sendBytes(bytes);
+    }
+
     void initialize() override
     {
         scenario = par("scenario");
@@ -556,12 +645,12 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
         socket.setCallback(this);
         socket.setAutoRead(true);
         open = new cMessage("open fragment wire peer");
-        scheduleAt(((scenario == REFUSE_START || scenario == REFUSE_PREFIX) || scenario == ACTIVE_MISSING) ? SIMTIME_ZERO : SimTime(2), open);
+        scheduleAt(listens() ? SIMTIME_ZERO : SimTime(2), open);
     }
 
     void handleMessage(cMessage *msg) override
     {
-        if (msg == open && ((scenario == REFUSE_START || scenario == REFUSE_PREFIX) || scenario == ACTIVE_MISSING)) {
+        if (msg == open && listens()) {
             socket.bind(4556);
             socket.listenOnce();
         }
@@ -584,14 +673,14 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
         established = simTime();
         if (scenario == DELAYED)
             scheduleAfter(SimTime(100, SIMTIME_MS), open);
-        else if (scenario != MISSING && scenario != REFUSE_START && scenario != REFUSE_PREFIX && scenario != ACTIVE_MISSING)
+        else if (scenario != MISSING && !listens())
             sendContact();
     }
 
     void socketDataArrived(TcpSocket *, Packet *packet, bool urgent) override
     {
         const std::unique_ptr<Packet> owned(packet);
-        if ((!contactSent && scenario != REFUSE_START && scenario != REFUSE_PREFIX && scenario != ACTIVE_MISSING) || scenario == BAD_MAGIC)
+        if ((!contactSent && !listens()) || scenario == BAD_MAGIC)
             throw cRuntimeError("Unexpected passive data before a valid contact, case %d", scenario);
         if (urgent)
             throw cRuntimeError("Unexpected urgent TCPCL data");
@@ -603,7 +692,7 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
             if (!length) {
                 // Refuse only after the START header identifies transfer zero,
                 // while the peer is still waiting for the segment tail.
-                if (scenario == REFUSE_PREFIX && phase == 2 && !refusedPrefix && unread.size() >= 10) {
+                if (refusesPrefix() && phase == 2 && !refusedPrefix && unread.size() >= 10) {
                     const auto prefix = hex("01020000000000000000");
                     if (!std::equal(prefix.begin(), prefix.end(), unread.begin()))
                         throw cRuntimeError("Unexpected partial START");
@@ -631,7 +720,67 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
                     throw cRuntimeError("Unsupported version response, phase %zu, first byte %d", phase, frame.front());
                 continue;
             }
-            if ((scenario == REFUSE_START || scenario == REFUSE_PREFIX)) {
+            if (scenario == MRU_CROSS_OK || scenario == MRU_CROSS_SMALL) {
+                if (phase == 0 && frame == hex("64746e210400"))
+                    sendContact();
+                else if (phase == 1 && frame.front() == 7) {
+                    // RFC 9174 §4.6 defines independent segment and transfer
+                    // receive limits. A peer can advertise Segment MRU 64
+                    // while its total transfer allowance is only 59 or 58.
+                    auto init = hex("0700000000000000000040000000000000003b000b64746e3a2f2f73696e6b2f00000000");
+                    if (scenario == MRU_CROSS_SMALL)
+                        init[18] = 58;
+                    sendBytes(init);
+                }
+                else if (phase == 2 && scenario == MRU_CROSS_OK && frame.front() == 1) {
+                    // Accept any segmentation of the 59-byte transfer.
+                    const size_t offset = queuedWire.empty() ? 22 : 18;
+                    if (frame.size() <= offset || frame[1] > 3 || bool(frame[1] & 2) != queuedWire.empty() ||
+                        !std::all_of(frame.begin() + 2, frame.begin() + offset - 1, [](uint8_t b) { return b == 0; }) ||
+                        frame[offset - 1] != frame.size() - offset)
+                        throw cRuntimeError("Invalid transfer ID, flags, extension length or segment size");
+                    queuedWire.insert(queuedWire.end(), frame.begin() + offset, frame.end());
+                    const auto expected = hex("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d000199c40440130cbce860101000241aa446c831d64ff");
+                    if (queuedWire.size() > expected.size() || bool(frame[1] & 1) != (queuedWire == expected))
+                        throw cRuntimeError("Transfer exceeded MRU or did not match the reference bundle");
+                    auto ack = hex("020000000000000000000000000000000000");
+                    ack[1] = frame[1];
+                    ack.back() = queuedWire.size();
+                    sendBytes(ack);
+                    if (!(frame[1] & 1))
+                        continue;
+                }
+                else if ((phase == 3 && scenario == MRU_CROSS_OK || phase == 2 && scenario == MRU_CROSS_SMALL) && frame == hex("050000"))
+                    sendBytes(hex("050100"));
+                else
+                    throw cRuntimeError("Unexpected cross-limit response %d phase %zu, reason %d", frame.front(), phase, frame.size() > 2 ? frame[2] : -1);
+                ++phase;
+                continue;
+            }
+            if (scenario == CROSS_TERM) {
+                if (phase == 0 && frame == hex("64746e210400"))
+                    sendContact();
+                else if (phase == 1 && frame.front() == 7)
+                    sendBytes(hex("07000000000000000001000000000000010000000b64746e3a2f2f73696e6b2f00000000"));
+                else if (phase == 2 && frame.size() == 81 && frame[0] == 1 && frame[1] == 3 && frame[21] == 59) {
+                    // ACK the complete transfer, then initiate termination in
+                    // the very same write. The sender's own termination follows
+                    // the ACK, crossing this independently initiated SESS_TERM.
+                    sendBytes(hex("02030000000000000000000000000000003b050003"));
+                }
+                else if (phase == 3 && frame == hex("050000")) {
+                    // Acknowledge the crossed request, retaining its reason.
+                    sendBytes(hex("050100"));
+                }
+                else if (phase == 4 && frame == hex("050103")) {
+                    // An explicit acknowledgement of our own Busy request.
+                }
+                else
+                    throw cRuntimeError("Unexpected crossing termination frame %d in phase %zu", frame[0], phase);
+                ++phase;
+                continue;
+            }
+            if (scenario == REFUSE_START || refusesPrefix()) {
                 if (phase == 0 && frame == hex("64746e210400")) {
                     sendContact();
                 }
@@ -649,7 +798,24 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
                             throw cRuntimeError("Segment tail did not follow sender refusal, prefix=%d", refusedPrefix);
                     }
                 }
-                else if (phase == 3 && frame == hex("050000"))
+                else if (phase == 3 && scenario == REFUSE_QUEUED && frame[0] == 1) {
+                    if (frame.size() < 18 || !std::all_of(frame.begin() + 2, frame.begin() + 9, [](uint8_t b) { return b == 0; }) ||
+                        frame[9] != 1 || frame[1] != (queuedSegments == 0 ? 2 : queuedBytes + 19 >= 62 ? 1 : 0))
+                        throw cRuntimeError("Expected next ID after refused transfer, or wrong START/END flags");
+                    const size_t dataOffset = frame[1] & 2 ? 22 + (uint32_t(frame[10]) << 24 | uint32_t(frame[11]) << 16 | uint32_t(frame[12]) << 8 | frame[13]) : 18;
+                    queuedWire.insert(queuedWire.end(), frame.begin() + dataOffset, frame.end());
+                    queuedBytes += frame.size() - dataOffset;
+                    ++queuedSegments;
+                    auto ack = hex("020000000000000000010000000000000000");
+                    ack[1] = frame[1];
+                    ack.back() = queuedBytes;
+                    sendBytes(ack);
+                    if (!(frame[1] & 1))
+                        continue;
+                    if (queuedWire != hex("9f8907040282016d2f2f73696e6b2f7365636f6e648201692f2f73656e736f722f8201008219080200199c40449a7ef12386010100024142449b7dffcbff"))
+                        throw cRuntimeError("Queued transfer bytes changed after refusal");
+                }
+                else if ((phase == 3 && scenario != REFUSE_QUEUED || phase == 4 && scenario == REFUSE_QUEUED) && frame == hex("050000"))
                     sendBytes(hex("050100"));
                 else
                     throw cRuntimeError("Unexpected frame %d size %zu phase %zu", frame[0], frame.size(), phase);
@@ -657,12 +823,18 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
                 continue;
             }
             if (phase == 0 && frame == hex("64746e210400")) {
-                auto init = hex("07000000000000000001000000000000010000000d64746e3a2f2f73656e736f722f00000000");
+                auto init = sessionInit();
+                if (scenario == ZERO_SEGMENT)
+                    init[9] = 0;
+                else if (scenario == ZERO_TRANSFER)
+                    init[16] = 0;
+                else if (scenario == INVALID_NODE)
+                    init[21] = 0xff; // Not UTF-8, leaving the node ID length unchanged.
                 if (scenario == SESSION_OPTIONAL || scenario == SESSION_CRITICAL)
                     appendExtension(init);
                 sendBytes(init);
             }
-            else if (phase == 1 && scenario == SESSION_CRITICAL) {
+            else if (phase == 1 && (scenario == SESSION_CRITICAL || invalidInit())) {
                 if (frame != hex("050004"))
                     throw cRuntimeError("Expected Contact Failure for critical session item, got type %d", frame.front());
                 sendBytes(hex("050104"));
@@ -672,6 +844,14 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
             else if (phase == 1 && frame.front() == 7) {
                 if (scenario == UNKNOWN_ACK)
                     sendBytes(hex("020300000000000000630000000000000001")); // No transfer 99 in this session.
+                else if (scenario == DOUBLE_INIT)
+                    sendBytes(sessionInit());
+                else if (scenario == UNKNOWN_TYPE)
+                    sendBytes(hex("ff"));
+                else if (scenario == DISABLED_KEEPALIVE)
+                    sendBytes(hex("04"));
+                else if (lengthCase())
+                    sendLengthStart();
                 else if (scenario == NONZERO_TERM) {
                     sendBytes(hex("050003"));
                     phase = 5;
@@ -679,12 +859,43 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
                 else
                     sendFragment(0);
             }
-            else if (phase == 2 && scenario == UNKNOWN_ACK && !rejectSeen) {
-                if (frame != hex("060302"))
+            else if (phase == 2 && (scenario == UNKNOWN_ACK || scenario == DOUBLE_INIT || scenario == UNKNOWN_TYPE || scenario == DISABLED_KEEPALIVE) && !rejectSeen) {
+                const auto expected = hex(scenario == DOUBLE_INIT ? "060307" : scenario == UNKNOWN_TYPE ? "0601ff" : scenario == DISABLED_KEEPALIVE ? "060204" : "060302");
+                if (frame != expected)
                     throw cRuntimeError("Expected Message Unexpected for XFER_ACK, got type %d", frame.front());
                 rejectSeen = true;
+                if (scenario == UNKNOWN_TYPE) {
+                    phase = 7;
+                    continue;
+                }
                 sendFragment(0);
                 continue;
+            }
+            else if (phase == 2 && lengthCase()) {
+                if (!lengthAck) {
+                    if (frame != hex("02020000000000000000000000000000000a"))
+                        throw cRuntimeError("START did not receive cumulative ACK of ten bytes");
+                    lengthAck = true;
+                    sendLengthEnd();
+                    continue;
+                }
+                if (scenario == CONTINUATION_EXTENSION) {
+                    if (frame != hex("060201"))
+                        throw cRuntimeError("Unexpected response to invalid continuation: %d %d", frame[0], frame.size() > 1 ? frame[1] : -1);
+                    phase = 7;
+                    continue;
+                }
+                auto expected = hex(scenario == LENGTH_MATCH ? "020100000000000000000000000000000000" : "03040000000000000000");
+                if (scenario == LENGTH_MATCH)
+                    expected.back() = fragments.front().size();
+                if (frame != expected)
+                    throw cRuntimeError("Transfer Length mismatch was accepted or valid length refused, case %d", scenario);
+                if (scenario != LENGTH_MATCH) {
+                    sendBytes(hex("050000"));
+                    phase = 6;
+                    continue;
+                }
+                sendFragment(1);
             }
             else if (phase == 2 && (scenario == TRANSFER_CRITICAL || scenario == CROSSED)) {
                 auto expected = hex("03050000000000000000");
@@ -725,6 +936,10 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
     }
     void socketPeerClosed(TcpSocket *) override
     {
+        if (scenario == UNKNOWN_TYPE || scenario == CROSS_TERM || scenario == CONTINUATION_EXTENSION || scenario == MRU_CROSS_OK || scenario == MRU_CROSS_SMALL) {
+            peerClosed = true;
+            socket.close();
+        }
         if (scenario == MISSING || scenario == BAD_MAGIC || scenario == ACTIVE_MISSING) {
             const auto elapsed = simTime() - established;
             // Allow 100 ms for TCP delivery and, when the scripted peer
@@ -740,6 +955,15 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
     void socketClosed(TcpSocket *) override {}
     void socketFailure(TcpSocket *, int code) override
     {
+        // The malformed continuation's inserted bytes encode a segment
+        // length above MRU. This profile aborts an unframeable message; no
+        // later segment or application payload may be accepted.
+        if (scenario == CONTINUATION_EXTENSION && code == TCP_I_CONNECTION_RESET && lengthAck && phase == 2) {
+            peerClosed = true;
+            phase = 7;
+            unread.clear();
+            return;
+        }
         if ((scenario == MISSING || scenario == ACTIVE_MISSING) && code == TCP_I_CONNECTION_RESET)
             throw cRuntimeError("Missing contact triggered RST instead of FIN after %s", (simTime() - established).str().c_str());
         if (scenario == CROSSED && code == TCP_I_CONNECTION_RESET)
@@ -751,8 +975,18 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
 
     void finish() override
     {
-        if ((scenario == REFUSE_START || scenario == REFUSE_PREFIX)) {
-            if (phase != 4 || !unread.empty())
+        if (scenario == MRU_CROSS_OK || scenario == MRU_CROSS_SMALL) {
+            if (phase != (scenario == MRU_CROSS_OK ? 4 : 3) || !peerClosed || !unread.empty())
+                throw cRuntimeError("Cross-limit exchange did not close cleanly");
+            return;
+        }
+        if (scenario == CROSS_TERM) {
+            if ((phase != 4 && phase != 5) || !peerClosed || !unread.empty())
+                throw cRuntimeError("Crossed termination did not close the transport cleanly");
+            return;
+        }
+        if (scenario == REFUSE_START || refusesPrefix()) {
+            if (phase != (scenario == REFUSE_QUEUED ? 5 : 4) || !unread.empty() || (scenario == REFUSE_QUEUED && queuedSegments != 4))
                 throw cRuntimeError("Incomplete sender refusal in phase %zu", phase);
             return;
         }
@@ -768,7 +1002,8 @@ class FragmentReplayPeer : public cSimpleModule, public TcpSocket::ICallback
             EV_INFO << "Passed RFC 9174 case " << scenario << "\n";
             return;
         }
-        if (phase != 7 || !unread.empty() || (scenario == UNKNOWN_ACK && !rejectSeen))
+        if (phase != 7 || !unread.empty() || ((scenario == UNKNOWN_ACK || scenario == DOUBLE_INIT || scenario == UNKNOWN_TYPE || scenario == DISABLED_KEEPALIVE) && !rejectSeen) ||
+            ((scenario == UNKNOWN_TYPE || scenario == CONTINUATION_EXTENSION) && !peerClosed) || (lengthCase() && !lengthAck))
             throw cRuntimeError("Fragment wire replay did not terminate");
         if (scenario == CROSSED || scenario == NONZERO_TERM)
             EV_INFO << "Passed RFC 9174 case " << scenario << "\n";
@@ -789,44 +1024,44 @@ sim-time-limit = ${case} >= 7 ? 24s : 5s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
 **.numApps = 1
-*.sensor.app[0].typename = "${sensorType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp ! case}"
-*.receiver.app[0].typename = "${receiverType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer ! case}"
+*.sensor.app[0].typename = "${sensorType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer ! case}"
+*.receiver.app[0].typename = "${receiverType=BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp,BundleTcpTestApp,FragmentReplayPeer,FragmentReplayPeer,BundleTcpTestApp ! case}"
 *.receiver.app[0].scenario = ${case}
 *.sensor.app[0].scenario = ${case}
 *.sensor.app[0].active = true
-*.receiver.tcp.advertisedWindow = ${case} == 32 ? 32 : 65535
-*.sensor.app[0].traceSender = ${case} <= 1 || ${case} == 5 || (${case} >= 7 && ${case} <= 10) || ${case} == 25 || ${case} == 32
-*.receiver.app[0].traceSender = ${case} >= 7 && ${case} <= 9
+*.receiver.tcp.advertisedWindow = ${case} == 32 || ${case} == 41 ? 32 : 65535
+*.sensor.app[0].traceSender = ${case} <= 1 || ${case} == 5 || (${case} >= 7 && ${case} <= 10) || ${case} == 14 || ${case} == 25 || ${case} == 32 || ${case} == 41 || ${case} == 44
+*.receiver.app[0].traceSender = ${case} == 1 || (${case} >= 7 && ${case} <= 10) || ${case} == 14 || ${case} == 44
 *.receiver.app[0].trace.scenario = ${case}
 *.sensor.app[0].trace.scenario = ${case}
 *.receiver.app[0].active = false
 *.sensor.app[0].sourceEid = "dtn://sensor/"
 *.receiver.app[0].sourceEid = "dtn://sink/"
 *.sensor.app[0].peerNode = "dtn://sink/"
-*.receiver.app[0].peerNode = ${case=0..32} == 3 ? "dtn://other/" : "dtn://sensor/"
+*.receiver.app[0].peerNode = ${case=0..47} == 3 ? "dtn://other/" : "dtn://sensor/"
 *.linkDelay = ${case} == 9 ? 1200ms : (${case} == 7 || ${case} == 8 ? 600ms : 1ms)
-*.sensor.app[0].secondProducer = ${case} >= 10 && ${case} != 25 && ${case} != 32
+*.sensor.app[0].secondProducer = ${case} >= 10 && ${case} != 25 && ${case} != 32 && ${case} != 42 && ${case} != 45 && ${case} != 46
 *.sensor.app[0].secondEndpoint.requestForwarding = ${case} >= 12 && ${case} <= 15
 *.sensor.app[0].agent.enableForwardingReports = ${case} >= 12 && ${case} <= 15
-*.sensor.app[0].secondEndpoint.aduLength = ${case} >= 14 ? 5 : 1
-*.sensor.app[0].agent.fragmentPayloadBytes = ${case} >= 14 && ${case} != 25 && ${case} != 32 ? 2B : 0B
-*.sensor.app[0].endpoint.role = ${case} >= 14 && ${case} != 25 && ${case} != 32 ? "idle" : "produce"
+*.sensor.app[0].secondEndpoint.aduLength = ${case} == 44 ? 25 : ${case} >= 14 && ${case} != 41 ? 5 : 1
+*.sensor.app[0].agent.fragmentPayloadBytes = ${case} == 44 ? 24B : ${case} >= 14 && ${case} != 25 && ${case} != 32 && ${case} != 41 && ${case} != 42 && ${case} != 45 && ${case} != 46 ? 2B : 0B
+*.sensor.app[0].endpoint.role = ${case} >= 14 && ${case} != 25 && ${case} != 32 && ${case} != 41 && ${case} != 42 && ${case} != 45 && ${case} != 46 ? "idle" : "produce"
 *.receiver.app[0].secondConsumer = ${case} >= 10
 *.receiver.app[0].delivery.expected = ${case} == 0 || ${case} == 1 || ${case} == 7 || ${case} == 8 || (${case} >= 10 && ${case} <= 13) ? 1 : 0
 *.sensor.app[0].secondEndpoint.expectExtents = ${case} == 14
-*.receiver.app[0].secondSink.expected = ${case} == 10 || ${case} == 12 || ${case} == 14 || ${case} == 17 || ${case} == 18 || ${case} == 19 || ${case} == 21 || ${case} == 23 || ${case} == 24
-*.receiver.app[0].secondSink.aduLength = ${case} >= 14 ? 5 : 1
-*.sensor.app[0].cla.maxOutboundTransfers = ${case} >= 14 ? 3 : (${case} >= 10 ? 2 : 1)
+*.receiver.app[0].secondSink.expected = ${case} == 10 || ${case} == 12 || ${case} == 14 || ${case} == 17 || ${case} == 18 || ${case} == 19 || ${case} == 21 || ${case} == 23 || ${case} == 24 || ${case} == 36 || ${case} == 38 || ${case} == 44 || ${case} == 47
+*.receiver.app[0].secondSink.aduLength = ${case} == 44 ? 25 : ${case} >= 14 ? 5 : 1
+*.sensor.app[0].cla.maxOutboundTransfers = ${case} >= 45 ? 1 : ${case} == 41 || ${case} == 44 ? 2 : ${case} == 42 ? 1 : ${case} >= 14 ? 3 : (${case} >= 10 ? 2 : 1)
 *.sensor.app[0].cla.allowBundleFragments = ${case} >= 14
 *.receiver.app[0].cla.allowBundleFragments = ${case} >= 14 && ${case} != 16
-*.receiver.app[0].agent.maxReassemblyBytes = ${case} == 15 ? 4B : (${case} >= 14 ? 5B : 0B)
+*.receiver.app[0].agent.maxReassemblyBytes = ${case} == 44 ? 25B : ${case} == 15 ? 4B : (${case} >= 14 ? 5B : 0B)
 *.sensor.app[0].cla.peerAddress = "receiver"
 *.sensor.app[0].cla.connectDelay = 2s
 *.sensor.app[0].cla.sessionTimeout = ${case} == 4 ? 1ms : (${case} >= 7 ? 20s : 3s)
 *.receiver.app[0].cla.sessionTimeout = ${case} >= 7 ? 20s : 10s
 *.sensor.app[0].cla.keepaliveInterval = ${case} >= 7 ? 3 : 0
 *.receiver.app[0].cla.keepaliveInterval = ${case} == 7 || ${case} == 9 ? 1 : 0
-*.receiver.app[0].cla.segmentMru = ${case} >= 17 ? 256B : (${case} == 0 ? 59B : 19B)
+*.receiver.app[0].cla.segmentMru = ${case} >= 17 && ${case} != 44 ? 256B : (${case} == 0 ? 59B : 19B)
 *.receiver.app[0].cla.transferMru = ${case} == 5 ? 58B : 65507B
 *.receiver.app[0].cla.readSize = 7B
 *.sensor.app[0].cla.readSize = 5B
@@ -834,9 +1069,9 @@ output-scalar-file = "case-${case}.sca"
 *.receiver.app[0].agent.maxTombstones = ${case} == 11 || ${case} == 13 ? 1 : 128
 *.sensor.app[0].endpoint.lifetimeMs = ${case} == 6 ? 100 : 40000
 
-%extraargs: -r 0..32
+%extraargs: -r 0..47
 %contains: stdout
-Run statistics: total 33, successful 33
+Run statistics: total 48, successful 48
 %contains-regex: case-0.sca
 scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
 %contains-regex: case-0.sca
@@ -969,3 +1204,9 @@ scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.cla receivedSegments 0(?=\s|
 scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla sentSegments 1(?=\s|$)
 %contains-regex: case-32.sca
 scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla rejected 1(?=\s|$)
+%contains-regex: case-43.sca
+scalar BundleTcpSessionFixture\.receiver\.app\[0\]\.agent delivered 0(?=\s|$)
+%contains-regex: case-45.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla acknowledged 1(?=\s|$)
+%contains-regex: case-46.sca
+scalar BundleTcpSessionFixture\.sensor\.app\[0\]\.cla sentSegments 0(?=\s|$)

@@ -71,6 +71,8 @@ class INET_API AisMac : public OperationalBase, public cListener
         simtime_t lastHeard;
         simtime_t last;
         simtime_t previous;
+        simtime_t arrival;
+        int reportedSlot = -1;
         bool base = false;
         int baseLongitude = 108600000;
         int baseLatitude = 54600000;
@@ -360,6 +362,7 @@ class INET_API AisMac : public OperationalBase, public cListener
     void indicate(int socketId, AisServiceOperation operation, AisServiceResult result, uint64_t requestId = 0);
     void observe(const Ptr<const AisMessage>& message, int channel, simtime_t arrival);
     void updateSynchronization(const Peer& peer, uint32_t mmsi, int timeout, int submessage, simtime_t arrival);
+    SynchronizationSource qualifySource(const Peer& peer) const;
     void clearSynchronizationSource();
     void updateTiming();
     void clearPositionMigration();

@@ -1,32 +1,81 @@
 %description:
 Deliver Class A voyage reports and verify startup and daily manufacturer identification.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..4
 
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
+#include <set>
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/common/ProtocolTag_m.h"
 
 %global:
 using namespace inet;
 using namespace inet::ais;
+using namespace inet::units::values;
 
 class Observer : public inet::aistest::ObservationProbe
 {
+    cMessage *reservation = nullptr;
+    int reservationCount = 0;
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        if (par("block").intValue()) {
+            reservation = new cMessage("Block first manufacturer access");
+            scheduleAt(SimTime(par("block").intValue() == 1 ? 650 : 87050) + aisBitTime(256), reservation);
+        }
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        AIS_CHECK(message == reservation);
+        auto management = makeShared<AisDataLinkManagement>();
+        management->setMmsi(1234500);
+        management->setChunkLength(b(72));
+        management->setReservationsArraySize(1);
+        AisReservation block;
+        block.offset = 1;
+        block.slotCount = 5;
+        block.timeoutMinutes = 1;
+        block.increment = 5;
+        management->setReservations(0, block);
+        auto packet = new Packet("Scripted FATDMA reservation", encodeAisFrame(management));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(reservationCount == 0 ? 161975000 : 162025000));
+        band->setBandwidth(Hz(25000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        sendDirect(packet, getParentModule()->getSubmodule("scriptedRadio")->gate("transmitIn"));
+        if (++reservationCount == 1)
+            scheduleAfter(aisBitTime(256), reservation);
+    }
+
     virtual void verify() const override
     {
         auto reports = select("shore", false, 5, 5);
-        reports.erase(std::remove_if(reports.begin(), reports.end(), [](const auto& event) {
-            return event.time >= SimTime(750);
+        const auto updateTime = SimTime(par("lateChange").boolValue() ? 718 : 380);
+        const auto horizon = updateTime + SimTime(370);
+        reports.erase(std::remove_if(reports.begin(), reports.end(), [&](const auto& event) {
+            return event.time >= horizon;
         }), reports.end());
-        if (reports.size() != 3 || reports.front().time < SimTime(360))
-            throw cRuntimeError("Expected three voyage reports starting at or after 360 s");
+        if (reports.size() != 3 || reports.front().time < SimTime(360)) {
+            std::ostringstream times;
+            for (const auto& event : reports)
+                times << " RX " << event.time;
+            for (const auto& event : select("ship", true, 5, 5))
+                if (event.time < horizon)
+                    times << " TX " << event.time;
+            throw cRuntimeError("Expected three voyage reports starting at or after 360 s, observed %s", times.str().c_str());
+        }
         AIS_CHECK(reports.front().report->getChunkLength() == b(424));
         AIS_CHECK(std::string(dynamicPtrCast<const AisStaticVoyageReport>(reports.front().report)->getVesselName()) == "TEST VESSEL");
-        if (reports[1].frameStart < SimTime(380) || reports[1].frameStart >= SimTime(400))
-            throw cRuntimeError("Expected the updated voyage report between 380 s and 400 s");
+        if (reports[1].frameStart < updateTime || reports[1].frameStart >= updateTime + SimTime(20))
+            throw cRuntimeError("Missing or mistimed updated voyage report");
         if (par("changeShipType").boolValue()) {
-            if (reports.front().frameStart >= SimTime(380))
+            if (reports.front().frameStart >= updateTime)
                 throw cRuntimeError("Voyage reports must straddle the ship type change");
             for (size_t i = 0; i < reports.size(); ++i) {
                 const auto report = dynamicPtrCast<const AisStaticVoyageReport>(reports[i].report);
@@ -46,17 +95,45 @@ class Observer : public inet::aistest::ObservationProbe
 
         const auto sent = select("ship", true, 24, 24);
         const auto received = select("shore", false, 24, 24);
-        AIS_CHECK(sent.size() == 2 && received.size() == sent.size());
+        if (sent.size() != 2 || received.size() != sent.size()) {
+            std::ostringstream times;
+            for (const auto& event : sent)
+                times << " TX " << event.time;
+            for (const auto& event : received)
+                times << " RX " << event.time;
+            throw cRuntimeError("Expected initial and daily manufacturer reports, observed %s", times.str().c_str());
+        }
         AIS_CHECK(sent.front().time >= SimTime(60) && sent.front().time <= SimTime(720));
         const auto interval = sent.back().time - sent.front().time;
         // The 24-hour timer schedules access, which may take a 150-slot window.
-        AIS_CHECK(interval >= SimTime(86400) && interval < SimTime(86405));
+        const int block = par("block").intValue();
+        AIS_CHECK(interval >= SimTime(86400) && interval < SimTime(block == 2 ? 86465 : 86405));
+        if (block) {
+            AIS_CHECK(reservationCount == 2);
+            const auto reservations = select("ship", false, 20, 20);
+            const auto& manufacturer = block == 1 ? sent.front() : sent.back();
+            std::set<int> blockedFrequencies;
+            for (const auto& event : reservations) {
+                const auto report = dynamicPtrCast<const AisDataLinkManagement>(event.report);
+                if (event.time < SimTime(block == 1 ? 650 : 87050) || report->getReservationsArraySize() != 1)
+                    continue;
+                const auto& allocation = report->getReservations(0);
+                if (allocation.slotCount == 5 && allocation.increment == 5 && allocation.timeoutMinutes == 1) {
+                    AIS_CHECK(event.report->getMmsi() == 1234500);
+                    blockedFrequencies.insert(event.frequency);
+                    AIS_CHECK(manufacturer.time >= event.frameStart + SimTime(60));
+                }
+            }
+            AIS_CHECK((blockedFrequencies == std::set<int>{161975000, 162025000}));
+        }
         for (size_t i = 0; i < sent.size(); ++i) {
             const auto partB = dynamicPtrCast<const AisStaticDataReportB>(received[i].report);
             AIS_CHECK(partB && partB->getMmsi() == 244001001 && partB->getManufacturerId() == 0x123456789ab);
             AIS_CHECK(received[i].frequency == sent[i].frequency && received[i].frameStart >= sent[i].time);
         }
     }
+  public:
+    ~Observer() override { cancelAndDelete(reservation); }
 };
 
 Define_Module(Observer);
@@ -71,11 +148,15 @@ import inet.common.scenario.ScenarioManager;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
+import ardora.physicallayer.wireless.ais.AisRadioPort;
+import inet.queueing.sink.PassivePacketSink;
 
 simple Observer
 {
     parameters:
         bool changeShipType;
+        bool lateChange;
+        int block;
 }
 
 network AisTestNet
@@ -91,13 +172,22 @@ network AisTestNet
         ship: AisVessel { mmsi = 244001001; profile = "classA"; }
         scenarioManager: ScenarioManager;
         observer: Observer;
+        scriptedRadio: AisRadioPort {
+            mobilityModule = "^.^.^.shore.mobility";
+            radioMediumModule = "^.^.radioMedium";
+        }
+        sink[2]: PassivePacketSink;
+    connections allowunconnected:
+        for i=0..1 {
+            scriptedRadio.receiveOut[i] --> sink[i].in;
+        }
 }
 
 %inifile: omnetpp.ini
 
 [General]
 network = AisTestNet
-sim-time-limit = 87130s
+sim-time-limit = ${variant} >= 3 ? 87200s : 87130s
 seed-set = 0
 cmdenv-express-mode = true
 cmdenv-log-finalization = true
@@ -111,9 +201,11 @@ cmdenv-log-finalization = true
 *.ship.mobility.initialY = 1200m
 *.ship.reporting.vesselName = "TEST VESSEL"
 *.ship.reporting.manufacturerId = 1250999896491
-*.observer.changeShipType = ${changeShipType=false,true}
-*.ship.reporting.shipType = ${changeShipType} ? 70 : 0
-*.scenarioManager.script = ${changeShipType} ? xml("<scenario><set-param t='380s' module='ship.reporting' par='shipType' value='80'/></scenario>") : xml("<scenario><set-param t='380s' module='ship.reporting' par='destination' value='PORT'/></scenario>")
+*.observer.changeShipType = ${variant=0..4} == 1
+*.observer.lateChange = ${variant} == 2
+*.observer.block = ${variant} >= 3 ? ${variant} - 2 : 0
+*.ship.reporting.shipType = ${variant} == 1 ? 70 : 0
+*.scenarioManager.script = ${variant} == 1 ? xml("<scenario><set-param t='380s' module='ship.reporting' par='shipType' value='80'/></scenario>") : (${variant} == 2 ? xml("<scenario><set-param t='718s' module='ship.reporting' par='destination' value='PORT'/></scenario>") : xml("<scenario><set-param t='380s' module='ship.reporting' par='destination' value='PORT'/></scenario>"))
 
 %contains: stdout
 AIS protocol observations passed

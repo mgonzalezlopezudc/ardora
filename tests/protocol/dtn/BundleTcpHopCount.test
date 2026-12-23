@@ -2,6 +2,7 @@
 Check Hop Count forwarding between two TCPCLv4 sessions over native INET TCP.
 The source injects a fixed CRC-32C bundle and the downstream TCP observer
 checks the incremented bundle bytes before the native destination delivers.
+Two Age controls delay the outgoing contact until after relay admission.
 
 %file: HopCountWirePeer.cc
 #include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
@@ -25,17 +26,40 @@ static std::vector<uint8_t> fromHex(std::string_view hex)
     return bytes;
 }
 
-static std::vector<uint8_t> bundleWire(bool forwarded)
+static std::vector<uint8_t> bundleWire(bool forwarded, bool age = false, uint64_t ageMs = 250)
 {
     // Independent CRC-32C vectors from BundleFormat. Limit 24, count 23 or 24.
     const char *hopBlock = forwarded ? "860a0210024582181818184415d7b343" : "860a021002448218181744ad58d739";
-    return fromHex(std::string("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542") +
-                   hopBlock + "860101000241aa446c831d64ff");
+    if (!age)
+        return fromHex(std::string("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d044c1dee542") +
+                       hopBlock + "860101000241aa446c831d64ff");
+    // Encode the expected Age field independently of the BPA and codec. Age
+    // is within 16 bits in this fixture. CRC-32C covers the zeroed CRC field.
+    std::vector<uint8_t> ageBlock{0x86, 7, 3, 0, 2};
+    if (ageMs <= 255)
+        ageBlock.insert(ageBlock.end(), {0x42, 0x18, uint8_t(ageMs)});
+    else
+        ageBlock.insert(ageBlock.end(), {0x43, 0x19, uint8_t(ageMs >> 8), uint8_t(ageMs)});
+    ageBlock.insert(ageBlock.end(), {0x44, 0, 0, 0, 0});
+    uint32_t remainder = 0xffffffff;
+    for (auto byte : ageBlock) {
+        remainder ^= byte;
+        for (int bit = 0; bit < 8; ++bit)
+            remainder = (remainder >> 1) ^ ((remainder & 1) ? 0x82f63b78 : 0);
+    }
+    remainder ^= 0xffffffff;
+    for (int i = 0; i < 4; ++i)
+        ageBlock[ageBlock.size() - 4 + i] = remainder >> (24 - 8 * i);
+    auto bytes = fromHex("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008200001907d044827c09e1");
+    bytes.insert(bytes.end(), ageBlock.begin(), ageBlock.end());
+    const auto suffix = fromHex(std::string(hopBlock) + "860101000241aa446c831d64ff");
+    bytes.insert(bytes.end(), suffix.begin(), suffix.end());
+    return bytes;
 }
 
-static std::vector<uint8_t> transferSegment(bool forwarded)
+static std::vector<uint8_t> transferSegment(bool forwarded, bool age = false, uint64_t ageMs = 250)
 {
-    const auto bundle = bundleWire(forwarded);
+    const auto bundle = bundleWire(forwarded, age, ageMs);
     auto segment = fromHex("01030000000000000000000000000000000000000000");
     segment.back() = bundle.size();
     segment.insert(segment.end(), bundle.begin(), bundle.end());
@@ -52,6 +76,11 @@ class HopCountWirePeer : public cSimpleModule, public TcpSocket::ICallback, publ
     std::vector<uint8_t> forwarded;
     size_t phase = 0;
     bool expectForwarding = false;
+    bool carriesAge = false;
+    simtime_t ingress;
+    simtime_t egress;
+    int ingressCount = 0;
+    int egressCount = 0;
 
     void sendBytes(const std::vector<uint8_t>& bytes)
     {
@@ -61,7 +90,11 @@ class HopCountWirePeer : public cSimpleModule, public TcpSocket::ICallback, publ
     void initialize() override
     {
         expectForwarding = par("expectForwarding").boolValue();
-        getParentModule()->getParentModule()->getSubmodule("relay")->getSubmodule("tcp")->subscribe(packetSentToLowerSignal, this);
+        carriesAge = par("carriesAge");
+        auto relay = getParentModule()->getParentModule()->getSubmodule("relay");
+        relay->getSubmodule("tcp")->subscribe(packetSentToLowerSignal, this);
+        if (carriesAge)
+            relay->getSubmodule("ipv4")->getSubmodule("ip")->subscribe(packetSentToUpperSignal, this);
         socket.setOutputGate(gate("socketOut"));
         socket.setCallback(this);
         socket.setAutoRead(true);
@@ -96,11 +129,11 @@ class HopCountWirePeer : public cSimpleModule, public TcpSocket::ICallback, publ
             if (phase == 0 && frame == fromHex("64746e210400"))
                 sendBytes(fromHex("07000000000000000001000000000000010000000d64746e3a2f2f73656e736f722f00000000"));
             else if (phase == 1 && frame.front() == 7)
-                sendBytes(transferSegment(false));
+                sendBytes(transferSegment(false, carriesAge));
             else if (phase == 2) {
                 auto expected = expectForwarding ? fromHex("020300000000000000000000000000000000") : fromHex("03040000000000000000");
                 if (expectForwarding)
-                    expected.back() = bundleWire(false).size();
+                    expected.back() = bundleWire(false, carriesAge).size();
                 if (frame != expected)
                     throw cRuntimeError("Unexpected Hop Count admission response from relay");
                 sendBytes(fromHex("050000"));
@@ -121,7 +154,7 @@ class HopCountWirePeer : public cSimpleModule, public TcpSocket::ICallback, publ
     void socketDeleted(TcpSocket *) override {}
 
     using cListener::receiveSignal;
-    void receiveSignal(cComponent *, simsignal_t, cObject *obj, cObject *) override
+    void receiveSignal(cComponent *, simsignal_t id, cObject *obj, cObject *) override
     {
         const auto packet = check_and_cast<Packet *>(obj);
         const auto header = packet->peekAtFront<tcp::TcpHeader>();
@@ -130,6 +163,19 @@ class HopCountWirePeer : public cSimpleModule, public TcpSocket::ICallback, publ
         if (header->getDestPort() == 4556 && length > b(0)) {
             const auto chunk = packet->peekDataAt<BytesChunk>(header->getChunkLength(), length);
             const auto& bytes = chunk->getBytes();
+            if (id == packetSentToUpperSignal) {
+                if (bytes == transferSegment(false, carriesAge)) {
+                    ingress = simTime();
+                    ++ingressCount;
+                }
+                return;
+            }
+            // These fixtures transmit each complete XFER_SEGMENT in one TCP
+            // packet. Observe when the first byte actually leaves the relay.
+            if (carriesAge && bytes.size() > 22 && bytes[0] == 1) {
+                egress = simTime();
+                ++egressCount;
+            }
             forwarded.insert(forwarded.end(), bytes.begin(), bytes.end());
         }
     }
@@ -155,8 +201,11 @@ class HopCountWirePeer : public cSimpleModule, public TcpSocket::ICallback, publ
             if (frame.front() == 7 && !sessionInit)
                 sessionInit = true;
             else if (frame.front() == 1 && sessionInit && !terminated) {
-                if (frame != transferSegment(true))
-                    throw cRuntimeError("Unexpected TCPCL transfer bytes for Hop Count 24");
+                const auto expectedAge = 250 + egress.inUnit(SIMTIME_MS) - ingress.inUnit(SIMTIME_MS);
+                if (carriesAge && (ingressCount != 1 || egressCount != 1 || egress - ingress < SimTime(500, SIMTIME_MS)))
+                    throw cRuntimeError("Did not observe delayed conveyance after Age admission");
+                if (frame != transferSegment(true, carriesAge, expectedAge))
+                    throw cRuntimeError("Unexpected TCPCL transfer bytes for Hop Count 24 or age %lld ms", (long long)expectedAge);
                 ++transfers;
             }
             else if (frame == fromHex("050000") && sessionInit && !terminated)
@@ -188,6 +237,7 @@ simple HopCountWirePeer like IApp
 {
     parameters:
         bool expectForwarding;
+        bool carriesAge;
     gates:
         input socketIn;
         output socketOut;
@@ -239,11 +289,12 @@ network BundleTcpHopCountFixture
 network = BundleTcpHopCountFixture
 sim-time-limit = 1900ms
 simtime-resolution = ns
-output-scalar-file = "case-${enabled}.sca"
+output-scalar-file = "case-${case}.sca"
 *.relay.numApps = 2
 **.numApps = 1
 *.sensor.app[0].typename = "HopCountWirePeer"
-*.sensor.app[0].expectForwarding = ${enabled=true,false}
+*.sensor.app[0].expectForwarding = ${enabled=true,false,true,true ! case}
+*.sensor.app[0].carriesAge = ${case=0..3} >= 2
 *.relay.app[0].typename = "HopCountPassiveApp"
 *.relay.app[0].sourceEid = "dtn://relay/"
 *.relay.app[0].peerNodeId = "dtn://sensor/"
@@ -254,7 +305,7 @@ output-scalar-file = "case-${enabled}.sca"
 *.relay.app[1].active = true
 *.relay.app[1].peerNodeId = "dtn://sink/"
 *.relay.app[1].peerAddress = "receiver"
-*.relay.app[1].connectDelay = 1s
+*.relay.app[1].connectDelay = ${case} == 3 ? 1500ms : 1s
 *.receiver.app[0].typename = "HopCountPassiveApp"
 *.receiver.app[0].sourceEid = "dtn://sink/"
 *.receiver.app[0].peerNodeId = "dtn://relay/"
@@ -262,22 +313,26 @@ output-scalar-file = "case-${enabled}.sca"
 **.readSize = 7B
 seed-set = 0
 
-%extraargs: -r 0..1
+%extraargs: -r 0..3
 %contains: stdout
-Run statistics: total 2, successful 2
-%contains: case-true.sca
+Run statistics: total 4, successful 4
+%contains: case-0.sca
 scalar BundleTcpHopCountFixture.relay.app[0].cla received 1
-%contains: case-true.sca
+%contains: case-0.sca
 scalar BundleTcpHopCountFixture.relay.app[1] acknowledged 1
-%contains: case-true.sca
+%contains: case-0.sca
 scalar BundleTcpHopCountFixture.receiver.app[0].cla received 1
-%contains: case-true.sca
+%contains: case-0.sca
 scalar BundleTcpHopCountFixture.receiver.app[0].agent delivered 1
-%contains: case-true.sca
+%contains: case-0.sca
 scalar BundleTcpHopCountFixture.receiver.app[0].endpoint deliveredCreationMs 1000
-%contains: case-false.sca
+%contains: case-1.sca
 scalar BundleTcpHopCountFixture.relay.app[0].cla rejected 1
-%contains: case-false.sca
+%contains: case-1.sca
 scalar BundleTcpHopCountFixture.relay.app[1] sentSegments 0
-%contains: case-false.sca
+%contains: case-1.sca
 scalar BundleTcpHopCountFixture.receiver.app[0].agent delivered 0
+%contains: case-2.sca
+scalar BundleTcpHopCountFixture.receiver.app[0].agent delivered 1
+%contains: case-3.sca
+scalar BundleTcpHopCountFixture.receiver.app[0].agent delivered 1

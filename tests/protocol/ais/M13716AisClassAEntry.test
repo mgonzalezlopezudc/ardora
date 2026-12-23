@@ -81,10 +81,16 @@ class Observer : public inet::aistest::EntryProbe
             }
             if (!continuous || chain.size() != count)
                 throw cRuntimeError("Missing first-frame reports or transition on %d Hz", frequency);
+            // The nominal start is hidden. Intersect the possible origins
+            // instead of treating the first selected slot as the nominal one.
+            auto earliest = chain.front().first - interval / 10;
+            auto latest = chain.front().first + interval / 10;
             for (size_t i = 0; i < chain.size(); ++i) {
                 const auto [slot, increment] = chain[i];
-                const auto nominal = chain.front().first + int64_t(i) * 2 * interval;
-                if (std::abs(slot - nominal) > interval / 10)
+                const auto origin = slot - int64_t(i) * 2 * interval;
+                earliest = std::max(earliest, origin - interval / 10);
+                latest = std::min(latest, origin + interval / 10);
+                if (earliest > latest)
                     throw cRuntimeError("First-frame report outside its selection interval on %d Hz", frequency);
                 const auto expected = i + 1 == chain.size() ? 0 : chain[i + 1].first - slot;
                 if (increment != expected)

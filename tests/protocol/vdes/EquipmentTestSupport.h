@@ -676,6 +676,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         else if (scenario == "aisAdmission") {
             ASM_CHECK(aisDenials == 1 && aisAdmissions > 0);
             ASM_CHECK(!hasBurst("first", deniedAt, deniedAt + SimTime::fromRaw(1)));
+            ASM_CHECK(hasBurst("first", deniedAt + SimTime::fromRaw(1), simTime()));
         }
         EV << "VDES equipment observations passed\n";
     }

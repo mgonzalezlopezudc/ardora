@@ -1,6 +1,8 @@
 %description:
 Exercise uplink on the production satellite VDES transmit and receive paths.
 
+%extraargs: -r 0..4
+
 %includes:
 #include "VdeSatBulletinTestSupport.h"
 
@@ -26,3 +28,6 @@ seed-set = 0
 
 %contains: stdout
 Satellite access passed
+
+%contains: stdout
+Run statistics: total 5, successful 5

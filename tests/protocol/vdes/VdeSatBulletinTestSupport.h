@@ -518,14 +518,27 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         else if (scenario == "uplink") {
             at(SimTime(64), [this] {
                 shipApp->submit(7, 1, true);
-                shipApp->submit(7, 1);
+                shipApp->submit(7, 1, false, 0xa5);
                 shipApp->submit(7, 2);
             });
             at(SimTime(118), [this] {
                 expectResults(*shipApp, {VDE_FRAME_TOO_LONG, variant >= 1 && variant <= 3 ? VDE_NO_ACK : VDE_SUCCESS, VDE_SUCCESS});
+                const auto& results = shipApp->results;
+                requireBulletin(std::get<0>(results[0]) == 3 && std::get<0>(results[1]) == 1 && std::get<0>(results[2]) == 2,
+                    "Unexpected short uplink request IDs");
                 requireBulletin(count(uplinks, 33) == 1 && count(uplinks, 23) == 1 && satApp->delivered.size() == 2 &&
-                    std::get<2>(satApp->delivered.front()) == std::vector<uint8_t>{0x5a}, "Short uplink bytes or RF differed");
-                requireBulletin(uplinks.back().start >= std::get<2>(shipApp->results[1]), "Second short uplink started during the wait");
+                    satApp->delivered[0] == std::make_tuple(shipId, 7u, std::vector<uint8_t>{0x5a}) &&
+                    satApp->delivered[1] == std::make_tuple(shipId, 7u, std::vector<uint8_t>{0xa5}),
+                    "Wrong short uplink endpoints, delivery order or bytes");
+                // Last 15-slot ASC opportunity, Link ID 32 airtime and arrival margin.
+                const auto deadline = slotStart(3135) - SimTime(2, SIMTIME_MS) + SimTime(1645) / 4200 + SimTime(3000000. / 299792458);
+                const auto timedOut = variant == 1 || variant == 2;
+                requireBulletin(shortReplyEnds.size() == (variant == 0 ? 1 : variant == 1 ? 2 : 3) &&
+                    std::get<2>(results[1]) == (timedOut ? deadline : shortReplyEnds.back()) &&
+                    (variant != 2 || shortReplyEnds.back() > deadline), "Short uplink finished outside its reply or timeout boundary");
+                requireBulletin(uplinks.front().type == 33 && uplinks.back().type == 23 &&
+                    uplinks.front().start < std::get<2>(results[1]) && uplinks.back().start >= std::get<2>(results[1]) &&
+                    uplinks.back().start < std::get<2>(results[2]), "Second short uplink started during the wait");
                 EV_INFO << "Satellite access passed\n";
             });
         }
@@ -1290,6 +1303,11 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         if (const auto downlink = decodeVdeSatFrame(downlinkMode, *packet)) {
             requireBulletin(band->getCenterFrequency() == Hz(downlinkMode == 28 ? 161837500 : 161912500) &&
                 band->getBandwidth() == Hz(downlinkMode == 28 ? 100000 : 50000), "Satellite downlink used the wrong signaling band");
+            if (scenario == "uplink" && downlink->getMessageType() == 34) {
+                const auto radio = getParentModule()->getSubmodule("vessel")->getSubmodule("satRadio");
+                const auto receiver = check_and_cast<const IRadio *>(radio->getSubmodule("receiver"));
+                shortReplyEnds.push_back(medium->getArrival(receiver, tx)->getEndTime());
+            }
             if (downlinkMode == 28) {
                 requireBulletin(tx->getEndTime() - tx->getStartTime() == SimTime(2392, SIMTIME_MS), "Mode 28 RF duration differed");
                 sharedData.push_back(tx->getStartTime());

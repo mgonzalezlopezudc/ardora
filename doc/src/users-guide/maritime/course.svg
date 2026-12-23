@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="336" viewBox="0 0 720 336" font-family="Lato, sans-serif" font-size="17" fill="#103550">
+  <title>Thirty seconds of motion across a tidal stream</title>
+  <desc>A ferry points north. The current carries it to the east. The observed track is the vector sum.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#176091"/></marker>
+    <marker id="drift" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#a24416"/></marker>
+    <marker id="track" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#00685e"/></marker>
+    <g id="ship">
+      <path d="M0 -22Q11 -10 10 5L9 18H-9L-10 5Q-11 -10 0 -22Z" fill="#fff" stroke="#103550" stroke-width="2"/>
+      <rect x="-6" y="-6" width="12" height="16" rx="3" fill="#176091"/>
+      <path d="M-5 -2H5" stroke="white" stroke-width="2"/>
+    </g>
+    <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse" x="30" y="12"><path d="M0 54V0H54" fill="none" stroke="#bad9e4" stroke-width="1.5"/></pattern>
+  </defs>
+  <rect width="720" height="336" rx="14" fill="#f3f8fb"/>
+  <rect x="14" y="14" width="374" height="308" rx="9" fill="#e1f2f6"/>
+  <rect x="14" y="14" width="374" height="308" rx="9" fill="url(#grid)"/>
+  <path d="M138 282V66" stroke="#176091" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M138 66H283" stroke="#a24416" stroke-width="4" marker-end="url(#drift)"/>
+  <path d="M138 282L286.5 84" stroke="#00685e" stroke-width="4" marker-end="url(#track)"/>
+  <path d="M138 206A76 76 0 0 1 183.6 221.2" stroke="#103550" stroke-width="1.7" fill="none"/>
+  <text x="169" y="200" text-anchor="middle">037°</text>
+  <text x="210" y="51" fill="#a24416" text-anchor="middle">90 m east</text>
+  <text x="125" y="154" fill="#176091" text-anchor="end">120 m</text>
+  <text x="125" y="174" fill="#176091" text-anchor="end">north</text>
+  <text x="243" y="187" fill="#00685e" font-weight="bold" transform="rotate(-53.13 243 187)">150 m</text>
+  <use href="#ship" x="138" y="282"/><use href="#ship" x="300" y="66"/>
+  <text x="113" y="289" text-anchor="end">0 s</text><text x="320" y="72">30 s</text>
+  <text x="417" y="56" font-size="21" font-weight="bold">One ferry, two views</text>
+  <g fill="#176091"><text x="417" y="106" font-weight="bold">Through the water</text><text x="417" y="131">4 m/s due north</text></g>
+  <g fill="#a24416"><text x="417" y="181" font-weight="bold">Tidal current</text><text x="417" y="206">3 m/s due east</text></g>
+  <g fill="#00685e"><text x="417" y="256" font-weight="bold">From the quay</text><text x="417" y="281">5 m/s on a course of 037°</text></g>
+</svg>

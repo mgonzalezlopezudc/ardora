@@ -10,13 +10,10 @@ through air. Seawater conducts electricity. At the very high frequencies
 (VHF) used by marine radio, currents induced in the water dissipate
 energy so rapidly that the instrument needs another way out.
 
-.. figure:: /showcases/maritime/sea.svg
-   :width: 100%
-   :alt: A ship reports directly to a coast station. A seabed sensor reaches a buoy through a relay. The buoy has cable, terrestrial radio and satellite routes to shore.
-
-   Trace the dashed paths. The ship can reach the coast station in one
-   hop. The sensor needs a receiver in the water. At the buoy the
-   reading changes carriers and may have to wait.
+Imagine recovering that temperature reading. A **mooring** holds the
+instrument in place with a line and an anchor. You could run a cable
+up the line to a buoy. But what if the crew also needs readings from
+a vehicle that swims freely past the mooring?
 
 Three ways to cross the water
 -----------------------------
@@ -149,3 +146,7 @@ As you read, keep four entries for each sample. When was it taken?
 When did the buoy receive it? When could it leave the buoy? When did
 shore accept it? A blank entry tells you which part of the journey to
 investigate next.
+
+To try that exercise, :doc:`install ARDORA </install>` and follow the
+:doc:`first reading </tutorials/maritime/doc/index>`. To keep working
+on paper, compare sound and radio at the :doc:`receiver <reception>`.

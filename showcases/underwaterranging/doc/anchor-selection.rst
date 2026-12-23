@@ -1,15 +1,22 @@
 Which anchor should answer next?
 ================================
 
-Does selecting the most informative anchor outperform a fixed rotation? At 63
-requests it improved root mean square position error (RMSE), especially with uneven geometry. At 16
-requests the ranking reversed.
+Suppose you have time to request just one more range. The
+:ref:`two-anchor example <ug:underwater:guidance>` suggests calling
+the beacon that can best reveal the vehicle's error. Now repeat
+that decision along a survey. Does it beat taking turns?
+
+At 63 requests, choosing by predicted information gain reduced root
+mean square position error (RMSE). At 16 requests the ranking
+reversed. Compare each pair below before choosing a policy.
 
 .. figure:: survey-scenario.svg
    :width: 100%
    :alt: The vehicle ranges to three shallow anchors and a deeper fourth anchor.
 
-   The vehicle ranges to three shallow anchors and a deeper fourth anchor. Schematic, not to scale.
+   Trace a line from the vehicle to each anchor. Which line has
+   the strongest vertical component? The drawing is schematic.
+   The uneven layout changes the spacing between anchors.
 
 How it works
 ------------
@@ -27,7 +34,10 @@ What changed
    :width: 100%
    :alt: Mean position RMSE (m), Rotation · fast 0.475, Information · fast 0.435, Rotation · sparse 0.727, Information · sparse 0.780, Rotation · uneven 0.848, Information · uneven 0.685.
 
-   Three runs per configuration, using seeds 0, 1 and 2. Values are means of the per-run results.
+   Read each pair from rotation to information gain. For the uneven
+   layout, mean error falls by 0.163 m. With sparse requests it rises
+   by 0.053 m. Each bar averages the RMSE of three runs with seeds
+   0, 1 and 2.
 
 Compare RoundRobin and Information within each pair. A large predicted benefit can
 keep drawing requests to an unreachable anchor. In the single-anchor outage,

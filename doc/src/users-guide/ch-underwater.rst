@@ -28,6 +28,18 @@ you want it to solve. First establish where the vehicle really is.
 Then ask which measurements can reach it over the shared channel,
 how long they remain useful and which decisions depend on them.
 
+You can follow the same vehicle through three decisions.
+
+#. :ref:`Where is it safe to travel? <ug:underwater:depth>` Check the
+   local seabed and the sign of the depth coordinate.
+#. :ref:`When can it transmit? <ug:underwater:access>` Compare the
+   time to hear a neighbour with the time to send a packet.
+#. :ref:`What can it learn from a reply? <ug:underwater:ranging>`
+   Turn travel time into distance, then use several distances to
+   locate the vehicle and :ref:`steer it <ug:underwater:guidance>`.
+
+.. _ug:underwater:depth:
+
 Keep every depth in the same coordinate frame
 ---------------------------------------------
 
@@ -76,6 +88,8 @@ propulsion separately from radio electronics. Both runs spend 15 s cruising at
 sampling dwell at 1 W. Total propulsion energy therefore comes
 out to **63 J** (``Timeout``) and **62 J** (``EarlyCompletion``)—the exact 1 J
 difference isolates the cost of one extra second of station-keeping.
+
+.. _ug:underwater:access:
 
 Why underwater MAC protocols differ from terrestrial Wi-Fi
 ----------------------------------------------------------
@@ -292,6 +306,8 @@ Radius and range parameters ending in ``Mm`` take millimetres.
    ``DbrDense`` in ``showcases/underwaterrouting`` opened in Qtenv, showing the
    multi-hop seabed-to-surface relay geometry.
 
+.. _ug:underwater:ranging:
+
 Obtain a live 3D position from sequential acoustic ranging
 ----------------------------------------------------------
 
@@ -301,6 +317,14 @@ reply is 240 ms. The anchor waited 40 ms before replying. With matching
 clocks, that leaves 200 ms for the sound to travel both ways. At
 1,500 m/s, the estimated range is **150 m**. Including the wait would
 give 180 m.
+
+Why send a reply? Measuring one-way delay would require comparing
+a departure time on one clock with an arrival time on another. An
+unknown offset of 10 ms could look like 15 m of extra water. In a
+round trip the vehicle measures an interval on its own clock and
+the anchor measures its wait on its own clock. Each clock's fixed
+offset cancels in the subtraction. A clock that runs fast will still
+overstate the duration of its interval.
 
 For each anchor, correct for clock rates and subtract the turnaround
 time before calculating :math:`r_i = c\,\Delta t_i / 2`. Here
@@ -319,6 +343,7 @@ anchor outside that plane distinguishes the two positions. If the
 vehicle moves between replies, the ranges may describe different
 positions. Test the geometry first, then introduce motion.
 
+The resulting position estimate is called a **fix**.
 Even four anchors can give a poor fix. Picture all four nearly
 overhead. Moving sideways changes their ranges very little, so a small
 range error can hide a large horizontal error. A small **residual**
@@ -559,11 +584,42 @@ should be now. **Sensor fusion** combines that prediction with new
 measurements. The difference between the predicted and measured
 range provides a correction along the line to the beacon.
 
-Picture an estimate that is precise north to south but uncertain
-east to west. A beacon due north adds little information about the
-uncertain direction. One due east can constrain it directly. This
-is why the most useful beacon need not be the nearest. The choice
-also depends on whether a reply can arrive in time.
+Suppose you know your northing and depth quite well, but you could
+be 10 m east of where you think you are. You have time for one more
+range. Two anchors lie at your depth, both 100 m from your predicted
+position. One lies due north and the other due east. Which would
+tell you more about that possible error?
+
+.. figure:: maritime/anchor-geometry.svg
+   :width: 650px
+   :alt: Two possible positions 10 m apart are 100 and 100.5 m from the north anchor, but 100 and 90 m from the east anchor.
+
+   Look down from above. Slide the vehicle east from the open
+   circle to the filled one. The line to the northern anchor
+   swings through an angle. The line to the eastern anchor
+   shortens by the full displacement.
+
+* **North.** The new distance is :math:`\sqrt{100^2+10^2}` m, about
+  100.5 m. A range error of a metre could easily hide the change.
+  Moving 10 m west would give exactly the same distance.
+* **East.** The new distance is 90 m. A 10 m change is easy to
+  distinguish at the same precision. Moving west would increase
+  the distance instead.
+
+The two ranges illustrate sensitivity in one direction. They would
+leave a full 3D position ambiguous. In the :doc:`anchor selection
+experiment </showcases/underwaterranging/doc/anchor-selection>` the
+vehicle has four anchors. Predicting which one can reduce uncertainty
+most helps only if its reply arrives in time.
+
+Between replies, **dead reckoning** advances the last fix by the
+estimated motion. A persistent eastward velocity error of 0.1 m/s
+adds 6 m of eastward error each minute without correction. Pressure
+can help with depth. For nearly uniform density :math:`\rho`, water
+pressure above surface pressure grows approximately as
+:math:`\rho g d` with depth :math:`d` and gravitational acceleration
+:math:`g`. A good pressure reading still leaves the horizontal drift
+unobserved.
 
 Choose the estimator by the decision it serves. For a relay that needs
 a valid depth or position to forward a packet, use

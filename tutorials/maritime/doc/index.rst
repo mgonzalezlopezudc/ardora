@@ -1,5 +1,5 @@
-Maritime Seabed-to-Shore Tutorial
-=================================
+Follow a reading from seabed to shore
+=====================================
 
 .. image:: ../../../images/brand/ARDORA-emblem.svg
    :align: right
@@ -51,15 +51,6 @@ Use the :doc:`physics explorer <explorer>` to try a calculation in your
 browser or the :doc:`learning map <learning-map>` to choose a model and
 look up terms. For more practice, try the :doc:`three one-hour labs <labs>`
 or apply the same comparisons to an :doc:`autonomous survey <autonomous-survey>`.
-
-.. toctree::
-   :maxdepth: 1
-   :hidden:
-
-   explorer
-   labs
-   autonomous-survey
-   learning-map
 
 Reading the results
 -------------------
@@ -568,8 +559,13 @@ navigation and cooperative fleet experiments. The runner guide
 ``tests/maritime/README.md`` gives the commands and the study-specific source
 and checker paths.
 
-Next Steps
-----------
+Where the first packet spends its time
+---------------------------------------
+
+Step 1 gave the sensor the address it needed to send its frame. Imagine
+that it had to ask the buoy for that address first. How many times
+would sound have to cross the water before the reading arrived?
+Look for the request, reply and data in the next experiment.
 
 Continue with :doc:`/doc/src/users-guide/ch-maritime` to trace a ship's
 report and a seabed measurement. If you want more practice first, try
@@ -577,7 +573,7 @@ one of these exercises.
 
 - Apply the same control-versus-variant workflow to moving AUVs and fleets in
   the :doc:`autonomous survey tutorial <autonomous-survey>`.
-- Browse the :doc:`Maritime Learning Map, Model Decision Matrix & Glossary <learning-map>`
+- Browse the :doc:`learning paths, model choices and glossary <learning-map>`
   to choose the right MAC, routing, channel, and backhaul models for your own
   scenario.
 - Experiment with live link-budget and DBR formulas in the

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="730" height="278" viewBox="0 0 730 278" font-family="Lato, sans-serif" font-size="16" fill="#103550">
+  <title>Two local plans and one overlap at shore</title>
+  <desc>A reserved slot is missing from ship B's map. B also chooses it and the bursts overlap at shore.</desc>
+  <rect width="730" height="278" rx="14" fill="#f3f8fb"/>
+  <rect x="427" y="12" width="96" height="249" rx="10" fill="#fbe6cb"/>
+  <text x="22" y="39" font-weight="bold">AIS 1 · Slot number</text>
+  <g text-anchor="middle" font-weight="bold">
+    <text x="275" y="39">102</text><text x="375" y="39">103</text>
+    <text x="475" y="39">104</text><text x="575" y="39">105</text><text x="675" y="39">106</text>
+  </g>
+  <g stroke="#c1d9e8" fill="white">
+    <rect x="228" y="54" width="493" height="43" rx="6"/>
+    <rect x="228" y="118" width="493" height="43" rx="6"/>
+    <rect x="228" y="195" width="493" height="56" rx="6"/>
+    <path d="M325 54V97M425 54V97M525 54V97M625 54V97M325 118V161M425 118V161M525 118V161M625 118V161M325 195V251M425 195V251M525 195V251M625 195V251"/>
+  </g>
+  <text x="22" y="81">A announces its plan</text>
+  <text x="22" y="134">B misses the message</text><text x="22" y="155">and picks a slot</text>
+  <text x="22" y="217">Shore hears both</text><text x="22" y="238">on one frequency</text>
+  <g fill="#20578a"><rect x="430" y="58" width="90" height="35" rx="4"/><rect x="430" y="198" width="90" height="24" rx="3"/></g>
+  <g fill="#00685e"><rect x="430" y="122" width="90" height="35" rx="4"/><rect x="430" y="224" width="90" height="24" rx="3"/></g>
+  <g text-anchor="middle" font-weight="bold" fill="white">
+    <text x="475" y="81">A</text><text x="475" y="145">B</text><text x="475" y="216">A</text><text x="475" y="242">B</text>
+  </g>
+</svg>

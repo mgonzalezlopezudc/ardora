@@ -154,11 +154,12 @@ Finally I tested the report in Firefox. Its embedded trace opens just after the 
 
 ## 9. Reproduce the results
 
-Use the branch checkout with the matching INET libraries, OMNeT++ and Python environment. Run from the repository root. Each output directory must be new.
+The results above describe the December 2026 development build. To repeat the studies in standalone ARDORA, build INET and ARDORA with INET’s VisualizationOsg feature enabled. The full sequence uses release and debug builds. Start in the ARDORA root with INET alongside it and use fresh output directories.
 
 ```sh
 source "$HOME/omnetpp/setenv" -q
-source ./setenv -q
+source ../inet/setenv -q
+source ./setenv
 out=$(mktemp -d)
 python3 tests/maritime/maritime.py tutorial integration extensions benchmark scale \
   --sizes 4 8 --pairs 3 --output "$out/release"
@@ -169,7 +170,7 @@ python3 report/figures.py "$out/release/observatory" --suite "$out/release" --co
 python3 report/render.py "$out/release/observatory/Observatory.json"
 ```
 
-The figures use Matplotlib. The HTML renderer uses Python-Markdown. To run just the observatory, use `python3 observatory.py --run "$out/reference"` in the capstone directory. Open [the replay](../replay.html) in a browser and select `Observatory.json` from that directory. Scrub to 110.5 s to see the first receipt. Select sensor 42, sequence 0 and follow it to 115.001 s. The replay reconstructs local movement from the scenario parameters. The time series for observations, battery levels and active satellite are recorded simulation results.
+The figures use Matplotlib. The HTML renderer uses Python-Markdown. Regeneration replaces the report figures and HTML in the checkout. To run just the observatory, use `python3 observatory.py --run "$out/reference"` in the capstone directory. Open [the replay](../replay.html) from your local checkout in a browser and select `Observatory.json` from that directory. Scrub to 110.5 s to see the first receipt. Select sensor 42, sequence 0 and follow it to 115.001 s. The replay reconstructs local movement from the scenario parameters. The time series for observations, battery levels and active satellite are recorded simulation results.
 
 The reference runs use Cmdenv, seed set 0, run 0, 240 simulated seconds and nanosecond time resolution. All thirteen observatory JSON summaries matched across release and debug, including the recorder events, battery samples and active satellite changes. The 3D control checks those same trajectories with visualization enabled in Cmdenv. It does not test the appearance of an interactive Qtenv scene.
 

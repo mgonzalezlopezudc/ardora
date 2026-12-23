@@ -1,23 +1,26 @@
 Researcher’s guide
 ==================
 
-How much does listening before transmission actually improve underwater
-delivery? In a four-sensor experiment, carrier sensing raised mean delivery by
-**30 percentage points**—yet two of the five paired runs showed zero
-improvement at all. Reporting only the mean would make a noisy result look
-decisive.
+Would you spend battery power listening before each transmission?
+In a four-sensor experiment, carrier sensing improved delivery by
+**30 percentage points** on average. Three pairs of runs gained
+50 points each. Two gained nothing. Which result should you expect
+when you deploy another sensor?
 
-This guide shows how to design, qualify, and report simulation studies in
-ARDORA so another researcher can judge both the effect size and its limits.
+Start with the :doc:`time it takes to hear a neighbour
+<../users-guide/ch-underwater>`. Then work through the study below.
+Keep two questions separate. How much does the answer vary when
+you repeat the simulation? How well does the simulated channel
+represent the water where the sensors will operate?
 
 .. figure:: study-lifecycle.svg
    :width: 100%
    :align: center
    :alt: Three-stage workflow diagram: 1. Compare Protocols on matched paired workloads, 2. Qualify the Model against six reference checks, 3. Report and Package reproducible artifacts.
 
-   The three stages of a defensible ARDORA simulation study—moving from
-   matched paired protocol comparisons through receiver/PHY qualification to a
-   reproducible evidence package.
+   Follow one claim across the figure. A gain in delivery depends
+   on who transmits when, which overlapping packets the receiver
+   can decode and whether another researcher can replay those events.
 
 .. list-table:: Three stages of a defensible study
    :header-rows: 1

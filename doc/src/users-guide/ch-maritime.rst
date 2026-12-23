@@ -35,30 +35,37 @@ network one link at a time, use the
 Two routes through the chapters
 --------------------------------
 
-Start both routes with :doc:`reception`. Then follow the ship. The Automatic
-Identification System (AIS) explains how ships share time on a radio
-channel. The VHF Data Exchange System (VDES) adds a second constraint.
-Even with a free channel, the ship's transmitter may already be busy.
+First, follow the three acoustic transmissions needed to get the first
+reading to the buoy. Then read :doc:`reception` to decide what a listener
+can recover from an arriving signal.
 
-For the temperature reading, begin with sound and light. Then let a
-vehicle relay the packet and :doc:`calculate how long it should wait
-<relay-timing>`. Try a common underwater signalling format (JANUS)
-and explore what happens when the buoy must store the reading.
-The last chapter brings the two routes together when a gateway chooses
-how to reach shore.
+* **Above the surface**, :doc:`chart` explains what a ship's reported
+  velocity means. Follow a position broadcast in :doc:`ch-ais` and
+  an upload competing for the same transmitter in :doc:`ch-vdes`.
+* **Below the surface**, start with :doc:`water-column`. Use the
+  physics to :doc:`choose a link <ch-acoustic>`, :doc:`share it
+  <ch-underwater>` and :doc:`time a relay <relay-timing>`. Then see
+  how unfamiliar devices can exchange a :doc:`JANUS alert <ch-janus>`.
+* **At the buoy**, learn to :doc:`store data between contacts <ch-bundles>`
+  and :doc:`choose a path to shore <ch-observations>`. Finish by
+  :doc:`measuring how long the display stays fresh <freshness>`.
 
 .. toctree::
    :maxdepth: 1
+   :hidden:
 
    reception
+   chart
    ch-ais
    ch-vdes
+   water-column
    ch-acoustic
    ch-underwater
    relay-timing
    ch-janus
    ch-bundles
    ch-observations
+   freshness
 
 Run a first experiment
 ----------------------
@@ -67,14 +74,11 @@ If you replace the buoy's Ethernet cable with a radio, how much later
 will the reading reach shore? Both runs use the same acoustic link from
 the seabed. Only the link from the buoy to shore changes.
 
-.. figure:: maritime/first-experiment-scenario.svg
-   :width: 100%
-   :align: center
-   :alt: Three-node comparison scenario showing sensor.app[0] sending at 1.000 s over 150 m of water to buoy.app[0] at 3.384 s, then reaching shore.app[0] via Ethernet (+0.019 ms) or radio (+0.893 ms).
-
-   Scenario for the first controlled experiment in ``examples/maritimegateway``.
-   Keeping the 150 m underwater leg identical isolates the buoy-to-shore link
-   difference (+0.874 ms for surface radio over Ethernet).
+This is a new network. The :doc:`tutorial </tutorials/maritime/doc/index>`
+started with a 25 m link at 10,000 bit/s. Here the buoy is 150 m above
+the sensor, the rate is 1,000 bit/s and the sensor must learn the
+buoy's link-layer address over the water. Keep these conditions fixed
+when comparing the two surface links.
 
 Follow :doc:`/install` to build both libraries and load the OMNeT++, INET
 and ARDORA environments. Start in the ARDORA root. For a debug build,
@@ -86,15 +90,45 @@ replace ``--release`` with ``--debug``.
    ardora --release -u Cmdenv -c AcousticToWired -r 0
    ardora --release -u Cmdenv -c AcousticToRadio -r 0
 
-Before comparing the runs, predict which events should occur at the
-same time. Both sensors send at **1 s**. Sound takes 100 ms to travel
-150 m at 1,500 m/s, but the buoy needs the complete frame before it
-can forward the reading.
+Why does one reading take three crossings?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To follow the packet, add ``--cmdenv-express-mode=false`` to each command
-and look for events at ``sensor.app[0]``, ``buoy.app[0]`` and ``shore.app[0]``.
-The event log gives simulation times. Subtract the creation time to get
-the delivery delay.
+Add ``--cmdenv-express-mode=false`` to either command. Look for
+``Transmission started:`` at the acoustic radios. The first transmission
+is called ``arpREQ``. Where is the temperature reading?
+
+The sensor knows the buoy's IP address. To send a frame it also needs
+the address of the buoy's network interface. The **Address Resolution
+Protocol (ARP)** lets the sensor broadcast a question and the buoy
+reply with that address. The reading waits at the sensor until the
+reply comes back. Step 1 used ``GlobalArp``, which looks up the answer
+inside the simulator without sending these frames.
+
+.. figure:: maritime/first-experiment-scenario.svg
+   :width: 100%
+   :alt: Request from 1 to 1.704 seconds, reply until 2.408 seconds and observation until 3.384 seconds. Each crossing includes 100 ms of propagation.
+
+   Read the bars in time order. Each dark segment ends when the
+   transmitter falls silent. The striped tail ends when the last bit
+   reaches the other end. The first two crossings carry no temperature
+   data.
+
+Each 63-byte ARP frame takes 100 ms of preamble plus 504 ms for its
+bits. Add 100 ms for the last bit to travel 150 m. The request and
+reply together take **2 × 704 = 1,408 ms**.
+
+The reading contains 11 bytes of text, 23 bytes identifying and dating
+the observation, and 63 bytes of network and modem overhead. Sending
+97 bytes takes 776 ms. Add the preamble and travel time again for
+**976 ms**. The first two frames took longer together than the reading
+itself. A later reading could reuse a cached address.
+
+What did the surface link change?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Look for ``observation`` at ``sensor.app[0]``, ``buoy.app[0]`` and
+``shore.app[0]``. Both sensors create the reading at **1 s**. Subtract
+that time from the log timestamp to get the delivery delay.
 
 * **At the buoy**, both runs receive and forward the reading at 3.384 s.
   The underwater leg took 3.384 − 1 = **2.384 s**.
@@ -103,7 +137,8 @@ the delivery delay.
 * **At shore over radio**, it arrives at 3.384893 s.
   The end-to-end delay is **2.384893 s**.
 
-Switching to radio added about **0.874 ms**. In each 15 s run the buoy
+Switching to radio added about **0.874 ms**. This difference
+includes address resolution on the surface link too. In each 15 s run the buoy
 accepted and submitted one record, and shore counted one unique reading
 with 11 bytes of payload. With only one reading, neither run tells you
 how long a second reading would wait behind the first.
@@ -119,101 +154,6 @@ If the reading is missing, find the last event you can confirm.
 
 To trace an observation by its persistent identity across multiple hops and
 protocol translations, see :doc:`ch-observations`.
-
-Find a starting configuration
------------------------------
-
-For a moving vehicle, first decide whose position matters. To control a
-survey from uncertain onboard measurements, start with
-:ref:`navigation and waypoint arrival <ug:underwater:guidance>`. To study
-what vehicles can agree on after exchanging packets, start with
-:ref:`cooperative missions <ug:underwater:cooperation>`. The
-:doc:`maritime learning map </tutorials/maritime/doc/learning-map>`
-compares the underlying channel and networking models.
-
-Choose a row and open its directory from the ARDORA root. Replace
-``NAME`` in ``ardora --release -u Qtenv -c NAME -r 0`` with the configuration
-in that row. Switch to ``Cmdenv`` for batch runs. Check the iteration
-variables before combining runs. Run 1 may change a parameter as well
-as the random seed.
-
-ARDORA builds the former INET maritime features together. The middle
-column helps you recognize their old names. See :doc:`/COMPATIBILITY`
-for optional dependencies.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 31 38 31
-
-   * - Research question
-     - Former project feature
-     - Directory and configuration
-   * - Which coastal stations can hear a ship?
-     - ``AisExamples``
-     - ``examples/ais``, ``MixedFleet``
-   * - Can a ship combine terrestrial and satellite VDE?
-     - ``VdesExamples``
-     - ``examples/vdes``, ``IntegratedVdes``
-   * - Which :doc:`VDES radios </showcases/maritime-osg-vdes/doc/index>` heard the frame?
-     - ``MaritimeOsgVdesShowcase``
-     - ``showcases/maritime-osg-vdes``, ``General``
-   * - How much acoustic power reaches the hydrophone?
-     - ``AcousticAnalyticalExamples``
-     - ``showcases/acoustic``, ``AmbientNoise``
-   * - How does an underwater :doc:`dive look in 3D </showcases/maritime-osg-underwater/doc/index>`?
-     - ``MaritimeOsgShowcase``
-     - ``showcases/maritime-osg-underwater``, ``Dive``
-   * - When can two seabed sensors safely transmit?
-     - ``AcousticNetworkingShowcases``
-     - ``showcases/acousticnetwork``, ``Csma``
-   * - What future window does a JANUS receiver reserve?
-     - ``JanusExamples``
-     - ``examples/janus``, ``SingleRepeat``
-   * - Does an underwater relay have a valid live depth?
-     - ``RuntimeRoutingShowcase``
-     - ``showcases/underwaterranging``, ``DbrLive``
-   * - Will a future DTN contact open before expiry?
-     - ``DtnCollectionShowcase``
-     - ``showcases/dtncollection``, ``CollectionScheduledLate``
-   * - Which surface bearer delivers the freshest reading?
-     - ``AdaptiveObservationShowcase``
-     - ``showcases/maritimegatewayvde/adaptive``, ``ShoreSat``
-
-Read the network display
-------------------------
-
-The display observes the simulation. A line between two nodes might
-show a radio signal or a completed application transfer, depending on
-the selected overlay. Check the receiver log before counting deliveries.
-
-.. tip::
-
-   In Qtenv, open :menuselection:`View --> ARDORA palette` after the network
-   loads. The selection takes effect immediately and Qtenv remembers it for
-   later runs. Try ``examples/maritimegatewayvde`` to see the shore, sky,
-   waterline and underwater gradient together.
-
-   **Ría Atlantic** (the default) and **Nautical Chart** use 80% depth
-   contrast. **Mar de Ardora** and **Twilight Horizon** use 100%. All four
-   preserve the underwater hue as the water darkens with depth. Overhead
-   and horizon views share one sea surface color. The shading illustrates
-   depth and has no effect on propagation.
-
-   The menu applies to the top-level 2D diagrams in the examples, showcases
-   and tutorials. Image charts, the dedicated maritime canvas renderer and
-   3D scenes keep their own artwork.
-
-   Module names and queue counts automatically switch between dark and
-   white text as their labels move across the background. Qtenv uses the
-   color under the center of each label, so a buoy near the surface and a
-   sensor in deep water can have different text colors. Changing the palette
-   also updates the scene captions.
-
-   Next to it, :menuselection:`View --> ARDORA icon style` switches physical
-   node icons live between **Detailed 3D** (``ardora/detailed/``, the default),
-   **Vector 3D** (``ardora/vector/``), and **Flat** (``ardora/flat/``) and
-   remembers the choice across runs. Internal module blocks
-   (``ardora/block/``) stay in the dark-tile block style.
 
 How long did delivery take, and how old is the reading?
 -------------------------------------------------------
@@ -269,7 +209,89 @@ A duplicate leaves the clock running. So does a missed report.
 In :doc:`reception`, watch what happens when two paths bring the same
 wave to the antenna, or two ships send different reports at once.
 
-For worked simulation studies and plots, browse the :doc:`maritime showcases
-</showcases/maritime/index>`. If you plan to extend ARDORA with a new
-maritime radio, MAC protocol, or gateway adapter in C++, start with the
-:doc:`maritime developer guide </doc/src/developers-guide/ch-maritime>`.
+Find a starting configuration
+-----------------------------
+
+For a moving vehicle, first decide whose position matters. To control a
+survey from uncertain onboard measurements, start with
+:ref:`navigation and waypoint arrival <ug:underwater:guidance>`. To study
+what vehicles can agree on after exchanging packets, start with
+:ref:`cooperative missions <ug:underwater:cooperation>`. The
+:doc:`maritime learning map </tutorials/maritime/doc/learning-map>`
+compares the underlying channel and networking models.
+
+Choose a row and open its directory from the ARDORA root. Replace
+``NAME`` in ``ardora --release -u Qtenv -c NAME -r 0`` with the configuration
+in that row. Switch to ``Cmdenv`` for batch runs. Check the iteration
+variables before combining runs. Run 1 may change a parameter as well
+as the random seed.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Question
+     - Directory and configuration
+   * - Which coastal stations can hear a ship?
+     - ``examples/ais``, ``MixedFleet``
+   * - Can a ship combine terrestrial and satellite VDE?
+     - ``examples/vdes``, ``IntegratedVdes``
+   * - Which :doc:`VDES radios </showcases/maritime-osg-vdes/doc/index>` heard the frame?
+     - ``showcases/maritime-osg-vdes``, ``General``
+   * - How much noise does a hydrophone pick up?
+     - ``showcases/acoustic``, ``AmbientNoise``
+   * - How does a :doc:`dive look in 3D </showcases/maritime-osg-underwater/doc/index>`?
+     - ``showcases/maritime-osg-underwater``, ``Dive``
+   * - When can two seabed sensors transmit without interfering?
+     - ``showcases/acousticnetwork``, ``Csma``
+   * - What future window does a JANUS receiver reserve?
+     - ``examples/janus``, ``SingleRepeat``
+   * - Does a relay have a valid depth estimate?
+     - ``showcases/underwaterranging``, ``DbrLive``
+   * - Will a future contact open before expiry?
+     - ``showcases/dtncollection``, ``CollectionScheduledLate``
+   * - Which link delivers the freshest reading?
+     - ``showcases/maritimegatewayvde/adaptive``, ``ShoreSat``
+
+For optional dependencies and former INET feature names, see
+:doc:`/COMPATIBILITY` and the :doc:`migration guide <../migration-guide/index>`.
+
+Read the network display
+------------------------
+
+The display observes the simulation. A line between two nodes might
+show a radio signal or a completed application transfer, depending on
+the selected overlay. Check the receiver log before counting deliveries.
+
+.. tip::
+
+   In Qtenv, open :menuselection:`View --> ARDORA palette` after the network
+   loads. The selection takes effect immediately and Qtenv remembers it for
+   later runs. Try ``examples/maritimegatewayvde`` to see the shore, sky,
+   waterline and underwater gradient together.
+
+   **Ría Atlantic** (the default) and **Nautical Chart** use 80% depth
+   contrast. **Mar de Ardora** and **Twilight Horizon** use 100%. All four
+   preserve the underwater hue as the water darkens with depth. Overhead
+   and horizon views share one sea surface color. The shading illustrates
+   depth and has no effect on propagation.
+
+   The menu applies to the top-level 2D diagrams in the examples, showcases
+   and tutorials. Image charts, the dedicated maritime canvas renderer and
+   3D scenes keep their own artwork.
+
+   Module names and queue counts automatically switch between dark and
+   white text as their labels move across the background. Qtenv uses the
+   color under the center of each label, so a buoy near the surface and a
+   sensor in deep water can have different text colors. Changing the palette
+   also updates the scene captions.
+
+   Next to it, :menuselection:`View --> ARDORA icon style` switches physical
+   node icons live between **Detailed 3D** (``ardora/detailed/``, the default),
+   **Vector 3D** (``ardora/vector/``), and **Flat** (``ardora/flat/``) and
+   remembers the choice across runs. Internal module blocks
+   (``ardora/block/``) stay in the dark-tile block style.
+
+Return to the first experiment. Imagine the buoy detects the start of
+a frame but never passes the reading to its application. Before blaming
+the gateway, ask :doc:`what reached the receiver <reception>`.

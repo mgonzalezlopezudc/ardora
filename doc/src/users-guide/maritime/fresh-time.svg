@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="299" viewBox="0 0 760 299" font-family="Lato, sans-serif" font-size="16" fill="#103550">
+  <title>Seconds with a reading at most ten seconds old</title>
+  <desc>During a 36 second watch, shore has fresh data for 13 seconds with cable and 3.99 seconds with terrestrial radio.</desc>
+  <defs>
+    <pattern id="old" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="10" height="10" fill="#fbe8d6"/><path d="M0 0V10" stroke="#cf8349" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="760" height="299" fill="#f3f8fb" rx="14"/>
+  <rect x="114" y="19" width="23" height="17" fill="#c6d3e2"/><text x="146" y="33">No reading</text>
+  <rect x="300" y="19" width="23" height="17" fill="#00685e"/><text x="332" y="33">Fresh</text>
+  <rect x="472" y="19" width="23" height="17" fill="url(#old)"/><text x="504" y="33">Older than 10 s</text>
+  <g stroke="#c3d6e0"><path d="M111 62V234M213 62V234M315 62V234M417 62V234M519 62V234M621 62V234M723 62V234"/></g>
+  <text x="19" y="110" font-weight="bold">Cable</text>
+  <text x="19" y="206" font-weight="bold">VDE-TER</text>
+  <rect x="111" y="83" width="136" height="41" fill="#c6d3e2"/>
+  <rect x="247" y="83" width="221" height="41" fill="#00685e"/>
+  <rect x="468" y="83" width="255" height="41" fill="url(#old)"/>
+  <text x="357" y="110" text-anchor="middle" fill="white">13 s</text>
+  <rect x="111" y="179" width="218.04" height="41" fill="#c6d3e2"/>
+  <rect x="329.04" y="179" width="393.96" height="41" fill="url(#old)"/>
+  <rect x="378" y="179" width="5" height="41" fill="#00685e"/>
+  <rect x="405.20" y="179" width="62.80" height="41" fill="#00685e"/>
+  <path d="M380.5 177V155H339M436.6 177V155H482" fill="none" stroke="#00685e" stroke-width="1.7"/>
+  <g fill="#00685e" font-weight="bold"><text x="332" y="160" text-anchor="end">0.294 s</text><text x="489" y="160">3.694 s</text></g>
+  <g text-anchor="middle">
+    <text x="247" y="74">8 s</text><text x="468" y="74">21 s</text>
+    <text x="111" y="252">0</text><text x="213" y="252">6</text><text x="315" y="252">12</text>
+    <text x="417" y="252">18</text><text x="519" y="252">24</text><text x="621" y="252">30</text>
+    <text x="723" y="252">36</text><text x="417" y="282">Time since start of watch (s)</text>
+  </g>
+</svg>

@@ -17,10 +17,11 @@ and terrestrial VDE operate concurrently across the same coastal fleet.
 .. figure:: vdes-overview.svg
    :width: 100%
    :align: center
+   :alt: Two satellites pass over a vessel beyond coastal coverage. A coastal ship can use terrestrial VDE to reach shore.
 
-   Integrated VDES services: vessel-to-vessel AIS/ASM broadcast, coastal
-   VDE-TER, multi-satellite LEO VDE-SAT pass handovers, and coastal DTN feeder
-   links.
+   Follow the offshore ship through a change of satellite. The ship
+   needs a fresh schedule from the next satellite. A ground relay may
+   still have to store the data before it can reach shore.
 
 Where to start
 --------------

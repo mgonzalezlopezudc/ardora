@@ -53,16 +53,17 @@ the ALOHA fraction from the CSMA fraction. The gain for this pair is
    :width: 100%
    :alt: CSMA gains 50 percentage points for seeds 0, 3 and 4 and zero for seeds 1 and 2. The mean is 30 points and the interval extends from minus 4 to 64 points.
 
-   Each marker on the left represents one pair of simulations. The
-   interval on the right summarizes five independent seed differences.
+   Read the five differences on the left first. Their average is
+   (3 × 50 + 2 × 0) / 5 = 30 percentage points. The interval on
+   the right concerns the mean gain. It does not predict where the
+   next individual marker will fall.
 
 Interpret the interval
 ----------------------
 
-Across the five seeds, CSMA delivered all 40 packets in every run, whereas
-ALOHA delivered 20, 40, 40, 20, and 20. Subtracting ALOHA from CSMA for each
-matched seed gives paired gains of **50, 0, 0, 50, and 50 percentage points**,
-for a mean gain of **30 percentage points**.
+For these seeds, CSMA delivered all 40 packets in every run.
+ALOHA delivered 20, 40, 40, 20 and 20. The paired gains are
+**50, 0, 0, 50 and 50 percentage points**.
 
 You can recover the interval from those five numbers. Their sample
 standard deviation is 27.39 points. Divide by :math:`\sqrt{5}` to get

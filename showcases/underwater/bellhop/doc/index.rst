@@ -1,13 +1,11 @@
 From an Ocean Profile to a Simulated Channel
 ============================================
 
-Two hydrophones are suspended at the same depth in calm water. An acoustic pulse
-leaving one can reach the other along a straight direct path or bounce off the
-sea surface along a slightly longer reflected path. How do we preserve the
-arrival timing and power predicted by a ray-tracing solver like BELLHOP while
-still running fast network simulations with many packets? This showcase walks
-through one link by hand, generates its channel dataset offline, and replays it
-inside INET.
+The transmitter and hydrophone from :doc:`/doc/src/users-guide/water-column`
+are still 150 m apart. This time a ray-tracing program, BELLHOP,
+calculates which paths connect them. Can a packet simulator preserve
+the arrival time and received power without tracing every ray again
+for every packet?
 
 .. figure:: bellhop.svg
    :width: 100%
@@ -37,10 +35,14 @@ constant sound speed c = 1,500 m/s.
    :language: text
    :lines: 9-18
 
+An **eigenray** is a ray that connects this source to this receiver.
+A ray leaving the source at another angle might miss the receiver
+altogether. Here two arrivals matter.
+
 The direct eigenray travels :math:`d_1 = 150\text{ m}` in
 :math:`\tau_1 = 150 / 1{,}500 = 0.1\text{ s}`. By the method of images, the
 surface-reflected eigenray has the same length as a straight line from a mirror
-source 10 m above the water, giving a vertical offset of 2z = 20 m:
+source 10 m above the water, giving a vertical separation of :math:`2|z| = 20` m.
 
 .. math::
 
@@ -50,7 +52,7 @@ source 10 m above the water, giving a vertical offset of 2z = 20 m:
 The two arrivals are therefore separated by
 :math:`\Delta\tau = \tau_2 - \tau_1 \approx 885\,\mu\text{s}`.
 
-INET's replay format summarizes the multipath impulse response using three
+ARDORA's replay format summarizes the multipath impulse response using three
 quantities: effective power gain, first-arrival propagation delay, and root-mean-square
 (RMS) delay spread,
 
@@ -61,8 +63,13 @@ quantities: effective power gain, first-arrival propagation delay, and root-mean
 where :math:`\bar{\tau}` is the power-weighted mean arrival time. For two
 equal-power arrivals separated by :math:`\Delta\tau`, each lies
 :math:`\Delta\tau / 2` from the mean, so :math:`\sigma_\tau = \Delta\tau / 2`.
-That immediately explains why a delay spread near 442 µs coexists with an 885 µs
-gap between the direct and surface-reflected rays.
+This gives a spread near 442 µs for the 885 µs gap. In the
+:ref:`echo calculator <maritime-explorer-echo>` the echo starts
+at half amplitude, hence one quarter of the direct power. Its
+normalized weight is 1/5. The mean is then one fifth of the gap
+after the first arrival and the RMS spread is two fifths of the
+gap, about 354 µs. Equal delays can give different spreads when
+the powers differ.
 
 Running the Experiment Without the Solver
 -----------------------------------------

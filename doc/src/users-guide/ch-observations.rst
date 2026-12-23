@@ -388,12 +388,8 @@ generated on the seabed at ``4.430 s``, arrives at the surface gateway around
 only from gateway arrival would hide the first ``1.255 s`` of underwater
 transit—always measure against creation time.
 
-Try one last prediction in the
-:doc:`capstone </showcases/maritimecapstone/doc/index>`. A sensor switches
-three transmissions from sound to light. A passing vehicle keeps
-sending exactly the same four reports. Will the vehicle's battery
-notice the change? Follow the power trace while it is listening.
-
-For other comparisons, revisit the
-:doc:`gateway showcases </showcases/maritime/gateways>` to measure
-delivery ratio, deadline compliance and information freshness.
+How long did the operator have a usable reading? In
+:doc:`freshness`, take the log of one source, mark the seconds
+each reading can serve the operator and compare a cable with
+a coastal radio service. Then try the same reasoning on the
+:doc:`gateway showcases </showcases/maritime/gateways>`.

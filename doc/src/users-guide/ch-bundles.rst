@@ -3,23 +3,15 @@
 Delay-tolerant bundle delivery
 ==============================
 
-A mooring creates a reading at 1 s. A survey vessel collects it at 5 s
-and reaches coastal radio coverage at 25 s. By then the vessel has
-left the mooring behind. Can it still deliver the reading?
+An instrument on a mooring takes a reading at 1 s. A survey vessel
+collects it at 5 s and reaches coastal radio coverage at 25 s. By then
+the vessel has left the mooring behind. Can it still deliver the reading?
 
 The vessel stores the reading and carries it to the next **contact**,
 a time interval when it can send data to another node. The vessel waits
 20 s, but the reading is already **24 s old** when that contact opens.
-A 15 s lifetime would be too short.
-
-**Delay-Tolerant Networking (DTN)** and the **Bundle Protocol Version 7 (BPv7,
-RFC 9171)** use **store-carry-forward** delivery. Each bundle carries a
-destination endpoint ID (EID), a creation timestamp and a lifetime.
-:ned:`BundleProtocolAgent` retains admitted data in ``BundleStore`` while waiting
-for a suitable contact. A bundle can expire before that contact opens.
-:ned:`BundleUdpCla` schedules a UDP submission. Local submission alone cannot
-confirm that the next agent received the bundle or that the destination
-accepted its contents.
+If the operator needs a reading less than 15 s old, the vessel is too
+late before it sends a single bit.
 
 Can a route exist when the network is disconnected?
 ---------------------------------------------------
@@ -35,22 +27,69 @@ for this reading unless there is another visit.
    :width: 100%
    :alt: A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact.
 
-   Store-carry-forward delivery across two disjoint contact windows. Crucially,
-   a bundle's lifetime clock starts ticking at the *source* upon creation—a new
-   UDP or TCP transfer at the relay never resets its expiry deadline.
+   Cover the link to shore and follow the first arrow. At 15 s,
+   which node must still have a copy? Now uncover the second link.
+   A bundle created at 1 s with a 15 s lifetime has already expired.
 
-How much data could cross during a visit? A five-second window at
-8,000 bit/s carries at most 5,000 bytes in that direction. One second
-spent establishing the link leaves 4,000 bytes before headers and
-retries. These are illustrative upper bounds. The contact schedule
-tells you when an agent may submit data. To check how much got through,
-inspect transfers at the other end.
+This is **store-carry-forward** delivery. In delay-tolerant networking
+(DTN), each hop can end with a long stay in storage. The **Bundle
+Protocol version 7** (BPv7, RFC 9171) groups application data and
+delivery information into a *bundle*. Its destination endpoint ID
+(EID) names the intended recipient. Its creation time and lifetime
+limit how long it may travel.
+
+Keep two clocks in mind. In the diagram, sampling and bundle creation
+happen together. If the instrument instead held the reading until 5 s
+before creating the bundle, the bundle would be 20 s old at 25 s.
+The reading would still be 24 s old. Forwarding an existing bundle
+does not restart either clock. See :doc:`freshness` for what the
+operator can actually use.
+
+How often does the ship come by?
+--------------------------------
+
+Two ships each offer two brief pickups per hour. One visits at
+00 and 30 minutes past every hour. The other visits at 00 and 10.
+If the sensor samples at a random instant, which schedule gives
+the shorter average wait?
+
+For the evenly spaced visits, the wait ranges from zero to 30 minutes
+and averages **15 minutes**. In the second schedule a sample is five
+times as likely to fall in the 50-minute gap as in the 10-minute gap.
+Within each gap it waits half the gap on average. Weight by the time
+spent in each gap.
+
+.. math::
+
+   \frac{10}{60}\times 5 + \frac{50}{60}\times 25
+   \approx 21.7\ \text{minutes}.
+
+The longer gap hurts twice. More samples land in it, and each of
+those samples tends to wait longer. The calculation assumes a uniform
+sampling time, visits of negligible duration and room for every
+waiting sample. A sensor scheduled to sample just before pickup
+would see a different wait.
+
+Can the vessel empty the queue?
+-------------------------------
+
+A five-second window at 8,000 bit/s carries at most 5,000 bytes
+in that direction. One second spent establishing the link leaves
+4,000 bytes before headers and retries. These are illustrative
+upper bounds. The contact schedule tells you when an agent may submit
+data. To check how much got through, inspect transfers at the other end.
 
 The layer that carries a bundle over one hop is called a **convergence
 layer**. Its adapter translates the bundle agent's request into, for
 example, a UDP datagram or a transfer over a TCP connection. The next
 hop can use a different adapter. This is why the destination EID stays
 with the bundle while the IP addresses can change.
+
+:ned:`BundleProtocolAgent` keeps admitted bundles in ``BundleStore``
+until it can forward them or they expire. For a UDP hop,
+:ned:`BundleUdpCla` schedules a submission. Check three separate
+events in the next experiment. Did the source submit the bundle?
+Did the relay store it? Did the application at shore accept it?
 
 Create a store-and-forward path
 -------------------------------

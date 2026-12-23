@@ -19,6 +19,14 @@ def image(match):
     return f'src="data:image/svg+xml;base64,{encoded}"'
 
 
+def source_link(match):
+    # The downloadable HTML no longer sits beside the checkout's source files.
+    path = (HERE / match[1]).resolve(strict=True)
+    relative = path.relative_to(HERE.parents[2]).as_posix()
+    kind = "tree" if path.is_dir() else "blob"
+    return f'href="https://github.com/mgonzalezlopezudc/ardora/{kind}/main/{relative}"'
+
+
 def replay(trace):
     data = json.loads(trace.read_text(encoding="utf-8"))
     if data["config"] != "Observatory" or data["counts"] != [6, 6, 6, 0]:
@@ -43,6 +51,7 @@ def render(trace):
                                   extension_configs={"toc": {"toc_depth": 2}})
     article = converter.convert((HERE / "README.md").read_text(encoding="utf-8"))
     article = re.sub(r'src="([\w-]+\.svg)"', image, article)
+    article = re.sub(r'href="(\.\./[^"]+)"', source_link, article)
     article = article.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
     sections = converter.toc_tokens[0]["children"]
     links = "".join(f'<a href="#{s["id"]}">{html.escape(s["name"])}</a>' for s in sections)
@@ -60,7 +69,7 @@ def render(trace):
 {replay(trace)}
 <nav aria-label="Report contents">{links}</nav>
 <h2 {body}
-<footer><a href="#start">Back to the observatory</a> · Source links are relative to the INET checkout.</footer>
+<footer><a href="#start">Back to the observatory</a> · Source links open the current ARDORA repository. The replay uses the recorded run.</footer>
 </main></body></html>
 """
     (HERE / "index.html").write_text(output, encoding="utf-8")

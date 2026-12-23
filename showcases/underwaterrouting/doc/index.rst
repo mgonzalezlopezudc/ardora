@@ -70,17 +70,16 @@ axis satisfies
 
    p_\perp = \bigl\|(\hat{\mathbf{p}} - \mathbf{p}_{\text{src}}) \times \hat{\mathbf{v}}\bigr\| \le W.
 
-(Variants such as Hop-by-Hop VBF, or HH-VBF, re-anchor this pipe at each
-intermediate forwarder rather than keeping a single end-to-end axis from source
-to sink.) In this vertical geometry, :math:`p_\perp` is simply the horizontal
-offset from the source-to-sink line. A 25 m pipe admits a relay sitting right on
-its boundary, but nudging the position estimate just outside the cylinder
-eliminates the only available path even though the underlying physical acoustic
-link has not changed at all.
+In this vertical layout you can put the equation aside and read the
+horizontal distance on the chart. Both relays are 20 m from the
+axis, so both fit inside the 25 m pipe. Move the *estimate* of one
+relay outwards by 6 m. Its radio can still hear the source, but at
+26 m the relay rules itself out. You can try this with just one
+relay below.
 
-Finally, inspect the void topology last: no timer tuning or duplicate-suppression
-rule can bridge a physical gap when no forwarder lies within communication
-range.
+Hop-by-hop VBF (HH-VBF) draws a new axis from each forwarder to the
+destination. A relay that was outside the original pipe can now be
+close to the new axis.
 
 Following a broadcast through the network
 -----------------------------------------
@@ -131,11 +130,9 @@ Three controls for one forwarding decision
    applications disabled. Check that the source still submits three
    frames. Changing a timer cannot restore a missing path.
 
-Note that the VBF configuration specifies its pipe radius in millimeters
-(25,000 mm = 25 m). Passing the pipe-membership check only qualifies a relay to
-contend; its suitability score and holding timer still determine whether it
-ultimately transmits, so do not infer pipe membership merely from which node
-transmits first.
+The configuration gives the pipe radius in millimetres. Use 25,000
+for 25 m. A relay inside the pipe can still cancel its transmission
+if it hears a better copy in time.
 
 Evaluate protocol efficiency using both frame counts and total airtime. Because
 Flooding, DBR, and VBF carry different control metadata in their headers, equal
@@ -154,17 +151,29 @@ packet emitted by the seabed source:
    :width: 92%
    :alt: Live Qtenv capture of DbrDense showing event #17 at 1.000 s broadcasting underwater observation from source to relayA, relayB, and sink on 255.255.255.255:5555.
 
-   Live Qtenv view of ``DbrDense``. Event ``#17`` at ``1.000 s`` broadcasts
-   ``underwater observation`` over UDP (``10.0.0.1:5555 -> 255.255.255.255:5555``)
-   so both mid-water relays receive the packet simultaneously.
+   Event ``#17`` at 1.000 s is a single UDP broadcast from
+   ``10.0.0.1:5555`` to ``255.255.255.255:5555``. The arrows show the
+   destinations of the signal. Each receiver finishes listening at
+   a different time.
 
-Opening ``underwater observation`` in Qtenv's packet inspector shows the
-overlay header carried inside the UDP payload: the persistent ``originId``
-(``42``), incrementing ``sequenceNumber``, remaining hop budget, creation
-timestamp, and protocol-specific routing metadata—the previous forwarder's
-depth for DBR, or the source/target/forwarder coordinates and pipe radius for
-VBF and HH-VBF. Comparing which relay subsequently originates a new broadcast
-entry in the packet log immediately reveals whether DBR suppression worked.
+Open ``underwater observation`` in the packet inspector. Inside the
+UDP payload, find ``originId`` (42) and ``sequenceNumber``. Follow
+that pair through the packet log. The sender changes at each hop.
+The pair still identifies the original reading.
+
+B finishes receiving at 1.098534 s, about **19.45 ms before A**.
+A's timer is 200 ms shorter, so A still sends first at 1.451320 s.
+B finishes decoding that copy at 1.534654 s and cancels its own
+transmission, scheduled for 1.631867 s. Check ``cancelled`` at B
+as well as the packet count at the sink. A lost copy would also
+leave the sink with a single receipt.
+
+Use :doc:`the relay timing calculation </doc/src/users-guide/relay-timing>`
+to predict how short you can make the wait before both relays transmit.
+For DBR look for the previous forwarder's depth in the packet. For
+VBF and HH-VBF inspect the source, target and forwarder positions
+and the pipe radius. All three also carry a creation time and a
+remaining hop budget.
 
 Running the Showcase
 --------------------

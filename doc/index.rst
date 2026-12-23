@@ -14,44 +14,54 @@ no path to shore.
 .. image:: showcases/maritime/sea.svg
    :alt: A vessel shares radio and satellite links while a seabed sensor sends observations through a relay and a gateway buoy.
 
-Reading this book
------------------
+Two questions run through this book
+------------------------------------
 
-1. **Start at the waterline.** :doc:`doc/src/users-guide/at-sea` introduces the physics,
-   the vessels and the first delay calculation. You can read it without
-   installing anything.
-2. **Check your prediction.** :doc:`Install ARDORA <install>` and follow the
-   :doc:`tutorial <tutorials/maritime/doc/index>`. Find out why a buoy that
-   receives three readings might forward only two.
-3. **Follow the packet.** The :doc:`user guide <doc/src/users-guide/ch-maritime>`
-   compares reception above and below the surface, then explores ships, sound,
-   light and moving relays, then brings the readings back to land.
-4. **Test an explanation.** Choose a :doc:`showcase <showcases/maritime/index>`
-   and use the :doc:`researcher’s guide <doc/src/researchers-guide/index>`
-   to decide how much confidence to place in the result.
-5. **Change a model.** The :doc:`developer guide <doc/src/developers-guide/ch-maritime>`
-   traces events into the code. The :doc:`contributor’s guide <doc/src/contributors-guide/index>`
-   shows how to test the change.
+**Where is the ship now?** A coast station has a position report that
+is half a minute old. To interpret it, you need to know how a ship
+moves with the tide, how ships share a channel and what the receiver
+can infer when a report goes missing.
 
-Keep these pages handy
------------------------
+**How fresh is the reading ashore?** A sensor below that ship has a
+different problem. It must get the reading through the water, find
+a relay and sometimes wait for a connection. At the end of the book
+you will compare two services that deliver every reading and decide
+which one keeps the display up to date for longer.
 
-* Use the :doc:`interactive explorer <tutorials/maritime/doc/explorer>`
-  to vary one physical quantity before running a simulation.
-* Look up a term or choose a model in the
-  :doc:`glossary and model tables <tutorials/maritime/doc/learning-map>`.
-* Test your understanding in the :doc:`three labs <tutorials/maritime/doc/labs>`
-  or bring the links together in the
-  :doc:`two-source capstone <showcases/maritimecapstone/doc/index>`.
+Start with :doc:`doc/src/users-guide/at-sea`. We assume you know the
+basics of digital communication. You can work through the diagrams
+and calculations without installing a simulator.
+
+* **For a first run**, :doc:`install ARDORA <install>` and work through
+  the :doc:`tutorial <tutorials/maritime/doc/index>`. Find the missing
+  reading in Step 2 before moving on to energy and storage.
+* **For the full story**, follow the :doc:`user guide <doc/src/users-guide/ch-maritime>`
+  in order. To study just one environment, start with
+  :doc:`doc/src/users-guide/chart` or :doc:`doc/src/users-guide/water-column`.
+  The :doc:`glossary <tutorials/maritime/doc/learning-map>` covers both.
+* **For an experiment of your own**, try a prediction in the
+  :doc:`explorer <tutorials/maritime/doc/explorer>`, find a
+  :doc:`showcase <showcases/maritime/index>` and use the
+  :doc:`researcher’s guide <doc/src/researchers-guide/index>` to judge
+  what the result can establish.
 
 .. toctree::
-   :caption: Learn and experiment
+   :caption: Read the book
    :maxdepth: 1
 
    doc/src/users-guide/at-sea
    install
    Tutorial <tutorials/maritime/doc/index>
    User guide <doc/src/users-guide/ch-maritime>
+
+.. toctree::
+   :caption: Practise and investigate
+   :maxdepth: 1
+
+   Physics explorer <tutorials/maritime/doc/explorer>
+   Three labs <tutorials/maritime/doc/labs>
+   Autonomous survey <tutorials/maritime/doc/autonomous-survey>
+   Learning map and glossary <tutorials/maritime/doc/learning-map>
    Showcases <showcases/maritime/index>
    Researcher’s guide <doc/src/researchers-guide/index>
 

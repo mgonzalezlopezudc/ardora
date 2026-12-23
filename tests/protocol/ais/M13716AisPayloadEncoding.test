@@ -59,6 +59,20 @@ static void setVectorRegion(const Ptr<T>& message)
 }
 
 %activity:
+// Table 61. Literal six-bit text with 6, 4, 2 and 0 trailing fill bits.
+for (const auto& [text, wire] : std::vector<std::pair<std::string, const char *>>{
+        {"SOS", "381d6f34544cf4c0"},
+        {"AB", "381d6f34540420"},
+        {"T", "381d6f345450"},
+        {"TEST", "381d6f34545054d4"},
+        {"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "381d6f345404104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104104"}}) {
+    auto message = makeShared<AisSafetyBroadcast>();
+    message->setText(text.c_str());
+    message->setChunkLength(B(unhex(wire).size()));
+    const auto decoded = checkTypedVector(message, wire);
+    AIS_CHECK(decoded->getMessageId() == 14 && decoded->getText() == text);
+}
+
 const struct { int id; int bits; const char *hex; } vectors[] = {
     {1, 168, "041d6f3454000007fb6c2034121400000000000000"},
     {2, 168, "081d6f345400000000000000000000000000000000"},

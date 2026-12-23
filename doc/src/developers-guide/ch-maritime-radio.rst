@@ -98,6 +98,13 @@ function identifier (1).
    const auto id = socket.broadcast(0, 1, bytes);
    EV_INFO << "Submitted Message 8 request " << id << "\n";
 
+For a Message 14 safety broadcast, call ``socket.broadcastSafety("TEST")``.
+The service accepts one to 161 AIS six-bit characters (ASCII space through
+underscore). Trailing ``@`` characters represent padding. Encoded length
+includes bit stuffing, so two texts of equal length can require different
+numbers of slots. A mobile request exceeding three slots returns
+``AIS_FRAME_TOO_LONG`` through the completion callback.
+
 ``AisSocket::send(Packet *)`` rejects generic packets. Implement the typed
 callbacks declared in ``linklayer/ais/AisSocket.h``. Their lifetimes matter.
 
@@ -106,6 +113,8 @@ callbacks declared in ``linklayer/ais/AisSocket.h``. Their lifetimes matter.
 * ``broadcastReceived(message, frequency)`` receives a borrowed reference.
   Copy fields needed after the callback. The socket owns the incoming
   message during ``processMessage()`` and deletes it on return.
+* ``safetyBroadcastReceived(message, frequency)`` receives a borrowed
+  Message 14. Copy ``message.getText()`` before returning if you need it later.
 * ``close()`` initiates an orderly close from the bound state. A completion
   can still arrive while closing. ``destroy()`` clears the local binding
   immediately. The example cancels its send timer and destroys the

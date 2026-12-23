@@ -1312,7 +1312,7 @@ void AisMac::handleApplicationRequest(AisServiceRequest *request)
             applicationSocket.reset();
             indicate(socketId, operation, AIS_SUCCESS);
         }
-        else if (operation == AIS_BROADCAST)
+        else if (operation == AIS_BROADCAST || operation == AIS_BROADCAST_SAFETY)
             submitBroadcast(*request);
         else if (operation == AIS_ADDRESSED_BINARY || operation == AIS_ADDRESSED_SAFETY)
             submitAddressed(*request);
@@ -1653,35 +1653,50 @@ void AisMac::submitBroadcast(const AisServiceRequest& request)
     const auto id = request.getRequestId();
     auto result = checkBroadcastAccess();
     const auto count = request.getApplicationDataArraySize();
-    if (result == AIS_SUCCESS && (count > 119 || request.getDac() > 999 || request.getFi() > 63))
+    const auto operation = request.getOperation();
+    const bool safety = operation == AIS_BROADCAST_SAFETY;
+    const std::string text = request.getText();
+    if (result == AIS_SUCCESS && (safety ?
+        (text.empty() || text.size() > 161 || std::any_of(text.begin(), text.end(), [](char c) { return c < ' ' || c > '_'; })) :
+        (count > 119 || request.getDac() > 999 || request.getFi() > 63)))
         result = AIS_INVALID_DATA;
     if (result != AIS_SUCCESS) {
-        indicate(*applicationSocket, AIS_BROADCAST, result, id);
+        indicate(*applicationSocket, operation, result, id);
         return;
     }
 
-    auto payload = makeShared<AisBinaryBroadcast>();
+    Ptr<AisMessage> payload;
+    if (safety) {
+        auto message = makeShared<AisSafetyBroadcast>();
+        message->setText(text.c_str());
+        message->setChunkLength(b(40 + 8 * ((6 * text.size() + 7) / 8)));
+        payload = message;
+    }
+    else {
+        auto message = makeShared<AisBinaryBroadcast>();
+        message->setDac(request.getDac());
+        message->setFi(request.getFi());
+        message->setChunkLength(b(56 + 8 * count));
+        message->setApplicationDataArraySize(count);
+        for (size_t i = 0; i < count; ++i)
+            message->setApplicationData(i, request.getApplicationData(i));
+        payload = message;
+    }
     payload->setMmsi(reporting->getMmsi());
-    payload->setDac(request.getDac());
-    payload->setFi(request.getFi());
-    payload->setChunkLength(b(56 + 8 * count));
-    payload->setApplicationDataArraySize(count);
-    for (size_t i = 0; i < count; ++i)
-        payload->setApplicationData(i, request.getApplicationData(i));
     const auto length = encodeAisFrame(payload)->getChunkLength();
     const auto limit = profile == SHORE && preferReservedBroadcastAccess ? 5 : 3;
     int span = 1;
     while (span <= limit && !fitsAisSlots(length, span, false))
         ++span;
     if (span > limit) {
-        indicate(*applicationSocket, AIS_BROADCAST, AIS_FRAME_TOO_LONG, id);
+        indicate(*applicationSocket, operation, AIS_FRAME_TOO_LONG, id);
         return;
     }
     const auto now = simTime();
     const auto duration = aisBitTime(8) + aisBitTime(length.get<b>());
     if (span == 1 && !preferReservedBroadcastAccess && !hasBroadcastAllowance(slotAt(now) + 1, 1) &&
         !hasBroadcastAllowance(slotAt(now + SimTime(4) - duration), 1)) {
-        indicate(*applicationSocket, AIS_BROADCAST, AIS_ALLOWANCE_EXHAUSTED, id);
+        indicate(*applicationSocket, operation, AIS_ALLOWANCE_EXHAUSTED, id);
         return;
     }
     applicationRequests.push_back({id, now, payload, length, span});
@@ -2033,12 +2048,13 @@ bool AisMac::tryPlanApplication(simtime_t boundary)
 void AisMac::finishBroadcast(AisServiceResult result)
 {
     const auto id = applicationRequests.front().id;
+    const auto operation = applicationRequests.front().payload->getMessageId() == 14 ? AIS_BROADCAST_SAFETY : AIS_BROADCAST;
     applicationRequests.pop_front();
     if (applicationAccess == BROADCAST_ITDMA)
         broadcastReservation->socket.reset();
     applicationAccess = NO_BROADCAST;
     if (applicationSocket)
-        indicate(*applicationSocket, AIS_BROADCAST, result, id);
+        indicate(*applicationSocket, operation, result, id);
 }
 
 void AisMac::resumeAfterBroadcast(AisServiceResult result)
@@ -2156,9 +2172,9 @@ void AisMac::receiveFrame(Packet *packet)
     report->addTag<SignalTimeInd>()->setStartTime(timing->getStartTime());
     report->getTagForUpdate<SignalTimeInd>()->setEndTime(timing->getEndTime());
     const auto id = message->getMessageId();
-    if ((id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 15) && profile != SCRIPTED) {
+    if ((id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 14 || id == 15) && profile != SCRIPTED) {
         const auto limit = isCarrierSense() ? 1 : 5;
-        // Message 8 has no allocation field. Count only the span needed by this received burst.
+        // Messages 8 and 14 have no allocation field. Count only the span needed by this received burst.
         int span = 1;
         while (span <= limit && !fitsAisSlots(packet->getDataLength(), span, false))
             ++span;
@@ -2167,7 +2183,7 @@ void AisMac::receiveFrame(Packet *packet)
                 slots.reserve(frequencies[channel], slotAt(timing->getStartTime() + aisBitTime(3)), span,
                               message->getMmsi(), peers.at(message->getMmsi()).base);
             const auto addressed = dynamicPtrCast<const AisAddressedMessage>(message);
-            const bool broadcastDelivery = id == 8 && (!isCarrierSense() || par("receiveBinaryBroadcasts").boolValue());
+            const bool broadcastDelivery = id == 14 || (id == 8 && (!isCarrierSense() || par("receiveBinaryBroadcasts").boolValue()));
             const bool addressedDelivery = addressed && addressed->getDestination() == reporting->getMmsi() &&
                 (!isCarrierSense() || id == 12);
             if (applicationSocket && (broadcastDelivery || addressedDelivery)) {
@@ -2177,7 +2193,7 @@ void AisMac::receiveFrame(Packet *packet)
             }
         }
     }
-    const bool affectsAllocations = id <= 4 || id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 15 || id == 18 || id == 20;
+    const bool affectsAllocations = id <= 4 || id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 14 || id == 15 || id == 18 || id == 20;
     if (affectsAllocations && scheduler->isScheduled() && scheduler->getKind() == RANDOM_ACCESS) {
         if (!refreshRandomAccess(true)) {
             cancelEvent(scheduler);

@@ -1,7 +1,9 @@
 %description:
 Verify receive-only startup, queued expiry and subsequent first RF.
+Replay a completed session alongside a fresh source, first during
+startup and then across the UTC frame boundary.
 
-%extraargs: -r 0..6
+%extraargs: -r 0..8
 
 %includes:
 #include "AsmAccessTestSupport.h"
@@ -17,7 +19,7 @@ ned-path = ../../fixture
 sim-time-limit = 75s
 seed-set = 0
 cmdenv-event-banners = false
-*.probe.scenario = ${variant=0..6} == 0 ? "entry" : "entryLearned"
+*.probe.scenario = ${variant=0..8} == 0 ? "entry" : "entryLearned"
 *.probe.accessPattern = ${variant} == 0 ? 0 : ${variant} - 1
 *.station[0].scenario = ${variant} == 0 ? "entry" : "entryLearned"
 **.mac.asm2Enabled = ${variant} == 0
@@ -36,4 +38,4 @@ cmdenv-event-banners = false
 ASM access observations passed
 
 %contains: stdout
-Run statistics: total 7, successful 7
+Run statistics: total 9, successful 9

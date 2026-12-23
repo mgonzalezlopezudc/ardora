@@ -205,12 +205,19 @@ for (int i = 0; i < 3; ++i)
 // Table 74. Vary capability and CQI independently. Alter the capability
 // again without updating its CRC to test rejection of the damaged control.
 for (uint8_t capability : {0x20, 0x21}) {
-    for (uint8_t quality : {0x00, 0x33}) {
+    for (uint8_t quality : {0x00, 0x03, 0x30, 0x33}) {
         std::vector<uint8_t> bytes{21, 0x10, 0x20, 0x30, 0x40, capability, quality, 0x23, 0x23, 0x23};
         finishLink20(bytes);
         const auto reply = decodeVdeSatFrame(20, Packet("Paging response", makeShared<BytesChunk>(bytes)));
-        if (!reply || reply->getMessageType() != 21 || encodeVdeSatFrame(20, reply)->getBytes() != bytes)
+        const auto page = dynamicPtrCast<const VdeSatPageResponse>(reply);
+        if (!page || page->getMessageType() != 21 || page->getShipId() != 0x10203040 ||
+            page->getCapabilities() != capability || page->getDownlinkCqi() != quality ||
+            encodeVdeSatFrame(20, page)->getBytes() != bytes)
             throw cRuntimeError("Paging capability %02x or CQI %02x changed", int(capability), int(quality));
+        auto damaged = bytes;
+        damaged[6] ^= 1;
+        if (decodeVdeSatFrame(20, Packet("Damaged CQI", makeShared<BytesChunk>(damaged))))
+            throw cRuntimeError("Accepted an unprotected change to the reported quality");
         bytes[5] ^= 1;
         if (decodeVdeSatFrame(20, Packet("Damaged paging response", makeShared<BytesChunk>(bytes))))
             throw cRuntimeError("Accepted an unprotected change to the simplified-terminal bit");

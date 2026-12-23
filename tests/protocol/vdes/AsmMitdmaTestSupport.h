@@ -185,8 +185,11 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
                 !mac(0)->isMitdmaExcluded(reservedSlot + 1));
         const auto index = step++;
         if (scenario == "periodic") {
-            socket.scheduledBroadcast(0x7476, {uint8_t(index)}, 0, SIMTIME_ZERO, false, true);
-            if (index == 0)
+            const bool coded = par("coded").boolValue();
+            socket.scheduledBroadcast(0x7476, {uint8_t(index)}, 0, SIMTIME_ZERO, coded, true);
+            if (par("queueTogether").boolValue())
+                socket.scheduledBroadcast(0x7477, {1}, 0, SIMTIME_ZERO, coded, true);
+            else if (index == 0)
                 scheduleAt(SimTime(123), action);
         }
         else if (scenario == "expiry") {
@@ -454,7 +457,15 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             ASM_CHECK(simTime() > VdesSlotClock().atSlot(third + 1));
             ASM_CHECK(!mac(1)->isMitdmaExcluded(third + interval));
             verifyPayload(*deliveries[0], 0x7476, {0});
-            verifyPayload(*deliveries[1], 0x7476, {1});
+            const bool queued = par("queueTogether").boolValue();
+            verifyPayload(*deliveries[1], queued ? 0x7477 : 0x7476, {1});
+            if (queued) {
+                ASM_CHECK(bursts[0].frequency == bursts[1].frequency &&
+                    bursts[0].linkId == (par("coded").boolValue() ? 5 : 1) && bursts[0].linkId == bursts[1].linkId);
+                for (int i = 0; i < 2; ++i)
+                    ASM_CHECK(outcomes[i].first == i + 1 && outcomes[i].second == ASM_SUCCESS);
+                EV_INFO << "Queued recurring MITDMA transmission used its announced slot\n";
+            }
         }
         else if (scenario == "expiry") {
             ASM_CHECK(deliveries.size() == 1 && deliveries.front()->getSessionId() == 7);

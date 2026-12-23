@@ -1,15 +1,19 @@
 # ARDORA conformance verification
 
-**152 of 178 requirements are covered within scope.** Another 19 have
+**156 of 178 requirements are covered within scope.** Another 15 have
 partial evidence, six are outside the selected profile and one needs
 licensed source text.
 
-The [latest review](review7.md) closes A02 at the exact AIS expiry
-and V48 with overlapping downlink sessions. It explains the last
-terrestrial retry and records additional co-channel loss at two ranges.
-**Two strict ASM comparisons still fail in each mode.** They check the
-recommendation to announce a queued message. The normal fixtures check
-the actual reservations, quiet time and delivery of independent chains.
+The [latest review](remaining19.md) closes A06, A23, A56 and V07.
+A five-slot AIS safety broadcast crosses the minute boundary. Class A
+and B SO senders enforce the shared allowance. All five ASM priorities
+compete in a single selection interval.
+
+**Two strict ASM comparisons still fail in each mode.** They require
+a reservation linking two independent finite transactions. Queued
+recurring requests use their announced slot in both coding modes.
+The [earlier review](review7.md) covers A02, V48 and the original
+co-channel reception measurements.
 
 The [ASM follow-up](asm-startup-load.md) verifies that two senders can
 share a session ID without mixing their payloads. It also checks a
@@ -22,7 +26,7 @@ narrows the AIS state change to a single tick and checks queued ASM
 traffic with one and two channels. The [24 decisions](round24.csv),
 [22 fixture reviews](round24-review.csv) and [assertion groups](round24-groups.csv)
 explain the evidence and its limits. Of the 147 prioritized selections,
-128 are now covered and 19 remain partial.
+132 are now covered and 15 remain partial.
 
 The [previous review](round29.md) documents the original Class B SO
 failures. Its [29 decisions](round29.csv) and [25 fixture reviews](round29-review.csv)
@@ -101,8 +105,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 152 |
-| Partially covered | 151 | 149 | 145 | 19 |
+| Covered within scope | 18 | 20 | 24 | 156 |
+| Partially covered | 151 | 149 | 145 | 15 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -153,7 +157,7 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The [latest replay](review7.md) covers all 404 native paths
+runs. The [latest replay](remaining19.md) covers all 404 native paths
 and 19 supplemental DTN cases per mode. The extended entry sweep is
 a historical result. TLS uses the delivery probe with both plaintext
 traces disabled.
@@ -161,10 +165,11 @@ traces disabled.
 | Selection | Debug | Release |
 |---|---:|---:|
 | Current native fixtures | 404/404 | 404/404 |
-| [A23 separate comparisons](check-a23) | 2/2 | 2/2 |
+| [A23 separate comparisons](check-a23) | 4/4 | 4/4 |
 | [A02 expiry comparisons](check-boundary) | 3/3 | 3/3 |
 | A02 packet creation controls | 3/3 | 3/3 |
-| V18 queued reservation comparisons | 2 failures | 2 failures |
+| V18 recurring queue comparisons | 2/2 | 2/2 |
+| V18 finite transaction reservation comparisons | 2 failures | 2 failures |
 | V18 independent-chain controls | 2/2 | 2/2 |
 | V42 last candidate near and far from shore | 2/2 | 2/2 |
 | A11 turn and straight controls, also in native suite | 2/2 | 2/2 |
@@ -174,7 +179,7 @@ traces disabled.
 | [S03 contact refusal](../../tests/protocol/dtn/check-tcpcl-contact-refusal) | 3/3 | 3/3 |
 
 OMNeT++ 6.5.0 loaded the matching debug and release INET libraries from
-revision `fc85ff9`. Both ARDORA libraries were rebuilt after the A02 correction. Each native path
+revision `fc85ff9`. Both ARDORA libraries were rebuilt after adding AIS Message 14. Each native path
 ran separately through `tests/run-test` with its corresponding `MODE`.
 A pass requires exit zero, the named fixture pass, aggregate pass and
 zero skips. Each path counts once per mode on the final libraries.

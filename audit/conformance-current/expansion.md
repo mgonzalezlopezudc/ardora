@@ -9,8 +9,9 @@ question of baseline symbol values.
 All 404 native fixtures passed in both modes. The suite grew by 27
 fixtures including the [follow-up](followup.md). The [24-item review](round24.md)
 reassesses the previous 24 partial items. The A23 checks now pass.
-The [latest follow-up](review7.md) closes A02 and V48. Two queued ASM
-comparisons still fail in both modes. Each comparison here supplements
+The [timing review](review7.md) closes A02 and V48. The [latest
+follow-up](remaining19.md) closes A06, A23, A56 and V07. Two finite
+ASM reservation comparisons still fail in both modes. Each comparison here supplements
 the prior evidence in the
 [requirements ledger](requirements.csv). The table counts requirements,
 so a single fixture may contribute to several rows.
@@ -18,10 +19,10 @@ so a single fixture may contribute to several rows.
 | Selection | Reviewed | Covered within scope | Partial |
 |---|---:|---:|---:|
 | P1 | 8 | 8 | 0 |
-| P2 | 58 | 51 | 7 |
-| P3 | 78 | 67 | 11 |
+| P2 | 58 | 54 | 4 |
+| P3 | 78 | 68 | 10 |
 | V64, J09, J08a | 3 | 2 | 1 |
-| Total | 147 | 128 | 19 |
+| Total | 147 | 132 | 15 |
 
 ## What changed for P1
 

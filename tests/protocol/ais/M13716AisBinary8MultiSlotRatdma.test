@@ -1,7 +1,7 @@
 %description:
 Exercise production Message 8 multi-slot RATDMA, deadlines, complete-span eligibility and the mobile slot allowance.
 
-%extraargs: -r 0..20
+%extraargs: -r 0..21
 
 %includes:
 #include "AisCheck.h"
@@ -67,6 +67,7 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
     cMessage *announcement = nullptr;
     simsignal_t candidateSignal;
     simsignal_t transmissionSignal;
+    std::vector<std::pair<int, int>> receivedBlocks;
     uint64_t requestId = 0;
     simtime_t submittedAt;
     std::vector<uint8_t> pendingData;
@@ -131,6 +132,8 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
             auto mac = getParentModule()->getSubmodule("mac");
             mac->subscribe(candidateSignal, this);
             mac->subscribe(transmissionSignal, this);
+            if (frameEdgeCase())
+                getParentModule()->subscribe("reportReceived", this);
             AIS_CHECK(encodedBits(std::vector<uint8_t>(40)) == 432);
             AIS_CHECK(encodedBits(std::vector<uint8_t>(40, 0xff)) == 496);
             AIS_CHECK(encodedBits(std::vector<uint8_t>(70)) == 672);
@@ -172,13 +175,15 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
                 for (int slot = first; slot <= last; slot += 5)
                     frameEdgeBlocks.emplace_back(slot, std::min(5, last - slot + 1));
             };
-            fill(6676, variant() == 20 ? 6744 : 6747);
+            // Case 21 leaves only 6749 and 6750 free, one on
+            // each side of the mobile frame allowance boundary.
+            fill(6676, variant() == 20 ? 6744 : variant() == 21 ? 6748 : 6747);
             if (variant() == 18) {
                 fill(6749, 6749);
                 fill(6751, 6825);
             }
             else
-                fill(6750, 6825);
+                fill(variant() == 21 ? 6751 : 6750, 6825);
             scheduleAt(aisBitTime(6500 * AIS_BITS_PER_SLOT), announcement);
         }
     }
@@ -281,8 +286,12 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
                 AIS_CHECK(aisBitTime(4951 * AIS_BITS_PER_SLOT) + duration(pendingData) < aisBitTime(4953 * AIS_BITS_PER_SLOT));
             }
             else if (frameEdgeCase()) {
-                AIS_CHECK(observation->span == 2);
-                if (variant() == 18)
+                if (observation->first != 6676 || observation->last != 6823 || observation->span != 2)
+                    throw cRuntimeError("Unexpected frame-edge selection interval %lld to %lld, span %d",
+                        (long long)observation->first, (long long)observation->last, int(observation->span));
+                if (receivedBlocks != frameEdgeBlocks)
+                    throw cRuntimeError("Received %zu of %zu scripted reservations", receivedBlocks.size(), frameEdgeBlocks.size());
+                if (variant() == 18 || variant() == 21)
                     AIS_CHECK(candidates.empty());
                 else if (variant() == 19)
                     AIS_CHECK(candidates.size() == 1 && candidates.count(6748));
@@ -299,6 +308,16 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
             else if (variant() == 13 || variant() == 14 || (allowanceCase() && phase == 2))
                 AIS_CHECK(!candidates.count(6749) && candidates.count(6750));
             candidateChecked = true;
+        }
+        else if (frameEdgeCase() && signal == registerSignal("reportReceived")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto message = packet->peekAtFront<AisMessage>();
+            if (message->getMessageId() != 3 || (message->getMmsi() != 250000009 && message->getMmsi() != 250000010))
+                return;
+            AIS_CHECK(packet->getTag<SignalBandInd>()->getCenterFrequency() == Hz(161975000));
+            const auto state = packet->peekAtFront<AisClassAPositionReport>()->getCommunicationState();
+            const auto slot = std::llround(packet->getTag<SignalTimeInd>()->getStartTime().dbl() * 37.5);
+            receivedBlocks.emplace_back(slot + ((state >> 4) & 8191), 1 + ((state >> 1) & 7));
         }
         else if (signal == transmissionSignal) {
             const auto packet = check_and_cast<const Packet *>(value);
@@ -346,7 +365,7 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
         requestId = 0;
         EV_INFO << "Multi-slot outcome variant=" << variant() << " phase=" << phase
             << " time=" << simTime() << " result=" << int(result) << "\n";
-        if (variant() == 9 || variant() == 18 || variant() == 19) {
+        if (variant() == 9 || variant() == 18 || variant() == 19 || variant() == 21) {
             AIS_CHECK(result == AIS_NO_ACCESS);
             ++refusals;
             return;
@@ -430,8 +449,8 @@ class MultiSlotProbe : public cSimpleModule, public cListener, public AisSocket:
         if (!sender())
             return;
         burstCheck.verify();
-        const auto expectedSuccesses = allowanceCase() ? 26U : variant() < 3 ? 3U : variant() == 16 ? 2U : (variant() == 9 || variant() == 18 || variant() == 19) ? 0U : 1U;
-        const auto expectedRefusals = allowanceCase() ? 2U : variant() < 3 || variant() == 9 || variant() == 18 || variant() == 19 ? 1U : 0U;
+        const auto expectedSuccesses = allowanceCase() ? 26U : variant() < 3 ? 3U : variant() == 16 ? 2U : (variant() == 9 || variant() == 18 || variant() == 19 || variant() == 21) ? 0U : 1U;
+        const auto expectedRefusals = allowanceCase() ? 2U : variant() < 3 || variant() == 9 || variant() == 18 || variant() == 19 || variant() == 21 ? 1U : 0U;
         AIS_CHECK(!requestId && successes == expectedSuccesses && refusals == expectedRefusals);
         AIS_CHECK(candidateChecked && sent.size() == successes);
         if (variant() == 15)
@@ -558,13 +577,13 @@ cmdenv-log-finalization = true
 *.receiver.mobility.initialY = 500m
 *.vessel.reporting.navigationStatus = 5
 *.receiver.reporting.navigationStatus = 5
-*.vessel.profile = "${profile=classA,classBSo,classA,classA,classA,classA,classA,classA,classA,classBSo,classA,classA,classBSo,classA,classBSo,classA,classA,classA,classA,classA,classA}"
-*.shoreCase = ${shore=false,false,true,false,false,false,false,false,false,false,true,false,false,false,false,false,true,false,false,false,false ! profile}
-*.shore.mac.shoreReservations = ${tail=false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false ! profile} ? xml("<reservations><block channel='B' slot='453' count='1' increment='0' lifetime='7'/></reservations>") : (${variant} == 16 ? xml("<reservations><block channel='A' slot='453' count='1' increment='0' lifetime='7'/></reservations>") : xml("<reservations/>"))
+*.vessel.profile = "${profile=classA,classBSo,classA,classA,classA,classA,classA,classA,classA,classBSo,classA,classA,classBSo,classA,classBSo,classA,classA,classA,classA,classA,classA,classA}"
+*.shoreCase = ${shore=false,false,true,false,false,false,false,false,false,false,true,false,false,false,false,false,true,false,false,false,false,false ! profile}
+*.shore.mac.shoreReservations = ${tail=false,false,false,false,false,false,false,false,false,false,true,false,false,false,false,false,false,false,false,false,false,false ! profile} ? xml("<reservations><block channel='B' slot='453' count='1' increment='0' lifetime='7'/></reservations>") : (${variant} == 16 ? xml("<reservations><block channel='A' slot='453' count='1' increment='0' lifetime='7'/></reservations>") : xml("<reservations/>"))
 **.app.typename = "MultiSlotProbe"
 *.vessel.app.sender = true
 *.shore.app.sender = true
-**.app.variant = ${variant=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20 ! profile}
+**.app.variant = ${variant=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21 ! profile}
 
 %contains: stdout
 Multi-slot RATDMA verified

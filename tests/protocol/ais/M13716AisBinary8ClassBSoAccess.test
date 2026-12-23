@@ -1,9 +1,9 @@
 %description:
 Compare Class A and Class B SO single-slot Message 8 access when the fourth candidate is free, reusable, unavailable, distance-classified free, or lost after initialization.
 
-Runs 15 and 19 check that Messages 6 and 12 use free slots when a nearby reservation leaves three alternatives.
+Runs 23–28 use safety broadcast Message 14. Runs 15 and 19 check that Messages 6 and 12 use free slots when a nearby reservation leaves three alternatives.
 
-%extraargs: -r 0..22
+%extraargs: -r 0..28
 
 %includes:
 #include "AisCheck.h"
@@ -30,7 +30,7 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback
     {
         socket.setCallback(this);
         socket.setOutputGate(gate("socketOut"));
-        submission = new cMessage("Message 8 submission");
+        submission = new cMessage("AIS submission");
         socket.bind();
     }
 
@@ -40,6 +40,8 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback
             const int id = par("messageId").intValue();
             if (id == 6)
                 requestId = socket.addressedBinary(250000010, 2, 0, 1, {0xa5});
+            else if (id == 14)
+                requestId = socket.broadcastSafety("TEST");
             else if (id == 12)
                 requestId = socket.addressedSafety(250000010, 2, "TEST");
             else
@@ -60,12 +62,14 @@ class AccessApp : public cSimpleModule, public AisSocket::Callback
 
     void addressedCompleted(uint64_t id, AisServiceResult result) override
     {
+        AIS_CHECK(par("messageId").intValue() == 6 || par("messageId").intValue() == 12);
         AIS_CHECK(id == requestId && !outcome.has_value());
         outcome = result;
     }
 
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
+        AIS_CHECK(par("messageId").intValue() == 8 || par("messageId").intValue() == 14);
         AIS_CHECK(id == requestId && !outcome.has_value());
         outcome = result;
     }
@@ -80,6 +84,12 @@ Define_Module(AccessApp);
 
 class Observer : public inet::aistest::ObservationProbe
 {
+    bool isBroadcast() const
+    {
+        const auto id = par("messageId").intValue();
+        return id == 8 || id == 14;
+    }
+
     enum Variation { FREE, REUSE, UNAVAILABLE, FAR, LOSS, EXHAUSTED };
     enum Position { UNKNOWN, NEAR, DISTANT };
     struct Announcement {
@@ -110,7 +120,7 @@ class Observer : public inet::aistest::ObservationProbe
         getParentModule()->getSubmodule("vessel")->getSubmodule("mac")->subscribe(candidateSignal, this);
         const auto variation = par("variation").intValue();
         int at = 4700;
-        const int end = par("messageId").intValue() == 8 ? 5100 : 5101;
+        const int end = isBroadcast() ? 5100 : 5101;
         if (variation == EXHAUSTED) {
             for (int target = 4951; target < end; target += 5, at += 3)
                 announcements.push_back({at, target, std::min(5, end - target), UNKNOWN});
@@ -172,6 +182,8 @@ class Observer : public inet::aistest::ObservationProbe
                     AIS_CHECK(binary->getDac() == 0 && binary->getFi() == 1);
                     AIS_CHECK(binary->getApplicationDataArraySize() == 1 && binary->getApplicationData(0) == 0xa5);
                 }
+                else if (const auto safety = dynamicPtrCast<const AisSafetyBroadcast>(report))
+                    AIS_CHECK(std::string(safety->getText()) == "TEST");
                 else {
                     const auto addressed = dynamicPtrCast<const AisAddressedMessage>(report);
                     AIS_CHECK(addressed && addressed->getDestination() == 250000010 && addressed->getSequence() == 2);
@@ -248,7 +260,7 @@ class Observer : public inet::aistest::ObservationProbe
                 EV_INFO << " " << slot << "=" << priority;
             EV_INFO << "\n";
         }
-        AIS_CHECK(!evaluations.empty() && evaluations.front().first == 4951 && evaluations.front().last == (par("messageId").intValue() == 8 ? 5099 : 5100));
+        AIS_CHECK(!evaluations.empty() && evaluations.front().first == 4951 && evaluations.front().last == (isBroadcast() ? 5099 : 5100));
         std::map<int64_t, int> expected{{4951, 0}, {4952, 0}, {4953, 0}};
         if (variation == EXHAUSTED)
             expected.clear();
@@ -270,21 +282,21 @@ class Observer : public inet::aistest::ObservationProbe
             expected = {{4953, 0}, {4955, 0}};
             if (!classB)
                 expected.emplace(4956, 2);
-            if (par("messageId").intValue() == 8) {
+            if (isBroadcast()) {
                 AIS_CHECK(evaluations.size() == 2 && evaluations.back().first == 4952 && evaluations.back().last == 5099);
                 AIS_CHECK(evaluations.back().priorities == expected);
             }
         }
-        // With fewer than four candidates Message 8 may decline access. If sent,
+        // With fewer than four candidates a broadcast may decline access. If sent,
         // it must use one of the eligible slots, just like the addressed messages.
         const bool limited =
-            (par("messageId").intValue() == 8 && (variation == UNAVAILABLE || (variation == REUSE && classB)));
+            (isBroadcast() && (variation == UNAVAILABLE || (variation == REUSE && classB)));
         const bool refused = variation == EXHAUSTED || (limited && application->outcome == AIS_NO_ACCESS);
-        AIS_CHECK(application->outcome == (refused ? AIS_NO_ACCESS : par("messageId").intValue() == 8 ? AIS_SUCCESS : AIS_EXPIRED));
+        AIS_CHECK(application->outcome == (refused ? AIS_NO_ACCESS : isBroadcast() ? AIS_SUCCESS : AIS_EXPIRED));
         AIS_CHECK(rfSlots.size() == (refused ? 0 : 1));
         if (!refused) {
             AIS_CHECK(expected.count(rfSlots.front()));
-            if (par("messageId").intValue() == 8 && !limited)
+            if (isBroadcast() && !limited)
                 AIS_CHECK(rfSlots.front() == (variation != LOSS ? 4954 : classB ? 4955 : 4956));
             EV_INFO << "RF slot " << rfSlots.front() << "\n";
         }
@@ -351,9 +363,9 @@ sim-time-limit = 285s
 cmdenv-express-mode = true
 cmdenv-log-finalization = true
 seed-set = 5
-*.vessel.profile = "${profile=classA,classA,classA,classA,classA,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo}"
-*.observer.variation = ${variation=0,1,2,3,4,0,1,2,3,4,5,0,5,0,5,1,2,3,4,1,2,3,4 ! profile}
-*.observer.messageId = ${messageId=8,8,8,8,8,8,8,8,8,8,8,6,6,12,12,6,6,6,6,12,12,12,12 ! profile}
+*.vessel.profile = "${profile=classA,classA,classA,classA,classA,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo,classBSo}"
+*.observer.variation = ${variation=0,1,2,3,4,0,1,2,3,4,5,0,5,0,5,1,2,3,4,1,2,3,4,0,1,2,3,4,5 ! profile}
+*.observer.messageId = ${messageId=8,8,8,8,8,8,8,8,8,8,8,6,6,12,12,6,6,6,6,12,12,12,12,14,14,14,14,14,14 ! profile}
 *.vessel.app.messageId = ${messageId}
 *.vessel.app.typename = "AccessApp"
 *.vessel.reporting.navigationStatus = 5
@@ -366,4 +378,4 @@ seed-set = 5
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 23, successful 23
+Run statistics: total 29, successful 29

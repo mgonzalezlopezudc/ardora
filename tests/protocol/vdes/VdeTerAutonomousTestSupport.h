@@ -475,10 +475,15 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             if (getParentModule()->par("boundaryReuse").boolValue() && variant == 0) {
                 auto trace = dynamic_cast<ReuseDrawTime *>(macs[2]->getRNG(0));
                 require(trace && trace->draws == 0, "A reuse draw preceded the request");
+                require(simTime() + SimTime::fromRaw(1) == clock.atSlot(VdeTerSlot::toAbsoluteSlot(grant.frame, 0, 0)),
+                    "Reuse request missed the final tick before activation");
                 trace->forcedRank = getParentModule()->par("reuseRank").intValue();
             }
             for (size_t length = 7; length <= (singleReuseRequest() ? 7 : 12); ++length)
                 reuseRequests.emplace(length, apps[2]->submit(0, length, false));
+            if (getParentModule()->par("boundaryReuse").boolValue() && variant == 0)
+                require(dynamic_cast<ReuseDrawTime *>(macs[2]->getRNG(0))->draws == 0,
+                    "Submission itself drew a candidate before activation");
             return;
         }
         if (scenario == "cqi")

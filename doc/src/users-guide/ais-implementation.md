@@ -145,25 +145,27 @@ channel settings for an area. For an addressed command, the shore MAC uses the
 target's last-heard channel when known. A broadcast uses its configured
 channel. [Shore command configuration](../../../examples/ais/omnetpp.ini)
 
-## Binary broadcast applications
+## Broadcast applications
 
 Set `hasApp = true` on an `AisVessel` or `AisShoreStation` and select
 an `IApp` through `app.typename`. Use `AisSocket` to bind, wait for
-confirmation and submit DAC, FI and application octets. The local outcome
+confirmation and submit DAC, FI and application octets for Message 8 or
+call `broadcastSafety("TEST")` for Message 14. The local outcome
 identifies the request and reports whether the MAC submitted it to the radio.
 
-Direct-UTC Class A, Class B SO and shore stations can transmit Message 8
-in up to three consecutive slots using RATDMA. Mobiles must finish network
-entry first and can commit at most twenty Message 8 RATDMA slots per AIS
-frame across both channels. Set `mac.preferReservedBroadcastAccess = true`
+Direct-UTC Class A, Class B SO and shore stations can transmit either
+broadcast in up to three consecutive slots using RATDMA. Mobiles must
+finish network entry first. Messages 6, 8, 12 and 14 share a limit of
+twenty mobile RATDMA slots per AIS frame across both channels. Set `mac.preferReservedBroadcastAccess = true`
 to enable mobile ITDMA announcements through a suitable scheduled position
 report or shore FATDMA transmission in an eligible advertised Message 20
 block. FATDMA permits a shore burst of up to five slots. The option defaults
 to false and the MAC can use RATDMA for a burst of up to three slots if an
 eligible reserved opportunity is unavailable. Annex 2 stations can receive
 bursts that fit up to five slots.
-Class B CS can opt into single-slot application delivery with
-`mac.receiveBinaryBroadcasts = true`.
+Class B CS receives single-slot safety broadcasts by default. Set
+`mac.receiveBinaryBroadcasts = true` to deliver single-slot binary
+broadcasts to the application as well.
 
 ## Runnable examples and showcases
 

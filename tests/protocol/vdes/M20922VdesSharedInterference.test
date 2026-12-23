@@ -20,6 +20,7 @@ seed-set = 0
 *.probe.scenario = "sharedInterference"
 *.probe.variant = ${case=0,1,2}
 *.sharing = true
+*.satellite.satMac.transmitPower = 12.5W
 *.monitorTer = true
 *.monitorFrequency = ${case} == 1 ? 161637500Hz : 161837500Hz
 # Three bands/traffic controls at each matched distance and power.

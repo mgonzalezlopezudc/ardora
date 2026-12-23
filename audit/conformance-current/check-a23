@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Run the free-slot comparison individually so one failure cannot hide the other.
+# Run the free-slot comparison individually for each application message.
 set -eu
 cd "$(dirname "$0")/../.."
 case ${1:-6} in
     6) run=15 ;;
+    8) run=6 ;;
     12) run=19 ;;
-    *) echo "Usage: $0 [6|12]" >&2; exit 2 ;;
+    14) run=24 ;;
+    *) echo "Usage: $0 [6|8|12|14]" >&2; exit 2 ;;
 esac
 suite=tests/protocol/ais
 probe=$(mktemp "$suite/AisClassBSoReuseXXXXXXXX.test")

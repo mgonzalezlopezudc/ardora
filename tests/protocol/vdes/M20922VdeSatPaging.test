@@ -3,7 +3,7 @@ Exercise paging on the production satellite VDES transmit and receive paths.
 Cases 3 and 4 substitute a 5 W simplified terminal with the requested
 or a different identity. Only the matching response can complete paging.
 
-%extraargs: -r 0..4
+%extraargs: -r 0..5
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -21,7 +21,9 @@ cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "paging"
 *.extraVessels = 1
-*.probe.variant = ${case=0..4}
+*.probe.variant = ${case=0..5}
+# Case 5 limits output power without changing the terminal class.
+*.vessel.satMac.transmitPower = ${case} == 5 ? 5W : 12.5W
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
@@ -33,4 +35,4 @@ seed-set = 0
 Satellite access passed
 
 %contains: stdout
-Run statistics: total 5, successful 5
+Run statistics: total 6, successful 6

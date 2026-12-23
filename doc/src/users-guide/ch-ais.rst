@@ -259,7 +259,8 @@ Schedule reports, shore commands, and binary broadcasts
 -------------------------------------------------------
 
 Beyond periodic position reports, the ``examples/ais`` configurations exercise
-shore-to-ship commands and application-layer binary broadcasts (AIS Message 8).
+shore-to-ship commands, binary broadcasts (Message 8) and safety broadcasts
+(Message 14).
 
 Read the message number as a description of the job. A Message 15
 asks a station for information. Message 18 carries a Class B position
@@ -294,7 +295,11 @@ The retry count is fixed. Mobile applications cannot initiate a Message 15
 through this socket.
 
 Applications hosted on direct-UTC Class A, Class B SO, and shore stations can
-send **Message 8 binary broadcasts** through an ``AisSocket``:
+send **Message 8 binary broadcasts** and **Message 14 safety broadcasts**
+through an ``AisSocket``. For example, ``broadcastSafety("TEST")`` submits
+four AIS six-bit characters. The request ID links the call to
+``broadcastCompleted``. A successful result confirms local transmission.
+A receiving application gets the text through ``safetyBroadcastReceived``.
 
 * By default, mobile stations use **RATDMA** (supporting up to three contiguous
   slots).
@@ -305,7 +310,8 @@ send **Message 8 binary broadcasts** through an ``AisSocket``:
   to five contiguous slots).
 * Class B carrier-sense vessels do not deliver binary broadcasts to upper
   layers by default, but can opt into single-slot application delivery by
-  setting ``mac.receiveBinaryBroadcasts = true``.
+  setting ``mac.receiveBinaryBroadcasts = true``. Single-slot safety broadcasts
+  reach bound applications independently of this setting.
 
 To attach a binary broadcast producer to an existing station, set
 ``hasApp = true``, choose :ned:`AisBinaryBroadcastApp` for ``app.typename``, and

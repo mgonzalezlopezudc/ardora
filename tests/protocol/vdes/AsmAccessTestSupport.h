@@ -51,6 +51,11 @@ class FixtureAsmMac : public AsmMac
         if (par("scenario").stdstringValue() != "ratdma")
             return 0;
         const auto pattern = par("accessPattern").intValue();
+        // Decline the first (tier 2) slot to expose the next admitted tier.
+        if (pattern >= 20)
+            return draws++ == 0 ? 99 : 0;
+        if (pattern >= 16)
+            return 0;
         const auto attempt = draws++;
         // Eight candidates give 12.5%, then 12.5 + (100 - 12.5) / 8.
         // Compare both sides and equality, first with a static map and
@@ -91,6 +96,16 @@ class FixtureAsmMac : public AsmMac
         }
         if (par("scenario").stdstringValue() == "ratdma") {
             const auto pattern = par("accessPattern").intValue();
+            // A terrestrial arrival covers 2250. Decoded AIS bookings
+            // cover both channels at 2251 and just A at 2252.
+            // Omit slot 2253 because the local equipment can claim it at frame start.
+            if (pattern >= 18)
+                return slot >= 2250 && slot != 2253 && slot <= 2262 - (pattern - 18) &&
+                    (channel == 0 || slot != 2254);
+            // A3-4.5.3. On ASM1 slot 2250 has tier 3. Slots 2251
+            // onwards have tier 1 until the transmitting channel closes.
+            if (pattern >= 16)
+                return slot >= (channel == 0 ? 2250 : 2251) && slot <= (pattern == 16 ? 2258 : 2257);
             const auto changed = simTime() >= VdesSlotClock().atSlot(2486);
             if ((pattern == 2 || pattern == 3 || pattern >= 10) && slot == 2486 && changed)
                 return false;
@@ -149,6 +164,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     std::array<std::set<int64_t>, 2> detectedLoad;
     std::array<std::set<int64_t>, 2> emittedLoad;
     std::set<uint32_t> startupSources;
+    std::vector<uint32_t> laterSources;
     std::vector<uint32_t> startupTails;
     size_t startupBlocksSent = 0;
     bool earlyLoad = false;
@@ -197,16 +213,24 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     // source to distinguish source matching from matching by slot.
     void sendStartupChains(int pattern)
     {
-        const std::array<int, 4> slots = {2140, 2142, 2200, 2203};
+        // Repeat the first completed session and use a third source as
+        // a positive control for the same application and session IDs.
+        // Preserve the original 20-slot reservation increment in the
+        // repeated chain. Only the frame of the second pair changes.
+        const int firstTail = pattern >= 6 ? 2160 : 2200;
+        const int repeat = pattern == 7 ? 2260 : 2210;
+        const std::array<int, 8> slots{2140, 2142, firstTail, firstTail + 3,
+            repeat, repeat + 2, repeat + 20, repeat + 23};
         const size_t index = startupBlocksSent++;
         ASM_CHECK(index < slots.size() && simTime() == VdesSlotClock().atSlot(slots[index]));
-        const bool tail = index >= 2;
+        const bool tail = index % 4 >= 2;
         const bool reverse = pattern == 4;
         const bool second = tail ? ((index == 3) != reverse) : index == 1;
         const bool unmatched = pattern == 5 && index == 2;
         auto message = makeShared<AsmMitdmaMessage>();
         message->setSessionId(1);
-        message->setSourceId(unmatched ? 244002002 : 244002000 + second);
+        message->setSourceId(index >= 4 ? (index % 2 ? 244002002 : 244002000) :
+            unmatched ? 244002002 : 244002000 + second);
         message->setBlockCounter(tail ? 1 : 2);
         message->setBlockId(tail ? 1 : 0);
         message->setApplicationBitsArraySize(tail ? 1280 : 256);
@@ -218,12 +242,12 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         }
         if (!tail) {
             AsmMitdmaReservation next;
-            next.increment = slots[second != reverse ? 3 : 2] - slots[index];
+            next.increment = slots[index >= 4 ? index + 2 : second != reverse ? 3 : 2] - slots[index];
             next.slots = 3;
             message->setReservations(0, next);
         }
         sendStartupBlock(message);
-        if (index + 1 < slots.size())
+        if (index + 1 < (pattern >= 6 ? slots.size() : 4))
             scheduleAt(VdesSlotClock().atSlot(slots[index + 1]), action);
     }
 
@@ -486,6 +510,11 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             if (scenario == "entryLearned" && packet->isName("Startup reservation")) {
                 const auto frame = decodeAsmMitdmaFrame(*packet);
                 const int pattern = par("accessPattern").intValue();
+                if (pattern >= 6 && simTime() >= VdesSlotClock().atSlot(2210)) {
+                    ASM_CHECK(frame && frame->getSessionId() == 1 && frame->getBlockId() == laterSources.size() / 2);
+                    laterSources.push_back(frame->getSourceId());
+                    return;
+                }
                 if (pattern >= 3 && frame && frame->getBlockId() == 1) {
                     ASM_CHECK(frame->getSessionId() == 1 && frame->getBlockCounter() == 1);
                     startupTails.push_back(frame->getSourceId());
@@ -576,7 +605,8 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 for (size_t bit = 0; bit < bits.size(); ++bit)
                     ASM_CHECK(burst.frame->getPayloadBits(bit) == bits[bit]);
                 const auto inner = dynamicPtrCast<const ais::AisBinaryBroadcast>(to.deliveries[i]);
-                ASM_CHECK(inner && inner->getMmsi() == 244001001 && inner->getDac() == (identifiers[i] >> 6) &&
+                ASM_CHECK(from.outcomes[i].first == i + 1 && inner && inner->getRepeatIndicator() == 0 &&
+                    inner->getMmsi() == 244001001 && inner->getDac() == (identifiers[i] >> 6) &&
                     inner->getFi() == (identifiers[i] & 63) && inner->getApplicationDataArraySize() == 2 &&
                     inner->getApplicationData(0) == data[i][0] && inner->getApplicationData(1) == data[i][1]);
                 const auto expectedArrival = burst.end + SimTime(distance / 299792458.0);
@@ -584,10 +614,18 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             }
         }
         else if (scenario == "ratdma") {
-            const std::array<int, 16> expected{2487, 2721, 2488, 2721,
+            const std::array<int, 23> expected{2487, 2721, 2488, 2721,
                 2486, 2486, 2487, 2487, 2487, 2488,
-                2487, 2487, 2488, 2488, 2488, 2489};
-            ASM_CHECK(sent.size() == 1 && sent.front().start == VdesSlotClock().atSlot(expected.at(par("accessPattern").intValue())));
+                2487, 2487, 2488, 2488, 2488, 2489, 2251, 2250,
+                2255, 2250, 2254, 2252, 2251};
+            const int pattern = par("accessPattern").intValue();
+            ASM_CHECK(sent.size() == 1);
+            if (pattern >= 16)
+                ASM_CHECK(sent.front().frequency == Hz(161950000) && from.outcomes.size() == 1 &&
+                    from.outcomes.front().second == ASM_SUCCESS && to.deliveries.size() == 1);
+            if (sent.front().start != VdesSlotClock().atSlot(expected.at(pattern)))
+                throw cRuntimeError("Pattern %d used slot %lld, expected %d", pattern,
+                    (long long)VdesSlotClock().slotAt(sent.front().start), expected.at(pattern));
         }
         else if (scenario == "liveRatdma") {
             const int blocked = liveBlockedSlots();
@@ -673,7 +711,23 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 from.outcomes.front().second == ASM_SUCCESS);
             if (pattern >= 3) {
                 ASM_CHECK(startupSources.size() == 2 && startupTails.size() == 2);
-                ASM_CHECK(from.deliveries.size() == (pattern == 5 ? 1 : 2));
+                ASM_CHECK(from.deliveries.size() == (pattern == 5 ? 1 : pattern == 6 ? 3 : pattern == 7 ? 4 : 2));
+                if (pattern >= 6) {
+                    const std::vector<uint32_t> expected{244002000, 244002002, 244002000, 244002002};
+                    ASM_CHECK(laterSources == expected);
+                    // The completed source/session pair is reusable in a new UTC frame.
+                    for (size_t i = 2; i < from.deliveries.size(); ++i) {
+                        const bool repeated = pattern == 7 && i == 2;
+                        const int completedAt = pattern == 6 ? 2235 : repeated ? 2282 : 2285;
+                        const auto data = dynamicPtrCast<const AsmScheduledBroadcastData>(from.deliveries[i]);
+                        ASM_CHECK(VdesSlotClock().slotAt(from.deliveryTimes[i]) == completedAt &&
+                            data && data->getSourceId() == (repeated ? 244002000 : 244002002) &&
+                            data->getSessionId() == 1 && data->getApplicationId() == 0x3711 &&
+                            data->getPayloadBitsArraySize() == 1520);
+                        for (int bit = 0; bit < 1520; ++bit)
+                            ASM_CHECK(data->getPayloadBits(bit) == (bit >= 240 && bit % 2 == 0));
+                    }
+                }
                 for (int i = 0; i < 2; ++i) {
                     const int sender = pattern == 4 ? 1 - i : i;
                     if (pattern == 5 && i == 0) {
@@ -682,7 +736,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                     }
                     ASM_CHECK(startupTails[i] == 244002000u + sender);
                     const int delivery = pattern == 5 ? 0 : i;
-                    ASM_CHECK(VdesSlotClock().slotAt(from.deliveryTimes[delivery]) == 2202 + 3 * i);
+                    ASM_CHECK(VdesSlotClock().slotAt(from.deliveryTimes[delivery]) == (pattern >= 6 ? 2162 : 2202) + 3 * i);
                     const auto data = dynamicPtrCast<const AsmScheduledBroadcastData>(from.deliveries[delivery]);
                     ASM_CHECK(data && data->getSessionId() == 1 && data->getApplicationId() == 0x3711);
                     ASM_CHECK(data->getPayloadBitsArraySize() == 1520);

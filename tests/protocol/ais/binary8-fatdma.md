@@ -1,10 +1,11 @@
-# Message 8 shore FATDMA access
+# Message 8 and Message 14 shore FATDMA access
 
 The [FATDMA protocol fixture](M13716AisBinary8Fatdma.test) drives a bound
 application socket on a direct-UTC shore station with MMSI 250000001. A Class A
 vessel 500 m away binds a receiving socket. Both stations use the ordinary AIS
 MAC, radio and reporting modules. The seed set is 1 and the simulated duration
-is 255 s. All application data octets are zero, with DAC 0 and FI 1.
+is 255 s. The Message 8 cases use zero-valued data octets with DAC 0 and FI 1.
+The Message 14 cases use 161 letters T, the maximum text length.
 
 ```mermaid
 flowchart LR
@@ -27,7 +28,7 @@ report and refresh entries must leave the span clear.
 The RF witness requires one burst, its exact encoded length, the smallest
 fitting span, completion within four seconds, and a correlated success at
 the transmit time. The vessel checks the received RF duration and all
-application octets. Together the sender and receiver witness one continuous
+application octets or safety text. Together the sender and receiver witness one continuous
 burst through the production application, MAC and radio.
 
 ```mermaid
@@ -65,6 +66,8 @@ sequenceDiagram
 | 17 | Same restart and cleared configuration, request at 246.8 s after every old extra block expires | `AIS_NO_ACCESS`, no burst |
 | 18 | One-slot RATDMA request immediately after a phase-25 advertisement expires, while its last block still covers two future slots | Both covered starts are absent and the first start after the block remains eligible |
 | 19 | Same restart, clock, request and legacy work with no extra advertisement | Both starts are present, isolating the retained extra block's protection |
+| 20 | Message 14 in the same reservation as run 1 | 1065 encoded bits, five slots, start 5032 on AIS 1 and exact safety text at the vessel |
+| 21 | Message 14 in a five-slot block at minute slot 2248, synchronization report moved to slot 30 | Start at absolute slot 6748, cross 180 s and finish by slot 6753 |
 
 The period-64 runs distinguish absolute advertisement phase from interpreting
 the configuration against the current frame. The old phase has residue 52
@@ -113,7 +116,7 @@ opp_run_protocol_tests --load . -p inet -m debug --no-build \
     -w '^tests/protocol/ais$' -f 'M13716AisBinary8Fatdma\.test$'
 ```
 
-All 20 runs passed in a manual debug executable run on 2026-12-08 with
+The original 20 runs passed in a manual debug executable run on 2026-12-08 with
 configuration `General`, seed set 1, the generated fixture executable and
 the implementation worktree's debug INET library. The manual command used
 `-r 0..19 --check-signals=false --cmdenv-express-mode=false

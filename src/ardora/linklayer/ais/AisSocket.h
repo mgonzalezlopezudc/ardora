@@ -12,7 +12,7 @@ namespace inet::ais {
 /**
  * @ingroup maritime_ais
  *
- * Submits binary broadcasts and addressed binary and safety messages and receives AIS indications for an application. Wait for a successful
+ * Submits binary and safety messages by broadcast or addressed service and receives AIS indications for an application. Wait for a successful
  * bind before calling broadcast(). The returned request ID correlates the local result with the
  * submission.
  */
@@ -36,6 +36,8 @@ class INET_API AisSocket : public SocketBase
         virtual void addressedCompleted(uint64_t requestId, AisServiceResult result) {}
         /** Inspect a borrowed addressed message delivered to this station. */
         virtual void addressedReceived(const AisAddressedMessage& message, int frequency) {}
+        /** Inspect a borrowed Message 14 and its reception frequency in hertz. */
+        virtual void safetyBroadcastReceived(const AisSafetyBroadcast& message, int frequency) {}
         /** Inspect the borrowed binary broadcast and its reception frequency in hertz. */
         virtual void broadcastReceived(const AisBinaryBroadcast& message, int frequency) = 0;
     };
@@ -65,6 +67,8 @@ class INET_API AisSocket : public SocketBase
      * ID used by Callback::broadcastCompleted().
      */
     uint64_t broadcast(uint32_t dac, uint32_t fi, const std::vector<uint8_t>& data);
+    /** Submit Message 14 with six-bit AIS text. Results use broadcastCompleted(). */
+    uint64_t broadcastSafety(const std::string& text);
     /** Submit a Message 6 using a sequence number unique within this destination and message type. */
     uint64_t addressedBinary(uint32_t destination, uint32_t sequence, uint32_t dac, uint32_t fi, const std::vector<uint8_t>& data);
     /** Submit a Message 12 using six-bit AIS text. */

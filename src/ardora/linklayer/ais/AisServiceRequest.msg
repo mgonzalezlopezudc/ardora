@@ -11,6 +11,7 @@ enum AisServiceOperation
     AIS_BROADCAST = 2;
     AIS_ADDRESSED_BINARY = 3;
     AIS_ADDRESSED_SAFETY = 4;
+    AIS_BROADCAST_SAFETY = 5;
 }
 
 enum AisServiceResult

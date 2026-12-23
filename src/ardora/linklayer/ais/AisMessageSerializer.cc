@@ -23,6 +23,7 @@ Register_Serializer(AisStaticDataReportA, AisMessageSerializer);
 Register_Serializer(AisStaticDataReportB, AisMessageSerializer);
 
 Register_Serializer(AisBinaryAddressed, AisMessageSerializer);
+Register_Serializer(AisSafetyBroadcast, AisMessageSerializer);
 Register_Serializer(AisSafetyAddressed, AisMessageSerializer);
 Register_Serializer(AisAcknowledgement, AisMessageSerializer);
 Register_Serializer(AisInterrogation, AisMessageSerializer);
@@ -143,6 +144,29 @@ void readBody(MemoryInputStream& stream, AisBinaryAddressed& message)
     message.setApplicationDataArraySize(count);
     for (int i = 0; i < count; ++i)
         message.setApplicationData(i, stream.readNBitsToUint64Be(8));
+}
+
+// M.1371-6 Table 61. The two spare bits complete the five-octet header.
+void writeBody(MemoryOutputStream& stream, const AisSafetyBroadcast& message)
+{
+    const auto count = strlen(message.getText());
+    const auto padding = (8 - 6 * count % 8) % 8;
+    if (count > 161 || message.getChunkLength() != b(40 + 6 * count + padding))
+        throw cRuntimeError("Invalid AIS Message 14 length");
+    stream.writeUint2(0);
+    writeText(stream, message.getText(), count);
+    stream.writeBitRepeatedly(false, padding);
+}
+
+void readBody(MemoryInputStream& stream, AisSafetyBroadcast& message)
+{
+    const auto remaining = stream.getRemainingLength().get<b>();
+    if (remaining < 2 || remaining > 970 || (remaining - 2) % 8)
+        throw cRuntimeError("Invalid AIS Message 14 length");
+    stream.readUint2();
+    message.setText(readText(stream, (remaining - 2) / 6).c_str());
+    while (stream.getRemainingLength() > b(0))
+        stream.readBit();
 }
 
 void writeBody(MemoryOutputStream& stream, const AisSafetyAddressed& message)
@@ -660,6 +684,12 @@ void AisMessageSerializer::serializeFields(MemoryOutputStream& stream, const Ptr
         writeBody(stream, *typed);
         return;
     }
+    if (const auto *typed = dynamic_cast<const AisSafetyBroadcast *>(&message)) {
+        if (id != 14)
+            throw cRuntimeError("Invalid AIS payload type");
+        writeBody(stream, *typed);
+        return;
+    }
     if (const auto *typed = dynamic_cast<const AisSafetyAddressed *>(&message)) {
         if (id != 12)
             throw cRuntimeError("Invalid AIS payload type");
@@ -745,6 +775,8 @@ const Ptr<Chunk> AisMessageSerializer::deserializeFields(MemoryInputStream& stre
         return readMessage<AisStaticVoyageReport>(stream, 5, 424);
     if (typeInfo == typeid(AisBinaryAddressed))
         return readMessage<AisBinaryAddressed>(stream, 6, 0);
+    if (typeInfo == typeid(AisSafetyBroadcast))
+        return readMessage<AisSafetyBroadcast>(stream, 14, 0);
     if (typeInfo == typeid(AisSafetyAddressed))
         return readMessage<AisSafetyAddressed>(stream, 12, 0);
     if (typeInfo == typeid(AisAcknowledgement))
@@ -787,6 +819,7 @@ Ptr<const AisMessage> decodeAisPayload(const Packet& packet)
             case 4: return packet.peekAtFront<AisBaseStationReport>();
             case 5: return packet.peekAtFront<AisStaticVoyageReport>();
             case 6: return packet.peekAtFront<AisBinaryAddressed>();
+            case 14: return packet.peekAtFront<AisSafetyBroadcast>();
             case 12: return packet.peekAtFront<AisSafetyAddressed>();
             case 13:
             case 7: return packet.peekAtFront<AisAcknowledgement>();

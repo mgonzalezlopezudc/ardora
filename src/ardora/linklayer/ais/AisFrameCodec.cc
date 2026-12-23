@@ -156,7 +156,8 @@ Ptr<const AisMessage> decodeAisFrame(const Packet& frame)
     Packet payload("AIS payload", makeShared<BytesChunk>(bytes));
     auto message = decodeAisPayload(payload);
     if (frame.getDataLength() > b(2 * AIS_BITS_PER_SLOT) &&
-        (!dynamicPtrCast<const AisBinaryBroadcast>(message) || !fitsAisSlots(frame.getDataLength(), 5, false)))
+        ((!dynamicPtrCast<const AisBinaryBroadcast>(message) && !dynamicPtrCast<const AisSafetyBroadcast>(message)) ||
+         !fitsAisSlots(frame.getDataLength(), 5, false)))
         return nullptr;
     return message;
 }

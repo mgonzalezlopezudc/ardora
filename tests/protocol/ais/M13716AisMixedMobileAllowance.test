@@ -2,7 +2,7 @@
 Mix single-slot addressed binary and safety requests with two- and three-slot
 binary broadcasts, observe the 20-slot limit and access after frame rollover.
 
-%extraargs: -r 0..3
+%extraargs: -r 0..5
 
 %includes:
 #include "AisCheck.h"
@@ -14,6 +14,15 @@ binary broadcasts, observe the 20-slot limit and access after frame rollover.
 using namespace inet;
 using namespace inet::ais;
 
+// Both texts have 106 characters. For MMSI 244001001 the first has
+// FCS 0x33ab and four stuffed bits. Changing just the fourth character
+// gives FCS 0x1dd5 and five stuffed bits. The three-slot budget is
+// 768 minus 8 ramp and 20 buffer bits, exactly 740 encoded levels.
+static std::string safetyLimitText(bool over)
+{
+    return std::string(over ? "????" : "???0") + std::string(102, 'T');
+}
+
 class Sender : public cSimpleModule, public AisSocket::Callback, public cListener
 {
     AisSocket socket;
@@ -23,6 +32,8 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
     unsigned rfSlots = 0;
     unsigned rfBursts = 0;
     unsigned addressed = 0;
+    std::set<uint64_t> invalid;
+    std::set<uint64_t> oversized;
     bool refused = false;
     bool resumed = false;
 
@@ -37,15 +48,37 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
         return phase < 7 ? 2 : 1;
     }
 
+    bool safetyBroadcast() const
+    {
+        return par("lastMessage").intValue() == 14 && (phase == 6 || phase >= 9);
+    }
+
     bool addressedRequest() const
     {
-        return phase == 7 || phase == 8 || (phase == 9 && par("lastMessage").intValue() != 8);
+        return phase == 7 || phase == 8 || (phase == 9 && !safetyBroadcast() && par("lastMessage").intValue() != 8);
     }
 
     void submit()
     {
         AIS_CHECK(!requestId);
-        if (phase == 9 && par("lastMessage").intValue() == 6)
+        if (phase == 0 && par("lastMessage").intValue() == 14) {
+            for (const auto& text : {std::string(), std::string("test"), std::string(162, 'T')})
+                invalid.insert(socket.broadcastSafety(text));
+            oversized.insert(socket.broadcastSafety(safetyLimitText(true)));
+            for (int length : {107, 121, 161})
+                oversized.insert(socket.broadcastSafety(std::string(length, 'T')));
+            bool rejected = false;
+            try {
+                socket.broadcastSafety(std::string("A\0B", 3));
+            }
+            catch (const cRuntimeError&) {
+                rejected = true;
+            }
+            AIS_CHECK(rejected);
+        }
+        if (safetyBroadcast())
+            requestId = socket.broadcastSafety(phase == 10 ? safetyLimitText(false) : std::string(phase == 6 ? 40 : 4, 'T'));
+        else if (phase == 9 && par("lastMessage").intValue() == 6)
             requestId = socket.addressedBinary(1234500, 2, 1, 0, {0xa5});
         else if (phase == 9 && par("lastMessage").intValue() == 12)
             requestId = socket.addressedSafety(1234500, 2, "TEST");
@@ -83,7 +116,7 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
         if (id != 6 && id != 8 && id != 12 && id != 14)
             return;
         AIS_CHECK(requestId && phase != 9);
-        AIS_CHECK(id == (phase == 7 ? 6 : phase == 8 ? 12 : 8));
+        AIS_CHECK(id == (safetyBroadcast() ? 14 : phase == 7 ? 6 : phase == 8 ? 12 : 8));
         const auto slot = std::llround(tx->getStartTime().dbl() * 37.5);
         const auto end = aisBitTime((slot + span(phase)) * 256);
         const int occupiedSlots = span(phase);
@@ -93,6 +126,11 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
             AIS_CHECK(binary->getFi() == 1 && binary->getDac() == 0 && binary->getApplicationDataArraySize() == count);
             for (size_t i = 0; i < count; ++i)
                 AIS_CHECK(binary->getApplicationData(i) == 0);
+        }
+        else if (const auto safety = dynamicPtrCast<const AisSafetyBroadcast>(report)) {
+            AIS_CHECK(safety->getText() == (phase == 10 ? safetyLimitText(false) : std::string(40, 'T')));
+            if (phase == 10)
+                AIS_CHECK(tx->getPacket()->getDataLength() == b(740));
         }
         else if (const auto binary = dynamicPtrCast<const AisBinaryAddressed>(report)) {
             AIS_CHECK(binary->getDestination() == 1234500 && binary->getSequence() == 0);
@@ -156,6 +194,14 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
 
     void broadcastCompleted(uint64_t id, AisServiceResult result) override
     {
+        if (oversized.erase(id)) {
+            AIS_CHECK(result == AIS_FRAME_TOO_LONG);
+            return;
+        }
+        if (invalid.erase(id)) {
+            AIS_CHECK(result == AIS_INVALID_DATA);
+            return;
+        }
         AIS_CHECK(!addressedRequest());
         complete(id, result);
     }
@@ -164,7 +210,7 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
 
     void finish() override
     {
-        AIS_CHECK(refused && resumed && rfSlots == (par("oneLeft").boolValue() ? 19 : 20) && rfBursts == 10 && addressed == (par("lastMessage").intValue() == 8 ? 2 : 3) && !requestId);
+        AIS_CHECK(invalid.empty() && oversized.empty() && refused && resumed && rfSlots == (par("oneLeft").boolValue() ? 19 : 20) && rfBursts == 10 && addressed == (par("lastMessage").intValue() == 8 || par("lastMessage").intValue() == 14 ? 2 : 3) && !requestId);
         EV << "Mixed mobile allowance verified\n";
     }
 
@@ -173,6 +219,33 @@ class Sender : public cSimpleModule, public AisSocket::Callback, public cListene
 };
 
 Define_Module(Sender);
+
+class SafetyReceiver : public cSimpleModule, public AisSocket::Callback
+{
+    AisSocket socket;
+    unsigned received = 0;
+
+    void initialize() override
+    {
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        socket.bind();
+    }
+    void handleMessage(cMessage *msg) override { socket.processMessage(msg); }
+    void socketBound(AisServiceResult result) override { AIS_CHECK(result == AIS_SUCCESS); }
+    void socketClosed() override {}
+    void broadcastCompleted(uint64_t, AisServiceResult) override { throw cRuntimeError("Unexpected completion"); }
+    void broadcastReceived(const AisBinaryBroadcast&, int) override {}
+    void safetyBroadcastReceived(const AisSafetyBroadcast& message, int frequency) override
+    {
+        AIS_CHECK(message.getMmsi() == 244001001 && (frequency == 161975000 || frequency == 162025000));
+        AIS_CHECK(message.getText() == (received ? safetyLimitText(false) : std::string(40, 'T')));
+        ++received;
+    }
+    void finish() override { AIS_CHECK(received == 2); }
+};
+
+Define_Module(SafetyReceiver);
 
 %activity:
 EV << "Mixed allowance app compiled\n";
@@ -194,6 +267,13 @@ simple Sender like IApp
         output socketOut;
 }
 
+simple SafetyReceiver like IApp
+{
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
 network AllowanceNetwork
 {
     submodules:
@@ -202,7 +282,7 @@ network AllowanceNetwork
             sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium;
-        ship: AisVessel { mmsi = 244001001; profile = "classA"; hasApp = true; }
+        ship: AisVessel { mmsi = 244001001; hasApp = true; }
         shore: AisShoreStation { mmsi = 1234500; }
 }
 
@@ -212,8 +292,11 @@ network = AllowanceNetwork
 sim-time-limit = 190s
 seed-set = 1
 cmdenv-event-banners = false
-*.ship.app.oneLeft = ${oneLeft=false,true,false,false}
-*.ship.app.lastMessage = ${last=8,8,6,12 ! oneLeft}
+*.ship.app.oneLeft = ${oneLeft=false,true,false,false,false,false}
+*.ship.app.lastMessage = ${last=8,8,6,12,14,14 ! oneLeft}
+*.ship.profile = "${profile=classA,classA,classA,classA,classA,classBSo ! oneLeft}"
+*.shore.hasApp = ${last} == 14
+*.shore.app.typename = "SafetyReceiver"
 *.ship.app.typename = "Sender"
 *.ship.reporting.navigationStatus = 1
 **.mobility.initFromDisplayString = false
@@ -226,4 +309,4 @@ cmdenv-event-banners = false
 Mixed mobile allowance verified
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 6, successful 6

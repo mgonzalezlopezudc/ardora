@@ -35,12 +35,15 @@ covers it.
 ## Receive association and Class B CS delivery
 
 The [application reception fixture](M13716AisBinary8ApplicationReception.test)
-sends a valid single-slot broadcast on AIS 1 at 2 s, a corrupted frame at
+sends a valid Message 8 on AIS 1 at 2 s, a corrupted frame at
 3 s and the same valid payload on AIS 2 at 4 s. The receiving stations
 include Class A, Class B SO, shore, two Class B CS stations, and a vessel
 without an application. One Class B CS station uses
 `receiveBinaryBroadcasts=true` and the other keeps the default. Every
-bound association closes at 3.5 s.
+bound association closes at 3.5 s. A single-slot Message 14 with repeat
+indicator 2 and text `TEST` arrives on AIS 1 before closure and on AIS 2
+afterwards. Both Class B CS applications receive the first safety text.
+The opt-in parameter controls only binary delivery.
 
 ```mermaid
 sequenceDiagram
@@ -51,14 +54,19 @@ sequenceDiagram
     Radio->>MAC: Valid Message 8 on AIS 1 at 2 s
     MAC->>Report: Decoded Message 8 at each station
     MAC->>App: Delivery to Class A, Class B SO, shore and opted-in Class B CS
+    Radio->>MAC: Message 14 on AIS 1 at 2.5 s
+    MAC->>Report: Safety text at all six stations
+    MAC->>App: Delivery to all five applications
     Radio->>MAC: Corrupted Message 8 at 3 s
     App->>MAC: Close associations at 3.5 s
+    Radio->>MAC: Message 14 on AIS 2 at 3.75 s
+    MAC->>Report: Safety text at all six stations
     Radio->>MAC: Valid Message 8 on AIS 2 at 4 s
     MAC->>Report: Decoded Message 8 at each station
 ```
 
 The socket observers check the MMSI, DAC, FI, data and physical frequency.
-Passive listeners require exactly the two valid reports from each station.
+Passive listeners require exactly two valid reports of each type per station.
 The [socket association module test](../../module/AisSocketAssociation_1.test)
 exercises the association state machine separately.
 

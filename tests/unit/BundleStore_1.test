@@ -19,6 +19,24 @@ auto admitSecond = [&](BundleStore& store, uint64_t now) {
     return store.admit(BundleEncoding::encode(second, {0xbb}), now);
 };
 
+// Both records share a source and creation time. Releasing sequence
+// zero leaves its duplicate marker and the full bytes of sequence one.
+BundleStore shared(2, 2, wire.size() * 2);
+const auto older = admitFirst(shared, 1000);
+const auto newer = admitSecond(shared, 1000);
+PROTOCOL_CHECK(older.outcome == Admission::ACCEPTED && newer.outcome == Admission::ACCEPTED);
+PROTOCOL_CHECK(older.acceptedIdentity && newer.acceptedIdentity && older.acceptedIdentity->sequence == 0 && newer.acceptedIdentity->sequence == 1);
+const auto removed = shared.release(*older.acceptedIdentity, 3000);
+const auto duplicateAtLimit = admitFirst(shared, 3000);
+PROTOCOL_CHECK(removed == wire && duplicateAtLimit.outcome == Admission::DUPLICATE);
+PROTOCOL_CHECK(shared.getRecordCount() == 1 && shared.getTombstoneCount() == 2);
+shared.expire(3001);
+PROTOCOL_CHECK(!shared.findWire(*older.acceptedIdentity) && shared.getRecordCount() == 1);
+const auto remaining = shared.findWire(*newer.acceptedIdentity);
+PROTOCOL_CHECK(shared.getTombstoneCount() == 1 && remaining && *remaining == BundleEncoding::encode(second, {0xbb}));
+shared.expire(3002);
+PROTOCOL_CHECK(!shared.getRecordCount() && !shared.getTombstoneCount() && !shared.getByteCount());
+
 BundleStore store(1, 1, wire.size());
 auto admitted = admitFirst(store, 1000);
 PROTOCOL_CHECK(admitted.outcome == Admission::ACCEPTED && admitted.acceptedIdentity);

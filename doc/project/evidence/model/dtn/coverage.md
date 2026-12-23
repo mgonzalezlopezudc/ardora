@@ -20,7 +20,7 @@ Follow the [features](../../protocol/bpv7/features.md) to their source statement
 | BP-F-REPORT | BP-C-REPORT | [BundleDeliveryReport](../../../../../tests/protocol/dtn/BundleDeliveryReport.test) | 0–22 | Local and UDP reports, including paired reception and delivery requests with and without timestamps. |
 | BP-F-REPORT | BP-C-REPORT | [BundleReportDefaults](../../../../../tests/protocol/dtn/BundleReportDefaults.test) | 0–1 | UDP report requests with default and enabled policies. |
 | BP-F-REPORT | BP-C-REPORT | [BundleTcpReconnect](../../../../../tests/protocol/dtn/BundleTcpReconnect.test) | 0–7 | Forwarding report after a TCPCL ACK, suppressed under defaults or on connection refusal. |
-| BP-F-REPORT | BP-C-REPORT | [BundleHopLimitReport](../../../../../tests/protocol/dtn/BundleHopLimitReport.test) | 0–24 | Check hop limit and unsupported-block reports. Compare forwarded bytes, CRC failures and reason 11 reception and deletion reports, separately and together. |
+| BP-F-REPORT | BP-C-REPORT | [BundleHopLimitReport](../../../../../tests/protocol/dtn/BundleHopLimitReport.test) | 0–28 | Compare Hop Count and extension reports. Pair an intact count of 23 with checksum damage, report-request and reporting-policy controls. |
 | BP-F-REPORT | BP-C-REPORT | [BundleNoTimelyContactReport](../../../../../tests/protocol/dtn/BundleNoTimelyContactReport.test) | 0–13 | Forwarding failures with and without a later opportunity. |
 | BP-F-REPORT | BP-C-REPORT | [BundleTrafficPared](../../../../../tests/protocol/dtn/BundleTrafficPared.test) | 0–13 | Require the subject at 299 ms and its absence at 302 ms, one tick and one millisecond after each replay arrives. |
 | BP-F-REGISTRY | BP-C-REGISTRY | Open | — | No registry-specific verdict assigned. |

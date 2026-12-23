@@ -75,6 +75,13 @@ class Observer : public GmskObservationProbe
             AIS_CHECK(analog->getCenterFrequency() == Hz(AIS1) && analog->getBandwidth() == Hz(25000) && analog->getPower() == W(12.5));
             const auto bits = transmission->getPacket()->getDataLength().get<b>();
             AIS_CHECK(bits == (departures == 0 ? 226 : testCase == 7 ? 219 : 480));
+            // Check the actual transmitted NRZI levels up to the opening flag.
+            const auto levels = transmission->getPacket()->peekAtFront<BitsChunk>()->getBits();
+            const std::string prefix = testCase == 9 && departures == 1 ?
+                "01100110011001100110011011111110" : "11001100110011001100110011111110";
+            AIS_CHECK(levels.size() >= prefix.size());
+            for (size_t i = 0; i < prefix.size(); ++i)
+                AIS_CHECK(levels[i] == (prefix[i] == '1'));
             // The ramp and encoded levels each round to the simulation grid.
             const auto nominal = SimTime(bits + 8) / 9600;
             AIS_CHECK(std::abs((transmission->getDuration() - nominal).raw()) <= 1);

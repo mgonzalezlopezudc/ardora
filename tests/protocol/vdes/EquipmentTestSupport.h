@@ -276,6 +276,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                     if (firstMac->getEquipmentSlotState(0, from, to) != (i < 2 ? State::AVAILABLE : State::FREE) ||
                         firstMac->getEquipmentSlotState(1, from, to) != (i == 0 ? State::AVAILABLE : State::FREE) ||
                         coordinator->getAsmCandidateTier(from, to, true) != tiers[i] ||
+                        coordinator->getAsmCandidateTier(from, to, false) != (i == 2 ? 3 : tiers[i]) ||
                         coordinator->getAsmCandidateTier(from, clock.atSlot(target + i + 3), true) != tiers[i])
                         throw cRuntimeError("Incorrect mixed AIS candidate at offset %d", i);
                 }

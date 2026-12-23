@@ -1,5 +1,5 @@
 %description:
-Check Message 8 socket delivery, Class B CS opt-in, passive reporting, and close.
+Compare Message 8 opt-in and Message 14 safety delivery on Class B CS, passive reporting and close.
 
 %includes:
 #include "AisCheck.h"
@@ -18,11 +18,12 @@ class BroadcastReceiver : public cSimpleModule, public AisSocket::Callback
     AisSocket socket;
     cMessage *closeTimer = nullptr;
     int deliveries = 0;
+    int safetyDeliveries = 0;
     int confirmations = 0;
 
     void initialize() override
     {
-        closeTimer = new cMessage("Close Message 8 association");
+        closeTimer = new cMessage("Close AIS association");
         socket.setCallback(this);
         socket.setOutputGate(gate("socketOut"));
         socket.bind();
@@ -59,8 +60,17 @@ class BroadcastReceiver : public cSimpleModule, public AisSocket::Callback
         ++deliveries;
     }
 
+    void safetyBroadcastReceived(const AisSafetyBroadcast& report, int frequency) override
+    {
+        AIS_CHECK(confirmations == 0 && simTime() > SimTime(2.5) && simTime() < SimTime(3));
+        AIS_CHECK(report.getMmsi() == 250000001 && report.getRepeatIndicator() == 2 &&
+            std::string(report.getText()) == "TEST" && frequency == 161975000);
+        ++safetyDeliveries;
+    }
+
     void finish() override
     {
+        AIS_CHECK(safetyDeliveries == 1);
         AIS_CHECK(confirmations == 1 && deliveries == int(par("expectedDelivery").boolValue()));
     }
 
@@ -77,6 +87,8 @@ class BroadcastStimulus : public cSimpleModule, public cListener
     int transmissions = 0;
     std::map<std::string, std::vector<int>> passiveFrequencies;
 
+    std::map<std::string, std::vector<int>> safetyFrequencies;
+
     void initialize() override
     {
         getParentModule()->subscribe("reportReceived", this);
@@ -87,35 +99,55 @@ class BroadcastStimulus : public cSimpleModule, public cListener
     void handleMessage(cMessage *message) override
     {
         AIS_CHECK(message == timer);
-        auto payload = makeShared<AisBinaryBroadcast>();
+        const bool safety = transmissions % 2 == 1;
+        Ptr<AisMessage> payload;
+        if (safety) {
+            auto text = makeShared<AisSafetyBroadcast>();
+            text->setRepeatIndicator(2);
+            text->setText("TEST");
+            text->setChunkLength(b(64));
+            payload = text;
+        }
+        else {
+            auto binary = makeShared<AisBinaryBroadcast>();
+            binary->setDac(42);
+            binary->setFi(7);
+            binary->setChunkLength(b(72));
+            binary->setApplicationDataArraySize(2);
+            binary->setApplicationData(0, 0xa5);
+            binary->setApplicationData(1, 0x5a);
+            payload = binary;
+        }
         payload->setMmsi(250000001);
-        payload->setDac(42);
-        payload->setFi(7);
-        payload->setChunkLength(b(72));
-        payload->setApplicationDataArraySize(2);
-        payload->setApplicationData(0, 0xa5);
-        payload->setApplicationData(1, 0x5a);
         const auto frame = encodeAisFrame(payload);
         AIS_CHECK(fitsAisSlots(frame->getChunkLength(), 1, false));
         auto bits = frame->getBits();
-        if (transmissions == 1)
+        if (transmissions == 2)
             bits.at(45) = !bits.at(45);
-        auto packet = new Packet("Scripted Message 8", makeShared<BitsChunk>(bits));
-        AIS_CHECK(bool(decodeAisFrame(*packet)) == (transmissions != 1));
+        auto packet = new Packet(safety ? "Scripted Message 14" : "Scripted Message 8", makeShared<BitsChunk>(bits));
+        AIS_CHECK(bool(decodeAisFrame(*packet)) == (transmissions != 2));
         packet->addTag<PacketProtocolTag>()->setProtocol(&aisFrameProtocol);
         auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(Hz(transmissions == 2 ? 162025000 : 161975000));
+        band->setCenterFrequency(Hz(transmissions >= 3 ? 162025000 : 161975000));
         band->setBandwidth(Hz(25000));
         packet->addTag<SignalPowerReq>()->setPower(W(12.5));
         sendDirect(packet, getParentModule()->getSubmodule("scriptedRadio")->gate("transmitIn"));
-        if (++transmissions < 3)
-            scheduleAfter(SimTime(1), timer);
+        if (++transmissions < 5)
+            scheduleAfter(SimTime(transmissions == 3 ? 750 : transmissions == 4 ? 250 : 500, SIMTIME_MS), timer);
     }
 
     void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override
     {
         const auto packet = check_and_cast<const Packet *>(value);
         const auto report = packet->peekAtFront<AisMessage>();
+        if (report->getMessageId() == 14) {
+            const auto safety = packet->peekAtFront<AisSafetyBroadcast>();
+            AIS_CHECK(safety->getMmsi() == 250000001 && safety->getRepeatIndicator() == 2 &&
+                std::string(safety->getText()) == "TEST");
+            safetyFrequencies[source->getParentModule()->getFullName()].push_back(
+                packet->getTag<SignalBandInd>()->getCenterFrequency().get());
+            return;
+        }
         if (report->getMessageId() != 8)
             return;
         const auto reference = packet->peekAtFront<AisBinaryBroadcast>();
@@ -128,10 +160,10 @@ class BroadcastStimulus : public cSimpleModule, public cListener
 
     void finish() override
     {
-        AIS_CHECK(passiveFrequencies.size() == 6);
+        AIS_CHECK(passiveFrequencies.size() == 6 && safetyFrequencies == passiveFrequencies);
         for (const auto& entry : passiveFrequencies)
             AIS_CHECK((entry.second == std::vector<int>{161975000, 162025000}));
-        EV_INFO << "Message 8 delivery policies verified\n";
+        EV_INFO << "AIS broadcast delivery policies verified\n";
     }
 
   public:
@@ -222,4 +254,4 @@ cmdenv-log-finalization = true
 *.csEnabled.mac.receiveBinaryBroadcasts = true
 
 %contains: stdout
-Message 8 delivery policies verified
+AIS broadcast delivery policies verified

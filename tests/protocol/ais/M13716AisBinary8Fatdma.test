@@ -1,7 +1,7 @@
 %description:
-Exercise socket-originated four- and five-slot Message 8 bursts in committed shore FATDMA blocks.
+Exercise socket-originated four- and five-slot Message 8 and 14 bursts in committed shore FATDMA blocks.
 
-%extraargs: -r 0..19
+%extraargs: -r 0..21
 
 %includes:
 #include "AisCheck.h"
@@ -51,6 +51,8 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
     unsigned receptionWitnesses = 0;
     std::vector<Advertisement> advertisements;
 
+    bool crossing() const { return par("crossing").boolValue(); }
+    bool safety() const { return par("safety").boolValue(); }
     int variant() const { return par("variant").intValue(); }
     bool sender() const { return par("sender").boolValue(); }
     bool expectSuccess() const
@@ -69,7 +71,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
     int span() const { return octets() == 14 ? 1 : octets() == 40 ? 2 : octets() == 100 ? 4 : 5; }
     int encodedBits() const { return octets() == 14 ? 224 : octets() == 40 ? 432 : octets() == 100 ? 912 : 1065; }
     simtime_t duration() const { return aisBitTime(8) + aisBitTime(encodedBits()); }
-    int64_t expectedSlot() const { return variant() == 10 || variant() == 11 || variant() == 16 ? 7028 : variant() == 13 ? 6782 : 5032; }
+    int64_t expectedSlot() const { return crossing() ? 6748 : variant() == 10 || variant() == 11 || variant() == 16 ? 7028 : variant() == 13 ? 6782 : 5032; }
 
     bool covers(const Advertisement& block, int64_t slot, int count) const
     {
@@ -85,7 +87,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
         socket.setCallback(this);
         socket.setOutputGate(gate("socketOut"));
         if (sender()) {
-            burstCheck.watch(getParentModule());
+            burstCheck.watch(getParentModule(), -1, safety());
             transmitted = registerSignal("reportTransmitted");
             received = registerSignal("reportReceived");
             candidateSignal = registerSignal("candidateSetEvaluated");
@@ -130,7 +132,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
             scheduleAt(aisBitTime(expiry * AIS_BITS_PER_SLOT) + SimTime(1, SIMTIME_MS), timer);
         }
         else
-            scheduleAt(variant() == 4 ? SimTime(50, SIMTIME_MS) :
+            scheduleAt(crossing() ? SimTime(178) : variant() == 4 ? SimTime(50, SIMTIME_MS) :
                 variant() == 10 || variant() == 11 || variant() == 16 ? SimTime(187.3) :
                 variant() == 17 ? SimTime(246.8) :
                 variant() == 13 ? SimTime(180.2) : SimTime(132), timer);
@@ -152,7 +154,11 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
                 }
                 AIS_CHECK(oldExtras > 0);
             }
-            requestId = socket.broadcast(0, 1, std::vector<uint8_t>(octets(), 0));
+            // Table 61 maximum. For this MMSI and text the 1,008-bit
+            // message plus 56 framing bits and one stuffed bit takes
+            // the same five slots as the 119-octet binary control.
+            requestId = safety() ? socket.broadcastSafety(std::string(161, 'T')) :
+                socket.broadcast(0, 1, std::vector<uint8_t>(octets(), 0));
             if (variant() == 14 || variant() == 15)
                 scheduleAt(aisBitTime(4970 * AIS_BITS_PER_SLOT), conflict);
         }
@@ -200,7 +206,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
         const auto report = packet->peekAtFront<AisMessage>();
         const auto frequency = int(packet->getTag<SignalBandInd>()->getCenterFrequency().get());
         if (signal == received) {
-            if (report->getMessageId() == 8 && report->getMmsi() == 250000001) {
+            if (report->getMessageId() == (safety() ? 14 : 8) && report->getMmsi() == 250000001) {
                 const auto timing = packet->getTag<SignalTimeInd>();
                 AIS_CHECK(timing->getEndTime() - timing->getStartTime() == duration());
                 AIS_CHECK(frequency == 161975000);
@@ -223,7 +229,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
                     int(block.slotCount), i >= 2, seenPosition, slot});
             }
         }
-        else if (report->getMessageId() == 8) {
+        else if (report->getMessageId() == (safety() ? 14 : 8)) {
             AIS_CHECK(requestId && expectSuccess() && report->getMmsi() == 250000001);
             AIS_CHECK(frequency == 161975000);
             const auto frame = encodeAisFrame(report);
@@ -234,6 +240,8 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
             if (!usesRatdma()) {
                 const auto slot = int64_t(std::llround(simTime().dbl() * 37.5));
                 AIS_CHECK(slot == expectedSlot());
+                if (crossing())
+                    AIS_CHECK(simTime() < SimTime(180) && simTime() + duration() > SimTime(180));
                 unsigned supports = 0;
                 for (const auto& block : advertisements) {
                     if (block.extra && covers(block, slot, span()))
@@ -272,11 +280,18 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
 
     void broadcastReceived(const AisBinaryBroadcast& payload, int frequency) override
     {
-        AIS_CHECK(!sender() && expectSuccess());
+        AIS_CHECK(!sender() && expectSuccess() && !safety());
         AIS_CHECK(payload.getMmsi() == 250000001 && payload.getDac() == 0 && payload.getFi() == 1);
         AIS_CHECK(payload.getApplicationDataArraySize() == octets() && frequency == 161975000);
         for (size_t i = 0; i < octets(); ++i)
             AIS_CHECK(payload.getApplicationData(i) == 0);
+        ++deliveries;
+    }
+
+    void safetyBroadcastReceived(const AisSafetyBroadcast& payload, int frequency) override
+    {
+        AIS_CHECK(!sender() && safety() && frequency == 161975000);
+        AIS_CHECK(payload.getMmsi() == 250000001 && payload.getText() == std::string(161, 'T'));
         ++deliveries;
     }
 
@@ -291,7 +306,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
             AIS_CHECK(receptionWitnesses == unsigned(expectSuccess()));
             if (variant() >= 18)
                 AIS_CHECK(candidateChecked);
-            EV_INFO << "Message 8 FATDMA verified\n";
+            EV_INFO << "Broadcast FATDMA verified\n";
         }
         else
             AIS_CHECK(deliveries == unsigned(expectSuccess()));
@@ -331,6 +346,8 @@ simple FatdmaProbe like IApp
 {
     parameters:
         int variant;
+        bool safety;
+        bool crossing;
         bool sender = default(false);
     gates:
         input socketIn;
@@ -381,11 +398,15 @@ cmdenv-event-banners = false
 *.vessel.mobility.initialY = 500m
 *.vessel.reporting.navigationStatus = 5
 **.app.typename = "FatdmaProbe"
-**.app.variant = ${variant=0..19}
+**.app.safety = ${case=0..21} >= 20
+**.app.crossing = ${case} == 21
+**.app.variant = ${variant=0..19,1,1 ! case}
 *.shore.app.sender = true
+# Move the fixed synchronization report clear of the five-slot crossing.
+*.shore.mac.shoreSlot = ${case} == 21 ? 30 : 0
 *.shore.mac.preferReservedBroadcastAccess = ${variant} != 2 && ${variant} != 3 && ${variant} < 18
-*.shore.mac.shoreReservations = ${variant} == 5 ? xml("<reservations><block channel='A' slot='32' count='3' increment='125' lifetime='7'/></reservations>") : ${variant} == 6 ? xml("<reservations><block channel='B' slot='32' count='5' increment='125' lifetime='7'/></reservations>") : ${variant} == 7 ? xml("<reservations><block channel='A' slot='32' count='2' increment='125' lifetime='7'/><block channel='A' slot='34' count='2' increment='125' lifetime='7'/></reservations>") : ${variant} == 8 ? xml("<reservations><block channel='A' slot='0' count='5' increment='125' lifetime='7'/></reservations>") : ${variant} == 10 || ${variant} == 11 ? xml("<reservations><block channel='A' slot='32' count='5' increment='64' lifetime='7'/></reservations>") : ${variant} == 18 ? xml("<reservations><block channel='A' slot='25' count='5' increment='64' lifetime='1'/></reservations>") : ${variant} == 19 ? xml("<reservations/>") : ${variant} >= 16 ? xml("<reservations><block channel='A' slot='32' count='5' increment='64' lifetime='1'/></reservations>") : ${variant} == 12 ? xml("<reservations/>") : ${variant} == 13 ? xml("<reservations><block channel='A' slot='32' count='5' increment='0' lifetime='7'/></reservations>") : xml("<reservations><block channel='A' slot='32' count='5' increment='125' lifetime='7'/></reservations>")
+*.shore.mac.shoreReservations = ${case} == 21 ? xml("<reservations><block channel='A' slot='2248' count='5' increment='0' lifetime='7'/></reservations>") : ${variant} == 5 ? xml("<reservations><block channel='A' slot='32' count='3' increment='125' lifetime='7'/></reservations>") : ${variant} == 6 ? xml("<reservations><block channel='B' slot='32' count='5' increment='125' lifetime='7'/></reservations>") : ${variant} == 7 ? xml("<reservations><block channel='A' slot='32' count='2' increment='125' lifetime='7'/><block channel='A' slot='34' count='2' increment='125' lifetime='7'/></reservations>") : ${variant} == 8 ? xml("<reservations><block channel='A' slot='0' count='5' increment='125' lifetime='7'/></reservations>") : ${variant} == 10 || ${variant} == 11 ? xml("<reservations><block channel='A' slot='32' count='5' increment='64' lifetime='7'/></reservations>") : ${variant} == 18 ? xml("<reservations><block channel='A' slot='25' count='5' increment='64' lifetime='1'/></reservations>") : ${variant} == 19 ? xml("<reservations/>") : ${variant} >= 16 ? xml("<reservations><block channel='A' slot='32' count='5' increment='64' lifetime='1'/></reservations>") : ${variant} == 12 ? xml("<reservations/>") : ${variant} == 13 ? xml("<reservations><block channel='A' slot='32' count='5' increment='0' lifetime='7'/></reservations>") : xml("<reservations><block channel='A' slot='32' count='5' increment='125' lifetime='7'/></reservations>")
 *.scenarioManager.script = ${variant} >= 18 ? xml("<scenario><shutdown t='179.5s' module='shore'/><set-param t='179.6s' module='shore.mac' par='shoreReservations' value='&lt;reservations/&gt;'/><startup t='189.75s' module='shore'/></scenario>") : ${variant} >= 16 ? xml("<scenario><shutdown t='179.5s' module='shore'/><set-param t='179.6s' module='shore.mac' par='shoreReservations' value='&lt;reservations/&gt;'/><startup t='179.75s' module='shore'/></scenario>") : ${variant} == 11 ? xml("<scenario><shutdown t='179.5s' module='shore'/><startup t='179.75s' module='shore'/></scenario>") : xml("<scenario/>")
 
 %contains: stdout
-Message 8 FATDMA verified
+Broadcast FATDMA verified

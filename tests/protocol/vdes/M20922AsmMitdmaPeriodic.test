@@ -1,7 +1,8 @@
 %description:
 Verify one-slot recurring opportunities across a UTC frame boundary and expiry when no app request is queued.
+Queue both requests before access in runs 3 and 4, with and without coding.
 
-%extraargs: -r 0..2
+%extraargs: -r 0..4
 
 %includes:
 #include "AsmMitdmaTestSupport.h"
@@ -18,7 +19,9 @@ sim-time-limit = ${interval} == 300 ? 145s : 370s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "periodic"
-*.station[0].mac.periodicIntervalSlots = ${interval=300,4499,4500}
+*.station[0].mac.periodicIntervalSlots = ${interval=300,4499,4500,300,300}
+*.probe.queueTogether = ${queued=false,false,false,true,true ! interval}
+*.probe.coded = ${coded=false,false,false,false,true ! interval}
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -33,4 +36,4 @@ seed-set = 0
 ASM MITDMA observations passed
 
 %contains: stdout
-Run statistics: total 3, successful 3
+Run statistics: total 5, successful 5

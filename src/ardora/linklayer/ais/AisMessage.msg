@@ -93,6 +93,13 @@ class AisStaticVoyageReport extends AisMessage
     bool dteUnavailable = true;
 }
 
+class AisSafetyBroadcast extends AisMessage
+{
+    chunkLength = b(40);
+    messageId = 14;
+    string text;
+}
+
 class AisBinaryBroadcast extends AisMessage
 {
     chunkLength = b(56);

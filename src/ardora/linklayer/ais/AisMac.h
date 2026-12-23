@@ -157,7 +157,7 @@ class INET_API AisMac : public OperationalBase, public cListener
     struct BroadcastRequest {
         uint64_t id;
         simtime_t due;
-        Ptr<const AisBinaryBroadcast> payload;
+        Ptr<const AisMessage> payload;
         b encodedLength;
         int span;
         bool ratdmaOnly = false;

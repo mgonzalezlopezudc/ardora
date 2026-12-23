@@ -3,7 +3,7 @@ Announce minimum and maximum ITDMA increments and allocation spans over RF.
 Check the receiving vessel excludes the complete announced span and then
 receives the scripted burst in those physical slots.
 
-%extraargs: -r 0..8
+%extraargs: -r 0..9
 
 %includes:
 #include "AisCheck.h"
@@ -254,11 +254,11 @@ network ClassBSoAccess
 %inifile: omnetpp.ini
 [General]
 network = ClassBSoAccess
-*.increment = ${increment=1,8191,10,10,1,1,1,0,5308}
-*.crossing = ${crossing=false,false,true,true,false,false,false,false,false ! increment}
-*.silent = ${silent=false,false,false,true,false,false,false,true,false ! increment}
-*.extendedSpan = ${extended=0,0,0,0,1,2,3,0,3 ! increment}
-sim-time-limit = ${increment} == 5308 ? 490s : ${increment} == 8191 || ${extended} > 0 ? 350s : 140s
+*.increment = ${increment=1,8191,10,10,1,1,1,0,5308,8191}
+*.crossing = ${crossing=false,false,true,true,false,false,false,false,false,false ! increment}
+*.silent = ${silent=false,false,false,true,false,false,false,true,false,false ! increment}
+*.extendedSpan = ${extended=0,0,0,0,1,2,3,0,3,3 ! increment}
+sim-time-limit = ${increment} == 8191 && ${extended} == 3 ? 565s : ${increment} == 5308 ? 490s : ${increment} == 8191 || ${extended} > 0 ? 350s : 140s
 cmdenv-express-mode = true
 cmdenv-log-finalization = true
 seed-set = 5
@@ -277,4 +277,4 @@ rng-class = "M13716AisItdmaAllocationEdges::ZeroDrawRng"
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 9, successful 9
+Run statistics: total 10, successful 10

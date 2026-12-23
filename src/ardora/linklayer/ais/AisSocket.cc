@@ -40,6 +40,21 @@ uint64_t AisSocket::broadcast(uint32_t dac, uint32_t fi, const std::vector<uint8
     return id;
 }
 
+uint64_t AisSocket::broadcastSafety(const std::string& text)
+{
+    if (!isOpen())
+        throw cRuntimeError("AIS safety broadcast needs a bound socket");
+    if (text.find(char(0)) != std::string::npos)
+        throw cRuntimeError("Embedded NUL in AIS safety broadcast");
+    auto request = new AisServiceRequest("AIS safety broadcast");
+    const auto id = ++nextRequestId;
+    request->setOperation(AIS_BROADCAST_SAFETY);
+    request->setRequestId(id);
+    request->setText(text.c_str());
+    sendRequest(request);
+    return id;
+}
+
 AisServiceRequest *AisSocket::makeAddressedRequest(AisServiceOperation operation, uint32_t destination, uint32_t sequence)
 {
     if (!isOpen())
@@ -122,6 +137,7 @@ void AisSocket::processMessage(cMessage *message)
                 if (callback && (state == BOUND || state == CLOSING))
                     callback->addressedCompleted(indication->getRequestId(), indication->getResult());
                 break;
+            case AIS_BROADCAST_SAFETY:
             case AIS_BROADCAST:
                 if (callback && (state == BOUND || state == CLOSING))
                     callback->broadcastCompleted(indication->getRequestId(), indication->getResult());
@@ -134,6 +150,8 @@ void AisSocket::processMessage(cMessage *message)
         auto payload = decodeAisPayload(*packet);
         if (const auto addressed = dynamicPtrCast<const AisAddressedMessage>(payload))
             callback->addressedReceived(*addressed, frequency.get());
+        else if (const auto safety = dynamicPtrCast<const AisSafetyBroadcast>(payload))
+            callback->safetyBroadcastReceived(*safety, frequency.get());
         else
             callback->broadcastReceived(*packet->peekAtFront<AisBinaryBroadcast>(), frequency.get());
     }

@@ -42,7 +42,12 @@ for (auto pair : board->pairs) {
     pair.functions[8] = F::DC;
     const auto custom = VdeSatSlotMap::expand(pair);
     requireBulletin(custom.has_value(), "Guard matrix rejected");
-    for (int first : {90, 810, 1530}) {
+    for (int first : {90, 810, 1530, 2340, 3060, 3780}) {
+        for (int length : {1, 5, 90, 91}) {
+            for (int offset = 119; offset <= 212; ++offset)
+                requireBulletin(custom->fits(first + offset, length, F::DC) ==
+                    (offset >= 121 && offset + length <= 211), "DC admission straddled a guard");
+        }
         for (auto offset : {120, 211, 719})
             requireBulletin(custom->at(first + offset).function == F::GUARD &&
                 custom->at(first + offset).length == 1, "Missing changeover slot");

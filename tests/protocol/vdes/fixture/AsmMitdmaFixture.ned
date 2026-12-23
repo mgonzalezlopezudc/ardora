@@ -7,6 +7,7 @@ simple AsmMitdmaProbe
     parameters:
         string scenario;
         int loadSlots = default(0);
+        bool queueTogether = default(false);
         bool coded = default(false);
         @class(::inet::vdes::test::AsmMitdmaProbe);
     gates:

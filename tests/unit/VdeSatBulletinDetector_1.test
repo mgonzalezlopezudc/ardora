@@ -92,6 +92,18 @@ auto scan = [](const std::vector<Sample>& capture) {
 };
 if (!scan(cancelled).empty() || !scan(std::vector<Sample>(451)).empty())
     throw cRuntimeError("Carrier scan reported a source in a null capture");
+// A reproducible additive disturbance exercises both quadratures.
+// This is a detector control, not a radio sensitivity threshold.
+std::vector<Sample> disturbance(451);
+uint32_t state = 0x2092;
+auto nextLevel = [&]() {
+    state = 1664525u * state + 1013904223u;
+    return (double(state >> 16) / 32768 - 1) * 0.1;
+};
+for (auto& sample : disturbance)
+    sample = Sample{nextLevel(), nextLevel()};
+if (!scan(disturbance).empty())
+    throw cRuntimeError("Carrier scan reported a source in the disturbance alone");
 for (double drift : {0., -0.125, 0.125}) {
     const std::vector<Hit> sources{{-11, 1, 2}, {-4, 0, 49}, {3, 0, 21}, {9, 1, 67}};
     const Sample amplitudes[] = {{0.9, 0}, {0, -1}, {-0.7, 0.7}, {0.3, 1}};
@@ -109,6 +121,10 @@ for (double drift : {0., -0.125, 0.125}) {
         }
         if (scan(capture) != expected)
             throw cRuntimeError("Carrier scan changed code, bin or delay for subset %u at offset %g", mask, drift);
+        for (size_t n = 0; n < capture.size(); ++n)
+            capture[n] += disturbance[n];
+        if (scan(capture) != expected)
+            throw cRuntimeError("Disturbed scan changed subset %u at offset %g", mask, drift);
     }
 }
 EV << "Two-code bulletin acquisition passed\n";

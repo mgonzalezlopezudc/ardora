@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 usage() {
-    echo "Usage: $0 A02-tick|A02-10ms|A02-before-slot|V18-uncoded|V18-coded|V42-last|V42-distant [--observed]" >&2
+    echo "Usage: $0 A02-tick|A02-10ms|A02-before-slot|V18-uncoded|V18-coded|V18-recurring-uncoded|V18-recurring-coded|V42-last|V42-distant [--observed]" >&2
     exit 2
 }
 [[ $# == 1 || ( $# == 2 && $2 == --observed ) ]] || usage
@@ -25,6 +25,13 @@ case $1 in
         observed="Queued MITDMA independent chains after quiet time"
         run=2
         if [[ $1 == V18-coded ]]; then run=3; fi ;;
+    V18-recurring-uncoded|V18-recurring-coded)
+        suite=tests/protocol/vdes
+        fixture=M20922AsmMitdmaPeriodic
+        expected="Queued recurring MITDMA transmission used its announced slot"
+        observed=$expected
+        run=3
+        if [[ $1 == V18-recurring-coded ]]; then run=4; fi ;;
     V42-last)
         suite=tests/protocol/vdes
         fixture=M20922VdeTerAutonomousResourceReuse

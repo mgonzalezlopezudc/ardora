@@ -213,6 +213,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         initiateOperation(operation);
     }
 
+    bool scriptedPaging() const { return scenario == "paging" && (variant == 3 || variant == 4); }
+
     // Table 74, Link 20. Literal CRC-16 values cover the ten bytes
     // before the CRC, including the version and simplified-terminal bit.
     std::vector<uint8_t> simplifiedReply() const
@@ -266,6 +268,37 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         band->setBandwidth(Hz(50000));
         packet->addTag<SignalPowerReq>()->setPower(W(12.5));
         send(packet, path ? path : uplink ? "uplink" : "downlink");
+    }
+
+    // A1-2.1, dBW per square metre in 4 kHz. The fixture models
+    // isotropic radiation and assumes flat spectral density over Link 28.
+    static double fluxLimit(double elevation)
+    {
+        if (elevation < 45)
+            return -149 + 0.16 * elevation;
+        if (elevation < 60)
+            return -142 + 0.53 * (elevation - 45);
+        return -134 + 0.1 * (elevation - 60);
+    }
+
+    void checkDownlinkFlux(const ITransmission& tx) const
+    {
+        const auto monitor = check_and_cast<const IRadio *>(getParentModule()->getSubmodule("monitorRadio"));
+        const auto arrival = medium->getArrival(monitor, &tx);
+        const auto path = tx.getStartPosition() - arrival->getStartPosition();
+        const double range = path.length();
+        // In this fixture x is the local vertical at the vessel.
+        const double elevation = std::asin(path.x / range) * 180 / M_PI;
+        const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx.getAnalogModel());
+        const double flux = 10 * std::log10(band->getPower().get() * 4000 /
+            (band->getBandwidth().get() * 4 * M_PI * range * range));
+        requireBulletin(band->getPower() == W(12.5) && band->getBandwidth() == Hz(100000),
+            "Unexpected power or bandwidth for the shared Link 28 burst");
+        const auto limit = fluxLimit(elevation);
+        if (!(elevation > 89 && elevation <= 90 && flux <= limit))
+            throw cRuntimeError("Link 28 elevation %g, flux %g, limit %g, transmitter %g W",
+                elevation, flux, limit, band->getPower().get());
+        EV_INFO << "Link 28 flux " << flux << " dBW/m2 per 4 kHz at " << elevation << " degrees\n";
     }
 
     W terrestrialPower() const
@@ -640,7 +673,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             });
         }
         else if (scenario == "paging") {
-            if (variant >= 3)
+            if (scriptedPaging())
                 network->getSubmodule("satellite")->getSubmodule("satRadio")->getSubmodule("receiver")->subscribe("packetSentToUpper", this);
             at(SimTime(64), [this] { satApp->page(shipId); });
             if (variant == 2)
@@ -650,9 +683,9 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     expectResults(*satApp, {VDE_NO_ACK, VDE_SUCCESS});
                 else
                     expectResults(*satApp, {variant == 4 ? VDE_NO_ACK : VDE_SUCCESS});
-                const int queries = variant == 0 || variant == 3 ? 1 : 2;
+                const int queries = variant == 0 || variant == 3 || variant == 5 ? 1 : 2;
                 const int replies = variant == 2 ? 0 : queries;
-                if (variant >= 3)
+                if (scriptedPaging())
                     requireBulletin(simplifiedRepliesReceived == replies, "Missing simplified reply at satellite receiver");
                 requireBulletin(pagingQueriesChecked == queries && pagingResponsesChecked == replies &&
                     count(downlinks, 11) == queries && count(uplinks, 21) == replies &&
@@ -1632,12 +1665,12 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         }
         if (scenario == "guard") {
             const VdesSlotClock clock;
-            for (int end : {810, 1530, 2250}) {
+            for (int end : {810, 1530, 2250, 3060, 3780, 4500}) {
                 at(clock.atSlot(end - 10), [this] { transmitShort(); });
                 at(clock.atSlot(end - 5), [this] { transmitShort(); });
             }
-            at(SimTime(60.5), [this] {
-                requireBulletin(observedGuards == 6, "Missing guard-boundary transmissions");
+            at(SimTime(120.5), [this] {
+                requireBulletin(observedGuards == 12, "Missing guard-boundary transmissions");
                 EV_INFO << "Satellite guard arrival passed\n";
             });
             return;
@@ -1789,7 +1822,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                         std::all_of(bytes.begin() + 7, bytes.begin() + 35, [](uint8_t b) { return b == 0; }), "Paging query targeted the wrong terminal");
                     lastQueryEnd = tx->getEndTime();
                     pagingQueriesChecked++;
-                    if (scenario == "paging" && variant >= 3)
+                    if (scriptedPaging())
                         pageSimplifiedTerminal(*tx);
                 }
             }
@@ -1801,8 +1834,10 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             if (downlinkMode == 28) {
                 requireBulletin(tx->getEndTime() - tx->getStartTime() == SimTime(2392, SIMTIME_MS), "Mode 28 RF duration differed");
                 sharedData.push_back(tx->getStartTime());
-                if (scenario == "sharedInterference")
+                if (scenario == "sharedInterference") {
+                    checkDownlinkFlux(*tx);
                     sharedFrames.push_back(packet->peekDataAsBytes()->getBytes());
+                }
             }
             if (scripted && scenario == "reassign" && downlink->getMessageType() == 12) {
                 const auto grant = staticPtrCast<const VdeSatAllocation>(downlink);
@@ -1863,7 +1898,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     if (decoded->getMessageType() == 21) {
                         if (scenario == "paging") {
                             const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
-                            const auto port = variant >= 3 ? getParentModule()->getSubmodule("uplink") :
+                            const auto port = scriptedPaging() ? getParentModule()->getSubmodule("uplink") :
                                 getParentModule()->getSubmodule("vessel")->getSubmodule("satRadio");
                             requireBulletin(radio && radio->getParentModule() == port &&
                                 pagingQueriesChecked == pagingResponsesChecked + 1 &&
@@ -1872,7 +1907,9 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                         }
                         const auto bytes = packet->peekDataAsBytes()->getBytes();
                         const std::vector<uint8_t> header{21, 0x0e, 0x8b, 0x28, 0xe9, 0x20};
-                        if (scenario == "paging" && variant >= 3) {
+                        if (scenario == "paging" && variant == 5)
+                            requireBulletin(band->getPower() == W(5), "Power-limited ordinary terminal ignored its setting");
+                        if (scriptedPaging()) {
                             const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
                             requireBulletin(bytes == simplifiedReply() && analog->getPower() == W(5),
                                 "Simplified terminal sent the wrong capability, identity or power");
@@ -1925,7 +1962,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 const VdesSlotClock clock;
                 const auto start = clock.slotAt(tx->getStartTime());
                 const auto arrival = medium->getArrival(satelliteReceiver, tx);
-                const int end = 810 + 720 * (observedGuards / 2);
+                const int end = 810 + 720 * (observedGuards / 2 % 3) + 2250 * (observedGuards / 6);
                 const bool legal = observedGuards % 2 == 0;
                 const auto& map = vessel->getSlotMap();
                 requireBulletin(start == end - (legal ? 10 : 5) && std::abs((arrival->getStartTime() - tx->getStartTime()).dbl() - 0.010006922856) < 1e-10 &&

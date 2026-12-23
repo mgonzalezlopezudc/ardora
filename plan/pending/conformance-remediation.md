@@ -6,12 +6,19 @@ Use the [audit](../../audit/conformance-6882c219/README.md) as the baseline. Its
 
 ## Current results
 
+The [current verification](../../audit/conformance-current/README.md)
+records the Class A correction, replay results and scope decisions.
+The [priority table](../../audit/conformance-current/priorities.csv)
+accounts for all 151 previously partial requirements. Start with the
+12 P1 rows. Each specifies a discriminating check and links to the
+fixture numbers in the [execution index](../../audit/conformance-current/tests.csv).
+
+## Before the Class A correction
+
 The [13-finding follow-up](../../audit/conformance-recheck-follow-up/README.md)
 found incompatible nominal starts on the two AIS channels in Class A
-entry runs 3 and 9. Both builds reproduce the failure. The first open
-implementation question is how the station chooses the second channel's
-nominal start at a two-second reporting interval. The tests now require
-the Table 16 relationship between channels.
+entry runs 3 and 9. Both builds reproduced the failure before the
+correction. The tests require the Table 16 relationship between channels.
 
 ## Previous recheck
 

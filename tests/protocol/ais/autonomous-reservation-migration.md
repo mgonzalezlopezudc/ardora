@@ -29,7 +29,7 @@ The low-rate schedule releases every old allocation.
 
 | Run | Old allocations | Retained | Released | New keep targets |
 |---|---:|---:|---:|---:|
-| 0 | 29 | R from feasible windows, 1–5 | 29 − R | 6 − R |
+| 0 | 28 | R from feasible windows, 1–5 | 28 − R | 6 − R |
 | 1 | 11 | 1 | 10 | 3 |
 | 2 | 4 | 1 | 3 | 2 |
 | 3 | 11 | 0 | 11 | 0 |

@@ -18,8 +18,17 @@ is preserved as a baseline.
 Each observed slot constrains the range of possible nominal starts.
 The ranges must intersect on each channel. Shifting the earlier range
 by one nominal increment must also produce an intersection with the
-later range. [Runs 3 and 9 fail this joint check](../../../audit/conformance-recheck-follow-up/README.md#why-the-two-entry-runs-fail).
-These observations cannot establish that the station chose its start randomly.
+later range. [Runs 3 and 9 previously failed](../../../audit/conformance-recheck-follow-up/README.md#why-the-two-entry-runs-fail).
+Both now pass. The second channel uses the first nominal start plus one
+nominal increment. This comparison checks the geometry of the chosen
+slots. It cannot establish the probability of choosing each slot.
+
+The [controlled selection fixture](M13716AisEntrySelection.test) checks
+the second radio start against the chosen nominal origin even when the
+first transmission falls on an edge. In the [range fixture](M13716AisSlotReuse.test),
+reserving only channel B must leave the announced transmission on A
+intact. The shore receiver must decode both the announcement and the
+next report at the advertised slot.
 
 The rollover case observes a five-slot reservation that crosses the minute
 boundary. The range case verifies that nearby vessels protect the same

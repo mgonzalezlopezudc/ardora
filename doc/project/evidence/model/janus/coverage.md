@@ -2,6 +2,8 @@
 
 > **Kind:** ledger · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [JANUS checks](../../protocol/janus/checks.md), [Verification categories](categories.md)
 
+The [symbol coverage decision](../../../../../audit/conformance-current/janus.md) explains why timing alone leaves J08 partial.
+
 The original 17 fixtures passed in both modes. The additional wake-tone fixture passed in both modes too. See the [verification record](results.md) for run counts, build identity and example traces. The table distinguishes the modeled logical packet from untested acoustic waveform and cargo behavior.
 
 | Feature | Check | Evidence boundary |

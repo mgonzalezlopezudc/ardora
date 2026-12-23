@@ -111,7 +111,25 @@ if (SimTime::getScaleExp() == -6) {
     PROTOCOL_CHECK(MarineObservationCodec::decodeTimestamp(maxExact).has_value());
     PROTOCOL_CHECK(MarineObservationCodec::encodeTimestamp(*MarineObservationCodec::decodeTimestamp(maxExact)) == maxExact);
 }
+EV << "Resolution exponent " << SimTime::getScaleExp() << endl;
 EV << "Marine observation format verified\n";
 
 %contains: stdout
 Marine observation format verified
+
+%contains: stdout
+Resolution exponent -9
+
+%file: check-resolution.py
+import subprocess
+
+# The time scale is process-wide. Each precision needs a fresh simulator.
+for scale, exponent in (("1ps", -12), ("1us", -6)):
+    result = subprocess.run(
+        ["ardora", "-u", "Cmdenv", "-n", ".", "-l", "../probe", "-r", "0",
+         "--simtime-resolution=" + scale, "omnetpp.ini", "_defaults.ini"],
+        capture_output=True, text=True, timeout=30)
+    if result.returncode or f"Resolution exponent {exponent}" not in result.stdout:
+        raise SystemExit(f"Failed at {scale}\n{result.stdout}{result.stderr}")
+
+%postrun-command: python3 check-resolution.py

@@ -2677,13 +2677,31 @@ uint32_t AisMac::makeCommunicationState(int64_t slot, int channel, bool itdma, C
         const auto delay = std::llround(positionInterval.dbl() * 2 * AIS_SLOTS_PER_FRAME / FRAME_SECONDS);
         // M.1371-6 A2-3.3.5.3.2 and .4. Keep the occupied slot for
         // one frame, and announce only allocations within the entry phase.
-        const bool entry = profile == CLASS_A && simTime() < entryUntil && positionInterval <= SimTime(30);
-        const auto end = entry ? std::min<int64_t>(slot + delay + 8, slotAt(entryUntil) - 1) : slot + delay + 8;
-        const auto candidate = slot + delay > end ? -1 :
-            selectSlot(SelectionPurpose::FUTURE_RESERVATION, channel, slot + delay, end, 1);
+        const bool keep = simTime() < entryUntil && positionInterval <= SimTime(30);
+        const bool entry = profile == CLASS_A && keep;
+        const auto radius = delay / 20;
+        int64_t nominal = slot;
+        if (entry && !ownSlots[channel].empty()) {
+            // Table 16 derives NS from the first nominal slot, so a late
+            // selection cannot move all subsequent selection intervals.
+            const auto previous = ownSlots[channel].rbegin()->second.nominal - AIS_SLOTS_PER_FRAME;
+            // A missed transmission can leave an older recurrence here.
+            // Re-anchor instead of selecting a slot in the past.
+            if (std::abs(slot - (previous + delay)) <= radius)
+                nominal = previous + delay;
+        }
+        const int64_t next = nominal + delay;
+        // Preserve the existing nine-slot search when it fits. If it
+        // would drift outside the SI, use the whole nominal interval.
+        const bool recenter = entry && slot + 8 > nominal + radius;
+        const auto first = recenter ? next - radius : slot + delay;
+        const auto last = recenter ? next + radius : slot + delay + 8;
+        const auto candidate = (entry && next >= slotAt(entryUntil)) ? -1 :
+            selectSlot(SelectionPurpose::FUTURE_RESERVATION, channel, first,
+                entry ? std::min<int64_t>(last, slotAt(entryUntil) - 1) : last, 1);
         if (entry) {
-            const auto nextFrame = slot + AIS_SLOTS_PER_FRAME;
-            update.allocation.emplace(nextFrame, PositionAllocation{intuniform(3, 7), nextFrame});
+            update.allocation.emplace(slot + AIS_SLOTS_PER_FRAME,
+                PositionAllocation{intuniform(3, 7), nominal + AIS_SLOTS_PER_FRAME});
             if (candidate < 0)
                 return sync | 1;
         }
@@ -2691,7 +2709,6 @@ uint32_t AisMac::makeCommunicationState(int64_t slot, int channel, bool itdma, C
             return sync;
         update.announcedSlot = candidate;
         const auto offset = candidate - slot;
-        const bool keep = simTime() < entryUntil && positionInterval <= SimTime(30);
         if (keep && !entry)
             update.allocation.emplace(candidate + AIS_SLOTS_PER_FRAME,
                 PositionAllocation{intuniform(3, 7), slot + delay + AIS_SLOTS_PER_FRAME});

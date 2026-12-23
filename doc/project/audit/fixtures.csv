@@ -25,7 +25,7 @@ tests/unit/LossyTwoRayInterference_1.test,0,9,exception+stdout
 tests/unit/MarineBearerReadiness_1.test,0,1,exception+stdout
 tests/unit/MarineBearerSelection_1.test,0,1,exception+stdout
 tests/unit/MarineObservationBatchFormat_1.test,0,12,exception+stdout
-tests/unit/MarineObservationFormat_1.test,0,29,exception+stdout
+tests/unit/MarineObservationFormat_1.test,0,29,exception+postrun+stdout
 tests/unit/MaritimePacketInspection_1.test,0,7,exception+stdout
 tests/unit/OceanCurrentMobility_1.test,0,1,exception+stdout
 tests/unit/OpticalPathLoss_1.test,0,31,exception+stdout
@@ -83,7 +83,7 @@ tests/module/ImportedAcousticPer_1.test,0,8,exception+file+stdout
 tests/module/ImportedAcousticSpectrum_1.test,0,4,exception+diagnostic+stdout
 tests/module/ImportedGeneratedAcoustic_1.test,0,1,exception+stdout
 tests/module/JanusAcousticNoiseObservation_1.test,0,8,exception+stdout
-tests/module/JanusMacDestruction_1.test,0,1,exception+diagnostic+stdout
+tests/module/JanusMacDestruction_1.test,0,5,exception+diagnostic+stdout
 tests/module/JanusNodeInvalidApplication_1.test,0,0,diagnostic+stdout
 tests/module/JanusNode_1.test,0,6,exception+stdout
 tests/module/LossyTwoRayInterference_1.test,0,4,exception+stdout
@@ -138,12 +138,12 @@ tests/protocol/ais/M13716AisAddressedPayloads.test,0,14,exception+stdout
 tests/protocol/ais/M13716AisAddressedService.test,0,22,exception+stdout
 tests/protocol/ais/M13716AisAddressedShoreChannel.test,0,4,exception+stdout
 tests/protocol/ais/M13716AisAssignmentExpiry.test,0,7,exception+stdout
-tests/protocol/ais/M13716AisAutonomousReservationMigration.test,0,16,exception+stdout
+tests/protocol/ais/M13716AisAutonomousReservationMigration.test,0,17,exception+stdout
 tests/protocol/ais/M13716AisBinary8ApplicationReception.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisBinary8Arbitration.test,0,29,exception+stdout
 tests/protocol/ais/M13716AisBinary8ClassBSoAccess.test,0,26,exception+stdout
 tests/protocol/ais/M13716AisBinary8Fatdma.test,0,40,exception+stdout
-tests/protocol/ais/M13716AisBinary8Itdma.test,0,52,exception+stdout
+tests/protocol/ais/M13716AisBinary8Itdma.test,0,53,exception+stdout
 tests/protocol/ais/M13716AisBinary8Lifecycle.test,0,44,exception+stdout
 tests/protocol/ais/M13716AisBinary8MobileAllowance.test,0,20,exception+stdout
 tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test,0,48,exception+stdout
@@ -153,7 +153,7 @@ tests/protocol/ais/M13716AisBinary8ShortFrame.test,0,10,exception+stdout
 tests/protocol/ais/M13716AisClassAAnchorDrag.test,0,1,exception+stdout
 tests/protocol/ais/M13716AisClassAAssignmentPrecedence.test,0,6,exception+stdout
 tests/protocol/ais/M13716AisClassACourseChange.test,0,16,exception+stdout
-tests/protocol/ais/M13716AisClassAEntry.test,0,5,exception+stdout
+tests/protocol/ais/M13716AisClassAEntry.test,0,9,exception+stdout
 tests/protocol/ais/M13716AisClassAReporting.test,0,9,exception+stdout
 tests/protocol/ais/M13716AisClassASpeedCadence.test,0,12,exception+stdout
 tests/protocol/ais/M13716AisClassAStaticPair.test,0,14,exception+stdout
@@ -229,7 +229,7 @@ tests/protocol/janus/JanusInterruptedWake.test,0,7,exception+diagnostic+stdout
 tests/protocol/janus/JanusPerReception.test,0,34,exception+postrun+stdout
 tests/protocol/janus/JanusScheduledService.test,0,48,exception+diagnostic+stdout
 tests/protocol/janus/JanusWakeExchange.test,0,3,exception+diagnostic+stdout
-tests/protocol/janus/JanusWakeTones.test,0,11,exception+diagnostic+stdout
+tests/protocol/janus/JanusWakeTones.test,0,15,exception+diagnostic+stdout
 tests/protocol/maritime/MarineAcousticGateway.test,0,39,exception+diagnostic+stdout
 tests/protocol/maritime/MarineAdaptiveBackhaul.test,0,28,exception+file+diagnostic+stdout
 tests/protocol/maritime/MarineAdaptiveDtn.test,0,1,exception+stdout

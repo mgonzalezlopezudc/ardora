@@ -1,7 +1,7 @@
 %description:
 Verify listen-only startup, Class A entry and regular position deliveries.
 
-%extraargs: -r 0..3
+%extraargs: -r 0..9
 
 %includes:
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
@@ -53,10 +53,12 @@ class Observer : public inet::aistest::EntryProbe
 
     void verifyFirstFrame() const
     {
-        // M.1371-6 A2-3.3.5.3 and Table 20. At a 10 s reporting
-        // interval each channel carries three initial position reports.
+        // M.1371-6 A2-3.3.5.3 and Tables 16 and 20. The 2 s and
+        // 10 s cadences give 15 and 3 reports per channel respectively.
         // An ITDMA increment refers to the same channel, even when
         // the next transmission in time uses the opposite channel.
+        const int64_t interval = par("fast").boolValue() ? 75 : 375;
+        const size_t count = 2250 / (2 * interval);
         std::string mismatch;
         const auto reports = select("ship", true, 1, 3);
         for (const int frequency : {161975000, 162025000}) {
@@ -77,10 +79,13 @@ class Observer : public inet::aistest::EntryProbe
                     throw cRuntimeError("Expected a kept single-slot Message 3 on %d Hz", frequency);
                 chain.emplace_back(std::llround(event.time.dbl() * 37.5), (state >> 4) & 8191);
             }
-            if (!continuous || chain.size() != 3)
+            if (!continuous || chain.size() != count)
                 throw cRuntimeError("Missing first-frame reports or transition on %d Hz", frequency);
             for (size_t i = 0; i < chain.size(); ++i) {
                 const auto [slot, increment] = chain[i];
+                const auto nominal = chain.front().first + int64_t(i) * 2 * interval;
+                if (std::abs(slot - nominal) > interval / 10)
+                    throw cRuntimeError("First-frame report outside its selection interval on %d Hz", frequency);
                 const auto expected = i + 1 == chain.size() ? 0 : chain[i + 1].first - slot;
                 if (increment != expected)
                     mismatch += " " + std::to_string(frequency) + " Hz slot " + std::to_string(slot) +
@@ -120,6 +125,8 @@ import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 simple Observer
 {
+    parameters:
+        bool fast;
 }
 
 network AisTestNet
@@ -141,16 +148,20 @@ network AisTestNet
 [General]
 network = AisTestNet
 sim-time-limit = 180s
-seed-set = ${seed=0,1,2,3}
+seed-set = ${seed=0..4}
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 **.mobility.initialZ = 0m
 *.shore.mobility.initialX = 0m
 *.shore.mobility.initialY = 0m
+*.observer.fast = ${fast=false,true}
+*.ship.mobility.typename = "LinearMobility"
+*.ship.mobility.speed = ${fast} ? 14mps : 0mps
+*.ship.reporting.navigationStatus = 0
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 10, successful 10
 %contains: stdout
 AIS protocol observations passed

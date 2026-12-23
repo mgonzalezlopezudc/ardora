@@ -41,6 +41,7 @@ JanusMac::~JanusMac()
     cancelAndDelete(repeatTimer);
     cancelAndDelete(falseWakeTimer);
     cancelAndDelete(decoderTimer);
+    cancelAndDelete(wakeTimer);
     cancelAndDelete(observationTimer);
     delete pendingPacket;
 }
@@ -68,6 +69,8 @@ void JanusMac::initialize(int stage)
         baselineDuration = janusChipDuration(bandwidth, baselineChips);
         if (windowDuration <= SIMTIME_ZERO || 11 * windowDuration != baselineDuration)
             throw cRuntimeError("Simulation time resolution cannot represent the JANUS slot as 11 observation windows");
+        if (par("reservationWakeTones"))
+            wakeTimer = new cMessage("JANUS reservation prefix");
         observationTimer = new cMessage("JANUS channel observation");
         // Give same-time receive completion and its gate delivery priority.
         observationTimer->setSchedulingPriority(1);
@@ -118,6 +121,8 @@ void JanusMac::handleMessage(cMessage *message)
 {
     if (message == observationTimer)
         completeObservation();
+    else if (message == wakeTimer)
+        sendWakePart();
     else if (message == repeatTimer)
         handleRepeatTimer();
     else if (message == falseWakeTimer)
@@ -474,12 +479,22 @@ void JanusMac::enterContention()
     slotBusy = false;
 }
 
+bool JanusMac::needsWakeTones() const
+{
+    if (!wakeTimer || !pendingPacket)
+        return false;
+    auto header = decodeJanusHeader(*pendingPacket);
+    auto schedule = header ? decodeJanusSchedule(*header) : std::nullopt;
+    return schedule && !schedule->repeat;
+}
+
 bool JanusMac::canTransmit() const
 {
-    if (baselineDuration > SimTime::getMaxTime() - simTime())
+    const auto duration = needsWakeTones() ? baselineDuration + 3 * (windowDuration / 4) + SimTime(400, SIMTIME_MS) : baselineDuration;
+    if (duration > SimTime::getMaxTime() - simTime())
         throw cRuntimeError("JANUS transmission end exceeds the simulation time range");
     return (!lastBusyEnd || simTime() - *lastBusyEnd >= baselineDuration) &&
-           !overlapsOccupancy(simTime(), simTime() + baselineDuration);
+           !overlapsOccupancy(simTime(), simTime() + duration);
 }
 
 void JanusMac::transmitPendingPacket()
@@ -503,6 +518,21 @@ void JanusMac::transmitPendingPacket()
     radio->setRadioMode(IRadio::RADIO_MODE_TRANSMITTER);
     if (radio->getRadioMode() != IRadio::RADIO_MODE_TRANSMITTER)
         throw cRuntimeError("JANUS requires zero radio switching delays");
+    nextTone = needsWakeTones() ? 0 : 3;
+    sendWakePart();
+}
+
+void JanusMac::sendWakePart()
+{
+    if (nextTone < 3) {
+        // The placeholder carries no baseline data. The PHY emits energy
+        // in one frequency bin and the MAC holds the queued reservation.
+        auto tone = new Packet("JANUS wake tone", makeShared<ByteCountChunk>(B(1)));
+        tone->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
+        tone->addTag<JanusWakeToneReq>()->setIndex(nextTone++);
+        send(tone, "radioOut");
+        return;
+    }
     auto packet = pendingPacket;
     pendingPacket = nullptr;
     send(packet, "radioOut");
@@ -519,6 +549,11 @@ void JanusMac::receiveSignal(cComponent *, simsignal_t signal, cObject *value, c
         scheduleAt(*singleRepeat->departure - initialObservationChips / observationChips * windowDuration, repeatTimer);
     }
     else if (signal == transmissionEndedSignal && phase == TRANSMITTING) {
+        if (pendingPacket) {
+            // Defer to a new event so the radio can finish the previous tone.
+            scheduleAfter(nextTone == 3 ? SimTime(400, SIMTIME_MS) : SIMTIME_ZERO, wakeTimer);
+            return;
+        }
         radio->setRadioMode(IRadio::RADIO_MODE_RECEIVER);
         if (radio->getRadioMode() != IRadio::RADIO_MODE_RECEIVER)
             throw cRuntimeError("JANUS requires zero radio switching delays");

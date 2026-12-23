@@ -3,6 +3,7 @@
 #include "ardora/physicallayer/wireless/janus/JanusTransmitter.h"
 
 #include "inet/common/ProtocolTag_m.h"
+#include "ardora/linklayer/janus/JanusScheduleReq_m.h"
 #include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "inet/mobility/contract/IMobility.h"
 #include "inet/physicallayer/wireless/generic/GenericTransmission.h"
@@ -26,15 +27,28 @@ void JanusTransmitter::initialize(int stage)
 
 const ITransmission *JanusTransmitter::createTransmission(const IRadio *radio, const Packet *packet, simtime_t startTime) const
 {
+    const auto mobility = radio->getAntenna()->getMobility();
+    const auto position = mobility->getCurrentPosition();
+    const auto orientation = mobility->getCurrentAngularPosition();
+    if (auto tone = packet->findTag<janus::JanusWakeToneReq>()) {
+        if (tone->getIndex() < 0 || tone->getIndex() > 2)
+            throw cRuntimeError("Invalid JANUS wake tone index");
+        const Hz bandwidth(par("bandwidth"));
+        const Hz center(getParentModule()->par("centerFrequency"));
+        const auto frequency = center + bandwidth * ((tone->getIndex() - 1) / 2.0);
+        const auto duration = janus::janusChipDuration(bandwidth, 4);
+        auto analog = getAnalogModel()->createAnalogModel(SIMTIME_ZERO, SIMTIME_ZERO, duration,
+            frequency, bandwidth / 26.0, W(NaN));
+        return new GenericTransmission(radio, packet, startTime, startTime + duration,
+            SIMTIME_ZERO, SIMTIME_ZERO, duration, position, position, orientation, orientation,
+            nullptr, nullptr, nullptr, nullptr, analog);
+    }
     auto protocol = packet->findTag<PacketProtocolTag>();
     if (packet->getDataLength() != b(64) || protocol == nullptr || protocol->getProtocol() != &janus::janusProtocol)
         throw cRuntimeError("JANUS transmitter requires a tagged 64-bit baseline packet");
     auto header = janus::decodeJanusHeader(*packet);
     if (!header || header->getVersion() != janus::janusPacketVersion)
         throw cRuntimeError("JANUS transmitter requires packet version %d", janus::janusPacketVersion);
-    const auto mobility = radio->getAntenna()->getMobility();
-    const auto position = mobility->getCurrentPosition();
-    const auto orientation = mobility->getCurrentAngularPosition();
     std::unique_ptr<const ITransmissionAnalogModel> analog(getAnalogModel()->createAnalogModel(
         preambleDuration, SIMTIME_ZERO, dataDuration, Hz(NaN), Hz(NaN), W(NaN)));
     return createBaselineTransmission(radio, packet, startTime, position, orientation, std::move(analog));

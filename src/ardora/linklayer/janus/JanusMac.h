@@ -47,6 +47,8 @@ class INET_API JanusMac : public SimpleModule, public queueing::IActivePacketSin
 
     queueing::PassivePacketSourceRef provider;
     physicallayer::IRadio *radio = nullptr;
+    cMessage *wakeTimer = nullptr;
+    int nextTone = 0;
     cMessage *observationTimer = nullptr;
     cMessage *repeatTimer = nullptr;
     cMessage *falseWakeTimer = nullptr;
@@ -110,6 +112,8 @@ class INET_API JanusMac : public SimpleModule, public queueing::IActivePacketSin
     bool acceptWhileDutyCycling(const Packet& packet, const JanusHeader& header);
     void discardPacket(Packet *packet, PacketDropReason reason);
     bool overlapsOccupancy(simtime_t begin, simtime_t end) const;
+    bool needsWakeTones() const;
+    void sendWakePart();
     bool canTransmit() const;
     void removeExpiredOccupancy();
     void recordOccupancy(const Packet& packet, const JanusHeader& header);

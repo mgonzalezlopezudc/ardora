@@ -11,3 +11,9 @@ class JanusScheduleReq extends TagBase
     uint64_t announcementId;
     bool followUp = false;
 }
+
+// Internal request for one four-chip acoustic tone before a reservation.
+class JanusWakeToneReq extends TagBase
+{
+    int index; // 0 lower edge, 1 centre, 2 upper edge.
+}

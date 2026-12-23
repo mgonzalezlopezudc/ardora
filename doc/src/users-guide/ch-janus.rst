@@ -95,10 +95,20 @@ attempt and evaluates the minimum signal-to-noise-and-interference
 ratio (SNIR) over the frame. Use this model to study packet timing
 and contention. It omits individual frequency hops, convolutional coding
 and interleaving specified by ANEP-87 Edition A Version 2 §§2.1.3–2.1.6,
-wake-up tones, extended cargo, multipath fading and Doppler shifts.
+extended cargo, multipath fading and Doppler shifts.
 The chip count determines the transmission duration. Waveform conformance
 is outside the scope of both the threshold and packet error probability
 receiver models.
+
+Enable ``*.source.mac.reservationWakeTones = true`` to send the optional
+ANEP-87 Edition A Version 2 §2.1.5 prefix before a reservation. In Band A,
+three contiguous 25 ms bursts at 9,440, 11,520 and 13,600 Hz end 400 ms
+before the baseline preamble. Each burst occupies one modeled 160 Hz bin.
+The transmitter stays unavailable during the gap. This option defaults
+to false. Ordinary packets and repeat announcements have no prefix.
+The model represents acoustic energy and timing. It does not implement a
+tone detector. The private experiment's wake marker is a separate packet.
+
 The configured power refers to the path-loss reference distance.
 Predicting a real modem's range requires separate calibration.
 

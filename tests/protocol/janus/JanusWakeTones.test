@@ -1,0 +1,116 @@
+%description:
+ANEP-87 Ed A v2 §2.1.5. Observe the actual three-tone reservation prefix
+and the gap to the preamble. Controls disable tones or send an ordinary packet.
+
+%extraargs: -r 0..2 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "inet/common/Simsignals.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalTransmissionAnalogModel.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+
+class JanusWakeProbe : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int count = 0;
+    simtime_t end;
+
+    void initialize() override
+    {
+        getParentModule()->getSubmodule("source")->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto band = check_and_cast<const DimensionalTransmissionAnalogModel *>(tx->getAnalogModel());
+        const int scenario = par("scenario");
+        // 26 bins in 4160 Hz give a 6.25 ms chip. Each tone occupies four chips.
+        if (scenario == 0 && count < 3) {
+            const int frequencies[] = {9440, 11520, 13600};
+            JANUS_CHECK(band->getCenterFrequency().get() == frequencies[count]);
+            JANUS_CHECK(band->getBandwidth().get() == 160);
+            JANUS_CHECK(tx->getDuration() == SimTime(25, SIMTIME_MS));
+            JANUS_CHECK(count == 0 || tx->getStartTime() == end);
+        }
+        else {
+            JANUS_CHECK(count == (scenario == 0 ? 3 : 0));
+            JANUS_CHECK(scenario != 0 || tx->getStartTime() == end + SimTime(400, SIMTIME_MS));
+            JANUS_CHECK(tx->getPreambleDuration() == SimTime(200, SIMTIME_MS));
+            JANUS_CHECK(tx->getDuration() == SimTime(1100, SIMTIME_MS));
+            const auto header = janus::decodeJanusHeader(*tx->getPacket());
+            JANUS_CHECK(header && header->getScheduleFlag() == (scenario != 2));
+            JANUS_CHECK((header->getApplicationData() >> 33) == 0);
+        }
+        ++count;
+        end = tx->getEndTime();
+    }
+
+    void finish() override
+    {
+        JANUS_CHECK(count == (par("scenario").intValue() == 0 ? 4 : 1));
+    }
+
+  public:
+    ~JanusWakeProbe() { unsubscribeAll(); }
+};
+
+Define_Module(JanusWakeProbe);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+
+simple JanusWakeProbe
+{
+    parameters:
+        @class(::JanusWakeProbe);
+        int scenario;
+}
+
+network JanusWakeTest
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        source: JanusNode;
+        sink: JanusNode;
+        probe: JanusWakeProbe;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = JanusWakeTest
+simtime-resolution = ns
+sim-time-limit = 12s
+seed-set = 0
+*.probe.scenario = ${case=0..2}
+*.source.mac.reservationWakeTones = ${tones=true,false,true ! case}
+*.source.app.experimentRole = ${role="sender","sender","off" ! case}
+*.source.app.sendWakeMarker = false
+*.source.app.experimentCargo = -1
+*.source.app.applicationData = 42
+*.source.app.classUserId = 255
+*.source.app.applicationType = 63
+*.source.app.sendInterval = 30s
+*.sink.app.experimentRole = "sink"
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 1.1s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+**.radio.receiver.snirThreshold = 3dB
+*.source.mobility.initialX = 150m
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 3, successful 3
+
+%not-contains: stderr
+undisposed object:

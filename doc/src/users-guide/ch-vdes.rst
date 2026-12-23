@@ -293,18 +293,61 @@ has a slant range of only about 2,829 km, by Pythagoras on the
 tangent to Earth. The model's separate 3,000 km ceiling can matter
 for higher orbits.
 
+Where do those 510 seconds come from?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The ship measures an angle above its **local horizon**. The orbit
+clock measures an angle around **Earth's centre**. To convert between
+them, join the ship, the satellite and Earth's centre in a triangle.
+
+.. figure:: maritime/pass-geometry.svg
+   :width: 690px
+   :alt: At the ship, the radius is perpendicular to the local horizon. The line of sight makes angle E above that horizon. At Earth's centre the angle between the ship and satellite is phi.
+
+   At the ship, start at the horizon and look up through angle
+   :math:`E`. At the centre, start on the radius through the ship
+   and turn through angle :math:`\phi`. The drawing exaggerates
+   altitude so that you can see both angles.
+
+The angle inside the triangle at the ship is :math:`90^\circ+E`.
+That leaves :math:`90^\circ-E-\phi` at the satellite. Apply the
+sine rule to the two known sides, Earth's radius :math:`R` and the
+orbital radius :math:`R+h`.
+
+.. math::
+
+   \frac{\cos(E+\phi)}{R} = \frac{\cos E}{R+h},
+   \qquad
+   \phi = \arccos\!\left(\frac{R}{R+h}\cos E\right)-E.
+
+At 600 km altitude and 10° elevation, :math:`\phi` is 15.84°.
+An overhead pass sweeps out that angle twice, once on approach
+and once on departure. A circular orbit covers equal angles in
+equal times. The calculator uses a period of 5,792 s at this
+altitude. The ship sees about :math:`2\times15.84/360` of one
+orbit, or **510 s**. At 30° elevation, try the same calculation with a central
+angle of 7.68°.
+
+If a complete transfer needs five minutes, how long after the
+10° crossing can it start? At most 210 s later. Every second spent
+waiting for a bulletin or a grant comes out of that allowance.
+
 From visibility to permission
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-For beyond-horizon maritime coverage, deploy :ned:`VdesSatellite` and
-:ned:`VdesSatelliteRadioMedium` together with
-INET’s `Wgs84EcefGeographicCoordinateSystem <https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html>`__. Both station coordinates and
-prescribed orbital trajectory samples are expressed in Earth-centered,
-Earth-fixed (ECEF) meters. The ARDORA model admits a path only when
-two geometric conditions hold simultaneously:
+Use the spherical calculation to estimate how much time might be
+available. Now check the simulated trajectory. In the scenario,
+:ned:`VdesSatellite` and :ned:`VdesSatelliteRadioMedium` use INET’s
+`Wgs84EcefGeographicCoordinateSystem <https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html>`__.
+Positions are in metres from Earth's centre on axes that rotate
+with Earth (Earth-centred, Earth-fixed or ECEF). Give the ship and
+satellite the same time origin in UTC. Otherwise the ship may try
+to use a schedule for a different part of the pass.
 
-1. Unobstructed line of sight above the WGS84 reference ellipsoid.
-2. A slant range of at most 3,000 km.
+The medium tests the path against the WGS84 reference ellipsoid,
+a slightly flattened model of Earth. A ray must clear it, and
+the slant range must be at most 3,000 km. The 10° and 30° masks
+above are choices for the calculation.
 
 Within that footprint, the medium applies free-space path loss (FSPL) and
 one-way speed-of-light propagation delay:
@@ -313,8 +356,6 @@ one-way speed-of-light propagation delay:
 
    \text{FSPL}_{\text{dB}} = 20\log_{10}\!\left(\frac{4\pi d_{\text{slant}} f}{c}\right), \qquad
    \tau = \frac{d_{\text{slant}}}{c}
-
-Ensure that all vessels and the satellite share the exact same UTC epoch.
 
 To enable satellite service on a vessel, set ``enableSat = true`` and bind the
 application explicitly to its satellite socket. Before transmitting anything,

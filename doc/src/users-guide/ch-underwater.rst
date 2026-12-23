@@ -94,34 +94,11 @@ difference isolates the cost of one extra second of station-keeping.
 Why underwater MAC protocols differ from terrestrial Wi-Fi
 ----------------------------------------------------------
 
-A radio wave crosses 300 m in about a microsecond. Sound takes
-200 ms in water. To decide whether that difference matters for medium
-access control (MAC), compare the time for one sender to hear the other
-with the time each spends transmitting.
-
-.. math::
-
-   \beta = \frac{\tau_{\text{prop}}}{T_{\text{tx}}}
-
-Place two sensors 300 m apart with a receiver midway between them,
-all at the same depth. At 1,500 m/s sound reaches the receiver in
-100 ms. For a 400 ms frame the peer-to-peer ratio is 200/400 = 0.5.
-For half the frame, the other sensor has no way to detect this new
-transmission by listening. Even perfect detection cannot help yet.
-
-.. figure:: maritime/underwater-mac-timeline.svg
-   :width: 100%
-   :alt: A transmits from 0 to 400 ms and B from 150 to 550 ms. Their arrivals at the buoy overlap from 250 to 500 ms.
-
-   B listens at 150 ms and hears silence. A's first bit would reach B
-   at 200 ms. Shift each burst by its own travel time to find the
-   250 ms overlap at the buoy. A receiver model decides whether either
-   frame survives.
-
-Now move the receiver 75 m toward A. The arrival intervals become
-50–450 ms and 300–700 ms. Only 150 ms overlap, although **neither
-transmitter changed its behaviour**. This is why the receiver's
-timeline matters in a collision study.
+Recall the :doc:`two sensors separated by 300 m <sharing>`.
+A station listening 150 ms after its neighbour starts still hears
+silence. The first energy takes 200 ms to reach it. Compare that
+blind interval with the duration of a packet before choosing a
+medium access control (MAC) protocol.
 
 Carrier sense multiple access (CSMA) can still avoid transmissions
 once the other signal arrives. Reserving the channel first trades extra
@@ -133,9 +110,9 @@ still choose the same one.
 Choose an underwater access method
 ----------------------------------
 
-For single-packet link budgets, verify your timings with :doc:`ch-acoustic`
-first. Once multiple nodes share a channel, select the acoustic MAC
-interface that matches your traffic pattern and synchronization capabilities:
+Start by asking what each sensor knows. Does it have a synchronized
+clock? Does it know which slot belongs to it? Can it hear a neighbour
+in time to defer? Each row below uses a different answer.
 
 .. list-table::
    :header-rows: 1
@@ -163,25 +140,20 @@ interface that matches your traffic pattern and synchronization capabilities:
      - Contend on a separate narrowband tone channel
      - Tone range, synchronization, and dual-radio power
 
-Run ``SlottedAloha`` and
-``StaticTdma`` in ``examples/acousticnetwork``, or run ``schedule.ini`` in
-``showcases/acousticnetwork`` for a matched two-source comparison. In Static
-TDMA, every transmission must complete *plus* clear the propagation guard
-before the next slot begins:
+In the :doc:`scheduling experiment </showcases/underwater/scheduling/doc/index>`
+two synchronized nodes can choose the same slot. A static assignment
+keeps them apart. You still need to check the largest frame.
 
 .. math::
 
-   T_{\text{tx}} \le T_{\text{slot}} - T_{\text{guard}}
+   T_{\text{tx}} \le T_{\text{slot}} - T_{\text{guard}}.
 
-To see why a guard helps, imagine a distant sender followed by a near
-one. The distant frame is still travelling when its sender stops.
-A guard at least as large as the maximum one-way delay is conservative
-for synchronized nodes. With measured paths the relevant quantity
-at a receiver is the difference in arrival delays, plus timing uncertainty.
-
-For example, a 2.0 s slot with a 0.5 s guard time permits at most **1.5 s** of
-frame airtime. Always verify your maximum frame size against this bound even
-when routine payloads are short.
+A 2 s slot with a 0.5 s guard allows **1.5 s** of airtime.
+The 49-byte report occupies 0.996 s, leaving another 0.504 s
+unused before the guard begins. The guard is a minimum allowance.
+The actual silence between transmissions also depends on the
+frame length. The slotted interfaces check the configured maximum
+packet size when they start.
 
 .. figure:: maritime/qtenv-acousticnetwork.png
    :width: 72%

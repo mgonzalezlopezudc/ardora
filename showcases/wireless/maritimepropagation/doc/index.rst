@@ -76,29 +76,64 @@ difference therefore appears in the received-power vector before
 the decoder makes a decision. A packet count might hide the entire
 effect if both powers were comfortably above the decoding limit.
 
-**Try a height sweep.** Change the receive antenna's initial z
-coordinate in both runs and compare their power ratio at each
-height. For modest heights the excess length is approximately
-twice the product of the antenna heights divided by horizontal
-distance. At 1 km a 5 m increase in receiver height adds about
-5 cm of extra path. Collect several heights before drawing a
-conclusion about a rising or falling trend. This is a smooth
-flat-surface calculation with prescribed electrical properties.
-Waves and changing vessel attitude would require additional
-assumptions.
+Can a higher antenna give a weaker signal?
+--------------------------------------------
 
-A separate experiment
----------------------
+At 1 km, raise the receiving antenna from 50 to 90 m in both
+configurations. These heights could represent two sites on a cliff.
+The free-space prediction changes by just 0.02 dB. With reflection,
+the power falls from −50.69 to −51.01 dBm. At 185 m it rises to
+−42.14 dBm. These three samples show why a single extra metre has
+no fixed value in decibels.
 
-``SphericalEarth`` places two 5 m antennas on the equator 30 km apart
-along the surface. It changes the range and the receiver height as well
-as the propagation model. Its much lower power cannot be attributed
-to diffraction alone.
+For modest heights the excess path length is approximately twice
+the product of the antenna heights divided by horizontal distance.
+At 1 km, adding 5 m to the receiver height adds about 5 cm to the
+reflected path relative to the direct one. That changes the phase
+between the fields. Try ``'--*.receiverMobility.initialZ=90m'``
+with ``LossyFlatSea``. A rough sea or a rolling ship would require
+further assumptions.
 
-The corresponding validation compares recorded desired signal power with
-independently calculated link budgets. Antenna gain is isotropic. The
-diffraction model uses actual slant distance for free-space spreading and
-mean-radius surface distance for the P.526 diffraction contribution.
+.. _coastal-height-sweep:
+
+Keep the 30 km route fixed
+---------------------------
+
+In ``SphericalEarth`` two 5 m antennas are 30 km apart along the
+equator. Both distance and receiver height differ from the 1 km
+study. To isolate the extra loss due to diffraction, repeat the
+**same 30 km route** with the free-space model.
+
+From ``showcases/wireless/maritimepropagation``, run the two models
+and then vary only the shore height. Use geographic altitude here.
+The sea surface is at zero altitude in this scene.
+
+.. code-block:: sh
+
+   runs=$(mktemp -d)
+   ardora --release -u Cmdenv -c SphericalEarth -r 0 \
+       '--*.radioMedium.pathLoss.typename="FreeSpacePathLoss"' \
+       --result-dir="$runs/free"
+   for h in 5 10 25 26 40 54 55 60 100; do
+       ardora --release -u Cmdenv -c SphericalEarth -r 0 \
+           "--*.receiverMobility.initialAltitude=${h}m" --result-dir="$runs/$h"
+   done
+   for f in "$runs"/*/*.vec; do
+       awk '$1=="vector" && $3=="MaritimePropagation.receiver" && $4=="desiredSignalPower:vector" {id=$2}
+            id && $1==id {printf "%s  %.3f dBm\n", FILENAME, 10*log(1000*$4)/log(10); exit}' "$f"
+   done
+
+The two unused scene latitude and longitude settings belong to
+the local coordinate system. This run uses Earth-centred coordinates
+with latitude, longitude and altitude specified at both antennas.
+
+The free-space control gives −76.190 dBm. With diffraction the
+receiver gets −119.660 dBm at 5 m. The difference is **43.47 dB**
+on this route. The model uses slant distance for free-space spreading
+and surface distance for diffraction. Compare the remaining runs
+with the :doc:`radio horizon calculation </doc/src/users-guide/horizon>`.
+The two samples within each run have equal power because both
+antennas are stationary.
 
 Read the receiver vector
 ------------------------

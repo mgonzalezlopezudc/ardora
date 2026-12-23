@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="690" height="354" viewBox="0 0 690 354" font-family="Lato, sans-serif" font-size="16" fill="#103550">
+  <title>Noise favours 25 kHz at short range, absorption favours 12 kHz farther out</title>
+  <desc>The difference falls by 4.46 decibels per kilometre from a 6.15 decibel advantage at the one-metre reference.</desc>
+  <rect width="690" height="354" rx="14" fill="#f3f8fb"/>
+  <text x="66" y="30" font-size="18" font-weight="bold">SNR difference at the receiver (dB)</text>
+  <rect x="66" y="48" width="570" height="120" fill="#d5efe9"/>
+  <rect x="66" y="168" width="570" height="120" fill="#deebfa"/>
+  <path d="M66 48H636M66 108H636M66 228H636M66 288H636M256 48V288M446 48V288M636 48V288" stroke="#7996ae" stroke-opacity=".48" fill="none"/>
+  <path d="M66 48V288M66 168H636" fill="none" stroke="#244259" stroke-width="1.7"/>
+  <g text-anchor="end">
+    <text x="54" y="54">+8</text><text x="54" y="114">+4</text>
+    <text x="54" y="174">0</text><text x="54" y="234">−4</text><text x="54" y="294">−8</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="66" y="310">0</text><text x="256" y="310">1</text>
+    <text x="446" y="310">2</text><text x="636" y="310">3</text>
+    <text x="351" y="338" font-weight="bold">Distance from the transmitter (km)</text>
+  </g>
+  <path d="M66.19 75.74L636 276.37" stroke="#173951" stroke-width="3.5"/>
+  <g fill="#00685e" font-weight="bold">
+    <circle cx="256" cy="142.57" r="6"/><text x="253" y="126">+1.70 dB</text>
+    <text x="448" y="81" font-size="18">25 kHz leads</text>
+  </g>
+  <g fill="#20578a" font-weight="bold">
+    <circle cx="446" cy="209.47" r="6"/><text x="374" y="236">−2.76 dB</text>
+    <text x="110" y="258" font-size="18">12 kHz leads</text>
+  </g>
+  <path d="M328.22 168L359 132H375" stroke="#973e0f" fill="none" stroke-width="2"/>
+  <circle cx="328.22" cy="168" r="6" fill="#973e0f"/><text x="382" y="137" font-weight="bold" fill="#973e0f">Equal at 1.38 km</text>
+</svg>

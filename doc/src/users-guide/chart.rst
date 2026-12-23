@@ -103,6 +103,6 @@ ship's simulated coordinates directly would learn about a turn before
 any report arrived.
 
 In the :doc:`tracking experiment </showcases/ais/vesseltracking/doc/index>`,
-look for a gap in the reports. Which marker survives longest? To see
-how a report earns a place on the channel in the first place, join
-the other ships in :doc:`ch-ais`.
+look for a gap in the reports. Which marker survives longest? Now imagine the ferry sailing out to sea.
+At what distance would you expect to lose its signal? Draw the
+:doc:`radio horizon <horizon>` before looking for a collision.

@@ -1,124 +1,137 @@
 Scheduling an Underwater Network
 ================================
 
-Suppose two underwater sensors on opposite sides of a central buoy each have two
-reports to send (four reports in total). If both sensors share a synchronized
-clock, do they automatically interfere less often? To find out, first predict
-when their packets will reach the buoy from the link geometry alone, and then
-compare four medium access strategies: immediate ALOHA, carrier sensing (CSMA),
-Slotted ALOHA, and static Time Division Multiple Access (TDMA).
+Give two sensors a shared clock. Each has a report ready before the
+first slot opens. Will the clock save the reports? It depends on who
+may use that slot. In one run the clock makes the two signals overlap
+*more* than if the sensors had sent their reports immediately.
 
 .. figure:: scheduling.svg
    :width: 100%
-   :alt: With slotted ALOHA both first reports start at 2 s. TDMA separates them into starts at 2 and 4 s.
+   :alt: Slotted ALOHA starts both first reports at 2 s. TDMA separates them into starts at 2 and 4 s.
 
-   Timeline when the first reports become ready at 1 s and 1.6 s. Dashed lines
-   mark 2 s slot boundaries; each 996 ms acoustic burst arrives at the buoy
-   100 ms after departure.
+   Read down the solid line at 2 s. In the top schedule both sensors
+   can start. In the bottom one, B must wait. Dots mark when the
+   reading is ready, thin lines show the wait and thick bars show
+   the time spent sending. Add 100 ms to reach the buoy.
 
 .. video:: scheduling-packets.mp4
    :width: 100%
    :align: center
 
-``Assigned``, run 0. In the assigned schedule, the sensors take turns every
-2 s. Each transmission lasts 996 ms.
+Watch the assigned slots in run 0. B has data ready at 1.6 s. Keep an
+eye on B while the channel sits idle between the end of A's transmission
+and the start of B's turn.
 
-Draw the receive intervals
---------------------------
+Put the first four reports on a clock
+--------------------------------------
 
-Each sensor sits 150 m from the buoy on opposite sides, placing the two sensors
-300 m apart. At a sound speed of c = 1,500 m/s, a frame takes
-τ = 0.1 s to reach the buoy and :math:`\tau_{AB} = 0.2\text{ s}`
-to cross between the two sensors. Even for a compact 49-byte application report,
-framing headers and the acoustic preamble stretch the on-air burst to
-:math:`T_{\text{tx}} = 0.996\text{ s}`, giving a propagation-to-transmission
-ratio of :math:`\beta = \tau / T_{\text{tx}} \approx 0.10` to the buoy (and
-0.20 between sensors).
+Place the buoy halfway between sensors A and B, 150 m from each.
+Sound travels at 1,500 m/s here. The buoy hears either sender after
+100 ms. The *other sensor* hears it after 200 ms. Try moving the
+:doc:`buoy </doc/src/users-guide/sharing>` to see why those two
+delays answer different questions.
 
-Under immediate ALOHA, packets ready at 1.0 s and 1.6 s produce receive
-intervals at the buoy of approximately 1.100–2.096 s and 1.700–2.696 s,
-overlapping for 396 ms and destroying both frames. Under CSMA, by contrast,
-sensor A's transmission reaches sensor B at 1.2 s—well before B's packet becomes
-ready at 1.6 s—so B senses a busy channel and defers cleanly. Had B become ready
-within the 200 ms **blind window** (:math:`\tau_{AB} = 0.2\text{ s}`) after A
-started, however, B would still have sensed silence even though A's signal was
-already in flight. This gap between a sender's local view and the receiver's
-view is fundamental to underwater acoustic networking.
+A prepares reports at 1 and 6 s. In run 0, B prepares its reports at
+1.6 and 6.6 s. Each contains 49 bytes of data. UDP and IPv4 add
+28 bytes and the physical header adds 12. Count the medium access
+control (MAC) fields too. At 1,000 bit/s with a 100 ms preamble,
 
-What sharing a clock changes
-----------------------------
+* **Immediate, Slots and Assigned** add 23 MAC bytes. The total is
+  112 bytes and the burst lasts :math:`0.100 + 8(112)/1000 = 0.996` s.
+* **Sense** adds a 17-byte header and a 4-byte frame check sequence.
+  The total falls to 110 bytes and the burst lasts 0.980 s.
 
-Sharing a common clock enables slotted access, but slotting alone does not
-prevent collisions unless transmissions are also separated across slots. In both
-Slotted ALOHA and static TDMA, preventing a packet sent in one slot from
-spilling into the next at the receiver requires a guard time
-:math:`T_{\text{guard}} \ge \tau_{\max}` such that
+Predict what the buoy will hear
+-------------------------------
 
-.. math::
+**Send immediately (ALOHA).** Add 100 ms to each departure. The buoy
+hears A from 1.100 to 2.096 s and B from 1.700 to 2.696 s. The last
+396 ms of A overlap the first 396 ms of B. The receiver loses both.
+Five seconds later the same thing happens again.
 
-   T_{\text{tx}} \le T_{\text{slot}} - T_{\text{guard}}.
+**Listen first (carrier sense multiple access, CSMA).** Check the
+actual transmission times. A's first burst starts at 1.300 s after
+the access procedure. B begins hearing A at 1.500 s, just 100 ms
+before B has a report ready. It hears the end at 2.480 s and starts
+then. The buoy hears A from 1.400 to 2.380 s and B from 2.580 to
+3.560 s. Both survive. If B had listened at 1.400 s it would have
+heard silence while A's wave was still on its way.
 
-In **Slotted ALOHA**, nodes transmit on the first eligible 2 s slot boundary at
-or after the 2 s epoch with a default transmission probability of 1. Because
-both first reports become ready before 2 s (at 1.0 s and 1.6 s), synchronization
-actually *aligns* them onto the exact same 2 s boundary, guaranteeing a
-collision. Their second reports arrive at 6.0 s and 6.6 s, which fall on
-opposite sides of the 6 s boundary and therefore use different slots, allowing
-two of the four reports to reach the sink.
+**Wait for a boundary (Slotted ALOHA).** Both senders take the first
+eligible 2 s boundary, starting at 2 s. Here the probability of
+taking an eligible slot is one. The entire first pair overlaps.
+Why does the second pair survive? A is ready *on* the 6 s boundary
+and uses it. B misses that boundary and sends at 8 s.
 
-In **static TDMA**, alternating 2 s slots are pre-assigned to the two sensors in
-a repeating 4 s frame. A guard interval of :math:`T_{\text{guard}} = 0.5\text{ s}`
-(comfortably exceeding the 0.1 s propagation delay) leaves
-:math:`T_{\text{slot}} - T_{\text{guard}} = 1.5\text{ s}` per slot—plenty of
-room for the 0.996 s burst. Dedicated assignments protect the first pair from
-colliding, at the expense of extra latency: sensor B must wait until 4 s to
-transmit even though its report has been ready since 1.6 s.
+**Wait for your turn (time division multiple access, TDMA).** A owns
+the slots at 2 and 6 s. B owns those at 4 and 8 s. Each slot reserves
+0.5 s of guard time, leaving 1.5 s for the 0.996 s burst. All four
+reports arrive. B pays for that assurance on its first report. It
+waits 2.4 s, transmits for 0.996 s and adds another 0.100 s of travel
+time. The reading is already **3.496 s old** when it arrives.
 
 .. literalinclude:: ../../../acousticnetwork/schedule.ini
    :language: ini
    :lines: 22-31
 
-Run the two phases
-------------------
+Move B half a second later
+---------------------------
 
-From ``showcases/acousticnetwork``, execute all eight runs (four protocols times
-two starting phases). The configuration inherits the shared-channel topology
-from ``examples/acousticnetwork``. Sensor A always starts at 1 s, while sensor B
-starts at 1.6 s in run 0 and 2.1 s in run 1; both sensors generate a second
-packet five seconds after their first.
+Run 1 changes B's generation times to 2.1 and 7.1 s. Before running it,
+find the gap between the first two arrivals under immediate access.
+Which slots will B use under each clocked scheme?
+
+From ``showcases/acousticnetwork``, run the two phases for each
+scheme. The included example normally sends raw bytes. That conversion
+discards the simulation tag carrying the creation time. Keep the tag for
+this measurement so the sink can record end-to-end delay. An empty
+delay histogram alone cannot tell you whether packets arrived.
 
 .. code-block:: sh
 
+   runs=$(mktemp -d)
    for c in Immediate Sense Slots Assigned; do
        ardora --release -u Cmdenv -f schedule.ini -c "$c" -r 0,1 \
-           --result-dir=results/schedule
+           '--**.wlan[*].radio.sendRawBytes=false' --result-dir="$runs" || exit 1
    done
-   grep -F 'sink.app[0] packetReceived:count' results/schedule/*.sca
+   awk '$1=="scalar" && $2=="SharedChannel.sink.app[0]" && $3=="packetReceived:count" {
+            print FILENAME, $4, "received"
+        }
+        $1=="statistic" {
+            delay=($2=="SharedChannel.sink.app[0]" && $3=="endToEndDelay:histogram")
+        }
+        delay && $1=="field" && $2=="mean" {print "Mean delay", $3, "s"}' "$runs"/*.sca
 
-.. list-table:: Reports received out of four
+.. list-table:: Reports received out of four and mean delay of those received
    :header-rows: 1
 
-   * - B starts
-     - ALOHA
-     - CSMA
-     - Slotted ALOHA
-     - TDMA
-   * - 1.6 s
-     - 0
-     - 4
-     - 2
-     - 4
-   * - 2.1 s
-     - 4
-     - 4
-     - 4
-     - 4
+   * - Scheme
+     - B ready at 1.6 s
+     - B ready at 2.1 s
+   * - Immediate
+     - 0, undefined
+     - 4, 1.096 s
+   * - Sense
+     - 4, 1.745 s
+     - 4, 1.345 s
+   * - Slots
+     - 2, 1.796 s
+     - 4, 2.046 s
+   * - Assigned
+     - 4, 2.296 s
+     - 4, 2.046 s
 
-Shifting sensor B's start time by just 500 ms—from 1.6 s to 2.1 s—eliminates the
-immediate ALOHA overlap and places the first two Slotted ALOHA packets on
-opposite sides of the 2 s boundary, lifting every protocol to 4 out of 4
-deliveries. Because these two runs test deliberately chosen phases, estimating
-average network performance requires sweeping a wider distribution of relative
-phases and weighing waiting time alongside delivery. To explore a protocol that
-negotiates channel access on demand instead of relying on fixed schedules,
-continue with :doc:`../../../acousticfama/doc/index`.
+In run 1 the immediate arrivals have 104 ms to spare. Both clocked
+schemes put B in the 4 and 8 s slots. All four schemes now deliver
+every report, but the clocked ones add 950 ms to the mean delay
+compared with sending immediately.
+
+Return to run 0. Would you prefer a mean of 1.796 or 2.296 s?
+The smaller mean excludes the first report from *each* sensor.
+If a reading has a deadline, count how many of the four reach the
+buoy in time. These two phases illustrate a mechanism. To estimate
+performance across many start times, try the
+:doc:`periodic traffic experiment <../../../acousticnetwork/doc/index>`.
+For senders that negotiate a turn on demand, continue with
+:doc:`../../../acousticfama/doc/index`.

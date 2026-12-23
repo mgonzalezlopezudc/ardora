@@ -32,19 +32,22 @@ If the sea is new to you, start with :doc:`at-sea`. To build the
 network one link at a time, use the
 :doc:`seabed-to-shore tutorial </tutorials/maritime/doc/index>`.
 
-Two routes through the chapters
---------------------------------
+Following the ship and the reading
+------------------------------------
 
-First, follow the three acoustic transmissions needed to get the first
-reading to the buoy. Then read :doc:`reception` to decide what a listener
-can recover from an arriving signal.
+The experiment below follows the three acoustic transmissions needed
+to get one reading to the buoy. Then :doc:`reception` explains what
+a listener can recover from an arriving signal. From there, pick up
+either story. They meet at the buoy.
 
 * **Above the surface**, :doc:`chart` explains what a ship's reported
-  velocity means. Follow a position broadcast in :doc:`ch-ais` and
-  an upload competing for the same transmitter in :doc:`ch-vdes`.
+  velocity means. Estimate :doc:`how far the coast station can hear
+  <horizon>`. Follow a position broadcast in :doc:`ch-ais` and an
+  upload competing for the same transmitter in :doc:`ch-vdes`.
 * **Below the surface**, start with :doc:`water-column`. Use the
   physics to :doc:`choose a link <ch-acoustic>`, :doc:`share it
-  <ch-underwater>` and :doc:`time a relay <relay-timing>`. Then see
+  <sharing>`, :doc:`guide a vehicle <ch-underwater>` and
+  :doc:`time a relay <relay-timing>`. Then see
   how unfamiliar devices can exchange a :doc:`JANUS alert <ch-janus>`.
 * **At the buoy**, learn to :doc:`store data between contacts <ch-bundles>`
   and :doc:`choose a path to shore <ch-observations>`. Finish by
@@ -56,10 +59,12 @@ can recover from an arriving signal.
 
    reception
    chart
+   horizon
    ch-ais
    ch-vdes
    water-column
    ch-acoustic
+   sharing
    ch-underwater
    relay-timing
    ch-janus
@@ -74,8 +79,8 @@ If you replace the buoy's Ethernet cable with a radio, how much later
 will the reading reach shore? Both runs use the same acoustic link from
 the seabed. Only the link from the buoy to shore changes.
 
-This is a new network. The :doc:`tutorial </tutorials/maritime/doc/index>`
-started with a 25 m link at 10,000 bit/s. Here the buoy is 150 m above
+The :doc:`tutorial </tutorials/maritime/doc/index>` starts with a
+25 m link at 10,000 bit/s. Here the buoy is 150 m above
 the sensor, the rate is 1,000 bit/s and the sensor must learn the
 buoy's link-layer address over the water. Keep these conditions fixed
 when comparing the two surface links.

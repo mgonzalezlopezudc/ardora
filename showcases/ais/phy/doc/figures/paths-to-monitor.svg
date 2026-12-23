@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="282" viewBox="0 0 760 282" font-family="Lato, sans-serif" font-size="17" fill="#103550">
+  <title>Arrival times during TrainingOverlap on AIS 1</title>
+  <desc>A shore monitor between two stations. The second burst starts later and travels farther.</desc>
+  <defs>
+    <g id="a" fill="none" stroke="#103550" stroke-width="2.8" stroke-linejoin="round">
+      <path d="M-14 56L0 0L14 56M-9 38L9 38L-5 21H5L-9 38M-14 56L9 38M-9 38L14 56"/>
+      <circle r="4" fill="#103550"/>
+    </g>
+  </defs>
+  <rect width="760" height="282" rx="14" fill="#f3f8fb"/>
+  <rect x="14" y="130" width="732" height="138" fill="#e1f1f7" rx="8"/>
+  <g text-anchor="middle" font-weight="bold">
+    <text x="100" y="36" fill="#a24416">Interferer</text><text x="410" y="36">Monitor</text>
+    <text x="656" y="36" fill="#20578a">Source</text>
+  </g>
+  <use href="#a" x="100" y="73"/><use href="#a" x="410" y="73"/><use href="#a" x="656" y="73"/>
+  <path d="M115 73H381" stroke="#a24416" stroke-width="3"/><path d="M395 73L379 66V80Z" fill="#a24416"/>
+  <path d="M641 73H438" stroke="#20578a" stroke-width="3"/><path d="M425 73L441 66V80Z" fill="#20578a"/>
+  <g text-anchor="middle"><text x="255" y="61">1,258.93 m</text><text x="533" y="61">1,000 m</text>
+    <text x="255" y="102" fill="#a24416">4.199 µs</text><text x="533" y="102" fill="#20578a">3.336 µs</text>
+    <text x="149" y="160" font-weight="bold">Burst on AIS 1</text>
+    <text x="396" y="160" font-weight="bold">Departure (ms)</text>
+    <text x="626" y="160" font-weight="bold">Arrival (ms)</text>
+    <g fill="#20578a"><text x="149" y="202">Wanted</text><text x="396" y="202">5.000000</text><text x="626" y="202">5.003336</text></g>
+    <g fill="#a24416"><text x="149" y="241">Interfering</text><text x="396" y="241">5.416667</text><text x="626" y="241">5.420866</text></g>
+  </g>
+  <path d="M42 174H718" stroke="#9cbdcc"/>
+</svg>

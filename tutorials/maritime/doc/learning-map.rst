@@ -65,9 +65,10 @@ single transmitter can produce two arrivals.
    :doc:`Acoustic Modems </showcases/acousticmodems/doc/index>`,
    :doc:`Acoustic Energy </showcases/acousticenergy/doc/index>`, and
    :doc:`Underwater Reception </showcases/underwater/reception/doc/index>`.
-3. Study contention and reservation MACs (ALOHA, T-Lohi, Slotted FAMA) in
-   :doc:`Slotted FAMA </showcases/acousticfama/doc/index>` and
-   :doc:`Underwater Scheduling </showcases/underwater/scheduling/doc/index>`.
+3. :doc:`Move the buoy </doc/src/users-guide/sharing>` until two
+   readings arrive together. Decide whether to :doc:`assign turns
+   </showcases/underwater/scheduling/doc/index>` or :doc:`let sensors
+   reserve the channel </showcases/acousticfama/doc/index>`.
 4. Predict :doc:`when a second relay cancels </doc/src/users-guide/relay-timing>`.
    Compare flooding, depth and position rules in
    :doc:`Underwater Routing </showcases/underwaterrouting/doc/index>`.
@@ -102,13 +103,16 @@ Then predict :ref:`which beacon to ask next <ug:underwater:guidance>`.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Begin with :doc:`the ferry's course </doc/src/users-guide/chart>`.
-Predict where the next report should put the ship. Then read
+Predict where the next report should put the ship. Estimate
+:doc:`how far the coast station can hear </doc/src/users-guide/horizon>`
+before following a report in
 :doc:`/doc/src/users-guide/ch-ais` and :doc:`/doc/src/users-guide/ch-vdes`.
 How does the wait for a free slot differ from the wait for a satellite
 to rise above the horizon?
 
-1. Review coastal radio propagation in
-   :doc:`Maritime Propagation </showcases/wireless/maritimepropagation/doc/index>`.
+1. :doc:`Raise the coastal antenna </showcases/wireless/maritimepropagation/doc/index>`
+   and check how the received power changes. If a ship falls silent,
+   :doc:`predict how long its track remains visible </showcases/ais/vesseltracking/doc/index>`.
 2. Explore VHF Data Exchange System (AIS, ASM, VDE-TER, VDE-SAT) in
    :doc:`VDES Overview </showcases/vdes/index>`,
    :doc:`VDE-TER Terrestrial </showcases/vdes/terrestrial/doc/index>`,
@@ -290,6 +294,11 @@ Terms used in the experiments
       A way to carry the data over part of the route, such as a
       directed optical link or a satellite service.
 
+   Bearing
+      Direction from one position to another. A true bearing of 090°
+      places the other station due east. A relative bearing measures
+      from the bow of the observing vessel.
+
    BELLHOP
       Gaussian beam acoustic ray-tracing model used offline to generate
       site-specific underwater arrival tables replayed by ARDORA.
@@ -316,6 +325,11 @@ Terms used in the experiments
       Advancing a previous position using estimated motion. Errors in
       speed or direction accumulate until another measurement corrects them.
 
+   Effective Earth radius
+      Radius used to draw a bent radio path as a straight line over
+      a surface with different curvature. See the :doc:`radio horizon
+      </doc/src/users-guide/horizon>` calculation.
+
    Elevation
       Angle above the observer's local horizon. A satellite at 10°
       elevation appears low in the sky even if it orbits hundreds of
@@ -324,6 +338,17 @@ Terms used in the experiments
    Fix
       A position estimate for a particular time. Joining successive
       fixes gives a track.
+
+   First Fresnel zone
+      Region around the direct path where a detour via any point
+      inside adds less than half a wavelength to the path length.
+      The sea can enter this region even when the antennas can see
+      one another.
+
+   Guard time
+      Time left free between transmissions. A long journey can let
+      one signal spill into the next at the receiver. Try the
+      :doc:`two-sensor timeline </doc/src/users-guide/sharing>`.
 
    Heading
       Direction in which the bow points. A ship tied to a quay has a
@@ -357,6 +382,12 @@ Terms used in the experiments
    Mooring
       Equipment that holds a buoy or instrument near a chosen location.
       Currents can still move a tethered instrument.
+
+   Radio horizon
+      Greatest separation at which a direct ray can just clear
+      Earth's surface for the chosen antenna heights and atmospheric
+      model. Actual reception also depends on power, diffraction,
+      noise and other signals.
 
    Slant range
       Straight-line separation in three dimensions. It includes the

@@ -1,0 +1,71 @@
+<style>
+  #arrival-times { border: 1px solid #8199ac80; border-radius: .6rem; padding: 1rem; margin-block: 1.2rem; }
+  #arrival-times .inputs { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .75rem 1.5rem; }
+  #arrival-times label, #arrival-times .bars { font-size: .94rem; }
+  #arrival-times input { display: block; width: 100%; margin: .55rem 0; accent-color: var(--color-brand-content); }
+  #arrival-times output { font-weight: bold; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #arrival-times .bars { display: grid; grid-template-columns: auto 1fr; gap: .4rem .8rem; align-items: center; margin: .7rem 0; }
+  #arrival-times .track { height: 1.45rem; background: repeating-linear-gradient(to right,#89a6bf88 0 1px,transparent 1px 16.666667%); border-right: 1px solid #89a6bf88; }
+  #arrival-times .track span { display: block; height: 100%; border-radius: .16rem; position: relative; }
+  #arrival-times .a { background: #2276a6; }
+  #arrival-times .b { background: #078375; }
+  #arrival-times .overlap { background: repeating-linear-gradient(120deg,#ad4812 0 5px,#e6a970 5px 8px); }
+  #arrival-times .axis { display: grid; grid-template-columns: repeat(3, 1fr) 0; font-size: .85rem; }
+  #arrival-times .axis span { justify-self: start; transform: translateX(-50%); }
+  #arrival-times .axis span:first-child { transform: none; }
+  #arrival-times .axis span:last-child { transform: translateX(-100%); }
+  #arrival-times button { padding: .3rem .7rem; font: inherit; color: inherit; background: transparent; border: 1px solid #8199ac; border-radius: .35rem; cursor: pointer; margin-top: .6rem; }
+  #arrival-times button:hover { color: var(--color-brand-content); }
+</style>
+<form id="arrival-times" aria-label="Two senders and one buoy" hidden>
+  <div class="inputs">
+    <div><label for="at-x">Buoy distance from A</label> &nbsp;<output id="at-pos" for="at-x"></output>
+      <input id="at-x" type="range" min="15" max="285" step="15" value="150">
+    </div>
+    <div><label for="at-gap">B starts after A</label> &nbsp;<output id="at-offset" for="at-gap"></output>
+      <input id="at-gap" type="range" min="0" max="600" step="10" value="150">
+    </div>
+  </div>
+  <div class="bars" aria-hidden="true">
+    <span>A sends</span><div class="track"><span class="a"></span></div>
+    <span>B sends</span><div class="track"><span class="b"></span></div>
+    <span>A arrives</span><div class="track"><span class="a"></span></div>
+    <span>B arrives</span><div class="track"><span class="b"></span></div>
+    <span>Overlap</span><div class="track"><span class="overlap"></span></div>
+    <span>Time (ms)</span><div class="axis"><span>0</span><span>400</span><span>800</span><span>1200</span></div>
+  </div>
+  <div id="at-readout" role="status"></div>
+  <button type="button">Reset example</button>
+</form>
+<script>
+(() => {
+  const panel = document.getElementById("arrival-times");
+  const bars = panel.querySelectorAll(".track span");
+  const distance = panel.querySelector("#at-x");
+  const offset = panel.querySelector("#at-gap");
+  // A 15 m step corresponds to 10 ms. Keep whole milliseconds at the boundary.
+  function update() {
+    const x = Number(distance.value), gap = Number(offset.value);
+    const a = x / 1.5, b = gap + (300 - x) / 1.5;
+    const duration = 400, common = Math.max(0, duration - Math.abs(a - b));
+    [0, gap, a, b, Math.max(a, b)].forEach((start, i) => {
+      bars[i].style.left = start / 12 + "%";
+      bars[i].style.width = (i === 4 ? common : duration) / 12 + "%";
+    });
+    const pos = panel.querySelector("#at-pos"), delay = panel.querySelector("#at-offset");
+    pos.value = x + " m";
+    delay.value = gap + " ms";
+    distance.setAttribute("aria-valuetext", pos.value);
+    offset.setAttribute("aria-valuetext", delay.value);
+    panel.querySelector("#at-readout").textContent =
+      "A arrives at " + a + "–" + (a + duration) + " ms. B arrives at " + b + "–" +
+      (b + duration) + " ms. " + (common ? "They overlap for " + common + " ms." :
+      Math.abs(a - b) === duration ? "The frames just touch." :
+      "The gap is " + (Math.abs(a - b) - duration) + " ms.");
+  }
+  panel.addEventListener("input", update);
+  panel.querySelector("button").addEventListener("click", () => { panel.reset(); update(); });
+  update();
+  panel.hidden = false;
+})();
+</script>

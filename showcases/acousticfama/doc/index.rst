@@ -1,14 +1,15 @@
 Acoustic ALOHA and Slotted FAMA
 ===============================
 
-When underwater nodes are too far apart for simple carrier sensing to prevent
-hidden-terminal collisions, reserving the channel with a short control handshake
-can protect long data frames from being corrupted mid-flight. This showcase
-compares uncoordinated ALOHA against Slotted Floor Acquisition Multiple Access
-(Slotted FAMA) in a three-node topology where two stationary sensors report UDP
-observations to a central sink. The experiment sweeps two offer intervals and
-two link ranges across three paired relative source phases, and concludes with a
-short-range comparison that adds synchronized binary tone access.
+A sensor has a long reading to send. Another sensor across the buoy
+has the same idea. Each can hear the buoy, but neither can hear a new
+transmission from the other straight away. Would it help to ask the
+buoy for a turn?
+
+In Slotted Floor Acquisition Multiple Access (Slotted FAMA), the
+sensors risk a short request before committing to a long transmission.
+Compare that bargain with sending immediately under ALOHA. Count how
+many readings arrive and ask whether they are still useful.
 
 .. video:: acousticfama-packets.mp4
    :width: 100%
@@ -54,19 +55,20 @@ in the :doc:`capstone </showcases/maritimecapstone/doc/index>` uses
 a different rule. With no single addressee to grant the floor, the
 broadcast can go straight into a contention slot.
 
-**What happens to the next observation?** With two sensors each generating a
-packet every 2 s, the aggregate offered rate is λ = 1 packet/s.
-Whenever the mean time :math:`T_{\text{service}}` required to complete a
-reservation-plus-data exchange exceeds 1/λ = 1 s, the
-channel operates above its sustainable service rate and queues steadily grow.
-The sink can still receive a high fraction of packets—especially if the
-simulation includes a post-generation drain period—but only at the cost of
-substantial queueing delay.
+Where does the next reading go?
+--------------------------------
 
-Consequently, always read delivery and delay panels together. A packet saved
-from collision by reservation may sit in a queue for tens of seconds, whereas a
-packet lost under ALOHA contributes nothing to a mean delay computed strictly
-over delivered records.
+Two sensors taking one reading each every two seconds offer one
+packet per second between them. To keep up, the sink must finish
+one successful exchange per second on average. Count the boundaries
+used for the request, reply, data and acknowledgment in the video.
+How many other readings can become ready during that time?
+
+When service falls behind, readings wait in a queue. A finite queue
+can fill and drop them. If you let the simulation continue after
+sampling stops, the sink has time to catch up. That can raise delivery
+even while the readings arrive tens of seconds late. A lost ALOHA
+packet never enters the delay average. Read the two plots together.
 
 Setting up a fair comparison
 ----------------------------

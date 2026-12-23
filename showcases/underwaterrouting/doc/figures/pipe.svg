@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="354" viewBox="0 0 760 354" font-size="16" font-family="Lato, sans-serif" fill="#103550">
+  <title>One relay, three possible navigation estimates</title>
+  <desc>A vertical slice of a cylindrical corridor. The radio remains at x minus 20 metres and 100 metres depth. Eligibility is tested on its estimated horizontal distance from the axis.</desc>
+  <rect width="760" height="354" rx="14" fill="#f3f8fb"/>
+  <g font-size="18" font-weight="bold">
+    <text x="26" y="31">Where the radio is</text>
+    <text x="346" y="31">Where the relay thinks it is</text>
+  </g>
+  <path d="M317 17V332" stroke="#97b1c4"/>
+  <rect x="95" y="64" width="160" height="234" fill="#cbebe4"/>
+  <path d="M95 64V298M255 64V298" stroke="#007464" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M175 64V298" stroke="#27475e" stroke-width="2"/>
+  <path d="M175 298L111 168L175 64" stroke="#20578a" stroke-width="3" fill="none"/>
+  <path d="M111 168H175" stroke="#27475e" stroke-dasharray="3 3"/>
+  <circle cx="175" cy="298" r="6" fill="#103550"/>
+  <circle cx="175" cy="64" r="6" fill="#103550"/>
+  <circle cx="111" cy="168" r="8" fill="#20578a"/>
+  <text x="175" y="54" text-anchor="middle">Sink · 20 m</text>
+  <text x="118" y="328">Source · 200 m</text>
+  <text x="22" y="164" font-weight="bold">Relay A</text>
+  <text x="22" y="185">100 m</text>
+  <text x="126" y="158" font-size="14">20 m</text>
+  <path d="M175 249H255M255 244V254" stroke="#00685e" stroke-width="2"/>
+  <text x="188" y="239" font-weight="bold" fill="#00685e">25 m</text>
+  <text x="344" y="67">Estimated distance from the axis</text>
+  <rect x="347" y="92" width="211" height="198" rx="4" fill="#cbebe4"/>
+  <rect x="558" y="92" width="62" height="198" fill="#f7dec8"/>
+  <path d="M558 80V302" stroke="#007464" stroke-dasharray="6 4" stroke-width="2"/>
+  <path d="M347 125H516M347 186H558M347 247H599" stroke="#20578a" stroke-width="2"/>
+  <g fill="#00685e"><circle cx="516" cy="125" r="6"/><circle cx="558" cy="186" r="6"/></g>
+  <path d="M593 241l12 12M593 253l12 -12" stroke="#993b11" stroke-linecap="round" stroke-width="3"/>
+  <text x="359" y="116">20 m</text><text x="359" y="177">25 m</text><text x="359" y="238">25.001 m</text>
+  <g font-weight="bold" fill="#00685e"><text x="634" y="131">Forward</text><text x="634" y="192">Forward</text></g>
+  <text x="634" y="253" font-weight="bold" fill="#993b11">Reject</text>
+  <text x="558" y="328" text-anchor="middle">Pipe boundary</text>
+</svg>

@@ -1,12 +1,15 @@
 Adapting Terrestrial VDE to Channel Quality
 ===========================================
 
-When a coast station and a vessel have already established a terrestrial VHF
-Data Exchange (VDE-TER) session, can the receiver use channel measurements from
-early bursts to accelerate the remainder of the transfer? This showcase answers
-that question by comparing two deliveries of the exact same application
-payloads—first with a fixed physical transmission format, and then with
-closed-loop link adaptation enabled.
+Suppose a ship can triple the number of information bytes it
+sends in one time slot. Will the coast station get the file in
+one third of the time? Will the ship learn that it succeeded
+three times as quickly?
+
+Follow the same upload twice over terrestrial VHF Data Exchange
+(VDE-TER). First keep the format fixed. Then let the receiver tell
+the scheduler how good the signal is. Look for the first burst
+that can benefit from that feedback.
 
 .. figure:: adaptation.svg
    :width: 100%
@@ -26,22 +29,27 @@ same time.
 What the feedback controls
 --------------------------
 
-Under ITU-R M.2092, VDE-TER transfers large application segments across a
-sequence of scheduled radio bursts. A coast station advertises a bulletin board
-of channel opportunities and issues explicit resource grants that govern when
-and how each burst is transmitted. Every grant carries a **Link ID** that
-selects the physical modulation, coding, bandwidth, and payload capacity per
-time slot.
+The ship can have bytes ready long before it has permission to
+send. The coast station announces channel opportunities in a
+bulletin and issues a **grant** for particular resources.
+A **Link ID** in the grant selects the modulation, coding and
+bandwidth. It determines how much information fits in a slot.
 
-In this scenario, link adaptation switches between two 100 kHz formats operating
-at 76,800 symbols/s: **Link ID 17**, which carries 234 information bytes per
-single-slot burst, and **Link ID 19**, which carries 702 information bytes per
-slot—three times the useful payload in the same airtime. Upgrading to the
-higher-capacity format requires closed-loop agreement: the receiver measures the
-link on incoming bursts and reports its recommendation, and the scheduler then
-issues subsequent grants that permit the new Link ID.
+The two formats here both use 100 kHz and 76,800 symbols/s.
+Link ID 17 carries 234 information bytes per single-slot burst.
+Link ID 19 carries 702. A more efficient format can make a symbol
+carry more bits or leave fewer bits for error correction. The
+receiver needs a good enough signal to use it reliably.
 
-To quantify link quality, the INET model converts the mean received
+For a quick lower bound, divide 16,000 by each capacity and round
+up. If every information byte carried file data you would need
+at least **69 slots** with ID 17 or **23 slots** with ID 19.
+Real transfers also need protocol fields. Early bursts must
+travel before the receiver has evidence for a recommendation.
+The ship then waits for a new grant. Even a perfect recommendation
+cannot shorten that initial wait.
+
+To quantify link quality, ARDORA converts the mean received
 signal-to-noise-and-interference ratio (:math:`\overline{\mathrm{SNIR}}`) of
 each burst into a symbol-level SINR (in dB) using the active mode's channel
 bandwidth :math:`B` and symbol rate :math:`R_s`, and then maps it to an integer
@@ -57,36 +65,36 @@ For example, a symbol-level SINR of 10 dB yields 40 + 4 × 10 = 80,
 whereas 11 dB yields 84. The receiver tracks the rounded mean across collected
 samples to guide its format recommendation.
 
-In ``VdeTerLinkQuality.cc``, a rounded mean CQI of at least 83 recommends
-Link ID 19, while lower values recommend Link ID 17; if no usable samples have
-been collected yet, the current format remains unchanged. Note that this
-threshold belongs to the functional signaling model rather than a measured
-operating curve for a specific hardware transceiver.
+Try two samples, 80 and 84. Their mean of 82 falls just below the
+switching threshold. A third sample of 84 raises the rounded mean
+to 83. In ``VdeTerLinkQuality.cc`` that is enough to recommend
+Link ID 19. Lower values recommend 17. With no usable samples the
+format stays unchanged. This threshold is a model choice. It would
+take modem measurements to predict a specific radio's error rate.
 
 Keep the offered bytes fixed
 ----------------------------
 
-The parent ``VdeTerControlled`` configuration uses different payload sizes, so
-comparing it directly with the adaptive child would confound changes in workload
-with changes in adaptation policy. To isolate the effect of feedback cleanly,
-run ``VdeTerRateAdaptation`` twice with identical payloads and override only the
-``adaptiveMode`` switch.
+The parent ``VdeTerControlled`` configuration uses different payload
+sizes. Run ``VdeTerRateAdaptation`` twice and change only
+``adaptiveMode``. That way each comparison uses the same file.
 
 .. literalinclude:: ../../../../examples/vdes/omnetpp.ini
    :language: ini
    :lines: 124-129
 
-Execute the pair from ``examples/vdes``, directing each run to its own result
-directory so the identical configuration name and run number do not overwrite
-each other:
+Run from ``examples/vdes``. Read three entries in each log. When
+did the sender submit the data, when did the receiver get them
+and when did the sender see completion?
 
 .. code-block:: sh
 
+   runs=$(mktemp -d)
    for mode in false true; do
        ardora --release -u Cmdenv -c VdeTerRateAdaptation -r 0 \
-           "--**.terMac.adaptiveMode=$mode" --result-dir="results/$mode" \
-           --cmdenv-express-mode=false --cmdenv-event-banners=false > "$mode.log"
-       grep 'terApp\]' "$mode.log"
+           "--**.terMac.adaptiveMode=$mode" --result-dir="$runs/$mode" \
+           --cmdenv-express-mode=false --cmdenv-event-banners=false > "$runs/$mode.log" || exit 1
+       grep 'terApp\]' "$runs/$mode.log"
    done
 
 Read the two clocks

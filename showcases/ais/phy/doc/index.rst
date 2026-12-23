@@ -10,21 +10,13 @@ Compare the blue training interval and the orange overlap in the
 the same in both runs. What changes is when the interference begins
 and how much of the report it covers.
 
-.. graphviz::
+.. figure:: figures/paths-to-monitor.svg
+   :width: 700px
+   :alt: In TrainingOverlap the wanted burst travels 1,000 m, arriving at 5.003336 ms. The second travels 1,259 m and arrives at 5.420866 ms.
 
-   digraph ais_phy {
-       rankdir=LR;
-       graph [bgcolor="#f5f9fb", pad=0.25];
-       node [shape=box, style="rounded,filled", fontname="Inter, Lato, Noto Sans, sans-serif", fontsize=13,
-             color="#00756f", fillcolor="#cfede8", fontcolor="#12334c", margin="0.18,0.12"];
-       edge [fontname="Inter, Lato, Noto Sans, sans-serif", fontsize=12, color="#2856a1", fontcolor="#12334c",
-             penwidth=1.8, arrowsize=0.8];
-       source [label="Source\nMMSI 001234500"];
-       interferer [label="Interferer\nMMSI 001234501"];
-       monitor [label="Shore monitor\nAIS 1 and AIS 2 receivers", fillcolor="#12334c", fontcolor="white", color="#12334c"];
-       source -> monitor [label="Wanted report"];
-       interferer -> monitor [label="Same or separate channel"];
-   }
+   Put your finger on the monitor. Which transmitter started first?
+   Which wave travelled farther? Both differences contribute to
+   the time between arrivals.
 
 .. video:: phy-packets.mp4
    :width: 100%
@@ -37,19 +29,22 @@ repeated overlaps.
 From a burst to a decoding decision
 -----------------------------------
 
-Received radio power in dBm expresses power relative to 1 mW
-on a logarithmic scale, :math:`P_{\text{mW}} = 10^{P_{\text{dBm}}/10}`, so a
-3 dB difference corresponds to roughly a factor of two in linear power. During
-a same-channel overlap, thermal noise :math:`N` and interfering power
-:math:`P_i` add in linear units before taking the ratio against the wanted
-signal :math:`P_s`:
+Start with the powers in ``TrainingOverlap``. The wanted burst
+arrives at about −101 dBm and its competitor at −103 dBm.
+That 2 dB lead means about 1.58 times the power.
+Convert each level to milliwatts using
+:math:`P_{\rm mW}=10^{P_{\rm dBm}/10}` before adding powers.
+During the overlap the ratio of signal to noise and interference is
 
 .. math::
 
    \text{SNIR} = \frac{P_s}{N + P_i}.
 
-Outside the overlap interval, :math:`P_i = 0` and only background noise
-remains.
+The numerator is the wanted power. The denominator includes both
+the background noise :math:`N` and the competing burst :math:`P_i`.
+The noise cuts the lead to about 1.83 dB. Outside the overlap the
+competing term vanishes. The receiver can therefore see very different
+conditions during a single report.
 
 A receiver needs to find the start of the report before reading it.
 In this experiment an 8-bit power ramp precedes 24 alternating training
@@ -67,29 +62,31 @@ A single successful reception is quite compatible with that prediction.
 Controlling what reaches the monitor
 ------------------------------------
 
-In a full maritime scenario, vessel motion, varying payload lengths, and
-dynamic MAC slot selection all shift reception conditions at once. Here, two
-fixed base stations generate repeatable bursts with controlled timing offsets
-relative to a shore monitor at the origin, with the wanted source positioned
-1 km away so received power stays constant throughout every burst.
-
-The suite begins with a weak-link control (``WeakLink``) where the interferer
-is absent and added system loss lowers the wanted signal power, testing how
-each receiver handles a weak but isolated transmission. The overlap
-configurations then restore the stronger link and introduce the second
-station so that both power margin and arrival timing enter the decision.
+Keep the two stations fixed. In ``WeakLink`` only the wanted
+station transmits and the path has extra loss. In the two overlap
+runs we remove that extra loss and switch on the second station.
+Compare the two overlap runs with each other to isolate timing.
+The weak link answers a separate question about sensitivity.
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini
    :lines: 27-43
 
-Because each base station schedules slots against its own UTC clock, adjusting
-``utcEpoch`` shifts the alignment between local slots and simulation time
-without moving any station. In the overlap suite, the wanted burst starts at
-5 ms of simulation time, whereas the late interferer begins about 20 ms later.
-To determine the exact overlap window at the monitor's antenna, add each
-station's propagation delay before subtracting their start times; a small
-residual offset remains because the two transmitters sit at different ranges.
+Changing ``utcEpoch`` moves a station's slots along the simulation
+clock. Use ``TrainingOverlap`` to check the arithmetic.
+
+#. The wanted burst starts at 5.000 ms. The other starts at
+   5.416667 ms. Their separation at departure is 416.667 µs.
+#. At 299,792,458 m/s the 1,000 m path adds about 3.336 µs.
+   The 1,258.93 m path adds about 4.199 µs.
+#. The later burst also travels farther. Add the **difference**
+   in travel times to the departure gap. The bursts reach the
+   monitor about **417.53 µs** apart.
+
+In ``LateOverlap`` the second transmitter waits until 25 ms.
+Its path still adds the same extra 0.864 µs relative to the first.
+Keep these small offsets when working from the event log. Round
+only when displaying the result.
 
 Read a burst from left to right
 -------------------------------
@@ -224,11 +221,10 @@ bursts in 26.67 ms slots arriving at ``monitor`` in Qtenv's bottom packet log:
    :width: 92%
    :alt: Live Qtenv capture of WeakLink showing repeated AIS VHF burst frames from source to monitor at 10.005, 16.832, 20.005, and 30.005 s.
 
-   Live Qtenv view of ``WeakLink``. Events ``#28`` through ``#65`` log
-   repeated ``AIS VHF burst`` transmissions (protocol ``AIS VHF frame Message``)
-   from ``source`` to ``monitor``; opening any row in the packet inspector
-   shows the 256-bit slot framing, training sequence timing, and GMSK/threshold
-   reception decision.
+   Pick a transmission and find its matching reception at the
+   monitor. A row in the radio log shows that energy arrived.
+   Check ``monitor.reporting`` separately. In run 0 the log is
+   busy even though the application gets no reports.
 
 Results for seed set 1
 ----------------------

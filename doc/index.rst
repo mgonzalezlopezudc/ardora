@@ -30,7 +30,11 @@ which one keeps the display up to date for longer.
 
 Start with :doc:`doc/src/users-guide/at-sea`. We assume you know the
 basics of digital communication. You can work through the diagrams
-and calculations without installing a simulator.
+and calculations without installing a simulator. For a quick
+experiment on paper, :doc:`choose an antenna height for a ship
+30 km offshore <doc/src/users-guide/horizon>`. To try one on
+screen, :doc:`move a buoy until the second packet arrives first
+<doc/src/users-guide/sharing>`.
 
 * **For a first run**, :doc:`install ARDORA <install>` and work through
   the :doc:`tutorial <tutorials/maritime/doc/index>`. Find the missing

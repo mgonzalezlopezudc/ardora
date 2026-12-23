@@ -7,12 +7,18 @@ datagrams received justify the cost of listening? Ten points is an
 illustrative decision threshold. A power-constrained mission also needs
 a measurement of listening energy.
 
-Recall the :doc:`blind interval <../users-guide/ch-underwater>`.
+Recall the :doc:`blind interval <../users-guide/sharing>`.
 A listening sender can defer only after the other signal reaches it.
 If every sensor starts at once, listening may buy nothing. If one
 starts partway through a neighbour's burst, listening may prevent
 a collision. Keep the start times matched so that both protocols
 face the same opportunities.
+
+Keep the run as the unit of comparison. Ten periodic readings from
+a single sensor may repeat one lucky or unlucky choice of start time.
+See how :doc:`two initial times can determine 36 outcomes
+</showcases/acousticnetwork/doc/index>` before treating packets
+as independent observations.
 
 Match the workload
 ------------------

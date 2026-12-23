@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="330" viewBox="0 0 740 330" font-family="Lato, sans-serif" font-size="17" fill="#103550">
+  <title>Competing starts that touch or overlap a 400 ms burst</title>
+  <desc>Compare four possible arrival times with the wanted burst, one competitor at a time.</desc>
+  <rect width="740" height="330" rx="14" fill="#f3f8fb"/>
+  <rect x="176" y="52" width="344" height="203" fill="#fbe6cb"/>
+  <path d="M176 255V45H520V255" stroke="#a24416" stroke-dasharray="5 4" stroke-width="1.7" fill="none"/>
+  <text x="348" y="32" fill="#963909" text-anchor="middle" font-weight="bold">Vulnerable interval · 800 ms</text>
+  <path d="M348 53V255" stroke="#103550" stroke-dasharray="3 3"/>
+  <text x="18" y="82">Wanted</text><rect x="348" y="64" width="172" height="24" rx="2" fill="#00685e"/><text x="434" y="82" text-anchor="middle" fill="white">0 to 400</text>
+  <text x="18" y="121">Just clear</text><rect x="176" y="103" width="172" height="24" rx="2" fill="#20578a"/><text x="262" y="121" text-anchor="middle" fill="white">−400 to 0</text>
+  <text x="18" y="160">Overlaps</text><rect x="262" y="142" width="172" height="24" rx="2" fill="#20578a"/><text x="348" y="160" text-anchor="middle" fill="white">−200 to 200</text>
+  <text x="18" y="199">Overlaps</text><rect x="477" y="181" width="172" height="24" rx="2" fill="#20578a"/><text x="563" y="199" text-anchor="middle" fill="white">300 to 700</text>
+  <text x="18" y="238">Just clear</text><rect x="520" y="220" width="172" height="24" rx="2" fill="#20578a"/><text x="606" y="238" text-anchor="middle" fill="white">400 to 800</text>
+  <text x="176" y="281" text-anchor="middle">−400</text>
+  <text x="262" y="281" text-anchor="middle">−200</text>
+  <text x="348" y="281" text-anchor="middle">0</text>
+  <text x="434" y="281" text-anchor="middle">200</text>
+  <text x="520" y="281" text-anchor="middle">400</text>
+  <text x="606" y="281" text-anchor="middle">600</text>
+  <text x="692" y="281" text-anchor="middle">800</text>
+  <text x="434" y="313" text-anchor="middle">Time at the receiver (ms)</text>
+</svg>

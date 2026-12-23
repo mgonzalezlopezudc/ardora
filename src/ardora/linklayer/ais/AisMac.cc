@@ -79,6 +79,7 @@ AisMac::~AisMac()
     cancelAndDelete(scheduler);
     cancelAndDelete(radioRelease);
     cancelAndDelete(sensing);
+    cancelAndDelete(baseSyncExpiry);
     cancelAndDelete(serviceTimer);
 }
 
@@ -117,6 +118,8 @@ void AisMac::initialize(int stage)
         radioRelease = new cMessage("AIS receive resume");
         radioRelease->setSchedulingPriority(RADIO_RELEASE_PRIORITY);
         sensing = new cMessage("AIS receive power sample");
+        baseSyncExpiry = new cMessage("AIS base synchronization expiry");
+        baseSyncExpiry->setSchedulingPriority(AIS_ACCESS_PRIORITY - 1);
         serviceTimer = new cMessage("AIS addressed and interrogation access");
         serviceTimer->setSchedulingPriority(AIS_ACCESS_PRIORITY + 1);
         reportTransmittedSignal = registerSignal("reportTransmitted");
@@ -232,6 +235,7 @@ void AisMac::stop()
     cancelEvent(scheduler);
     cancelEvent(radioRelease);
     cancelEvent(sensing);
+    cancelEvent(baseSyncExpiry);
     cancelEvent(serviceTimer);
     serviceTransmissions.clear();
     slots.clear();
@@ -1195,6 +1199,13 @@ void AisMac::handleMessageWhenUp(cMessage *message)
                     transmitBroadcast({pendingSlot});
                 break;
         }
+    }
+    else if (message == baseSyncExpiry) {
+        const auto expiry = peers.at(synchronizationPeer).previous + SimTime(40);
+        if (expiry <= simTime())
+            clearSynchronizationSource();
+        else
+            scheduleAt(expiry, baseSyncExpiry);
     }
     else if (message == serviceTimer)
         transmitService();
@@ -2395,6 +2406,12 @@ void AisMac::updateSynchronization(const Peer& peer, uint32_t mmsi, int timeout,
     synchronization = source == SynchronizationSource::UTC_DIRECT ? 1 : source == SynchronizationSource::BASE_STATION ? 2 : 3;
     synchronizationPeer = mmsi;
     synchronizationSource = source;
+    // M.1371-6 A2-3.1.1.3. The older qualifying reception ages out
+    // independently of the report planner and the one-second polling tick.
+    if (source == SynchronizationSource::BASE_STATION && isMobile())
+        rescheduleAt(peer.previous + SimTime(40), baseSyncExpiry);
+    else
+        cancelEvent(baseSyncExpiry);
     if (scheduler->isScheduled() && scheduler->getKind() != PLAN) {
         cancelEvent(scheduler);
         schedulePlan(simTime());
@@ -2425,6 +2442,7 @@ AisMac::SynchronizationSource AisMac::qualifySource(const Peer& peer) const
 
 void AisMac::clearSynchronizationSource()
 {
+    cancelEvent(baseSyncExpiry);
     synchronizationPeer = 0;
     synchronizationSource = SynchronizationSource::NONE;
     synchronization = 3;

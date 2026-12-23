@@ -1,14 +1,15 @@
 # ARDORA conformance verification
 
-**150 of 178 requirements are covered within scope.** Another 21 have
+**152 of 178 requirements are covered within scope.** Another 19 have
 partial evidence, six are outside the selected profile and one needs
-licensed source text. All 404 native fixtures and 19 supplemental DTN
-cases passed in each build mode.
+licensed source text.
 
-The [terrestrial reuse review](terrestrial-reuse.md) exercises all 69
-first draws. The last triggers a retry. V42 remains partial. Together
-with the AIS and ASM timing checks, **six strict comparisons fail per
-mode**. All six observed-value controls pass.
+The [latest review](review7.md) closes A02 at the exact AIS expiry
+and V48 with overlapping downlink sessions. It explains the last
+terrestrial retry and records additional co-channel loss at two ranges.
+**Two strict ASM comparisons still fail in each mode.** They check the
+recommendation to announce a queued message. The normal fixtures check
+the actual reservations, quiet time and delivery of independent chains.
 
 The [ASM follow-up](asm-startup-load.md) verifies that two senders can
 share a session ID without mixing their payloads. It also checks a
@@ -21,7 +22,7 @@ narrows the AIS state change to a single tick and checks queued ASM
 traffic with one and two channels. The [24 decisions](round24.csv),
 [22 fixture reviews](round24-review.csv) and [assertion groups](round24-groups.csv)
 explain the evidence and its limits. Of the 147 prioritized selections,
-126 are covered and 21 remain partial.
+128 are now covered and 19 remain partial.
 
 The [previous review](round29.md) documents the original Class B SO
 failures. Its [29 decisions](round29.csv) and [25 fixture reviews](round29-review.csv)
@@ -100,8 +101,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 150 |
-| Partially covered | 151 | 149 | 145 | 21 |
+| Covered within scope | 18 | 20 | 24 | 152 |
+| Partially covered | 151 | 149 | 145 | 19 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -152,23 +153,20 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The last full replay includes all ten migration runs. The boundary
-follow-up reran six affected fixtures and the ASM follow-up reran all
-13 fixtures using the shared access helper in both modes. The terrestrial
-review reran all 12 fixtures using the autonomous fixture or helper. Other results
-carry forward from the full replay. The extended
-entry sweep is a historical result. The three supplementary DTN checks
-were repeated separately. TLS uses the delivery probe with both plaintext
+runs. The [latest replay](review7.md) covers all 404 native paths
+and 19 supplemental DTN cases per mode. The extended entry sweep is
+a historical result. TLS uses the delivery probe with both plaintext
 traces disabled.
 
 | Selection | Debug | Release |
 |---|---:|---:|
 | Current native fixtures | 404/404 | 404/404 |
 | [A23 separate comparisons](check-a23) | 2/2 | 2/2 |
-| [A02 and V18 strict comparisons](check-boundary) | 5 failures | 5 failures |
-| A02 and V18 observed-value controls | 5/5 | 5/5 |
-| [V42 last candidate without retry](check-boundary) | 1 failure | 1 failure |
-| V42 observed retry control | 1/1 | 1/1 |
+| [A02 expiry comparisons](check-boundary) | 3/3 | 3/3 |
+| A02 packet creation controls | 3/3 | 3/3 |
+| V18 queued reservation comparisons | 2 failures | 2 failures |
+| V18 independent-chain controls | 2/2 | 2/2 |
+| V42 last candidate near and far from shore | 2/2 | 2/2 |
 | A11 turn and straight controls, also in native suite | 2/2 | 2/2 |
 | Earlier extended entry runs | 64/64 | 64/64 |
 | [S01 two-node TLS](../../doc/project/evidence/model/dtn/verify_tcpcl_tls.py) | 8/8 | 8/8 |
@@ -176,7 +174,7 @@ traces disabled.
 | [S03 contact refusal](../../tests/protocol/dtn/check-tcpcl-contact-refusal) | 3/3 | 3/3 |
 
 OMNeT++ 6.5.0 loaded the matching debug and release INET libraries from
-revision `fc85ff9`. Both ARDORA libraries were rebuilt for the A23 and B16 corrections. Each native path
+revision `fc85ff9`. Both ARDORA libraries were rebuilt after the A02 correction. Each native path
 ran separately through `tests/run-test` with its corresponding `MODE`.
 A pass requires exit zero, the named fixture pass, aggregate pass and
 zero skips. Each path counts once per mode on the final libraries.

@@ -1,7 +1,9 @@
 %description:
 Exercise paging on the production satellite VDES transmit and receive paths.
+Cases 3 and 4 substitute a 5 W simplified terminal with the requested
+or a different identity. Only the matching response can complete paging.
 
-%extraargs: -r 0..2
+%extraargs: -r 0..4
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -19,7 +21,7 @@ cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "paging"
 *.extraVessels = 1
-*.probe.variant = ${case=0,1,2}
+*.probe.variant = ${case=0..4}
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
@@ -31,4 +33,4 @@ seed-set = 0
 Satellite access passed
 
 %contains: stdout
-Run statistics: total 3, successful 3
+Run statistics: total 5, successful 5

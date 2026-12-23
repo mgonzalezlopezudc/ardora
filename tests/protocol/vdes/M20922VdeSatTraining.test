@@ -2,6 +2,7 @@
 Observe SS0 and SS1 acquisition at the ship radio with isolated and
 simultaneous pair A arrivals. Repeat with code reuse and a high threshold. Check four isolated
 bulletins by payload before comparing aligned and staggered overlap.
+For each low-threshold code assignment, repeat with each radio absent in turn.
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -15,7 +16,7 @@ EV << "Satellite training fixture compiled\n";
 [General]
 network = VdeSatBulletinFixture
 ned-path = ../../fixture
-sim-time-limit = 8s
+sim-time-limit = 12s
 cmdenv-event-banners = false
 *.scripted = true
 *.fourRadios = ${case} >= 3

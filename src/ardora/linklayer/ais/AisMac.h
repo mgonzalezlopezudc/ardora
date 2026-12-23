@@ -211,6 +211,7 @@ class INET_API AisMac : public OperationalBase, public cListener
     cMessage *scheduler = nullptr;
     cMessage *radioRelease = nullptr;
     cMessage *sensing = nullptr;
+    cMessage *baseSyncExpiry = nullptr;
     cMessage *serviceTimer = nullptr;
     std::list<ServiceTransmission> serviceTransmissions;
     AisSlotMap slots;

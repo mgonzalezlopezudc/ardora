@@ -1,7 +1,7 @@
 %description:
 Verify actual satellite pair C resources, reception and terrestrial sharing.
 
-%extraargs: -r 0..5
+%extraargs: -r 0..17
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -22,7 +22,9 @@ seed-set = 0
 *.sharing = true
 *.monitorTer = true
 *.monitorFrequency = ${case} == 1 ? 161637500Hz : 161837500Hz
-*.monitorRange = ${range=1000m,10000m}
+# Three bands/traffic controls at each matched distance and power.
+*.monitorRange = ${range=1000m,10000m,1000m,1000m,10000m,10000m}
+*.terrestrialPower = ${power=12.5W,12.5W,0.0000008W,0.0000016W,0.00008W,0.00016W ! range}
 *.monitorSite.initFromDisplayString = false
 *.altitude = 1200000m
 *.shoreCount = 0
@@ -38,4 +40,4 @@ seed-set = 0
 Satellite sharing passed
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 18, successful 18

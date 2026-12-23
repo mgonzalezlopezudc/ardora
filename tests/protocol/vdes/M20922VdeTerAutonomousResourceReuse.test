@@ -1,7 +1,7 @@
 %description:
 Exercise reuse on the production terrestrial VDES access and packet-level radio paths.
 
-%extraargs: -r 0..75
+%extraargs: -r 0..76
 
 %includes:
 #include "VdeTerAutonomousTestSupport.h"
@@ -54,17 +54,18 @@ num-rngs = 2
 rng-class = "M20922VdeTerAutonomousResourceReuse::TimedDraw"
 *.ship[2].terMac.rng-0 = 1
 # Keep the six-request controls. Sweep all ranks with one identified request.
-*.reuseRank = ${case} >= 7 ? ${case} - 7 : ${case} == 6 ? 38 : -1
+*.reuseRank = ${case} == 76 ? 68 : ${case} >= 7 ? ${case} - 7 : ${case} == 6 ? 38 : -1
 *.singleReuseRequest = ${case} >= 7
 *.boundaryReuse = ${case} >= 4
 *.controlled = ${case} < 7 && ${case} % 2 == 1
 *.probe.scenario = "reuse"
-*.probe.variant = ${case=0..75} < 7 ? ${case} % 2 : 0
+*.probe.variant = ${case=0..76} < 7 ? ${case} % 2 : 0
 **.terMac.reuseFreeDataForRac = ${case} < 2 || ${case} >= 4
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
-*.shore.mobility.initialX = 0m
+# Repeat the final rank with the shore station outside the coordination radius.
+*.shore.mobility.initialX = ${case} == 76 ? 400000m : 0m
 *.ship[0].mobility.initialX = 200m
 *.ship[1].mobility.initialX = -200m
 *.ship[2].mobility.initialX = 400m
@@ -77,4 +78,4 @@ rng-class = "M20922VdeTerAutonomousResourceReuse::TimedDraw"
 VDE-TER autonomous observations passed
 
 %contains: stdout
-Run statistics: total 76, successful 76
+Run statistics: total 77, successful 77

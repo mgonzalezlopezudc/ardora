@@ -7,9 +7,10 @@ rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
 All 404 native fixtures passed in both modes. The suite grew by 27
-fixtures including the [follow-up](followup.md). The [latest review](round24.md)
+fixtures including the [follow-up](followup.md). The [24-item review](round24.md)
 reassesses the previous 24 partial items. The A23 checks now pass.
-Five [A02 and V18 comparisons](boundaries.md) and the [V42 final-rank check](terrestrial-reuse.md) fail in both modes. Each comparison here supplements
+The [latest follow-up](review7.md) closes A02 and V48. Two queued ASM
+comparisons still fail in both modes. Each comparison here supplements
 the prior evidence in the
 [requirements ledger](requirements.csv). The table counts requirements,
 so a single fixture may contribute to several rows.
@@ -18,13 +19,9 @@ so a single fixture may contribute to several rows.
 |---|---:|---:|---:|
 | P1 | 8 | 8 | 0 |
 | P2 | 58 | 51 | 7 |
-| P3 | 78 | 65 | 13 |
+| P3 | 78 | 67 | 11 |
 | V64, J09, J08a | 3 | 2 | 1 |
-| Total | 147 | 126 | 21 |
-
-The A02 transmitter advertises state 2 one tick and 10 ms after the
-40-second cutoff and state 3 one slot after it. The exact source decision
-remains unobserved. See the [strict comparisons](boundaries.md).
+| Total | 147 | 128 | 19 |
 
 ## What changed for P1
 
@@ -60,16 +57,18 @@ the receiver reported two codes and delivered zero intact bulletins
 in both the aligned and staggered cases. The four-preamble detector experiment
 now includes a search across 25 carrier bins with exact and off-grid
 signals. Rotating the only SS1 transmitter through four positions changes
-the detected mask against an all-SS0 control. Identifying four simultaneous
-sources remains open.
+the detected mask against an all-SS0 control. The synthetic scan now
+checks every nonempty subset. Removing one radio at a time confirms
+which source contributed SS1. Identifying four simultaneous sources
+from a single radio observation remains open.
 
 ## Corrections exposed by the tests
 
 * **AIS synchronization.** After a better source expires, eligible peers
   already heard can supply the replacement state and clock phase.
   The scheduler now treats reports exactly 40 seconds old as expired.
-  The A02 observations bound the transition without resolving that
-  single tick on air.
+  The A02 comparison checks decoded state 2 one tick before expiry
+  and state 3 exactly at expiry and at all tested later offsets.
 * **AIS scheduling.** Preserve advertised positions across supplemental
   reports, avoid accumulated drift when changing cadence and keep static
   traffic clear of commitments. If the nearby renewal slots are all busy,

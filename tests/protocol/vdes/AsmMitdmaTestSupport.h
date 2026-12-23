@@ -260,6 +260,23 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         const auto linkId = packet->peekAtFront<BytesChunk>(B(1))->getByte(0);
         const auto frame = decodeAsmMitdmaFrame(*packet);
         ASM_CHECK(frame);
+        if (scenario == "queued") {
+            // Tables 20 and 27. The final five octets before the CRC
+            // hold the counter, ID, three 10-bit reservations and spare bits.
+            const auto bytes = packet->peekDataAsBytes()->getBytes();
+            ASM_CHECK(bytes.size() >= 9);
+            const auto offset = bytes.size() - 9;
+            ASM_CHECK(bytes[offset] == (frame->getBlockCounter() << 4 | frame->getBlockId()));
+            uint32_t fields = 0;
+            for (int i = 1; i <= 4; ++i)
+                fields = (fields << 8) | bytes[offset + i];
+            ASM_CHECK((fields & 3) == 0);
+            for (int i = 0; i < 3; ++i) {
+                const auto& booking = frame->getReservations(i);
+                const auto field = (fields >> (22 - 10 * i)) & 0x3ff;
+                ASM_CHECK((field >> 2) == booking.increment && (field & 3) == booking.slots);
+            }
+        }
         const auto slot = clock.slotAt(tx->getStartTime());
         ASM_CHECK(clock.atSlot(slot) == tx->getStartTime());
         ASM_CHECK(tx->getEndTime() - tx->getStartTime() == getVdesPhyMode(linkId).getDuration());

@@ -1,5 +1,9 @@
 # V42 · Terrestrial slot reuse at frame activation
 
+**Historical result at `899d3bb1`.** See the [current review](review7.md)
+for the revised comparisons and the results after investigation. To
+reproduce the results below, use that earlier revision.
+
 **The first 68 ranks selected the expected radio slots. The last rank
 triggered another draw.** The short message reached both recipients in
 all 69 cases. The new strict comparison fails in debug and release because

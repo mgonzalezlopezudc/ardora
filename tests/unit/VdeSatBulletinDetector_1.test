@@ -93,14 +93,23 @@ auto scan = [](const std::vector<Sample>& capture) {
 if (!scan(cancelled).empty() || !scan(std::vector<Sample>(451)).empty())
     throw cRuntimeError("Carrier scan reported a source in a null capture");
 for (double drift : {0., -0.125, 0.125}) {
-    std::vector<Sample> capture(451);
-    add(capture, 1, 2, Sample(0.9, 0), (-11 + drift) / 384.);
-    add(capture, 0, 49, Sample(0, -1), (-4 - drift) / 384.);
-    add(capture, 0, 21, Sample(-0.7, 0.7), (3 + drift) / 384.);
-    add(capture, 1, 67, Sample(0.3, 1), (9 - drift) / 384.);
-    const std::vector<Hit> expected{{-11, 1, 2}, {-4, 0, 49}, {3, 0, 21}, {9, 1, 67}};
-    if (scan(capture) != expected)
-        throw cRuntimeError("Four-source carrier scan missed or invented a code, bin or delay at offset %g", drift);
+    const std::vector<Hit> sources{{-11, 1, 2}, {-4, 0, 49}, {3, 0, 21}, {9, 1, 67}};
+    const Sample amplitudes[] = {{0.9, 0}, {0, -1}, {-0.7, 0.7}, {0.3, 1}};
+    // Remove every subset, including either member of a repeated code.
+    // The corresponding bin and delay must disappear independently.
+    for (unsigned mask = 1; mask < 16; ++mask) {
+        std::vector<Sample> capture(451);
+        std::vector<Hit> expected;
+        for (unsigned i = 0; i < sources.size(); ++i) {
+            if (!(mask & (1u << i)))
+                continue;
+            const auto [bin, code, delay] = sources[i];
+            add(capture, code, delay, amplitudes[i], (bin + (i % 2 ? -drift : drift)) / 384.);
+            expected.push_back(sources[i]);
+        }
+        if (scan(capture) != expected)
+            throw cRuntimeError("Carrier scan changed code, bin or delay for subset %u at offset %g", mask, drift);
+    }
 }
 EV << "Two-code bulletin acquisition passed\n";
 

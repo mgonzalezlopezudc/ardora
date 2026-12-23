@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 usage() {
-    echo "Usage: $0 A02-tick|A02-10ms|A02-before-slot|V18-uncoded|V18-coded|V42-last [--observed]" >&2
+    echo "Usage: $0 A02-tick|A02-10ms|A02-before-slot|V18-uncoded|V18-coded|V42-last|V42-distant [--observed]" >&2
     exit 2
 }
 [[ $# == 1 || ( $# == 2 && $2 == --observed ) ]] || usage
@@ -12,7 +12,7 @@ case $1 in
         suite=tests/protocol/ais
         fixture=M13716AisSynchronizationSourceLoss
         expected="Sub-slot synchronization state 3"
-        observed="Sub-slot synchronization state 2"
+        observed="Radio packet created at transmission start"
         case $1 in
             A02-tick) run=6 ;;
             A02-10ms) run=7 ;;
@@ -28,9 +28,15 @@ case $1 in
     V42-last)
         suite=tests/protocol/vdes
         fixture=M20922VdeTerAutonomousResourceReuse
-        expected="Last RAC candidate transmitted without retry"
-        observed="Last RAC candidate retried at offset 235"
+        expected="Last RAC candidate retried at offset 235"
+        observed=$expected
         run=75 ;;
+    V42-distant)
+        suite=tests/protocol/vdes
+        fixture=M20922VdeTerAutonomousResourceReuse
+        expected="Last RAC candidate transmitted without retry"
+        observed=$expected
+        run=76 ;;
     *) usage ;;
 esac
 probe=$(mktemp "$suite/BoundaryCheckXXXXXXXX.test")
@@ -43,9 +49,6 @@ sed -e "s/$fixture::TimedDraw/$namespace::TimedDraw/" \
     "$suite/$fixture.test" >"$probe"
 if [[ ${2:-} == --observed ]]; then
     expected=$observed
-    if [[ $1 == A02-* ]]; then
-        printf '\n%%contains: stdout\nRadio packet created at transmission start\n' >>"$probe"
-    fi
 fi
 printf '\n%%contains: stdout\n%s\n' "$expected" >>"$probe"
 MODE=${MODE:-debug} .agents/skills/ardora-simulation/scripts/with-ardora tests/run-test "$probe"

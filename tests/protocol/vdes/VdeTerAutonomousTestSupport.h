@@ -125,6 +125,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     bool sawReusedDc = false;
     // Distinct payload lengths identify the six broadcasts on air and at each receiver.
     std::map<size_t, uint64_t> reuseRequests;
+    bool receivedShoreBooking = false;
+    bool lastSlotChecked = false;
+    bool lastSlotBlocked = false;
     unsigned long lastDrawCount = 0;
     std::map<size_t, simtime_t> reuseEnds;
     bool sawAisRf = false;
@@ -219,6 +222,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         require(firstGrant->upper && firstGrant->lane == 4 && offsets.size() == trace->firstRange,
             "Unexpected upper-leg assignment or candidate count");
         const int offset = offsets.at(trace->firstRank);
+        if (offset == 234)
+            require(lastSlotChecked && trace->draws == (lastSlotBlocked ? 2 : 1),
+                "Last-candidate draw count disagrees with the AIS reservation");
         if (trace->draws == 1) {
             if (slot != activation + offset)
                 throw cRuntimeError("Reuse rank %u selected offset %lld instead of %d",
@@ -227,8 +233,6 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 EV_INFO << "Last RAC candidate transmitted without retry\n";
         }
         else {
-            // The final candidate can be retried. Keep the stronger
-            // no-retry expectation separate from delivery verification.
             require(offset == 234 && trace->draws == 2 && trace->time == clock.atSlot(activation + 235) &&
                 trace->range == 35 && trace->rank == 12 && slot == activation + 251,
                 "Unexpected last-candidate retry or radio slot");
@@ -294,6 +298,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             macs[i] = check_and_cast<VdeTerMac *>(node->getSubmodule("terMac"));
         }
         network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        if (scenario == "reuse" && singleReuseRequest() && network->par("reuseRank").intValue() == 68)
+            network->getSubmodule("ship", 2)->subscribe("reportReceived", this);
         action = new cMessage("Autonomous service request");
         script = new cMessage("Scripted autonomous-band condition");
         check = new cMessage("Check decoded grant observations");
@@ -443,6 +449,24 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         }
         if (message == check) {
             const auto& grant = *firstGrant;
+            if (singleReuseRequest() && getParentModule()->par("reuseRank").intValue() == 68) {
+                auto station = check_and_cast<ais::AisMac *>(getParentModule()->getSubmodule("ship", 2)->getSubmodule("aisMac"));
+                const auto slot = VdeTerSlot::toAbsoluteSlot(grant.frame, 0, 0) + 234;
+                const auto start = clock.atSlot(slot);
+                const auto state = station->getEquipmentSlotState(0, start, clock.atSlot(slot + 1));
+                if (!reuseRequests.empty()) {
+                    const double shoreX = getParentModule()->getSubmodule("shore")->getSubmodule("mobility")->par("initialX").doubleValueInUnit("m");
+                    lastSlotBlocked = std::abs(shoreX - 400) <= 120 * 1852;
+                    require(receivedShoreBooking, "Missing AIS 1 reservation of the last candidate");
+                    require(station->hasNearbyEquipmentBase(244000001) == lastSlotBlocked &&
+                        state == (lastSlotBlocked ? ais::AisMac::EquipmentSlotState::UNAVAILABLE : ais::AisMac::EquipmentSlotState::AVAILABLE),
+                        "Shore proximity or AIS 1 reservation changed before the final candidate");
+                    lastSlotChecked = true;
+                    return;
+                }
+                require(state == ais::AisMac::EquipmentSlotState::FREE, "Last candidate already blocked before selection");
+                scheduleAt(start - SimTime::fromRaw(1), check);
+            }
             require(!macs[2]->observesUplinkAssignment(grant.channel, grant.frame - 1) &&
                 macs[2]->observesUplinkAssignment(grant.channel, grant.frame) &&
                 macs[2]->observesUplinkAssignment(grant.channel, grant.frame + 2) &&
@@ -530,9 +554,24 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             submit(0, second, 500);
     }
 
-    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
     {
         Enter_Method_Silent();
+        if (signal == registerSignal("reportReceived")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto report = dynamicPtrCast<const ais::AisDataLinkManagement>(packet->peekAtFront<ais::AisMessage>());
+            if (report && report->getMmsi() == 244000001 && packet->getTag<SignalBandInd>()->getCenterFrequency() == Hz(161975000)) {
+                // Message 20. The declaration at slot 379 books slot
+                // 504 by its second offset, after the first RAC draw.
+                const auto sent = std::llround(packet->getTag<SignalTimeInd>()->getStartTime().dbl() * 37.5);
+                for (size_t i = 0; i < report->getReservationsArraySize(); ++i) {
+                    const auto& booking = report->getReservations(i);
+                    if (sent == 379 && booking.offset == 125 && booking.slotCount == 1 && booking.timeoutMinutes == 1)
+                        receivedShoreBooking = true;
+                }
+            }
+            return;
+        }
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto packet = tx->getPacket();
         if (strcmp(packet->getName(), "AIS VHF burst") == 0) {

@@ -1,5 +1,9 @@
 # AIS expiry and queued ASM transmissions
 
+**Historical result at `899d3bb1`.** See the [current review](review7.md)
+for the revised comparisons and the results after investigation. To
+reproduce the results below, use that earlier revision.
+
 **A02 and V18 remain partially covered.** The two stricter expectations
 from the [24-item review](round24.md) now have five failing comparisons
 per build. The fifth samples AIS one tick before a full slot has elapsed.

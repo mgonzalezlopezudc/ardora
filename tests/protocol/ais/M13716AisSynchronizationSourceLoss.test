@@ -165,15 +165,10 @@ class Observer : public inet::aistest::ObservationProbe
                 AIS_CHECK(radio->created <= radio->start);
                 if (radio->created == radio->start)
                     EV_INFO << "Radio packet created at transmission start\n";
-                // The transmission timestamp does not date preparation of
-                // the communication state. Expose the sub-slot probes
-                // separately for the strict transmit-time comparison.
-                if (expiryOffset() >= SIMTIME_ZERO && expiryOffset() < aisBitTime(AIS_BITS_PER_SLOT)) {
-                    AIS_CHECK(state == 2 || state == 3);
+                // At expiry only the newer report remains in the 40-second window.
+                AIS_CHECK(state == (expiryOffset() < SIMTIME_ZERO ? 2u : 3u));
+                if (expiryOffset() >= SIMTIME_ZERO && expiryOffset() < aisBitTime(AIS_BITS_PER_SLOT))
                     EV_INFO << "Sub-slot synchronization state " << state << "\n";
-                }
-                else
-                    AIS_CHECK(state == (variant == 5 ? 2u : 3u));
                 ++matches;
             }
             AIS_CHECK(matches == 1);

@@ -32,6 +32,7 @@ network VdeSatBulletinFixture
         bool terrestrial = default(false);
         int extraVessels = default(0);
         bool monitorTer = default(false);
+        double terrestrialPower @unit(W) = default(12.5W);
         double monitorRange @unit(m) = default(1000m);
         int thirdCode = default(0);
         int fourthCode = default(1);

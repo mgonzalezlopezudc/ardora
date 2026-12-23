@@ -2,8 +2,11 @@ from fractions import Fraction
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from measurements import associate, occupancy, position_delivery_ratio, position_report_overlap, read_run
+from measurements import (arrival_occupancy, associate, index_run, occupancy, position_delivery_ratio,
+                          position_report_overlap, read_run, unique_index)
+from tracking import delivered_age_metrics
 
 
 HEADER = 'RUN,1,"fixture",-3,0,"ship*","shore",0,0,""\n'
@@ -49,6 +52,28 @@ class MeasurementsTest(unittest.TestCase):
         self.assertEqual(occupancy([(10, 30), (50, 70)], 0, 100), Fraction(2, 5))
         self.assertEqual(occupancy([(10, 40), (30, 60)], 0, 100), Fraction(1, 2))
         self.assertEqual(occupancy([(-10, 20), (80, 120)], 0, 100), Fraction(2, 5))
+
+    def test_indexes_are_shared_only_within_one_analysis(self):
+        run = self.read(HEADER.replace('"shore",0', '"shore",1') + MATCH
+                        + 'ARRIVAL,5,3,161975000,11,36\nCOMPLETE,100\n')
+        with patch('measurements.unique_index', wraps=unique_index) as build:
+            index = index_run(run)
+            self.assertEqual(position_delivery_ratio(index, 3, 0, 50, 50, {1}), (1, 1))
+            self.assertEqual(delivered_age_metrics(index, 3, {1}, 0, 100).coverage, Fraction(64, 100))
+            self.assertEqual(position_report_overlap(index, 3, 0, 50, 50, {1}), (0, 0))
+            self.assertEqual(arrival_occupancy(index, 3, 161975000, 0, 100), Fraction(1, 4))
+            self.assertEqual(arrival_occupancy(index, 3, 162025000, 0, 100), 0)
+            labels = [call.args[2] for call in build.call_args_list]
+            self.assertEqual(labels.count('transmission'), 1)
+            self.assertEqual(labels.count('arrival interval'), 1)
+
+        run.records['ARRIVAL'] *= 2
+        with self.assertRaisesRegex(ValueError, 'ambiguous arrival interval'):
+            arrival_occupancy(run, 3, 161975000, 0, 100)
+        run.records['TX'] *= 2
+        for source in (run, index_run(run)):
+            with self.assertRaisesRegex(ValueError, 'ambiguous transmission'):
+                delivered_age_metrics(source, 3, {1}, 0, 100)
 
     def test_overlap_uses_physical_frequency_and_excludes_touching_intervals(self):
         observations = (HEADER.replace('"shore",0', '"shore",1') + MATCH

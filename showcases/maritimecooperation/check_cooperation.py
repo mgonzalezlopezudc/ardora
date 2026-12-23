@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Verify packet decisions and sampled trajectories against independent geometry."""
 from decimal import Decimal
+from functools import cache
 import json
 import math
 from pathlib import Path
@@ -27,6 +28,11 @@ AVOIDANCE = {
 
 
 def read(directory):
+    # Many vectors sample the same tick. Share exact conversions within this file.
+    @cache
+    def nanoseconds(token):
+        return int(Decimal(token) * NANO)
+
     vectors, ids = {}, {}
     for line in next(directory.glob("*.vec")).read_text().splitlines():
         fields = line.split()
@@ -37,7 +43,7 @@ def read(directory):
             vectors[key] = []
             ids[fields[1]] = key
         elif fields[0] in ids:
-            vectors[ids[fields[0]]].append((int(Decimal(fields[2]) * NANO), float(fields[3])))
+            vectors[ids[fields[0]]].append((nanoseconds(fields[2]), float(fields[3])))
     return vectors
 
 

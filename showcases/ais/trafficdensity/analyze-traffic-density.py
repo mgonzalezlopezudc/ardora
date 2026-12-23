@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'analysis'))
 from measurements import (
-    POSITION_MESSAGES, arrival_occupancy, associate, position_delivery_ratio, position_report_overlap, read_run,
+    POSITION_MESSAGES, arrival_occupancy, index_run, position_delivery_ratio, position_report_overlap, read_run,
 )
 from tracking import delivered_age_metrics, sampled_freshness
 
@@ -39,7 +39,8 @@ def main():
     transmitters = [tx for tx in run.records['TX'] if start <= tx.start < end]
     print(f'{run.id}: {len(transmitters)} transmissions from {start / ticks_per_second:g} to {end / ticks_per_second:g} s')
     print(f'  MAC admissions: {sum(start <= admission.time < end for admission in run.records["ADMISSION"])}')
-    enriched, _ = associate(run)
+    index = index_run(run)
+    enriched, _ = index.associations
     starts = defaultdict(list)
     profiles = {station.station: station.profile for station in run.records['STATION']}
     source_ids = {station.station for station in run.records['STATION'] if station.source and station.profile != 'shore'}
@@ -66,11 +67,11 @@ def main():
             print(f'  {profile}: median position-report interval {median(gaps):.3f} s ({len(gaps)} intervals)')
     for receiver in (station for station in run.records['STATION'] if station.receiver):
         receiver_sources = source_ids - {receiver.station}
-        delivered, count = position_delivery_ratio(run, receiver.station, start, end, drain, receiver_sources)
-        age = delivered_age_metrics(run, receiver.station, receiver_sources, start, end, threshold)
+        delivered, count = position_delivery_ratio(index, receiver.station, start, end, drain, receiver_sources)
+        age = delivered_age_metrics(index, receiver.station, receiver_sources, start, end, threshold)
         print(f'{receiver.path}: {delivered}/{count} position reports')
         if args.overlap:
-            overlaps, overlap_deliveries = position_report_overlap(run, receiver.station, start, end, drain, receiver_sources)
+            overlaps, overlap_deliveries = position_report_overlap(index, receiver.station, start, end, drain, receiver_sources)
             print(f'  Same-channel overlap: {overlaps}/{count} position reports ({overlap_deliveries} delivered)')
         powers = [rx.power for rx in run.records['RX'] if rx.station == receiver.station and start <= rx.start < end
                   and (args.first_class_a_vessels is None or rx.transmission in selected_transmissions)]
@@ -89,7 +90,7 @@ def main():
             print(f'  Observer freshness: {float(reception_freshness):.3%}')
             print(f'  Tracker awareness among selected sources: {float(awareness):.3%}')
         for frequency in sorted({tx.frequency for tx in transmitters}):
-            arrival = arrival_occupancy(run, receiver.station, frequency, start, end)
+            arrival = arrival_occupancy(index, receiver.station, frequency, start, end)
             airtime = sum(max(0, min(tx.end, end) - max(tx.start, start)) for tx in run.records['TX']
                           if tx.frequency == frequency)
             print(f'  {frequency} Hz: arrival occupancy {float(arrival):.3%}, offered airtime {airtime / (end - start):.3%}')

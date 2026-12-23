@@ -4,7 +4,7 @@ import math
 from fractions import Fraction
 from typing import NamedTuple
 
-from measurements import associate
+from measurements import index_run
 
 
 def valid_position(delivery):
@@ -77,9 +77,10 @@ def aggregate_aoi(observations_by_pair, start, end):
 
 
 def delivered_age_metrics(run, receiver, sources, start, end, threshold=None):
-    if not run.start <= start < end <= run.end:
+    index = index_run(run)
+    if not index.run.start <= start < end <= index.run.end:
         raise ValueError('age window falls outside complete recording')
-    transmissions, deliveries = associate(run)
+    transmissions, deliveries = index.associations
     by_source = {source: [] for source in sources}
     for (run_id, transmission, station), delivery in deliveries.items():
         tx, _ = transmissions[run_id, transmission]

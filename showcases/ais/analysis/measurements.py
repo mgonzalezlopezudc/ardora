@@ -5,6 +5,7 @@ import csv
 from collections import defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import cached_property
 import os
 from typing import NamedTuple
 
@@ -196,10 +197,31 @@ def associate(run):
     return enriched, matched
 
 
-def _position_delivery_selection(run, start, end, drain, source_stations):
+@dataclass(frozen=True)
+class ObservationIndex:
+    """Share validated joins across metrics while the run's records are unchanged."""
+    run: Run
+
+    @cached_property
+    def associations(self):
+        return associate(self.run)
+
+    @cached_property
+    def arrivals(self):
+        return unique_index(self.run.records['ARRIVAL'],
+                            lambda a: (a.transmission, a.station), 'arrival interval')
+
+
+def index_run(run):
+    # Plain Run tables are mutable. Standalone calls must revalidate them.
+    return run if isinstance(run, ObservationIndex) else ObservationIndex(run)
+
+
+def _position_delivery_selection(index, start, end, drain, source_stations):
+    run = index.run
     if not run.start <= start < end <= run.end or drain < 0 or end + drain > run.end:
         raise ValueError('observation window does not cover the requested outcome drain')
-    enriched, matched = associate(run)
+    enriched, matched = index.associations
     selected = [key for key, (tx, admission) in enriched.items()
                 if tx.station in source_stations and admission.message in POSITION_MESSAGES
                 and start <= tx.start < end]
@@ -211,7 +233,7 @@ def position_delivery_ratio(run, receiver, start, end, drain, source_stations):
 
     The caller establishes the drain bound for its geometry and burst lengths.
     """
-    _, matched, selected = _position_delivery_selection(run, start, end, drain, source_stations)
+    _, matched, selected = _position_delivery_selection(index_run(run), start, end, drain, source_stations)
     return sum((*key, receiver) in matched for key in selected), len(selected)
 
 
@@ -221,11 +243,11 @@ def position_report_overlap(run, receiver, start, end, drain, source_stations):
     Any recorded burst on the same physical frequency can overlap a selected
     report. Reports are eligible by their RF start. Arrival intervals are half-open.
     """
-    enriched, matched, selected = _position_delivery_selection(run, start, end, drain, source_stations)
-    if not run.record_arrivals:
+    index = index_run(run)
+    enriched, matched, selected = _position_delivery_selection(index, start, end, drain, source_stations)
+    if not index.run.record_arrivals:
         raise ValueError('overlap analysis requires cached arrival observations')
-    arrivals = unique_index(run.records['ARRIVAL'],
-                            lambda a: (a.transmission, a.station), 'arrival interval')
+    arrivals = index.arrivals
     intervals_by_band = defaultdict(list)
     for tx, _ in enriched.values():
         interval = _arrival_interval(arrivals, tx, receiver)
@@ -261,10 +283,11 @@ def occupancy(intervals, start, end):
 
 
 def arrival_occupancy(run, receiver, frequency, start, end):
+    index = index_run(run)
+    run = index.run
     if not run.record_arrivals or not run.start <= start < end <= run.end:
         raise ValueError('arrival observations do not cover the requested window')
-    arrivals = unique_index(run.records['ARRIVAL'],
-                            lambda a: (a.transmission, a.station), 'arrival interval')
+    arrivals = index.arrivals
     intervals = [_arrival_interval(arrivals, tx, receiver) for tx in run.records['TX'] if tx.frequency == frequency]
     return occupancy(intervals, start, end)
 

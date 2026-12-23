@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="318" viewBox="0 0 840 318" font-family="Inter, Lato, 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<title>ARDORA Documentation Learning Path</title>
+<defs>
+  <linearGradient id="mm-canvas-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#fafdff" />
+    <stop offset="100%" stop-color="#ebf3f9" />
+  </linearGradient>
+  <linearGradient id="mm-sky-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#e8f5fd" />
+    <stop offset="100%" stop-color="#cde6f6" />
+  </linearGradient>
+  <linearGradient id="mm-ocean-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#126c92" />
+    <stop offset="50%" stop-color="#0b4b6b" />
+    <stop offset="100%" stop-color="#062b42" />
+  </linearGradient>
+  <linearGradient id="mm-ocean-light" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#d7eef8" />
+    <stop offset="100%" stop-color="#b2d9ec" />
+  </linearGradient>
+  <linearGradient id="mm-shore-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#bde2d3" />
+    <stop offset="100%" stop-color="#84bca8" />
+  </linearGradient>
+  <filter id="mm-shadow" x="-6%" y="-10%" width="112%" height="128%">
+    <feDropShadow dx="0" dy="2.5" stdDeviation="4" flood-color="#0b2942" flood-opacity="0.08" />
+  </filter>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#204a91" />
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00776f" />
+  </marker>
+  <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9" />
+  </marker>
+  <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d98218" />
+  </marker>
+  <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b46c1" />
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0392b" />
+  </marker>
+  <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+  </marker>
+  <marker id="arr-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e0f2fe" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="838.5" height="316.5" rx="14" fill="url(#mm-canvas-bg)" stroke="#c9dbe7" stroke-width="1.25" />
+<text x="24" y="34" fill="#0c2d48" font-size="16.5" font-weight="700" letter-spacing="-0.015em">ARDORA Documentation Learning Path</text>
+<text x="24" y="53" fill="#4b6b82" font-size="12">Follow left to right to learn from scratch, or jump directly to the stage that matches your goal.</text>
+
+<!-- Five connected stages -->
+<rect x="22" y="74" width="144" height="154" rx="10" fill="#ffffff" stroke="#2856a1" stroke-width="1.5" filter="url(#mm-shadow)"/>
+<rect x="22" y="74" width="144" height="30" rx="10" fill="#2856a1"/>
+<rect x="22" y="92" width="144" height="12" fill="#2856a1"/>
+<text x="94" y="94" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">1. Start &amp; Install</text>
+<text x="94" y="124" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">Confirm first delivery</text>
+<text x="94" y="143" fill="#4b6b82" font-size="11" text-anchor="middle">Build INET + ARDORA</text>
+<text x="94" y="159" fill="#4b6b82" font-size="11" text-anchor="middle">Run Step1 (3 pkts)</text>
+<text x="94" y="175" fill="#4b6b82" font-size="11" text-anchor="middle">or try Physics Explorer</text>
+<rect x="36" y="192" width="116" height="24" rx="6" fill="#e8f2fb" stroke="#93c5fd" stroke-width="1"/>
+<text x="94" y="208" fill="#204a91" font-size="10.5" font-weight="700" text-anchor="middle">install · explorer</text>
+
+<line x1="168" y1="151" x2="184" y2="151" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+<rect x="186" y="74" width="144" height="154" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.5" filter="url(#mm-shadow)"/>
+<rect x="186" y="74" width="144" height="30" rx="10" fill="#0d9488"/>
+<rect x="186" y="92" width="144" height="12" fill="#0d9488"/>
+<text x="258" y="94" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">2. Tutorial &amp; Labs</text>
+<text x="258" y="124" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">Build end-to-end</text>
+<text x="258" y="143" fill="#4b6b82" font-size="11" text-anchor="middle">5 seabed-to-shore steps</text>
+<text x="258" y="159" fill="#4b6b82" font-size="11" text-anchor="middle">4 paired AUV surveys</text>
+<text x="258" y="175" fill="#4b6b82" font-size="11" text-anchor="middle">3 one-hour labs</text>
+<rect x="200" y="192" width="116" height="24" rx="6" fill="#e1f5f2" stroke="#5eead4" stroke-width="1"/>
+<text x="258" y="208" fill="#00776f" font-size="10.5" font-weight="700" text-anchor="middle">tutorials/maritime</text>
+
+<line x1="332" y1="151" x2="348" y2="151" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+<rect x="350" y="74" width="144" height="154" rx="10" fill="#ffffff" stroke="#d98218" stroke-width="1.5" filter="url(#mm-shadow)"/>
+<rect x="350" y="74" width="144" height="30" rx="10" fill="#d98218"/>
+<rect x="350" y="92" width="144" height="12" fill="#d98218"/>
+<text x="422" y="94" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">3. User’s Guide</text>
+<text x="422" y="124" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">Master each layer</text>
+<text x="422" y="143" fill="#4b6b82" font-size="11" text-anchor="middle">Surface: AIS → VDES</text>
+<text x="422" y="159" fill="#4b6b82" font-size="11" text-anchor="middle">Water: PHY → MAC/Route</text>
+<text x="422" y="175" fill="#4b6b82" font-size="11" text-anchor="middle">Shore: DTN → Gateways</text>
+<rect x="364" y="192" width="116" height="24" rx="6" fill="#fff7ea" stroke="#fdba74" stroke-width="1"/>
+<text x="422" y="208" fill="#ad501d" font-size="10.5" font-weight="700" text-anchor="middle">8 worked chapters</text>
+
+<line x1="496" y1="151" x2="512" y2="151" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+<rect x="514" y="74" width="144" height="154" rx="10" fill="#ffffff" stroke="#6b46c1" stroke-width="1.5" filter="url(#mm-shadow)"/>
+<rect x="514" y="74" width="144" height="30" rx="10" fill="#6b46c1"/>
+<rect x="514" y="92" width="144" height="12" fill="#6b46c1"/>
+<text x="586" y="94" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">4. Showcases &amp; Study</text>
+<text x="586" y="124" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">Compare &amp; qualify</text>
+<text x="586" y="143" fill="#4b6b82" font-size="11" text-anchor="middle">Controlled showcases</text>
+<text x="586" y="159" fill="#4b6b82" font-size="11" text-anchor="middle">Paired-seed campaigns</text>
+<text x="586" y="175" fill="#4b6b82" font-size="11" text-anchor="middle">PER &amp; RF qualification</text>
+<rect x="528" y="192" width="116" height="24" rx="6" fill="#f3eefc" stroke="#c4b5fd" stroke-width="1"/>
+<text x="586" y="208" fill="#5d3f8f" font-size="10.5" font-weight="700" text-anchor="middle">Showcases · Research</text>
+
+<line x1="660" y1="151" x2="676" y2="151" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+
+<rect x="678" y="74" width="140" height="154" rx="10" fill="#ffffff" stroke="#1b835b" stroke-width="1.5" filter="url(#mm-shadow)"/>
+<rect x="678" y="74" width="140" height="30" rx="10" fill="#1b835b"/>
+<rect x="678" y="92" width="140" height="12" fill="#1b835b"/>
+<text x="748" y="94" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle">5. Extend &amp; Verify</text>
+<text x="748" y="124" fill="#103550" font-size="11.5" font-weight="700" text-anchor="middle">Modify C++ / NED</text>
+<text x="748" y="143" fill="#4b6b82" font-size="11" text-anchor="middle">Module boundaries</text>
+<text x="748" y="159" fill="#4b6b82" font-size="11" text-anchor="middle">Spec-derived tests</text>
+<text x="748" y="175" fill="#4b6b82" font-size="11" text-anchor="middle">NED &amp; C++ API docs</text>
+<rect x="691" y="192" width="114" height="24" rx="6" fill="#e6f7ef" stroke="#6ee7b7" stroke-width="1"/>
+<text x="748" y="208" fill="#146346" font-size="10.5" font-weight="700" text-anchor="middle">Dev · Contrib · API</text>
+
+<!-- Bottom role shortcuts bar -->
+<rect x="22" y="244" width="796" height="58" rx="10" fill="#ffffff" stroke="#d0e1ec" stroke-width="1.2"/>
+<text x="38" y="266" fill="#0c2d48" font-size="12" font-weight="700">Focus tracks inside the User’s Guide &amp; Showcases:</text>
+<rect x="36" y="274" width="222" height="22" rx="5" fill="#e8f2fb"/>
+<text x="147" y="289" fill="#204a91" font-size="10.5" font-weight="600" text-anchor="middle">Surface: AIS → VDES → LEO</text>
+<rect x="268" y="274" width="302" height="22" rx="5" fill="#e1f5f2"/>
+<text x="419" y="289" fill="#00776f" font-size="10.5" font-weight="600" text-anchor="middle">Underwater: PHY → MAC/Routing → JANUS</text>
+<rect x="580" y="274" width="224" height="22" rx="5" fill="#fff7ea"/>
+<text x="692" y="289" fill="#ad501d" font-size="10.5" font-weight="600" text-anchor="middle">End-to-End: BPv7 → Gateways</text>
+
+</svg>

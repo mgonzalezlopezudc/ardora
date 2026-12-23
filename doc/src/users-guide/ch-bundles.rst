@@ -21,6 +21,13 @@ for a suitable contact. A bundle can expire before that contact opens.
 confirm that the next agent received the bundle or that the destination
 accepted its contents.
 
+**How this chapter is organized.** Start with the three-node store-and-forward
+topology to see how contact windows, path MTUs, and millisecond lifetime expiry
+work. Next, compare four forwarding policies when an onward contact arrives too
+late, and learn to author CSV contact plans. Finally, configure storage bounds,
+fragmentation, and status reports, switch to reliable TCP convergence
+(TCPCLv4), and separate hop-by-hop TLS from end-to-end BPSec protection.
+
 .. figure:: maritime/contacts.svg
    :width: 100%
    :alt: A bundle created at 1 s crosses at 5 and 25 s. A 15 s lifetime ends before the second contact.
@@ -37,6 +44,15 @@ connect a sensor, a relay, and a shore sink over wired PPP links with **IPv4
 forwarding deliberately disabled at the relay**—so the only way data can reach
 shore is through the Bundle Protocol agents. Compare the agents' delivered
 counts, expired records, and retained storage bytes at each node.
+
+.. figure:: maritime/dtn-collection-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Three-node DTN collection scenario from Sensor through Contact 1 (5-10 s) to Relay with IPv4 forwarding off and BundleStore, then through Contact 2 (25-30 s) to Shore Sink, paired with UDP 93 B path MTU and TCPCLv4 19 B Segment MRU framing breakdowns.
+
+   Running scenario in ``showcases/dtncollection`` (top) and the wire framing
+   limits checked along the path for UDP convergence and TCPCLv4 sessions
+   (bottom).
 
 .. code-block:: ini
 
@@ -182,6 +198,13 @@ Follow these modeling rules when authoring contact plans:
 Bound storage, fragmentation, and status reports
 ------------------------------------------------
 
+Once a basic store-and-forward path works, four operational controls govern
+how a relay behaves under memory pressure, tight link MTUs, or audit
+requirements:
+
+Storage quotas and residence limits
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 If :ned:`BundleProtocolAgent` refuses a new bundle, check which
 resource ran out.
 
@@ -197,6 +220,9 @@ A local **residence limit** bounds the time a bundle can spend at one
 relay. It leaves the lifetime encoded in the bundle unchanged. For
 static UDP forwarding, use ``deleteOnNoKnownRoute`` for a missing next
 hop and ``deleteOnNoTimelyContact`` for a contact that opens too late.
+
+Status reports and bundle fragmentation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 To trace reception, forwarding, delivery or deletion, enable the
 corresponding status report at the agent and request it at the producer.
@@ -286,3 +312,6 @@ Review the :doc:`waypoint protection
 cases </showcases/dtncollection/protection/doc/index>` before combining
 security and fragmentation features, and always remember that a successful
 transport session alone does not prove end-to-end application delivery.
+
+Continue with :doc:`ch-observations` to feed timestamped seabed readings into
+multi-bearer and DTN surface gateways and measure Age of Information ashore.

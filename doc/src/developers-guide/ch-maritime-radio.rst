@@ -29,6 +29,13 @@ that initial wait, inspect the station's slot choices.
    timeline of ``BinaryBroadcastFatdma`` (bottom). Keep local request
    completion separate from remote application receipt.
 
+**How this chapter is organized.** Begin by tracing how an AIS station builds
+and schedules reports across ``AisReporting``, ``AisMac``, and
+``AisRadioPort``. Next, implement a typed Message 8 application over
+``AisSocket``, attach read-only observers (tracker, NMEA export, and
+co-simulation), and finally navigate the VDES socket, coordinator, and radio
+port boundaries.
+
 How the station builds and schedules reports
 --------------------------------------------
 
@@ -206,3 +213,6 @@ For a scheduling change start with ``M20922VdesTerSatelliteSharing.test`` in
 downlink receipt, the skipped uplink opportunity and the eventual
 acknowledgment independently. An unchanged receipt time can coexist with a
 much later sender completion.
+
+Continue with :doc:`ch-maritime-underwater` for underwater channel imports,
+PER invariance, ranging/fusion loops, and cooperative docking handlers.

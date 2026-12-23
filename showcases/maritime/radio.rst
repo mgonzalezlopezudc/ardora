@@ -5,6 +5,20 @@ Which transmissions continue when satellite data traffic is switched off? Follow
 three vessels sharing the VHF Data Exchange System (VDES) with routine Automatic
 Identification System (AIS) reporting.
 
+**Scenario overview.** Three ships operate inside coastal shore coverage while a
+LEO satellite passes overhead, sharing one VHF front end per vessel under the
+equipment-coordinator priority order (AIS > ASM > VDE-TER > VDE-SAT). Watch the
+replay below, then run the paired ``Cmdenv`` control that switches VDE data
+transfers off while keeping AIS and ASM active.
+
+.. figure:: /doc/src/users-guide/maritime/vdes-harbor-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Coastal and offshore VDES scenario showing ships sharing AIS, ASM, coastal VDE-TER, and LEO VDE-SAT services.
+
+   Overview of the coastal and satellite VDES services sharing each vessel's
+   VHF radio in ``IntegratedVdes``.
+
 .. video:: ../vdes/integrated/doc/integrated-packets.mp4
    :width: 100%
    :align: center

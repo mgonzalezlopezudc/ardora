@@ -8,11 +8,25 @@ correctly; checking received power against an analytical link budget verifies a
 propagation equation. Neither check establishes field accuracy for a deployed
 modem—each qualifies a distinct layer of the model.
 
+**How this guide is organized.** First, run the six built-in reference cases
+covering stochastic PER sampling and over-water RF propagation budgets. Then,
+sweep the 12-cell acoustic sensitivity grid to separate slant-range travel time
+from fixed modem serialization overhead.
+
 Run six reference cases
 -----------------------
 
 The built-in validation suite checks three stochastic packet-error-rate (PER)
 profiles and three over-water radio propagation budgets in one pass:
+
+.. figure:: validation-scenarios.svg
+   :width: 100%
+   :align: center
+   :alt: Left panel shows three stochastic PER links of 10,000 eligible attempts checked against binomial bounds. Right panel shows FreeSpace, LossyFlatSea two-ray reflection, and SphericalEarth diffraction geometries.
+
+   The six qualification scenarios executed by ``make validation``: stochastic
+   PER table sampling (left) and deterministic over-water RF link budgets
+   (right).
 
 .. code-block:: bash
 
@@ -118,3 +132,6 @@ speeds of **1,450 and 1,550 m/s**, and sensitivity thresholds of **−130 and
   and subtract that travel time from application delay. The residual
   serialization and processing time stays constant to within **10 ns** across
   the entire grid—verify ``delay_offset_span_s`` in ``sensitivity.json``.
+
+Once your receiver and link budgets pass qualification, continue to
+:doc:`reporting` to package evidence tiers, provenance, and plots.

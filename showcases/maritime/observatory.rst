@@ -4,6 +4,20 @@ A seabed observatory reports to shore
 Where does the underwater link end? Two instruments send temperature records to a
 surface buoy. A shore station receives a new packet for each forwarded record.
 
+**Scenario overview.** A seabed sensor and a survey vehicle transmit timestamped
+observations acoustically to a surface gateway buoy, which queues and forwards
+each record onto a separate shore link while preserving ``(sourceId, sequence)``
+and creation time. Review the end-to-end observatory architecture below, watch
+the two-hop packet clip, and compare continuous vs. buffered surface links.
+
+.. figure:: /doc/src/users-guide/maritime/observatory-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: End-to-end marine observatory scenario from seabed sensor and underwater relay through a surface gateway buoy to a shore sink.
+
+   End-to-end observatory architecture uniting underwater acoustic hops, a
+   surface gateway buoy, and shore delivery.
+
 .. video:: ../maritimegateway/doc/maritimegateway-packets.mp4
    :width: 100%
    :align: center

@@ -17,6 +17,24 @@ changes packet formats. The pair tells you which sample arrived. The
 creation time tells you how old it was, including time spent waiting
 at the buoy.
 
+.. figure:: maritime/observatory-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: End-to-end marine observatory scenario from seabed source (id=42) and underwater relays (DBR, JANUS, optical) into a surface gateway buoy ranking UDP, VDE-TER, VDE-SAT, and BPv7 DTN bearers toward a shore sink.
+
+   Running scenario for this chapter: observations carry a persistent
+   ``(sourceId, sequence)`` identity and creation timestamp from the seabed
+   through underwater hops, a multi-bearer surface gateway buoy, and competing
+   shore links.
+
+**How this chapter is organized.** Begin with the Age of Information (AoI) and
+bearer-utility rules that govern freshness and link choice. Then walk along the
+observatory path from left to right: configure what the sensor reports, size
+wire budgets and gateway queues, connect heterogeneous underwater/surface
+services (imported channels, JANUS, VDE-TER, and bulk objects), trace adaptive
+multi-bearer ranking in action, and combine DBR relays with scheduled BPv7 DTN
+storage.
+
 .. figure:: maritime/qtenv-maritimegateway.png
    :width: 88%
    :alt: Underwater sources send readings to a surface gateway with a link to shore.
@@ -273,11 +291,12 @@ Read the ``ready_mask`` column of the gateway's ``handoff`` rows. Add
 
 .. figure:: maritime/sequence.svg
    :width: 100%
-   :alt: Observation 1 reaches shore at 66.053 s, ahead of observation 0 at 96.421 s. Both services issue request 1.
+   :alt: Shared simulation-time axis showing Record 42/0 on VDE-SAT arriving at shore at 96.421 s while Record 42/1 on VDE-TER overtakes it at 66.053 s, 30.368 s earlier, even though both sockets assign request ID 1.
 
-   First two records in ``WeightedEnergy`` (run 0), with event times rounded to
-   milliseconds. Notice how observation 1 overtakes observation 0 ashore even
-   though both services issue request ID 1.
+   Timeline of the first two records in ``WeightedEnergy`` (run 0). Because
+   Record 42/0 occupies the satellite link from 64.000 s to 101.192 s, Record
+   42/1 takes terrestrial VDE at 66.001 s and overtakes it ashore by 30.368 s—
+   even though both sockets independently issue request ID 1.
 
 Follow source 42 in ``WeightedEnergy.csv``. The time scale is
 ``scale_exp = -12``, so divide ``time_ticks`` by a trillion for seconds.

@@ -27,6 +27,20 @@ and the receiver's log.
    before any receiver has decoded the frame. An acknowledged service
    adds feedback. Keep the receiver's application event in both traces.
 
+**How the Developer’s Guide is organized.** Start below to map your planned
+change to its owning NED/C++ file and verification workflow, then open the
+subsystem chapter that owns your boundary:
+
+* :doc:`ch-maritime-radio` — AIS/VDES applications, typed sockets, MAC slot
+  maps, and single-front-end equipment coordination.
+* :doc:`ch-maritime-underwater` — Imported acoustic channels, single-commit PER
+  receivers, underwater MACs, live ranging/fusion guidance, and cooperative
+  docking.
+* :doc:`ch-maritime-visualization` — Shared mobility tracking, 2D canvas
+  exchange pairing, and observer-only 3D OpenSceneGraph overlays.
+* :doc:`ch-maritime-delivery` — Zero-copy observation headers, gateway queues,
+  preview-then-commit bearer ranking, and BPv7 bundle storage/CLAs.
+
 .. toctree::
    :maxdepth: 1
 
@@ -113,12 +127,20 @@ the journey you are testing.
   This lets you measure how much time passed after the sender
   reported success.
 
-After building both release libraries, run these two protocol checks
-from the ARDORA root with the simulation environments loaded.
+Build INET and ARDORA with ``make MODE=debug`` and load the simulation
+environments. From the ARDORA root, run these two protocol checks.
 
 .. code-block:: sh
 
    tests/run-test tests/protocol/dtn/BundleTcpSession.test tests/protocol/janus/JanusPerReception.test
+
+The runner defaults to debug so that OMNeT++ evaluates ``ASSERT``.
+Keep setup and state changes outside assertions. For example, insert a
+received frame into the observation map before checking whether the
+insertion succeeded. Otherwise a release build skips the insertion.
+For a result that must also hold in release, use an unconditional check
+such as throwing ``cRuntimeError`` on a mismatch. Run that comparison
+with ``MODE=release tests/run-test`` and matching release libraries.
 
 The runner executes two test files covering 25 scenarios. The JANUS
 file checks seven reception cases and the TCP convergence layer

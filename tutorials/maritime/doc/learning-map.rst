@@ -7,6 +7,12 @@ to explain a late reading, first decide whether you need to measure
 the travel time through water or the wait for a connection to shore.
 Those questions call for different models.
 
+**How this reference page is organized.** Start with **Learning Tracks by Role**
+to pick a multi-page study sequence tailored to your background, use **Which
+Model Should I Pick?** to compare channels, MACs, routing protocols, and shore
+backhauls side by side, and keep the **Maritime Glossary & Units Reference**
+open while reading INI files and coordinate conventions.
+
 .. contents:: On this page
    :local:
    :depth: 2

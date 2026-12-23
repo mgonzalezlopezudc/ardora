@@ -8,6 +8,11 @@ seed-level differences and the 95% interval alongside the 30-point mean—and
 state explicitly that generalizing to a moving fleet requires new geometries
 and traffic distributions.
 
+**How this guide is organized.** First, separate model calibration from
+session-grouped holdout validation and classify claims across the five evidence
+tiers. Next, assemble the four-part reproducibility package, and finish with a
+checklist for uncertainty-aware plots.
+
 .. figure:: evidence-pipeline.svg
    :width: 100%
    :align: center
@@ -69,3 +74,7 @@ Design figures that clarify uncertainty
 * Drive figures and tables from the exact same reduced dataset. Any update to a
   published expectation follows the
   :doc:`reference review process </doc/project/guide/change-a-baseline>`.
+
+If your study motivates a new protocol or model change in C++ and NED,
+continue with the :doc:`Developer’s guide <../developers-guide/ch-maritime>`
+and :doc:`Contributor’s guide <../contributors-guide/index>`.

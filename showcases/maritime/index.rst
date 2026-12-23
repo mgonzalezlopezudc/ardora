@@ -23,6 +23,20 @@ against their controls.
    the seabed sensor and follow the green acoustic hops upward to a surface
    gateway with wired, terrestrial, and satellite paths to shore.
 
+**How this showcase hub is organized.** Pick the entry point that matches how
+you want to explore:
+
+* **Watch first** (*Watch a packet exchange*): five short packet-trace clips
+  with matching one-command ``Cmdenv`` comparisons.
+* **Jump to a question** (*Choose an experiment* or *Browse by topic*): go
+  straight to a controlled study by engineering question or protocol area.
+* **Follow a story** (*Four guided learning paths*): trace one concrete failure
+  mode (a vanished ship, a drained battery, a 100-byte broadcast, or a stale
+  seabed reading) across several showcases in order.
+* **Run full suites** (*Reproduce the navigation and cooperation studies*,
+  *Reading the 2D packet animations*, and *3D maritime visualization*): launch
+  checked batch campaigns and read event timelines consistently.
+
 Watch a packet exchange
 -----------------------
 

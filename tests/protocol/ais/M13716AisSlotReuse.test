@@ -1,6 +1,10 @@
 %description:
 Protect a fully reserved link within 120 NM while a farther vessel can use its local candidates.
 
+When only channel B is reserved, the ship must still honor its announcement on A.
+
+%extraargs: -r 0..1
+
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
@@ -15,7 +19,23 @@ class Observer : public inet::aistest::ObservationProbe
     {
         AIS_CHECK(!select("ship", false, 20, 20).empty());
         AIS_CHECK(!select("far", false, 20, 20).empty());
-        AIS_CHECK(select("ship", true, 1, 3).empty());
+        const auto tx = select("ship", true, 1, 3);
+        if (par("onlyB").boolValue()) {
+            AIS_CHECK(tx.size() >= 2);
+            const auto first = dynamicPtrCast<const AisClassAPositionReport>(tx.front().report);
+            AIS_CHECK(first && first->getMessageId() == 3);
+            const auto increment = (first->getCommunicationState() >> 4) & 8191;
+            AIS_CHECK(increment > 0 && tx.front().frequency == 161975000 && tx[1].frequency == 161975000);
+            AIS_CHECK(std::llround((tx[1].time - tx.front().time).dbl() * 37.5) == increment);
+            const auto rx = select("shore", false, 3, 3);
+            for (int i = 0; i < 2; ++i)
+                AIS_CHECK(std::any_of(rx.begin(), rx.end(), [&](const auto& event) {
+                    return event.report->getMmsi() == 244001001 && event.frequency == tx[i].frequency &&
+                        event.frameStart >= tx[i].time && event.frameStart < tx[i].time + SimTime(1, SIMTIME_MS);
+                }));
+        }
+        else
+            AIS_CHECK(tx.empty());
         AIS_CHECK(!select("far", true, 1, 3).empty());
     }
 };
@@ -34,6 +54,8 @@ import ardora.physicallayer.wireless.ais.AisRadioMedium;
 
 simple Observer
 {
+    parameters:
+        bool onlyB;
 }
 
 network AisTestNet
@@ -65,9 +87,13 @@ cmdenv-event-banners = false
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
 
-*.shore.mac.shoreReservations = xml("<reservations><block channel='A' slot='0' count='5' increment='5' lifetime='2'/><block channel='B' slot='0' count='5' increment='5' lifetime='2'/></reservations>")
+*.observer.onlyB = ${onlyB=false,true}
+*.shore.mac.shoreReservations = ${onlyB} ? xml("<reservations><block channel='B' slot='0' count='5' increment='5' lifetime='2'/></reservations>") : xml("<reservations><block channel='A' slot='0' count='5' increment='5' lifetime='2'/><block channel='B' slot='0' count='5' increment='5' lifetime='2'/></reservations>")
 *.far.mobility.initialX = 230000m
 *.far.mobility.initialY = 0m
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

@@ -122,8 +122,8 @@ class MigrationObserver : public inet::aistest::ObservationProbe
                         << " ITDMA=" << itdma << " state=" << state << "\n";
         }
         if (before < (congestionCase ? 3 : 8) || after < (lowRate ? 2 : 5) ||
-            priorReservations.size() != (congestionCase ? 4u : cadence == 10 ? 29u : 11u))
-            throw cRuntimeError("Incomplete migration observations");
+            priorReservations.size() != (congestionCase ? 4u : cadence == 10 ? 28u : 11u))
+            throw cRuntimeError("Incomplete migration observations before=%d after=%d allocated=%zu", before, after, priorReservations.size());
 
         // A later release supersedes any longer countdown. Compare only
         // the next occurrence of each allocation in the last old frame.

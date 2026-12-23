@@ -95,6 +95,20 @@ class Observer : public inet::aistest::EntryProbe
         const auto entry = checkEntry(SIMTIME_ZERO, SimTime(60));
         if (!selected || std::llround(entry.time.dbl() * 37.5) != *selected)
             throw cRuntimeError("Entry RF start did not match selected interval edge");
+
+        // A2 Table 16. The second channel's nominal start is NSS + 375,
+        // even when the first channel selected the far edge of its window.
+        const auto reports = select("ship", true, 3, 3);
+        if (reports.size() < 2 || reports[1].frequency == entry.frequency)
+            throw cRuntimeError("Missing second-channel entry");
+        const auto& second = reports[1];
+        const auto air = shipFrames.find(second.time);
+        const auto slot = std::llround(second.time.dbl() * 37.5);
+        const auto nominal = par("nominal").intValue() + 375;
+        if (air == shipFrames.end() || air->second->getMessageId() != 3 ||
+            air->second->getMmsi() != 244001001 || std::abs(slot - nominal) > 37)
+            throw cRuntimeError("Second-channel RF start %lld outside nominal window around %lld",
+                (long long)slot, (long long)nominal);
     }
 };
 
@@ -133,7 +147,7 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-sim-time-limit = 75s
+sim-time-limit = 85s
 seed-set = ${variant=0..5}
 *.ship.mac.randomizeEntryNominalStart = true
 *.observer.nominal = ${nominal=2250,2250,2400,2400,2625,2625 ! variant}

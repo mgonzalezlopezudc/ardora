@@ -638,6 +638,26 @@ void AisMac::scheduleReport()
         if (pendingSlot < 0)
             selectEntryStart = true;
     }
+    else if (profile == CLASS_A && pendingMessage == 1 && !assigned && txMode == 0 &&
+             now < entryUntil && positionInterval <= SimTime(30) && ownSlots[pendingChannel].empty() &&
+             !ownSlots[1 - pendingChannel].empty() && announcedSlots[pendingChannel] < 0 &&
+             announcedSlots[1 - pendingChannel] > currentSlot && !pendingRetirement) {
+        // M.1371-6 Table 16. The first report on the second channel
+        // is offset from the first channel's nominal start by one NI.
+        // The stored allocation refers to the recurrence one frame later.
+        const auto increment = std::llround(positionInterval.dbl() * AIS_SLOTS_PER_FRAME / FRAME_SECONDS);
+        const auto& other = ownSlots[1 - pendingChannel].rbegin()->second;
+        pendingNominalSlot = other.nominal - AIS_SLOTS_PER_FRAME + increment;
+        const int64_t radius = increment / 10;
+        first = std::max(first, pendingNominalSlot - radius);
+        pendingSlot = selectSlot(SelectionPurpose::CURRENT_REPORT, pendingChannel, first, pendingNominalSlot + radius, 1);
+        if (pendingSlot < 0) {
+            // An exhausted window must not delay the other channel's promised report.
+            positionChannel = 1 - pendingChannel;
+            schedulePlan(now);
+            return;
+        }
+    }
     else if (pendingRetirement) {
         pendingSlot = retiring;
     }
@@ -719,8 +739,11 @@ void AisMac::scheduleReport()
                 return;
             }
         }
-        if (pendingMessage == 1 || pendingMessage == 18)
-            pendingNominalSlot = first;
+        if (pendingMessage == 1 || pendingMessage == 18) {
+            // With deterministic entry the selected first slot anchors both channels.
+            const bool initial = profile == CLASS_A && !assigned && now < entryUntil && ownSlots[pendingChannel].empty();
+            pendingNominalSlot = initial ? pendingSlot : first;
+        }
         if (pendingMessage == 24 && pendingPart == 1 && profile != CLASS_A && !pendingUpdate &&
             pendingSlot >= 0 && atSlot(pendingSlot) > partBDeadline) {
             partBPending = false;
@@ -2681,6 +2704,8 @@ uint32_t AisMac::makeCommunicationState(int64_t slot, int channel, bool itdma, C
         const bool entry = profile == CLASS_A && keep;
         const auto radius = delay / 20;
         int64_t nominal = slot;
+        if (entry && ownSlots[channel].empty() && pendingNominalSlot >= 0)
+            nominal = pendingNominalSlot;
         if (entry && !ownSlots[channel].empty()) {
             // Table 16 derives NS from the first nominal slot, so a late
             // selection cannot move all subsequent selection intervals.

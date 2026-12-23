@@ -1,19 +1,19 @@
 # ARDORA conformance verification
 
-**137 of 178 requirements are covered within scope.** Another 34 have
+**142 of 178 requirements are covered within scope.** Another 29 have
 partial evidence, six are outside the selected profile and one needs
 licensed source text. All 404 native fixtures and 19 supplemental DTN
 cases passed in each build mode.
 
-**Open finding A11.** A separate [23.1-knot turn diagnostic](check-a11)
-fails in both modes. The vessel goes 145 slots between transmissions
-where the nominal interval is 75. See the [reproduction and results](round47.md)
-before interpreting the suite totals.
+**The 23.1-knot turn now passes in both modes.** The [latest review](round34.md)
+explains why the Class A report was missing and how the timing allowance
+changed. The [34 decisions](round34.csv) and [20 fixture reviews](round34-review.csv)
+identify five requirements that gained sufficient evidence. Across the
+147 selections, 118 are covered and 29 remain partial.
 
-The latest [47 decisions](round47.csv) move 13 requirements to covered
-within scope. The [focused fixture review](round47-review.csv) links
-each new comparison to its test or helper. Across the 147 selections,
-113 are covered and 34 remain partial.
+The preceding [47 decisions](round47.md) document the original A11
+failure at that stage. The [diagnostic](check-a11) now selects the
+turn and straight controls from the native test.
 
 The earlier [follow-up review](followup.md) revisited 63 partial
 requirements at `9f4ea19e`. Sixteen gained sufficient evidence at that
@@ -80,8 +80,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 137 |
-| Partially covered | 151 | 149 | 145 | 34 |
+| Covered within scope | 18 | 20 | 24 | 142 |
+| Partially covered | 151 | 149 | 145 | 29 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -140,14 +140,14 @@ traces disabled.
 | Selection | Debug | Release |
 |---|---:|---:|
 | Current native fixtures | 404/404 | 404/404 |
-| Separate A11 diagnostic | Fail | Fail |
+| A11 turn and straight controls, also in native suite | 2/2 | 2/2 |
 | Earlier extended entry runs | 64/64 | 64/64 |
 | [S01 two-node TLS](../../doc/project/evidence/model/dtn/verify_tcpcl_tls.py) | 8/8 | 8/8 |
 | [S02 TLS wire peer](../../doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py) | 8/8 | 8/8 |
 | [S03 contact refusal](../../tests/protocol/dtn/check-tcpcl-contact-refusal) | 3/3 | 3/3 |
 
 OMNeT++ 6.5.0 loaded the matching debug and release INET libraries from
-revision `fc85ff9`. The latest replay reused the built ARDORA libraries. Each native path
+revision `fc85ff9`. Both ARDORA libraries were rebuilt for the A11 correction. Each native path
 ran separately through `tests/run-test` with its corresponding `MODE`.
 A pass requires exit zero, the named fixture pass, aggregate pass and
 zero skips. Each path counts once per mode on the final libraries.

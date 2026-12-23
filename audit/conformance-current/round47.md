@@ -1,8 +1,9 @@
 # Review of the remaining 47 partial requirements
 
 **The Class A turn at 23.1 knots exposed a 145-slot reporting gap in both
-builds.** The [diagnostic](check-a11) reproduces the gap separately from
-the regular suite. This is the highest-priority finding in this review.
+builds.** The diagnostic at `96488792` reproduced the gap separately from
+the regular suite. The [subsequent review](round34.md) records the fix
+and the new native regression.
 
 Thirteen requirements gained sufficient evidence for their selected
 scenarios. Four were P2 (A04, V19, V36, V39) and nine were P3 (A05,

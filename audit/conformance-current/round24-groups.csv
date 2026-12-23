@@ -1,0 +1,38 @@
+ID,Fixture,Requirement,Claim,Relevance,Debug,Release,Availability,Contribution within this review,Peer groups,Finding,Severity,Confidence
+104-A23-1,104,A23,"Check actual transmitted and received slots for Messages 6, 8 and 12 with free and reserved alternatives.",Recommended,Effective,Effective,Debug and release,Unique,,,,
+109-A06-1,109,A06,"Compare RF duration with the actual bit count and eight ramp bits at 9600 bit/s, reserving 20 buffer bits.",Normative,Effective,Effective,Debug and release,Complementary,382-A06-1,,,
+134-A09-1,134,A09,"Check the 25 kHz channel, center frequency, power and independently calculated duration to one tick.",Recommended,Effective,Effective,Debug and release,Unique,,,,
+159-A02-1,159,A02,Bound the advertised state with one tick before and one slot after expiry.,Normative,Effective,Effective,Debug and release,Unique,,,,
+159-A02-2,159,A02,Require state 3 one tick and 10 ms after expiry in separate diagnostics.,Local regression,Effective,Effective,Debug and release,Unique,,A02-time,Medium,High
+166-B15-1,166,B15,"Check absence of forwarding, retention and reason 11 with invalid CRCs.",Normative,Effective,Effective,Debug and release,Unique,,,,
+166-B15-2,166,B15,Distinguish refusal from deletion on reception.,Normative,Partial,Partial,Debug and release,Unique,,B15-deletion,Medium,High
+166-B16-1,166,B16,Check exact forwarding bytes after retention and removal. Verify silence on deletion.,Normative,Effective,Effective,Debug and release,Complementary,353-B16-1,,,
+166-B16-2,166,B16,Correlate separate reason 11 reception and deletion reports to the same subject.,Normative,Effective,Effective,Debug and release,Complementary,353-B16-1,,,
+180-B20-1,180,B20,"Require the subject at 299 ms and its absence at 302 ms, one tick and one millisecond after each replay arrives.",Normative,Partial,Partial,Debug and release,Unique,,B20,Medium,High
+230-V22-1,230,V22,Check encapsulated bits and immediate presentation at two distances.,Normative,Effective,Effective,Debug and release,Unique,,,,
+236-V08-1,236,V08,Contest the opening and each of slots 2442–2444 in coded and uncoded chains and compare the announced continuation with actual RF.,Recommended,Effective,Effective,Debug and release,Complementary,323-V08-1,,,
+236-V18-1,236,V18,"If announced, require a matching next transmission. Zero reservation also passes.",Recommended,Partial,Partial,Debug and release,Unique,,V18-conditional,Medium,High
+236-V18-2,236,V18,Require a nonzero next-message announcement in both coding modes in the separate diagnostic.,Recommended,Effective,Effective,Debug and release,Unique,,V18-announcement,Medium,High
+241-V11-1,241,V11,Check initial RF exclusion for two same-session sources.,Recommended,Effective,Effective,Debug and release,Unique,,,,
+241-V11-2,241,V11,Establish independent identity tracking from slot exclusions.,Recommended,Partial,Partial,Debug and release,Unique,,V11-identity,Medium,High
+249-V19-1,249,V19,Compare scheduled ASM Message 1 repeat bits and verify recovery before late replay.,Recommended,Effective,Effective,Debug and release,Unique,,,,
+254-V47-1,254,V47,Check guard positions on six custom maps across negative and positive minute rollover.,Recommended,Effective,Effective,Debug and release,Unique,,,,
+263-V24-1,263,V24,Check independent fragment field order and numbering on both links.,Recommended,Effective,Effective,Debug and release,Unique,,,,
+263-V48-1,263,V48,Verify that decoding a second history preserves the first.,Normative,Indirect,Indirect,Debug and release,Unique,,,,
+263-V62-1,263,V62,Vary capability and CQI independently and reject stale CRCs.,Optional,Effective,Effective,Debug and release,Complementary,264-V62-1,,,
+264-V62-1,264,V62,Verify the queried terminal transmits capability 0x20 and compare disabled controls.,Optional,Effective,Effective,Debug and release,Complementary,263-V62-1,,,
+286-V42-1,286,V42,"With identical frame activation, ranks 37 and 38 of 69 shift the actual radio offset from 55 to 56.",Normative,Effective,Effective,Debug and release,Unique,,,,
+323-V07-1,323,V07,"Compare single and three-slot ranges containing AIS tiers 5, 4 and 1, including a free opening before a two-channel reservation.",Normative,Indirect,Indirect,Debug and release,Unique,,,,
+323-V08-1,323,V08,"Compare single and three-slot ranges containing AIS tiers 5, 4 and 1, including a free opening before a two-channel reservation.",Recommended,Indirect,Indirect,Debug and release,Complementary,236-V08-1,,,
+331-V55-1,331,V55,"Require all 89 terrestrial frames at 1 km and 10 km across baseline, co-channel and separated runs, alongside satellite loss masks and retry bytes.",Recommended,Effective,Effective,Debug and release,Unique,,,,
+353-B23-1,353,B23,Compare timed and untimed reason 11 reception reports for whole bundles and fragments with exact source and extent.,Normative,Effective,Effective,Debug and release,Unique,,,,
+353-B23-2,353,B23,Refuse combined assertions without emitting a partial report.,Local regression,Effective,Effective,Debug and release,Unique,,,,
+353-B16-1,353,B16,Compare timed and untimed reason 11 reception reports for whole bundles and fragments with exact source and extent.,Normative,Effective,Effective,Debug and release,Complementary,166-B16-1,,,
+382-A06-1,382,A06,Check protected airtime across a scripted frame crossing.,Normative,Effective,Effective,Debug and release,Complementary,109-A06-1,,,
+382-A47-1,382,A47,"Compare increment zero leaving slot 4951 free with one forcing 4952, then check a three-slot allocation at 5308 plus 8192.",Recommended,Indirect,Indirect,Debug and release,Unique,,,,
+383-A56-1,383,A56,"Check 19 plus 2 and 20 plus 1 against the mobile budget and verify refusal, silence and recovery for Messages 6, 8 and 12.",Recommended,Effective,Effective,Debug and release,Unique,,,,
+388-B05-1,388,B05,Check mixed CRC delivery and admission counters.,Normative,Effective,Effective,Debug and release,Unique,,,,
+388-B05-2,388,B05,Reject unprotected CRC-zero payload.,Local regression,Effective,Effective,Debug and release,Unique,,,,
+393-V13-1,393,V13,Replace four one-slot bursts with a two-block chain and check the detected slot union and one versus two seconds of silence at 224 and 225 occupied slots despite two fewer packets.,Normative,Effective,Effective,Debug and release,Unique,,,,
+404-V64-1,404,V64,Rotate the sole SS1 transmitter through four radios and compare an all-SS0 control at correlation threshold 0.2.,Profile-specific,Effective,Effective,Debug and release,Unique,,,,
+404-V64-2,404,V64,Distinguish all four concurrent sources with two code bits.,Recommended,Partial,Partial,Debug and release,Unique,,V64-mask,Medium,High

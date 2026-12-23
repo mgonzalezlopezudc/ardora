@@ -1,20 +1,23 @@
 # ARDORA conformance verification
 
-**147 of 178 requirements are covered within scope.** Another 24 have
+**150 of 178 requirements are covered within scope.** Another 21 have
 partial evidence, six are outside the selected profile and one needs
 licensed source text. All 404 native fixtures and 19 supplemental DTN
 cases passed in each build mode.
 
-**Two separate AIS comparisons failed in both modes.** A Class B SO
-station used a nearby vessel’s reserved slot for Messages 6 and 12
-despite three free alternatives. The [latest review](round29.md)
-includes reproduction commands, the DTN reporting discrepancy and the
-limits of satellite reception. The [29 decisions](round29.csv) and
-[25 fixture reviews](round29-review.csv) identify five newly covered
-requirements. Of the 147 prioritized selections, 123 are covered and
-24 remain partial.
+The [latest review](round24.md) resolves both previously failing Class B SO
+comparisons and the missing DTN reception report. **Four separate
+comparisons still fail per mode** for AIS synchronization timing and
+queued ASM announcements. The [24 decisions](round24.csv),
+[22 fixture reviews](round24-review.csv) and [assertion groups](round24-groups.csv)
+explain the evidence and its limits. Of the 147 prioritized selections,
+126 are covered and 21 remain partial.
 
-The [previous review](round34.md) explains the 23.1-knot turn correction.
+The [previous review](round29.md) documents the original Class B SO
+failures. Its [29 decisions](round29.csv) and [25 fixture reviews](round29-review.csv)
+record the results before the corrections.
+
+The [earlier review](round34.md) explains the 23.1-knot turn correction.
 Its [34 decisions](round34.csv) and [20 fixture reviews](round34-review.csv)
 record the results at that stage.
 
@@ -87,8 +90,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 147 |
-| Partially covered | 151 | 149 | 145 | 24 |
+| Covered within scope | 18 | 20 | 24 | 150 |
+| Partially covered | 151 | 149 | 145 | 21 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -147,7 +150,9 @@ traces disabled.
 | Selection | Debug | Release |
 |---|---:|---:|
 | Current native fixtures | 404/404 | 404/404 |
-| [A23 separate comparisons](check-a23) | 2 failures | 2 failures |
+| [A23 separate comparisons](check-a23) | 2/2 | 2/2 |
+| [A02 and V18 strict comparisons](check-boundary) | 4 failures | 4 failures |
+| A02 and V18 observed-value controls | 4/4 | 4/4 |
 | A11 turn and straight controls, also in native suite | 2/2 | 2/2 |
 | Earlier extended entry runs | 64/64 | 64/64 |
 | [S01 two-node TLS](../../doc/project/evidence/model/dtn/verify_tcpcl_tls.py) | 8/8 | 8/8 |
@@ -155,7 +160,7 @@ traces disabled.
 | [S03 contact refusal](../../tests/protocol/dtn/check-tcpcl-contact-refusal) | 3/3 | 3/3 |
 
 OMNeT++ 6.5.0 loaded the matching debug and release INET libraries from
-revision `fc85ff9`. Both ARDORA libraries were rebuilt for the A11 correction. Each native path
+revision `fc85ff9`. Both ARDORA libraries were rebuilt for the A23 and B16 corrections. Each native path
 ran separately through `tests/run-test` with its corresponding `MODE`.
 A pass requires exit zero, the named fixture pass, aggregate pass and
 zero skips. Each path counts once per mode on the final libraries.

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Apply one stricter comparison to a single native run.
+set -eu
+cd "$(dirname "$0")/../.."
+case ${1:-} in
+    A02-tick|A02-10ms)
+        suite=tests/protocol/ais
+        fixture=M13716AisSynchronizationSourceLoss
+        expected="Sub-slot synchronization state 3"
+        run=6
+        if [[ $1 == A02-10ms ]]; then run=7; fi ;;
+    V18-uncoded|V18-coded)
+        suite=tests/protocol/vdes
+        fixture=M20922AsmMitdmaChain
+        expected="Queued MITDMA transition announced"
+        run=2
+        if [[ $1 == V18-coded ]]; then run=3; fi ;;
+    *) echo "Usage: $0 A02-tick|A02-10ms|V18-uncoded|V18-coded" >&2; exit 2 ;;
+esac
+probe=$(mktemp "$suite/BoundaryCheckXXXXXXXX.test")
+trap 'rm -f "$probe"' EXIT
+sed -e "s/^%extraargs:.*/%extraargs: -r $run/" \
+    -e '/^%contains: stdout$/{N;/Run statistics:/d;}' \
+    "$suite/$fixture.test" >"$probe"
+printf '\n%%contains: stdout\n%s\n' "$expected" >>"$probe"
+MODE=${MODE:-debug} .agents/skills/ardora-simulation/scripts/with-ardora tests/run-test "$probe"

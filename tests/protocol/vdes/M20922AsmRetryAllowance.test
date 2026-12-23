@@ -1,5 +1,9 @@
 %description:
-Reject an addressed retry whose required actual RF would exceed the 22-slot allowance.
+Check 25, 22 and 23 requested retry slots, then 10+12 and 10+13 slots across sessions.
+For 10+13 slots the sender must defer the second retry until the oldest slot leaves the rolling minute.
+Repeat the 22-slot request near the UTC frame boundary with seed 0.
+
+%extraargs: -r 0..5
 
 %includes:
 #include "AsmDeliveryTestSupport.h"
@@ -14,7 +18,10 @@ network = VdesAsmDeliveryFixture
 ned-path = ../../fixture
 sim-time-limit = 305s
 cmdenv-event-banners = false
-seed-set = 0
+*.probe.variant = ${variant=0,1,2,3,4,1}
+*.station[1].mac.variant = ${variant}
+seed-set = ${seed=0,1,1,0,0,0 ! variant}
+*.probe.expectedRetrySlot = ${retrySlot=-1,-1,-1,-1,-1,4253 ! variant}
 *.probe.scenario = "allowance"
 *.station[1].mac.drop = "allowance"
 **.mac.drop = ""
@@ -30,3 +37,6 @@ seed-set = 0
 
 %contains: stdout
 ASM delivery observations passed
+
+%contains: stdout
+Run statistics: total 6, successful 6

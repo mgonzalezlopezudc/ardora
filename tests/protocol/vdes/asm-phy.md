@@ -1,4 +1,4 @@
-# ASM Link ID 1 framing and reception
+# ASM packet timing, framing and reception
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [M.2092-2 statements](../../../doc/project/evidence/standard/itu-r-m2092-2/catalog.md), [VDES plan](../../../plan/done/vdes.md#c2--asm-add-packet-level-phy-and-frame-representation)
 
@@ -6,9 +6,25 @@ C2 implements the Link ID 1 functional PHY and Message 2. C1 supplies the publis
 
 | Test | Stimulus and required observation |
 | --- | --- |
-| [M20922AsmPhyTiming.test](M20922AsmPhyTiming.test) | At absolute slot 3, submit Message 2 through the production transmitter. The medium must expose a 16 kHz burst at 161.950 MHz for 248 symbols at 9,600 symbols per second. The matching chain must decode it before the end of the next slot boundary. Over-capacity input must be rejected during encoding. |
+| [M20922AsmPhyTiming.test](M20922AsmPhyTiming.test) | Check Link IDs 1, 2, 3, 6 and 7, two adjacent bursts across the minute boundary, and over-capacity rejection. |
 | [M20922AsmFrameEncoding.test](M20922AsmFrameEncoding.test) | Decode and re-encode independent Message 2 bytes with a non-octet payload. Reject an incorrect CRC, a shortened block, an unsupported Link ID, nonzero padding with a valid CRC and a physical receive error. Exercise the registered packet printer. |
 | [M20922AsmPhyReception.test](M20922AsmPhyReception.test) | Start both band-separated bursts together, then overlap two equal-power bursts in one band. Matching remote chains must decode the separated bursts. The attempted wanted burst in the overlap must reach the production codec with an error indication. A later clean burst must decode. A co-located chain must exclude its own station's transmission. |
+
+## Packet boundary and minute rollover
+
+The timing fixture checks each packet at the radio medium. It requires the
+expected Link ID prefix and respectively 48, 112, 176, 84 and 132 information
+bytes, the corresponding RF duration and a decoded reception. The two
+additional Link ID 1 bursts start at slot 2249 and the next frame's slot
+zero. The expected start times are one rounded slot before 60 s and exactly
+60 s. This exercises the slot clock and radio path using scripted submissions.
+
+The [packet-level profile](../../../plan/done/vdes.md) represents the
+capacity and airtime of coded modes. The observed packets expose decoded
+information bytes. A waveform test for M.2092-2 A3-3.7 would need the
+transmitted bit stream to compare the Annex 2 interleaving, error correction
+and scrambling. Scrambling also applies to modes without forward error
+correction.
 
 ```mermaid
 sequenceDiagram

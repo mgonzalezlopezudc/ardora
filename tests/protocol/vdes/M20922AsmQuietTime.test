@@ -1,6 +1,8 @@
 %description:
 Verify that a queued transmission waits for quiet time after the preceding actual RF.
 
+%extraargs: -r 0..4
+
 %includes:
 #include "AsmAccessTestSupport.h"
 
@@ -32,3 +34,6 @@ cmdenv-event-banners = false
 
 %contains: stdout
 ASM access observations passed
+
+%contains: stdout
+Run statistics: total 5, successful 5

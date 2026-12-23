@@ -1,6 +1,8 @@
 %description:
 Check separate link results and original identities. Lose the second-hop allocation or prevent its emission until the shore buffer expires.
 
+%extraargs: -r 0..2
+
 %includes:
 #include "VdeTerSessionTestSupport.h"
 
@@ -30,3 +32,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER session observations passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

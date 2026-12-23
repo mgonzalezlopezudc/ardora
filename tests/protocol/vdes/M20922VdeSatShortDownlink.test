@@ -1,5 +1,7 @@
 %description:
-Exercise downlink on the production satellite VDES transmit and receive paths.
+Require the next short downlink to wait for the first reply or timeout and deliver distinct bytes.
+
+%extraargs: -r 0..4
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -26,3 +28,6 @@ seed-set = 0
 
 %contains: stdout
 Satellite access passed
+
+%contains: stdout
+Run statistics: total 5, successful 5

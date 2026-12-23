@@ -19,4 +19,4 @@ sequenceDiagram
     Ship->>Shore: Mode 19 DSCH
 ```
 
-The mode signaling and capacity tests check an independently set 10 dB carrier-SNIR link, actual CQI, both payload capacities and byte-exact reassembly. The transition test checks lost or disagreeing mode control, retention of the old mode while an earlier row has a known gap, uplink upshift and downshift, and the assigned downlink replacement. The error-model test separately checks mode 17 and mode 19 reception at controlled low and high received powers.
+Run 0 of [the mode transition fixture](M20922VdeTerModeTransition.test) checks an independently set 10 dB carrier-SNIR link, actual CQI, both payload capacities and byte-exact reassembly. Runs 1–5 check lost or disagreeing mode control, retention of the old mode while an earlier row has a known gap, uplink upshift and downshift, and the assigned downlink replacement. The error-model test separately checks mode 17 and mode 19 reception at controlled low and high received powers.

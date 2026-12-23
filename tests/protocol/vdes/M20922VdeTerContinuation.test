@@ -1,0 +1,43 @@
+%description:
+M.2092-2 A4-4.17. Compare a full 14-fragment frame with one additional byte
+in both directions. Run 4 replaces the shore renewal with an on-air EDN 3. Run 5 contends
+for the incumbent lane with a second vessel during the first data frame. Run 6
+preallocates the only lane to a second vessel within the renewal hold interval.
+
+%extraargs: -r 0..6
+
+%includes:
+#include "VdeTerSessionTestSupport.h"
+
+%activity:
+EV << "VDE-TER session fixture compiled\n";
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeTerSessionFixture
+ned-path = ../../fixture
+sim-time-limit = 90s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "continuation"
+*.probe.variant = ${case=0,1,2,3,4,5,6}
+*.shore.terMac.firstAllocationLane = 2
+*.shore.terMac.uplinkLanes = 2
+*.shore.terMac.allocationDelay = ${delay=1,1,1,1,1,1,4 ! case}
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship[0].mobility.initialX = 200m
+*.ship[1].mobility.initialX = -200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+VDE-TER session observations passed
+
+%contains: stdout
+Run statistics: total 7, successful 7

@@ -19,6 +19,7 @@ simple AsmDeliveryProbe
     parameters:
         string scenario;
         int variant = default(0);
+        int expectedRetrySlot = default(-1);
         @class(::inet::vdes::test::AsmDeliveryProbe);
     gates:
         output appOut[4];

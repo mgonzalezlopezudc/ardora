@@ -116,10 +116,10 @@ class VdeSatSocketProbe : public ApplicationBase, public VdeSocket::Callback
     std::vector<std::tuple<uint32_t, uint32_t, std::vector<uint8_t>>> segments;
     simtime_t segmentReceiptTime = SIMTIME_ZERO;
 
-    void submit(uint32_t destination, int bytes, bool acknowledge = false)
+    void submit(uint32_t destination, int bytes, bool acknowledge = false, uint8_t fill = 0x5a)
     {
         Enter_Method_Silent();
-        socket.sendShortData(destination, std::vector<uint8_t>(bytes, 0x5a),
+        socket.sendShortData(destination, std::vector<uint8_t>(bytes, fill),
             acknowledge ? VDE_SHORT_ACKNOWLEDGED : VDE_SHORT_UNACKNOWLEDGED);
     }
 
@@ -165,6 +165,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     std::vector<simtime_t> terrestrial;
     int observedGuards = 0;
     std::vector<simtime_t> sharedAcks;
+    std::vector<simtime_t> shortReplyEnds;
     std::vector<simtime_t> sharedData;
     VdeSatSocketProbe *shipApp = nullptr;
     VdeSatSocketProbe *satApp = nullptr;
@@ -304,12 +305,215 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         });
     }
 
+    static simtime_t slotStart(int64_t slot)
+    {
+        // Relative slot indices, two seconds per 75 slots, rounded once.
+        return SimTime::fromRaw((slot * 2 * SimTime::getScale() + 37) / 75);
+    }
+
+    simtime_t verifyDownlinkBursts(const std::vector<int>& expected, bool allowEmptyGrant = false) const
+    {
+        // Seed 0, pair A, LC 3. One Link ID 25 burst per subframe.
+        // 3004 bytes require six fragments at 578 bytes per burst.
+        constexpr std::array<int, 9> asc{3060, 3780, 4590, 5310, 6030, 6840, 7560, 8280, 9090};
+        const auto lead = SimTime(2, SIMTIME_MS);
+        // Figure 52 and A5-3.8. LC 3 uses the second five-slot ACK opportunity.
+        const auto ackStart = [&](int index) { return slotStart(asc.at(index) + 515); };
+        int grants = 0, fragments = 0, acks = 0;
+        int session = 0;
+        for (const auto& tx : downlinks) {
+            if (tx.type == 12) {
+                const auto grant = staticPtrCast<const VdeSatAllocation>(tx.message);
+                if (!grants)
+                    session = grant->getSessions(0);
+                requireBulletin(grants == fragments && session != 0 && grant->getSessions(0) == session &&
+                    grant->getShips(0) == shipId && grant->getChannels(0) == 3 && grant->getLinkIds(0) == 25 &&
+                    tx.start == slotStart(asc.at(grants)) - lead, "Wrong downlink grant or session");
+                ++grants;
+            }
+            else if (const auto frag = dynamicPtrCast<const VdeSatFragment>(tx.message)) {
+                requireBulletin(fragments < int(expected.size()), "Unexpected extra downlink fragment");
+                const int index = expected[fragments];
+                if (grants != fragments + 1 || frag->getSessionId() != session ||
+                    tx.start != slotStart(asc.at(fragments) + 120) - lead ||
+                    tx.type != (index == 0 ? 30 : index == 5 ? 32 : 31) || frag->getIndex() != (index ? index : 5))
+                    throw cRuntimeError("Expected downlink fragment %d in burst %d", index, fragments + 1);
+                ++fragments;
+            }
+        }
+        requireBulletin(fragments == int(expected.size()), "Wrong number of downlink fragments before completion");
+        for (const auto& tx : uplinks)
+            if (tx.type == 29) {
+                const auto ack = staticPtrCast<const VdeSatDownlinkAck>(tx.message);
+                requireBulletin(ack->getShipId() == shipId && ack->getSatelliteId() == 1 &&
+                    tx.start == ackStart(acks),
+                    "Wrong ship, satellite or downlink ACK slot");
+                ++acks;
+            }
+        requireBulletin(count(uplinks, 21) == 1 && acks == grants &&
+            (grants == fragments || (allowEmptyGrant && grants == fragments + 1)),
+            "Unexpected downlink access, grant or ACK count");
+        return ackStart(acks - 1) + SimTime(263) / 2100;
+    }
+
+    // A5-3.11. Cases 1 and 2 lose the same two ACKs with N=2 and N=3.
+    // Case 4 loses two pairs separated by a successful ACK.
+    void verifyDownlinkLimit() const
+    {
+        constexpr std::array<int, 5> transmissions{6, 2, 6, 3, 6};
+        constexpr std::array<int, 5> losses{1, 2, 2, 3, 4};
+        const int expected = transmissions.at(variant);
+        const bool stopped = expected < 6;
+        requireBulletin(lostControls == losses.at(variant), "Wrong number of lost downlink ACKs");
+        std::vector<int> sequence{0, 1, 2, 3, 4, 5};
+        sequence.resize(expected);
+        const auto ackEnd = verifyDownlinkBursts(sequence);
+        expectResults(*satApp, {stopped ? VDE_NO_ACK : VDE_SUCCESS});
+        // Link ID 20 airtime plus the maximum 3000 km propagation delay.
+        const auto deadline = ackEnd + SimTime(3000000. / 299792458);
+        const auto completion = std::get<2>(satApp->results.front());
+        if (stopped)
+            requireBulletin(completion == deadline && shipApp->segments.empty(),
+                "Downlink did not stop at the Nth missed ACK deadline or delivered incomplete data");
+        else {
+            requireBulletin(completion > ackEnd && completion <= deadline, "Success outside final ACK arrival window");
+            expectSegment(*shipApp, 1, shipId, 3000);
+        }
+    }
+
+    int scriptedRenewals = 0;
+
+    int rolloverRenewal() const
+    {
+        constexpr std::array<int, 5> subframes{7, 7, 6, 12, 13};
+        return subframes.at(variant);
+    }
+
+    void verifyRollover() const
+    {
+        const bool scripted = variant >= 2;
+        requireBulletin(lostControls == (scripted ? 7 : variant) && scriptedRenewals == (scripted ? 1 : 0),
+            "Wrong number of suppressed or substituted ACKs");
+        requireBulletin(count(uplinks, 20) == 1 && count(downlinks, 12) == 1 &&
+            count(downlinks, 13) == (scripted ? 7 : 2), "Unexpected uplink access, allocation or ACK count");
+        const auto grantTx = std::find_if(downlinks.begin(), downlinks.end(), [](const auto& tx) { return tx.type == 12; });
+        const auto grant = staticPtrCast<const VdeSatAllocation>(grantTx->message);
+        requireBulletin(grant->getShips(0) == shipId && grant->getSessions(0) != 0 && grant->getLinkIds(0) == 21 &&
+            grant->getChannels(0) == 7 && grant->getChannels(1) == 255, "Unexpected rollover grant");
+
+        // Figure 52, pair A. LC 7 starts 480 slots after the ASC and has
+        // 30 one-slot opportunities per subframe. The first grant is in minute 2.
+        constexpr std::array<int, 3> asc{90, 810, 1530};
+        const auto controlStart = [](int64_t slot) { return slotStart(slot) - SimTime(2, SIMTIME_MS); };
+        size_t first = 0;
+        while (first < asc.size() && grantTx->start >= controlStart(2250 + asc[first] + 90))
+            ++first;
+        requireBulletin(first < asc.size() && grantTx->start >= controlStart(2250 + asc[first]),
+            "Uplink allocation outside the expected ASC");
+        const auto ascSlot = [&](int offset) {
+            const auto frame = first + offset;
+            return 2250 * (1 + frame / 3) + asc[frame % 3];
+        };
+        int response = 0;
+        for (const auto& tx : downlinks)
+            if (tx.type == 13) {
+                ++response;
+                const auto start = ascSlot(scripted || response == 1 ? response : 8);
+                requireBulletin(tx.start >= controlStart(start) && tx.start < controlStart(start + 90),
+                    "Uplink acknowledgment outside the expected ASC");
+            }
+        if (variant != 0) {
+            // Last 15-slot reply opportunity, Link ID 32 airtime and arrival margin.
+            const auto deadline = controlStart(ascSlot(1 + rolloverRenewal()) + 75) +
+                SimTime(1645) / 4200 + SimTime(3000000. / 299792458);
+            requireBulletin(std::get<2>(shipApp->results.front()) == deadline, "Wrong rollover ACK timeout");
+        }
+        // 30 originals were confirmed. Another 176 occupy positions 1–176.
+        // Retry only where the grant extends beyond position 200.
+        const int retries = std::clamp(30 * rolloverRenewal() - 200, 0, 176);
+        std::array<Ptr<const VdeSatFragment>, 206> originals{};
+        size_t sent = 0;
+        for (const auto& tx : uplinks) {
+            if (tx.type == 20) {
+                requireBulletin(staticPtrCast<const VdeSatResourceRequest>(tx.message)->getSizeBin() == 12 &&
+                    tx.start < grantTx->start, "Wrong size bin or request after grant");
+                continue;
+            }
+            const auto frag = dynamicPtrCast<const VdeSatFragment>(tx.message);
+            const auto ordinal = sent < 206 ? sent : 30 + sent - 206;
+            const auto burst = sent < 206 ? sent : sent + 24;
+            const auto slot = ascSlot(burst / 30) + 480 + burst % 30;
+            const auto expected = slotStart(slot);
+            // Message 30 carries the last index in the index field.
+            if (!frag || sent >= originals.size() + retries || tx.start != expected || frag->getSessionId() != grant->getSessions(0) ||
+                tx.type != (ordinal == 0 ? 30 : ordinal == 205 ? 32 : 31) || frag->getIndex() != (ordinal ? ordinal : 205))
+                throw cRuntimeError("Unexpected uplink fragment at transmission %zu, expected index %zu at slot %zu",
+                    sent + 1, ordinal, slot);
+            if (sent < originals.size())
+                originals[ordinal] = frag;
+            else {
+                const auto& original = originals.at(ordinal);
+                requireBulletin(frag->getPayloadArraySize() == original->getPayloadArraySize(), "Retry length changed");
+                for (size_t i = 0; i < original->getPayloadArraySize(); ++i)
+                    requireBulletin(frag->getPayload(i) == original->getPayload(i), "Retry bytes changed");
+            }
+            ++sent;
+        }
+        if (sent != originals.size() + retries)
+            throw cRuntimeError("Expected 206 original uplink fragments and %d retries, saw %zu transmissions", retries, sent);
+    }
+
+    void verifyRolloverAck(const Packet& packet, const VdeSatUplinkAck& ack) const
+    {
+        const int response = count(downlinks, 13);
+        const bool first = response == 1;
+        const auto bytes = packet.peekDataAsBytes()->getBytes();
+        const auto grant = std::find_if(downlinks.begin(), downlinks.end(), [](const auto& tx) { return tx.type == 12; });
+        requireBulletin(grant != downlinks.end() && bytes.size() == 39 && bytes[1] == 1 &&
+            bytes[2] == (shipId >> 24) && bytes[3] == ((shipId >> 16) & 255) &&
+            bytes[4] == ((shipId >> 8) & 255) && bytes[5] == (shipId & 255) &&
+            bytes[6] == staticPtrCast<const VdeSatAllocation>(grant->message)->getSessions(0),
+            "Unexpected rollover acknowledgment");
+        const int finalResponse = variant < 2 ? 2 : 7;
+        const int renewal = response == finalResponse ? 0 : 8 - response;
+        requireBulletin(bytes[7] == renewal && ack.getRenewal() == renewal, "Wrong satellite renewal");
+        // Table 82 counts the oldest allocated position first. The first mask
+        // starts with 170 pre-allocation bits. The final mask covers positions
+        // 11–210 of the renewal, including the idle run at positions 177–200.
+        for (int i = 0; i < 200; ++i) {
+            const bool missing = bytes[10 + i / 8] & (0x80 >> (i % 8));
+            // With scripted renewal the satellite sends a reply each subframe
+            // until it receives all 206 originals. Only its last four slots are idle.
+            const int position = 30 * response - 200 + i;
+            const bool expected = variant >= 2 ? position < 0 || position >= 206 :
+                first ? i < 170 : i >= 166 && i < 190;
+            if (missing != expected)
+                throw cRuntimeError("Wrong rollover ACK mask at bit %d", i);
+        }
+    }
+
     void setupAccess()
     {
         auto network = getParentModule();
         shipApp = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("vessel")->getSubmodule("satApp"));
         satApp = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("satellite")->getSubmodule("satApp"));
-        if (scenario == "finalAckTimeout")
+        if (scenario == "uplinkHistory")
+            setupUplinkHistory();
+        else if (scenario == "downlinkHistory") {
+            at(SimTime(64), [this] { satApp->submitSegment(shipId, 3000); });
+            at(SimTime(285), [this] {
+                verifyDownlinkHistory();
+                EV_INFO << "Downlink ACK history passed\n";
+            });
+        }
+        else if (scenario == "downlinkLimit") {
+            at(SimTime(64), [this] { satApp->submitSegment(shipId, 3000); });
+            at(SimTime(235), [this] {
+                verifyDownlinkLimit();
+                EV_INFO << "Downlink ACK limit passed\n";
+            });
+        }
+        else if (scenario == "finalAckTimeout")
             setupFinalAckTimeout();
         else if (scenario == "uplink") {
             at(SimTime(64), [this] {
@@ -328,13 +532,32 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         else if (scenario == "downlink") {
             at(SimTime(64), [this] {
                 satApp->submit(shipId, 23, true);
-                satApp->submit(shipId, 23);
+                satApp->submit(shipId, 23, false, 0xa5);
                 satApp->submit(shipId, 24);
             });
             at(SimTime(120), [this] {
                 expectResults(*satApp, {VDE_FRAME_TOO_LONG, variant >= 1 && variant <= 3 ? VDE_NO_ACK : VDE_SUCCESS, VDE_SUCCESS});
-                requireBulletin(count(downlinks, 14) == 1 && count(downlinks, 16) == 1 && shipApp->delivered.size() == 2 &&
-                    std::get<2>(shipApp->delivered.front()) == std::vector<uint8_t>(23, 0x5a), "Short downlink bytes or RF differed");
+                // Request 3 is rejected immediately. Requests 1 and 2 go on air in order.
+                const auto& results = satApp->results;
+                requireBulletin(std::get<0>(results[0]) == 3 && std::get<0>(results[1]) == 1 && std::get<0>(results[2]) == 2,
+                    "Unexpected short downlink request IDs");
+                requireBulletin(count(downlinks, 14) == 1 && count(downlinks, 16) == 1,
+                    "Expected one acknowledged and one unacknowledged short downlink");
+                const auto first = std::find_if(downlinks.begin(), downlinks.end(), [](const auto& tx) { return tx.type == 14; });
+                const auto second = std::find_if(downlinks.begin(), downlinks.end(), [](const auto& tx) { return tx.type == 16; });
+                // The second response RAC ends with a five-slot opportunity at
+                // slot 3770. Timeout includes Link ID 20 airtime and 3,000 km propagation.
+                const auto deadline = slotStart(3770) + SimTime(263) / 2100 + SimTime(3000000. / 299792458);
+                const auto timedOut = variant == 1 || variant == 2;
+                requireBulletin(shortReplyEnds.size() == (variant == 0 ? 1 : variant == 1 ? 2 : 3) &&
+                    std::get<2>(results[1]) == (timedOut ? deadline : shortReplyEnds.back()) &&
+                    (variant != 2 || shortReplyEnds.back() > deadline), "Short downlink finished outside its reply or timeout boundary");
+                requireBulletin(first->start < std::get<2>(results[1]) && second->start >= std::get<2>(results[1]) &&
+                    second->start < std::get<2>(results[2]), "Second short downlink started before the first request completed");
+                requireBulletin(shipApp->delivered.size() == 2 &&
+                    shipApp->delivered[0] == std::make_tuple(1u, shipId, std::vector<uint8_t>(23, 0x5a)) &&
+                    shipApp->delivered[1] == std::make_tuple(1u, shipId, std::vector<uint8_t>(23, 0xa5)),
+                    "Wrong short downlink endpoints, delivery order or bytes");
                 EV_INFO << "Satellite access passed\n";
             });
         }
@@ -449,15 +672,23 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                         << ", receipt time " << recipient->segmentReceiptTime << "\n";
             });
         }
+        else if (scenario == "rollover") {
+            at(SimTime(64), [this] { shipApp->submitSegment(0x10203040u, 15000); });
+            at(SimTime(variant < 2 ? 325 : 445), [this] {
+                expectResults(*shipApp, {variant == 0 ? VDE_SUCCESS : VDE_NO_ACK});
+                expectSegment(*satApp, shipId, 0x10203040u, 15000);
+                verifyRollover();
+                EV_INFO << "Satellite segment passed\n";
+            });
+        }
         else if (scenario == "segmentUplink" || scenario == "segmentDownlink" || scenario == "segmentBroadcast" ||
-            scenario == "allocation" || scenario == "retry" || scenario == "rollover") {
+            scenario == "allocation" || scenario == "retry") {
             const auto broadcast = scenario == "segmentBroadcast";
-            const auto rollover = scenario == "rollover";
             const auto allocation = scenario == "allocation";
             const auto retry = scenario == "retry";
             const auto finalAckLoss = scenario == "segmentDownlink" && variant >= 4;
             const auto up = scenario != "segmentDownlink" && !broadcast && !(retry && variant == 1);
-            const int size = finalAckLoss ? 400 : rollover ? 15000 : !retry && variant == 1 ? 3000 : up ? 170 : 1900;
+            const int size = finalAckLoss ? 400 : !retry && variant == 1 ? 3000 : up ? 170 : 1900;
             auto sender = up ? shipApp : satApp;
             auto recipient = up ? satApp : shipApp;
             auto secondReceiver = broadcast ? check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("extra", 0)->getSubmodule("satApp")) : nullptr;
@@ -465,7 +696,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             at(SimTime(64), [=] { sender->submitSegment(destination, size); });
             if (allocation)
                 at(SimTime(150), [=] { sender->submitSegment(destination, size); });
-            at(SimTime(rollover ? 325 : 235), [=] {
+            at(SimTime(235), [=] {
                 expectResults(*sender, allocation ? std::vector<VdeServiceResult>{VDE_NO_ALLOCATION, VDE_SUCCESS} :
                     std::vector<VdeServiceResult>{retry ? VDE_NO_ACK : VDE_SUCCESS});
                 if (broadcast && variant >= 2) {
@@ -523,19 +754,6 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     count(up ? uplinks : downlinks, 32) >= 1 &&
                     count(uplinks, 29) == (up || broadcast ? 0 : count(downlinks, 12) - (variant == 2 ? 1 : 0)),
                     "Satellite allocated service used the wrong signaling or fragment RF");
-                if (rollover) {
-                    const auto request = std::find_if(uplinks.begin(), uplinks.end(), [](const auto& tx) { return tx.type == 20; });
-                    const auto ack = std::find_if(downlinks.begin(), downlinks.end(), [](const auto& tx) { return tx.type == 13; });
-                    requireBulletin(staticPtrCast<const VdeSatResourceRequest>(request->message)->getSizeBin() == 12 &&
-                        staticPtrCast<const VdeSatUplinkAck>(ack->message)->getRenewal() == 7,
-                        "The 16 kB uplink estimate did not renew exactly seven subframes");
-                    std::vector<unsigned> positions;
-                    for (const auto& tx : uplinks)
-                        if (const auto frag = dynamicPtrCast<const VdeSatFragment>(tx.message))
-                            positions.push_back(frag->getMessageType() == 30 ? 0 : frag->getIndex());
-                    requireBulletin(positions.size() == 216 && positions[205] == 205 && positions[206] == 30 && positions.back() == 39,
-                        "The uplink did not retry the oldest ten positions after 200 allocated bursts");
-                }
                 EV_INFO << "Satellite segment passed\n";
             });
         }
@@ -777,6 +995,27 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     void intercept(const ITransmission& tx, const Ptr<const VdeSatMessage>& message, bool ship)
     {
         const auto type = message->getMessageType();
+        if ((scenario == "downlinkHistory" || scenario == "downlinkLimit") && type == 29)
+            verifyDownlinkMasks(*tx.getPacket());
+        if (scenario == "uplinkHistory") {
+            interceptUplinkHistory(tx, message);
+            return;
+        }
+        if (scenario == "downlinkHistory") {
+            interceptDownlinkHistory(tx, type);
+            return;
+        }
+        if (scenario == "downlinkLimit") {
+            if (type == 29) {
+                const int ordinal = count(uplinks, 29);
+                const int initialLosses = variant == 0 ? 1 : variant == 3 ? 3 : 2;
+                if (ordinal <= initialLosses || (variant == 4 && (ordinal == 4 || ordinal == 5))) {
+                    suppressReception(tx, "satellite");
+                    ++lostControls;
+                }
+            }
+            return;
+        }
         if (scenario == "finalAckTimeout") {
             if (lostControls == 0 && type == (variant == 0 ? 13 : 29)) {
                 finalAckDeadline = tx.getEndTime() + VdeSatMac::maximumArrivalDelay();
@@ -821,6 +1060,21 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             return;
         }
         if (scenario == "rollover") {
+            if (type == 13 && variant >= 2) {
+                // Replace only the first reply in the next ASC opportunity.
+                // The ship receives no more feedback, even after delivery.
+                suppressReception(tx, "vessel");
+                if (++lostControls == 1) {
+                    auto ack = makeShared<VdeSatUplinkAck>(*staticPtrCast<const VdeSatUplinkAck>(message));
+                    ack->setRenewal(rolloverRenewal());
+                    at(tx.getStartTime() + SimTime(400, SIMTIME_MS), [this, ack] { transmit(ack, 32, "interfering"); });
+                }
+                return;
+            }
+            if (type == 13 && variant == 1 && intercepted == 1) {
+                ++lostControls;
+                suppressReception(tx, "vessel");
+            }
             if (type == 13 && intercepted++ == 0) {
                 const VdesSlotClock clock(946684800);
                 const auto& map = vessel->getSlotMap();
@@ -1008,8 +1262,21 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 requireBulletin(tx->getEndTime() - tx->getStartTime() == SimTime(2392, SIMTIME_MS), "Mode 28 RF duration differed");
                 sharedData.push_back(tx->getStartTime());
             }
+            if (scripted && scenario == "rollover" && downlink->getMessageType() == 13) {
+                // Check the replacement on the wire, independently of the sender's timeout.
+                ++scriptedRenewals;
+                const auto bytes = packet->peekDataAsBytes()->getBytes();
+                requireBulletin(count(downlinks, 13) == 1 && bytes.size() == 39 && bytes[7] == rolloverRenewal(),
+                    "Wrong scripted uplink renewal");
+                const auto original = encodeVdeSatFrame(32, downlinks.back().message)->getBytes();
+                for (int i = 0; i < 35; ++i)
+                    if (i != 7 && bytes[i] != original.at(i))
+                        throw cRuntimeError("Scripted renewal changed ACK byte %d", i);
+            }
             if (!scripted || !satApp) {
                 downlinks.push_back({tx->getStartTime(), downlink->getMessageType(), downlink});
+                if (scenario == "rollover" && downlink->getMessageType() == 13)
+                    verifyRolloverAck(*packet, *staticPtrCast<const VdeSatUplinkAck>(downlink));
                 if (satApp)
                     intercept(*tx, downlink, false);
             }
@@ -1018,6 +1285,11 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             const auto shared = band->getCenterFrequency() == Hz(157262500);
             requireBulletin((shared || band->getCenterFrequency() == Hz(157312500)) && band->getBandwidth() == Hz(50000),
                 "Satellite uplink used the wrong signaling band");
+            if (scenario == "downlink") {
+                const auto reply = decodeVdeSatFrame(uplinkMode, *packet);
+                requireBulletin(reply && reply->getMessageType() == 36, "Unexpected short downlink response");
+                shortReplyEnds.push_back(medium->getArrival(satelliteReceiver, tx)->getEndTime());
+            }
             if (!scripted && shipApp) {
                 const auto decoded = decodeVdeSatFrame(uplinkMode, *packet);
                 requireBulletin(decoded != nullptr, "Invalid VDE-SAT mode-20 frame was transmitted");
@@ -1048,6 +1320,213 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 observedGuards++;
             }
         }
+    }
+
+    void verifyDownlinkMasks(const Packet& packet) const
+    {
+        // Table 80, octets 7–9 (zero-based). Each subframe has one burst.
+        // List missing positions in time order, including a possible empty
+        // fifth grant in case 5. Earlier positions age out after three ACKs.
+        static const std::array<std::vector<int>, 7> missing{{
+            {2}, {2}, {2}, {2, 4}, {2, 3}, {2, 3, 4, 5}, {2, 3, 4}
+        }};
+        const int reply = count(uplinks, 29);
+        const auto bytes = packet.peekDataAsBytes()->getBytes();
+        const auto ack = staticPtrCast<const VdeSatDownlinkAck>(uplinks.back().message);
+        requireBulletin(bytes.size() >= 10 && bytes[0] == 29 && bytes[1] == 1,
+            "Unexpected downlink ACK header");
+        for (int mask = 0; mask < 3; ++mask) {
+            const int burst = reply - 2 + mask;
+            if (burst < 1)
+                continue;
+            const auto& lost = missing.at(variant);
+            const bool missed = scenario == "downlinkHistory" && std::find(lost.begin(), lost.end(), burst) != lost.end();
+            const int expected = missed ? 0xff : 0xfe;
+            if (bytes[7 + mask] != expected || ack->getLoss(mask) != expected)
+                throw cRuntimeError("ACK %d mask %d for burst %d was %02x on wire, decoded %02x, expected %02x",
+                    reply, mask, burst, bytes[7 + mask], int(ack->getLoss(mask)), expected);
+        }
+    }
+
+    // Table 80. Lose burst 2, then vary how far its NACK must travel
+    // through the three masks before the satellite receives a reply.
+    void interceptDownlinkHistory(const ITransmission& tx, int type)
+    {
+        if (type >= 30 && type <= 32) {
+            const int burst = count(downlinks, 30) + count(downlinks, 31) + count(downlinks, 32);
+            if (burst == 2 || (variant == 3 && burst == 4) || (variant >= 4 && burst == 3) ||
+                (variant >= 5 && burst == 4))
+                suppressReception(tx, "vessel");
+        }
+        else if (type == 29) {
+            const int reply = count(uplinks, 29);
+            if ((reply == 2 && variant >= 1 && variant <= 3) || (reply == 3 && (variant == 2 || variant == 3))) {
+                suppressReception(tx, "satellite");
+                ++lostControls;
+            }
+        }
+    }
+
+    void verifyDownlinkHistory() const
+    {
+        // Original fragment ordinals, including retries. In case 5 the
+        // satellite can grant one empty subframe when the retries run out.
+        const std::array<std::vector<int>, 7> sequences{{
+            {0, 1, 1, 2, 3, 4, 5},
+            {0, 1, 2, 1, 3, 4, 5},
+            {0, 1, 2, 3, 1, 4, 5},
+            {0, 1, 2, 3, 1, 3, 4, 5},
+            {0, 1, 1, 1, 2, 3, 4, 5},
+            {0, 1, 1, 1},
+            {0, 1, 1, 1, 1, 2, 3, 4, 5},
+        }};
+        const auto& expected = sequences.at(variant);
+        const bool exhausted = variant == 5;
+        constexpr std::array<int, 7> lostReplies{0, 1, 2, 2, 0, 0, 0};
+        requireBulletin(lostControls == lostReplies.at(variant), "Wrong number of suppressed history replies");
+        verifyDownlinkBursts(expected, exhausted);
+        expectResults(*satApp, {exhausted ? VDE_NO_ACK : VDE_SUCCESS});
+        if (exhausted)
+            requireBulletin(shipApp->segments.empty(), "Incomplete downlink delivered after retry exhaustion");
+        else
+            expectSegment(*shipApp, 1, shipId, 3000);
+    }
+
+    // Figure 52, pair A, seed 0. LC 7 has 30 one-slot bursts and LC 6 has 90.
+    static constexpr std::array<int, 5> uplinkAsc{3060, 3780, 4590, 5310, 6030};
+    struct UplinkProfile {
+        int channel;
+        int offset;
+        int capacity;
+        int fragments;
+        int lostIndex;
+    };
+    static constexpr std::array<UplinkProfile, 2> uplinkProfiles{{{7, 480, 30, 3, 1}, {6, 390, 90, 4, 2}}};
+    std::array<int, 2> uplinkReplies{};
+    std::array<int, 2> droppedFragments{};
+
+    int uplinkRetries(int ship) const
+    {
+        constexpr std::array<int, 5> retries{0, 1, 2, 2, 3};
+        return ship == 0 ? retries.at(variant) : variant == 0 ? 0 : 1;
+    }
+
+    void setupUplinkHistory()
+    {
+        auto peer = check_and_cast<VdeSatSocketProbe *>(getParentModule()->getSubmodule("extra", 0)->getSubmodule("satApp"));
+        at(slotStart(2880) - SimTime(1, SIMTIME_MS), [this] { shipApp->submitSegment(7, 170); });
+        at(slotStart(2885) - SimTime(1, SIMTIME_MS), [peer] { peer->submitSegment(7, 240, 73); });
+        at(SimTime(235), [this, peer] {
+            verifyUplinkHistory();
+            expectResults(*shipApp, {variant == 3 ? VDE_NO_ACK : VDE_SUCCESS});
+            expectResults(*peer, {VDE_SUCCESS});
+            requireBulletin(satApp->segments.size() == (variant == 3 ? 1 : 2), "Wrong uplink delivery count");
+            for (int ship = variant == 3 ? 1 : 0; ship < 2; ++ship) {
+                const auto delivery = std::find_if(satApp->segments.begin(), satApp->segments.end(),
+                    [ship](const auto& segment) { return std::get<0>(segment) == shipId + ship; });
+                requireBulletin(delivery != satApp->segments.end(), "Missing uplink delivery");
+                expectSegmentBytes(*delivery, shipId + ship, 7, ship ? 240 : 170, ship ? 73 : 0);
+            }
+            EV_INFO << "Uplink ACK history passed\n";
+        });
+    }
+
+    int uplinkSession(int ship) const
+    {
+        for (const auto& tx : downlinks)
+            if (tx.type == 12) {
+                const auto grant = staticPtrCast<const VdeSatAllocation>(tx.message);
+                if (grant->getShips(0) == shipId + ship) {
+                    requireBulletin(grant->getSessions(0) && grant->getLinkIds(0) == 21 &&
+                        grant->getChannels(0) == uplinkProfiles[ship].channel && grant->getChannels(1) == 255 &&
+                        tx.start == slotStart(uplinkAsc[0] + ship * 15) - SimTime(2, SIMTIME_MS),
+                        "Unexpected uplink grant");
+                    return grant->getSessions(0);
+                }
+            }
+        throw cRuntimeError("Missing grant for ship %u", shipId + ship);
+    }
+
+    void interceptUplinkHistory(const ITransmission& tx, const Ptr<const VdeSatMessage>& message)
+    {
+        // The middle fragment is index 1 on LC 7 and index 2 on LC 6.
+        if (message->getMessageType() == 31) {
+            const auto frag = staticPtrCast<const VdeSatFragment>(message);
+            const int ship = frag->getSourceId() == shipId ? 0 : 1;
+            const int losses = ship ? (variant == 0 ? 0 : 1) : std::min(variant, 3);
+            if (frag->getIndex() == uplinkProfiles[ship].lostIndex && droppedFragments[ship] < losses) {
+                suppressReception(tx, "satellite");
+                ++droppedFragments[ship];
+            }
+        }
+        else if (message->getMessageType() == 13) {
+            const auto bytes = tx.getPacket()->peekDataAsBytes()->getBytes();
+            requireBulletin(bytes.size() == 39 && bytes[0] == 13 && bytes[1] == 1, "Invalid uplink ACK header");
+            const uint32_t recipient = (uint32_t(bytes[2]) << 24) | (bytes[3] << 16) | (bytes[4] << 8) | bytes[5];
+            requireBulletin(recipient == shipId || recipient == shipId + 1, "Unknown uplink ACK recipient");
+            const int ship = recipient - shipId;
+            const int frame = uplinkReplies[ship]++;
+            const int retries = uplinkRetries(ship);
+            requireBulletin(frame <= retries && bytes[6] == uplinkSession(ship) &&
+                (bytes[7] != 0) == (frame < retries), "Wrong ACK session or resource renewal");
+            const auto start = slotStart(uplinkAsc.at(frame + 1)) - SimTime(2, SIMTIME_MS);
+            requireBulletin(tx.getStartTime() >= start && tx.getStartTime() < start + SimTime(2400, SIMTIME_MS),
+                "Uplink ACK outside the following ASC");
+
+            // Table 82, oldest position first. All unused and pre-grant bits
+            // remain set. Each retry uses position zero of its new subframe.
+            const auto& profile = uplinkProfiles[ship];
+            const int capacity = profile.capacity;
+            const int first = 200 - (frame + 1) * capacity;
+            std::array<bool, 200> received{};
+            for (int index = 0; index < profile.fragments; ++index)
+                if (!retries || index != profile.lostIndex)
+                    received.at(first + index) = true;
+            if (retries && frame == retries && !(ship == 0 && variant == 3))
+                received.at(200 - capacity) = true;
+            for (int bit = 0; bit < 200; ++bit) {
+                const bool missing = bytes[10 + bit / 8] & (0x80 >> (bit % 8));
+                if (missing == received[bit])
+                    throw cRuntimeError("Ship %u ACK %d has wrong mask bit %d", recipient, frame + 1, bit);
+            }
+        }
+    }
+
+    void verifyUplinkHistory() const
+    {
+        requireBulletin(count(uplinks, 20) == 2 && count(downlinks, 12) == 2, "Unexpected uplink access count");
+        std::array<int, 2> sent{};
+        std::array<Ptr<const VdeSatFragment>, 2> originals{};
+        for (const auto& tx : uplinks) {
+            if (tx.type == 20)
+                continue;
+            const auto frag = dynamicPtrCast<const VdeSatFragment>(tx.message);
+            requireBulletin(frag && (frag->getSourceId() == shipId || frag->getSourceId() == shipId + 1),
+                "Unexpected uplink sender or message");
+            const int ship = frag->getSourceId() - shipId;
+            const int ordinal = sent[ship]++;
+            const auto& profile = uplinkProfiles[ship];
+            const int last = profile.fragments - 1;
+            const int frame = std::max(0, ordinal - last);
+            const int index = frame ? profile.lostIndex : ordinal;
+            const int offset = profile.offset + (frame ? 0 : ordinal);
+            if (frame > uplinkRetries(ship) || tx.start != slotStart(uplinkAsc.at(frame) + offset) ||
+                frag->getSessionId() != uplinkSession(ship) ||
+                tx.type != (index == 0 ? 30 : index == last ? 32 : 31) || frag->getIndex() != (index ? index : last))
+                throw cRuntimeError("Unexpected uplink burst %d for ship %u", ordinal + 1, shipId + ship);
+            if (!frame && index == profile.lostIndex)
+                originals[ship] = frag;
+            if (frame) {
+                const auto& original = originals[ship];
+                requireBulletin(original && original->getPayloadArraySize() == 73 && frag->getPayloadArraySize() == 73,
+                    "Expected a full Link ID 21 interior fragment");
+                for (int i = 0; i < 73; ++i)
+                    requireBulletin(frag->getPayload(i) == original->getPayload(i), "Retry changed uplink fragment bytes");
+            }
+        }
+        for (int ship = 0; ship < 2; ++ship)
+            requireBulletin(sent[ship] == uplinkProfiles[ship].fragments + uplinkRetries(ship) &&
+                uplinkReplies[ship] == 1 + uplinkRetries(ship), "Missing uplink burst or ACK");
     }
 
   public:

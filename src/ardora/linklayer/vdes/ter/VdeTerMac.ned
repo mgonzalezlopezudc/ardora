@@ -18,6 +18,9 @@ simple VdeTerMac extends SimpleModule
         string transmissionCoordinatorModule = default(""); // Path to the station coordinator that arbitrates shared radio equipment.
         string radioPortModule = default(""); // Path to the service's transmitter and receiver assembly.
         double maximumArrivalMargin @unit(s) = default(1ms); // Allowance for propagation and reception timing beyond a scheduled transmission.
+        // Ship receiver pin. A PEM X.509 certificate requires signed terrestrial bulletins.
+        // With no pin, only unsigned scenario bulletins (both authentication fields zero) are accepted.
+        string trustedBulletinCertificateFile = default("");
         bool protectBbsc = default(true); // Protect bulletin board signaling reception during channel access.
         string bulletinLeg @enum("lower", "upper") = default("lower"); // Frequency band on which the shore controller advertises the bulletin.
         int bulletinIntervalFrames = default(25); // Number of terrestrial frames between bulletin broadcasts, at least two.
@@ -49,6 +52,7 @@ simple VdeTerMac extends SimpleModule
         int firstAllocationLane = default(1); // First uplink lane considered by the shore allocator, numbered from one.
         bool reuseFreeDataForRac = default(true); // Permit random access in eligible unoccupied data slots.
         double transmitPower @unit(W) @mutable = default(12.5W); // RF power requested for outgoing frames.
+        @signal[bulletinVerification](type=bool); // Authenticated bulletin accepted or rejected. Unsigned scenario traffic emits no verdict.
         @signal[relayOutcome](type=long); // VDE service result code for a relayed segment.
         @class(vdes::ter::VdeTerMac);
         @display("i=ardora/block/tdma_mac");

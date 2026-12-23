@@ -5,6 +5,9 @@
 
 #include <functional>
 
+#include "VdeTerShortTestSupport.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+
 #include "inet/common/ModuleAccess.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisMac.h"
@@ -36,8 +39,27 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
     std::vector<Burst> bursts;
     std::string scenario;
     int variant = 0;
+    int boardBursts = 0;
     int checks = 0;
+    int mobileBursts = 0;
+    int observedVersion = -1;
+    std::vector<bool> verdicts;
+
+    uint64_t request = 0;
+    VdeTerSocketProbe *sender = nullptr;
     VdesSlotClock relative;
+
+    // Independent P-256/SHA-256 signatures over the network-order board identity and
+    // Table 43 fields 1–7. Only the matching public certificate is in the fixture.
+    static void setSignature(VdeTerBulletin& board, bool initial)
+    {
+        board.certificate = {0x88, 0x93, 0xe8, 0xe6, 0x39, 0x42};
+        const char *hex = initial ?
+            "10bc66fecd08deb6d64479be8806abefc592d271289e797c2acb06443290c92cc3261c9e4d6867888c909a9b091262bd984ee672e9b563aa97c0b147287793cb" :
+            "cfe51cb8d52f0b6504b6a8942156282934d1aa1b352d063950f89c23f61c1e41ec33e502bf45f2c6da955f0e586eb293afec529606a65e6e94e0c2691a661fc5";
+        for (size_t i = 0; i < board.authentication.size(); i++)
+            board.authentication[i] = std::stoul(std::string(hex + 2 * i, 2), nullptr, 16);
+    }
 
     void submitFragment(uint16_t version, int index, const std::vector<uint8_t>& bytes, int fault)
     {
@@ -71,7 +93,7 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
         auto packet = new Packet("Scripted VDE-TER bulletin", encodeVdeTerFrame(11, message));
         packet->addTag<PacketProtocolTag>()->setProtocol(&vdeTerProtocol);
         auto band = packet->addTag<SignalBandReq>();
-        band->setCenterFrequency(getVdeTerBbscFrequency(VdeTerLeg::UPPER));
+        band->setCenterFrequency(getVdeTerBbscFrequency(scenario == "channels" && variant == 0 ? VdeTerLeg::LOWER : VdeTerLeg::UPPER));
         band->setBandwidth(Hz(25000));
         packet->addTag<SignalPowerReq>()->setPower(W(12.5));
         send(packet, "scriptedOut");
@@ -130,7 +152,57 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
         auto radioMedium = network->getSubmodule("radioMedium");
         medium = check_and_cast<IRadioMedium *>(radioMedium);
         radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
-        if (scenario == "reception") {
+        if (scenario == "channels") {
+            sender = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("ship")->getSubmodule("terApp"));
+            VdeTerBulletin board;
+            board.lifetimeMinutes = 3;
+            addBoard(0, 10 + variant, board, 0);
+            expect(3, -1, false);
+            expect(5, 10 + variant, true);
+            actions.emplace(SimTime(6), [this]() { request = sender->submit(244000003, 6, false, SimTime(23)); });
+        }
+        else if (scenario == "authentication") {
+            ship->subscribe("bulletinVerification", this);
+            sender = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("ship")->getSubmodule("terApp"));
+            VdeTerBulletin board;
+            board.lifetimeMinutes = 3;
+            board.priority = 2;
+            if (variant >= 3)
+                setSignature(board, true);
+            addBoard(0, 1, board, 0);
+            expect(5, 1, true);
+            if (variant != 0) {
+                board.startSeconds = 20;
+                board.priority = 1;
+                board.mobileTransmit = false;
+                if (variant == 2) {
+                    board.certificate.front() = 0xab;
+                    board.authentication.fill(0);
+                }
+                else if (variant == 5) {
+                    board.certificate.fill(0);
+                    board.authentication.fill(0);
+                }
+                else if (variant >= 3) {
+                    setSignature(board, false);
+                    if (variant == 4)
+                        board.authentication.back() ^= 1;
+                }
+                addBoard(6, variant == 6 ? 3 : 2, board, 0);
+            }
+            expect(20.5, 1, true);
+            actions.emplace(SimTime(22), [this]() {
+                const auto board = ship->getActiveBoard();
+                if (board)
+                    observedVersion = std::get<2>(board->identity);
+                if ((observedVersion != 1 && observedVersion != 2) ||
+                    ship->permitsMobileTransmission() != (observedVersion == 1))
+                    throw cRuntimeError("Inconsistent bulletin selection and mobile permission");
+                checks++;
+            });
+            actions.emplace(SimTime(64), [this]() { request = sender->submit(244000003, 6, false, SimTime(85)); });
+        }
+        else if (scenario == "reception") {
             VdeTerBulletin board;
             board.lifetimeMinutes = 3;
             board.priority = 2;
@@ -175,11 +247,44 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
             scheduleAt(actions.begin()->first, action);
     }
 
+    virtual void receiveSignal(cComponent *, simsignal_t, bool verified, cObject *) override
+    {
+        verdicts.push_back(verified);
+    }
+
     virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
     {
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
         auto node = findContainingNode(radio);
+        if (scenario == "channels" || scenario == "authentication") {
+            const auto frame = decodeVdeTerFrame(*tx->getPacket());
+            if (scenario == "channels" && frame && frame->getMessageType() >= 20 && frame->getMessageType() <= 22) {
+                const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+                constexpr std::array<int, 4> types{20, 21, 21, 22};
+                if (analog->getCenterFrequency() != Hz(variant == 0 ? 157200000 : 161800000) ||
+                    analog->getBandwidth() != Hz(25000) || frame->getSourceId() != 244000003 ||
+                    frame->getMessageType() != types.at(boardBursts))
+                    throw cRuntimeError("Unexpected bulletin fragment, source or channel");
+                ++boardBursts;
+            }
+            const auto data = dynamicPtrCast<const VdeTerShortData>(frame);
+            if (data && node && std::string(node->getName()) == "ship") {
+                if (data->getMessageType() != 93 || data->getSourceId() != 244001001 ||
+                    data->getDestinationId() != 244000003 || data->getPayloadArraySize() != 6 ||
+                    tx->getStartTime() < SimTime(scenario == "channels" ? 6 : 64) ||
+                    tx->getStartTime() >= SimTime(scenario == "channels" ? 23 : 85))
+                    throw cRuntimeError("Unexpected mobile short data");
+                if (scenario == "channels") {
+                    const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+                    const auto offset = relative.slotAt(tx->getStartTime()) % 90;
+                    if (analog->getCenterFrequency() != Hz(157237500) || analog->getBandwidth() != Hz(100000) ||
+                        offset % 6 || offset < 18 || offset > 48)
+                        throw cRuntimeError("Mobile did not use controlled simplex RAC after bulletin acquisition");
+                }
+                mobileBursts++;
+            }
+        }
         bursts.push_back({node == nullptr ? "" : node->getName(), tx->getPacket()->getName(), tx->getStartTime()});
     }
 
@@ -199,7 +304,28 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
                 asmBurst == bursts.end() || asmBurst->start != relative.atSlot(20))
                 throw cRuntimeError("Equipment RF did not respect the bulletin and AIS intervals");
         }
-        const auto expected = scenario == "reception" ? 9 : scenario == "area" ? 2 : 1;
+        if (scenario == "authentication") {
+            const bool permitted = observedVersion == 1;
+            if (sender->outcomes.size() != 1 || !sender->outcomes.count(request) ||
+                (sender->outcomes.at(request).first == VDE_SUCCESS) != permitted ||
+                mobileBursts != (permitted ? 1 : 0))
+                throw cRuntimeError("Bulletin variant %d produced %d mobile transmissions and %zu results",
+                        variant, mobileBursts, sender->outcomes.size());
+            std::vector<bool> expectedVerdicts;
+            if (variant >= 3)
+                expectedVerdicts = {true, variant == 3};
+            else if (variant == 2)
+                expectedVerdicts = {false};
+            if (verdicts != expectedVerdicts)
+                throw cRuntimeError("Wrong bulletin verification sequence in variant %d", variant);
+            if (observedVersion != (variant == 1 || variant == 3 ? 2 : 1))
+                throw cRuntimeError("Bulletin variant %d selected version %d with %d mobile transmissions",
+                        variant, observedVersion, mobileBursts);
+        }
+        if (scenario == "channels" && (boardBursts != 4 || mobileBursts != 1 ||
+            sender->outcomes.size() != 1 || sender->outcomes.at(request).first != VDE_SUCCESS))
+            throw cRuntimeError("Expected one complete board and one successful mobile request");
+        const auto expected = scenario == "channels" ? 2 : scenario == "authentication" ? 3 : scenario == "reception" ? 9 : scenario == "area" ? 2 : 1;
         if (checks != expected || !actions.empty())
             throw cRuntimeError("A VDE-TER fixture check did not run");
         EV << "VDE-TER bulletin observations passed\n";

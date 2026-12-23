@@ -1,55 +1,76 @@
 %description:
-Verify multi-satellite LEO VDE-SAT constellation pass handover in VdeSatMac:
-two satellites advertise consecutive bulletin windows (sat 1 for [0,60s),
-sat 2 for [60s,120s)), vessels emit satelliteHandover 1 -> 2, and messages
-sent in each pass are delivered to the active satellite.
+Verify one ship's association and application delivery in two satellite
+bulletin windows, [60,120) and [180,240) seconds.
 
 %file: observer.cc
-#include <vector>
-#include "inet/common/Simsignals.h"
+#include "VdeSatBulletinTestSupport.h"
 
 using namespace inet;
+using namespace inet::vdes::test;
 
 class ConstellationHandoverObserver : public cSimpleModule, public cListener
 {
     using cListener::finish;
+    using cListener::receiveSignal;
     std::vector<long> handovers;
-    int sat0Received = 0;
-    int sat1Received = 0;
+    VdeSatSocketProbe *sender = nullptr;
+    cMessage *request = nullptr;
+    static constexpr uint32_t destination = 244000001;
 
     void initialize() override
     {
-        auto *net = getParentModule();
-        net->getSubmodule("ship", 0)->getSubmodule("satMac")->subscribe("satelliteHandover", this);
-        net->getSubmodule("sat", 0)->getSubmodule("satRadio")->getSubmodule("receiver")->subscribe(receptionEndedSignal, this);
-        net->getSubmodule("sat", 1)->getSubmodule("satRadio")->getSubmodule("receiver")->subscribe(receptionEndedSignal, this);
+        auto ship = getParentModule()->getSubmodule("ship");
+        sender = check_and_cast<VdeSatSocketProbe *>(ship->getSubmodule("satApp"));
+        ship->getSubmodule("satMac")->subscribe("satelliteHandover", this);
+        request = new cMessage("Send pass payload", 1);
+        scheduleAt(SimTime(64), request);
     }
 
-    void receiveSignal(cComponent *, simsignal_t signal, intval_t value, cObject *) override
+    void receiveSignal(cComponent *, simsignal_t, intval_t value, cObject *) override
     {
-        if (signal == registerSignal("satelliteHandover"))
-            handovers.push_back(static_cast<long>(value));
+        handovers.push_back(value);
     }
 
-    void receiveSignal(cComponent *source, simsignal_t signal, cObject *, cObject *) override
+    void handleMessage(cMessage *message) override
     {
-        if (signal == receptionEndedSignal) {
-            int idx = check_and_cast<cModule *>(source)->getParentModule()->getParentModule()->getIndex();
-            if (idx == 0)
-                sat0Received++;
-            else if (idx == 1)
-                sat1Received++;
+        const int pass = message->getKind();
+        if (handovers.empty() || handovers.back() != pass)
+            throw cRuntimeError("Wrong satellite at submission in pass %d", pass);
+        sender->submitSegment(destination, 40, pass);
+        if (pass == 1) {
+            message->setKind(2);
+            scheduleAt(SimTime(184), message);
         }
     }
 
     void finish() override
     {
-        if (handovers != std::vector<long>{1, 2})
-            throw cRuntimeError("Expected satellite handover sequence [1, 2], got %zu events", handovers.size());
-        if (sat0Received < 1 || sat1Received < 1)
-            throw cRuntimeError("Expected deliveries on both satellites, got sat[0]=%d sat[1]=%d", sat0Received, sat1Received);
+        if (handovers != std::vector<long>{1, 2} || sender->results.size() != 2)
+            throw cRuntimeError("Expected two associations and two completions");
+        if (std::get<0>(sender->results[0]) == std::get<0>(sender->results[1]))
+            throw cRuntimeError("Duplicate completion for the same request");
+        for (int i = 0; i < 2; i++) {
+            const auto sat = getParentModule()->getSubmodule("sat", i);
+            const auto app = check_and_cast<VdeSatSocketProbe *>(sat->getSubmodule("satApp"));
+            const auto start = SimTime(64 + 120 * i);
+            const auto end = SimTime(120 + 120 * i);
+            const auto& [id, status, time] = sender->results[i];
+            if (status != VDE_SUCCESS || time < start || time >= end ||
+                app->segments.size() != 1 || !app->delivered.empty() ||
+                app->segmentReceiptTime < start || app->segmentReceiptTime > time)
+                throw cRuntimeError("Wrong delivery or completion in pass %d", i + 1);
+            const auto& [source, target, bytes] = app->segments.front();
+            if (source != 244001001 || target != destination || bytes.size() != 40)
+                throw cRuntimeError("Wrong endpoints or size in pass %d", i + 1);
+            for (size_t j = 0; j < bytes.size(); j++)
+                if (bytes[j] != j + i + 1)
+                    throw cRuntimeError("Wrong payload in pass %d", i + 1);
+        }
         EV << "Multi-satellite LEO VDE-SAT pass handover verified\n";
     }
+
+  public:
+    ~ConstellationHandoverObserver() override { cancelAndDelete(request); }
 };
 Define_Module(ConstellationHandoverObserver);
 
@@ -76,14 +97,14 @@ network VdeSatConstellationFixture
             hasSatApp = true;
             mobility.typename = "VdesSatelliteTrajectory";
         }
-        ship[2]: VdesVessel {
-            mmsi = 244001001 + index;
+        ship: VdesVessel {
+            mmsi = 244001001;
             utcEpochSeconds = parent.utcEpochSeconds;
             enableSat = true;
             hasSatApp = true;
             aisProfile = "scripted";
             mobility.initialX = 6378137m;
-            mobility.initialY = index * 100m;
+            mobility.initialY = 0m;
         }
         observer: ConstellationHandoverObserver;
     connections allowunconnected:
@@ -92,36 +113,27 @@ network VdeSatConstellationFixture
 %inifile: omnetpp.ini
 [General]
 network = VdeSatConstellationFixture
+ned-path = ../../fixture
 simtime-resolution = ns
 sim-time-limit = 240s
 seed-set = 0
 
-# Satellite 0: overhead during Pass 1 [60s, 120s), advertised at t=60s
+# Satellite 0: overhead during Pass 1 [60s, 120s)
 *.sat[0].satMac.satelliteId = 1
 *.sat[0].satMac.bulletins = xml("<bulletins><board version='1' start='60' lifetime='1' advertiseAt='0'/></bulletins>")
 *.sat[0].satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
 *.sat[0].mobility.trajectory = xml("<trajectory><sample time='0' x='6978137' y='-20000' z='0'/><sample time='90' x='6978137' y='0' z='0'/><sample time='240' x='6978137' y='30000' z='0'/></trajectory>")
 
-# Satellite 1: overhead during Pass 2 [180s, 240s), advertised at t=180s (after sat[0] expires at 120s)
+# Satellite 1: overhead during Pass 2 [180s, 240s)
 *.sat[1].satMac.satelliteId = 2
 *.sat[1].satMac.bulletins = xml("<bulletins><board version='1' start='180' lifetime='1' advertiseAt='125'/></bulletins>")
 *.sat[1].satMac.accessControls = xml("<controls><control version='1' due='182' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
 *.sat[1].mobility.trajectory = xml("<trajectory><sample time='0' x='6978137' y='-40000' z='0'/><sample time='180' x='6978137' y='-10000' z='0'/><sample time='240' x='6978137' y='10000' z='0'/></trajectory>")
 
-*.sat[*].satApp.typename = "VdeTrafficApp"
-*.sat[*].satApp.satellite = true
-*.sat[*].satApp.sendTime = -1s
-
-*.ship[*].mobility.initFromDisplayString = false
-*.ship[*].mobility.initialZ = 0m
-*.ship[*].satApp.typename = "VdeTrafficApp"
-*.ship[*].satApp.satellite = true
-*.ship[*].satApp.acknowledgment = true
-*.ship[*].satApp.destinationId = 244000001
-*.ship[0].satApp.sendTime = 64s
-*.ship[0].satApp.payload = "1"
-*.ship[1].satApp.sendTime = 184s
-*.ship[1].satApp.payload = "2"
+*.sat[*].satApp.typename = "VdeSatSocketProbe"
+*.ship.satApp.typename = "VdeSatSocketProbe"
+*.ship.mobility.initFromDisplayString = false
+*.ship.mobility.initialZ = 0m
 
 %contains: stdout
 Multi-satellite LEO VDE-SAT pass handover verified

@@ -983,8 +983,11 @@ bool AsmMac::planMitdma(ActiveChain& chain)
         utcEnd = std::min(utcEnd, clock.slotAt(exchange.firstStart + SimTime(1200)));
     const auto addressed = chain.request.type == 3;
     const auto lastSpan = getVdesPhyMode(chain.block(count - 1).linkId).slots;
-    const auto tail = addressed ? Mitdma::MIN_GAP + 1 : lastSpan;
-    if (chain.block(0).slot + static_cast<int64_t>(count - 1) * Mitdma::MIN_GAP + tail > utcEnd)
+    // Each later selection needs eight candidate starts, even on an idle channel.
+    // Leave room for the latest of those starts before advertising a reservation.
+    constexpr auto selectionSpan = Mitdma::MIN_GAP + MIN_CANDIDATES - 1;
+    const auto tail = addressed ? selectionSpan + 1 : lastSpan;
+    if (chain.block(0).slot + static_cast<int64_t>(count - 1) * selectionSpan + tail > utcEnd)
         return false;
     auto last = chain.block(chain.current).slot;
     for (size_t i = chain.current + 1; i < count && i <= chain.current + 3; i++) {
@@ -994,7 +997,7 @@ bool AsmMac::planMitdma(ActiveChain& chain)
             continue;
         }
         const auto span = getVdesPhyMode(current.linkId).slots;
-        const auto requiredGap = static_cast<int64_t>(count - i - 1) * Mitdma::MIN_GAP;
+        const auto requiredGap = static_cast<int64_t>(count - i - 1) * selectionSpan;
         const auto end = std::min(last + Mitdma::MAX_GAP, utcEnd - requiredGap - tail);
         const auto selected = chooseMitdmaStart(exchange.channel, last + Mitdma::MIN_GAP, end, span);
         if (!selected)

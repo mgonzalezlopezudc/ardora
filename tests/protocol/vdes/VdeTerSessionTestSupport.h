@@ -4,6 +4,7 @@
 #define __INET_VDETERSESSIONTESTSUPPORT_H
 
 #include "VdeTerShortTestSupport.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/INarrowbandSignalAnalogModel.h"
 #include "inet/common/lifecycle/LifecycleController.h"
 #include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
 
@@ -17,6 +18,7 @@ class VdeTerSessionResponseChannel : public cIdealChannel
     int remaining = 0;
     int firstType = 13;
     bool discardAnnouncement = false;
+    bool denyRenewal = false;
 
   public:
     void configure(uint32_t vessel, int omit, int remaining, int firstType = 13)
@@ -26,6 +28,14 @@ class VdeTerSessionResponseChannel : public cIdealChannel
         this->remaining = remaining;
         this->firstType = firstType;
     }
+
+    void denyNextRenewal(uint32_t destination)
+    {
+        configure(destination, 1, 1);
+        denyRenewal = true;
+    }
+
+    int pendingLosses() const { return remaining; }
 
     void discardBroadcastAnnouncement(uint32_t source)
     {
@@ -53,7 +63,14 @@ class VdeTerSessionResponseChannel : public cIdealChannel
             return result;
         remaining--;
         packet->eraseAtFront(packet->getDataLength());
-        packet->insertAtFront(encodeVdeTerFrame(17, messages[1 - omit]));
+        if (denyRenewal) {
+            // Script the unavailable-resource response before RF, leaving all three masks intact.
+            auto ack = staticPtrCast<VdeTerAcknowledgment>(messages.front()->dupShared());
+            ack->setAdaptation(3);
+            packet->insertAtFront(encodeVdeTerFrame(17, ack));
+        }
+        else
+            packet->insertAtFront(encodeVdeTerFrame(17, messages[1 - omit]));
         return result;
     }
 };
@@ -86,6 +103,9 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
     std::map<std::pair<uint32_t, int64_t>, uint16_t> previousFeedback;
     std::map<std::pair<uint32_t, int64_t>, int64_t> feedbackSlot;
     std::map<std::pair<uint32_t, int64_t>, uint8_t> adaptations;
+    VdeTerSessionResponseChannel *responseLoss = nullptr;
+    std::map<int64_t, uint16_t> oldestFeedback;
+    std::vector<int64_t> firstFragmentFrames;
     int64_t lostFrame = -1;
     int interferenceCount = 0;
     size_t initialLength = 0;
@@ -106,6 +126,21 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
     };
     std::vector<ShortBurst> shortBursts;
     bool stopped = false;
+
+    int64_t firstDataFrame = -1;
+    int continuationFragments = 0;
+    int continuationAcks = 0;
+    int continuationGrants = 0;
+    simtime_t lastAckEnd;
+    int competingRequests = 0;
+    int competingGrants = 0;
+    int64_t competingFrame = -1;
+    int competingFragments = 0;
+
+    bool continuationDownlink() const
+    {
+        return scenario == "continuation" && (variant == 2 || variant == 3);
+    }
 
     static void require(bool test, const char *description)
     {
@@ -149,12 +184,14 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         send(packet, "scriptedOut");
     }
 
-    void verifyDelivery(uint32_t source, size_t size, unsigned seed) const
+    std::map<const VdeTerSocketProbe *, size_t> expectedDeliveries;
+
+    void verifyDelivery(uint32_t source, size_t size, unsigned seed)
     {
         verifyDeliveryAt(shore, controller, source, size, seed);
     }
 
-    void verifyDeliveryAt(const VdeTerSocketProbe *recipient, uint32_t destination, uint32_t source, size_t size, unsigned seed) const
+    void verifyDeliveryAt(const VdeTerSocketProbe *recipient, uint32_t destination, uint32_t source, size_t size, unsigned seed)
     {
         const auto expected = payload(size, seed);
         int matching = 0;
@@ -167,6 +204,145 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             matching++;
         }
         require(matching == 1, "Segment delivery must occur once");
+        ++expectedDeliveries[recipient];
+    }
+
+    void verifyDeliveryTotals()
+    {
+        // Each expected segment has a distinct (recipient, source, length).
+        // Account for all callbacks, including those at unintended recipients.
+        for (auto *app : {shore, ships[0], ships[1]}) {
+            if (app->segments.size() != expectedDeliveries[app])
+                throw cRuntimeError("Unexpected segment count at %s: got %zu, expected %zu",
+                    app->getFullPath().c_str(), app->segments.size(), expectedDeliveries[app]);
+            if (scenario != "shortDirections")
+                require(app->received.empty(), "Segment exchange delivered unexpected short data");
+        }
+    }
+
+    // A4-4.17, controlled simplex lane 2. Compare the actual packet boundaries:
+    // an ACK followed by a separate uplink grant is not a compound response.
+    void observeContinuation(const ITransmission *tx, const std::vector<Ptr<const VdeTerMessage>>& messages)
+    {
+        const auto slot = clock.slotAt(tx->getStartTime());
+        const auto frame = slot / 90;
+        const auto offset = slot % 90;
+        const bool down = continuationDownlink();
+        const auto source = down ? controller : firstVessel;
+        const auto destination = down ? firstVessel : controller;
+        const bool more = initialLength > 3006;
+        for (const auto& message : messages) {
+            if (variant == 5 || variant == 6) {
+                if (const auto request = dynamicPtrCast<const VdeTerResourceRequest>(message)) {
+                    if (request->getSourceId() == firstVessel + 1 && continuationAcks == 0) {
+                        require(continuationGrants == 1 && request->getDestinationId() == controller &&
+                            offset % 6 == 0 && offset >= 18 && offset < 54,
+                            "Competing request must reach RAC during the incumbent association");
+                        competingRequests++;
+                    }
+                }
+                if (const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(message)) {
+                    if (grant->getDestinationId() == firstVessel + 1) {
+                        require(grant->getSourceId() == controller && grant->getTransmitChannel() == 5 &&
+                            grant->getReceiveChannel() == 6 && frame + grant->getFrameDelay() > firstDataFrame + 1,
+                            "The competitor received an overlapping or different resource");
+                        if (variant == 6)
+                            require(frame == firstDataFrame - 1 && grant->getFrameDelay() == 4 && continuationAcks == 0 &&
+                                offset % 6 == 0 && offset >= 54 && messages.size() == 1,
+                                "Expected a future competing allocation within the requested renewal hold");
+                        competingFrame = frame + grant->getFrameDelay();
+                        competingGrants++;
+                        continue;
+                    }
+                }
+                if (message->getSourceId() == firstVessel + 1) {
+                    if (const auto data = dynamicPtrCast<const VdeTerDataFragment>(message)) {
+                        const int position = competingFragments++;
+                        require(frame == competingFrame && offset == 2 + 6 * position &&
+                            data->getDestinationId() == controller && data->getFragmentNumber() == position &&
+                            data->getFramePosition() == position + 1 && data->getFragmentCount() == 4,
+                            "Competing fragment did not match its granted lane, frame or ordinal");
+                    }
+                    continue;
+                }
+                if (const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(message)) {
+                    if (ack->getDestinationId() == firstVessel + 1)
+                        continue;
+                }
+            }
+            if (const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(message)) {
+                const bool initial = continuationGrants++ == 0;
+                require(grant->getSourceId() == controller && grant->getDestinationId() == firstVessel &&
+                    grant->getTransmitChannel() == 5 && grant->getReceiveChannel() == 6 && grant->getFrameDelay() == (initial && variant == 6 ? 4 : 1),
+                    "Unexpected continuation grant endpoints, channel pair or delay");
+                if (initial)
+                    firstDataFrame = frame + grant->getFrameDelay();
+                else
+                    require(more && variant != 4 && variant != 6 && frame == firstDataFrame, "Unrequested or late renewal");
+                if (initial || down)
+                    require(offset % 6 == 0 && offset >= 54 && messages.size() == (initial && down ? 2 : 1),
+                        "Expected an ASC assignment before the data frame");
+                else
+                    require(messages.size() == 2 && messages[0]->getMessageType() == 13 &&
+                        messages[1]->getMessageType() == 4, "Uplink renewal was separate from the ACK");
+            }
+            if (const auto data = dynamicPtrCast<const VdeTerDataFragment>(message)) {
+                const int ordinal = continuationFragments++;
+                const auto position = ordinal % 14;
+                const int expectedType = position == 0 ? 74 : position == 13 ? 76 : 75;
+                require(data->getMessageType() == expectedType, "Unexpected continuation data message type");
+                require(messages.size() == 1 && data->getSourceId() == source && data->getDestinationId() == destination &&
+                    frame == firstDataFrame + ordinal / 14 && offset == 2 + 6 * position &&
+                    data->getFragmentNumber() == ordinal && data->getFramePosition() == position + 1 &&
+                    data->getFragmentCount() == (ordinal < 14 ? 14 : 1) &&
+                    data->getPayloadArraySize() == (ordinal < 14 ? 215 : 1), "Unexpected continuation fragment");
+                // Link ID precedes the 15-byte Table 49 or 51 header. Byte 15 is field 8.
+                if (ordinal >= 13)
+                    require(tx->getPacket()->peekDataAsBytes()->getBytes().at(15) == (ordinal == 13 && more),
+                        "Wrong continue-resource-usage flag");
+            }
+            if (const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(message)) {
+                const bool renew = more && !down && variant != 4 && variant != 6 && continuationAcks == 0;
+                require(frame == firstDataFrame + continuationAcks && offset == 86 &&
+                    ack->getSourceId() == destination && ack->getDestinationId() == source &&
+                    !ack->getNackMask(0) && !ack->getNackMask(1) && !ack->getNackMask(2) &&
+                    ack->getAdaptation() == (variant == 4 || variant == 6 ? 3 : 0) && messages.size() == (renew ? 2 : 1) &&
+                    (!renew || messages[1]->getMessageType() == 4), "Wrong DSCH acknowledgment or renewal");
+                ++continuationAcks;
+                lastAckEnd = tx->getEndTime();
+            }
+        }
+    }
+
+    void verifyContinuation()
+    {
+        const bool denied = variant == 4 || variant == 6;
+        const bool renewed = variant == 1 || variant == 3 || variant == 5;
+        const auto& results = continuationDownlink() ? shore->outcomes : ships[0]->outcomes;
+        require(continuationFragments == (renewed ? 15 : 14) && continuationGrants == (renewed ? 2 : 1) &&
+            continuationAcks == continuationGrants, "Unexpected continuation exchange length");
+        const auto& result = results.at(1);
+        require(results.size() == 1 && result.first == (denied ? VDE_NO_ACK : VDE_SUCCESS) &&
+            result.second >= lastAckEnd && result.second < clock.atSlot(clock.slotAt(lastAckEnd) + 1),
+            "Request did not complete on receipt of its final DSCH response");
+        if (denied) {
+            if (variant == 4)
+                require(responseLoss->pendingLosses() == 0, "Scripted EDN did not run");
+            else
+                require(responseLoss == nullptr, "Resource exhaustion must produce a native shore reply");
+        }
+        else if (continuationDownlink()) {
+            require(announcements == 1, "Missing initial downlink announcement");
+            verifyDeliveryAt(ships[0], firstVessel, controller, initialLength, 17);
+        }
+        else
+            verifyDelivery(firstVessel, initialLength, 17);
+        if (variant == 5 || variant == 6) {
+            require(competingRequests > 0 && competingGrants == 1 && competingFragments == 4 && ships[1]->outcomes.size() == 1 &&
+                ships[1]->outcomes.at(1).first == VDE_SUCCESS,
+                "Competing request did not contend during continuation and complete later");
+            verifyDelivery(firstVessel + 1, 700, 41);
+        }
     }
 
   protected:
@@ -185,15 +361,25 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         shore = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
         for (size_t i = 0; i < ships.size(); i++)
             ships[i] = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("ship", i)->getSubmodule("terApp"));
+        if (scenario == "continuation" && variant == 4) {
+            auto source = network->getSubmodule("shore")->getSubmodule("terMac")->gate("radioOut");
+            auto destination = source->getNextGate();
+            source->disconnect();
+            responseLoss = check_and_cast<VdeTerSessionResponseChannel *>(
+                cChannelType::get("VdeTerSelectiveResponseLoss")->create("denyRenewal"));
+            responseLoss->denyNextRenewal(firstVessel);
+            source->connectTo(destination, responseLoss);
+        }
         if ((scenario == "ack" && variant >= 2) || (scenario == "downlink" && variant == 4)) {
             auto source = network->getSubmodule("ship", 0)->getSubmodule("terRadio")->gate("receiveOut", 2);
             auto destination = source->getNextGate();
             source->disconnect();
             auto channel = check_and_cast<VdeTerSessionResponseChannel *>(cChannelType::get("VdeTerSelectiveResponseLoss")->create("responseLoss"));
+            responseLoss = channel;
             if (scenario == "downlink")
                 channel->configure(firstVessel, 0, 1, 90);
             else
-                channel->configure(firstVessel, variant == 4 ? 1 : 0, variant == 3 ? 3 : 1);
+                channel->configure(firstVessel, variant == 4 ? 1 : 0, variant == 3 ? 3 : variant == 5 ? 2 : 1);
             source->connectTo(destination, channel);
         }
         if (scenario == "shipBroadcast" && variant == 1) {
@@ -212,8 +398,10 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         restart = new cMessage("Restart vessel before fresh access");
         initialLength = scenario == "fragmentation" ? std::array<size_t, 4>{211, 212, 500, 65535}.at(variant) :
             scenario == "ack" ? 500 : 1200;
-        if (scenario == "ack" && variant > 0)
-            initialLength = variant == 3 ? 24000 : 5000;
+        if (scenario == "continuation")
+            initialLength = variant == 0 || variant == 2 ? 3006 : 3007;
+        else if (scenario == "ack" && variant > 0)
+            initialLength = variant == 3 ? 24000 : variant == 5 ? 12000 : 5000;
         else if (scenario == "downlink")
             initialLength = variant == 0 ? 5000 : 800;
         else if (scenario == "shoreBroadcast" || scenario == "shipBroadcast")
@@ -316,20 +504,27 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 sender->submitSegment(0, payload(3007, 31));
                 return;
             }
-            if (scenario == "downlink") {
+            if (scenario == "downlink" || continuationDownlink()) {
                 shore->submitSegment(firstVessel, payload(initialLength, 17));
-                if (variant >= 3)
+                if (scenario == "downlink" && variant >= 3)
                     scheduleAt(SimTime(75), action);
                 return;
             }
             submit(0, initialLength, 17);
+            if (scenario == "continuation" && (variant == 5 || variant == 6)) {
+                // Run 6 reserves the competing lane before first use extends the
+                // incumbent hold. Run 5 requests the lane after first use.
+                scheduleAt(variant == 6 ? SimTime(12800, SIMTIME_MS) : SimTime(8), action);
+            }
             if (scenario == "fragmentation" && variant == 3)
                 submit(0, 65536, 31);
             if (scenario == "concurrency")
                 submit(1, initialLength + 1, 23);
             if (scenario == "ack" || scenario == "lifecycle")
-                scheduleAt(SimTime(scenario == "lifecycle" ? 126 : 75), action);
+                scheduleAt(SimTime(scenario == "lifecycle" ? 126 : variant == 5 ? 100 : 75), action);
         }
+        else if (scenario == "continuation" && (variant == 5 || variant == 6))
+            submit(1, 700, 41);
         else if (scenario == "downlink")
             shore->submitSegment(firstVessel, payload(700, 41));
         else if (scenario == "relay")
@@ -370,7 +565,9 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             }
             return;
         }
-        const auto downlink = scenario == "downlink" || scenario == "shoreBroadcast";
+        if (scenario == "continuation")
+            observeContinuation(tx, messages);
+        const auto downlink = scenario == "downlink" || scenario == "shoreBroadcast" || continuationDownlink();
         for (const auto& message : messages) {
             if (scenario == "relay") {
                 if (const auto announcement = dynamicPtrCast<const VdeTerResourceRequest>(message)) {
@@ -421,6 +618,11 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 const auto key = std::make_pair(downlink || relayed ? fragment->getDestinationId() : fragment->getSourceId(), frame);
                 require(opportunity.function == VdeTerSlotFunction::DC && grants.at(key) == opportunity.logicalChannel,
                     "Data was sent outside decoded frame and logical channel");
+                if (scenario == "continuation" || scenario == "loss") {
+                    const auto band = check_and_cast<const physicallayer::INarrowbandSignalAnalogModel *>(tx->getAnalogModel());
+                    require(band->getCenterFrequency().get() == 157237500 && band->getBandwidth().get() == 100000,
+                        "Wrong physical band for the controlled simplex grant");
+                }
                 const auto position = fragment->getFramePosition();
                 const auto count = fragment->getFragmentCount();
                 const auto entry = counts.try_emplace(key, count);
@@ -447,7 +649,9 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     jam(frame);
                 if (scenario == "shipBroadcast" && variant == 2 && !interferenceCount)
                     jam(frame);
-                if (scenario == "ack" && variant == 2 && !interferenceCount)
+                if (scenario == "ack" && variant == 5 && simTime() < SimTime(100) && fragment->getFragmentNumber() == 0)
+                    firstFragmentFrames.push_back(frame);
+                if (scenario == "ack" && (variant == 2 || variant == 5) && !interferenceCount)
                     jam(frame);
                 if (scenario == "loss" && ((variant == 4 && (lostFrame < 0 || frame == lostFrame)) ||
                     (variant == 3 && fragment->getFragmentNumber() == 0) ||
@@ -464,6 +668,8 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 const auto peer = (downlink || (scenario == "relay" && ack->getDestinationId() == controller)) ?
                     ack->getSourceId() : ack->getDestinationId();
                 feedback[{peer, frame}] = ack->getNackMask(2);
+                if (scenario == "ack" && variant == 5 && peer == firstVessel)
+                    oldestFeedback[frame] = ack->getNackMask(0);
                 previousFeedback[{peer, frame}] = ack->getNackMask(1);
                 feedbackSlot[{peer, frame}] = clock.slotAt(tx->getStartTime());
                 adaptations[{peer, frame}] = ack->getAdaptation();
@@ -548,6 +754,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 require(outcomes.at(1).first == VDE_NO_ACCESS && outcomes.at(2).first == VDE_FRAME_TOO_LONG &&
                     grants.size() == 1 && counts.empty() && feedback.empty() && shore->segments.empty() && ships[1]->segments.empty(),
                     "Broadcast transmitted partial data after a known equipment exclusion");
+                verifyDeliveryTotals();
                 EV << "VDE-TER session observations passed\n";
                 return;
             }
@@ -604,6 +811,8 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     require(ships[0]->segments.size() == 1 && feedback.count(key) == 0, "A partial initial grant opened a receive association");
             }
         }
+        else if (scenario == "continuation")
+            verifyContinuation();
         else if (scenario == "fragmentation") {
             require(results.at(1).first == VDE_SUCCESS, "Allocated transfer did not complete");
             verifyDelivery(firstVessel, initialLength, 17);
@@ -617,6 +826,18 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         }
         else if (scenario == "loss") {
             const auto key = std::make_pair(firstVessel, lostFrame);
+            const auto& sent = ordinals.at(firstVessel);
+            if (variant != 3) {
+                // 1,200 payload bytes plus four framing bytes need six fragments.
+                std::vector<unsigned> expected{0, 1, 2, 3, 4, 5};
+                if (variant == 5)
+                    expected.erase(expected.begin() + 1); // AIS preempts this transmission.
+                if (variant != 4)
+                    expected.push_back(variant == 0 ? 0 : variant == 1 ? 5 : 1);
+                require(sent == expected, "Wrong selective fragment sequence");
+            }
+            else
+                require(std::count(sent.begin(), sent.end(), 0u) == 4, "Expected initial fragment and three retries");
             if (variant < 3 || variant == 5) {
                 const auto bit = variant == 0 ? 1u : variant == 1 ? (1u << (counts.at(key) - 1)) : 2u;
                 require(feedback.at(key) == bit && results.at(1).first == VDE_SUCCESS, "Selective retry did not recover");
@@ -637,6 +858,21 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             if (variant == 2) {
                 require(results.at(1).first == VDE_SUCCESS && previousFeedback.at({firstVessel, lostFrame + 1}) == 1,
                     "The next actual ACK did not recover position zero from the older row");
+                verifyDelivery(firstVessel, initialLength, 17);
+            }
+            else if (variant == 5) {
+                // M.2092-2 A4-4.9.3. Strip only the ACK from two compound responses.
+                const auto third = std::make_pair(firstVessel, lostFrame + 2);
+                require(responseLoss->pendingLosses() == 0 && interferenceCount == 1 &&
+                    feedback.at({firstVessel, lostFrame}) == 1 && previousFeedback.at({firstVessel, lostFrame + 1}) == 1,
+                    "Expected one missing first fragment and two stripped ACKs");
+                require(oldestFeedback.at(lostFrame + 2) == 1 && previousFeedback.at(third) == 0 && feedback.at(third) == 0,
+                    "Only mask 0 should carry the loss after two missed ACKs");
+                require(firstFragmentFrames.size() == 2 && firstFragmentFrames.front() == lostFrame &&
+                    firstFragmentFrames.back() > lostFrame + 2,
+                    "Expected exactly one retry of the oldest missing fragment after feedback");
+                require(results.at(1).first == VDE_SUCCESS && shore->segments.size() == 2,
+                    "Expected recovered and fresh segments only");
                 verifyDelivery(firstVessel, initialLength, 17);
             }
             else if (variant == 4) {
@@ -673,6 +909,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 shore->segments.size() == 1, "Interrupted transfer survived shutdown or blocked fresh access");
             verifyDelivery(firstVessel, 700, 41);
         }
+        verifyDeliveryTotals();
         EV << "VDE-TER session observations passed\n";
     }
 

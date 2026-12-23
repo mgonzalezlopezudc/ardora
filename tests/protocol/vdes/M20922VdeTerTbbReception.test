@@ -1,5 +1,19 @@
 %description:
 Drive cross-frame fragments through actual radios, including gaps and malformed boards, then check activation and fallback.
+Runs 6 and 7 compare RF access with and without a higher-priority update.
+Run 8 supplies an unknown fingerprint. Runs 9–12 pin a certificate and check
+a valid update, a damaged signature, an unsigned update and a changed version.
+
+%file: station.pem
+-----BEGIN CERTIFICATE-----
+MIIBQTCB6aADAgECAgEHMAoGCCqGSM49BAMCMCoxKDAmBgNVBAMMH0FSRE9SQSB0
+ZXJyZXN0cmlhbCB0ZXN0IHN0YXRpb24wIBcNOTkwMTAxMDAwMDAwWhgPMjA1MDAx
+MDEwMDAwMDBaMCoxKDAmBgNVBAMMH0FSRE9SQSB0ZXJyZXN0cmlhbCB0ZXN0IHN0
+YXRpb24wWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAAR5GOAEOWe7k4FDx/AyJmNG
+vPdZ/rtTHIcMTeytdbqK8mPC34e+/FoxN47iRDk3z4IMbJjFrjEVUfl7t8/fDV01
+MAoGCCqGSM49BAMCA0cAMEQCIHxMeUw7SD+PXCeHNNnlL9eAK/YR/q7nDQkSeokx
+2R27AiBWjVLoUJ4tf4wu46EYUS+hoIxjM3yddPkkiYiT6OY5Qg==
+-----END CERTIFICATE-----
 
 %includes:
 #include "VdeTerBulletinTestSupport.h"
@@ -14,8 +28,11 @@ network = VdeTerBulletinFixture
 ned-path = ../../fixture
 sim-time-limit = 93s
 cmdenv-event-banners = false
-*.probe.scenario = "reception"
-*.probe.variant = ${variant=0,1,2,3,4,5}
+*.probe.scenario = ${variant} >= 6 ? "authentication" : "reception"
+*.ship.terMac.trustedBulletinCertificateFile = ${variant} >= 9 ? "station.pem" : ""
+*.ship.hasTerApp = ${variant} >= 6
+*.ship.terApp.typename = "VdeTerSocketProbe"
+*.probe.variant = ${variant=0..12} >= 6 ? ${variant} - 6 : ${variant}
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -26,5 +43,8 @@ cmdenv-event-banners = false
 *.scriptedMobility.initialY = 0m
 *.scriptedMobility.initialZ = 0m
 
+%extraargs: -r 0..12
+%contains: stdout
+Run statistics: total 13, successful 13
 %contains: stdout
 VDE-TER bulletin observations passed

@@ -24,29 +24,37 @@ static std::vector<uint8_t> octets(const std::string& hex)
 const auto valid = octets("01228891a2b3c01545aba8000000000000000000000000000000000000000000000000000000000000000000008dd3596d");
 Packet packet("Independent ASM frame", makeShared<BytesChunk>(valid));
 auto message = decodeAsmFrame(packet);
-ASSERT(message && message->getSourceId() == 0x12345678);
-ASSERT(message->getRepeatIndicator() == 1 && message->getSessionId() == 17);
-ASSERT(message->getApplicationId() == 0x45ab && message->getPayloadBitsArraySize() == 5);
+if (!message || message->getSourceId() != 0x12345678 || message->getRepeatIndicator() != 1 ||
+    message->getSessionId() != 17 || message->getApplicationId() != 0x45ab || message->getPayloadBitsArraySize() != 5)
+    throw cRuntimeError("Incorrect ASM broadcast fields");
 for (size_t i = 0; i < 5; i++)
-    ASSERT(message->getPayloadBits(i) == (i % 2 == 0));
-ASSERT(encodeAsmFrame(message)->getBytes() == valid);
+    if (message->getPayloadBits(i) != (i % 2 == 0))
+        throw cRuntimeError("Wrong ASM payload bit %zu", i);
+if (encodeAsmFrame(message)->getBytes() != valid)
+    throw cRuntimeError("ASM broadcast differs from the independent vector");
 packet.addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
 PacketPrinter printer;
-ASSERT(printer.printPacketToString(&packet, "%t") == "Broadcast");
+if (printer.printPacketToString(&packet, "%t") != "Broadcast")
+    throw cRuntimeError("Unexpected ASM packet description");
 
+const auto expectRejection = [](const char *name, const std::vector<uint8_t>& data) {
+    if (decodeAsmFrame(Packet(name, makeShared<BytesChunk>(data))))
+        throw cRuntimeError("ASM accepted invalid input '%s'", name);
+};
 auto bytes = valid;
 bytes.back() ^= 1;
-ASSERT(!decodeAsmFrame(Packet("Corrupted CRC", makeShared<BytesChunk>(bytes))));
+expectRejection("Corrupted CRC", bytes);
 bytes = valid;
 bytes.pop_back();
-ASSERT(!decodeAsmFrame(Packet("Short block", makeShared<BytesChunk>(bytes))));
+expectRejection("Short block", bytes);
 bytes = valid;
 bytes.front() = 99;
-ASSERT(!decodeAsmFrame(Packet("Wrong Link ID", makeShared<BytesChunk>(bytes))));
+expectRejection("Wrong Link ID", bytes);
 bytes = octets("01228891a2b3c01545abac00000000000000000000000000000000000000000000000000000000000000000000e4c27694");
-ASSERT(!decodeAsmFrame(Packet("Nonzero padding with a correct CRC", makeShared<BytesChunk>(bytes))));
+expectRejection("Nonzero padding with a correct CRC", bytes);
 packet.setBitError(true);
-ASSERT(!decodeAsmFrame(packet));
+if (decodeAsmFrame(packet))
+    throw cRuntimeError("ASM accepted a frame marked with a bit error");
 
 // Independent Table 7 capacities and Table 27 frames. The complete logical
 // block is the shared header, zero-filled application field, state and CRC.
@@ -70,19 +78,22 @@ for (const auto& mode : modes) {
     expected.insert(expected.end(), tail.begin(), tail.end());
     const Packet multiSlot("Independent multi-slot ASM frame", makeShared<BytesChunk>(expected));
     const auto decoded = decodeAsmMitdmaFrame(multiSlot);
-    ASSERT(decoded && decoded->getApplicationBitsArraySize() == 16);
-    ASSERT(decoded->getSourceId() == 0x12345678);
-    ASSERT(getAsmMitdmaCapacity(mode.linkId) == mode.appBits);
-    ASSERT(encodeAsmMitdmaFrame(mode.linkId, decoded)->getBytes() == expected);
+    if (!decoded || decoded->getApplicationBitsArraySize() != 16 || decoded->getSourceId() != 0x12345678 ||
+        getAsmMitdmaCapacity(mode.linkId) != mode.appBits || encodeAsmMitdmaFrame(mode.linkId, decoded)->getBytes() != expected)
+        throw cRuntimeError("Wrong ASM capacity, fields or encoding for Link ID %d", int(mode.linkId));
 }
-// Table 31 and A3-8 example input fields, independently packed and
-// the CRC evaluated over the zero-padded information block.
-const auto ackBytes = octets("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c");
-const Packet ackPacket("Independent ASM acknowledgment", makeShared<BytesChunk>(ackBytes));
-const auto acknowledgment = dynamicPtrCast<const AsmAcknowledgment>(decodeAsmDeliveryFrame(ackPacket));
-ASSERT(acknowledgment && acknowledgment->getSourceId() == 123456789 && acknowledgment->getDestinationId() == 987654321);
-ASSERT(acknowledgment->getSessionId() == 56 && acknowledgment->getNackMask() == 0 && acknowledgment->getSignalQuality() == 100);
-ASSERT(encodeAsmDeliveryFrame(5, acknowledgment)->getBytes() == ackBytes);
+// Table 31, using the A3-8 example identifiers. The second mask marks blocks
+// 0, 2 and 14 as missing. Both CRCs cover 256 bits including 153 padding bits.
+const auto checkAck = [](const std::vector<uint8_t>& bytes, unsigned mask) {
+    const Packet packet("Independent ASM acknowledgment", makeShared<BytesChunk>(bytes));
+    const auto ack = dynamicPtrCast<const AsmAcknowledgment>(decodeAsmDeliveryFrame(packet));
+    if (!ack || ack->getSourceId() != 123456789 || ack->getDestinationId() != 987654321 ||
+        ack->getSessionId() != 56 || ack->getNackMask() != mask || ack->getSignalQuality() != 100 ||
+        encodeAsmDeliveryFrame(5, ack)->getBytes() != bytes)
+        throw cRuntimeError("Wrong ASM acknowledgment for expected mask 0x%04x", mask);
+};
+checkAck(octets("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c"), 0);
+checkAck(octets("0551c03ade68a9d6f3458a0028c800000000000000000000000000000000000000bc027f46"), 0x4005);
 EV << "ASM framing vectors passed\n";
 
 %contains: stdout

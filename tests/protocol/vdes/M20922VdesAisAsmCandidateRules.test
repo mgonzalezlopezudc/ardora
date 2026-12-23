@@ -1,6 +1,8 @@
 %description:
 Check decoded AIS timeout-zero targets, ITDMA occupancy, and near and distant FATDMA allocations.
 
+%extraargs: -r 0..6
+
 %includes:
 #include "EquipmentTestSupport.h"
 
@@ -34,3 +36,6 @@ seed-set = 0
 
 %contains: stdout
 VDES equipment observations passed
+
+%contains: stdout
+Run statistics: total 7, successful 7

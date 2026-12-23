@@ -5,6 +5,7 @@
 
 #include <deque>
 #include <map>
+#include <memory>
 #include <set>
 #include <tuple>
 
@@ -147,6 +148,8 @@ class INET_API VdeTerMac : public OperationalBase, public cListener
         int64_t end;
     };
 
+    class BulletinVerifier;
+    std::unique_ptr<BulletinVerifier> bulletinVerifier;
     Role role = Role::FIXTURE;
     const ais::IAisMotionProvider *motionProvider = nullptr;
     VdesTransmissionCoordinator *coordinator = nullptr;
@@ -326,6 +329,7 @@ class INET_API VdeTerMac : public OperationalBase, public cListener
     virtual void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override;
 
   public:
+    VdeTerMac();
     virtual ~VdeTerMac();
     /** Whether a local transmission would overlap a protected terrestrial receive window. */
     bool protectsReception(simtime_t start, simtime_t end) const;

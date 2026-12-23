@@ -27,3 +27,27 @@ sequenceDiagram
 | `M20922VdesOwnEquipmentReception` | Sixteen pairs of actual local RF and arriving RF under conservative and ideal isolation. The same-service satellite case uses an independent scripted downlink. |
 
 The deadline includes the final complete response opportunity's RF duration and the maximum one-way delay. A negative acknowledgment or missing response terminates the current request and allows the next queued request to proceed. No post-RF retransmission is scheduled for short data.
+
+## When the next downlink may start
+
+In [M20922VdeSatShortDownlink](M20922VdeSatShortDownlink.test), the satellite
+queues two 23-byte messages for ship 244001001. Message 14 requests a reply
+and carries repeated `0x5a` bytes. Message 16 carries repeated `0xa5` bytes.
+The ship must receive both from satellite 1 in that order. Request 3,
+at 24 bytes, fails immediately. The probe distinguishes that rejection
+from the completion of request 1 before comparing the second radio start
+with the first completion time (M.2092-2 A5-3.2).
+
+| Run | First request | Event that permits the next transmission |
+|---|---|---|
+| 0 | Success | Original ACK arrival ends |
+| 1 | No ACK | Timeout after loss of the reply |
+| 2 | No ACK | Timeout before the late reply arrives |
+| 3 | No ACK | NACK arrival ends at the last legal opportunity |
+| 4 | Success | ACK arrival ends at the last legal opportunity |
+
+At seed 0 the final five-slot reply opportunity starts at slot 3770.
+The fixture adds the Link ID 20 airtime (263/2100 s) and the one-way
+propagation time for 3,000 km. The resulting timeout is
+100.668578351427 s. The last legal reply at the fixture's 600 km range
+arrives earlier, at 100.660572813142 s.

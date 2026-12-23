@@ -5,6 +5,7 @@
 
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/VdesSlotClock.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
@@ -61,7 +62,8 @@ class AsmPhyProbe : public cSimpleModule, public cListener
             message->setApplicationBitsArraySize(capacity[modeIndex]);
             chunk = encodeAsmMitdmaFrame(testedModes[modeIndex], message);
         }
-        ASSERT(chunk->getChunkLength() == B(1 + informationBytes[modeIndex]));
+        if (chunk->getChunkLength() != B(1 + informationBytes[modeIndex]))
+            throw cRuntimeError("Wrong ASM information length for Link ID %d", testedModes[modeIndex]);
         auto packet = new Packet(name, chunk);
         packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
         auto band = packet->addTag<SignalBandReq>();
@@ -100,9 +102,15 @@ class AsmPhyProbe : public cSimpleModule, public cListener
         }
         else if (timing) {
             const auto modeIndex = stepIndex++;
-            submit(("timing " + std::to_string(testedModes[modeIndex])).c_str(), 0, 0, modeIndex);
-            if (stepIndex < 5)
-                scheduleAt(simTime() + SimTime(100, SIMTIME_MS), step);
+            if (modeIndex < 5) {
+                submit(("timing " + std::to_string(testedModes[modeIndex])).c_str(), 0, 0, modeIndex);
+                scheduleAt(stepIndex < 5 ? simTime() + SimTime(100, SIMTIME_MS) : VdesSlotClock().atSlot(2249), step);
+            }
+            else {
+                submit(modeIndex == 5 ? "last slot" : "first slot", 0, 0);
+                if (modeIndex == 5)
+                    scheduleAt(VdesSlotClock().atSlot(2250), step);
+            }
         }
         else {
             switch (stepIndex++) {
@@ -134,19 +142,35 @@ class AsmPhyProbe : public cSimpleModule, public cListener
     {
         const auto tx = check_and_cast<const ITransmission *>(object);
         const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        if (timing) {
+            const auto index = transmissions.size() < 5 ? transmissions.size() : 0;
+            const auto packet = tx->getPacket();
+            if (packet->getDataLength() != B(1 + informationBytes[index]) ||
+                packet->peekAtFront<BytesChunk>(B(1))->getByte(0) != testedModes[index])
+                throw cRuntimeError("Wrong Link ID or information block on ASM radio");
+        }
         transmissions.push_back({tx->getStartTime(), tx->getEndTime(), analog->getCenterFrequency(), analog->getBandwidth()});
     }
 
     virtual void finish() override
     {
         if (timing) {
-            ASSERT(transmissions.size() == 5);
-            for (size_t i = 0; i < transmissions.size(); i++) {
+            if (transmissions.size() != 7)
+                throw cRuntimeError("Expected five mode checks and two rollover bursts");
+            for (size_t i = 0; i < transmissions.size(); ++i) {
                 const auto& burst = transmissions[i];
-                ASSERT(burst.start == SimTime(80 + 100 * i, SIMTIME_MS));
-                ASSERT(burst.end - burst.start == SimTime(symbols[i]) / 9600);
-                ASSERT(burst.frequency == Hz(161950000) && burst.bandwidth == Hz(16000));
-                ASSERT(count(0, ("timing " + std::to_string(testedModes[i])).c_str(), true) == 1);
+                const auto mode = i < 5 ? i : 0;
+                // Compute the boundary from the UTC minute, independently of
+                // the slot clock used to schedule the two adjacent bursts.
+                const auto slotLength = SimTime::fromRaw((60 * SimTime::getScale() + 1125) / 2250);
+                const auto expected = i < 5 ? SimTime(80 + 100 * i, SIMTIME_MS) :
+                    i == 5 ? SimTime(60) - slotLength : SimTime(60);
+                const std::string name = i < 5 ? "timing " + std::to_string(testedModes[i]) :
+                    i == 5 ? "last slot" : "first slot";
+                if (burst.start != expected || burst.end - burst.start != SimTime(symbols[mode]) / 9600 ||
+                    burst.frequency != Hz(161950000) || burst.bandwidth != Hz(16000) ||
+                    count(0, name.c_str(), true) != 1)
+                    throw cRuntimeError("Wrong ASM transmission or reception for %s", name.c_str());
             }
             auto oversized = makeShared<AsmBroadcastMessage>();
             oversized->setPayloadBitsArraySize(281);
@@ -158,7 +182,8 @@ class AsmPhyProbe : public cSimpleModule, public cListener
             catch (const cRuntimeError&) {
                 rejected = true;
             }
-            ASSERT(rejected);
+            if (!rejected)
+                throw cRuntimeError("Accepted oversized ASM broadcast");
         }
         else {
             ASSERT(transmissions.size() == 5);

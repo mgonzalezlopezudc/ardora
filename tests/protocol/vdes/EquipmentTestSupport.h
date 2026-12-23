@@ -84,6 +84,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
     std::vector<Burst> bursts;
     cMessage *step = nullptr;
     int stepIndex = 0;
+    bool candidateChecked = false;
     int lateConflicts = 0;
     int coSiteDrops = 0;
     int aisDenials = 0;
@@ -240,15 +241,18 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         else {
             const auto target = firstReport + (block ? 11 : 8);
             const auto state = variant == 2 ? State::FREE : variant == 3 || variant == 5 ? State::AVAILABLE : State::UNAVAILABLE;
-            ASSERT(firstMac->getEquipmentSlotState(0, clock.atSlot(target), clock.atSlot(target + 1)) == state);
-            ASSERT(coordinator->getAsmCandidateTier(clock.atSlot(target), clock.atSlot(target + 1), true) ==
-                (state == State::FREE ? 1 : state == State::AVAILABLE ? 4 : 0));
-            ASSERT(coordinator->getAsmCandidateTier(clock.atSlot(target + 1), clock.atSlot(target + 2), true) == 1);
+            const int expectedTier = state == State::FREE ? 1 : state == State::AVAILABLE ? 4 : 0;
+            if (firstMac->getEquipmentSlotState(0, clock.atSlot(target), clock.atSlot(target + 1)) != state ||
+                coordinator->getAsmCandidateTier(clock.atSlot(target), clock.atSlot(target + 1), true) != expectedTier ||
+                coordinator->getAsmCandidateTier(clock.atSlot(target + 1), clock.atSlot(target + 2), true) != 1)
+                throw cRuntimeError("Candidate variant %d expected tier %d followed by a free slot", int(variant), expectedTier);
             if (variant == 6) {
                 const auto observer = getParentModule()->getSubmodule("distantObserver");
                 const auto distantMac = check_and_cast<const ais::AisMac *>(observer->getSubmodule("aisMac"));
-                ASSERT(distantMac->getEquipmentSlotState(0, clock.atSlot(target), clock.atSlot(target + 1)) == State::FREE);
+                if (distantMac->getEquipmentSlotState(0, clock.atSlot(target), clock.atSlot(target + 1)) != State::FREE)
+                    throw cRuntimeError("Distant observer did not see a free slot");
             }
+            candidateChecked = true;
         }
     }
 
@@ -425,8 +429,9 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 using State = ais::AisMac::EquipmentSlotState;
                 const auto start = clock.atSlot(continuationSlot);
                 const auto end = clock.atSlot(continuationSlot + 1);
-                ASSERT(firstMac->getEquipmentSlotState(0, start, end) ==
-                    (par("announce").boolValue() ? State::UNAVAILABLE : State::FREE));
+                if (firstMac->getEquipmentSlotState(0, start, end) !=
+                    (par("announce").boolValue() ? State::UNAVAILABLE : State::FREE))
+                    throw cRuntimeError("Unexpected AIS state at the scheduled continuation");
             }
         }
         else if (scenario == "priorityQueued" || scenario == "priorityReversed") {
@@ -525,17 +530,20 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
             if ((scenario == "recheckMitdma" || scenario == "asmRestart") && continuationSlot == -1 && node && strcmp(node->getName(), "first") == 0 &&
                 strcmp(packet->getName(), "ASM Message 1") == 0) {
                 const auto frame = decodeAsmMitdmaFrame(*packet);
-                ASSERT(frame && frame->getBlockCounter() > 1);
+                if (!frame || frame->getBlockCounter() <= 1)
+                    throw cRuntimeError("Expected an ASM chain with a continuation");
                 const VdesSlotClock clock;
                 continuationSlot = clock.slotAt(tx->getStartTime()) + frame->getReservations(0).increment;
                 if (scenario == "recheckMitdma") {
                     const auto target = clock.atSlot(continuationSlot);
-                    ASSERT(coordinator->getAsmCandidateTier(target, clock.atSlot(continuationSlot + 1), true) != 0);
+                    if (coordinator->getAsmCandidateTier(target, clock.atSlot(continuationSlot + 1), true) == 0)
+                        throw cRuntimeError("ASM continuation was already blocked before the late AIS report");
                     const auto report = makeAisReport(peerMac, par("announce").boolValue() ? 1 : 0);
                     const auto duration = ais::aisBitTime(8) + ais::aisBitTime(ais::encodeAisFrame(report)->getChunkLength().get<b>());
                     const auto propagation = SimTime(200.0 / 299792458.0);
                     const auto sendTime = target - duration - propagation;
-                    ASSERT(clock.slotAt(sendTime) == continuationSlot - 1);
+                    if (clock.slotAt(sendTime) != continuationSlot - 1)
+                        throw cRuntimeError("Late AIS stimulus must start in the preceding slot");
                     scheduleAt(sendTime, step);
                 }
                 else {
@@ -547,7 +555,8 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 strcmp(packet->getName(), "AIS VHF burst") == 0 && stepIndex == 1) {
                 const auto port = firstMac->getParentModule()->getSubmodule("radio");
                 const auto receiver = check_and_cast<const IRadio *>(port->getSubmodule("receiver", 0));
-                ASSERT(medium->getArrival(receiver, tx)->getEndTime() == VdesSlotClock().atSlot(continuationSlot));
+                if (medium->getArrival(receiver, tx)->getEndTime() != VdesSlotClock().atSlot(continuationSlot))
+                    throw cRuntimeError("AIS reception missed the continuation boundary");
             }
             if (scenario == "migration" && strcmp(packet->getName(), "Scripted external ASM") == 0)
                 originalRfEnd = tx->getEndTime();
@@ -597,6 +606,8 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
 
     virtual void finish() override
     {
+        if (scenario == "candidate" && !candidateChecked)
+            throw cRuntimeError("Candidate evaluation was never reached");
         if (scenario == "priority") {
             if (!hasBurst("first", SimTime(1.6), SimTime(1.601)) || lateConflicts != 0)
                 throw cRuntimeError("Expected uncontested AIS transmission at 1.6 s");
@@ -613,9 +624,9 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 throw cRuntimeError("Expected one late AIS conflict and no preemption");
         }
         else if (scenario == "lateMitdma") {
-            ASSERT(lateStart > SimTime(60) && lateConflicts == 1);
-            ASSERT(!hasBurst("first", lateStart, recoveryStart));
-            ASSERT(hasBurst("first", recoveryStart, recoveryStart + SimTime::fromRaw(1)));
+            if (lateStart <= SimTime(60) || lateConflicts != 1 || hasBurst("first", lateStart, recoveryStart) ||
+                !hasBurst("first", recoveryStart, recoveryStart + SimTime::fromRaw(1)))
+                throw cRuntimeError("Incorrect suppression or recovery after a late AIS conflict");
         }
         else if (scenario == "mitdmaTier") {
             if (stepIndex != 3)
@@ -637,9 +648,11 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
             ASSERT(hasBurst("first", recoveryStart, simTime(), "ASM Message 1"));
         }
         else if (scenario == "recheckMitdma") {
-            ASSERT(stepIndex == 2 && continuationSlot >= 0);
+            if (stepIndex != 2 || continuationSlot < 0)
+                throw cRuntimeError("Missing continuation or late AIS stimulus");
             const auto target = VdesSlotClock().atSlot(continuationSlot);
-            ASSERT(hasBurst("first", target, target + SimTime::fromRaw(1), "ASM Message 1") != par("announce").boolValue());
+            if (hasBurst("first", target, target + SimTime::fromRaw(1), "ASM Message 1") == par("announce").boolValue())
+                throw cRuntimeError("Continuation did not reflect the late AIS reservation");
         }
         else if (scenario == "cosite")
             ASSERT(coSiteDrops == 1 && hasBurst("first", SimTime(1.6), SimTime(1.601)));

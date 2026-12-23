@@ -156,25 +156,34 @@ class VdeTerPhyProbe : public cSimpleModule, public cListener
     virtual void finish() override
     {
         if (!timing) {
-            ASSERT(sent.size() == 6);
-            ASSERT(received.count("Lower BBSC") == 1 && received.count("Disjoint upper BBSC") == 1);
-            ASSERT(received.count("Clean data") == 1 && received.count("Wanted data") == 0);
-            ASSERT(received.count("Interfering data") == 0 && received.count("Wrong BBSC band") == 0);
+            if (sent.size() != 6 || received.size() != 3 || !received.count("Lower BBSC") ||
+                !received.count("Disjoint upper BBSC") || !received.count("Clean data"))
+                throw cRuntimeError("Expected only the two disjoint bulletins and clean data from six bursts");
         }
         else {
-            ASSERT(sent.size() == 3 && received.size() == 3);
+            if (sent.size() != 3 || received.size() != 3)
+                throw cRuntimeError("Expected three VDE-TER transmissions and three deliveries");
             const auto bulletin = vectorWithPadding(11, 54, "1400100e8b28e9040201020401020304", "9f054d65");
             const auto data = vectorWithPadding(17, 234, "5d000f0e8b28e9000e8b28eaaa557c", "7419c799");
-            ASSERT(sent[0].bytes == bulletin && sent[1].bytes == bulletin && sent[2].bytes == data);
+            if (sent[0].bytes != bulletin || sent[1].bytes != bulletin || sent[2].bytes != data)
+                throw cRuntimeError("VDE-TER Link ID 11 or 17 wire bytes differ from the reference");
             const std::array<Hz, 3> frequencies{Hz(157200000), Hz(161800000), Hz(157237500)};
             for (size_t i = 0; i < sent.size(); i++) {
-                ASSERT(sent[i].frequency == frequencies[i] && sent[i].bandwidth == Hz(i == 2 ? 100000 : 25000));
-                ASSERT(sent[i].end - sent[i].start == (i == 2 ? SimTime(1984) / 76800 : SimTime(496) / 19200));
+                if (sent[i].frequency != frequencies[i] || sent[i].bandwidth != Hz(i == 2 ? 100000 : 25000))
+                    throw cRuntimeError("Wrong centre frequency or bandwidth for burst %zu", i);
+                if (sent[i].end - sent[i].start != (i == 2 ? SimTime(1984) / 76800 : SimTime(496) / 19200))
+                    throw cRuntimeError("Wrong duration for burst %zu", i);
             }
-            const auto start = dynamicPtrCast<const VdeTerTbbStart>(received.at("Lower BBSC"));
+            for (const char *name : {"Lower BBSC", "Upper BBSC"}) {
+                const auto start = dynamicPtrCast<const VdeTerTbbStart>(received.at(name));
+                if (!start || start->getVersion() != 258 || start->getFragmentCount() != 4 ||
+                    start->getPayloadArraySize() != 4 || start->getPayload(3) != 4)
+                    throw cRuntimeError("Unexpected bulletin on %s", name);
+            }
             const auto shortMessage = dynamicPtrCast<const VdeTerShortData>(received.at("Short data"));
-            ASSERT(start && start->getVersion() == 258 && start->getFragmentCount() == 4 && start->getPayload(3) == 4);
-            ASSERT(shortMessage && shortMessage->getDestinationId() == 244001002 && shortMessage->getPayload(2) == 0x7c);
+            if (!shortMessage || shortMessage->getDestinationId() != 244001002 ||
+                shortMessage->getPayloadArraySize() != 3 || shortMessage->getPayload(2) != 0x7c)
+                throw cRuntimeError("Unexpected VDE-TER short data delivery");
             auto oversized = startFragment();
             oversized->setPayloadArraySize(39);
             oversized->setChunkLength(B(51));
@@ -182,10 +191,13 @@ class VdeTerPhyProbe : public cSimpleModule, public cListener
             try {
                 encodeVdeTerFrame(11, oversized);
             }
-            catch (const cRuntimeError&) {
+            catch (const cRuntimeError& error) {
+                if (std::string(error.what()).find("VDE-TER messages exceed the information block") == std::string::npos)
+                    throw;
                 rejected = true;
             }
-            ASSERT(rejected);
+            if (!rejected)
+                throw cRuntimeError("Accepted oversized Link ID 11 bulletin");
         }
         EV << "VDE-TER PHY observations passed\n";
     }

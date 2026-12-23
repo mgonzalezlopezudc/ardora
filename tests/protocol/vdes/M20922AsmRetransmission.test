@@ -1,6 +1,8 @@
 %description:
 Check selective scheduled retries, repeated NACKs and a lost scheduled acknowledgment.
 
+%extraargs: -r 0..2
+
 %includes:
 #include "AsmDeliveryTestSupport.h"
 
@@ -33,3 +35,6 @@ seed-set = 0
 
 %contains: stdout
 ASM delivery observations passed
+
+%contains: stdout
+Run statistics: total 3, successful 3

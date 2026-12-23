@@ -1,0 +1,32 @@
+%description:
+Check M.2092-2 Table 80 and A5-3.11. Lose a data burst and zero, one or
+two ACKs. Check recovery from each mask and the per-fragment retry limit.
+
+%includes:
+#include "VdeSatBulletinTestSupport.h"
+
+%activity:
+EV << "Downlink ACK history fixture compiled\n";
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeSatBulletinFixture
+ned-path = ../../fixture
+sim-time-limit = 286s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "downlinkHistory"
+*.probe.variant = ${case=0..6}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='${limit=3,3,3,3,2,2,3 ! case}'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%extraargs: -r 0..6
+%contains: stdout
+Run statistics: total 7, successful 7
+%contains: stdout
+Downlink ACK history passed

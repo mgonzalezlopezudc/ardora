@@ -1,6 +1,8 @@
 %description:
 Exercise terrestrial Link IDs 17 and 19 through decoded assignments, packet radio timing, and functional reception.
 
+%extraargs: -r 0..5
+
 %includes:
 #include "VdeTerAutonomousTestSupport.h"
 
@@ -35,3 +37,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER autonomous observations passed
+
+%contains: stdout
+Run statistics: total 6, successful 6

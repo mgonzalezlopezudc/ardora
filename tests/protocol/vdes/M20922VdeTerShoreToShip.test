@@ -1,6 +1,8 @@
 %description:
 Check addressed downlink announcement, advance grant order, selective recovery, bounded ACK loss, and incomplete initial signaling.
 
+%extraargs: -r 0..4
+
 %includes:
 #include "VdeTerSessionTestSupport.h"
 
@@ -30,3 +32,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER session observations passed
+
+%contains: stdout
+Run statistics: total 5, successful 5

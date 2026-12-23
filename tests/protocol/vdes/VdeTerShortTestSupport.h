@@ -383,11 +383,22 @@ class VdeTerShortProbe : public cSimpleModule, public cListener
                 ship->outcomes.at(1).second >= replies[1].end, "The last matching ASC ACK did not complete the request");
         }
         else if (scenario == "selection") {
-            if (variant == 0)
-                require(shortData.size() == 1 && shortData[0].slot >= 222 && shortData[0].slot < 330,
-                    "Eight eligible RAC opportunities did not allow transmission");
-            else
-                require(shortData.empty() || shortData[0].slot >= 331, "Seven RAC candidates incorrectly allowed transmission");
+            require(shortData.size() == 1 && replies.empty() && shore->received.size() == 1 &&
+                ship->outcomes.size() == 1 && ship->outcomes.at(1).first == VDE_SUCCESS &&
+                ship->outcomes.at(1).second == shortData.front().end, "RAC request did not complete exactly once");
+            const auto slot = shortData.front().slot;
+            // Controlled simplex reserves hexslots 3 through 8 on lane zero for RAC.
+            // From 223 the four 108-slot searches have 7, 6, 6 and 8 starts.
+            const auto offset = slot % 90;
+            require(offset % 6 == 0 && offset >= 18 && offset <= 48 &&
+                (variant == 0 ? slot >= 222 && slot < 330 : slot >= 547 && slot < 655),
+                "RAC start was outside the first eligible search interval");
+            const auto& data = shore->received.front();
+            require(data->getSourceId() == shipMmsi && data->getDestinationId() == controller &&
+                data->getPayloadArraySize() == 6 && shortData.front().frame->getMessageType() == 93,
+                "Wrong RAC short-data identity or length");
+            for (size_t i = 0; i < 6; ++i)
+                require(data->getPayload(i) == 0x7d, "Wrong RAC short-data payload");
         }
         else if (scenario == "tiers") {
             require(shortData.size() == 1 && ship->outcomes.size() == 1 && ship->outcomes.at(1).first == VDE_SUCCESS &&

@@ -3,6 +3,7 @@
 #ifndef __INET_ASMACCESSTESTSUPPORT_H
 #define __INET_ASMACCESSTESTSUPPORT_H
 
+#include "AsmCheck.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "ardora/linklayer/ais/AisMessage_m.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
@@ -207,45 +208,57 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             return;
         const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
         const auto frame = decodeAsmFrame(*packet);
-        ASSERT(frame);
+        if (!frame)
+            throw cRuntimeError("Could not decode ASM broadcast at %s", simTime().str().c_str());
         sent.push_back({tx->getStartTime(), tx->getEndTime(), analog->getCenterFrequency(), frame});
     }
 
     virtual void finish() override
     {
-        ASSERT(!sent.empty() && sent.front().start >= SimTime(60));
+        if (sent.empty() || sent.front().start < SimTime(60))
+            throw cRuntimeError("Missing ASM broadcast or transmission before network entry");
         const auto& from = endpoints[0];
         const auto& to = endpoints[1];
         if (scenario == "delivery") {
-            ASSERT(sent.size() == 2 && sent[0].frame->getMessageId() == 0 && sent[1].frame->getApplicationId() == 0x1234);
-            ASSERT(sent[0].frame->getPayloadBitsArraySize() == 72);
-            ASSERT(to.deliveries.size() == 2 && from.outcomes.size() == 4);
+            if (sent.size() != 2 || sent[0].frame->getMessageId() != 0 ||
+                sent[0].frame->getPayloadBitsArraySize() != 72 || sent[1].frame->getApplicationId() != 0x1234)
+                throw cRuntimeError("Expected a 72-bit encapsulation followed by ASM application 0x1234");
+            if (to.deliveries.size() != 2 || from.outcomes.size() != 4 ||
+                std::count_if(from.outcomes.begin(), from.outcomes.end(), [](const auto& pair) { return pair.second == ASM_SUCCESS; }) != 2)
+                throw cRuntimeError("Expected two deliveries and two successful submissions out of four");
             const auto inner = dynamicPtrCast<const ais::AisBinaryBroadcast>(to.deliveries.front());
-            ASSERT(inner && inner->getDac() == (0x45ab >> 6) && inner->getFi() == (0x45ab & 63));
-            ASSERT(inner->getApplicationData(0) == 0xaa && inner->getApplicationData(1) == 0x55);
-            ASSERT(std::count_if(from.outcomes.begin(), from.outcomes.end(), [](const auto& pair) { return pair.second == ASM_SUCCESS; }) == 2);
+            if (!inner || inner->getDac() != (0x45ab >> 6) || inner->getFi() != (0x45ab & 63) ||
+                inner->getApplicationDataArraySize() != 2 || inner->getApplicationData(0) != 0xaa || inner->getApplicationData(1) != 0x55)
+                throw cRuntimeError("Encapsulated AIS Message 8 identity or data changed");
         }
         else if (scenario == "ratdma") {
             const std::array<int, 4> expected{2487, 2721, 2488, 2721};
-            ASSERT(sent.size() == 1 && sent.front().start == VdesSlotClock().atSlot(expected.at(par("accessPattern").intValue())));
+            ASM_CHECK(sent.size() == 1 && sent.front().start == VdesSlotClock().atSlot(expected.at(par("accessPattern").intValue())));
         }
         else if (scenario == "channel") {
-            ASSERT(sent.size() == 3 && sent[0].frequency == Hz(161950000) && sent[1].frequency == Hz(162000000));
-            ASSERT(sent[2].frequency == Hz(162000000) && sent[2].start - sent[1].end >= SimTime(235 * 60) / 2250);
+            ASM_CHECK(sent.size() == 3 && sent[0].frequency == Hz(161950000) && sent[1].frequency == Hz(162000000));
+            ASM_CHECK(sent[2].frequency == Hz(162000000) && sent[2].start - sent[1].end >= SimTime(235 * 60) / 2250);
         }
         else if (scenario == "quiet") {
             if (loadSlots == 0) {
-                ASSERT(sent.size() == 51 && from.outcomes.size() == 51);
+                if (sent.size() != 51 || from.outcomes.size() != 51)
+                    throw cRuntimeError("Expected 51 ASM broadcasts and outcomes");
                 for (const auto& event : sent)
-                    ASSERT(event.frequency == Hz(161950000));
+                    if (event.frequency != Hz(161950000))
+                        throw cRuntimeError("Expected all broadcasts on ASM 1");
                 const auto deadline = sent[0].start + SimTime(60);
-                ASSERT(sent[49].start < deadline && sent[50].start >= deadline);
+                if (sent[49].start >= deadline || sent[50].start < deadline)
+                    throw cRuntimeError("The first minute must contain exactly 50 single-slot broadcasts");
             }
             else {
+                // In 2250 slots, loads of 225 and 675 are exactly 10% and 30%.
                 const std::map<int, int> expected{{224, 1}, {225, 2}, {675, 2}, {676, 3}};
-                ASSERT(sent.size() == 2 && loadSent == loadSlots);
+                if (sent.size() != 2 || loadSent != loadSlots)
+                    throw cRuntimeError("Expected two broadcasts and %d load slots, got %zu and %d", loadSlots, sent.size(), loadSent);
                 const auto deadline = sent[0].end + SimTime(expected.at(loadSlots));
-                ASSERT(sent[1].start >= deadline && sent[1].start < deadline + SimTime(60) / 2250);
+                if (sent[1].start < deadline || sent[1].start >= deadline + SimTime(60) / 2250)
+                    throw cRuntimeError("At load %d the second start %s missed the first slot after %s",
+                            loadSlots, sent[1].start.str().c_str(), deadline.str().c_str());
             }
         }
         else if (scenario == "entry") {

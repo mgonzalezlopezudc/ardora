@@ -1,5 +1,8 @@
 %description:
-Exercise interference on the pair A satellite VDES packet-level radio path.
+Compare identified bulletin starts on pair A at equal and unequal powers.
+Check overlap, separated reception and a later clear version in every run.
+
+%extraargs: -r 0..3
 
 %includes:
 #include "VdeSatPhyTestSupport.h"
@@ -16,7 +19,11 @@ sim-time-limit = 22s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "interference"
+*.probe.variant = ${case=0..3}
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
 VDE-SAT PHY observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

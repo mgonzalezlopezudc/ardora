@@ -1,0 +1,33 @@
+%description:
+Check M.2092-2 A5-3.12 and Table 82 for concurrent uplinks on logical
+channels 7 and 6. Vary losses of different fragments and the retry limit.
+
+%includes:
+#include "VdeSatBulletinTestSupport.h"
+
+%activity:
+EV << "Satellite segment fixture compiled\n";
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeSatBulletinFixture
+ned-path = ../../fixture
+sim-time-limit = 236s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "uplinkHistory"
+*.extraVessels = 1
+*.probe.variant = ${case=0..4}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='${limit=2,2,2,2,3 ! case}'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%extraargs: -r 0..4
+%contains: stdout
+Run statistics: total 5, successful 5
+%contains: stdout
+Uplink ACK history passed

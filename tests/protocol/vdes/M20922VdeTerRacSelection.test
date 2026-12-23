@@ -1,6 +1,8 @@
 %description:
 Check eight eligible RAC candidates against seven under a decoded non-default selection interval.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "VdeTerShortTestSupport.h"
 
@@ -12,7 +14,7 @@ EV << "VDE-TER short access fixture compiled\n";
 [General]
 network = VdeTerShortFixture
 ned-path = ../../fixture
-sim-time-limit = 12s
+sim-time-limit = 18s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "selection"
@@ -30,3 +32,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER short access observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

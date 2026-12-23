@@ -21,11 +21,11 @@ static std::vector<uint8_t> octets(const std::string& hex)
 const auto first = octets("01108891a2b3c01845ab960000000000000000000000000000000000000000000000000000000000501eccb4acffec502e");
 const Packet entry("Independent MITDMA entry", makeShared<BytesChunk>(first));
 const auto decoded = decodeAsmMitdmaFrame(entry);
-ASSERT(decoded && decoded->getBlockCounter() == 5 && decoded->getBlockId() == 0);
-ASSERT(decoded->getApplicationBitsArraySize() == 24);
-ASSERT(decoded->getReservations(0).increment == 30 && decoded->getReservations(1).increment == 50);
-ASSERT(decoded->getReservations(2).increment == 74 && decoded->getReservations(2).slots == 3);
-ASSERT(encodeAsmMitdmaFrame(1, decoded)->getBytes() == first);
+if (!decoded || decoded->getBlockCounter() != 5 || decoded->getBlockId() != 0 || decoded->getApplicationBitsArraySize() != 24 ||
+    decoded->getReservations(0).increment != 30 || decoded->getReservations(1).increment != 50 ||
+    decoded->getReservations(2).increment != 74 || decoded->getReservations(2).slots != 3 ||
+    encodeAsmMitdmaFrame(1, decoded)->getBytes() != first)
+    throw cRuntimeError("Incorrect MITDMA fields or encoding for Link ID 1");
 
 // At 130, starts 180, 254 and 280 move into the three fields.
 auto continued = octets("07108891a2b3c00857");
@@ -34,11 +34,11 @@ const auto tail = octets("4132d2b1a4ae50bdd4");
 continued.insert(continued.end(), tail.begin(), tail.end());
 const Packet next("Independent MITDMA continuation", makeShared<BytesChunk>(continued));
 const auto second = decodeAsmMitdmaFrame(next);
-ASSERT(second && second->getBlockCounter() == 4 && second->getBlockId() == 1);
-ASSERT(second->getApplicationBitsArraySize() == 8);
-ASSERT(second->getReservations(0).increment == 50 && second->getReservations(1).increment == 74);
-ASSERT(second->getReservations(2).increment == 26 && second->getReservations(2).slots == 1);
-ASSERT(encodeAsmMitdmaFrame(7, second)->getBytes() == continued);
+if (!second || second->getBlockCounter() != 4 || second->getBlockId() != 1 || second->getApplicationBitsArraySize() != 8 ||
+    second->getReservations(0).increment != 50 || second->getReservations(1).increment != 74 ||
+    second->getReservations(2).increment != 26 || second->getReservations(2).slots != 1 ||
+    encodeAsmMitdmaFrame(7, second)->getBytes() != continued)
+    throw cRuntimeError("Incorrect MITDMA fields or encoding for Link ID 7");
 
 auto fields = staticPtrCast<AsmMitdmaMessage>(decoded->dupShared());
 AsmMitdmaReservation minimum;
@@ -51,16 +51,21 @@ maximum.slots = 3;
 fields->setReservations(2, maximum);
 const Packet bounds("MITDMA bounds", encodeAsmMitdmaFrame(5, fields));
 const auto bounded = decodeAsmMitdmaFrame(bounds);
-ASSERT(bounded && bounded->getReservations(0).increment == 20 && bounded->getReservations(2).increment == 255);
+if (!bounded || bounded->getReservations(0).increment != 20 || bounded->getReservations(2).increment != 255)
+    throw cRuntimeError("Expected valid MITDMA increments 20 and 255");
 minimum.increment--;
 fields->setReservations(0, minimum);
+bool rejected = false;
 try {
     encodeAsmMitdmaFrame(1, fields);
-    throw cRuntimeError("Accepted invalid 19-slot MITDMA increment");
 }
 catch (const cRuntimeError& error) {
-    ASSERT(std::string(error.what()).find("Invalid ASM scheduled broadcast") != std::string::npos);
+    if (std::string(error.what()).find("Invalid ASM scheduled broadcast") == std::string::npos)
+        throw;
+    rejected = true;
 }
+if (!rejected)
+    throw cRuntimeError("Accepted invalid 19-slot MITDMA increment");
 EV << "ASM MITDMA framing vectors passed\n";
 
 %contains: stdout

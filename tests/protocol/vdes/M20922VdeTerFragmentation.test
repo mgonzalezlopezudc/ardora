@@ -1,6 +1,8 @@
 %description:
 Check complete unsigned segments, fragment envelope, padding, the 255-to-zero wrap with loss, and rejected oversize input.
 
+%extraargs: -r 0..3
+
 %includes:
 #include "VdeTerSessionTestSupport.h"
 
@@ -30,3 +32,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER session observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

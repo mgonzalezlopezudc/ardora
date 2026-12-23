@@ -20,7 +20,7 @@ An accepted #0 comes from the current bulletin's controller on its ASC. A nonzer
 
 | Fixture | Observed behavior |
 |---|---|
-| `M20922VdeTerRacSelection.test` | With the same decoded nondefault interval, eight opportunities permit RF and seven prevent RF in that interval. |
+| `M20922VdeTerRacSelection.test` | Both submissions must transmit once in their first eligible interval, complete successfully at RF end and deliver the six expected bytes to shore. |
 | `M20922VdeTerRacTiers.test` | Five runs at seed set 0 use actual ASM bursts and decoded AIS reservations to check the rank of the same legal RAC slot. The cases cover all channels free, one or two observed ASM channels, and one or two reusable AIS channels. Each variant subsequently completes a short-data transmission. |
 | `M20922VdeTerShortData.test` | Two acknowledged sends to one peer and an unacknowledged send use actual RAC and ASC. Both maximum payloads reach the shore application and both oversized submissions fail. |
 | `M20922VdeTerRacRetry.test` | Four insufficient searches end in a single no-access result. An authorized update enables a later legal opportunity in a separate run. |
@@ -28,6 +28,20 @@ An accepted #0 comes from the current bulletin's controller on its ASC. A nonzer
 | `M20922VdeTerShortAckWindow.test` | ASM access ends at the bulletin slot boundary. AIS retains access during the bulletin and at both reply opportunities, while ASM is blocked. A wrong-peer #13 arrives at the first ASC opportunity and leaves the request pending. The matching peer's #13 at the final ASC opportunity completes it. |
 | `M20922VdeTerPriority.test` | Actual AIS prevents an overlapping fixed ASM transmission. ASM later uses its disjoint slot, and the same equipment completes a RAC transmission without overlap. |
 
-The controlled tests cover the selected simplex request direction. The tier fixture checks classification at a known slot. The separate selection fixture exercises the eight-opportunity cutoff.
+The controlled tests cover the selected simplex request direction. The tier fixture checks classification at a known slot. The [selection fixture](M20922VdeTerRacSelection.test) uses an 18-hexslot
+interval (108 physical slots) and disables data-channel reuse. In each
+90-slot frame, lane zero offers random access at offsets 18, 24, 30, 36,
+42 and 48. A request at slot 222 has eight starts before 330. Moving the
+request to 223 removes one possible start.
+
+| Request slot | Candidate counts in successive intervals | Required transmission interval | Observed slot at seed 0 |
+|---|---|---|---|
+| 222 | 8 | 222–329 | 300 |
+| 223 | 7, 6, 6, 8 | 547–654 | 582 |
+
+The second request needs all three retries allowed by M.2092-2 A4-4.21.
+The fixture runs for 18 seconds to include the last possible start and
+completion. The comparison accepts any eligible start in the indicated
+interval. The exact random draw is incidental.
 
 The extended `M20922VdesOwnEquipmentReception.test` passed all nine combinations of local and remote AIS, ASM and TER under both configured isolation policies in the allocation build. Actual shore TER bulletin RF provides the local TER stimulus.

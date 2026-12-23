@@ -3,6 +3,8 @@
 #ifndef __INET_VDETERAUTONOMOUSTESTSUPPORT_H
 #define __INET_VDETERAUTONOMOUSTESTSUPPORT_H
 
+#include <set>
+
 #include "VdeTerShortTestSupport.h"
 #include "ardora/linklayer/vdes/ter/VdeTerMessageSerializer.h"
 #include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
@@ -80,6 +82,9 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     bool oldBandAttempted = false;
     std::set<std::string> switchDecoded;
     bool sawReusedDc = false;
+    // Distinct payload lengths identify the six broadcasts on air and at each receiver.
+    std::map<size_t, uint64_t> reuseRequests;
+    std::map<size_t, simtime_t> reuseEnds;
     bool sawAisRf = false;
     bool sawAsmRf = false;
     bool sawDuplexBoard = false;
@@ -132,6 +137,42 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
             segment->getPayloadArraySize() == length, "Autonomous segment identities or length changed");
         for (size_t i = 0; i < expected.size(); i++)
             require(segment->getPayload(i) == expected[i], "Autonomous segment changed bytes");
+    }
+
+    void verifyReuseData(const VdeTerShortData& data) const
+    {
+        require(data.getMessageType() == 93 && data.getSourceId() == third && data.getDestinationId() == 0 &&
+            reuseRequests.count(data.getPayloadArraySize()), "Unexpected short-data broadcast during reuse");
+        for (size_t i = 0; i < data.getPayloadArraySize(); ++i)
+            require(data.getPayload(i) == 0x7d, "Reuse broadcast changed payload bytes");
+    }
+
+    void verifyReuseRecipient(const VdeTerSocketProbe *recipient, bool expected) const
+    {
+        require(recipient->received.size() == (expected ? 6 : 0), "Wrong number of reuse broadcasts at receiver");
+        std::set<size_t> seen;
+        for (const auto& data : recipient->received) {
+            verifyReuseData(*data);
+            require(seen.insert(data->getPayloadArraySize()).second, "Duplicate reuse broadcast at receiver");
+        }
+    }
+
+    void verifyReuse() const
+    {
+        const auto& results = apps[2]->outcomes;
+        require(sawReusedDc && reuseRequests.size() == 6 && reuseEnds.size() == 6 && results.size() == 6,
+            "Expected six short-data transmissions including free DC reuse");
+        for (const auto& [length, id] : reuseRequests) {
+            const auto& result = results.at(id);
+            if (result.first != VDE_SUCCESS || result.second != reuseEnds.at(length))
+                throw cRuntimeError("Reuse request %llu did not succeed at its RF end", (unsigned long long)id);
+        }
+        verifyReuseRecipient(apps[0], variant == 0);
+        verifyReuseRecipient(apps[1], variant == 0);
+        verifyReuseRecipient(apps[2], false);
+        if (variant == 1)
+            verifyReuseRecipient(check_and_cast<const VdeTerSocketProbe *>(
+                getParentModule()->getSubmodule("shore")->getSubmodule("terApp")), true);
     }
 
   protected:
@@ -280,8 +321,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 macs[2]->observesUplinkAssignment(grant.channel, grant.frame + 2) &&
                 !macs[2]->observesUplinkAssignment(grant.channel, grant.frame + 3),
                 "A third vessel did not observe the grant's pending and held intervals");
-            for (int i = 0; i < 6; i++)
-                apps[2]->submit(0, 7, false);
+            for (size_t length = 7; length <= 12; ++length)
+                reuseRequests.emplace(length, apps[2]->submit(0, length, false));
             return;
         }
         if (scenario == "adaptive") {
@@ -490,6 +531,21 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 }
             }
             if (const auto data = dynamicPtrCast<const VdeTerShortData>(message)) {
+                if (scenario == "reuse") {
+                    verifyReuseData(*data);
+                    const auto leg = variant == 0 ? VdeTerLeg::UPPER : VdeTerLeg::LOWER;
+                    require(analog->getCenterFrequency() == getVdeTerDataFrequency(leg), "Wrong reuse band");
+                    const auto lane = slot % 6;
+                    const auto hexslot = slot % 90 / 6;
+                    if (lane == 0)
+                        require(hexslot >= 3 && (variant == 0 ? hexslot % 2 == 1 : hexslot <= 8),
+                            "Reuse broadcast used a bulletin or ASC slot");
+                    else
+                        require(hexslot < 14 && opportunity.logicalChannel == (variant == 0 ? 13 : 1) + 2 * lane,
+                            "Reuse broadcast outside the expected DC lane");
+                    const auto inserted = reuseEnds.emplace(data->getPayloadArraySize(), tx->getEndTime()).second;
+                    require(inserted, "Duplicate transmission during reuse");
+                }
                 if (data->getSourceId() == absent)
                     continue;
                 if (duplex) {
@@ -507,6 +563,11 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 shortFrames[data->getSourceId()].push_back(frame);
                 if (scenario == "reuse" && opportunity.function == VdeTerSlotFunction::DC) {
                     sawReusedDc = true;
+                    for (const auto& entry : grants) {
+                        const auto& grant = entry.second;
+                        require(grant.upper != upper || grant.channel != opportunity.logicalChannel ||
+                            frame < grant.frame || frame >= grant.frame + 3, "Reused DC overlapped an observed grant");
+                    }
                     require(!macs[2]->observesUplinkAssignment(opportunity.logicalChannel, frame),
                         "A decoded assignment did not block RAC reuse");
                 }
@@ -536,6 +597,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         }
         else if (scenario == "adaptive") {
             const auto shoreApp = check_and_cast<const VdeTerSocketProbe *>(getParentModule()->getSubmodule("shore")->getSubmodule("terApp"));
+            require(!adaptiveData.empty(), "No adaptive data transmission observed");
             const auto firstFrame = adaptiveData.begin()->first;
             if (variant == 1 || variant == 2) {
                 require(outcomes.at(1).first == VDE_NO_ACK && outcomes.at(2).first == VDE_SUCCESS &&
@@ -614,7 +676,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 else
                     verify(apps[1]->segments, first, second, 5000);
                 if (scenario == "reuse")
-                    require(sawReusedDc && apps[2]->outcomes.size() == 6, "No actual eligible free-DC reuse was observed");
+                    verifyReuse();
             }
         }
         else if (scenario == "short") {

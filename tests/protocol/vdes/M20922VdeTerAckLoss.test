@@ -16,7 +16,7 @@ sim-time-limit = 140s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "ack"
-*.probe.variant = ${case=0,1,2,3,4}
+*.probe.variant = ${case=0,1,2,3,4,5}
 
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
@@ -29,5 +29,8 @@ seed-set = 0
 *.scriptedMobility.initialY = 0m
 *.scriptedMobility.initialZ = 0m
 
+%extraargs: -r 0..5
+%contains: stdout
+Run statistics: total 6, successful 6
 %contains: stdout
 VDE-TER session observations passed

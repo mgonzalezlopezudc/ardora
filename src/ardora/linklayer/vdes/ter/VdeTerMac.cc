@@ -4,6 +4,11 @@
 
 #include <algorithm>
 
+#include <openssl/ecdsa.h>
+#include <openssl/pem.h>
+
+#include "inet/common/MemoryOutputStream.h"
+
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/common/socket/SocketTag_m.h"
@@ -66,6 +71,68 @@ void appendFragment(std::vector<uint8_t>& bytes, const Fragment& fragment)
 
 } // namespace
 
+// M.2092-2 A4-4.15. The scenario pins one certificate directly instead of modeling
+// certificate distribution and revocation. A fingerprint alone never establishes trust.
+class VdeTerMac::BulletinVerifier
+{
+    std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> key{nullptr, EVP_PKEY_free};
+    std::array<uint8_t, 6> fingerprint;
+
+  public:
+    explicit BulletinVerifier(const char *file)
+    {
+        std::unique_ptr<BIO, decltype(&BIO_free)> input(BIO_new_file(file, "r"), BIO_free);
+        std::unique_ptr<X509, decltype(&X509_free)> certificate(
+            input ? PEM_read_bio_X509(input.get(), nullptr, nullptr, nullptr) : nullptr, X509_free);
+        if (!certificate)
+            throw cRuntimeError("Cannot load trusted bulletin certificate '%s'", file);
+        key.reset(X509_get_pubkey(certificate.get()));
+        char group[80];
+        if (!key || !EVP_PKEY_is_a(key.get(), "EC") ||
+            !EVP_PKEY_get_group_name(key.get(), group, sizeof(group), nullptr) ||
+            OBJ_txt2nid(group) != NID_X9_62_prime256v1)
+            throw cRuntimeError("Trusted bulletin certificate must have a P-256 public key");
+        const ASN1_BIT_STRING *signature = nullptr;
+        X509_get0_signature(&signature, nullptr, certificate.get());
+        if (!signature || ASN1_STRING_length(signature) < static_cast<int>(fingerprint.size()))
+            throw cRuntimeError("Missing bulletin certificate signature");
+        const auto end = ASN1_STRING_get0_data(signature) + ASN1_STRING_length(signature);
+        std::copy(end - fingerprint.size(), end, fingerprint.begin());
+    }
+
+    bool verify(const BoardKey& identity, const VdeTerBulletin& board, const std::vector<uint8_t>& bytes) const
+    {
+        if (board.certificate != fingerprint)
+            return false;
+        // Convert the two fixed-width P1363 integers to the DER signature expected by EVP.
+        std::unique_ptr<ECDSA_SIG, decltype(&ECDSA_SIG_free)> signature(ECDSA_SIG_new(), ECDSA_SIG_free);
+        std::unique_ptr<BIGNUM, decltype(&BN_free)> r(BN_bin2bn(board.authentication.data(), 32, nullptr), BN_free);
+        std::unique_ptr<BIGNUM, decltype(&BN_free)> s(BN_bin2bn(board.authentication.data() + 32, 32, nullptr), BN_free);
+        if (!signature || !r || !s || !ECDSA_SIG_set0(signature.get(), r.get(), s.get()))
+            throw cRuntimeError("Cannot construct bulletin signature");
+        r.release();
+        s.release();
+        unsigned char der[72]; // Two 32-byte integers, sign padding and DER headers.
+        auto out = der;
+        const int length = i2d_ECDSA_SIG(signature.get(), &out);
+        // ARDORA signing profile: network-order source, controller and version,
+        // followed by the exact received Table 43 fields 1–7, before the authenticator.
+        MemoryOutputStream header;
+        header.writeUint32Be(std::get<0>(identity));
+        header.writeByte(std::get<1>(identity));
+        header.writeUint16Be(std::get<2>(identity));
+        std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> context(EVP_MD_CTX_new(), EVP_MD_CTX_free);
+        if (length <= 0 || !context ||
+            EVP_DigestVerifyInit(context.get(), nullptr, EVP_sha256(), nullptr, key.get()) != 1 ||
+            EVP_DigestVerifyUpdate(context.get(), header.getData().data(), header.getData().size()) != 1 ||
+            EVP_DigestVerifyUpdate(context.get(), bytes.data(), bytes.size() - board.authentication.size()) != 1)
+            throw cRuntimeError("Cannot initialize bulletin verification");
+        return EVP_DigestVerifyFinal(context.get(), der, length) == 1;
+    }
+};
+
+VdeTerMac::VdeTerMac() = default;
+
 VdeTerMac::~VdeTerMac()
 {
     cancelAndDelete(transmission);
@@ -83,6 +150,12 @@ void VdeTerMac::initialize(int stage)
         clock = VdesSlotClock(epochSeconds);
         arrivalMargin = par("maximumArrivalMargin");
         protectBbsc = par("protectBbsc");
+        const auto pin = par("trustedBulletinCertificateFile").stdstringValue();
+        if (!pin.empty()) {
+            if (role != Role::SHIP)
+                throw cRuntimeError("Only a ship can configure trustedBulletinCertificateFile");
+            bulletinVerifier = std::make_unique<BulletinVerifier>(pin.c_str());
+        }
         reuseFreeDataForRac = par("reuseFreeDataForRac");
         shoreDuplex = par("duplex");
         shoreSharingSimplex = par("sharingSimplex");
@@ -515,6 +588,16 @@ void VdeTerMac::processBulletin(const VdeTerMessage& message, VdeTerLeg leg, int
         appendFragment(current.bytes, *follow);
         if (final) {
             if (const auto value = VdeTerBulletin::decode(current.bytes)) {
+                const bool unsignedBoard = value->certificate == std::array<uint8_t, 6>{} &&
+                    value->authentication == std::array<uint8_t, 64>{};
+                if (bulletinVerifier || !unsignedBoard) {
+                    const bool verified = bulletinVerifier && bulletinVerifier->verify(key, *value, current.bytes);
+                    emit(registerSignal("bulletinVerification"), verified);
+                    if (!verified) {
+                        partialBoards.erase(entry);
+                        return;
+                    }
+                }
                 const auto startFrame = (VdeTerBulletin::EPOCH + value->startSeconds) * 75 / (2 * VdeTerSlot::FRAME_SLOTS);
                 const auto eligible = 1 + std::max(position.frame, startFrame);
                 const auto existing = boards.find(key);

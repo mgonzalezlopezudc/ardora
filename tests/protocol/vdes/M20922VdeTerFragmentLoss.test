@@ -1,6 +1,8 @@
 %description:
 Interfere with individual fragment positions, all retry attempts, or a full assigned frame.
 
+%extraargs: -r 0..5
+
 %includes:
 #include "VdeTerSessionTestSupport.h"
 
@@ -30,3 +32,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER session observations passed
+
+%contains: stdout
+Run statistics: total 6, successful 6

@@ -1,6 +1,8 @@
 %description:
 Check late AIS and ASM conflicts and the recheck of an already advertised MITDMA continuation.
 
+%extraargs: -r 0..3
+
 %includes:
 #include "EquipmentTestSupport.h"
 
@@ -35,3 +37,6 @@ seed-set = 0
 
 %contains: stdout
 VDES equipment observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

@@ -1,6 +1,8 @@
 %description:
 Exercise shore RATDMA without a fixed schedule, including avoidance of decoded AIS Message 20 blocks.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "FixedAccessTestSupport.h"
 
@@ -33,3 +35,6 @@ seed-set = 0
 
 %contains: stdout
 ASM fixed access observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

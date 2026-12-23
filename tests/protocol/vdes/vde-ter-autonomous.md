@@ -43,3 +43,23 @@ runtime rewiring.
 | `M20922VdeTerAutonomousShortData.test` | Peer RAC short data and replies, per-frame RF limit, and rejection of an otherwise matching reply on the lower leg. |
 | `M20922VdeTerAutonomousResourceReuse.test` | Third-party grant observations before and after activation. Actual traffic reuses free DC opportunities while observing a separate granted data lane in both maps. |
 | `M20922VdeTerCoverageTransition.test` | A board expires during an assigned transfer and a fresh upper-leg transfer succeeds. The radio variant starts an old-band reception before the switch, starts a new-band transmission before its arrival, and checks old reception abort, new reception acquisition, and post-switch BBSC reception. |
+
+## Following each reuse request
+
+In [the reuse test](M20922VdeTerAutonomousResourceReuse.test), ship 2
+broadcasts six unacknowledged short messages while ship 0 transfers a
+5,000-byte segment. Payload lengths 7 through 12 identify the requests.
+Each returned request ID must report success at the end of its own radio
+burst. Each recipient must get every length once, with the original sender,
+broadcast destination and all payload bytes intact.
+
+| Map | Short-data recipients | Assigned segment recipient |
+|---|---|---|
+| Autonomous upper band | Ships 0 and 1 | Ship 1 |
+| Controlled simplex lower band | Shore | Shore |
+
+Each run must use at least one free data channel (DC) slot. The probe checks
+the band and slot positions against the selected map and compares DC use
+with observed grants from activation through the next two frames. This
+checks the actual resource used. It cannot establish when a future slot
+first entered the sender's candidate list (M.2092-2 A4-4.25).

@@ -3,6 +3,7 @@
 #ifndef __INET_ASMMITDMATESTSUPPORT_H
 #define __INET_ASMMITDMATESTSUPPORT_H
 
+#include "AsmCheck.h"
 #include "AsmAccessTestSupport.h"
 #include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
 
@@ -17,7 +18,7 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         std::vector<std::pair<uint64_t, AsmServiceResult>> outcomes;
         std::vector<Ptr<const AsmScheduledBroadcastData>> deliveries;
 
-        virtual void socketBound(AsmServiceResult result) override { ASSERT(result == ASM_SUCCESS); }
+        virtual void socketBound(AsmServiceResult result) override { ASM_CHECK(result == ASM_SUCCESS); }
         virtual void socketClosed() override {}
         virtual void broadcastCompleted(uint64_t id, AsmServiceResult result) override { outcomes.emplace_back(id, result); }
         virtual void broadcastReceived(const Packet& packet) override
@@ -90,10 +91,10 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
 
     static void verifyPayload(const AsmScheduledBroadcastData& received, uint16_t identifier, const std::vector<uint8_t>& data)
     {
-        ASSERT(received.getApplicationId() == identifier);
-        ASSERT(received.getPayloadBitsArraySize() == data.size() * 8);
+        ASM_CHECK(received.getApplicationId() == identifier);
+        ASM_CHECK(received.getPayloadBitsArraySize() == data.size() * 8);
         for (size_t i = 0; i < received.getPayloadBitsArraySize(); i++)
-            ASSERT(received.getPayloadBits(i) == bool(data[i / 8] & (0x80 >> (i % 8))));
+            ASM_CHECK(received.getPayloadBits(i) == bool(data[i / 8] & (0x80 >> (i % 8))));
     }
 
   protected:
@@ -132,8 +133,8 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
             }
             else {
                 const auto next = bursts.front().slot + 300;
-                ASSERT(mac(1)->isMitdmaExcluded(next));
-                ASSERT(!mac(1)->isMitdmaExcluded(next - 1) && !mac(1)->isMitdmaExcluded(next + 1));
+                ASM_CHECK(mac(1)->isMitdmaExcluded(next));
+                ASM_CHECK(!mac(1)->isMitdmaExcluded(next - 1) && !mac(1)->isMitdmaExcluded(next + 1));
             }
             return;
         }
@@ -153,10 +154,10 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
                 scheduleAt(SimTime(60.2), action);
             }
             else if (index == 1) {
-                ASSERT(!mac(1)->isMitdmaExcluded(2279));
+                ASM_CHECK(!mac(1)->isMitdmaExcluded(2279));
                 for (int i = 2280; i < 2283; i++)
-                    ASSERT(mac(1)->isMitdmaExcluded(i));
-                ASSERT(!mac(1)->isMitdmaExcluded(2283));
+                    ASM_CHECK(mac(1)->isMitdmaExcluded(i));
+                ASM_CHECK(!mac(1)->isMitdmaExcluded(2283));
                 scheduleAt(clock.atSlot(2280), action);
             }
             else if (index == 2) {
@@ -164,7 +165,7 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
                 scheduleAt(SimTime(121), action);
             }
             else {
-                ASSERT(endpoints[1].deliveries.empty());
+                ASM_CHECK(endpoints[1].deliveries.empty());
                 injectChainBlock(1, 0);
             }
         }
@@ -195,18 +196,18 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
         const auto linkId = packet->peekAtFront<BytesChunk>(B(1))->getByte(0);
         const auto frame = decodeAsmMitdmaFrame(*packet);
-        ASSERT(frame);
+        ASM_CHECK(frame);
         const auto slot = clock.slotAt(tx->getStartTime());
-        ASSERT(clock.atSlot(slot) == tx->getStartTime());
-        ASSERT(tx->getEndTime() - tx->getStartTime() == getVdesPhyMode(linkId).getDuration());
+        ASM_CHECK(clock.atSlot(slot) == tx->getStartTime());
+        ASM_CHECK(tx->getEndTime() - tx->getStartTime() == getVdesPhyMode(linkId).getDuration());
         if (!bursts.empty()) {
             const auto& prior = bursts.back();
             const auto& next = prior.message->getReservations(0);
             const auto increment = scenario == "periodic" ?
                 ((next.increment << 8) | prior.message->getReservations(1).increment) : next.increment;
-            ASSERT(prior.slot + increment == slot && prior.frequency == analog->getCenterFrequency());
+            ASM_CHECK(prior.slot + increment == slot && prior.frequency == analog->getCenterFrequency());
             if (scenario == "chain")
-                ASSERT(next.slots == getVdesPhyMode(linkId).slots && prior.message->getSessionId() == frame->getSessionId());
+                ASM_CHECK(next.slots == getVdesPhyMode(linkId).slots && prior.message->getSessionId() == frame->getSessionId());
         }
         else if (scenario == "interrupt")
             scheduleAt(clock.atSlot(slot + frame->getReservations(0).increment) - SimTime(0.001), followup);
@@ -220,32 +221,32 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         const auto& deliveries = endpoints[1].deliveries;
         const auto& outcomes = endpoints[0].outcomes;
         if (scenario == "chain") {
-            ASSERT(deliveries.size() == 1 && bursts.size() >= 5 && outcomes.size() == 2);
-            ASSERT(outcomes[0].first == 2 && outcomes[0].second == ASM_FRAME_TOO_LONG);
-            ASSERT(outcomes[1].first == 1 && outcomes[1].second == ASM_SUCCESS);
-            ASSERT(bursts.front().slot / 2250 == bursts.back().slot / 2250);
-            ASSERT(bursts.front().message->getBlockCounter() == bursts.size());
-            ASSERT(bursts.back().message->getBlockCounter() == 1 && bursts.back().message->getBlockId() + 1 == bursts.size());
-            ASSERT(bursts.front().linkId == (par("coded").boolValue() ? 5 : 1));
-            ASSERT(bursts[1].linkId == (par("coded").boolValue() ? 7 : 3));
+            ASM_CHECK(deliveries.size() == 1 && bursts.size() >= 5 && outcomes.size() == 2);
+            ASM_CHECK(outcomes[0].first == 2 && outcomes[0].second == ASM_FRAME_TOO_LONG);
+            ASM_CHECK(outcomes[1].first == 1 && outcomes[1].second == ASM_SUCCESS);
+            ASM_CHECK(bursts.front().slot / 2250 == bursts.back().slot / 2250);
+            ASM_CHECK(bursts.front().message->getBlockCounter() == bursts.size());
+            ASM_CHECK(bursts.back().message->getBlockCounter() == 1 && bursts.back().message->getBlockId() + 1 == bursts.size());
+            ASM_CHECK(bursts.front().linkId == (par("coded").boolValue() ? 5 : 1));
+            ASM_CHECK(bursts[1].linkId == (par("coded").boolValue() ? 7 : 3));
             verifyPayload(*deliveries[0], 0x3c7d, payload);
         }
         else if (scenario == "periodic") {
-            ASSERT(deliveries.size() == 2 && bursts.size() == 2 && outcomes.size() == 2);
-            ASSERT(bursts.front().slot / 2250 + 1 == bursts.back().slot / 2250);
-            ASSERT(bursts[0].message->getBlockCounter() == 0 && bursts[1].message->getBlockCounter() == 0);
+            ASM_CHECK(deliveries.size() == 2 && bursts.size() == 2 && outcomes.size() == 2);
+            ASM_CHECK(bursts.front().slot / 2250 + 1 == bursts.back().slot / 2250);
+            ASM_CHECK(bursts[0].message->getBlockCounter() == 0 && bursts[1].message->getBlockCounter() == 0);
             verifyPayload(*deliveries[0], 0x7476, {0});
             verifyPayload(*deliveries[1], 0x7476, {1});
         }
         else if (scenario == "expiry") {
-            ASSERT(deliveries.size() == 1 && deliveries.front()->getSessionId() == 7);
+            ASM_CHECK(deliveries.size() == 1 && deliveries.front()->getSessionId() == 7);
             verifyPayload(*deliveries[0], 0xffff, {0xff});
         }
         else {
-            ASSERT(bursts.size() == 1 && deliveries.empty() && outcomes.size() == 2);
-            ASSERT(outcomes[0].first == 1 && outcomes[0].second == ASM_INTERRUPTED);
-            ASSERT(outcomes[1].first == 2 && outcomes[1].second == ASM_SUCCESS);
-            ASSERT(ordinaryStart >= bursts.front().end + SimTime(1));
+            ASM_CHECK(bursts.size() == 1 && deliveries.empty() && outcomes.size() == 2);
+            ASM_CHECK(outcomes[0].first == 1 && outcomes[0].second == ASM_INTERRUPTED);
+            ASM_CHECK(outcomes[1].first == 2 && outcomes[1].second == ASM_SUCCESS);
+            ASM_CHECK(ordinaryStart >= bursts.front().end + SimTime(1));
         }
         EV << "ASM MITDMA observations passed\n";
     }

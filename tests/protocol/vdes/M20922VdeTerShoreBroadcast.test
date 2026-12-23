@@ -1,6 +1,8 @@
 %description:
 Exercise a one-frame broadcast with real allocation, data RF, and more than one receiving vessel.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "VdeTerSessionTestSupport.h"
 
@@ -30,3 +32,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER session observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

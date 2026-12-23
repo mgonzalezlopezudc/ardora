@@ -1,6 +1,8 @@
 %description:
 Verify same-channel individual acknowledgments, a lost reply and distinct scheduled and individual sessions.
 
+%extraargs: -r 0..1
+
 %includes:
 #include "AsmDeliveryTestSupport.h"
 
@@ -19,7 +21,9 @@ seed-set = 0
 *.station[0].mac.drop = "individual"
 **.mac.drop = ""
 **.mac.variant = 0
-**.mac.asm2Enabled = false
+*.probe.variant = ${variant=0..1}
+**.mac.asm1Enabled = ${variant} == 0
+**.mac.asm2Enabled = ${variant} == 1
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -30,3 +34,6 @@ seed-set = 0
 
 %contains: stdout
 ASM delivery observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

@@ -15,7 +15,51 @@ sequenceDiagram
 
 The ship keys partial boards by source, controller and version. Fragments must use the same leg, the expected number and the next designated opportunity. The board becomes eligible one terrestrial frame after the first frame when it is both complete and valid. Lower numerical priority wins, with start time and reception time breaking ties. Expiry revokes the active board immediately. The next terrestrial frame boundary can select a retained predecessor. The ship also checks its current position and the bulletin's mobile Tx flag.
 
-The service-area coordinates are signed tenths of arcminutes with inclusive bounds. A west bound greater than the east bound crosses the antimeridian. The modeled authentication fields pass through as opaque bytes. For an operational shore, choose a scenario UTC epoch from 2000 onward or configure an explicit encodable bulletin start.
+The service-area coordinates are signed tenths of arcminutes with inclusive bounds. A west bound greater than the east bound crosses the antimeridian. For an operational shore, choose a scenario UTC epoch from 2000 onward or configure an explicit encodable bulletin start.
+
+## Acquisition on either channel
+
+[M20922VdeTerTbbChannels](M20922VdeTerTbbChannels.test) checks the mobile
+listening recommendation in M.2092-2 A4-4.13. In each run a scripted radio
+is the only bulletin source. The probe checks the four transmitted messages
+(20, 21, 21, 22), their source and the actual 25 kHz band.
+
+| Run | Only bulletin channel | Center frequency | Expected active version at 5 s |
+|---|---|---|---|
+| 0 | 1024, lower | 157.200 MHz | 10 |
+| 1 | 2024, upper | 161.800 MHz | 11 |
+
+At 3 s the board is complete but the ship must still have no active board
+or mobile permission. At 5 s the ship must have selected the expected
+version and enabled transmission. Both boards describe the same controlled
+simplex data map. After the application submits six bytes at 6 s, the probe
+requires one successful Message 93 on the 157.2375 MHz random access
+channel. This distinguishes the bulletin frequency from the data frequency.
+The runs exercise acquisition in isolation. Simultaneous announcements
+and continuous receiver operation are outside this comparison.
+
+## Bulletin verification
+
+Set `*.ship.terMac.trustedBulletinCertificateFile` to a PEM X.509 certificate
+to require a valid signature on every board, including the first one.
+The ship checks the last six bytes of the certificate signature against
+the received fingerprint and verifies the 64-byte P-256 signature with
+SHA-256 before caching the board. The scenario directly trusts one
+certificate. It does not model certificate chains, expiry or revocation.
+
+M.2092-2 A4-4.15 specifies the verification behavior. For this simulation,
+the signed bytes are the source ID (4 bytes), controller ID (1 byte) and
+version (2 bytes) in network order, followed by Table 43 fields 1–7 exactly
+as received. This byte layout is an ARDORA assumption. The shore generator
+continues to emit unsigned boards. Without a configured certificate, the
+ship accepts only boards with both authentication fields entirely zero.
+
+Reception runs 6–8 compare no update, an unsigned update and an untrusted
+claim. Runs 9–12 start with a verified board. A valid update disables mobile
+transmission. A damaged signature, an unsigned update or a changed version
+leaves version 1 active and allows one mobile burst, as in the no-update
+control. The probe checks the `bulletinVerification` signal, selected board,
+permission, request outcome and radio transmission.
 
 | Fixture | Observed behavior in OMNeT++ 6.5 debug |
 |---|---|

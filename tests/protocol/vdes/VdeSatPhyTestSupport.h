@@ -3,6 +3,8 @@
 #ifndef __INET_VDESATPHYTESTSUPPORT_H
 #define __INET_VDESATPHYTESTSUPPORT_H
 
+#include <map>
+
 #include "ardora/applications/ais/AisReporting.h"
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/geometry/common/Wgs84.h"
@@ -35,6 +37,9 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
     int step = 0;
     int decodedUplink = 0;
     int decodedDownlink = 0;
+    using BoardId = std::pair<int, int>; // Satellite ID and bulletin version
+    std::vector<BoardId> decodedBoards;
+    std::map<BoardId, simtime_t> arrivalEnds;
     std::vector<std::pair<simtime_t, double>> uplinks;
     std::vector<std::pair<simtime_t, double>> downlinks;
 
@@ -53,13 +58,13 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
         return value;
     }
 
-    Ptr<VdeSatSbbStart> boardStart() const
+    Ptr<VdeSatSbbStart> boardStart(int satelliteId = 7, int version = 0x123) const
     {
         auto board = makeShared<VdeSatSbbStart>();
-        board->setSatelliteId(7);
+        board->setSatelliteId(satelliteId);
         board->setPrimaryNetworkId(29);
         board->setRoamingNetworkId(8);
-        board->setVersion(0x0123);
+        board->setVersion(version);
         board->setStartSeconds(0x01020304);
         board->setLifetimeMinutes(12);
         board->setBackupFrequency(2226);
@@ -70,16 +75,22 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
         return board;
     }
 
-    void transmit(uint8_t mode, const char *gateName, const char *name)
+    simtime_t interferenceOffset() const
     {
-        const auto bytes = mode == 20 ? encodeVdeSatFrame(mode, shortData()) : encodeVdeSatFrame(mode, boardStart());
+        return variant < 2 ? SimTime::fromRaw(1) : SimTime(variant == 2 ? 50 : 500, SIMTIME_MS);
+    }
+
+    void transmit(uint8_t mode, const char *gateName, const char *name, int satelliteId = 7, int version = 0x123)
+    {
+        const auto bytes = mode == 20 ? encodeVdeSatFrame(mode, shortData()) :
+            encodeVdeSatFrame(mode, boardStart(satelliteId, version));
         auto packet = new Packet(name, bytes);
         packet->addTag<PacketProtocolTag>()->setProtocol(&vdeSatProtocol);
         packet->addTag<VdesModeReq>()->setLinkId(mode);
         const auto band = packet->addTag<SignalBandReq>();
         band->setCenterFrequency(Hz(mode == 20 ? 157312500 : 161912500));
         band->setBandwidth(Hz(50000));
-        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        packet->addTag<SignalPowerReq>()->setPower(W(satelliteId == 8 && variant == 1 ? 0.0125 : 12.5));
         send(packet, gateName);
     }
 
@@ -127,7 +138,7 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
     virtual void handleMessage(cMessage *message) override
     {
         if (message == jam) {
-            transmit(32, "interfering", "SAT interferer");
+            transmit(32, "interfering", "SAT interferer", 8);
             return;
         }
         if (message != action) {
@@ -139,8 +150,15 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
             require(decoded && decoded->getMessageType() == (uplink ? 23 : 1), "Satellite receiver decoded the wrong logical block");
             if (uplink)
                 decodedUplink++;
-            else
-                decodedDownlink++;
+            else {
+                ++decodedDownlink;
+                if (scenario == "interference") {
+                    const auto board = staticPtrCast<const VdeSatSbbStart>(decoded);
+                    const BoardId id{board->getSatelliteId(), board->getVersion()};
+                    require(arrivalEnds.at(id) == simTime(), "Decoded bulletin did not match its RF arrival");
+                    decodedBoards.push_back(id);
+                }
+            }
             return;
         }
         const auto index = step++;
@@ -153,9 +171,9 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
                 transmit(20, "uplink", "SAT uplink");
         }
         else if (scenario == "interference") {
-            transmit(32, "downlink", "SAT board");
+            transmit(32, "downlink", "SAT board", 7, 0x123 + index);
             if (index == 0) {
-                scheduleAt(simTime() + SimTime::fromRaw(1), jam);
+                scheduleAt(simTime() + interferenceOffset(), jam);
                 scheduleAt(SimTime(20) - SimTime(2, SIMTIME_MS), action);
             }
         }
@@ -178,7 +196,7 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto packet = tx->getPacket();
         const auto protocol = packet->findTag<PacketProtocolTag>();
-        if (!protocol || protocol->getProtocol() != &vdeSatProtocol || strcmp(packet->getName(), "SAT interferer") == 0)
+        if (!protocol || protocol->getProtocol() != &vdeSatProtocol)
             return;
         const auto uplink = strcmp(packet->getName(), "SAT uplink") == 0;
         const auto receiver = uplink ? satellite : ship;
@@ -194,9 +212,19 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
             "RF duration or band disagreed with the satellite PHY tables");
         require(std::abs(delay.dbl() - distance / c) < 1e-10, "Satellite path applied propagation incorrectly");
         const auto power = analog->getPower().get();
+        double transmitPower = 12.5;
+        if (scenario == "interference") {
+            const auto board = dynamicPtrCast<const VdeSatSbbStart>(decodeVdeSatFrame(32, *packet));
+            require(board && !uplink && power > 0, "Expected a visible satellite bulletin start");
+            const BoardId id{board->getSatelliteId(), board->getVersion()};
+            const auto inserted = arrivalEnds.emplace(id, arrival->getEndTime()).second;
+            require(inserted, "Repeated bulletin identity in interference fixture");
+            if (id.first == 8 && variant == 1)
+                transmitPower = 0.0125;
+        }
         if (power > 0) {
             const auto factor = c / (4 * M_PI * analog->getCenterFrequency().get() * distance);
-            require(std::abs(power / (12.5 * factor * factor) - 1) < 1e-9, "Satellite power disagreed with independent Friis loss");
+            require(std::abs(power / (transmitPower * factor * factor) - 1) < 1e-9, "Satellite power disagreed with independent Friis loss");
         }
         if (scenario == "timing")
             require(std::abs(arrival->getStartTime().dbl() - ((variant == 1 ? 60 : 10) + (uplink ? 0.002001384571 : 0.000001384571))) < 1e-9,
@@ -215,8 +243,20 @@ class VdeSatPhyProbe : public cSimpleModule, public cListener
             require(decodedUplink == 1 && decodedDownlink == 1, "Sat PHY timing exchange did not decode at both ends");
         else if (scenario == "propagation")
             require(decodedUplink == 1 && uplinks.size() == 1 && uplinks.front().second > 0, "A clear propagation path did not decode");
-        else if (scenario == "interference")
-            require(downlinks.size() == 2 && decodedDownlink == 1, "Overlapping satellite RF did not cause one loss and recovery");
+        else if (scenario == "interference") {
+            const BoardId first{7, 0x123}, other{8, 0x123}, clear{7, 0x124};
+            require(arrivalEnds.size() == 3 && arrivalEnds.at(other) - arrivalEnds.at(first) == interferenceOffset() &&
+                arrivalEnds.at(clear) - arrivalEnds.at(first) == SimTime(10),
+                "Satellite bulletin arrival offsets differed from the selected case");
+            // Scalar receiver regression. The probe observes decoded packets at the radio output.
+            std::vector<BoardId> expected;
+            if (variant != 0)
+                expected.push_back(first);
+            if (variant == 3)
+                expected.push_back(other);
+            expected.push_back(clear);
+            require(decodedBoards == expected, "Wrong satellite ID or bulletin version decoded during interference or recovery");
+        }
         else if (variant == 2)
             require(uplinks.size() == 2 && uplinks.front().second > 0 && uplinks.back().second == 0 && decodedUplink == 1,
                 "Visibility did not change across the prescribed trajectory");

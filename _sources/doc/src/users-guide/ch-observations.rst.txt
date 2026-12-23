@@ -27,13 +27,11 @@ at the buoy.
    through underwater hops, a multi-bearer surface gateway buoy, and competing
    shore links.
 
-**How this chapter is organized.** Begin with the Age of Information (AoI) and
-bearer-utility rules that govern freshness and link choice. Then walk along the
-observatory path from left to right: configure what the sensor reports, size
-wire budgets and gateway queues, connect heterogeneous underwater/surface
-services (imported channels, JANUS, VDE-TER, and bulk objects), trace adaptive
-multi-bearer ranking in action, and combine DBR relays with scheduled BPv7 DTN
-storage.
+Keep two questions apart. An oceanographer reconstructing yesterday's
+temperature curve may want every missing sample. An operator deciding
+whether to dispatch a vehicle wants the latest usable reading now.
+A late packet can improve the historical record without changing
+what the operator sees.
 
 .. figure:: maritime/qtenv-maritimegateway.png
    :width: 88%
@@ -56,7 +54,16 @@ Which reading is freshest, and which link should carry it?
    In general, :math:`\Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)`.
    Age grows by one second per second until a fresher reading arrives.
    It then drops to that reading's delivery delay. This produces the
-   sawtooth in the upper plot.
+   sawtooth below. Before the first sample arrives, the receiver
+   has no sample age to report.
+
+   .. figure:: maritime/display-age.svg
+      :width: 100%
+      :alt: Age rises from 3 s at time 10 to 6 s just before time 13. A late observation at 11 changes nothing. A fresh arrival at 13 drops the age to 2 s.
+
+      At 11 s the newly arrived sample is seven seconds old. The
+      display already has one only four seconds old. At 13 s a sample
+      taken at 11 s arrives, so the age falls to two seconds.
 
 2. **At the sender, compare the available links.** Each delivery option
    is called a *bearer*. For example, a sensor might send the same
@@ -81,14 +88,9 @@ Which reading is freshest, and which link should carry it?
    The sender keeps its current bearer if it is still eligible. A score
    of 1.11 clears the threshold.
 
-.. figure:: maritime/aoi-and-bearers.svg
-   :width: 100%
-   :align: center
-   :alt: Left: Age of Information sawtooth showing linear growth between fresh samples and why duplicates do not reset age. Right: Delay and energy utility bar comparison for acoustic versus optical bearers with hysteresis rule.
-
-   In the left plot, only a fresher ``(sourceId, sequence)`` resets the age
-   of the reading displayed at shore. The right plot compares delay and
-   energy scores for the acoustic and optical links in the example below.
+   Compare scores only within the same metric. A score per second
+   and a score per joule answer different questions. The worked
+   example below uses the same two links for both decisions.
 
 Choose what the sensor reports
 ------------------------------
@@ -139,6 +141,13 @@ new ones on the surface subnet. Bind the input and output addresses to
 their respective interfaces. Both ``queueCapacity`` (records) and
 ``queueByteCapacity`` (bytes) limit admission. ``serviceInterval`` sets
 the spacing between submissions.
+
+Can a larger queue solve a slow uplink? Suppose a reading arrives
+every 3 s and the gateway can submit one every 5 s. Over each 15 s
+cycle five arrive and at most three leave in steady operation. With
+no expiry or drops the backlog grows by two per cycle. More storage
+buys time during a short outage. For sustained traffic you must also
+reduce the offered load or increase the service rate.
 
 A positive ``maxRecordAge`` measures age from the original sample time.
 A reading taken at 4 s with a 2 s limit expires **at 6 s**, even if
@@ -252,7 +261,28 @@ delivery probability, 0.9 versus 0.8. Light takes less time and energy.
   per attempt, subject to ``bearerEnergyFloor``. With the floor below
   both estimates, sound scores 0.90 per joule and light scores 4.00.
 
-Light wins both comparisons here. These are configured estimates.
+.. list-table:: Compare the two links across each row
+   :header-rows: 1
+
+   * - Goal
+     - Sound
+     - Light
+     - Higher score
+   * - Probability of delivery in one attempt
+     - 0.90
+     - 0.80
+     - Sound
+   * - Delivery probability per second
+     - 0.45
+     - 0.80
+     - Light
+   * - Delivery probability per joule
+     - 0.90
+     - 4.00
+     - Light
+
+A score of 4 per joule is possible because an attempt costs only
+0.2 J. It is a rate, so it can exceed one. These inputs are estimates.
 The source requires all six values even if you only use one metric.
 The bulk source supports legacy selection only.
 
@@ -294,7 +324,7 @@ Read the ``ready_mask`` column of the gateway's ``handoff`` rows. Add
    :alt: Shared simulation-time axis showing Record 42/0 on VDE-SAT arriving at shore at 96.421 s while Record 42/1 on VDE-TER overtakes it at 66.053 s, 30.368 s earlier, even though both sockets assign request ID 1.
 
    Timeline of the first two records in ``WeightedEnergy`` (run 0). Because
-   Record 42/0 occupies the satellite link from 64.000 s to 101.192 s, Record
+   the satellite request for record 42/0 remains pending from 64.000 s to 101.192 s, Record
    42/1 takes terrestrial VDE at 66.001 s and overtakes it ashore by 30.368 s—
    even though both sockets independently issue request ID 1.
 
@@ -358,6 +388,12 @@ generated on the seabed at ``4.430 s``, arrives at the surface gateway around
 only from gateway arrival would hide the first ``1.255 s`` of underwater
 transit—always measure against creation time.
 
-Consult :doc:`ch-bundles` for contact-plan authoring and browse the
-:doc:`gateway showcases </showcases/maritime/gateways>` for matched
-comparisons of delivery ratio, deadline compliance, and information freshness.
+Try one last prediction in the
+:doc:`capstone </showcases/maritimecapstone/doc/index>`. A sensor switches
+three transmissions from sound to light. A passing vehicle keeps
+sending exactly the same four reports. Will the vehicle's battery
+notice the change? Follow the power trace while it is listening.
+
+For other comparisons, revisit the
+:doc:`gateway showcases </showcases/maritime/gateways>` to measure
+delivery ratio, deadline compliance and information freshness.

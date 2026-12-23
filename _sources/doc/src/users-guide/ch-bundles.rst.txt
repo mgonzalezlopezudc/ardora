@@ -21,12 +21,15 @@ for a suitable contact. A bundle can expire before that contact opens.
 confirm that the next agent received the bundle or that the destination
 accepted its contents.
 
-**How this chapter is organized.** Start with the three-node store-and-forward
-topology to see how contact windows, path MTUs, and millisecond lifetime expiry
-work. Next, compare four forwarding policies when an onward contact arrives too
-late, and learn to author CSV contact plans. Finally, configure storage bounds,
-fragmentation, and status reports, switch to reliable TCP convergence
-(TCPCLv4), and separate hop-by-hop TLS from end-to-end BPSec protection.
+Can a route exist when the network is disconnected?
+---------------------------------------------------
+
+Draw the links available at 5 s. The vessel can hear the mooring but
+cannot reach shore. Draw them at 25 s and the reverse holds. Neither
+snapshot contains a complete route. Put the snapshots in time order
+and allow the vessel to store data between them. Now a route exists.
+Reverse the order of the contacts and the same two links are useless
+for this reading unless there is another visit.
 
 .. figure:: maritime/contacts.svg
    :width: 100%
@@ -35,6 +38,19 @@ fragmentation, and status reports, switch to reliable TCP convergence
    Store-carry-forward delivery across two disjoint contact windows. Crucially,
    a bundle's lifetime clock starts ticking at the *source* upon creation—a new
    UDP or TCP transfer at the relay never resets its expiry deadline.
+
+How much data could cross during a visit? A five-second window at
+8,000 bit/s carries at most 5,000 bytes in that direction. One second
+spent establishing the link leaves 4,000 bytes before headers and
+retries. These are illustrative upper bounds. The contact schedule
+tells you when an agent may submit data. To check how much got through,
+inspect transfers at the other end.
+
+The layer that carries a bundle over one hop is called a **convergence
+layer**. Its adapter translates the bundle agent's request into, for
+example, a UDP datagram or a transfer over a TCP connection. The next
+hop can use a different adapter. This is why the destination EID stays
+with the bundle while the IP addresses can change.
 
 Create a store-and-forward path
 -------------------------------
@@ -112,9 +128,8 @@ contact stays at 5–10 s. The second moves from 25–30 s to 42–44 s.
 
 In run 0, the receiver's agent reports ``delivered = 1`` for every
 on-time case and ``delivered = 0`` for every late case. Yet the four
-policies make very different energy decisions at the sensor when the
-second contact arrives too late—compare ``submittedBytes`` on
-``sensor.app[0].cla``:
+policies put different amounts of data on the first link. Compare
+``submittedBytes`` on ``sensor.app[0].cla``.
 
 .. list-table:: Comparing forwarding policies when the onward contact misses expiry
    :header-rows: 1
@@ -146,14 +161,12 @@ second contact arrives too late—compare ``submittedBytes`` on
    :align: center
    :alt: Timeline of a bundle created at 1 s that expires at 41.001 s before Contact 2 opens at 42 s, comparing static, blind, spray, and scheduled DTN policies.
 
-   In the ``Late`` scenario, only ``CollectionScheduled`` inspects the onward
-   contact plan before transmitting at 5 s—declining the doomed first hop and
-   saving 100% of sensor transmission energy.
+   In the late case the scheduled policy checks the second contact
+   before sending at 5 s. The counter measures submitted bytes.
+   To quantify battery savings, measure transmit and idle energy too.
 
-Only the scheduled policy uses the second contact's timing to save the
-sensor from sending a doomed bundle. Remember that a contact plan
-predicts an opportunity—it does not reserve exclusive capacity at the
-relay, so multiple sources can still compete for the same window.
+A contact plan predicts an opportunity. Multiple sources can still
+compete for the same window at the relay.
 
 Scheduled bundle forwarding with a contact plan
 -----------------------------------------------
@@ -180,6 +193,13 @@ the same contact-plan CSV relative to the run directory. The first two rows of
    contact_id,from_node,to_node,open_s,close_s,rate_bps,owlt_s
    collect,dtn://sensor/,dtn://relay/,5,10,1000000,0.001
 
+Read that row as a prediction. A 59-byte bundle plus 28 bytes of
+UDP and IPv4 headers takes 696 microseconds to serialize at 1 Mbit/s.
+Start at 5 s and add 1 ms of one-way travel. The planner predicts
+arrival at **5.001696 s**. A relay contact that ended at 5.001 s
+would already be gone. A route search has to compare arrival with
+the next window, even when both links appear on the map.
+
 Follow these modeling rules when authoring contact plans:
 
 * Give every row a unique ``contact_id`` and ensure transmission windows from
@@ -198,9 +218,10 @@ Follow these modeling rules when authoring contact plans:
 Bound storage, fragmentation, and status reports
 ------------------------------------------------
 
-Once a basic store-and-forward path works, four operational controls govern
-how a relay behaves under memory pressure, tight link MTUs, or audit
-requirements:
+A relay can have room for the bytes of a new bundle but no room for
+another entry in its index. It can also have ample storage and still
+be unable to fit the bundle into one outgoing packet. Check those
+limits separately before changing the contact schedule.
 
 Storage quotas and residence limits
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

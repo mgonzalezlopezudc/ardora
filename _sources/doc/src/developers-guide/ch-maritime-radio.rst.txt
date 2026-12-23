@@ -29,12 +29,9 @@ that initial wait, inspect the station's slot choices.
    timeline of ``BinaryBroadcastFatdma`` (bottom). Keep local request
    completion separate from remote application receipt.
 
-**How this chapter is organized.** Begin by tracing how an AIS station builds
-and schedules reports across ``AisReporting``, ``AisMac``, and
-``AisRadioPort``. Next, implement a typed Message 8 application over
-``AisSocket``, attach read-only observers (tracker, NMEA export, and
-co-simulation), and finally navigate the VDES socket, coordinator, and radio
-port boundaries.
+Suppose the ship never logs event 4. Events 1 and 2 would still
+look normal. Use event 3 to confirm the burst finished, then trace
+the receiving radio before changing the sending application.
 
 How the station builds and schedules reports
 --------------------------------------------

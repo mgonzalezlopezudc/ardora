@@ -7,10 +7,12 @@ datagrams received justify the cost of listening? Ten points is an
 illustrative decision threshold. A power-constrained mission also needs
 a measurement of listening energy.
 
-**How this guide is organized.** Start by pairing ALOHA and CSMA on identical
-per-seed traffic schedules, then read the five-seed confidence interval without
-falling into packet-level pseudoreplication, and finally size a larger
-sequential campaign before running it.
+Recall the :doc:`blind interval <../users-guide/ch-underwater>`.
+A listening sender can defer only after the other signal reaches it.
+If every sensor starts at once, listening may buy nothing. If one
+starts partway through a neighbour's burst, listening may prevent
+a collision. Keep the start times matched so that both protocols
+face the same opportunities.
 
 Match the workload
 ------------------
@@ -27,8 +29,9 @@ carrier sense multiple access (CSMA) checks the channel first.
    :alt: Left panel shows four stationary seabed sensors sending 10 datagrams each to one surface buoy. Right panel shows matched seed pairing between ALOHA and CSMA yielding one paired difference per seed.
 
    Scenario and paired-seed design for ``SensorFleet``. Running both protocols
-   against the exact same per-seed transmission schedule isolates the MAC
-   effect while keeping each simulation run as one independent observation.
+   against the same application send times lets the channel access rule
+   change the actual transmission times. Each pair contributes one
+   difference to the interval.
 
 .. code-block:: bash
 
@@ -60,6 +63,14 @@ Across the five seeds, CSMA delivered all 40 packets in every run, whereas
 ALOHA delivered 20, 40, 40, 20, and 20. Subtracting ALOHA from CSMA for each
 matched seed gives paired gains of **50, 0, 0, 50, and 50 percentage points**,
 for a mean gain of **30 percentage points**.
+
+You can recover the interval from those five numbers. Their sample
+standard deviation is 27.39 points. Divide by :math:`\sqrt{5}` to get
+a standard error of 12.25 points. With four degrees of freedom the
+two-sided 95% multiplier is about 2.776, giving a half-width of
+34 points. The negative lower end reflects uncertainty about the
+mean. None of these five runs showed a negative gain. With so few
+pairs and only two distinct outcomes, treat the interval as approximate.
 
 Is a 30-point mean enough to justify switching protocols? Look at the
 approximate 95% Student's *t* interval on the right side of the figure: it

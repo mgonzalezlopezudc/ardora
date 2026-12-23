@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 248" fill="#113651" font-size="17" font-family="sans-serif">
+<title>One acoustic frame at the sensor and buoy</title>
+<rect width="720" height="248" rx="14" fill="#f3f9ff"/>
+<path d="M110 86L155 153H665L620 86Z" fill="#cfe7f3"/>
+<path d="M110 86L155 153M380 86L425 153M620 86L665 153" fill="none" stroke="#285879" stroke-width="2" stroke-dasharray="5 4"/>
+<g id="frame"><path fill="#28569a" d="M110 46h270v40H110Z"/><path fill="#006d69" d="M380 46h240v40H380Z"/>
+<g fill="white" text-anchor="middle"><text x="245" y="72">Preamble</text><text x="500" y="72">888 bits</text></g></g>
+<use href="#frame" x="45" y="107"/>
+<text x="18" y="72">Sensor</text><text x="18" y="179">Buoy</text>
+<g text-anchor="middle"><text x="110" y="33">0 ms</text><text x="380" y="33">100 ms</text><text x="620" y="33">188.8 ms</text>
+<text x="270" y="125" font-weight="bold">16.7 ms in water</text>
+<text x="155" y="221">16.7 ms</text><text x="425" y="221">116.7 ms</text><text x="665" y="221">205.5 ms</text></g>
+</svg>

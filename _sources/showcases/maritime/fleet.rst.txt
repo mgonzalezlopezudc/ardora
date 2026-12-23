@@ -4,11 +4,11 @@ An autonomous fleet recovers after lost bids
 Three autonomous underwater vehicles (AUVs) must divide three tasks. Can they recover
 if every peer bid is lost in the first round?
 
-**Scenario overview.** Three AUVs start along x = 0 m (y = 0, 2, 4 m, depth
-10 m) and broadcast task-cost bids over a shared acoustic channel; each vehicle
-must receive all three cost rows before committing to a task. Review the
-broadcast geometry below, watch the recovery clip across two bidding rounds,
-and then run ``FleetTaskRecovery`` in ``Cmdenv``.
+The vehicles start 2 m apart in a row at 10 m depth. Each computes
+its cost for each task and broadcasts that row of costs. To make
+the same assignment independently, each vehicle needs its own row
+and both peers' rows. A single broadcast can reach one peer and miss
+the other. Count commitments after each round.
 
 .. figure:: ../maritimecooperation/doc/fleet-scenario.svg
    :width: 100%

@@ -19,11 +19,24 @@ buoy can act on an alert, start with the duration of a complete frame.
    exchange with an optional 9 s single-repeat reservation (left), and two
    simultaneous outer transmitters colliding at a central listener (right).
 
-**How this chapter is organized.** Begin with the 1.100 s ANEP-87 frame layout
-and 100 ms energy-sensing MAC rules, then trace one point-to-point reception in
-Qtenv. Next, distinguish measured acoustic energy (``energyBusy``) from logical
-repeat reservations (``accessBusy``) and emergency preemption, and finish by
-pairing JANUS with a packet-error-rate (PER) receiver.
+Think of two vehicles meeting for the first time. They may support
+different high-rate modems. A short common signal gives them a way
+to exchange an identifier or announce a later transmission before
+either knows the other's capabilities.
+
+In binary frequency shift keying a listener distinguishes two tones.
+With hopping, the pair of candidate frequencies changes according
+to a sequence known to both ends. A persistent narrowband interferer
+may then affect only some of the symbols. The preamble helps the
+listener find the start of the sequence. A packet simulation can
+represent the resulting duration and chance of failure without
+generating each tone.
+
+Think back to the shared ship radio. There, a transmission could
+be scheduled yet still have to wait for the equipment. Here, a
+hydrophone can hear quiet water while the access rules tell the
+sender to wait for an announced repeat. Separate the measured
+energy from what the receiver has learned about future use.
 
 How JANUS structures frames and channel access
 ----------------------------------------------
@@ -95,10 +108,21 @@ attempt and evaluates the minimum signal-to-noise-and-interference
 ratio (SNIR) over the frame. Use this model to study packet timing
 and contention. It omits individual frequency hops, convolutional coding
 and interleaving specified by ANEP-87 Edition A Version 2 §§2.1.3–2.1.6,
-wake-up tones, extended cargo, multipath fading and Doppler shifts.
-The chip count determines the transmission duration. Waveform conformance
+extended cargo, multipath fading and Doppler shifts.
+A **chip** is one timed signalling interval. The number of chips
+and their duration set the frame time in this model. Waveform conformance
 is outside the scope of both the threshold and packet error probability
 receiver models.
+
+Enable ``*.source.mac.reservationWakeTones = true`` to send the optional
+ANEP-87 Edition A Version 2 §2.1.5 prefix before a reservation. In Band A,
+three contiguous 25 ms bursts at 9,440, 11,520 and 13,600 Hz end 400 ms
+before the baseline preamble. Each burst occupies one modeled 160 Hz bin.
+The transmitter stays unavailable during the gap. This option defaults
+to false. Ordinary packets and repeat announcements have no prefix.
+The model represents acoustic energy and timing. It does not implement a
+tone detector. The private experiment's wake marker is a separate packet.
+
 The configured power refers to the path-loss reference distance.
 Predicting a real modem's range requires separate calibration.
 
@@ -176,10 +200,11 @@ worked experiments on sound speed, contention, mobility, and repeat scheduling,
 and continue with :doc:`ch-observations` to turn validated JANUS receipts into
 timestamped marine observations over UDP.
 
-.. tip:: Why JANUS Carries Only 64 Bits
+.. tip:: How much of a short alert is useful data?
 
-   JANUS trades raw throughput (~80 bps) for universal interoperability across
-   modems from different vendors and high robustness in noisy, multipath ocean
-   channels. Use JANUS for first-contact discovery, short distress/status
-   alerts, and band-negotiation handshakes, then switch to higher-rate acoustic
-   or optical bearers for bulk sensor payloads.
+   Divide the 64 logical bits by 1.100 s. Even counting the checksum
+   and control fields gives only about 58 logical bits per second of
+   channel occupancy for this frame. Application throughput is lower
+   still when you count just the application bits and include the wait
+   for access. For bulk data, consider the other underwater
+   :doc:`links <ch-acoustic>` after the initial exchange.

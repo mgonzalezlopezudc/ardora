@@ -27,19 +27,12 @@ and the receiver's log.
    before any receiver has decoded the frame. An acknowledged service
    adds feedback. Keep the receiver's application event in both traces.
 
-**How the Developer’s Guide is organized.** Start below to map your planned
-change to its owning NED/C++ file and verification workflow, then open the
-subsystem chapter that owns your boundary:
-
-* :doc:`ch-maritime-radio` — AIS/VDES applications, typed sockets, MAC slot
-  maps, and single-front-end equipment coordination.
-* :doc:`ch-maritime-underwater` — Imported acoustic channels, single-commit PER
-  receivers, underwater MACs, live ranging/fusion guidance, and cooperative
-  docking.
-* :doc:`ch-maritime-visualization` — Shared mobility tracking, 2D canvas
-  exchange pairing, and observer-only 3D OpenSceneGraph overlays.
-* :doc:`ch-maritime-delivery` — Zero-copy observation headers, gateway queues,
-  preview-then-commit bearer ranking, and BPv7 bundle storage/CLAs.
+Read the NED network as a wiring diagram. Start at the application
+that generated the request and follow its gates to the next module.
+Then open the C++ handler for the event you want to change. In the
+example above, a different payload belongs in the application, a
+different slot choice belongs in the MAC, and a different propagation
+delay belongs in the channel model.
 
 .. toctree::
    :maxdepth: 1

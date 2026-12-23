@@ -7,12 +7,6 @@ to explain a late reading, first decide whether you need to measure
 the travel time through water or the wait for a connection to shore.
 Those questions call for different models.
 
-**How this reference page is organized.** Start with **Learning Tracks by Role**
-to pick a multi-page study sequence tailored to your background, use **Which
-Model Should I Pick?** to compare channels, MACs, routing protocols, and shore
-backhauls side by side, and keep the **Maritime Glossary & Units Reference**
-open while reading INI files and coordinate conventions.
-
 .. contents:: On this page
    :local:
    :depth: 2
@@ -25,21 +19,22 @@ Learning Tracks by Role
 .. figure:: learning-tracks.svg
    :width: 100%
    :align: center
+   :alt: Four reading paths for networking, underwater acoustics, autonomous vehicles and maritime radio.
 
-   Four curated learning tracks spanning physical channels, MAC/routing,
+   Four reading paths spanning physical channels, MAC/routing,
    AUV localization, coastal VDES/LEO constellations, and BPv7 DTN.
 
 Pick the track that matches your goal. To run a fleet without a GUI,
 start with :ref:`lost bids in Cmdenv <maritime-fleet-cmdenv>`.
 
-1. Networking Student (Zero to End-to-End)
+1. Follow one reading to shore
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-1. Build a seabed-to-shore network step by step in
+1. Start with :doc:`/doc/src/users-guide/at-sea`. Build a seabed-to-shore network step by step in
    :doc:`Maritime Seabed-to-Shore Tutorial </tutorials/maritime/doc/index>`.
 2. Experiment with live underwater path loss, noise, and DBR timers in
    :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`.
-3. Compare single-hop and multi-hop acoustic networks in
+3. Compare a single link with multiple transmitters in
    :doc:`Acoustic Link </showcases/acoustic/doc/index>` and
    :doc:`Acoustic Network </showcases/acousticnetwork/doc/index>`.
 4. Explore coastal marine gateways and freshness policies in
@@ -127,14 +122,14 @@ Underwater Channels & Physical Layer
    * - :ned:`AcousticPathLoss` + :ned:`AcousticBackgroundNoise`
      - Analytical Thorp absorption, geometric spreading (:math:`k`), and Wenz ambient noise (1–50 kHz).
      - Fast parameter sweeps, protocol design, teaching, and unit tests.
-     - Ignores sound-speed profiles (SSP), seabed reflections, and multipath fading.
-   * - BELLHOP v1 / v2 Replay (``AcousticChannelReplay``)
+     - Pair with :ned:`AcousticSspPropagation` for a depth profile or a single reflected path. The default direct path omits echoes.
+   * - :doc:`BELLHOP replay </showcases/underwater/bellhop/doc/index>`
      - Offline ray-traced arrivals (eigenrays, delay spread, bathymetry) replayed from external datasets.
-     - Site-specific oceanography, shadow zones, and high-fidelity PHY validation.
+     - Studying a particular geometry and sound-speed profile.
      - Requires pre-computed BELLHOP tables for the scenario geometry.
    * - :ned:`OpticalPathLoss` (:ned:`OpticalInterface`)
      - 3D directional cone geometry (``beamHalfAngle``, ``fieldOfViewHalfAngle``) + Beer-Lambert exponential extinction.
-     - High-rate short-range AUV-to-dock or sensor-to-buoy offloading (5–50 m).
+     - Short transfers during a close approach to a dock or sensor.
      - Requires line-of-sight alignment and degrades rapidly in turbid coastal water.
 
 Underwater MAC Protocols
@@ -144,7 +139,7 @@ Underwater MAC Protocols
    :header-rows: 1
    :widths: 24 26 26 24
 
-   * - MAC Module
+   * - MAC or interface
      - Channel Access Mechanism
      - Best For
      - Watch Out For
@@ -152,6 +147,14 @@ Underwater MAC Protocols
      - Unscheduled transmit-immediately (no contention resolution).
      - Point-to-point links, PHY/routing isolation, and tutorials.
      - No collision avoidance when multiple transmitters share a channel.
+   * - :ned:`AcousticCsmaInterface`
+     - Listen before transmitting.
+     - Testing whether deferring during a busy period helps.
+     - A signal in flight can arrive after the check.
+   * - :ned:`AcousticTdmaInterface`
+     - Assign a different time slot to each sender.
+     - Regular sampling with a shared clock.
+     - Allow for propagation and clock error between slots.
    * - :ned:`AcousticSlottedAlohaMac`
      - Time-slotted random access with backoff.
      - Lightly loaded sensor fields and simple multi-node baselines.
@@ -178,20 +181,20 @@ Underwater Multi-Hop Routing
      - Strengths / Limits
    * - :ned:`UnderwaterFlooding`
      - Duplicate-suppressed broadcast flood.
-     - None.
-     - Highest delivery baseline; highest redundant transmissions and energy cost.
+     - Packet identity and recent forwarding history.
+     - Reaches beyond a single candidate route. Extra copies can collide.
    * - :ned:`UnderwaterDbr` (DBR)
-     - Depth progress toward the surface (holding time inversely proportional to depth gain).
-     - Own depth (z) only — no 3D localization needed.
-     - Simple and resilient for bottom-to-surface collection; cannot route horizontally.
+     - The larger the upward progress, the shorter the holding time.
+     - Own depth and the previous sender's advertised depth.
+     - A path requiring a deeper hop can stall.
    * - :ned:`UnderwaterVbf` (VBF)
      - Virtual routing pipe from source to sink using a desirableness factor.
      - 3D node position (ground truth or live :ned:`RuntimePositionAdapter` estimate).
-     - Energy-efficient in dense 3D networks; sensitive to sparse voids near the pipe.
+     - A narrow pipe excludes more relays and may leave a gap.
    * - :ned:`UnderwaterHhVbf` (HH-VBF)
      - Hop-by-hop virtual pipe re-anchored at each forwarder.
      - 3D node position (ground truth or live estimate).
-     - Recovers from voids better than VBF; slightly higher per-hop overhead.
+     - Can include a relay outside the original pipe. A gap may still stop forwarding.
 
 Surface & Shore Backhaul Bearers
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -201,23 +204,23 @@ Surface & Shore Backhaul Bearers
    :widths: 24 26 26 24
 
    * - Backhaul Option
-     - Typical Range & Latency
+     - What sets the delay?
      - Best For
      - Key modules
    * - Wired Ethernet / Direct UDP
-     - Local / cabled shore link, < 10 ms.
+     - Cable length, line rate and queueing.
      - Cabled observatories and baseline gateway testing.
      - :ned:`MarineObservationGateway`, `EthernetLink <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html>`__
    * - Coastal VDE-TER (VHF)
-     - 10–50 km coastal line-of-sight, ~100 ms–1 s.
+     - Shore coverage, grant timing and transfer size.
      - Near-shore buoys, vessels, and AIS/ASM offloading.
      - :ned:`VdesVessel`, :ned:`VdeTerMac`, :ned:`MarineMultiBearerGateway`
    * - LEO VDE-SAT Constellation
-     - Global ocean coverage, intermittent multi-satellite passes.
+     - Pass geometry, bulletin reception and allocated slots.
      - Open-ocean buoys and vessels beyond VHF horizon.
      - :ned:`VdeSatMac`, :ned:`VdesOsgVisualizer`
    * - BPv7 DTN Store-and-Forward
-     - Arbitrary disruption windows (seconds to hours).
+     - Contact order, available storage, transfer time and expiry.
      - Surviving intermittent contacts with local storage and optional BPSec.
      - :ned:`BundleProtocolAgent`, :ned:`BundleUdpCla`, :ned:`BundleTcpCla`, :ned:`MarineDtnMultiBearerGateway`
 
@@ -236,12 +239,25 @@ Acronyms & Protocols
       position, identity (MMSI), and safety messages.
 
    AoI
-      Age of Information — elapsed time since the latest successfully received
-      observation was generated at its source.
+      Age of Information — current time minus the greatest creation time
+      among observations received from this source. An older sample arriving
+      late leaves the age unchanged at that instant.
 
    ASM
       Application-Specific Messages — maritime VHF messaging offloaded onto
       VDES channels to relieve AIS congestion.
+
+   AUV
+      Autonomous underwater vehicle. It can follow a survey route and
+      make decisions onboard while out of contact with the operator.
+
+   Bearer
+      A way to carry the data over part of the route, such as a
+      directed optical link or a satellite service.
+
+   Bathymetry
+      The depths and shape of the seabed. Subtract the vehicle's depth
+      from the local bottom depth to obtain its vertical clearance.
 
    BELLHOP
       Gaussian beam acoustic ray-tracing model used offline to generate
@@ -255,6 +271,21 @@ Acronyms & Protocols
    DBR
       Depth-Based Routing — greedy underwater forwarding where shallower nodes
       use shorter holding timers to suppress deeper redundant forwarders.
+
+   Hydrophone
+      An underwater microphone that senses sound pressure.
+
+   Knot
+      One nautical mile per hour. A nautical mile is 1,852 m, so a
+      vessel travelling at 10 knots covers about 5.14 m each second.
+
+   Mooring
+      Equipment that holds a buoy or instrument near a chosen location.
+      Currents can still move a tethered instrument.
+
+   Slant range
+      Straight-line separation in three dimensions. It includes the
+      difference in height or depth.
 
    JANUS
       NATO STANAG 4748 standard digital underwater acoustic coding format for
@@ -289,15 +320,13 @@ Acronyms & Protocols
 Units & Coordinate Conventions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- **Simulation time resolution (``simtime-resolution = ns``):** Most maritime
-  scenarios set nanosecond ticks (``ns``) so acoustic ranging timestamps,
-  optical propagation delays, and TDMA/VDES slot boundaries remain exact without
-  rounding drift.
-- **Depth & local 3D coordinates (ENU / depth-down):** In the local Cartesian
-  frame used by ARDORA's underwater scenarios and :ned:`MaritimeOsgVisualizer`, the sea
-  surface sits at z = 0 m (or ``surfaceZ``) and submerged nodes
-  have **negative** z coordinates (e.g., z = -15 m is
-  15 m deep).
+- **Simulation time.** With ``simtime-resolution = ns``, one tick is a
+  nanosecond. A 25 m flight at 1,500 m/s lasts 16,666,666.67 ticks.
+  Expect rounding when comparing a trace with a hand calculation.
+- **Depth and height.** In an upward-pointing local frame, depth is
+  ``surfaceZ`` minus the node's z coordinate. With the surface at zero,
+  z = −15 m means 15 m deep. A negative coordinate alone says nothing
+  about depth until you know the surface reference.
 - **Global coordinates (WGS84 / ECEF):** :ned:`VdesOsgVisualizer` and LEO
   :ned:`VdeSatMac` constellation scenarios map geographic latitude/longitude and
   orbital altitude onto Earth-centered coordinates for accurate elevation-angle

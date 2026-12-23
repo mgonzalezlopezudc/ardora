@@ -1,17 +1,12 @@
 Qualify a receiver model
 ========================
 
-Before trusting a protocol comparison, verify the physical layer against an
-**independent reference** rather than against the code itself. Sampling a
-synthetic probability table verifies that the receiver draws random outcomes
-correctly; checking received power against an analytical link budget verifies a
-propagation equation. Neither check establishes field accuracy for a deployed
-modem—each qualifies a distinct layer of the model.
-
-**How this guide is organized.** First, run the six built-in reference cases
-covering stochastic PER sampling and over-water RF propagation budgets. Then,
-sweep the 12-cell acoustic sensitivity grid to separate slant-range travel time
-from fixed modem serialization overhead.
+If a packet goes missing, did too little power reach the receiver
+or did the receiver reject a signal it could hear? Check the two
+mechanisms independently. A link budget predicts power at the antenna.
+A packet error table specifies a probability for an eligible attempt.
+One can be correct while the other is wrong. Neither check establishes
+how a particular modem performs at sea.
 
 Run six reference cases
 -----------------------
@@ -99,10 +94,11 @@ states.
 Separate travel time from packet delay
 --------------------------------------
 
-A single delivery-delay measurement mixes two physical effects: acoustic travel
-time across the water and fixed serialization/processing overhead inside the
-modem. To verify both independently—and to confirm that a sensitivity cutoff
-drops packets cleanly—run the 12-cell sensitivity grid:
+In the :doc:`opening example <../users-guide/at-sea>` the frame took
+188.8 ms to send. A useful test is to recover that value from the
+receiver without consulting the transmitter. Vary range and sound
+speed independently, subtract the predicted travel time and look
+for any systematic change in the remainder.
 
 .. code-block:: bash
 

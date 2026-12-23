@@ -1,60 +1,74 @@
-Maritime End-to-End Capstone Showcase
-=====================================
+From two instruments to one shore station
+==========================================
 
-This flagship showcase unites four maritime tiers in a single reproducible
-simulation:
+The seabed sensor has a choice. It can flash three readings to a buoy
+using light or send them through the water using sound. The buoy has
+no choice about when it can reach shore. Its first opportunity comes
+at 18 s. If the buoy has all eight readings by then in both runs,
+what does a faster underwater link buy you?
 
-1. **Hybrid Seabed Sensor (`sensor`, ``sourceId = 101``):** Dual blue-green
-   :ned:`OpticalInterface` (``wlan[0]``) + :ned:`AcousticInterface` (``wlan[1]``)
-   with adaptive energy-aware bearer selection and grounded
-   `StateBasedEpEnergyConsumer <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html>`__ / `SimpleEpEnergyStorage <https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html>`__ battery
-   accounting.
-2. **Moving Survey AUV (`auv`, ``sourceId = 202``):** Autonomous underwater
-   vehicle cruising along a 1.5 m/s linear transect at z = -18 m,
-   streaming acoustic telemetry to the surface buoy while metering its own
-   modem battery.
-3. **Unified DTN Multi-Bearer Surface Buoy (`buoy`):** Collects observations
-   from both underwater sources, admits them into :ned:`BundleProtocolAgent` via
-   :ned:`MarineDtnMultiBearerGateway` (``exactRecordSelection = true``), and retains
-   bundles until the scheduled shore pass opens at t = 18 s.
-4. **Live 3D OpenSceneGraph Visualization (`Capstone3d`):** Attaches
-   :ned:`MaritimeOsgVisualizer` with expanding turquoise acoustic wavefronts,
-   blue-green optical beam cones, amber DTN storage beacons and transfer arcs,
-   and the color-coded HUD legend (``displayLegend = true``) without altering
-   any simulation outcome.
+Start with the sensor's battery. Then check the battery of a passing
+autonomous underwater vehicle (AUV). It uses the same acoustic modem
+in both runs. Predict whether its energy use will change.
 
-All scenario files live in ``showcases/maritimecapstone/``:
-``MaritimeCapstone.ned``, ``omnetpp.ini``, ``interfaces.xml``, and
-``analyze_capstone.py``.
+Two sources and one scheduled contact
+--------------------------------------
 
-Running the Showcase
---------------------
+Draw a line at 18 s on a timeline. To the left of the line, mark the
+sampling times of the two sources.
 
-From ``showcases/maritimecapstone/`` with your OMNeT++, INET and ARDORA environments
-loaded:
+* The fixed sensor (source 101) samples at **1, 5, 9 and 13 s**. Its
+  optical window closes at 10 s. In ``HybridDtnPass`` it sends the
+  first three by light and the last by sound. In ``AcousticOnlyDtnPass``
+  the window opens after the run ends, so all four travel by sound.
+* The vehicle (source 202) samples at **2.5, 7, 11.5 and 16 s** as it
+  travels at 1.5 m/s along a survey line at a depth of 18 m. It sends
+  all four readings by sound.
 
-.. code-block:: shell
+The buoy stores each reading in a bundle. Its contact with shore lasts
+from 18 s up to 28 s. At one submission every 0.5 s, the eighth can
+leave at **21.5 s**. Count seven gaps between eight starts. The last
+submission still needs time to cross the link.
 
-   ardora --release -u Cmdenv -c HybridDtnPass -r 0
-   ardora --release -u Cmdenv -c AcousticOnlyDtnPass -r 0
-   ardora --release -u Cmdenv -c Capstone3d -r 0
-   python3 analyze_capstone.py results --plot-dir doc
+.. figure:: collection.svg
+   :width: 100%
+   :alt: Four sensor samples and four vehicle samples accumulate before 18 s. The eight bundled readings leave the buoy at half-second intervals from 18 to 21.5 s.
 
-To watch the full 3D seabed-to-shore mission interactively (acoustic
-wavefronts, optical cones, DTN transfer arcs, and the lower-left color legend),
-launch ``Capstone3d`` in Qtenv:
+   The sampling times are identical in both runs. In the acoustic
+   control, replace the three optical markers with acoustic ones.
+   The contact still opens at 18 s. The drawing marks starts, so
+   the distance between symbols does not represent packet length.
 
-.. code-block:: shell
+Run the comparison
+------------------
 
-   ardora --release -u Qtenv -c Capstone3d -r 0
+Follow :doc:`/install` and load the OMNeT++, INET and ARDORA environments.
+Start in ``showcases/maritimecapstone``. Use a fresh directory so the
+analysis cannot pick up results from an earlier experiment. The tables
+require Python 3. Add ``--plot-dir "$results/plots"`` to the analysis
+command to generate figures with NumPy and Matplotlib.
 
-Verified Comparison Results
----------------------------
+.. code-block:: bash
 
-Both ``sensor`` (4 records at t = 1, 5, 9, 13 s) and ``auv``
-(4 records at t = 2.5, 7, 11.5, 16 s) deliver all 8 observations
-through the buoy's bundle store when the scheduled shore contact opens at
-t = 18 s (``pacingSeconds = "0.5"``).
+   results=$(mktemp -d)
+   echo "$results"
+   for cfg in HybridDtnPass AcousticOnlyDtnPass; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
+   done
+   python3 analyze_capstone.py "$results"
+
+With INET's ``VisualizationOsg`` feature, add ``Capstone3d`` to the loop.
+Then run ``ardora --release -u Qtenv -c Capstone3d -r 0`` to watch
+the optical beams, acoustic wavefronts and the wait at the buoy.
+Compare the same counters and energy measurements with ``HybridDtnPass``.
+
+What changed while shore was out of reach?
+-------------------------------------------
+
+Check that the runs reached **34 s**. For each node the analysis
+multiplies ``powerConsumption:timeavg`` at its energy storage module by
+34 s. This includes idle listening after the last exchange. The table
+covers underwater radios. It excludes propulsion and the shore link.
 
 .. list-table::
    :header-rows: 1
@@ -69,87 +83,89 @@ t = 18 s (``pacingSeconds = "0.5"``).
    * - ``HybridDtnPass``
      - 8
      - 8
-     - 4.34
-     - 10.00
-     - 1.92
+     - 7.01
+     - 10.47
+     - 3.79
    * - ``AcousticOnlyDtnPass``
      - 8
      - 8
-     - 10.00
-     - 10.00
-     - 2.71
+     - 12.31
+     - 10.58
+     - 5.38
    * - ``Capstone3d``
      - 8
      - 8
-     - 4.34
-     - 10.00
-     - 1.92
-
-Key takeaways:
-
-- **Optical offload cuts seabed sensor energy by 56.6%** (``4.34 J`` vs.
-  ``10.00 J``) while reducing buoy underwater reception drain from ``2.71 J``
-  to ``1.92 J``.
-- **BPv7 store-and-forward delivery** bridges the 18 s shore outage with zero
-  loss across both stationary and mobile underwater sources.
-- **Observer-only 3D invariance:** ``Capstone3d`` matches ``HybridDtnPass``
-  scalar-for-scalar.
+     - 7.01
+     - 10.47
+     - 3.79
 
 .. figure:: energy_comparison.svg
-   :width: 90%
-   :align: center
+   :width: 100%
+   :alt: Over 34 seconds the hybrid policy uses 7.01 J at the sensor, 10.47 J at the vehicle and 3.79 J at the buoy. The acoustic control uses 12.31, 10.58 and 5.38 J.
 
-   Physical radio energy consumed by the seabed sensor, moving AUV, and surface
-   buoy in ``HybridDtnPass`` vs. ``AcousticOnlyDtnPass`` (all 8 observations
-   delivered to shore).
+   All eight readings reach shore in both cases. The sensor saves
+   about **43%** of its radio energy. Look closely at the middle
+   pair of bars. Why does the vehicle save anything at all?
 
-Multi-Hop Underwater Routing over Reservation MACs
---------------------------------------------------
+The vehicle overhears acoustic traffic addressed to the buoy.
+Its radio draws 0.30 W while receiving and 0.10 W when idle.
+In the acoustic control it hears three extra bursts of 0.1784 s
+each. Their additional cost is 3 × 0.1784 × (0.30 − 0.10) =
+**0.10704 J**. Check the intervals at 0.30 W in the
+``powerConsumption:vector`` trace for ``auv.energyStorage``. A change at one
+transmitter can alter the energy cost at every listener within reach.
 
-:ned:`MaritimeCapstoneMultiHop` adds a two-hop underwater collection tier
-(``deepAuv`` at z = -90 m → ``relay`` at
-z = -40 m → ``buoy`` at z = 0 m) running U8
-:ned:`UnderwaterDbr` broadcast forwarding over two reservation MACs, while
-:ned:`MaritimeCapstoneLocalizedVbf` adds over-the-air 4-anchor acoustic ranging
-driving live 3D :ned:`UnderwaterForwarder` (``hhVbf``) for both stationary and
-moving relay AUVs:
+What about freshness? In the hybrid run the first reading reaches
+shore at 18.00001181 s and the last at 21.50001173 s. Subtract the
+sampling times of 1 and 16 s. The first is about **17 s old** and
+the last only **5.5 s old**. To improve the first number, try moving
+the contact earlier and check which later samples are ready in time.
+To reduce energy, change the underwater link. The best change depends
+on the question you ask.
 
-- ``MultiHopFama``: :ned:`AcousticFamaInterface` with ``allowBroadcast = true``.
-- ``MultiHopTLohi``: :ned:`AcousticToneAccessInterface` with a 4-channel
-  orthogonal pilot bank (``pilotCount = 4``).
-- ``MultiHopVbfLocalized``: stationary relay with over-the-air 4-anchor
-  sequential acoustic ranging (:ned:`SyntheticRangingEndpoint` →
-  :ned:`RuntimeRangePositionEstimator` → :ned:`RuntimePositionAdapter`) driving
-  :ned:`UnderwaterForwarder` (``algorithm = "hhVbf"``, ``useLivePosition = true``)
-  over Slotted FAMA. Static ``vbfX/Y/Z`` is deliberately ``(0, 0, 0)``, proving
-  forwarding relies strictly on the live 3D fix (``estimateUnavailable = 0``).
-- ``MobileLocalizedVbf``: moving relay AUV cruising at ``1.5 m/s`` with
-  ``timestampAtMidpoint = true``, ``motionCompensation = true``, and
-  ``deadReckoningFusion = true`` — maintains valid live 3D fixes and delivers
-  **3 / 3** deep-AUV packets.
-- ``MobileUncompensatedVbf``: identical moving relay AUV without motion
-  compensation or DR fusion — static trilateration rejects the motion-skewed
-  sequential ranges (``estimateUnavailable = 3``), dropping delivery to
-  **0 / 3**.
-- ``MobileLocalized3d``: attaches :ned:`MaritimeOsgVisualizer` following the
-  moving relay AUV (``followMobility = "^.relay.mobility"``) through the
-  4-anchor ranging field in Qtenv 3D while preserving exact ``3 / 3`` delivery
-  invariance.
+The remainder of this chapter uses separate networks. The next two
+experiments end at the buoy. Return to the observatory at the end
+for a route that continues through a ground relay to shore.
+
+Can the relay tell where it is?
+--------------------------------
+
+A vehicle at 90 m depth sends three readings toward a buoy. A relay
+at 40 m depth could move each reading 50 m upward. In the first pair
+of runs, depth-based routing makes that decision. The access method
+changes between ``MultiHopFama`` and ``MultiHopTLohi``.
+
+Now require a three-dimensional position. In ``MultiHopVbfLocalized``
+four acoustic beacons help a stationary relay estimate its position.
+The relay can forward only when its estimate places it inside the
+allowed corridor toward the buoy. In ``MobileLocalizedVbf`` the relay
+moves 1.5 m every second. By the fourth reply it has left the place
+where it heard the first.
+
+The moving case timestamps the ranges at their midpoints, compensates
+for motion and combines fixes with dead reckoning. In
+``MobileUncompensatedVbf`` all three aids are disabled together.
+Before checking the buoy, look at ``estimateUnavailable`` at the
+relay. A missing fix can prevent a transmission even on a clear channel.
 
 .. code-block:: shell
 
-   for cfg in MultiHopFama MultiHopTLohi MultiHopVbfLocalized MobileLocalizedVbf MobileUncompensatedVbf MobileLocalized3d; do
-     ardora --release -u Cmdenv -c "$cfg" -r 0
+   results=${results:-$(mktemp -d)}
+   for cfg in MultiHopFama MultiHopTLohi MultiHopVbfLocalized \
+              MobileLocalizedVbf MobileUncompensatedVbf; do
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
    done
-   python3 analyze_capstone.py results --plot-dir doc
+   python3 analyze_capstone.py "$results"
 
 .. figure:: multihop_comparison.svg
+   :alt: Four configurations deliver three of three readings. The moving relay without motion correction delivers zero of three.
    :width: 92%
    :align: center
 
-   Unique deep-AUV observations delivered to the surface buoy across all five
-   multi-hop configurations, highlighting the 3/3 vs. 0/3 impact of mobile
-   motion compensation and dead-reckoning fusion.
+   The static solver loses all three forwarding opportunities on the
+   moving route. In the analysis table, the source still submits three
+   packets and the relay submits zero. The comparison measures the
+   three aids together. It cannot tell you which aid mattered most.
 
 .. video:: maritimecapstone-packets.mp4
    :width: 100%
@@ -168,38 +184,39 @@ four non-coplanar ranging anchors, the moving relay AUV with live violet
 ranging fix overlays, expanding turquoise HH-VBF acoustic wavefronts, and
 the surface buoy sink.
 
-3-Source Simultaneous Contention Study
---------------------------------------
+What if three sensors speak at once?
+-------------------------------------
 
-:ned:`MaritimeCapstoneContention` places three deep seabed sources (``srcA``,
-``srcB``, ``srcC`` at z = -90 m) transmitting simultaneously at
-t = 1, 7, 13 s (9 observations total) through ``relay`` to
-``buoy`` via :ned:`UnderwaterDbr`:
+In :ned:`MaritimeCapstoneContention`, three sources at 90 m depth
+each send at 1, 7 and 13 s. This is a deliberately difficult schedule.
+A common clock can keep placing competing transmissions together.
 
-- ``ContentionUnscheduled`` (:ned:`AcousticInterface` / `AckingMac <https://inet.omnetpp.org/docs/4.7/api/types/inet.linklayer.acking.AckingMac.html>`__): **0 / 9**
-  delivered — simultaneous acoustic bursts collide completely.
-- ``ContentionFama`` (:ned:`AcousticFamaInterface` with ``allowBroadcast = true``):
-  **0 / 9** delivered — broadcast frames bypass RTS/CTS floor acquisition in
-  Slotted FAMA, so slot-aligned simultaneous broadcasts still collide.
-- ``ContentionTLohi`` (:ned:`AcousticToneAccessInterface` with a 5-channel
-  orthogonal pilot bank): **9 / 9 (100%)** delivered — each contender detects
-  the orthogonal pilot count, backs off across contention rounds, and transmits
-  collision-free.
+* **Immediate transmission** leaves all three bursts overlapping at
+  the relay.
+* **Slotted FAMA** usually reserves the channel with a request and
+  a clearance. These frames are broadcasts. With ``allowBroadcast``
+  enabled they bypass that exchange, so starting on a slot boundary
+  does nothing to separate them.
+* **T-Lohi** uses short tones to contend before sending the longer
+  packets. Distinct pilot frequencies let the contenders detect
+  competition and back off. The cost is extra signalling and waiting.
 
 .. code-block:: shell
 
+   results=${results:-$(mktemp -d)}
    for cfg in ContentionUnscheduled ContentionFama ContentionTLohi; do
-     ardora --release -u Cmdenv -c "$cfg" -r 0
+       ardora --release -u Cmdenv -c "$cfg" -r 0 --result-dir="$results" || break
    done
-   python3 analyze_capstone.py results --plot-dir doc
+   python3 analyze_capstone.py "$results"
 
 .. figure:: contention_comparison.svg
+   :alt: The buoy receives zero of nine readings with immediate transmission and broadcast FAMA, and nine of nine with tone contention.
    :width: 90%
    :align: center
 
-   3-source simultaneous underwater contention comparison: orthogonal-pilot
-   T-Lohi resolves all 9 bursts cleanly while unscheduled and broadcast-FAMA
-   transmissions collide.
+   Compare relay submissions with buoy deliveries. In the two
+   zero-delivery runs the relay never forwards. Staggering the
+   sampling times would test how much the result depends on synchrony.
 
 .. video:: mac-contention.mp4
    :width: 100%
@@ -218,6 +235,7 @@ transfer and arrives last. A ground relay stores both streams until
 the scheduled contact with shore.
 
 .. figure:: ../report/path.svg
+   :alt: Sensor and vehicle reach the buoy. Coastal and satellite services feed a ground relay that stores readings for the next shore contact.
    :width: 100%
    :align: center
 

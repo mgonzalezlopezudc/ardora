@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
@@ -721,11 +722,11 @@ geometry effects:</p>
 <ul class="simple">
 <li><p><strong>Flat vs. spherical geometry</strong> compares flat local coordinates at 1, 5, 20,
 and 40 km against WGS84 ECEF coordinates at the same mean-radius distances.</p></li>
-<li><p><strong>``AntennaHeightCoverage``</strong> varies shore antenna height across 10, 30, and
+<li><p><code class="docutils literal notranslate"><span class="pre">AntennaHeightCoverage</span></code> varies shore antenna height across 10, 30, and
 50 m on a 20 km link while keeping the navigation reference at sea level.</p></li>
-<li><p><strong>``GmskCoverage``</strong> exercises the calibrated packet-level GMSK receiver on
+<li><p><code class="docutils literal notranslate"><span class="pre">GmskCoverage</span></code> exercises the calibrated packet-level GMSK receiver on
 a 5 km lossy flat-sea link.</p></li>
-<li><p><strong>``FleetCoverageFreeSpace`` and ``FleetCoverageMaritime``</strong> share
+<li><p><code class="docutils literal notranslate"><span class="pre">FleetCoverageFreeSpace</span></code> and <code class="docutils literal notranslate"><span class="pre">FleetCoverageMaritime</span></code> share
 <code class="docutils literal notranslate"><span class="pre">fleet-tracks.ini</span></code> along with identical seed, transmit power, station
 profiles, and receiver settings. Navigation and antenna providers share
 timestamped horizontal waypoints at their respective altitudes

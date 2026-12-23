@@ -167,6 +167,78 @@ relay. A missing fix can prevent a transmission even on a clear channel.
    packets and the relay submits zero. The comparison measures the
    three aids together. It cannot tell you which aid mattered most.
 
+.. _capstone-motion-controls:
+
+Which change restored forwarding?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Suppose your lab partner says the relay needed dead reckoning to
+deliver the readings. The previous comparison cannot settle the
+question. Keep the route and the four anchors fixed. Change the
+estimator one setting at a time and look for the first run in which
+the relay can forward.
+
+* **Timestamping** assigns a time to each range. A midpoint timestamp
+  alone does nothing to move a distance measurement to a new position.
+* **Motion compensation** shifts the earlier distance constraints to a
+  common instant. See the :doc:`virtual anchor construction
+  </doc/src/users-guide/ch-underwater>` for a one-dimensional example.
+* **Dead reckoning** predicts position from a previous fix and the
+  displacement since that fix. Fusion combines that prediction with
+  a new fix. This estimator requires motion compensation for fusion.
+
+Run these cases from ``showcases/maritimecapstone``. The parent
+configuration already connects the estimator to the mobility model.
+Leave that connection in place throughout.
+
+.. code-block:: bash
+
+   trials=$(mktemp -d)
+   for stamp in false true; do
+       for mode in static compensated fused; do
+           motion=true
+           fusion=false
+           if [ "$mode" = static ]; then motion=false; fi
+           if [ "$mode" = fused ]; then fusion=true; fi
+           dir="$trials/$stamp-$mode"
+           ardora --release -u Cmdenv -c MobileLocalizedVbf -r 0 --result-dir="$dir" \
+               "--*.relay.endpoint.timestampAtMidpoint=$stamp" \
+               "--*.relay.estimator.motionCompensation=$motion" \
+               "--*.relay.estimator.deadReckoningFusion=$fusion" || exit 1
+           echo "$stamp $mode"
+           grep -E 'relay.app\[0\] (estimateUnavailable|relaySubmitted) |buoy.app\[0\] sinkUnique ' "$dir"/*.sca
+       done
+   done
+
+.. list-table:: Unique readings at the buoy out of three offered in 22 s
+   :header-rows: 1
+
+   * - Treatment of motion
+     - Request-end timestamp
+     - Midpoint timestamp
+   * - Assume one fixed position
+     - 0
+     - 0
+   * - Compensate for displacement
+     - 3
+     - 3
+   * - Compensate and fuse
+     - 3
+     - 3
+
+Read down the first column of results. Compensation alone restores
+all three forwarding opportunities. In the first row the relay
+records ``estimateUnavailable = 3``. The vehicle moves at 1.5 m/s
+and the solver allows a root-mean-square range mismatch of only
+0.25 m. A single stationary position fits these successive ranges
+poorly.
+
+Reading across, neither timestamp changes the **count** on this
+route. To test position accuracy, compare errors at the same instant
+on the true track. Three deliveries leave no room for that count to
+improve, even if a better fix places the relay closer to its true
+position.
+
 .. video:: maritimecapstone-packets.mp4
    :width: 100%
    :align: center
@@ -217,6 +289,30 @@ A common clock can keep placing competing transmissions together.
    Compare relay submissions with buoy deliveries. In the two
    zero-delivery runs the relay never forwards. Staggering the
    sampling times would test how much the result depends on synchrony.
+
+Follow the first contention round
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+At 1 s three sensors start together. Five stations have assigned
+pilot bands, but the relay and buoy have nothing to send yet.
+Use the :ref:`pilot diagram <ug:tone-round>` to predict how many
+**other** pilots each source should hear. Read the recorded vectors
+from the directory created above.
+
+.. code-block:: sh
+
+   awk '$1=="vector" && $4~/^(detectedContenders|backoffSlots):vector$/ {v[$2]=$3 " " $4}
+        $1 in v && $3<=4.2 {print $3, v[$1], $4}' "$results/ContentionTLohi-#0.vec"
+
+At 1.105 s each source reports two contenders. With two detected
+peers the model draws uniformly from one to six slots to skip.
+A draws five, B six and C one. With one-second slots C skips 2 s
+and tries again at 3 s. This time it hears no competitor and starts
+sending data at 3.105 s. The relay takes its turn at 4 s.
+
+Those draws explain this run. Pilot separation lets a listener
+distinguish contenders. Random backoff separates their next attempts.
+A second run with different draws could still have a tie.
 
 .. video:: mac-contention.mp4
    :width: 100%

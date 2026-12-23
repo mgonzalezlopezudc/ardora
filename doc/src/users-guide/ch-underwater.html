@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="Underwater acoustic communication and JANUS" href="ch-janus.html"><link rel="prev" title="Acoustic and optical links" href="ch-acoustic.html">
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="How long should a relay wait?" href="relay-timing.html"><link rel="prev" title="Acoustic and optical links" href="ch-acoustic.html">
         <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
 
     <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
@@ -568,9 +569,10 @@ reach the vehicle even when its estimate is too old to use for forwarding.</p>
 <a class="reference internal image-reference" href="../../../_images/underwater-chapter-scenario.svg"><img alt="Submerged coastal survey cross-section with Z = 0 m sea surface, bathymetric ridge, contending seabed sensors, multi-hop DBR/VBF relay, four ranging anchors around a moving AUV, surface buoy sink, and cooperative AUV fleet with seabed dock." src="../../../_images/underwater-chapter-scenario.svg" style="width: 940px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Running scenario across this chapter: submerged sensors, multi-hop relays,
-four ranging anchors, and cooperative AUVs sharing one coordinate frame
-(sea surface at Z = 0 m, height negative below the surface).</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Start at the seabed and trace a reading toward the buoy.
+At the moving relay, pause. Which way is up? Where was the
+relay when it measured each distance? Both questions matter
+even when the acoustic link is perfect.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Imagine pausing the simulation and reading the vehicle’s coordinates.
@@ -732,12 +734,51 @@ when routine payloads are short.</p>
 contend for the same buoy over the shared <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Compare <code class="docutils literal notranslate"><span class="pre">Aloha</span></code> and <code class="docutils literal notranslate"><span class="pre">Fama</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticfama</span></code>. Slotted FAMA
-reserves the channel before sending data. The handshake costs time and
-energy on every attempt. It can pay off when a collision would waste a
-long data transmission. To try contention on a separate tone channel,
-run <code class="docutils literal notranslate"><span class="pre">ToneShortRange</span></code> and the two controls in <code class="docutils literal notranslate"><span class="pre">tonecomparison.ini</span></code>.
-Include both radios when totaling node energy.</p>
+<section id="when-does-a-reservation-help">
+<h3>When does a reservation help?<a class="headerlink" href="#when-does-a-reservation-help" title="Link to this heading">¶</a></h3>
+<p>Suppose A and B can both reach a buoy but cannot hear one another.
+Each is a <strong>hidden terminal</strong> from the other’s point of view. If A
+asks for permission and the buoy answers, B may hear the answer even
+though it missed the request. That answer lets B defer. Both requests
+can still collide, but losing a short request costs less airtime than
+losing a long measurement.</p>
+<p>This is the idea behind Slotted Floor Acquisition Multiple Access
+(FAMA). The <strong>floor</strong> is permission to use the channel. The request to
+send (RTS) and clear to send (CTS) cost time even when nobody else
+is waiting. Compare delay as well as delivery in the
+<a class="reference internal" href="../../../showcases/acousticfama/doc/index.html"><span class="doc">reservation experiment</span></a>.
+A broadcast has no single receiver to grant permission. With
+<code class="docutils literal notranslate"><span class="pre">allowBroadcast</span></code> enabled, ARDORA can send broadcast data directly
+in a contention slot. Two synchronized senders can still collide.</p>
+</section>
+<section id="what-can-a-short-tone-tell-you">
+<span id="ug-tone-round"></span><h3>What can a short tone tell you?<a class="headerlink" href="#what-can-a-short-tone-tell-you" title="Link to this heading">¶</a></h3>
+<p>If three instruments all try to send a large observation, let them
+announce their intentions first. In ARDORA’s pilot-based variant
+of T-Lohi, a <strong>pilot</strong> is a short signal in a frequency band assigned
+to one station. Hearing energy in two other bands tells a sender
+that it has company. The tones carry no measurement data.</p>
+<figure class="align-default" id="id5">
+<a class="reference internal image-reference" href="../../../_images/pilots.svg"><img alt="Three sources use pilots at 10, 10.4 and 10.8 kHz. The relay and buoy have assigned but idle bands at 11.2 and 11.6 kHz." src="../../../_images/pilots.svg" style="width: 635px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Count gaps as well as bands. Five bands of 200 Hz occupy 1 kHz
+in total. With four 200 Hz gaps the outer edges span 1.8 kHz.
+This assignment belongs to the capstone experiment.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>In the <a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">capstone</span></a>,
+the three sources contend at 1 s. Each detects two other pilots by
+1.105 s. Each then draws a number of slots to skip. The random
+choice breaks the symmetry that kept them transmitting together.
+Two stations can draw the same number, so they check again before
+sending. A quiet result is local evidence. A distant or weak tone
+can escape detection.</p>
+<p>Try the <a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html#maritime-explorer-mac"><span class="std std-ref">access calculator</span></a>. The
+contention phase ends after 105 ms even if you increase the guard.
+A peer 300 m away takes 200 ms to hear a tone. What could it know
+by the end of that phase?</p>
+</section>
 </section>
 <section id="which-relay-should-forward-the-packet">
 <h2>Which relay should forward the packet?<a class="headerlink" href="#which-relay-should-forward-the-packet" title="Link to this heading">¶</a></h2>
@@ -756,16 +797,15 @@ choosing the route.</p>
 <p>Give each participant a distinct <code class="docutils literal notranslate"><span class="pre">originId</span></code>. At the source, set the
 payload, the maximum number of hops and the age limit. Keep these
 settings fixed when you compare forwarding rules.</p>
-<figure class="align-default" id="id5">
+<figure class="align-default" id="id6">
 <a class="reference internal image-reference" href="../../../_images/underwater-routing-geometry.svg"><img alt="Three-panel geometric diagram of Depth-Based Routing (DBR), Vector-Based Forwarding (VBF / HH-VBF), and 4-anchor 3D acoustic multilateration." src="../../../_images/underwater-routing-geometry.svg" style="width: 907px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">How underwater forwarding protocols avoid blind flooding and how a relay
-acquires live depth. Left: DBR assigns shorter holding times to shallower
-relays so the best upward candidate suppresses deeper neighbors. Center: VBF
-and HH-VBF restrict forwarding to nodes inside a virtual cylinder (pipe) of
-radius <span class="math notranslate nohighlight">\(W\)</span>. Right: Four noncoplanar acoustic anchors solve for live
-3D coordinates and depth via sequential two-way ranging.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Compare the inputs to each rule. On the left a pressure-derived
+depth could be enough to rank relays. In the middle, two relays
+at the same depth can lie on opposite sides of the pipe boundary.
+On the right, the anchors supply the distances needed to estimate
+a full position.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>In <code class="docutils literal notranslate"><span class="pre">showcases/underwaterrouting</span></code>, compare the dense, sparse and void
@@ -790,16 +830,18 @@ draws a new cylinder from the previous forwarder to the target at
 each hop. A relay outside the original cylinder may now qualify.
 A gap with no eligible neighbors can still stop delivery.</p></li>
 </ul>
-<p>Configure positions in meters. Radius and range parameters ending in
-<code class="docutils literal notranslate"><span class="pre">Mm</span></code> take millimeters.</p>
-<figure class="align-default" id="id6">
+<p>A shallower relay may hear the packet later than its deeper neighbour.
+The <a class="reference internal" href="relay-timing.html"><span class="doc">next chapter</span></a> calculates whether it can still
+win the race and prevent a duplicate. Configure positions in metres.
+Radius and range parameters ending in <code class="docutils literal notranslate"><span class="pre">Mm</span></code> take millimetres.</p>
+<figure class="align-default" id="id7">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-underwaterrouting.png"><img alt="Qtenv canvas of the DbrDense multi-hop underwater routing showcase." class="only-light" src="../../../_images/qtenv-underwaterrouting.png" style="width: 72%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-underwaterrouting-dark.png"><img alt="Qtenv canvas of the DbrDense multi-hop underwater routing showcase." class="only-dark" src="../../../_images/qtenv-underwaterrouting-dark.png" style="width: 72%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">DbrDense</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/underwaterrouting</span></code> opened in Qtenv, showing the
-multi-hop seabed-to-surface relay geometry.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+multi-hop seabed-to-surface relay geometry.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
@@ -832,13 +874,13 @@ range error can hide a large horizontal error. A small <strong>residual</strong>
 (the mismatch between measured ranges and ranges predicted by the
 estimated position) tells you that the solution fits the measurements.
 It cannot by itself tell you how tightly the geometry constrains it.</p>
-<figure class="align-center" id="id7">
+<figure class="align-center" id="id8">
 <a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><img alt="Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor." src="../../../_images/sequential-ranging-trilateration.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Two-way acoustic ranging with turnaround subtraction (left) and the 3D
 geometry showing how a fourth noncoplanar anchor resolves the mirror-plane
-ambiguity left by three anchors (right).</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
+ambiguity left by three anchors (right).</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <ul class="simple">
@@ -913,18 +955,18 @@ but deliberately advertises <strong>34 m</strong> in each packet. The relay is
 90 m deep. Depth-based routing (DBR) compares the advertised depth
 with the relay’s own depth. Predict whether the relay sees upward
 progress before checking the three outcomes below:</p>
-<figure class="align-center" id="id8">
+<figure class="align-center" id="id9">
 <a class="reference internal image-reference" href="../../../_images/dbr-depth-bias-scenario.svg"><img alt="Left panel shows vertical depths for DbrIdeal (90 m true relay rejecting 34 m source), DbrReplayBias (biased 4 m estimate advancing 4/4), and DbrLive (live 4 m fix advancing 2/4). Right panel shows the four-module live-depth pipeline." src="../../../_images/dbr-depth-bias-scenario.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Scenario geometry for the depth-bias trap (left) and the four-module
 pipeline that feeds live ranging estimates into <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a>
-(right). Delivery counts alone would reward the biased survey.</span><a class="headerlink" href="#id8" title="Link to this image">¶</a></p>
+(right). Delivery counts alone would reward the biased survey.</span><a class="headerlink" href="#id9" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<div class="table-wrapper colwidths-given docutils container" id="id9">
-<table class="docutils align-default" id="id9">
-<caption><span class="caption-text">Why delivery counts alone can reward a bad depth estimate</span><a class="headerlink" href="#id9" title="Link to this table">¶</a></caption>
+<div class="table-wrapper colwidths-given docutils container" id="id10">
+<table class="docutils align-default" id="id10">
+<caption><span class="caption-text">Why delivery counts alone can reward a bad depth estimate</span><a class="headerlink" href="#id10" title="Link to this table">¶</a></caption>
 <colgroup>
 <col style="width: 20.0%" />
 <col style="width: 24.0%" />
@@ -990,6 +1032,23 @@ the beacons.</p>
 The left distance becomes 43 m, and 43 + 57 = 100 m. In three
 dimensions you need the direction of motion relative to each beacon.
 Adding 3 m to every range would be wrong.</p>
+<p>The estimator can avoid changing the measured distance. Instead,
+translate the earlier anchor by the vehicle’s estimated displacement.
+At the second instant a <strong>virtual anchor</strong> at 3 m is still 40 m from
+the vehicle at 43 m. The real beacon stays at zero.</p>
+<figure class="align-default" id="id11">
+<a class="reference internal image-reference" href="../../../_images/virtual-anchor.svg"><img alt="The first 40 m range is shifted 3 m to the right. It meets the later 57 m range at x equals 43 m." src="../../../_images/virtual-anchor.svg" style="width: 635px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Read down the rows. The last row uses both measured distances
+unchanged. The earlier constraint moves with the vehicle.</span><a class="headerlink" href="#id11" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>In three dimensions the same construction shifts each anchor by a
+vector. If the vehicle moved east while the beacon lay north, the
+range need not have changed much. The vector shift preserves the
+distance constraint without assuming that motion was along the line
+of sight.</p>
 <p>The moving relay in the
 <a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">capstone experiment</span></a>
 uses three settings together.</p>
@@ -1006,25 +1065,24 @@ fix with the previous valid fix advanced by the estimated motion.</p></li>
 <p>Connect <a class="reference external" href="../../../ned/ardora.applications.ranging.runtime.RuntimePositionAdapter.html">RuntimePositionAdapter</a> to <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a>
 and set <code class="docutils literal notranslate"><span class="pre">useLivePosition</span> <span class="pre">=</span> <span class="pre">true</span></code> on the forwarder. Hop-by-hop vector
 forwarding (HH-VBF) can then use the estimated 3D position.</p>
-<figure class="align-center" id="id10">
+<figure class="align-center" id="id12">
 <a class="reference internal image-reference" href="../../../_images/mobile-ranging-hhvbf.svg"><img alt="Four anchors locate a moving relay between a deep AUV and a buoy. With motion compensation the buoy receives all three observations. With a static estimate it receives none." src="../../../_images/mobile-ranging-hhvbf.svg" style="width: 907px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Four non-coplanar ranging anchors feeding a moving 1.5 m/s relay AUV via
-midpoint timestamping, virtual-anchor motion compensation, and dead-reckoning
-fusion to drive live 3D HH-VBF forwarding inside a 12 m virtual pipe.</span><a class="headerlink" href="#id10" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Follow the moving relay. The dashed lines to the anchors supply
+the measurements. The green corridor shows where a position
+estimate can qualify the vehicle to forward. The relay can miss
+a forwarding opportunity even when the data packet reaches it.</span><a class="headerlink" href="#id12" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Compare run 0 in <code class="docutils literal notranslate"><span class="pre">showcases/maritimecapstone</span></code> at two points.</p>
-<ul class="simple">
-<li><p>In <code class="docutils literal notranslate"><span class="pre">MobileLocalizedVbf</span></code>, the relay reports <code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">0</span></code>
-and the buoy reports <code class="docutils literal notranslate"><span class="pre">sinkUnique</span> <span class="pre">=</span> <span class="pre">3</span></code>.</p></li>
-<li><p>In <code class="docutils literal notranslate"><span class="pre">MobileUncompensatedVbf</span></code>, the relay reports
-<code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">3</span></code> and the buoy reports <code class="docutils literal notranslate"><span class="pre">sinkUnique</span> <span class="pre">=</span> <span class="pre">0</span></code>.</p></li>
-</ul>
-<p>The control disables all three settings together. These two runs
-show the effect of the combination. To measure the contribution of
-one setting, vary it separately while keeping its dependencies in place.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">MobileLocalizedVbf</span></code>, the relay reports <code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">0</span></code>
+and the buoy receives all three readings. In <code class="docutils literal notranslate"><span class="pre">MobileUncompensatedVbf</span></code>
+the relay has no usable fix on three occasions and the buoy receives
+nothing. Both configurations use live positions.</p>
+<p>Which aid mattered? In the <a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html#capstone-motion-controls"><span class="std std-ref">six controlled runs</span></a>, compensating for motion alone restores
+all three deliveries on this route. Midpoint timestamping on its own
+restores none. You would need position errors to compare the accuracy
+of the runs with equal delivery counts.</p>
 <p>For a relay, withholding a packet can be the right response to a
 missing fix. A vehicle steering between waypoints needs another option.
 It must decide how far it can safely rely on its last estimate.</p>
@@ -1063,13 +1121,13 @@ OMNeT++, INET and ARDORA environments loaded.</p>
 uses the filter’s predicted information gain to choose an anchor and
 defers failed anchors. For a comparison that isolates selection with
 fixed timing and no deferral, use <code class="docutils literal notranslate"><span class="pre">RoundRobin</span></code> and <code class="docutils literal notranslate"><span class="pre">Information</span></code> instead.</p>
-<figure class="align-default" id="id11">
+<figure class="align-default" id="id13">
 <a class="reference internal image-reference" href="../../../_images/navigation-decisions.svg"><img alt="A vehicle 0.60 m from a waypoint with 0.40 m uncertainty can slow its ranging but still needs to move closer." src="../../../_images/navigation-decisions.svg" style="width: 907px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">An illustrative decision in <code class="docutils literal notranslate"><span class="pre">InformationWaypoint</span></code>. The filter supplies
 position and uncertainty to the ranging endpoint and the controller.
-The controller computes the distance from that position to the waypoint.</span><a class="headerlink" href="#id11" title="Link to this image">¶</a></p>
+The controller computes the distance from that position to the waypoint.</span><a class="headerlink" href="#id13" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>The filter reports uncertainty in metres as the square root of the sum
@@ -1119,13 +1177,13 @@ misses a broadcast, two vehicles can start while the third waits.
 Electing a leader has a different rule. Two votes can form a majority
 of three. The same packet loss can therefore have different effects
 depending on what the group has to agree on.</p>
-<figure class="align-center" id="id12">
+<figure class="align-center" id="id14">
 <a class="reference internal image-reference" href="../../../_images/cooperative-missions-scenario.svg"><img alt="Three cooperative AUV acoustic scenarios: three vehicles broadcasting task bids and majority leader votes, crossing vehicles exchanging state for avoidance and formation tracking, and a vehicle negotiating a berth lease and charging confirmation with a seabed dock." src="../../../_images/cooperative-missions-scenario.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Three cooperative mission patterns in <code class="docutils literal notranslate"><span class="pre">showcases/maritimecooperation</span></code>.
 Each isolates a different failure mode when acoustic peer messages are lost
-or delayed.</span><a class="headerlink" href="#id12" title="Link to this image">¶</a></p>
+or delayed.</span><a class="headerlink" href="#id14" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>A vehicle may know its own position exactly and still have an outdated
@@ -1190,10 +1248,10 @@ at about 31.435 J. These runs model packet-controlled permission and
 energy transfer. They do not model mechanical capture. For a lost grant
 with retransmission, compare the
 <a class="reference internal" href="../../../showcases/maritimecooperation/doc/adaptive-reliable-dock.html"><span class="doc">reliable docking controls</span></a>.</p>
-<p>To study standardized multi-vendor underwater signaling next, continue with
-<a class="reference internal" href="ch-janus.html"><span class="doc">Underwater acoustic communication and JANUS</span></a>; to connect surviving underwater observations across surface
-gateways and DTN links to shore, continue with <a class="reference internal" href="ch-bundles.html"><span class="doc">Delay-tolerant bundle delivery</span></a> and
-<a class="reference internal" href="ch-observations.html"><span class="doc">Marine observations and gateways</span></a>.</p>
+<p>Continue with <a class="reference internal" href="relay-timing.html"><span class="doc">How long should a relay wait?</span></a> to follow two relays competing
+for the same packet. Then <a class="reference internal" href="ch-janus.html"><span class="doc">Underwater acoustic communication and JANUS</span></a> explains how modems can
+share a signalling format, and <a class="reference internal" href="ch-bundles.html"><span class="doc">Delay-tolerant bundle delivery</span></a> takes the reading
+across a gap in connectivity.</p>
 </section>
 </section>
 
@@ -1202,12 +1260,12 @@ gateways and DTN links to shore, continue with <a class="reference internal" hre
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="ch-janus.html">
+          <a class="next-page" href="relay-timing.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Underwater acoustic communication and JANUS</div>
+                <div class="title">How long should a relay wait?</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -1261,7 +1319,11 @@ gateways and DTN links to shore, continue with <a class="reference internal" hre
 </ul>
 </li>
 <li><a class="reference internal" href="#why-underwater-mac-protocols-differ-from-terrestrial-wi-fi">Why underwater MAC protocols differ from terrestrial Wi-Fi</a></li>
-<li><a class="reference internal" href="#choose-an-underwater-access-method">Choose an underwater access method</a></li>
+<li><a class="reference internal" href="#choose-an-underwater-access-method">Choose an underwater access method</a><ul>
+<li><a class="reference internal" href="#when-does-a-reservation-help">When does a reservation help?</a></li>
+<li><a class="reference internal" href="#what-can-a-short-tone-tell-you">What can a short tone tell you?</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#which-relay-should-forward-the-packet">Which relay should forward the packet?</a></li>
 <li><a class="reference internal" href="#obtain-a-live-3d-position-from-sequential-acoustic-ranging">Obtain a live 3D position from sequential acoustic ranging</a></li>
 <li><a class="reference internal" href="#configure-the-exchange">Configure the exchange</a></li>

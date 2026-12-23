@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
@@ -952,14 +953,14 @@ streaming for live charts (top) and barrier-synchronized closed-loop
 co-simulation with deterministic <code class="docutils literal notranslate"><span class="pre">session.jsonl</span></code> replay (bottom).</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p><strong>Read-only live chart feed (``AisNmeaLive``).</strong> Start a local UDP listener on
+<p><strong>Read-only live chart feed</strong> (<code class="docutils literal notranslate"><span class="pre">AisNmeaLive</span></code>). Start a local UDP listener on
 port <code class="docutils literal notranslate"><span class="pre">40001</span></code> before launching <code class="docutils literal notranslate"><span class="pre">LoopbackNmea</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/aisnmea</span></code>, then
 compare the streamed sentences against the recorded <code class="docutils literal notranslate"><span class="pre">nmea.txt</span></code> file.
 <code class="docutils literal notranslate"><span class="pre">LoopbackStop</span></code> demonstrates stopping the UDP stream before file recording
 completes, while <code class="docutils literal notranslate"><span class="pre">LoopbackLoss</span></code> degrades reception so no reports decode,
 leaving both outputs empty. Note that a multi-slot binary message spans
 multiple NMEA sentences even though it represents a single decoded broadcast.</p>
-<p><strong>Closed-loop co-simulation (``AisCoSimulation``).</strong> When an external vessel
+<p><strong>Closed-loop co-simulation</strong> (<code class="docutils literal notranslate"><span class="pre">AisCoSimulation</span></code>). When an external vessel
 controller or autopilot needs to <em>react</em> to decoded AIS reports, use
 <code class="docutils literal notranslate"><span class="pre">examples/aiscosimulation/run_cosimulation.py</span></code> with the
 <code class="docutils literal notranslate"><span class="pre">ClosedLoopOperational</span></code> scenario. The controller and OMNeT++ advance across

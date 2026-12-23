@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
@@ -585,11 +586,11 @@ configuration does not submit observations to the relay.</span><a class="headerl
 (<a class="reference external" href="../../../../ned/ardora.node.vdes.VdesSatelliteTrajectory.html">VdesSatelliteTrajectory</a>) and advertise non-overlapping
 1-minute bulletin windows:</p>
 <ul class="simple">
-<li><p><strong>Pass 1 (``sat[0]``, ``satelliteId = 1``):</strong> Bulletin configured for advertisement at
+<li><p><strong>Pass 1</strong> (<code class="docutils literal notranslate"><span class="pre">sat[0]</span></code>, <code class="docutils literal notranslate"><span class="pre">satelliteId</span> <span class="pre">=</span> <span class="pre">1</span></code>): Bulletin configured for advertisement at
 t = 0 s, active during [60 s, 120 s),
 with RAC access control at t = 62 s. <code class="docutils literal notranslate"><span class="pre">ship[0]</span></code> submits an
 acknowledged short data request at t = 64 s.</p></li>
-<li><p><strong>Pass 2 (``sat[1]``, ``satelliteId = 2``):</strong> After <code class="docutils literal notranslate"><span class="pre">sat[0]</span></code>’s bulletin
+<li><p><strong>Pass 2</strong> (<code class="docutils literal notranslate"><span class="pre">sat[1]</span></code>, <code class="docutils literal notranslate"><span class="pre">satelliteId</span> <span class="pre">=</span> <span class="pre">2</span></code>): After <code class="docutils literal notranslate"><span class="pre">sat[0]</span></code>’s bulletin
 expires at t = 120 s, <code class="docutils literal notranslate"><span class="pre">sat[1]</span></code> is configured to advertise at
 t = 125 s, active during [180 s, 240 s),
 with RAC access control at t = 182 s. <code class="docutils literal notranslate"><span class="pre">ship[1]</span></code> submits an

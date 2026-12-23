@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
@@ -726,6 +727,79 @@ packets and the relay submits zero. The comparison measures the
 three aids together. It cannot tell you which aid mattered most.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<section id="which-change-restored-forwarding">
+<span id="capstone-motion-controls"></span><h3>Which change restored forwarding?<a class="headerlink" href="#which-change-restored-forwarding" title="Link to this heading">¶</a></h3>
+<p>Suppose your lab partner says the relay needed dead reckoning to
+deliver the readings. The previous comparison cannot settle the
+question. Keep the route and the four anchors fixed. Change the
+estimator one setting at a time and look for the first run in which
+the relay can forward.</p>
+<ul class="simple">
+<li><p><strong>Timestamping</strong> assigns a time to each range. A midpoint timestamp
+alone does nothing to move a distance measurement to a new position.</p></li>
+<li><p><strong>Motion compensation</strong> shifts the earlier distance constraints to a
+common instant. See the <a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html"><span class="doc">virtual anchor construction</span></a> for a one-dimensional example.</p></li>
+<li><p><strong>Dead reckoning</strong> predicts position from a previous fix and the
+displacement since that fix. Fusion combines that prediction with
+a new fix. This estimator requires motion compensation for fusion.</p></li>
+</ul>
+<p>Run these cases from <code class="docutils literal notranslate"><span class="pre">showcases/maritimecapstone</span></code>. The parent
+configuration already connects the estimator to the mobility model.
+Leave that connection in place throughout.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">trials</span><span class="o">=</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span>
+<span class="k">for</span><span class="w"> </span>stamp<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="nb">false</span><span class="w"> </span>true<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span>mode<span class="w"> </span><span class="k">in</span><span class="w"> </span>static<span class="w"> </span>compensated<span class="w"> </span>fused<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">        </span><span class="nv">motion</span><span class="o">=</span><span class="nb">true</span>
+<span class="w">        </span><span class="nv">fusion</span><span class="o">=</span><span class="nb">false</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$mode</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>static<span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="nv">motion</span><span class="o">=</span>false<span class="p">;</span><span class="w"> </span><span class="k">fi</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">"</span><span class="nv">$mode</span><span class="s2">"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>fused<span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="nv">fusion</span><span class="o">=</span>true<span class="p">;</span><span class="w"> </span><span class="k">fi</span>
+<span class="w">        </span><span class="nv">dir</span><span class="o">=</span><span class="s2">"</span><span class="nv">$trials</span><span class="s2">/</span><span class="nv">$stamp</span><span class="s2">-</span><span class="nv">$mode</span><span class="s2">"</span>
+<span class="w">        </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>MobileLocalizedVbf<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">            </span><span class="s2">"--*.relay.endpoint.timestampAtMidpoint=</span><span class="nv">$stamp</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">            </span><span class="s2">"--*.relay.estimator.motionCompensation=</span><span class="nv">$motion</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">            </span><span class="s2">"--*.relay.estimator.deadReckoningFusion=</span><span class="nv">$fusion</span><span class="s2">"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="w">        </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$stamp</span><span class="s2"> </span><span class="nv">$mode</span><span class="s2">"</span>
+<span class="w">        </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'relay.app\[0\] (estimateUnavailable|relaySubmitted) |buoy.app\[0\] sinkUnique '</span><span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span>/*.sca
+<span class="w">    </span><span class="k">done</span>
+<span class="k">done</span>
+</pre></div>
+</div>
+<div class="table-wrapper docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Unique readings at the buoy out of three offered in 22 s</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Treatment of motion</p></th>
+<th class="head"><p>Request-end timestamp</p></th>
+<th class="head"><p>Midpoint timestamp</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Assume one fixed position</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p>Compensate for displacement</p></td>
+<td><p>3</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-even"><td><p>Compensate and fuse</p></td>
+<td><p>3</p></td>
+<td><p>3</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Read down the first column of results. Compensation alone restores
+all three forwarding opportunities. In the first row the relay
+records <code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">3</span></code>. The vehicle moves at 1.5 m/s
+and the solver allows a root-mean-square range mismatch of only
+0.25 m. A single stationary position fits these successive ranges
+poorly.</p>
+<p>Reading across, neither timestamp changes the <strong>count</strong> on this
+route. To test position accuracy, compare errors at the same instant
+on the true track. Three deliveries leave no room for that count to
+improve, even if a better fix places the relay closer to its true
+position.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/maritimecapstone-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">MobileLocalizedVbf</span></code>, run 0. Follow the three observations through the
 moving relay. The first hop gets longer and the second gets shorter.
 Ranging exchanges are omitted.</p>
@@ -733,6 +807,7 @@ Ranging exchanges are omitted.</p>
 four non-coplanar ranging anchors, the moving relay AUV with live violet
 ranging fix overlays, expanding turquoise HH-VBF acoustic wavefronts, and
 the surface buoy sink.</p>
+</section>
 </section>
 <section id="what-if-three-sensors-speak-at-once">
 <h2>What if three sensors speak at once?<a class="headerlink" href="#what-if-three-sensors-speak-at-once" title="Link to this heading">¶</a></h2>
@@ -757,18 +832,38 @@ competition and back off. The cost is extra signalling and waiting.</p></li>
 python3<span class="w"> </span>analyze_capstone.py<span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">"</span>
 </pre></div>
 </div>
-<figure class="align-center" id="id4">
+<figure class="align-center" id="id5">
 <a class="ardora-svg-light-surface reference internal image-reference" href="../../../_images/contention_comparison.svg"><img alt="The buoy receives zero of nine readings with immediate transmission and broadcast FAMA, and nine of nine with tone contention." class="ardora-svg-light-surface" src="../../../_images/contention_comparison.svg" style="width: 739px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Compare relay submissions with buoy deliveries. In the two
 zero-delivery runs the relay never forwards. Staggering the
-sampling times would test how much the result depends on synchrony.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+sampling times would test how much the result depends on synchrony.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<section id="follow-the-first-contention-round">
+<h3>Follow the first contention round<a class="headerlink" href="#follow-the-first-contention-round" title="Link to this heading">¶</a></h3>
+<p>At 1 s three sensors start together. Five stations have assigned
+pilot bands, but the relay and buoy have nothing to send yet.
+Use the <a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html#ug-tone-round"><span class="std std-ref">pilot diagram</span></a> to predict how many
+<strong>other</strong> pilots each source should hear. Read the recorded vectors
+from the directory created above.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>awk<span class="w"> </span><span class="s1">'$1=="vector" &amp;&amp; $4~/^(detectedContenders|backoffSlots):vector$/ {v[$2]=$3 " " $4}</span>
+<span class="s1">     $1 in v &amp;&amp; $3&lt;=4.2 {print $3, v[$1], $4}'</span><span class="w"> </span><span class="s2">"</span><span class="nv">$results</span><span class="s2">/ContentionTLohi-#0.vec"</span>
+</pre></div>
+</div>
+<p>At 1.105 s each source reports two contenders. With two detected
+peers the model draws uniformly from one to six slots to skip.
+A draws five, B six and C one. With one-second slots C skips 2 s
+and tries again at 3 s. This time it hears no competitor and starts
+sending data at 3.105 s. The relay takes its turn at 4 s.</p>
+<p>Those draws explain this run. Pilot separation lets a listener
+distinguish contenders. Random backoff separates their next attempts.
+A second run with different draws could still have a tie.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/mac-contention.mp4" type="video/mp4"></video></div><p>Synchronized animation comparing <code class="docutils literal notranslate"><span class="pre">ContentionUnscheduled</span></code> (0/9),
 <code class="docutils literal notranslate"><span class="pre">ContentionFama</span></code> (0/9), and <code class="docutils literal notranslate"><span class="pre">ContentionTLohi</span></code> (9/9 resolved via
 distinct-frequency pilot tones).</p>
+</section>
 </section>
 <section id="smart-ocean-observatory">
 <h2>Smart Ocean Observatory<a class="headerlink" href="#smart-ocean-observatory" title="Link to this heading">¶</a></h2>
@@ -776,12 +871,12 @@ distinct-frequency pilot tones).</p>
 Five take a coastal link. The oldest waits for an allocated satellite
 transfer and arrives last. A ground relay stores both streams until
 the scheduled contact with shore.</p>
-<figure class="align-center" id="id5">
+<figure class="align-center" id="id6">
 <a class="reference internal image-reference" href="../../../_images/path.svg"><img alt="Sensor and vehicle reach the buoy. Coastal and satellite services feed a ground relay that stores readings for the next shore contact." src="../../../_images/path.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The gateway chooses a service for each record. The shore sink checks
-its original source, sequence number and age.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+its original source, sequence number and age.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>From <code class="docutils literal notranslate"><span class="pre">showcases/maritimecapstone</span></code>, run the paired controls with the
@@ -886,8 +981,14 @@ configuration. Packet arrivals and battery levels come from INET results.</p>
 <li><a class="reference internal" href="#two-sources-and-one-scheduled-contact">Two sources and one scheduled contact</a></li>
 <li><a class="reference internal" href="#run-the-comparison">Run the comparison</a></li>
 <li><a class="reference internal" href="#what-changed-while-shore-was-out-of-reach">What changed while shore was out of reach?</a></li>
-<li><a class="reference internal" href="#can-the-relay-tell-where-it-is">Can the relay tell where it is?</a></li>
-<li><a class="reference internal" href="#what-if-three-sensors-speak-at-once">What if three sensors speak at once?</a></li>
+<li><a class="reference internal" href="#can-the-relay-tell-where-it-is">Can the relay tell where it is?</a><ul>
+<li><a class="reference internal" href="#which-change-restored-forwarding">Which change restored forwarding?</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#what-if-three-sensors-speak-at-once">What if three sensors speak at once?</a><ul>
+<li><a class="reference internal" href="#follow-the-first-contention-round">Follow the first contention round</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#smart-ocean-observatory">Smart Ocean Observatory</a></li>
 <li><a class="reference internal" href="#eight-paired-maritime-missions">Eight paired maritime missions</a></li>
 <li><a class="reference internal" href="#related-guides">Related Guides</a></li>

@@ -1,22 +1,22 @@
 When Does a Ranging Fix Change Forwarding?
 ==========================================
 
-Consider a puzzle: a sensor transmits four identical observations toward a
-surface sink via a single underwater relay running Depth-Based Routing (DBR).
-With a replayed (biased) depth, the relay forwards all four observations; with
-live acoustic ranging, it forwards two; and with its exact true depth, it
-forwards none. How can the least accurate depth input deliver the most packets?
-This showcase unpacks the interplay between 3D acoustic multilateration, anchor
-survey bias, fix availability, and DBR forwarding decisions.
+Four readings leave a sensor 120 m deep. A relay at 90 m could pass
+them to a receiver at 60 m. Give the relay its exact depth and it
+forwards nothing. Give it a badly biased estimate and all four get
+through. What has the relay been told about the source?
+
+First inspect the depths in the packets. Then change just one number
+and repeat the experiment. Keep separate records of where the relay
+is, where it thinks it is and whether it has any estimate at all.
 
 .. figure:: figures/fix.svg
    :width: 100%
    :alt: The fix is valid from 2.562 to 5.743 s and again from 8.215 s. Only records 1 and 3 reach the sink.
 
    Event timeline for ``DbrLive``. Follow each sequence number from left to
-   right across the rows to match source emission, relay forwarding, and sink
-   reception; a missing sequence number indicates that the corresponding event
-   never occurred.
+   right. Did the relay have a usable fix when it received the frame?
+   Compare readings 0 and 1 before looking at the sink.
 
 .. video:: underwaterranging-packets.mp4
    :width: 100%
@@ -40,15 +40,21 @@ exchange and decides when it has reached a waypoint.
    waypoint-navigation
    anchor-selection
 
-From an echo to a position
---------------------------
+From a timed reply to a position
+--------------------------------
 
-A relay can measure its distance to a known anchor using two-way acoustic
-time-of-flight on its own local clock—no clock synchronization with the anchor
-is required. Subtracting the anchor's reply turnaround time and known frame
-durations from the measured round-trip time :math:`t_{\text{RTT},i}` isolates
-the two acoustic propagation legs. Assuming symmetric travel times at sound
-speed c = 1,500 m/s, the estimated range to anchor :math:`i` is
+An **anchor** is a station whose surveyed coordinates the relay
+knows. The relay asks the anchor to reply. In this experiment the
+relay starts timing at the **end** of its request and stops at the
+**start** of the returning reply. That interval already excludes
+both frames' airtime. Subtracting either duration again would
+underestimate the distance.
+
+The anchor includes its own turnaround time in the reply. Each
+station measures a duration on its own clock, so the two clocks can
+have different origins. Their rates still matter. With durations
+corrected to seconds, symmetric travel and sound speed
+:math:`c = 1500` m/s, the range is
 
 .. math::
 
@@ -202,6 +208,58 @@ From ``showcases/underwaterranging``, run the three 10 s configurations at seed 
 
 The summary script also reports the fraction of the run with a valid fix
 (49.67%) and the acoustic airtime consumed to acquire it; see the
-:download:`capture notes <../README.md>` for full details. To trace surviving
-observations across two scheduled links in a different geometry, continue with
-:doc:`../../scheduledobservation/doc/index`.
+:download:`capture notes <../README.md>` for details.
+
+
+Correct the source, then try the boundary
+------------------------------------------
+
+The physical path from source to relay rises 30 m. Give the source
+its actual depth in the packet and leave the relay at its true
+90 m. The difference is now 120 − 90 = 30 m. That is exactly the
+progress the two incorrect depths produced together (34 − 4).
+What should happen to the timer?
+
+.. code-block:: bash
+
+   for depth in 90 120 240 241; do
+       ardora --release -u Cmdenv -c DbrIdeal -r 0 --result-dir="$runs/$depth" \
+           "--*.source.app[0].depth=${depth}m" || exit 1
+       echo "$depth m advertised"
+       grep -E 'relay.app\[0\] (relaySubmitted|outOfRange) |sink.app\[0\] sinkUnique ' \
+           "$runs/$depth"/*.sca
+   done
+
+.. list-table:: Four readings offered with the same physical geometry
+   :header-rows: 1
+
+   * - Advertised depth
+     - Progress
+     - Relay decision
+     - Unique at sink
+   * - 90 m
+     - 0 m
+     - No upward progress
+     - 0
+   * - 120 m
+     - 30 m
+     - Wait 800 ms
+     - 4
+   * - 240 m
+     - 150 m
+     - Forward immediately
+     - 4
+   * - 241 m
+     - 151 m
+     - Reject all four as out of range
+     - 0
+
+The last two depths are deliberately fictitious. At the configured
+150 m limit, the :doc:`holding timer </doc/src/users-guide/relay-timing>`
+is zero. One metre beyond it the relay refuses the claim. In that last
+run ``outOfRange = 4`` tells you that the forwarding application
+**received** four packets. Reducing acoustic loss would leave the
+inconsistent depth header unchanged.
+
+To trace surviving observations across two scheduled links in a
+different geometry, continue with :doc:`../../scheduledobservation/doc/index`.

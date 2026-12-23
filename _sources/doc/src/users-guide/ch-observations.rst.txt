@@ -108,7 +108,7 @@ absolute ``timeNs`` and ``valueC`` readings:
   step by only 0.4 °C—yet with a 1.0 °C
   threshold, the third sample crosses the threshold relative to
   12.0 °C and triggers a report.
-* **Silence watchdog (``maxSilence``)** forces a heartbeat report if too much
+* **Silence watchdog** (``maxSilence``) forces a heartbeat report if too much
   time has elapsed since the last transmission, evaluated whenever a new sample
   is read (with no samples at all, ``maxSilence`` cannot invent one).
 

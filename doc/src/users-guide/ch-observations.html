@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Marine observations and gateways</a></li>
@@ -658,7 +659,7 @@ samples of 12.4, 12.8, and 13.2 °C each
 step by only 0.4 °C—yet with a 1.0 °C
 threshold, the third sample crosses the threshold relative to
 12.0 °C and triggers a report.</p></li>
-<li><p><strong>Silence watchdog (``maxSilence``)</strong> forces a heartbeat report if too much
+<li><p><strong>Silence watchdog</strong> (<code class="docutils literal notranslate"><span class="pre">maxSilence</span></code>) forces a heartbeat report if too much
 time has elapsed since the last transmission, evaluated whenever a new sample
 is read (with no samples at all, <code class="docutils literal notranslate"><span class="pre">maxSilence</span></code> cannot invent one).</p></li>
 </ul>

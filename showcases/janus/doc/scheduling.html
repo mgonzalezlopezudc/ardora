@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
@@ -707,7 +708,7 @@ cross the water column. Run 0 gives the following packet trace in Cmdenv.</p>
 inspecting the message in the event log) reveals how the 64-bit (8-byte)
 ANEP-87 baseline frame is structured inside INET:</p>
 <ul class="simple">
-<li><p><strong>Physical signal wrapper (``WirelessSignal``):</strong> Carries the 1.100 s
+<li><p><strong>Physical signal wrapper</strong> (<code class="docutils literal notranslate"><span class="pre">WirelessSignal</span></code>): Carries the 1.100 s
 duration (0.200 s preamble + 0.900 s encoded data), carrier band
 (9.44–13.6 kHz), and transmit power over <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>.</p></li>
 <li><p><strong>Baseline packet header &amp; schedule bits:</strong> Carries the version, mobility,

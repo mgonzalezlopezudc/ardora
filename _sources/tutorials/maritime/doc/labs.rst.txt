@@ -110,20 +110,22 @@ Lab 2: Contention MACs & Mobile 3D Localization (60 min)
 
 **Learning Objectives**
 
-- Diagnose why simultaneous underwater broadcasts collapse under unscheduled
-  MACs and broadcast-mode Slotted FAMA, and how T-Lohi orthogonal frequency
-  pilots resolve contention.
-- Explain why sequential multi-anchor acoustic ranging breaks on a moving AUV
-  without midpoint timestamping, motion compensation, and dead-reckoning fusion.
+- Explain why three synchronized sensors keep colliding even on a
+  shared slot clock. Separate pilot detection from random backoff.
+- Find out which navigation aid restores forwarding on a moving relay
+  and what additional evidence would establish position accuracy.
 
 **Preparation (10 min)**
 
 Open :ref:`maritime-explorer-dbr` and :ref:`maritime-explorer-mac` in the explorer:
 
-1. For N = 5 competing nodes, compare Pure ALOHA collision probability
-   against T-Lohi pilot-bank bandwidth and contention-round duration.
-2. For an AUV cruising at v = 1.5 m/s over a 3 s sequential
-   ranging round, compute the uncompensated midpoint displacement error.
+1. At the defaults, calculate the chance of an overlap for independent
+   ALOHA starts. Would that probability apply if all three sources
+   emitted on the same clock tick? Use the :ref:`pilot diagram
+   <ug:tone-round>` to distinguish stations from active senders.
+2. At 1.5 m/s over three seconds the vehicle travels 4.5 m. How far
+   is each endpoint from the midpoint? Explain why that distance
+   alone cannot tell you the error in a range to a particular anchor.
 
 **Experiments (35 min)**
 
@@ -154,10 +156,14 @@ To inspect the 3D scene interactively, optionally run the following command.
 
 - **Check 1 (40%):** Explain why ``ContentionUnscheduled`` (``0 / 9``) and
   ``ContentionFama`` (``0 / 9``) collapse while ``ContentionTLohi`` achieves
-  ``9 / 9`` (100% delivery).
+  ``9 / 9``. Read the first backoff draws in the
+  :doc:`capstone </showcases/maritimecapstone/doc/index>`. Explain
+  why two instruments could still choose the same next slot.
 - **Check 2 (40%):** Contrast ``MobileLocalizedVbf`` (``estimateUnavailable = 0``,
   ``sinkUnique = 3``) against ``MobileUncompensatedVbf`` (``estimateUnavailable = 3``,
-  ``sinkUnique = 0``), referencing the static ``vbfX/Y/Z = (0, 0, 0)`` control.
+  ``sinkUnique = 0``). Both use live positions. Check the
+  :ref:`motion controls <capstone-motion-controls>` before deciding
+  whether fusion was necessary.
 - **Check 3 (20%):** Attach the generated ``contention_comparison.svg`` and
   ``multihop_comparison.svg`` plots. Check that the relay's unavailable
   estimate count and the buoy's unique delivery count match for

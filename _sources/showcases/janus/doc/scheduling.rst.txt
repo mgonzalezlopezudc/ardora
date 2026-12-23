@@ -162,7 +162,7 @@ Double-clicking the ``JANUS baseline`` entry in Qtenv's packet log (or
 inspecting the message in the event log) reveals how the 64-bit (8-byte)
 ANEP-87 baseline frame is structured inside INET:
 
-* **Physical signal wrapper (``WirelessSignal``):** Carries the 1.100 s
+* **Physical signal wrapper** (``WirelessSignal``): Carries the 1.100 s
   duration (0.200 s preamble + 0.900 s encoded data), carrier band
   (9.44–13.6 kHz), and transmit power over :ned:`AcousticRadioMedium`.
 * **Baseline packet header & schedule bits:** Carries the version, mobility,

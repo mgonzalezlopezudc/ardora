@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
@@ -836,7 +837,7 @@ session idle timeouts and keepalive tuning.</p>
 <p>In a multi-hop DTN, encrypting a link is <em>not</em> the same as protecting the
 bundle end to end:</p>
 <ul class="simple">
-<li><p><strong>``BundleTcpclTls`` (hop-by-hop transport security):</strong> Establishes a
+<li><p><code class="docutils literal notranslate"><span class="pre">BundleTcpclTls</span></code> (<strong>hop-by-hop transport security</strong>): Establishes a
 mutually authenticated TLS session between adjacent TCPCL peers. The relay
 terminates the incoming TLS session, stores the bundle locally, and opens a
 separate TLS session on the outgoing hop.</p></li>

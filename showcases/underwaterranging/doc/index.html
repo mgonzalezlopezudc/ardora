@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
@@ -558,21 +559,20 @@
         <article role="main" id="furo-main-content">
           <section id="when-does-a-ranging-fix-change-forwarding">
 <h1>When Does a Ranging Fix Change Forwarding?<a class="headerlink" href="#when-does-a-ranging-fix-change-forwarding" title="Link to this heading">¶</a></h1>
-<p>Consider a puzzle: a sensor transmits four identical observations toward a
-surface sink via a single underwater relay running Depth-Based Routing (DBR).
-With a replayed (biased) depth, the relay forwards all four observations; with
-live acoustic ranging, it forwards two; and with its exact true depth, it
-forwards none. How can the least accurate depth input deliver the most packets?
-This showcase unpacks the interplay between 3D acoustic multilateration, anchor
-survey bias, fix availability, and DBR forwarding decisions.</p>
+<p>Four readings leave a sensor 120 m deep. A relay at 90 m could pass
+them to a receiver at 60 m. Give the relay its exact depth and it
+forwards nothing. Give it a badly biased estimate and all four get
+through. What has the relay been told about the source?</p>
+<p>First inspect the depths in the packets. Then change just one number
+and repeat the experiment. Keep separate records of where the relay
+is, where it thinks it is and whether it has any estimate at all.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/fix.svg"><img alt="The fix is valid from 2.562 to 5.743 s and again from 8.215 s. Only records 1 and 3 reach the sink." src="../../../_images/fix.svg" style="width: 900px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Event timeline for <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>. Follow each sequence number from left to
-right across the rows to match source emission, relay forwarding, and sink
-reception; a missing sequence number indicates that the corresponding event
-never occurred.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+right. Did the relay have a usable fix when it received the frame?
+Compare readings 0 and 1 before looking at the sink.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/underwaterranging-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>, run 0. Watch the first two anchor exchanges, then compare
@@ -591,14 +591,19 @@ exchange and decides when it has reached a waypoint.</p>
 </ul>
 </div>
 </section>
-<section id="from-an-echo-to-a-position">
-<h2>From an echo to a position<a class="headerlink" href="#from-an-echo-to-a-position" title="Link to this heading">¶</a></h2>
-<p>A relay can measure its distance to a known anchor using two-way acoustic
-time-of-flight on its own local clock—no clock synchronization with the anchor
-is required. Subtracting the anchor’s reply turnaround time and known frame
-durations from the measured round-trip time <span class="math notranslate nohighlight">\(t_{\text{RTT},i}\)</span> isolates
-the two acoustic propagation legs. Assuming symmetric travel times at sound
-speed c = 1,500 m/s, the estimated range to anchor <span class="math notranslate nohighlight">\(i\)</span> is</p>
+<section id="from-a-timed-reply-to-a-position">
+<h2>From a timed reply to a position<a class="headerlink" href="#from-a-timed-reply-to-a-position" title="Link to this heading">¶</a></h2>
+<p>An <strong>anchor</strong> is a station whose surveyed coordinates the relay
+knows. The relay asks the anchor to reply. In this experiment the
+relay starts timing at the <strong>end</strong> of its request and stops at the
+<strong>start</strong> of the returning reply. That interval already excludes
+both frames’ airtime. Subtracting either duration again would
+underestimate the distance.</p>
+<p>The anchor includes its own turnaround time in the reply. Each
+station measures a duration on its own clock, so the two clocks can
+have different origins. Their rates still matter. With durations
+corrected to seconds, symmetric travel and sound speed
+<span class="math notranslate nohighlight">\(c = 1500\)</span> m/s, the range is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[r_i = \frac{c}{2}\bigl(t_{\text{RTT},i} - t_{\text{turnaround}}\bigr).\]</div>
@@ -758,9 +763,66 @@ python3<span class="w"> </span>../underwaterrouting/summarize.py<span class="w">
 </div>
 <p>The summary script also reports the fraction of the run with a valid fix
 (49.67%) and the acoustic airtime consumed to acquire it; see the
-<a class="reference download internal" download="" href="../../../_downloads/0f66fb6f30388a5070f0f09242a3bdf2/README.md"><code class="xref download docutils literal notranslate"><span class="pre">capture</span> <span class="pre">notes</span></code></a> for full details. To trace surviving
-observations across two scheduled links in a different geometry, continue with
-<a class="reference internal" href="../../scheduledobservation/doc/index.html"><span class="doc">From an Underwater Sensor to Shore</span></a>.</p>
+<a class="reference download internal" download="" href="../../../_downloads/0f66fb6f30388a5070f0f09242a3bdf2/README.md"><code class="xref download docutils literal notranslate"><span class="pre">capture</span> <span class="pre">notes</span></code></a> for details.</p>
+</section>
+<section id="correct-the-source-then-try-the-boundary">
+<h2>Correct the source, then try the boundary<a class="headerlink" href="#correct-the-source-then-try-the-boundary" title="Link to this heading">¶</a></h2>
+<p>The physical path from source to relay rises 30 m. Give the source
+its actual depth in the packet and leave the relay at its true
+90 m. The difference is now 120 − 90 = 30 m. That is exactly the
+progress the two incorrect depths produced together (34 − 4).
+What should happen to the timer?</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>depth<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">90</span><span class="w"> </span><span class="m">120</span><span class="w"> </span><span class="m">240</span><span class="w"> </span><span class="m">241</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-c<span class="w"> </span>DbrIdeal<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span><span class="w"> </span>--result-dir<span class="o">=</span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$depth</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span><span class="s2">"--*.source.app[0].depth=</span><span class="si">${</span><span class="nv">depth</span><span class="si">}</span><span class="s2">m"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$depth</span><span class="s2"> m advertised"</span>
+<span class="w">    </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'relay.app\[0\] (relaySubmitted|outOfRange) |sink.app\[0\] sinkUnique '</span><span class="w"> </span><span class="se">\</span>
+<span class="w">        </span><span class="s2">"</span><span class="nv">$runs</span><span class="s2">/</span><span class="nv">$depth</span><span class="s2">"</span>/*.sca
+<span class="k">done</span>
+</pre></div>
+</div>
+<div class="table-wrapper docutils container" id="id3">
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Four readings offered with the same physical geometry</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Advertised depth</p></th>
+<th class="head"><p>Progress</p></th>
+<th class="head"><p>Relay decision</p></th>
+<th class="head"><p>Unique at sink</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>90 m</p></td>
+<td><p>0 m</p></td>
+<td><p>No upward progress</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p>120 m</p></td>
+<td><p>30 m</p></td>
+<td><p>Wait 800 ms</p></td>
+<td><p>4</p></td>
+</tr>
+<tr class="row-even"><td><p>240 m</p></td>
+<td><p>150 m</p></td>
+<td><p>Forward immediately</p></td>
+<td><p>4</p></td>
+</tr>
+<tr class="row-odd"><td><p>241 m</p></td>
+<td><p>151 m</p></td>
+<td><p>Reject all four as out of range</p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The last two depths are deliberately fictitious. At the configured
+150 m limit, the <a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html"><span class="doc">holding timer</span></a>
+is zero. One metre beyond it the relay refuses the claim. In that last
+run <code class="docutils literal notranslate"><span class="pre">outOfRange</span> <span class="pre">=</span> <span class="pre">4</span></code> tells you that the forwarding application
+<strong>received</strong> four packets. Reducing acoustic loss would leave the
+inconsistent depth header unchanged.</p>
+<p>To trace surviving observations across two scheduled links in a
+different geometry, continue with <a class="reference internal" href="../../scheduledobservation/doc/index.html"><span class="doc">From an Underwater Sensor to Shore</span></a>.</p>
 </section>
 </section>
 
@@ -824,11 +886,12 @@ observations across two scheduled links in a different geometry, continue with
             <ul>
 <li><a class="reference internal" href="#">When Does a Ranging Fix Change Forwarding?</a><ul>
 <li><a class="reference internal" href="#navigation-studies">Navigation studies</a></li>
-<li><a class="reference internal" href="#from-an-echo-to-a-position">From an echo to a position</a></li>
+<li><a class="reference internal" href="#from-a-timed-reply-to-a-position">From a timed reply to a position</a></li>
 <li><a class="reference internal" href="#the-depth-written-into-the-packet">The depth written into the packet</a></li>
 <li><a class="reference internal" href="#how-the-relay-acquires-and-loses-a-fix">How the relay acquires and loses a fix</a></li>
 <li><a class="reference internal" href="#follow-the-gap">Follow the gap</a></li>
 <li><a class="reference internal" href="#run-the-comparison">Run the comparison</a></li>
+<li><a class="reference internal" href="#correct-the-source-then-try-the-boundary">Correct the source, then try the boundary</a></li>
 </ul>
 </li>
 </ul>

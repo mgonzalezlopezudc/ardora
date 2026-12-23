@@ -168,11 +168,11 @@ geometry effects:
 
 * **Flat vs. spherical geometry** compares flat local coordinates at 1, 5, 20,
   and 40 km against WGS84 ECEF coordinates at the same mean-radius distances.
-* **``AntennaHeightCoverage``** varies shore antenna height across 10, 30, and
+* ``AntennaHeightCoverage`` varies shore antenna height across 10, 30, and
   50 m on a 20 km link while keeping the navigation reference at sea level.
-* **``GmskCoverage``** exercises the calibrated packet-level GMSK receiver on
+* ``GmskCoverage`` exercises the calibrated packet-level GMSK receiver on
   a 5 km lossy flat-sea link.
-* **``FleetCoverageFreeSpace`` and ``FleetCoverageMaritime``** share
+* ``FleetCoverageFreeSpace`` and ``FleetCoverageMaritime`` share
   ``fleet-tracks.ini`` along with identical seed, transmit power, station
   profiles, and receiver settings. Navigation and antenna providers share
   timestamped horizontal waypoints at their respective altitudes

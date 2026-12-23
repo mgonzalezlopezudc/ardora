@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
@@ -640,7 +641,8 @@ one receiver, then add a second transmitter and ask who should wait.</p>
 <li><p>Study contention and reservation MACs (ALOHA, T-Lohi, Slotted FAMA) in
 <a class="reference internal" href="../../../showcases/acousticfama/doc/index.html"><span class="doc">Slotted FAMA</span></a> and
 <a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html"><span class="doc">Underwater Scheduling</span></a>.</p></li>
-<li><p>Benchmark Flooding, DBR, VBF, and HH-VBF multi-hop forwarding in
+<li><p>Predict <a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html"><span class="doc">when a second relay cancels</span></a>.
+Compare flooding, depth and position rules in
 <a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html"><span class="doc">Underwater Routing</span></a>.</p></li>
 <li><p>Explore hybrid short-range blue-green optical links in
 <a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html"><span class="doc">Underwater Optical</span></a>.</p></li>
@@ -969,14 +971,14 @@ about depth until you know the surface reference.</p></li>
 <a class="reference external" href="../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> constellation scenarios map geographic latitude/longitude and
 orbital altitude onto Earth-centered coordinates for accurate elevation-angle
 and pass-handover geometry.</p></li>
-<li><p><strong>Power vs. spectral density (``dBm`` vs. ``dBmWpMHz``):</strong> Narrowband
+<li><p><strong>Power vs. spectral density</strong> (<code class="docutils literal notranslate"><span class="pre">dBm</span></code> vs. <code class="docutils literal notranslate"><span class="pre">dBmWpMHz</span></code>): Narrowband
 receiver sensitivity and TX power are specified in <code class="docutils literal notranslate"><span class="pre">dBm</span></code> or <code class="docutils literal notranslate"><span class="pre">W</span></code>
 (e.g., <code class="docutils literal notranslate"><span class="pre">defaultSensitivity</span> <span class="pre">=</span> <span class="pre">-130dBm</span></code>), while wideband noise spectral
 density uses power per unit frequency (<code class="docutils literal notranslate"><span class="pre">WpHz</span></code> / <code class="docutils literal notranslate"><span class="pre">dBmWpMHz</span></code>). In
 <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticBackgroundNoise.html">AcousticBackgroundNoise</a>, Stojanovic/Wenz ambient noise levels in
 dB re 1 µPa²/Hz are converted to <code class="docutils literal notranslate"><span class="pre">WpHz</span></code> via the seawater acoustic impedance
 reference <span class="math notranslate nohighlight">\(P_{\text{ref}} = 10^{-12} / (1025 \times 1500)\text{ W/Hz}\)</span>.</p></li>
-<li><p><strong>Optical extinction coefficient (``per_m``):</strong> Beer-Lambert attenuation
+<li><p><strong>Optical extinction coefficient</strong> (<code class="docutils literal notranslate"><span class="pre">per_m</span></code>): Beer-Lambert attenuation
 <span class="math notranslate nohighlight">\(e^{-c d}\)</span> uses <code class="docutils literal notranslate"><span class="pre">extinctionCoefficient</span></code> <span class="math notranslate nohighlight">\(c\)</span> in m⁻¹
 (typical values: ~0.05 /m in pure open-ocean water, ~0.10–0.15 /m in clear
 ocean, ~0.30–0.50 /m in coastal water, &gt;1.0 /m in turbid harbor water).</p></li>

@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
@@ -624,10 +625,10 @@ test suite below, which binds its own receiver.</p>
 <p>Two companion configurations reproduce the most common integration failures so
 you can see how their signatures diverge across the file and the socket:</p>
 <ul class="simple">
-<li><p><strong>Radio loss (``LoopbackLoss``).</strong> Raising the receiver sensitivity threshold
+<li><p><strong>Radio loss</strong> (<code class="docutils literal notranslate"><span class="pre">LoopbackLoss</span></code>). Raising the receiver sensitivity threshold
 to 100 dBm prevents any radio burst from qualifying. Both <code class="docutils literal notranslate"><span class="pre">nmea.txt</span></code> and
 the UDP listener remain completely empty.</p></li>
-<li><p><strong>Bridge stops early (``LoopbackStop``).</strong> Export halts at 0.18 s while the
+<li><p><strong>Bridge stops early</strong> (<code class="docutils literal notranslate"><span class="pre">LoopbackStop</span></code>). Export halts at 0.18 s while the
 simulated radio keeps decoding. The UDP listener receives only the first
 datagram, whereas <code class="docutils literal notranslate"><span class="pre">nmea.txt</span></code> continues to grow—and that first sentence
 still matches byte for byte. Comparing file against socket is an immediate

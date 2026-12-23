@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
@@ -558,16 +559,14 @@
         <article role="main" id="furo-main-content">
           <section id="underwater-forwarding-at-a-coastal-observatory">
 <h1>Underwater Forwarding at a Coastal Observatory<a class="headerlink" href="#underwater-forwarding-at-a-coastal-observatory" title="Link to this heading">¶</a></h1>
-<p>When an underwater sensor sits beyond single-hop acoustic range of a surface
-sink, intermediate relays must decide whether—and when—to forward each broadcast
-observation without wasting scarce acoustic airtime. In this showcase, a sensor
-at 200 m depth transmits three observations toward a sink 20 m below the surface
-across sparse, dense, and void relay topologies. We compare three stateless
-broadcast-forwarding strategies: duplicate-suppressed flooding with seeded
-jitter, Depth-Based Routing (DBR), which prioritizes upward progress toward the
-surface and suppresses redundant relays, and Vector-Based Forwarding (VBF),
-which restricts forwarding to a virtual routing pipe defined by configured
-position estimates.</p>
+<p>A sensor at 200 m depth sends three readings to a receiver 20 m
+below the surface. The receiver cannot decode the source directly.
+One relay could do the job. Would a second one help?</p>
+<p>Start with both relays present. Flooding lets both repeat the
+message. Depth-based routing (DBR) gives the shallower relay
+a head start. Vector-based forwarding (VBF) checks how close
+each relay is to the line from source to destination. Compare
+the number of transmissions needed for the same three readings.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../_images/dense-forwarding.svg"><img alt="Both relays forward under flooding. Only relay A forwards under DBR." src="../../../_images/dense-forwarding.svg" style="width: 900px;" />
 </a>
@@ -666,27 +665,29 @@ even though the payload bytes are identical, and forwarders preserve both the
 origin identifier and sequence number when relaying. Counting deliveries purely
 by payload string would collapse all three observations into one, whereas
 counting raw receptions would erroneously credit duplicate copies as new data.</p>
-<p>The initial forwarding budget allows a single relay hop, making relays A and B
-parallel alternatives rather than a two-hop chain (a multi-hop path requiring
-both relays in series would need a larger hop budget). When diagnosing behavior,
-inspect the submission vectors at relays A and B alongside the sink’s delivery
-vector: under DBR, a reception at B followed by silence indicates successful
-suppression, whereas the absence of a reception at B points to a link failure
-producing the same outward silence.</p>
+<p>The packet permits one relay hop. A and B are alternatives. Neither
+can build a longer route through the other. Inspect <code class="docutils literal notranslate"><span class="pre">relaySubmitted</span></code>
+and <code class="docutils literal notranslate"><span class="pre">cancelled</span></code> together. A silent relay could have cancelled after
+hearing a better copy, rejected the depth in the first packet or
+never decoded anything. In <a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html"><span class="doc">How long should a relay wait?</span></a>
+you can change the relative timing without moving either relay.</p>
 </section>
 <section id="three-controls-for-one-forwarding-decision">
 <h2>Three controls for one forwarding decision<a class="headerlink" href="#three-controls-for-one-forwarding-decision" title="Link to this heading">¶</a></h2>
-<p>Three topological controls isolate each mechanism cleanly. First, move relay B
-out of range (the sparse case): with only one candidate, suppression cannot
-occur, making this layout ideal for observing how DBR’s holding time translates
-directly into end-to-end latency. Second, restore relay B (the dense case) and
-measure how many extra frames per distinct delivery each protocol generates.
-Third, move both relays out of range (the void case): verifying that the source
-still submits its three frames separates a genuine routing void from an
-application that never generated traffic.</p>
+<ol class="arabic simple">
+<li><p>In the <strong>sparse</strong> layout, B has no acoustic interface or forwarding
+application. Measure the cost of waiting at A when it is the only
+candidate.</p></li>
+<li><p>In the <strong>dense</strong> layout, both relays participate. Count how many
+extra copies the sink hears. Can B finish decoding A’s copy before
+its own timer fires?</p></li>
+<li><p>In the <strong>void</strong> layout, both relays have their interfaces and
+applications disabled. Check that the source still submits three
+frames. Changing a timer cannot restore a missing path.</p></li>
+</ol>
 <p>Note that the VBF configuration specifies its pipe radius in millimeters
 (25,000 mm = 25 m). Passing the pipe-membership check only qualifies a relay to
-contend; its desirableness score and holding timer still determine whether it
+contend; its suitability score and holding timer still determine whether it
 ultimately transmits, so do not infer pipe membership merely from which node
 transmits first.</p>
 <p>Evaluate protocol efficiency using both frame counts and total airtime. Because

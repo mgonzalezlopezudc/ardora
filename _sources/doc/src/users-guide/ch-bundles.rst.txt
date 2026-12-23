@@ -288,7 +288,7 @@ Select the right scope of security: TLS vs. BPSec
 In a multi-hop DTN, encrypting a link is *not* the same as protecting the
 bundle end to end:
 
-* **``BundleTcpclTls`` (hop-by-hop transport security):** Establishes a
+* ``BundleTcpclTls`` (**hop-by-hop transport security**): Establishes a
   mutually authenticated TLS session between adjacent TCPCL peers. The relay
   terminates the incoming TLS session, stores the bundle locally, and opens a
   separate TLS session on the outgoing hop.

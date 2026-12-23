@@ -246,6 +246,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-vdes.html">VHF data exchange (VDES)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-acoustic.html">Acoustic and optical links</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html">Underwater motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/relay-timing.html">How long should a relay wait?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-janus.html">Underwater acoustic communication and JANUS</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-bundles.html">Delay-tolerant bundle delivery</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../doc/src/users-guide/ch-observations.html">Marine observations and gateways</a></li>
@@ -661,19 +662,20 @@ with zero receptions has no mean delivery delay.</p></li>
 <h2><a class="toc-backref" href="#id3" role="doc-backlink">Lab 2: Contention MACs &amp; Mobile 3D Localization (60 min)</a><a class="headerlink" href="#lab-2-contention-macs-mobile-3d-localization-60-min" title="Link to this heading">¶</a></h2>
 <p><strong>Learning Objectives</strong></p>
 <ul class="simple">
-<li><p>Diagnose why simultaneous underwater broadcasts collapse under unscheduled
-MACs and broadcast-mode Slotted FAMA, and how T-Lohi orthogonal frequency
-pilots resolve contention.</p></li>
-<li><p>Explain why sequential multi-anchor acoustic ranging breaks on a moving AUV
-without midpoint timestamping, motion compensation, and dead-reckoning fusion.</p></li>
+<li><p>Explain why three synchronized sensors keep colliding even on a
+shared slot clock. Separate pilot detection from random backoff.</p></li>
+<li><p>Find out which navigation aid restores forwarding on a moving relay
+and what additional evidence would establish position accuracy.</p></li>
 </ul>
 <p><strong>Preparation (10 min)</strong></p>
 <p>Open <a class="reference internal" href="explorer.html#maritime-explorer-dbr"><span class="std std-ref">3. DBR Holding Time &amp; AUV Ranging</span></a> and <a class="reference internal" href="explorer.html#maritime-explorer-mac"><span class="std std-ref">5. MAC Contention &amp; Airtime</span></a> in the explorer:</p>
 <ol class="arabic simple">
-<li><p>For N = 5 competing nodes, compare Pure ALOHA collision probability
-against T-Lohi pilot-bank bandwidth and contention-round duration.</p></li>
-<li><p>For an AUV cruising at v = 1.5 m/s over a 3 s sequential
-ranging round, compute the uncompensated midpoint displacement error.</p></li>
+<li><p>At the defaults, calculate the chance of an overlap for independent
+ALOHA starts. Would that probability apply if all three sources
+emitted on the same clock tick? Use the <a class="reference internal" href="../../../doc/src/users-guide/ch-underwater.html#ug-tone-round"><span class="std std-ref">pilot diagram</span></a> to distinguish stations from active senders.</p></li>
+<li><p>At 1.5 m/s over three seconds the vehicle travels 4.5 m. How far
+is each endpoint from the midpoint? Explain why that distance
+alone cannot tell you the error in a range to a particular anchor.</p></li>
 </ol>
 <p><strong>Experiments (35 min)</strong></p>
 <p>Install NumPy and Matplotlib for the plots. This lab runs
@@ -699,10 +701,14 @@ grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'relay.ap
 <ul class="simple">
 <li><p><strong>Check 1 (40%):</strong> Explain why <code class="docutils literal notranslate"><span class="pre">ContentionUnscheduled</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">/</span> <span class="pre">9</span></code>) and
 <code class="docutils literal notranslate"><span class="pre">ContentionFama</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">/</span> <span class="pre">9</span></code>) collapse while <code class="docutils literal notranslate"><span class="pre">ContentionTLohi</span></code> achieves
-<code class="docutils literal notranslate"><span class="pre">9</span> <span class="pre">/</span> <span class="pre">9</span></code> (100% delivery).</p></li>
+<code class="docutils literal notranslate"><span class="pre">9</span> <span class="pre">/</span> <span class="pre">9</span></code>. Read the first backoff draws in the
+<a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">capstone</span></a>. Explain
+why two instruments could still choose the same next slot.</p></li>
 <li><p><strong>Check 2 (40%):</strong> Contrast <code class="docutils literal notranslate"><span class="pre">MobileLocalizedVbf</span></code> (<code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">0</span></code>,
 <code class="docutils literal notranslate"><span class="pre">sinkUnique</span> <span class="pre">=</span> <span class="pre">3</span></code>) against <code class="docutils literal notranslate"><span class="pre">MobileUncompensatedVbf</span></code> (<code class="docutils literal notranslate"><span class="pre">estimateUnavailable</span> <span class="pre">=</span> <span class="pre">3</span></code>,
-<code class="docutils literal notranslate"><span class="pre">sinkUnique</span> <span class="pre">=</span> <span class="pre">0</span></code>), referencing the static <code class="docutils literal notranslate"><span class="pre">vbfX/Y/Z</span> <span class="pre">=</span> <span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">0)</span></code> control.</p></li>
+<code class="docutils literal notranslate"><span class="pre">sinkUnique</span> <span class="pre">=</span> <span class="pre">0</span></code>). Both use live positions. Check the
+<a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html#capstone-motion-controls"><span class="std std-ref">motion controls</span></a> before deciding
+whether fusion was necessary.</p></li>
 <li><p><strong>Check 3 (20%):</strong> Attach the generated <code class="docutils literal notranslate"><span class="pre">contention_comparison.svg</span></code> and
 <code class="docutils literal notranslate"><span class="pre">multihop_comparison.svg</span></code> plots. Check that the relay’s unavailable
 estimate count and the buoy’s unique delivery count match for

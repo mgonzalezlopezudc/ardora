@@ -1,0 +1,181 @@
+How long should a relay wait?
+=============================
+
+A seabed instrument sends the same measurement to two relays. One
+copy at the buoy would be enough. How can the relays agree which
+one should send it without exchanging any extra messages?
+
+One solution is to let both prepare to send. Give the better placed
+relay a head start. If the other hears the forwarded packet in time,
+it can cancel its own copy. This is **suppression**. The interesting
+question underwater is how much of a head start is enough.
+
+We will follow the first reading in ``DbrDense``, then change one
+timer setting. Try to predict two things separately. How many times
+will the relays transmit? How many distinct readings will reach the
+buoy?
+
+Two listeners start different clocks
+-------------------------------------
+
+.. figure:: /showcases/underwaterrouting/doc/figures/dense-forwarding.svg
+   :width: 100%
+   :alt: Flooding uses both relays. With the default depth timers only relay A forwards. The sink is 20 m below the surface.
+
+   Read the depths on the right. A is closer to the surface, but B
+   is closer to the source. Which relay hears the original first?
+
+The source is 200 m deep. A is 100 m deep and B is 130 m deep.
+Each is 20 m horizontally from the source, on opposite sides.
+Use the :doc:`slant range <at-sea>` to get the travel time.
+At 1,500 m/s the path to A takes about 68 ms and the path to B
+about 49 ms. The frame itself lasts 50 ms.
+
+The source starts at 1 s. B has the complete packet at **1.098534 s**.
+A gets it at **1.117987 s**. B has already been waiting for about
+19.45 ms when A starts its timer. Both timers run from local receipt.
+Starting both at the source's transmission time would erase that lead.
+
+How depth turns into a delay
+-----------------------------
+
+Depth-based routing (DBR) favours upward progress. Subtract the
+relay's own depth from the depth in the incoming packet. A gains
+100 m toward the surface, B only 70 m. In this experiment the
+advertised depths agree with the physical depths.
+
+ARDORA's DBR timer for eligible relays is
+
+.. math::
+
+   H(p) = \frac{2 R}{c} \frac{R-p}{\delta},
+   \qquad 0 < p \leq R.
+
+Here :math:`p` is upward progress, :math:`R` is the range assumed
+by the timer and :math:`c` is the assumed sound speed. Use metres
+and seconds throughout. The first factor is a round trip over
+range :math:`R`. The second counts how many steps of size
+:math:`\delta` separate the relay's progress from the maximum.
+Every extra step of progress saves one round trip of waiting.
+
+Try :ref:`the timer calculator <maritime-explorer-dbr>` with
+:math:`R=150` m, :math:`c=1500` m/s and :math:`\delta=30` m.
+One round trip takes 200 ms. A's hold is 333.33 ms and B's is
+533.33 ms. The 30 m difference in progress gives A a 200 ms
+advantage in holding time. After B's earlier reception, A still
+has **180.55 ms** in hand.
+
+.. figure:: relay-deadline.svg
+   :width: 100%
+   :alt: A starts forwarding at 1.4513 s. B finishes receiving that copy at 1.5347 s, about 97 ms before its own planned transmission at 1.6319 s.
+
+   B can cancel only once it knows which reading it has heard.
+   Follow the sound from A to B, then allow time for the complete
+   frame. The dashed marker shows what B would have done in silence.
+
+The relays are 40 m apart horizontally and 30 m apart vertically.
+Their 50 m path takes 33.33 ms. Add 50 ms of frame time and A needs
+a lead of **83.33 ms** to get a complete copy to B. The remaining
+97.21 ms is spare time. B recognizes the same source and sequence
+number coming from a shallower relay and cancels. The buoy receives
+the reading at 1.556295 s.
+
+Two ways a shorter timer can cost more
+---------------------------------------
+
+Increase :math:`\delta` to 60 m. A's timer advantage halves to
+100 ms. After accounting for the difference in arrival times,
+only 80.55 ms remain. That falls **2.79 ms short**. B starts sending
+while the last part of A's copy is still arriving. Does that mean
+the copies collide at the buoy?
+
+.. figure:: relay-arrivals.svg
+   :width: 100%
+   :alt: At the sink the two 50 ms copies are separated by a gap of 50.11 ms for a 60 m timer scale. For a 150 m scale they overlap by 9.89 ms.
+
+   Each row starts when A's first bit reaches the sink. Read the
+   separation between the bars within a row. The absolute arrival
+   times differ between runs.
+
+The sink is 20 m deep, directly above the source. B's path to it
+takes about 19.56 ms longer than A's. **Add** this difference to
+the lead at transmission. Now the starts are 100.11 ms apart.
+Both copies arrive intact. One is redundant.
+
+At :math:`\delta=150` m the timer advantage shrinks to 40 ms.
+Subtract 19.45 ms at the relays and add 19.56 ms on the way to
+the sink. The arrivals start only 40.11 ms apart. They overlap
+for 9.89 ms, and the configured receiver loses both. A different
+receiver or power imbalance could change the decoding outcome.
+The :doc:`reception chapter <reception>` explains why.
+
+Run the experiment
+------------------
+
+After :doc:`/install`, start in the ARDORA root. The INI parameter
+takes **millimetres**. Each run offers the same three readings at
+1, 6 and 11 s. Separate directories keep one run from overwriting
+another.
+
+.. code-block:: bash
+
+   cd showcases/underwaterrouting
+   runs=$(mktemp -d)
+   for scale in 30000 55000 60000 150000; do
+       ardora --release -u Cmdenv -c DbrDense -r 0 \
+           "--*.*.app[0].dbrDeltaMm=$scale" --result-dir="$runs/$scale" \
+           --cmdenv-express-mode=false >"$runs/$scale.log" || exit 1
+       echo "$scale mm"
+       grep -E 'relayB.app\[0\] (cancelled|relaySubmitted) |sink.app\[0\] (sinkUnique|duplicate) ' \
+           "$runs/$scale"/*.sca
+   done
+
+.. list-table:: Counts over 16 seconds, run 0
+   :header-rows: 1
+
+   * - Scale
+     - B cancels
+     - B forwards
+     - Unique at sink
+     - Extra copies at sink
+   * - 30 m
+     - 3
+     - 0
+     - 3
+     - 0
+   * - 55 m
+     - 3
+     - 0
+     - 3
+     - 0
+   * - 60 m
+     - 0
+     - 3
+     - 3
+     - 3
+   * - 150 m
+     - 0
+     - 3
+     - 0
+     - 0
+
+Why include 55 m? It narrows the point where B stops cancelling.
+With these paths A needs a timer advantage greater than
+19.45 + 83.33 = 102.78 ms. Solving
+:math:`0.2 \times 30/\delta = 0.10278` puts the boundary near
+**58.4 m**. This prediction assumes immediate access, equal frame
+lengths, fixed endpoints and successful reception at B. A busy
+channel could delay A. A longer frame would leave B less time.
+
+Where would you look next?
+---------------------------
+
+Zero duplicates can mean that suppression worked perfectly or that
+the sink heard nothing useful. Read the unique count alongside it.
+To explain why B stayed silent, check ``cancelled``. If B never
+started a timer, check its reception and its depth input.
+
+The :doc:`ranging experiment </showcases/underwaterranging/doc/index>`
+now changes the depths **inside the calculation** while leaving
+the acoustic paths alone. Or continue with :doc:`ch-janus` to see
+how a modem can announce a future transmission explicitly.

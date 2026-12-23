@@ -6,6 +6,14 @@
 
 ARDORA implements packet version 4 only, with Band A timing. The Table I notes describe how to interpret other packet versions. ARDORA rejects them before delivery, scheduling or forwarding. See the [edition decision](../../model/janus/edition-comparison.md).
 
+## Physical-layer profile boundary
+
+ARDORA selects a packet-level baseline profile for protocol, timing and channel-access studies. The radio carries the 64 logical baseline bits, including the CRC, through a modeled acoustic band. It accounts for 32 preamble chips and 144 encoded data chips in the duration calculation. Reception uses either the configured SNIR threshold or the whole-packet error probability model.
+
+Waveform generation and decoding are explicitly outside this profile (audit F16). ANEP-87 Edition A Version 2 §2.1.3 requires the rate-1/2 convolutional code with eight initial zero bits, §2.1.4 specifies the interleaver permutation (depth 13 for a baseline), and §2.1.6 specifies the fixed frequency-hop sequence and tone selection. These normative waveform requirements (J03, J04 and J07) are excluded from the simulation conformance claim. The modeled chip counts describe airtime only. The profile neither produces those encoded bits and hops nor recovers information from them on reception.
+
+Acceptance for the selected abstraction compares independent baseline bytes and CRC, modeled RF timing and observable packet delivery. Extending the scope to waveform conformance requires an independent comparison of the encoder output, interleaved bit sequence and chip frequencies on an asymmetric payload, including receiver recovery of the original bits. See the [coverage ledger](../../model/janus/coverage.md#physical-layer-exclusion-f16) for the corresponding implementation and test evidence.
+
 ## Source identity
 
 Use the local file `ardora-standards/ANEP-87 EDA V2 E.pdf`, SHA-256 `dc198a479157a891abe87987180ed2969647b24ed7644f2091b7790d84111549`. All 108 pages are indexed as `anep-87-a-v2`. Page numbers in the catalog include front matter. From the project root run

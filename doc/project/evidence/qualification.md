@@ -14,7 +14,7 @@ explains the calculations.
 | [Empirical modem accuracy](model/acoustic/empirical-per-qualification.md) | Freeze the profile, evaluation population and decision rule before comparing held-out sessions. | Open. Synthetic trials cannot qualify the modem on field recordings. |
 
 Run `make validation` for the first two rows and
-`tests/run-test tests/protocol/ais/M13716AisGmskInterference.test` for
+`MODE=release tests/run-test tests/protocol/ais/M13716AisGmskInterference.test` for
 the third. Repeat with `MODE=debug` in an environment with matching debug
 libraries. For a changed reference follow the [baseline procedure](../guide/change-a-baseline.md).
 Keep the previous acceptance rule and record the reason for the change.

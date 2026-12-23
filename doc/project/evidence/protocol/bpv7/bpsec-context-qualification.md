@@ -27,7 +27,7 @@ wrapper identified in reported erratum 9192. With the canonical inputs,
 swapping targets or results alone causes both checks to fail. Reordering
 both lists together preserves the pairing. Changing the primary lifetime
 or advancing the age from 300 ms to 301 ms invalidates only the result
-for that target. [RFC 9172 §4](https://www.rfc-editor.org/rfc/rfc9172.html#section-4) · [RFC 9173 §A.3.3](https://www.rfc-editor.org/rfc/rfc9173.html#section-a.3.3) · [Reported erratum 9192](https://mailarchive.ietf.org/arch/msg/dtn/lxsq7lJOxZxyFhU5PPDB9iUv_UE/).
+for that target. [RFC 9172 §4](https://www.rfc-editor.org/rfc/rfc9172.html#section-4) · [RFC 9173 §A.3.3](https://www.rfc-editor.org/rfc/rfc9173.html#appendix-A.3.3) · [Reported erratum 9192](https://mailarchive.ietf.org/arch/msg/dtn/lxsq7lJOxZxyFhU5PPDB9iUv_UE/).
 
 A relay that needs to advance Bundle Age must qualify its handling of a
 BIB that covers the age value. Re-encoding the Age block and updating

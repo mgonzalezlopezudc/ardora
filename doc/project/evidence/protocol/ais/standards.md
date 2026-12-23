@@ -9,5 +9,16 @@
 | [ISO/IEC 13239:2002](https://www.iso.org/standard/37010.html) | HDLC framing reference cited by M.1371-6. |
 | [RFC 1662 Appendix C](https://www.rfc-editor.org/rfc/rfc1662.html#appendix-C) | Independent reflected HDLC CRC calculation. |
 
-The pinned sources and corpus are in the sibling `inet-standards` workspace.
+The pinned sources and corpus are in `~/workspace/ardora-standards`.
 The licensed ISO/IEC text is unavailable in that archive.
+
+## AIS sentence export
+
+ARDORA selects [NMEA 0183 version 4.30](https://www.nmea.org/nmea-0183.html)
+(December 2023) for VDM and VDO sentence export. This is a project target.
+The publisher confirms the edition. The local archive lacks the licensed
+sentence definitions. Keep the two [encoding](../../../../../tests/protocol/ais/AisNmeaEncoding.test)
+and [observation](../../../../../tests/protocol/ais/AisNmeaObservation.test)
+fixtures as local checks until comparison with the licensed rules for
+fragment sequencing, fill bits and checksums. No electrical interface or
+serial timing is claimed.

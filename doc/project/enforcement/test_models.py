@@ -23,5 +23,6 @@ class ModelChecks(TestCase):
         self.assertEqual(classify("ASSERT(valid);\n%contains: stdout\nOK"), (1, 0, "stdout"))
         self.assertEqual(classify('throw cRuntimeError("error");\n%contains: output.sca\n'), (0, 1, "exception+file"))
 
-    def test_janus_release_check(self):
+    def test_release_checks(self):
+        self.assertEqual(classify("AIS_CHECK(valid);"), (0, 1, "exception"))
         self.assertEqual(classify("JANUS_CHECK(valid);"), (0, 1, "exception"))

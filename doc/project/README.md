@@ -18,6 +18,8 @@ build and the differences from the integrated INET branch.
 
 ## Find the evidence
 
+[Standards archive checks](evidence/standard/archive.md) list the source pins, sample lookups and unresolved AIS references.
+
 [Claim coverage](evidence/claim-coverage.md) connects selected requirements to
 executable checks. The [regression suite](../../tests/maritime/README.md)
 explains broader selections. The maturity dashboard reads the model inventory

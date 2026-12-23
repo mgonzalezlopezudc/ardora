@@ -6,7 +6,7 @@ The implementation starts at AIS commit `2705edf7e4f538768eee063ea39a81a6db77aa1
 
 | Area | Scope and evidence |
 | --- | --- |
-| ASM PHY | Packet-level capacity, CRC, exact burst duration, and configurable threshold reception. Waveform coding and calibrated error rates require independent evidence. |
+| ASM PHY | Packet-level capacity, CRC, exact burst duration, and configurable threshold reception. Waveform coding, interleaving, scrambling and calibrated error rates are outside the profile. |
 | ASM access | Two 16 kHz channels, autonomous RATDMA, announced MITDMA chains and shore-managed fixed resources. Designated mobile schedules are local scenario inputs. |
 | TER control and access | Bulletin discovery, controlled simplex and duplex signaling, and autonomous upper-leg operation. Tests cover assignment validity, short-data reply windows and fixed-band receive switching. |
 | TER data delivery | Allocated unsigned segments, selective acknowledgment, controlled broadcasts and relay, and functional Link ID 17/19 switching. [Terrestrial verification](r2-verification.md) records the release evidence. |
@@ -14,6 +14,17 @@ The implementation starts at AIS commit `2705edf7e4f538768eee063ea39a81a6db77aa1
 | AIS regression | All 57 protocol tests passed against a fresh debug library at the pinned AIS base on the checkout's OMNeT++ 6.5.0 toolchain. |
 
 The [standards catalog](../../standard/itu-r-m2092-2/catalog.md) defines the clauses and initial wire limits. The plan lists the reachability conditions, independent fixtures and tests for each implementation step.
+
+## Physical-layer exclusions F19 and F20
+
+The [VDES profile boundary](../../protocol/vdes/standards.md#physical-layer-profile-boundary) excludes ASM bit-level processing (V01) and overlapping satellite bulletin waveform detection (V64). [`VdesPhyMode.cc`](../../../../../src/ardora/physicallayer/wireless/vdes/VdesPhyMode.cc) defines information capacity, bandwidth, symbol rate and symbol count for the selected Link IDs. [`VdesTransmitter.cc`](../../../../../src/ardora/physicallayer/wireless/vdes/VdesTransmitter.cc) validates the packet length and bandwidth and passes a logical packet, calculated duration and analog signal representation to the radio medium. [`VdesReceiver.cc`](../../../../../src/ardora/physicallayer/wireless/vdes/VdesReceiver.cc) uses packet-level decisions with a configurable mean SNIR threshold and a separate Link ID 19 quality check. Neither the ASM receiver nor the satellite receiver uses bit-level demodulation or spreading-code correlations to determine receptions.
+
+| Finding | Retained acceptance evidence | Observation needed for a waveform extension |
+| --- | --- | --- |
+| F19 | [ASM PHY fixture evidence](../../../../../tests/protocol/vdes/asm-phy.md) compares logical information lengths, Link IDs 1, 2, 3, 6 and 7, RF airtime, adjacent slots across a minute boundary, delivered packets and CRC and error controls. | Independent comparison of the actual coded, interleaved and scrambled bit streams under M.2092-2 A3-3.7 and Annex 2, including scrambling in the absence of FEC. |
+| F20 | [Satellite overlap fixture](../../../../../tests/protocol/vdes/vde-sat-phy.md#overlapping-bulletin-starts) checks decoded bulletin identities and reception end times at one simulation tick, 50 ms and 500 ms offsets, including equal power and a 30 dB relative-power difference. A later clear bulletin must decode in every run. | Separate detection of overlapping downlink waveforms under A5-2.5.2 and A6-5, with controlled code, relative timing and power for the selected modulation and coding scheme. Packet decoding and resource selection follow detection. |
+
+These are explicit profile exclusions, with the original waveform requirements retained for future work. Fixture evidence describes logical packets and RF occupancy. It does not demonstrate bit-level coding or multi-signal detection. The overlapping-bulletin runs do not establish an ability to detect multiple simultaneous signals using the standardized spreading codes.
 
 ## AIS baseline
 
@@ -26,3 +37,34 @@ opp_run_protocol_tests --load . -p inet -m debug --no-build -w '^tests/protocol/
 ```
 
 The wrapper ran from the available `opp_repl` source checkout with its Python dependencies and the 6.5.0 tools on `PATH`. The build and tests exited zero. The test phase took 47.89 seconds with each fixture's own seed, duration and case settings. The local artifacts are `ais-baseline-rebuild-65.log` and `ais-baseline-protocol-65.log` under `~/workspace/.codex-artifacts/inet-vdes-implementation/`. An earlier 6.4 toolchain run stopped in two cases on the unsupported `unused-entry-check` option before simulation.
+
+## Standalone fixture map
+
+Follow the [features](../../protocol/vdes/features.md) to their source statements and the [checks](../../protocol/vdes/checks.md) to the expected observations. The rows identify selected cases by zero-based run number.
+
+On 2026-12-22, all five fixtures listed for VDES-C-PRIORITY, VDES-C-SHIP and VDES-C-SHARING passed through `tests/run-test` in both debug and release mode with ARDORA `6882c219` and INET `fc85ff9`. The remaining rows identify test sources only. A passing fixture supports the observations in its row within the stated limits.
+
+| Feature | Check | Fixture | Runs | Evidence boundary |
+| --- | --- | --- | --- | --- |
+| VDES-F-PRIORITY | VDES-C-PRIORITY | [M20922VdesAisAsmPriority](../../../../../tests/protocol/vdes/M20922VdesAisAsmPriority.test) | 0–2 | AIS versus ASM, including reversed arrival order. |
+| VDES-F-PRIORITY | VDES-C-PRIORITY | [M20922VdeTerPriority](../../../../../tests/protocol/vdes/M20922VdeTerPriority.test) | 0 | AIS, designated ASM and eventual terrestrial access. |
+| VDES-F-SHIP | VDES-C-SHIP | [M20922VdeSatPriority](../../../../../tests/protocol/vdes/M20922VdeSatPriority.test) | 0 | AIS, ASM and TER commitments defer satellite access to slot 2895. Simultaneous four-way arbitration remains open. |
+| VDES-F-FRAME | VDES-C-FRAME | [M20922AsmFrameEncoding](../../../../../tests/protocol/vdes/M20922AsmFrameEncoding.test) | 0 | Message 2 and error controls. Message 0 needs separate evidence. |
+| VDES-F-TIMING | VDES-C-TIMING | [M20922AsmPhyTiming](../../../../../tests/protocol/vdes/M20922AsmPhyTiming.test) | 0 | Duration, capacity and minute rollover. Candidate exclusions remain open here. |
+| VDES-F-ACCESS | VDES-C-ACCESS | [M20922AsmRatdma](../../../../../tests/protocol/vdes/M20922AsmRatdma.test) | 0–3 | Candidate and decline cases. |
+| VDES-F-ACCESS | VDES-C-ACCESS | [M20922AsmMitdmaChain](../../../../../tests/protocol/vdes/M20922AsmMitdmaChain.test) | 0–1 | Finite chains with coding disabled and enabled. |
+| VDES-F-LOAD | VDES-C-LOAD | [M20922AsmQuietTime](../../../../../tests/protocol/vdes/M20922AsmQuietTime.test) | 0–4 | Thresholds and zero-load control. Separate retry budgets need another check. |
+| VDES-F-ADDRESS | VDES-C-ADDRESS | [M20922AsmAddressedDelivery](../../../../../tests/protocol/vdes/M20922AsmAddressedDelivery.test) | 0–1 | Individual replies and session separation on both ASM channels. |
+| VDES-F-TER | VDES-C-TER | [M20922VdeTerPhyTiming](../../../../../tests/protocol/vdes/M20922VdeTerPhyTiming.test) | 0 | Link IDs 11 and 17. |
+| VDES-F-TER | VDES-C-TER | [M20922VdeTerTbbChannels](../../../../../tests/protocol/vdes/M20922VdeTerTbbChannels.test) | 0–1 | Isolated bulletin acquisition on 1024 and 2024 followed by mobile access. |
+| VDES-F-TER | VDES-C-TER | [M20922VdeTerContinuation](../../../../../tests/protocol/vdes/M20922VdeTerContinuation.test) | 0–6 | Full-frame boundary in both directions, contention and scripted and actual EDN 3 under exhaustion. |
+| VDES-F-TER | VDES-C-TER | [M20922VdeTerAckLoss](../../../../../tests/protocol/vdes/M20922VdeTerAckLoss.test) | 0–4 | Loss and history recovery. |
+| VDES-F-SAT | VDES-C-SAT | [M20922VdeSatUplinkSession](../../../../../tests/protocol/vdes/M20922VdeSatUplinkSession.test) | 0–2 | Assigned unsigned uplink only. |
+| VDES-F-SAT | VDES-C-SAT | [M20922VdeSatInterference](../../../../../tests/protocol/vdes/M20922VdeSatInterference.test) | 0–3 | Decoded bulletin starts at controlled offsets and powers. Multi-signal waveform detection is outside the profile. |
+| VDES-F-SAT | VDES-C-SAT | [M20922VdeSatShortDownlink](../../../../../tests/protocol/vdes/M20922VdeSatShortDownlink.test) | 0–4 | Reply or timeout before the second short transmission, with distinct deliveries. |
+| VDES-F-SAT | VDES-C-SAT | [M20922VdeSatDownlinkAckHistory](../../../../../tests/protocol/vdes/M20922VdeSatDownlinkAckHistory.test) | 0–6 | Message 29 mask order, recovery of one or two missing fragments and per-fragment retry limits on LC 3. |
+| VDES-F-SAT | VDES-C-SAT | [M20922VdeSatDownlinkAckLimit](../../../../../tests/protocol/vdes/M20922VdeSatDownlinkAckLimit.test) | 0–4 | Six-fragment downlink with consecutive and separated ACK losses, limits of two and three, and exact stop deadlines. |
+| VDES-F-SAT | VDES-C-SAT | [M20922VdeSatUplinkAckHistory](../../../../../tests/protocol/vdes/M20922VdeSatUplinkAckHistory.test) | 0–4 | Two concurrent uplinks, 30 and 90 positions per subframe, full message 13 masks and fragment retry limits. |
+| VDES-F-SAT | VDES-C-SAT | [M20922VdeSatUplinkAckRollover](../../../../../tests/protocol/vdes/M20922VdeSatUplinkAckRollover.test) | 0–4 | Recovery after 200 allocated bursts. Native seven-subframe and scripted 6-, 12- and 13-subframe renewals, all retry payloads and timeout deadlines. |
+| VDES-F-SHARING | VDES-C-SHARING | [M20922VdesTerSatelliteSharing](../../../../../tests/protocol/vdes/M20922VdesTerSatelliteSharing.test) | 0 | Outside coverage, pair C delivery with autonomous terrestrial RF. |
+| VDES-F-SHARING | VDES-C-SHARING | [M20922VdesSharedMode28](../../../../../tests/protocol/vdes/M20922VdesSharedMode28.test) | 0–4 | The first shared acknowledgment starts before 137 s in runs 0 and 4. Terrestrial protection delays its transmission until after 137 s in runs 1–3. Shore operator coordination remains separate. |

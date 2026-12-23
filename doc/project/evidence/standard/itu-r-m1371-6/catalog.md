@@ -14,3 +14,5 @@
 | M13716-CS | A6-4.3.1–3 | Class B CS tests available periods for energy using a rolling per-channel baseline and transmits at the 20-bit offset when a candidate is free. |
 | M13716-SHORE | A2-3.1.3.3.1 and A7-3.18 | A shore station advertises its fixed blocks. The allocation describes an offset, length, repeat interval and lifetime. |
 | M13716-CONTROL | A2-3.3.6, A2-4.1 and A7-3.14, 3.20–21 | Applicable shore commands can assign reporting schedules and regional channel settings. |
+| M13716-ADDRESSED | A2-5.3.1, A6-4.3.3.2 and A7-3.4–5, 3.10–11 | Addressed binary and safety traffic uses a sequence number and a matching acknowledgment. Check retransmission, timeout and the Class B SO exception. |
+| M13716-POLL | A2-3.3.2.3, A6-4.3.3.3.3 and A7-3.13 | A station answers an applicable interrogation on the incoming channel, subject to access and timing rules. |

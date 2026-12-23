@@ -12,7 +12,7 @@ The U9-C1 codec implements a restricted wire profile for INET research. The foll
 | [§4.2.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.5) | Bounded lowercase ASCII `dtn://node/` source and `dtn://node/service` destination coexist with numeric routable `ipn` endpoints. The report-to address is Null. See the [IPN endpoint profile](#ipn-endpoint-profile). |
 | [§§4.2.6–4.2.7](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.6), [§5.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.5) | Decode checks an accurate nonzero creation time against caller-supplied DTN time. For a zero timestamp it uses the one required Bundle Age block. Age equal to lifetime remains eligible. A later age expires. |
 | [§§4.2.8 and 4.3.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.3.2) | The opaque ADU uses an untagged definite-length byte string. An indefinite payload string is malformed under §4.3.2. The parser distinguishes a CBOR tag 24 wrapper outside the selected profile from the selected plain encoding. [Reported erratum 8645](https://errata.rfc-editor.org/id/8645) discusses the relationship between the block bytes and their content. |
-| [§4.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.4) | The bounded profile advances a CRC-32C Bundle Age block at convergence-layer handoff. Opt-in static forwarding advances Hop Count. Static forwarding removes an incoming Previous Node block and may attach the current relay's ID. The reader checks the outer canonical fields and located CRC-32C values for unsupported extension blocks. |
+| [§4.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.4) | The bounded profile advances a CRC-32C Bundle Age block at convergence-layer handoff. Opt-in static forwarding advances Hop Count. Static forwarding removes an incoming Previous Node block and may attach the current relay's ID. On reception of ordinary whole data bundles, the reader validates canonical fields and CRCs before applying [§5.6 step 4](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.6). An unknown block is retained, removed or causes deletion with reason 11. Deletion takes precedence over removal. The agent can return a requested deletion report. The optional block-specific reception report is outside this profile. |
 | [§§5–8](https://www.rfc-editor.org/rfc/rfc9171.html#section-5) | Registration, forwarding and retention require later work. Full BPv7 processing, fragmentation, BPSec, interoperability and administrative records remain outside C1. [RFC 9713](https://www.rfc-editor.org/rfc/rfc9713.html) updates administrative record registry usage. Verified errata 8525 and 7337 address status reports and Appendix B presentation. |
 
 ## IPN endpoint profile
@@ -161,3 +161,18 @@ exercise a limited node mapping, including only decimal two-component IPN
 addresses in the supported range. [RFC 9758](https://www.rfc-editor.org/rfc/rfc9758.html)
 defines broader IPN semantics. Existing encoding, status-report policy and
 identity retention remain in force.
+
+Follow the [feature map](features.md) to the [checks](checks.md) and [fixture map](../../model/dtn/coverage.md#standalone-fixture-map).
+
+## Sources for the standalone fixture map
+
+The C1 table above describes the initial codec. Later fixtures also exercise forwarding, reassembly and reports. The following catalogs cover selected checks.
+
+| Source | Role |
+| --- | --- |
+| [RFC 9171](../../standard/rfc9171/catalog.md) | Bundle format and processing |
+| [RFC 9172](../../standard/rfc9172/catalog.md) | BPSec block semantics |
+| [RFC 9173](../../standard/rfc9173/catalog.md) | Default contexts and example vectors |
+| [RFC 9174](../../standard/rfc9174/catalog.md) | TCPCLv4 session and transfer |
+| [RFC 9713](../../standard/rfc9713/catalog.md) | Update to RFC 9171 administrative record handling |
+| [RFC 9758](../../standard/rfc9758/catalog.md) | Updated IPN endpoint syntax and comparison |

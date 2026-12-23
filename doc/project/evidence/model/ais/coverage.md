@@ -29,3 +29,28 @@ The MAC's peer and recent-reuse maps have no independent age-based cleanup
 policy. The fixed populations in the maritime scalability workloads bound
 the observed identities. The effect of population churn on retained memory
 has not been measured.
+
+## Standalone fixture map
+
+Follow the [features](../../protocol/ais/features.md) to their source statements and the [checks](../../protocol/ais/checks.md) to the expected observations. The rows identify selected cases by zero-based run number. Each is a source review with no new execution verdict. An open row needs further evidence.
+
+| Feature | Check | Fixture | Runs | Evidence boundary |
+| --- | --- | --- | --- | --- |
+| AIS-F-WIRE | AIS-C-WIRE | [M13716AisAddressedPayloads](../../../../../tests/protocol/ais/M13716AisAddressedPayloads.test) | 0 | Independent vectors for Messages 6, 7, 12, 13 and 15. |
+| AIS-F-SERVICE | AIS-C-ADDRESSED | [M13716AisAddressedService](../../../../../tests/protocol/ais/M13716AisAddressedService.test) | 0–11 | Addressed transfers, wrong sequence, source and destination, retries and final result after reception. |
+| AIS-F-SERVICE | AIS-C-ADDRESSED | [M13716AisCsSafetyAck](../../../../../tests/protocol/ais/M13716AisCsSafetyAck.test) | 0–7 | CS replies to Message 12 on both channels under zero, one, three or four busy intervals. |
+| AIS-F-SERVICE | AIS-C-POLL | [M13716AisInterrogation](../../../../../tests/protocol/ais/M13716AisInterrogation.test) | 0–71 | Class B SO and CS responses on both channels at two poll times, including no-poll controls. |
+| AIS-F-SERVICE | AIS-C-POLL | [M13716AisInterrogationBusyRetry](../../../../../tests/protocol/ais/M13716AisInterrogationBusyRetry.test) | 0–1 | First access interval busy, retry succeeds or remains busy. |
+| AIS-F-WIRE | AIS-C-WIRE | [M13716AisPayloadEncoding](../../../../../tests/protocol/ais/M13716AisPayloadEncoding.test) | 0 | Annex 7 field vectors. |
+| AIS-F-WIRE | AIS-C-WIRE | [M13716AisVhfFraming](../../../../../tests/protocol/ais/M13716AisVhfFraming.test) | 0 | NRZI and wrong FCS with intact framing. |
+| AIS-F-AUTONOMOUS | AIS-C-AUTONOMOUS | [M13716AisClassAEntry](../../../../../tests/protocol/ais/M13716AisClassAEntry.test) | 0 | Listen-only period and first reports. |
+| AIS-F-AUTONOMOUS | AIS-C-AUTONOMOUS | [M13716AisEntrySelection](../../../../../tests/protocol/ais/M13716AisEntrySelection.test) | 0–5 | Three nominal starts, both interval edges and the actual first radio transmission. |
+| AIS-F-AUTONOMOUS | AIS-C-AUTONOMOUS | [M13716AisClassAReporting](../../../../../tests/protocol/ais/M13716AisClassAReporting.test) | 0 | Anchored cadence and ITDMA offset. |
+| AIS-F-AUTONOMOUS | AIS-C-AUTONOMOUS | [M13716AisClassAStaticReport](../../../../../tests/protocol/ais/M13716AisClassAStaticReport.test) | 0–1 | Voyage and manufacturer information. |
+| AIS-F-AUTONOMOUS | AIS-C-SYNC | [M13716AisSynchronizationSourceSelection](../../../../../tests/protocol/ais/M13716AisSynchronizationSourceSelection.test) | 0–16 | Qualification, ties and source loss. |
+| AIS-F-AUTONOMOUS | AIS-C-REUSE | [M13716AisIntentionalMobileSlotReuse](../../../../../tests/protocol/ais/M13716AisIntentionalMobileSlotReuse.test) | 0–5 | Candidate membership and distance order. |
+| AIS-F-CARRIER-SENSE | AIS-C-CARRIER-SENSE | [M13716AisClassBCsSensing](../../../../../tests/protocol/ais/M13716AisClassBCsSensing.test) | 0–7 | Scheduled position reports and unscheduled Message 24B after a dimensions change. Check clear, briefly busy and fully occupied access windows. |
+| AIS-F-SHORE | AIS-C-SHORE | [M13716AisShoreReservations](../../../../../tests/protocol/ais/M13716AisShoreReservations.test) | 0 | Two-channel announcements alone leave the range boundary open. |
+| AIS-F-CONTROL | AIS-C-CONTROL | [M13716AisShoreAssignments](../../../../../tests/protocol/ais/M13716AisShoreAssignments.test) | 0 | Rate assignment and timeout. Regional tuning requires a separate control. |
+| AIS-F-CONTROL | AIS-C-GROUP | [M13716AisGroupAssignmentSelectors](../../../../../tests/protocol/ais/M13716AisGroupAssignmentSelectors.test) | 0–7 | Geographic and station selectors. |
+| AIS-F-CONTROL | AIS-C-TIMERS | [M13716AisRepeatedQuietCommand](../../../../../tests/protocol/ais/M13716AisRepeatedQuietCommand.test) | 0 | Original deadline after a second command. |

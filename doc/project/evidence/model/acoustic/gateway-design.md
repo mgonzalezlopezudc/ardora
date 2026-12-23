@@ -77,7 +77,7 @@ The active checkout rebuilt the debug library with `make makefiles` and `make -C
 opp_run_unit_tests --load . -p inet -m debug --no-build -f 'MarineObservationFormat_1\.test$' --keep-output all
 opp_run_module_tests --load . -p inet -m debug --no-build -f '(MarineGateway(Queue|ConfigurationInvalid)|AcousticThresholdReceiver)_1\.test$' --keep-output all
 opp_run_protocol_tests --load . -p inet -m debug --no-build -w '^tests/protocol/maritime$' -f 'MarineUdpGateway\.test$' --keep-output all
-opp_run_protocol_tests --load . -p inet -m debug --no-build -w '^tests/protocol/(janus|ais|vdes)$' -f '(JanusBaselineFormat|JanusIdleAccess|M13716AisGmskRetune|M20922VdeTerModeSignaling)\.test$' --keep-output all
+opp_run_protocol_tests --load . -p inet -m debug --no-build -w '^tests/protocol/(janus|ais|vdes)$' -f '(JanusBaselineFormat|JanusIdleAccess|M13716AisGmskRetune|M20922VdeTerModeTransition)\.test$' --keep-output all
 ```
 
 Build, feature selection and fixture logs for U6-C1 are retained under `/opt/workspace-opt/inet-maritime-u6c1-check.xoUJMC/`. The [wired fixture design](../../../../../tests/protocol/maritime/udp-gateway.md) describes the production packets and assertions. Gateway crash and restart remain outside the verified lifecycle scope.

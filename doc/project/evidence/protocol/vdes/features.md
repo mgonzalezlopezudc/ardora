@@ -1,0 +1,16 @@
+# VDES feature map
+
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** VDES-F-* · **Stands on:** [M.2092-2 catalog](../../standard/itu-r-m2092-2/catalog.md), [IMO MSC.593(111) catalog](../../standard/imo-msc-593-111/catalog.md)
+
+| Feature | Statements | Scope |
+| --- | --- | --- |
+| VDES-F-PRIORITY | M20922-PRIORITY | Co-located transmitters |
+| VDES-F-SHIP | MSC593-PRIORITY | Shipborne service order |
+| VDES-F-FRAME | M20922-CRC, M20922-ASM-BROADCAST | ASM Message 2 |
+| VDES-F-TIMING | M20922-ASM-MODES, M20922-ASM-TIME | Burst occupancy |
+| VDES-F-ACCESS | M20922-ASM-ACCESS | Random and announced access |
+| VDES-F-LOAD | M20922-ASM-LOAD | Quiet time |
+| VDES-F-ADDRESS | M20922-ASM-ADDRESS | Individual and scheduled sessions |
+| VDES-F-TER | M20922-TER, M20922-TER-PHY | Terrestrial data |
+| VDES-F-SAT | M20922-SAT | Satellite access, data and acknowledgments |
+| VDES-F-SHARING | M20922-SHARING | Terrestrial and satellite overlap |

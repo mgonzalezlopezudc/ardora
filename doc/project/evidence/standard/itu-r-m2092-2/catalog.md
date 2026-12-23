@@ -6,7 +6,7 @@ The locators use printed pages in the official [February 2026 recommendation](ht
 
 | ID | Source | Checkable statement |
 | --- | --- | --- |
-| M20922-PRIORITY | Annex 1 §2.6 and Annex 6 §2 | AIS position and safety traffic has priority over ASM and VDE. |
+| M20922-PRIORITY | Annex 1 §2.6 and Annex 6 §§2.1–2.2 | A ship station must prioritize transmissions in the order AIS, ASM, VDE. Annex 6 also recommends the highest priority for AIS reception. The [ship equipment recommendation](../imo-msc-593-111/catalog.md) distinguishes terrestrial and satellite VDE. |
 | M20922-CRC | Annex 2 §1.2.5, p. 20 | The ASM information block uses a 32-bit non-reflected CRC, with initial register `0xffffffff`, polynomial `0x04c11db7`, and zero residue over the padded information and appended CRC. |
 | M20922-ASM-MODES | Annex 2 Table 7, pp. 21–22, and Annex 3 Table 18, p. 40 | For Link ID 1, the 16 kHz band carries one slot at 9.6 ksym/s. The RF occupies 248 symbols and the information block is 48 bytes, including CRC and padding. Link IDs 2, 3 and 5–7 supply the other terrestrial ASM combinations in this profile. |
 | M20922-ASM-TIME | Annex 3 §§4.3.4, 4.3.6 and 4.5.3, pp. 38–42 | A minute contains 2,250 slots. Candidate selection distinguishes unavailable slots and externally allocated slots. Multislot feasibility applies to every slot of the candidate burst. |

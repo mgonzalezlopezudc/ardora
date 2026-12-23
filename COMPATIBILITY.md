@@ -46,8 +46,10 @@ are selectable with `opp_featuretool` in the INET checkout.
 
 From the ARDORA root with all three environments loaded, run the replay
 comparisons and selected native fixtures. The test runner builds each probe
-in a temporary directory beside its fixture. Use a debug build for checks
-that rely on C++ assertions.
+in a temporary directory beside its fixture. It defaults to debug, so build
+both INET and ARDORA with `make MODE=debug` for the native fixtures.
+Use `MODE=release tests/run-test …` for a separate release check. OMNeT++
+omits `ASSERT` expressions in release.
 
 ```bash
 make check

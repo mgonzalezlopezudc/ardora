@@ -41,8 +41,8 @@ require separate validation.
 
 ## Build and run on Linux
 
-Use Bash, OMNeT++ 6.5.0, Python 3.11 or later and OpenSSL development
-headers for the bundle and TCP convergence layer models. Start in the
+Use Bash, OMNeT++ 6.5.0, Python 3.11 or later and OpenSSL 3 development
+headers for the bundle, TCP convergence layer and VDE terrestrial bulletin models. Start in the
 parent directory of the two projects. The INET revision below pins the
 upstream APIs used by ARDORA. No patches or submodules are required.
 

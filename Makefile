@@ -31,7 +31,10 @@ docs:
 publish-docs:
 	bash doc/publish.sh
 
-.PHONY: check-project check-models check-manual
+.PHONY: check-project check-models check-manual check-standards
+check-standards: check-project
+	python3 doc/project/enforcement/check_standards.py
+
 check-project:
 	uv run --with 'markdown-it-py>=3,<5' python doc/project/enforcement/check_project.py
 	uv run --with 'markdown-it-py>=3,<5' python -m unittest discover -s doc/project/enforcement

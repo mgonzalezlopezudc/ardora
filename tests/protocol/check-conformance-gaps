@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# F03, F06 and F25 are part of the default fixture selections.
+set -eu
+cd "$(dirname "$0")"
+status=0
+for fixture in dtn/BundleFormat.test vdes/M20922VdeTerTbbReception.test ais/M13716AisClassBSoCongestion.test; do
+    ../run-test "$fixture" || status=1
+done
+exit "$status"

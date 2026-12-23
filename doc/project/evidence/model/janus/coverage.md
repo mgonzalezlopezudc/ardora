@@ -2,18 +2,24 @@
 
 > **Kind:** ledger · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [JANUS checks](../../protocol/janus/checks.md), [Verification categories](categories.md)
 
-All 17 fixtures passed in both modes. See the [verification record](results.md) for run counts, build identity and example traces. The table distinguishes the modeled logical packet from untested acoustic waveform and cargo behavior.
+The original 17 fixtures passed in both modes. The additional wake-tone fixture passed in both modes too. See the [verification record](results.md) for run counts, build identity and example traces. The table distinguishes the modeled logical packet from untested acoustic waveform and cargo behavior.
 
 | Feature | Check | Evidence boundary |
 | --- | --- | --- |
-| JANUS-F-BASELINE | J4-BASELINE | Three independent wire vectors, corrupted data and CRC, unsupported versions and invalid lengths. |
-| JANUS-F-TIMING | J4-TIMING | Partial Band A timing evidence. No waveform comparison. |
+| JANUS-F-BASELINE | J4-BASELINE, J4-VERSION | Three independent wire vectors, corrupted data and CRC, unsupported versions and invalid lengths. |
+| JANUS-F-TIMING | J4-TIMING | Partial Band A timing evidence. Individual coded bits, interleaving and frequency hops are outside the profile. |
 | JANUS-F-SCHEDULE | J4-SCHEDULE | All 256 entries and modeled occupancy, including the 720 s repeat. |
 | JANUS-F-ACCESS | J4-SENSE, J4-ACCESS | Partial. Estimation, observation and contention branches have tests. Fixed background alone does not demonstrate estimation. |
 | JANUS-F-SHARED-BAND | J4-ACCESS | Guard boundaries under the selected simulation policy. |
 | JANUS-F-EMERGENCY | J4-EMERGENCY | Bypass and cancellation are selected policy evidence. |
-| JANUS-F-WAKE | J4-WAKE | No on-air tone check. |
+| JANUS-F-WAKE | J4-WAKE | Optional reservation prefix. Measure packet-level radio bursts, without claiming detection or waveform accuracy. |
 | JANUS-F-CARGO | J4-CARGO | No continuous hopping, separate coding or application vector check. |
+
+## Physical-layer exclusion F16
+
+The [selected profile](../../protocol/janus/standards.md#physical-layer-profile-boundary) excludes requirements J03, J04 and J07 from waveform conformance. [`JanusPhyProfile.h`](../../../../../src/ardora/physicallayer/wireless/janus/JanusPhyProfile.h) supplies the chip counts. [`JanusTransmitter.cc`](../../../../../src/ardora/physicallayer/wireless/janus/JanusTransmitter.cc) validates a 64-bit version-4 baseline and creates a packet transmission spanning the calculated preamble and data durations. It does not construct an encoded or interleaved bit stream or a sequence of tone frequencies. The [threshold receiver](../../../../../src/ardora/physicallayer/wireless/janus/JanusReceiver.ned) uses minimum SNIR. The [PER transmitter](../../../../../src/ardora/physicallayer/wireless/janusper/JanusPerTransmitter.cc) carries the same packet and timing into a whole-signal reception model.
+
+The retained evidence is the literal baseline and CRC vectors in `JanusBaselineFormat`, the 1.1 s duration and peer reception in `JanusNode_1`, and packet loss and reservation behavior in `JanusPerReception`. The [verification record](results.md) identifies the earlier build and passing runs. These observations establish selected logical and timing behavior and provide no comparison against ANEP-87 §§2.1.3, 2.1.4 and 2.1.6 waveform vectors. A waveform extension would need those comparisons before claiming compliance with the excluded requirements.
 
 ## Assertion review
 
@@ -33,6 +39,7 @@ All 17 fixtures passed in both modes. See the [verification record](results.md) 
 | [JanusAdaptiveAccess](../../../../../tests/protocol/janus/JanusAdaptiveAccess.test) | 9 | J4-SENSE | Fixed and adaptive controls, interruption and reservation survival until release. |
 | [JanusImportedChannel](../../../../../tests/protocol/janus/JanusImportedChannel.test) | 4 | J4-SENSE | Acoustic propagation and observation using imported inputs. |
 | [JanusPerReception](../../../../../tests/protocol/janus/JanusPerReception.test) | 7 | J4-TIMING, J4-SCHEDULE | Synthetic packet loss prevents reservation installation. This short run cannot establish expiry. |
+| [JanusWakeTones](../../../../../tests/protocol/janus/JanusWakeTones.test) | 3 | J4-WAKE | Three four-chip tone bursts, Band A frequency order and preamble gap. Disabled and ordinary controls. |
 | [JanusWakeExchange](../../../../../tests/protocol/janus/JanusWakeExchange.test) | 9 | Private experiment | Emitted packet version and CRC, wake detection and delivery across three separate baselines. |
 | [JanusInterruptedWake](../../../../../tests/protocol/janus/JanusInterruptedWake.test) | 3 | Private experiment | Interrupt each stage and complete a subsequent exchange after receiver recovery. |
 | [MarineJanusGateway](../../../../../tests/protocol/maritime/MarineJanusGateway.test) | 6 | J4-VERSION, J4-BASELINE | Whole observation bytes, CRC and version rejection, subsequent valid input, event selection, timestamp precision and wired loss. |

@@ -1,0 +1,150 @@
+"""Check the evidence chain without requiring the private archive."""
+import csv
+import math
+import re
+import unittest
+
+from check_standards import EVIDENCE, ROOT, pins, table
+
+
+class StandardsTest(unittest.TestCase):
+    def test_inventory(self):
+        sources = list(pins())
+        self.assertEqual(len({name for _, name, *_ in sources}), len(sources))
+        self.assertEqual(sum(key == "—" for key, *_ in sources), 2)
+        keys = [key for key, *_ in sources if key != "—"]
+        self.assertCountEqual(keys, "ais ais5 channels rr18 vdes msc593 janus bpv7 tcpcl rfc791 rfc1122 rfc3561 rfc3626 rfc8259 rfc9172 rfc9173 rfc9713 rfc9758".split())
+        for key, name, pages, clause, digest in sources:
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+            if key != "—":
+                self.assertTrue(name.endswith((".pdf", ".txt")) and pages.isdigit() and clause != "—")
+
+    def test_published_digests(self):
+        digests = {key: digest for key, _, _, _, digest in pins()}
+        janus = (EVIDENCE / "protocol/janus/standards.md").read_text()
+        self.assertIn(digests["janus"], janus)
+        catalog = EVIDENCE / "standard/itu-r-m2092-2/catalog.md"
+        expected = {"M.2092-2 recommendation PDF": "vdes", "M.1371-5 recommendation PDF": "ais5",
+                    "M.1371-6 recommendation PDF": "ais", "2024 Radio Regulations Volume 2 PDF": "rr18"}
+        self.assertEqual(dict(table(catalog, "Pinned source")),
+                         {title: f"`{digests[key]}`" for title, key in expected.items()})
+
+    def test_evidence(self):
+        profiles = [
+            ("ais", "ais", ["itu-r-m1371-6"]),
+            ("vdes", "vdes", ["itu-r-m2092-2", "imo-msc-593-111"]),
+            ("janus", "janus", ["anep87-av2"]),
+            ("bpv7", "dtn", ["rfc9171", "rfc9172", "rfc9173", "rfc9174", "rfc9713", "rfc9758"]),
+        ]
+        statement_links = []
+        fixture_links = []
+        for protocol, model, editions in profiles:
+            with self.subTest(protocol=protocol):
+                statements, fixtures = self.check_chain(protocol, model, editions)
+                statement_links.extend((protocol, *row) for row in statements)
+                fixture_links.extend((protocol, *row) for row in fixtures)
+        self.check_inventory("statement-features.csv", ["protocol", "statement", "feature"], statement_links)
+        self.check_inventory("check-fixtures.csv", ["protocol", "check", "fixture", "runs"], fixture_links)
+
+    def check_inventory(self, filename, columns, actual):
+        with (EVIDENCE.parent / "audit" / filename).open(encoding="utf-8", newline="") as stream:
+            reader = csv.reader(stream)
+            self.assertEqual(next(reader), columns)
+            expected = [tuple(row) for row in reader]
+        self.assertEqual(len(expected), len(set(expected)), f"Duplicate entry in {filename}")
+        self.assertCountEqual(actual, expected, filename)
+
+    def check_chain(self, protocol, model, editions):
+        base = EVIDENCE / "protocol" / protocol
+        statements = []
+        for edition in editions:
+            path = EVIDENCE / "standard" / edition / "catalog.md"
+            if protocol == "janus":
+                ids = re.findall(r"^## (ANEP87-AV2-\S+)$", path.read_text(), re.M)
+            else:
+                ids = [row[0] for row in table(path, "ID")]
+            self.assertTrue(ids, edition)
+            statements.extend(ids)
+        features = list(table(base / "features.md", "Feature"))
+        checks = list(table(base / "checks.md", "Check"))
+        for identifiers in (statements, [r[0] for r in features], [r[0] for r in checks]):
+            self.assertTrue(identifiers)
+            self.assertEqual(len(identifiers), len(set(identifiers)))
+        column = 2 if protocol == "janus" else 1
+        statement_links = [(item, row[0]) for row in features for item in row[column].split(", ")]
+        self.assertEqual(set(statements), {item for item, _ in statement_links})
+        ledger = EVIDENCE / "model" / model / "coverage.md"
+        selected = list(table(ledger, "Feature"))
+        expected = {(feature, check) for check, names, _ in checks for feature in names.split(", ")}
+        actual = {(row[0], check) for row in selected for check in row[1].split(", ")}
+        self.assertEqual(expected, actual)
+        self.assertEqual({row[0] for row in features}, {row[0] for row in selected})
+        fixture_links = []
+        if protocol == "janus":
+            declared = {row[0] for row in checks}
+            for fixture, count, check, _ in table(ledger, "Fixture"):
+                path, available = self.fixture_runs(ledger, fixture)
+                self.assertEqual(int(count), len(available), fixture)
+                fixture_links.extend((key, path, count) for key in check.split(", "))
+                if check not in {"Private experiment", "Lifecycle"}:
+                    self.assertLessEqual(set(check.split(", ")), declared)
+        else:
+            for _, check, fixture, runs, boundary in selected:
+                self.assertTrue(boundary)
+                if fixture == "Open":
+                    self.assertEqual(runs, "—")
+                    path = "Open"
+                else:
+                    path, available = self.fixture_runs(ledger, fixture)
+                    self.assertRegex(runs, r"^\d+(–\d+)?$")
+                    limits = list(map(int, runs.split("–")))
+                    self.assertLessEqual(limits[0], limits[-1], fixture)
+                    for number in range(limits[0], limits[-1] + 1):
+                        self.assertIn(number, available, fixture)
+                fixture_links.append((check, path, runs))
+        return statement_links, fixture_links
+
+    def fixture_runs(self, ledger, fixture):
+        link = re.fullmatch(r"\[([^]]+)\]\(([^)]+\.test)\)", fixture)
+        self.assertIsNotNone(link, fixture)
+        path = (ledger.parent / link[2]).resolve()
+        self.assertEqual(link[1], path.stem)
+        return path.relative_to(ROOT).as_posix(), self.run_range(path.read_text(), path.name)
+
+    def run_range(self, source, name):
+        # Independent dimensions multiply the run count. Parallel
+        # variables ("! case") follow it without multiplying the run count.
+        sweeps = []
+        for values in re.findall(r"\$\{\w+\s*=\s*([^}]+)\}", source):
+            if "!" in values:
+                continue
+            bounds = re.fullmatch(r"(\d+)\.\.(\d+)", values)
+            if bounds:
+                sweeps.append(int(bounds[2]) - int(bounds[1]) + 1)
+            else:
+                self.assertNotIn("..", values, name)
+                sweeps.append(len(values.split(",")))
+        total = math.prod(sweeps)
+        self.assertGreater(total, 0, name)
+        selection = re.search(r"^%extraargs:.*?\s-r\s+(\S+)", source, re.M)
+        if not selection:
+            return set(range(total))
+        selected = set()
+        for part in selection[1].split(","):
+            self.assertRegex(part, r"^\d+(\.\.\d+)?$", name)
+            limits = list(map(int, part.split("..")))
+            self.assertLessEqual(limits[0], limits[-1], name)
+            self.assertLess(limits[-1], total, name)
+            selected.update(range(limits[0], limits[-1] + 1))
+        return selected
+
+    def test_run_selection(self):
+        source = "*.mode = ${case=a,b,c}\n*.bit = ${flag=0,0,1 ! case}\n"
+        self.assertEqual(self.run_range(source + "*.band = ${channel=A,B}", "product"), set(range(6)))
+        self.assertEqual(self.run_range(source + "%extraargs: -r 1..2", "subset"), {1, 2})
+        self.assertEqual(self.run_range(source + "%extraargs: -r 0,2", "gap"), {0, 2})
+        self.assertEqual(self.run_range(source + "%extraargs: -r 0..1,2", "mixed"), {0, 1, 2})
+        with self.assertRaises(AssertionError):
+            self.run_range(source + "%extraargs: -r 0..1,3", "outside")
+        with self.assertRaises(AssertionError):
+            self.run_range(source + "%extraargs: -r 0..3", "outside")

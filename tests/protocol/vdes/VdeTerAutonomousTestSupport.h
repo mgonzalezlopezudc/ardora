@@ -67,6 +67,11 @@ class VdeTerCqiObservationChannel : public cIdealChannel
 
 Define_Channel(VdeTerCqiObservationChannel);
 
+struct ReuseDrawTime {
+    simtime_t time;
+    unsigned long draws = 0;
+};
+
 class VdeTerAutonomousProbe : public cSimpleModule, public cListener
 {
   private:
@@ -103,6 +108,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     int requests = 0;
     int dataAcks = 0;
     int shortAcks = 0;
+    std::vector<simtime_t> announcementEnds;
+    std::vector<simtime_t> replyEnds;
     int dataFragments = 0;
     int lowerFragments = 0;
     int wrongBandAcks = 0;
@@ -112,6 +119,7 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
     bool sawReusedDc = false;
     // Distinct payload lengths identify the six broadcasts on air and at each receiver.
     std::map<size_t, uint64_t> reuseRequests;
+    unsigned long lastDrawCount = 0;
     std::map<size_t, simtime_t> reuseEnds;
     bool sawAisRf = false;
     bool sawAsmRf = false;
@@ -406,6 +414,13 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         }
         else if (scenario == "duplex") {
             auto shoreApp = check_and_cast<VdeTerSocketProbe *>(getParentModule()->getSubmodule("shore")->getSubmodule("terApp"));
+            if (variant == 3) {
+                // More acknowledged requests than the six ASC slots of a
+                // frame. This profile continues to queue them on ASC.
+                for (int length = 11; length <= 17; ++length)
+                    shoreApp->submit(first, length, true);
+                return;
+            }
             if (step == 0) {
                 const auto board = macs[0]->getActiveBoard();
                 sawDuplexBoard = board != nullptr && board->value.duplex && board->value.encode().size() == 145 &&
@@ -638,6 +653,12 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                     if (duplex) {
                         if (ack->getSourceId() == first && ack->getDestinationId() == controller)
                             validShortAckEnd = tx->getEndTime();
+                        if (variant == 3) {
+                            require(ack->getSourceId() == first && ack->getDestinationId() == controller &&
+                                announcementEnds.size() == replyEnds.size() + 1 && tx->getStartTime() >= announcementEnds.back(),
+                                "Queued reply did not follow its announcement");
+                            replyEnds.push_back(tx->getEndTime());
+                        }
                         duplexShortReplies++;
                     }
                 }
@@ -663,6 +684,8 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                 if (duplex) {
                     require(upper && (data->getSourceId() == controller ?
                         opportunity.function == VdeTerSlotFunction::ASC : signaling), "Short data used the wrong duplex signaling opportunity");
+                    if (variant == 3)
+                        announcementEnds.push_back(tx->getEndTime());
                     if (variant == 1 && data->getSourceId() == controller && !scriptedWrongBand) {
                         script->setSchedulingPriority(0);
                         scheduleAt(tx->getEndTime() + SimTime(1, SIMTIME_MS), script);
@@ -674,6 +697,11 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
                         "Short data used the wrong band or opportunity");
                 shortFrames[data->getSourceId()].push_back(frame);
                 if (scenario == "reuse" && opportunity.function == VdeTerSlotFunction::DC) {
+                    const auto trace = dynamic_cast<const ReuseDrawTime *>(macs[2]->getRNG(0));
+                    require(trace && trace->draws > lastDrawCount &&
+                        trace->time >= clock.atSlot(VdeTerSlot::toAbsoluteSlot(frame, 0, 0)) &&
+                        trace->time <= tx->getStartTime(), "DC selected before the frame began or without a new draw");
+                    lastDrawCount = trace->draws;
                     sawReusedDc = true;
                     for (const auto& entry : grants) {
                         const auto& grant = entry.second;
@@ -763,6 +791,27 @@ class VdeTerAutonomousProbe : public cSimpleModule, public cListener
         }
         else if (scenario == "duplex") {
             const auto shoreApp = check_and_cast<const VdeTerSocketProbe *>(getParentModule()->getSubmodule("shore")->getSubmodule("terApp"));
+            if (variant == 3) {
+                require(shoreApp->outcomes.size() == 7 && apps[0]->received.size() == 7 &&
+                    apps[1]->received.empty() && apps[2]->received.empty() && duplexShortReplies == 7 &&
+                    shortFrames.at(controller).size() == 7 && shortFrames.at(controller).front() < shortFrames.at(controller).back(),
+                    "Queued announcement traffic did not complete across frames");
+                std::set<size_t> seen;
+                for (const auto& data : apps[0]->received) {
+                    const auto size = data->getPayloadArraySize();
+                    require(data->getMessageType() == 92 && data->getSourceId() == controller && data->getDestinationId() == first &&
+                        size >= 11 && size <= 17 && seen.insert(size).second, "Unexpected queued announcement");
+                    for (size_t i = 0; i < size; ++i)
+                        require(data->getPayload(i) == 0x7d, "Corrupt queued data");
+                }
+                for (size_t i = 0; i < 7; ++i) {
+                    const auto& outcome = shoreApp->outcomes.at(i + 1);
+                    require(outcome.first == VDE_SUCCESS && outcome.second >= replyEnds.at(i),
+                        "Queued ASC delivery failed or completed before its reply");
+                }
+                EV << "VDE-TER autonomous observations passed\n";
+                return;
+            }
             require(sawDuplexBoard && lowerFragments > 14 && duplexDownlinkFragments > 14 &&
                 duplexUplinkAcks >= 2 && duplexDownlinkAcks >= 2 && duplexShortReplies == 2,
                 "The decoded duplex arrangement did not carry both link directions");

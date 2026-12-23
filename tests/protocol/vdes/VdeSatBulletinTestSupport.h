@@ -40,6 +40,11 @@ inline void requireBulletin(bool condition, const char *description)
         throw cRuntimeError("%s", description);
 }
 
+// Read the actual RNG result independently of the MAC's slot mapping.
+struct RacDrawObservation {
+    int index = -1;
+};
+
 inline VdeSatBulletin makeBulletin(int version, int start, int lifetime)
 {
     auto value = makeShared<VdeSatSbbStart>();
@@ -639,14 +644,23 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 requireBulletin(vessel->getAccessSettings().getAdditionalRacModes() == (variant >= 3 ? 1 : 0),
                     "Alternate RAC mode leaked between boards");
             });
-            at(SimTime(124), [this] { shipApp->submit(7, 1); });
+            // The short-data service in this profile uses Link ID 20 even
+            // when the board also permits 21. Check its payload limit.
+            at(SimTime(124), [this] {
+                shipApp->submit(7, 2);
+                shipApp->submit(7, 1);
+            });
             at(SimTime(157), [this] { shipApp->submit(7, 1); });
             at(SimTime(212), [this] { shipApp->submit(7, 1); });
             at(SimTime(255), [this] {
                 // The first transmission still counts against the older
                 // board's rolling quota when that board becomes active again.
                 const bool exhausted = variant == 3;
-                expectResults(*shipApp, {VDE_SUCCESS, VDE_NO_ACCESS, exhausted ? VDE_NO_ACCESS : VDE_SUCCESS});
+                expectResults(*shipApp, {VDE_FRAME_TOO_LONG, VDE_SUCCESS, VDE_NO_ACCESS, exhausted ? VDE_NO_ACCESS : VDE_SUCCESS});
+                requireBulletin(satApp->delivered.size() == (exhausted ? 1 : 2) &&
+                    std::all_of(satApp->delivered.begin(), satApp->delivered.end(), [](const auto& delivery) {
+                        return delivery == std::make_tuple(shipId, 7u, std::vector<uint8_t>{0x5a});
+                    }), "RAC short-data payload did not reach the satellite");
                 requireBulletin(count(uplinks, 23) == (exhausted ? 1 : 2) && uplinks.front().start < SimTime(150) &&
                     (exhausted || uplinks.back().start >= SimTime(210)),
                     "RAC did not follow future board activation and fallback");
@@ -659,7 +673,10 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 expectResults(*shipApp, {VDE_SUCCESS});
                 // Pair A. Only 35 full five-slot bursts fit before the
                 // guard. Two more are required by the selection interval.
-                const int slot = variant < 35 ? 2880 + 5 * variant : 3600 + 5 * (variant - 35);
+                const auto draw = dynamic_cast<const RacDrawObservation *>(vessel->getRNG(0));
+                requireBulletin(draw && draw->index >= 0 && draw->index < 37 &&
+                    (variant >= 37 || variant == draw->index), "Missing or incorrect RAC selection draw");
+                const int slot = draw->index < 35 ? 2880 + 5 * draw->index : 3600 + 5 * (draw->index - 35);
                 requireBulletin(count(uplinks, 23) == 1 && uplinks.front().start == slotStart(slot) &&
                     satApp->delivered.size() == 1 &&
                     satApp->delivered.front() == std::make_tuple(shipId, 7u, std::vector<uint8_t>{0x5a}),
@@ -1628,6 +1645,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 uplinks.push_back({tx->getStartTime(), decoded->getMessageType(), decoded});
                 if ((scenario == "uplink" || scenario == "downlink" || scenario == "paging" || scenario == "version") &&
                     (decoded->getMessageType() == 21 || decoded->getMessageType() == 23 || decoded->getMessageType() == 33 || decoded->getMessageType() == 36)) {
+                    if (scenario == "version" && decoded->getMessageType() == 23 && tx->getStartTime() < SimTime(150))
+                        requireBulletin(uplinkMode == 20, "Default short-data Link ID changed");
                     const VdesSlotClock clock;
                     const auto slot = clock.slotAt(tx->getStartTime());
                     const int minuteSlot = slot % 2250;

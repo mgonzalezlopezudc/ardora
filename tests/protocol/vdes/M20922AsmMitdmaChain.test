@@ -15,8 +15,8 @@ ned-path = ../../fixture
 sim-time-limit = 115s
 cmdenv-event-banners = false
 seed-set = 0
-*.probe.scenario = "chain"
-*.probe.coded = ${coded=false,true}
+*.probe.scenario = ${variant=0..3} < 2 ? "chain" : "queued"
+*.probe.coded = ${variant} % 2 == 1
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -29,3 +29,6 @@ seed-set = 0
 
 %contains: stdout
 ASM MITDMA observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

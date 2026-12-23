@@ -454,6 +454,27 @@ const auto checkedBlock = [](std::vector<uint8_t> bytes) {
         bytes[bytes.size() - 4 + i] = crc >> (24 - 8 * i);
     return bytes;
 };
+// RFC 9171 §4.3.2. Keep the primary block intact. Recompute the
+// CRC for each malformed field so checksum failure cannot pass the test.
+for (const auto body : {"86010100026161", "86010100028100", "860101f40241aa",
+                        "8601f5000241aa", "86f501000241aa", "86010100f541aa",
+                        "860101000041aa", "870101000241aa00"}) {
+    auto bytes = std::vector<uint8_t>(golden.begin(), golden.begin() + decoded.primaryEnd);
+    const auto block = checkedBlock(fromHex(body));
+    bytes.insert(bytes.end(), block.begin(), block.end());
+    bytes.push_back(0xff);
+    if (BundleEncoding::decode(bytes, 1000).status != BundleDecodeStatus::MALFORMED)
+        throw cRuntimeError("Expected malformed canonical payload for %s", body);
+}
+// A five-field block with type zero omits the checksum. Change
+// only its CRC type to create a missing required field.
+for (const bool omitted : {false, true}) {
+    auto bytes = std::vector<uint8_t>(golden.begin(), golden.begin() + decoded.primaryEnd);
+    const auto tail = fromHex(omitted ? "850101000241aaff" : "850101000041aaff");
+    bytes.insert(bytes.end(), tail.begin(), tail.end());
+    expectStatus("Five-field payload", BundleEncoding::decode(bytes, 1000).status,
+        omitted ? BundleDecodeStatus::MALFORMED : BundleDecodeStatus::UNSUPPORTED);
+}
 const auto numbered = [&](const char *extensionNumber, const char *payloadNumber) {
     auto bytes = std::vector<uint8_t>(golden.begin(), golden.begin() + 46);
     const auto first = checkedBlock(fromHex(std::string("8618c0") + extensionNumber + "000241ab"));

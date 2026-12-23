@@ -1,13 +1,13 @@
 %description:
 M.2092-2 A5-3.14. Force every selection index across the last complete
-burst of a guarded RAC and the beginning of the next RAC.
+burst of a guarded RAC and the beginning of the next RAC. Trace 64 ordinary draws as well.
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
 #include "omnetpp/cmersennetwister.h"
 
 %global:
-class RacDraw : public cMersenneTwister
+class RacDraw : public cMersenneTwister, public inet::vdes::test::RacDrawObservation
 {
     int stream = -1;
     int selected = 0;
@@ -18,6 +18,7 @@ class RacDraw : public cMersenneTwister
         cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
         stream = id;
         selected = seed;
+        index = -1;
     }
 
     uint32_t intRand(uint32_t n) override
@@ -26,8 +27,19 @@ class RacDraw : public cMersenneTwister
             return cMersenneTwister::intRand(n);
         if (n != 37)
             throw cRuntimeError("Expected 37 RAC starts, got %u", n);
-        ++numDrawn;
-        return selected;
+        if (index >= 0)
+            throw cRuntimeError("Repeated draw for one RAC access");
+        if (selected < 37) {
+            ++numDrawn;
+            index = selected;
+        }
+        else {
+            index = cMersenneTwister::intRand(n);
+            // Across the fixed seeds require variation, without assuming
+            // a particular sequence or fitting a probability distribution.
+            EV_INFO << (index < 18 ? "Ordinary RAC draw below 18" : "Ordinary RAC draw at least 18") << "\n";
+        }
+        return index;
     }
 };
 Register_Class(RacDraw);
@@ -35,7 +47,7 @@ Register_Class(RacDraw);
 %activity:
 EV << "RAC selection compiled\n";
 
-%extraargs: -r 0..36
+%extraargs: -r 0..100
 
 %inifile: omnetpp.ini
 [General]
@@ -43,7 +55,7 @@ network = VdeSatBulletinFixture
 ned-path = ../../fixture
 sim-time-limit = 99s
 cmdenv-event-banners = false
-seed-set = ${case=0..36}
+seed-set = ${case=0..100}
 num-rngs = 2
 rng-class = "M20922VdeSatRacDraw::RacDraw"
 *.vessel.satMac.rng-0 = 1
@@ -56,7 +68,13 @@ rng-class = "M20922VdeSatRacDraw::RacDraw"
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
-Run statistics: total 37, successful 37
+Run statistics: total 101, successful 101
 
 %contains: stdout
 RAC selection passed
+
+%contains: stdout
+Ordinary RAC draw below 18
+
+%contains: stdout
+Ordinary RAC draw at least 18

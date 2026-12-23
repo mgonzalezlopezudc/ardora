@@ -30,7 +30,7 @@ class FixtureAsmMac : public AsmMac
     {
         if (par("scenario").stdstringValue() == "liveRatdma") {
             const int pattern = par("accessPattern").intValue();
-            if (pattern < 2)
+            if (pattern < 2 || pattern == 14)
                 return 0;
             const int trial = (pattern - 2) % 6;
             const auto attempt = draws++;
@@ -129,6 +129,12 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     std::vector<std::pair<int64_t, int>> advertised;
     std::array<std::set<int64_t>, 2> detectedLoad;
     bool earlyLoad = false;
+
+    int liveBlockedSlots() const
+    {
+        const int pattern = par("accessPattern").intValue();
+        return pattern == 14 ? 226 : pattern == 1 ? 228 : 227;
+    }
 
     void reserveSlots(int64_t first, int span)
     {
@@ -252,7 +258,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             }
         }
         else if (scenario == "liveRatdma") {
-            const int blocked = par("accessPattern").intValue() == 1 ? 228 : 227;
+            const int blocked = liveBlockedSlots();
             if (reservedSlots < blocked) {
                 const int span = std::min(3, blocked - reservedSlots);
                 reserveSlots(2500 + reservedSlots, span);
@@ -261,13 +267,13 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             }
             else if (submitted) {
                 if (!lateReservationChecked) {
-                    reserveSlots(2727, 1);
+                    reserveSlots(2500 + blocked, 1);
                     lateReservationChecked = true;
                     scheduleAt(VdesSlotClock().atSlot(2701), action);
                 }
                 else {
                     const auto mac = check_and_cast<AsmMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
-                    ASM_CHECK(mac->isMitdmaExcluded(2727));
+                    ASM_CHECK(mac->isMitdmaExcluded(2500 + blocked));
                 }
             }
             else {
@@ -420,12 +426,14 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             ASM_CHECK(sent.size() == 1 && sent.front().start == VdesSlotClock().atSlot(expected.at(par("accessPattern").intValue())));
         }
         else if (scenario == "liveRatdma") {
-            const int blocked = par("accessPattern").intValue() == 1 ? 228 : 227;
+            const int blocked = liveBlockedSlots();
             ASM_CHECK(sent.size() == 1 && reservedSlots == blocked && from.outcomes.size() == 1 &&
                 from.outcomes.front().second == ASM_SUCCESS);
             const auto used = VdesSlotClock().slotAt(sent.front().start);
             const int pattern = par("accessPattern").intValue();
-            if (pattern == 1)
+            if (pattern == 14)
+                ASM_CHECK(lateReservationChecked && used == 2727);
+            else if (pattern == 1)
                 ASM_CHECK(used >= 2735 && used < 2970);
             else if (pattern < 8) {
                 const std::array<int, 8> expected{2727, 0, 2727, 2727, 2728, 2728, 2728, 2729};

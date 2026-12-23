@@ -6,6 +6,21 @@ Exercise reuse on the production terrestrial VDES access and packet-level radio 
 %includes:
 #include "VdeTerAutonomousTestSupport.h"
 
+#include <omnetpp/cmersennetwister.h>
+
+%global:
+class TimedDraw : public cMersenneTwister, public inet::vdes::test::ReuseDrawTime
+{
+  public:
+    uint32_t intRand(uint32_t n) override
+    {
+        time = simTime();
+        ++draws;
+        return cMersenneTwister::intRand(n);
+    }
+};
+Register_Class(TimedDraw);
+
 %activity:
 EV << "VDE-TER autonomous fixture compiled\n";
 
@@ -17,6 +32,9 @@ ned-path = ../../fixture
 sim-time-limit = 140s
 cmdenv-event-banners = false
 seed-set = 0
+num-rngs = 2
+rng-class = "M20922VdeTerAutonomousResourceReuse::TimedDraw"
+*.ship[2].terMac.rng-0 = 1
 *.controlled = ${case} % 2 == 1
 *.probe.scenario = "reuse"
 *.probe.variant = ${case=0,1,2,3} % 2

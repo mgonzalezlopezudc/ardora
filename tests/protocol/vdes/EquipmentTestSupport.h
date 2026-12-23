@@ -209,7 +209,7 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         const auto firstReport = clock.slotAt(SimTime(1.6));
         if (index == 0) {
             Ptr<const ais::AisMessage> payload;
-            if (variant == 3) {
+            if (variant == 3 || variant == 11) {
                 auto report = makeShared<ais::AisClassAPositionReport>();
                 report->setMessageId(3);
                 report->setMmsi(244001002);
@@ -231,6 +231,18 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
             sendDirect(new Packet("Scripted AIS candidate", payload), peerMac->gate("scriptedIn"));
             scheduleAt(clock.atSlot(firstReport + 3), step);
         }
+        else if (index == 1 && variant == 11) {
+            auto report = makeShared<ais::AisClassAPositionReport>();
+            report->setMessageId(3);
+            report->setMmsi(244001003);
+            report->setLongitude(2700000);
+            report->setLatitude(31200000);
+            report->setCommunicationState(5 << 4);
+            auto packet = new Packet("Second AIS channel reservation", report);
+            packet->setKind(1);
+            sendDirect(packet, peerMac->gate("scriptedIn"));
+            scheduleAt(clock.atSlot(firstReport + 6), step);
+        }
         else if (index == 1 && block) {
             auto message = makeShared<ais::AisDataLinkManagement>();
             message->setMmsi(244001002);
@@ -245,12 +257,21 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         }
         else {
             const auto target = firstReport + (block ? 11 : 8);
-            const auto state = variant == 2 ? State::FREE : variant == 3 || variant == 5 || variant == 10 ? State::AVAILABLE : State::UNAVAILABLE;
-            const int expectedTier = state == State::FREE ? 1 : state == State::AVAILABLE ? 4 : 0;
+            const auto state = variant == 2 ? State::FREE : variant == 3 || variant == 5 || variant == 10 || variant == 11 ? State::AVAILABLE : State::UNAVAILABLE;
+            const int expectedTier = variant == 11 ? 5 : state == State::FREE ? 1 : state == State::AVAILABLE ? 4 : 0;
             if (firstMac->getEquipmentSlotState(0, clock.atSlot(target), clock.atSlot(target + 1)) != state ||
                 coordinator->getAsmCandidateTier(clock.atSlot(target), clock.atSlot(target + 1), true) != expectedTier ||
                 coordinator->getAsmCandidateTier(clock.atSlot(target + 1), clock.atSlot(target + 2), true) != 1)
                 throw cRuntimeError("Candidate variant %d expected tier %d followed by a free slot", int(variant), expectedTier);
+            if (variant == 11 && firstMac->getEquipmentSlotState(1, clock.atSlot(target), clock.atSlot(target + 1)) != State::AVAILABLE)
+                throw cRuntimeError("Second AIS reservation not learned");
+            // Move a three-slot access across the isolated target.
+            for (int offset = -3; offset <= 1; ++offset) {
+                const auto tier = coordinator->getAsmCandidateTier(clock.atSlot(target + offset),
+                    clock.atSlot(target + offset + 3), true);
+                if (tier != (offset == -3 || offset == 1 ? 1 : expectedTier))
+                    throw cRuntimeError("Unexpected tier %d at three-slot offset %d", tier, offset);
+            }
             if (variant == 6) {
                 const auto observer = getParentModule()->getSubmodule("distantObserver");
                 const auto distantMac = check_and_cast<const ais::AisMac *>(observer->getSubmodule("aisMac"));

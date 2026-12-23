@@ -119,6 +119,25 @@ catch (const cRuntimeError&) {
 }
 if (!rejected)
     throw cRuntimeError("Accepted oversized mode 28 block");
+const auto finishLink20 = [](std::vector<uint8_t>& bytes) {
+    uint16_t crc = 0;
+    for (auto byte : bytes) {
+        crc ^= uint16_t(byte) << 8;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc << 1) ^ (crc & 0x8000 ? 0x8005 : 0);
+    }
+    bytes.push_back(crc >> 8);
+    bytes.push_back(crc & 255);
+};
+// Table 74. Vary only the simplified-terminal bit, use a nonzero CQI,
+// and independently protect both responses with the Link 20 CRC.
+for (uint8_t capability : {0x20, 0x21}) {
+    std::vector<uint8_t> bytes{21, 0x10, 0x20, 0x30, 0x40, capability, 0x33, 0x23, 0x23, 0x23};
+    finishLink20(bytes);
+    const auto reply = decodeVdeSatFrame(20, Packet("Paging response", makeShared<BytesChunk>(bytes)));
+    if (!reply || reply->getMessageType() != 21 || encodeVdeSatFrame(20, reply)->getBytes() != bytes)
+        throw cRuntimeError("Paging capability %02x was lost or changed", int(capability));
+}
 // A2-1.2.5 reserves the short CRC for Link 20. Table 87 has one
 // fixed data octet. Vary only the enclosing block length and its CRC.
 auto uplink = makeShared<VdeSatShortUplink>();
@@ -128,14 +147,7 @@ uplink->setData(0x9b);
 for (size_t length : {9, 10, 11}) {
     std::vector<uint8_t> bytes{23, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x9b};
     bytes.resize(length, 0x23);
-    uint16_t crc = 0;
-    for (auto byte : bytes) {
-        crc ^= uint16_t(byte) << 8;
-        for (int bit = 0; bit < 8; ++bit)
-            crc = (crc << 1) ^ (crc & 0x8000 ? 0x8005 : 0);
-    }
-    bytes.push_back(crc >> 8);
-    bytes.push_back(crc & 255);
+    finishLink20(bytes);
     const auto frame = decodeVdeSatFrame(20, Packet("Link 20", makeShared<BytesChunk>(bytes)));
     if (length == 10) {
         const auto data = dynamicPtrCast<const VdeSatShortUplink>(frame);

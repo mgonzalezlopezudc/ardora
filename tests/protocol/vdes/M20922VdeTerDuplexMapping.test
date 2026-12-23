@@ -12,13 +12,13 @@ EV << "VDE-TER duplex fixture compiled\n";
 [General]
 network = VdeTerAutonomousFixture
 ned-path = ../../fixture
-sim-time-limit = 140s
+sim-time-limit = 180s
 cmdenv-event-banners = false
 seed-set = 0
 *.controlled = true
 *.duplex = true
 *.probe.scenario = "duplex"
-*.probe.variant = 0
+*.probe.variant = ${variant=0,3}
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -33,3 +33,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER autonomous observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

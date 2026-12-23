@@ -1,3 +1,4 @@
+import ardora.physicallayer.wireless.vdes.VdesRadio;
 import ardora.applications.ais.AisReporting;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.common.lifecycle.NodeStatus;
@@ -22,6 +23,7 @@ simple AsmDeliveryProbe
         int expectedRetrySlot = default(-1);
         @class(::inet::vdes::test::AsmDeliveryProbe);
     gates:
+        output scriptedOut;
         output appOut[4];
         input appIn[4];
 }
@@ -63,6 +65,8 @@ module AsmDeliveryStation
 
 network VdesAsmDeliveryFixture
 {
+    parameters:
+        bool lateReplay = default(false);
     submodules:
         geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
             sceneLatitude = 52deg;
@@ -72,8 +76,20 @@ network VdesAsmDeliveryFixture
         station[4]: AsmDeliveryStation {
             sourceId = 244001001 + index;
         }
+        scriptedMobility: StationaryMobility if lateReplay {
+            subjectModule = "";
+        }
+        scripted: VdesRadio if lateReplay {
+            initialRadioMode = "transmitter";
+            antenna.mobilityModule = "^.^.scriptedMobility";
+            receiver.energyDetection = -109dBm;
+            receiver.analogModel.defaultCenterFrequency = 161.950MHz;
+            receiver.analogModel.defaultBandwidth = 16kHz;
+            receiver.analogModel.defaultSensitivity = -109dBm;
+        }
         probe: AsmDeliveryProbe;
-    connections:
+    connections allowunconnected:
+        probe.scriptedOut --> scripted.upperLayerIn if lateReplay;
         for i=0..3 {
             probe.appOut[i] --> station[i].appIn;
             station[i].appOut --> probe.appIn[i];

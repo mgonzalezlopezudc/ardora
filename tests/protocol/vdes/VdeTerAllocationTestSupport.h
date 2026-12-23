@@ -70,6 +70,7 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
     std::string scenario;
     int variant = 0;
     int gateChecks = 0;
+    bool competingGrant = false;
     int boundaryChecks = 0;
     int malformedGrants = 0;
     std::array<int, 2> dataBursts{};
@@ -164,7 +165,12 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
             add(SimTime(5), [this] { apps[0]->submitSegment(shoreId, std::vector<uint8_t>(100, 0x5a)); });
         }
         else if (scenario == "request")
-            add(SimTime(55), [this]() { apps[0]->requestUplink(shoreId); });
+            add(SimTime(55), [this]() {
+                if (variant == 3)
+                    apps[0]->submitSegment(shoreId, std::vector<uint8_t>(100, 0x5a));
+                else
+                    apps[0]->requestUplink(shoreId);
+            });
         else if (scenario == "loss") {
             add(relative.atSlot(234), [this]() {
                 auto grant = makeShared<VdeTerResourceAllocation>();
@@ -226,7 +232,7 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
             ++malformedGrants;
             return;
         }
-        if ((scenario == "release" && variant == 1) || scenario == "sameFrame") {
+        if ((scenario == "release" && variant == 1) || scenario == "sameFrame" || (scenario == "request" && variant == 3)) {
             if (const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(decoded)) {
                 const auto source = fragment->getSourceId();
                 const auto observed = std::find_if(grants.begin(), grants.end(), [&](const Grant& grant) {
@@ -272,6 +278,32 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
             const Grant observed{grant->getDestinationId(), frame, frame + grant->getFrameDelay(),
                 grant->getTransmitChannel(), grant->getReceiveChannel()};
             grants.push_back(observed);
+            if (scenario == "request" && variant == 3) {
+                // A second ASC grant for the same ship and activation frame
+                // is visible to an observer but does not authorize two lanes.
+                const int other = observed.tx == 3 ? 5 : 3;
+                require(hexslot < 14, "No later ASC opportunity in the frame");
+                add(utc.atSlot(slot + 6), [this, other] {
+                    auto extra = makeShared<VdeTerResourceAllocation>();
+                    extra->setSourceId(shoreId);
+                    extra->setDestinationId(firstVessel);
+                    extra->setTransmitChannel(other);
+                    extra->setReceiveChannel(other + 1);
+                    extra->setFrameDelay(4);
+                    sendScripted(extra, "Additional ASC grant", 12.5);
+                });
+                add(utc.atSlot(slot + 8), [this, other, observed] {
+                    const auto dc = [observed](int channel) {
+                        return VdeTerSlot::toAbsoluteSlot(observed.activation, (channel - 3) / 2 + 1, 0);
+                    };
+                    require(macs[0]->observesUplinkAssignment(other, observed.activation) &&
+                        macs[1]->observesUplinkAssignment(other, observed.activation),
+                        "Second grant did not reach the observer");
+                    require(macs[0]->permitsAssignedData(dc(observed.tx)) && !macs[0]->permitsAssignedData(dc(other)),
+                        "Unsolicited assignment displaced or augmented the accepted grant");
+                    competingGrant = true;
+                });
+            }
             if (scenario == "loss" && simTime() < SimTime(70)) {
                 add(simTime() + SimTime::fromRaw(1), [this]() {
                     auto interferer = makeShared<VdeTerShortData>();
@@ -302,6 +334,16 @@ class VdeTerAllocationProbe : public cSimpleModule, public cListener
                 apps[0]->outcomes.at(1).first == VDE_SUCCESS, "Resource request did not produce one decoded grant");
             require(grants.front().activation - grants.front().frame == (variant == 0 ? 1 : variant == 1 ? 2 : 4),
                 "Allocation frame delay changed in flight");
+            if (variant == 3) {
+                const auto shore = check_and_cast<const VdeTerSocketProbe *>(getParentModule()->getSubmodule("shore")->getSubmodule("terApp"));
+                require(shore->segments.size() == 1 && shore->segments.front()->getSourceId() == firstVessel &&
+                    shore->segments.front()->getDestinationId() == shoreId && shore->segments.front()->getPayloadArraySize() == 100,
+                    "Missing original segment under competition");
+                for (size_t i = 0; i < 100; ++i)
+                    require(shore->segments.front()->getPayload(i) == 0x5a, "Competing grant changed payload");
+                require(competingGrant && dataBursts[0] == 1 && dataReplies[0] == 1,
+                    "Expected the original data and acknowledgment exchange under competition");
+            }
         }
         else if (scenario == "loss") {
             require(requests[0] == 5 && grants.size() == 5 && gateChecks == 1 &&

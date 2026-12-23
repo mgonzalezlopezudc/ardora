@@ -2,6 +2,7 @@
 #pragma once
 
 #include "AisTestSupport.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "inet/common/ModuleAccess.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
@@ -17,6 +18,7 @@ class EntryProbe : public ObservationProbe
   protected:
     std::map<simtime_t, Ptr<const ais::AisMessage>> shipFrames;
     std::vector<simtime_t> shoreStarts;
+    std::map<simtime_t, int> shipFrequencies;
 
     void initialize() override
     {
@@ -35,6 +37,8 @@ class EntryProbe : public ObservationProbe
         const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
         const auto node = findContainingNode(radio);
         if (node == getParentModule()->getSubmodule("ship")) {
+            const auto analog = check_and_cast<const physicallayer::ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            shipFrequencies.emplace(tx->getStartTime(), analog->getCenterFrequency().get());
             const auto frame = ais::decodeAisFrame(*tx->getPacket());
             if (!frame || !shipFrames.emplace(tx->getStartTime(), frame).second)
                 throw cRuntimeError("Undecodable or simultaneous ship transmissions");

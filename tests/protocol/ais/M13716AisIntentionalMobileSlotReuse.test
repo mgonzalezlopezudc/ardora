@@ -2,10 +2,11 @@
 Build the five intentional mobile reuse priorities with decoded ITDMA
 announcements. Check exact candidate membership and distance ordering.
 
-%extraargs: -r 0..9
+%extraargs: -r 0..13
 
 %includes:
 #include "AisCheck.h"
+#include <omnetpp/cmersennetwister.h>
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisMac.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
@@ -15,6 +16,26 @@ announcements. Check exact candidate membership and distance ordering.
 %global:
 using namespace inet;
 using namespace inet::ais;
+
+class ReuseDraw : public cMersenneTwister
+{
+    int draw = -1;
+  public:
+    void initialize(int seed, int stream, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, stream, streams, proc, partitions, cfg);
+        draw = stream == 1 ? seed - 1 : -1;
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (draw < 0 || n != 4)
+            return cMersenneTwister::intRand(n);
+        ++numDrawn;
+        return draw;
+    }
+};
+Register_Class(ReuseDraw);
 
 class Observer : public inet::aistest::ObservationProbe
 {
@@ -160,7 +181,8 @@ class Observer : public inet::aistest::ObservationProbe
             {{2251, 0}, {2252, 0}, {2253, 0}, {2254, 2}},
             {{2251, 0}, {2252, 0}, {2253, 0}, {2254, 0}}
         };
-        if (select("ship", false, 3, 3).size() != reservations.size())
+        const auto heard = select("ship", false, 3, 3);
+        if (heard.size() != reservations.size())
             throw cRuntimeError("Missing reservation announcements");
         const int variant = par("variant");
         if (!observed || firstCandidates != expected[variant] || !firstSelected || !firstCandidates.count(*firstSelected)) {
@@ -169,6 +191,22 @@ class Observer : public inet::aistest::ObservationProbe
                 actual << entry.first << "=" << entry.second << " ";
             throw cRuntimeError("Incorrect AIS candidate set or selected slot in variant %d: %s", variant, actual.str().c_str());
         }
+        for (size_t i = 0; i < heard.size(); ++i) {
+            const auto& reservation = reservations[i];
+            const auto report = dynamicPtrCast<const AisClassAPositionReport>(heard[i].report);
+            AIS_CHECK(report && report->getMmsi() == (variant == 5 ? 250000001 : 250000001 + i));
+            AIS_CHECK(heard[i].frequency == (reservation.channel ? 162025000 : 161975000));
+            if (reservation.use == AVAILABLE) {
+                const auto y = variant >= 8 ? -1200.0 : 1200.0;
+                AIS_CHECK(report->getLongitude() == 2700000);
+                AIS_CHECK(report->getLatitude() == 31200000 + std::lround(10000 * (y / 1852 + reservation.distanceNm)));
+            }
+            const auto state = report->getCommunicationState();
+            AIS_CHECK(2100 + 3 * i + ((state >> 4) & 8191) == reservation.slot);
+            AIS_CHECK(((state >> 1) & 7) + 1 == reservation.span);
+        }
+        if (par("draw").intValue() >= 0)
+            AIS_CHECK(*firstSelected == 2251 + par("draw").intValue());
         if (variant == 5 && !recentlyReused)
             throw cRuntimeError("Missing reuse exclusion check");
         const auto transmissions = select("ship", true, 1, 3);
@@ -200,6 +238,7 @@ simple Observer
 {
     parameters:
         int variant = default(0);
+        int draw;
 }
 
 module ScriptedStation
@@ -259,7 +298,11 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-seed-set = 0
+seed-set = ${seed=0,0,0,0,0,0,0,0,0,0,1,2,3,4 ! case}
+num-rngs = 2
+rng-class = "M13716AisIntentionalMobileSlotReuse::ReuseDraw"
+*.ship.mac.rng-0 = 1
+*.observer.draw = ${case} - 10
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 **.mobility.initialZ = 0m
@@ -268,11 +311,11 @@ cmdenv-event-banners = false
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
 sim-time-limit = 66s
-*.observer.variant = ${case=0..9}
-*.ship.mobility.typename = "${mobility=StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility ! case}"
+*.observer.variant = ${case=0..13} < 10 ? ${case} : 0
+*.ship.mobility.typename = "${mobility=StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,LinearMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility,StationaryMobility ! case}"
 *.ship.mobility.initialMovementHeading = 0deg
 *.ship.mobility.speed = 5mps
-*.ship.reporting.navigationStatus = ${status=1,1,1,1,1,0,1,1,1,1 ! case}
+*.ship.reporting.navigationStatus = ${status=1,1,1,1,1,0,1,1,1,1,1,1,1,1 ! case}
 
 %contains: stdout
 AIS protocol observations passed

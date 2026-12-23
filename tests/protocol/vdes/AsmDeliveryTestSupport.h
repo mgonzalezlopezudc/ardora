@@ -4,6 +4,8 @@
 #define __INET_ASMDELIVERYTESTSUPPORT_H
 
 #include "AsmCheck.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/common/ModuleAccess.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 #include "ardora/linklayer/vdes/asm/AsmMac.h"
@@ -21,6 +23,7 @@ class DeliveryFixtureMac : public AsmMac
 {
   private:
     int blockZeroCount = 0;
+    int lateBlocks = 0;
     bool firstAckDropped = false;
     bool firstRetryDropped = false;
 
@@ -47,6 +50,10 @@ class DeliveryFixtureMac : public AsmMac
         }
         else if (const auto frame = decodeAsmMitdmaFrame(*packet)) {
             const auto block = frame->getBlockId();
+            if (simTime() > SimTime(1200) && frame->getMessageId() == 1) {
+                ASM_CHECK(block == lateBlocks);
+                ++lateBlocks;
+            }
             if (scenario == "selective" && frame->getMessageId() == 3) {
                 if (!frame->getRetransmit())
                     drop = variant == 3 ? (block == 1 || block == 3) : block == 0 || (variant == 1 && block == 2);
@@ -68,6 +75,9 @@ class DeliveryFixtureMac : public AsmMac
         else
             AsmMac::handleMessageWhenUp(message);
     }
+
+  public:
+    int getLateBlocks() const { return lateBlocks; }
 };
 
 Define_Module(DeliveryFixtureMac);
@@ -353,8 +363,20 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         }
         AirFrame air{clock.slotAt(tx->getStartTime()), analog->getCenterFrequency(), tx->getStartTime(),
             tx->getEndTime(), decodeAsmMitdmaFrame(*packet), decodeAsmDeliveryFrame(*packet)};
-        if (air.scheduled)
+        if (air.scheduled) {
+            if (scenario == "repeat" && addressedBursts.size() < 2) {
+                Enter_Method_Silent();
+                // Replay the original chain with its original spacing and channel.
+                auto duplicate = new Packet("Late ASM replay", packet->peekDataAsBytes());
+                duplicate->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
+                auto band = duplicate->addTag<SignalBandReq>();
+                band->setCenterFrequency(air.frequency);
+                band->setBandwidth(Hz(16000));
+                duplicate->addTag<SignalPowerReq>()->setPower(W(12.5));
+                sendDelayed(duplicate, SimTime(1190), "scriptedOut");
+            }
             addressedBursts.push_back(air);
+        }
         else if (air.delivery && air.delivery->getMessageId() == 5) {
             if (packet->peekAtFront<BytesChunk>(B(1))->getByte(0) != 5 ||
                 analog->getBandwidth() != Hz(16000) ||
@@ -390,7 +412,13 @@ class AsmDeliveryProbe : public cSimpleModule, public cListener
         }
         if (scenario == "repeat") {
             ASM_CHECK(deliveries.size() == 1 && outcomes.size() == 1 && outcomes.front().second == ASM_SUCCESS);
-            ASM_CHECK(otherBursts.empty() && acknowledgments.empty() && addressedBursts.size() == 4);
+            ASM_CHECK(otherBursts.empty() && acknowledgments.empty() && addressedBursts.size() == 6);
+            for (int i = 1; i < 4; ++i) {
+                const auto mac = getParentModule()->getSubmodule("station", i)->getSubmodule("mac");
+                ASM_CHECK(check_and_cast<DeliveryFixtureMac *>(mac)->getLateBlocks() == 2);
+            }
+            for (int i = 0; i < 2; ++i)
+                ASM_CHECK(addressedBursts[i + 4].start == addressedBursts[i].start + SimTime(1190));
             for (size_t receiver = 2; receiver < endpoints.size(); ++receiver) {
                 // These receivers did not lose either copy. A second RF chain
                 // must not cause another application delivery.

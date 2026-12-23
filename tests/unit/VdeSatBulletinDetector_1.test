@@ -76,6 +76,32 @@ add(cancelled, 0, 0, 1., 0);
 add(cancelled, 0, 0, -1., 0);
 if (detectVdeSatBulletins(cancelled, 0.35)[0])
     throw cRuntimeError("Acquisition after exact cancellation");
+// Search the whole test band without supplying the occupied bins.
+// Offsets are cycles per chip. One bin spans one turn over the preamble.
+// Neither the search range nor the threshold is a normative limit.
+using Hit = std::tuple<int, int, size_t>;
+auto scan = [](const std::vector<Sample>& capture) {
+    std::vector<Hit> found;
+    for (int bin = -12; bin <= 12; ++bin) {
+        const auto peaks = detectVdeSatBulletins(capture, 0.35, {bin / 384.});
+        for (int code = 0; code < 2; ++code)
+            if (peaks[code])
+                found.emplace_back(bin, code, *peaks[code]);
+    }
+    return found;
+};
+if (!scan(cancelled).empty() || !scan(std::vector<Sample>(451)).empty())
+    throw cRuntimeError("Carrier scan reported a source in a null capture");
+for (double drift : {0., -0.125, 0.125}) {
+    std::vector<Sample> capture(451);
+    add(capture, 1, 2, Sample(0.9, 0), (-11 + drift) / 384.);
+    add(capture, 0, 49, Sample(0, -1), (-4 - drift) / 384.);
+    add(capture, 0, 21, Sample(-0.7, 0.7), (3 + drift) / 384.);
+    add(capture, 1, 67, Sample(0.3, 1), (9 - drift) / 384.);
+    const std::vector<Hit> expected{{-11, 1, 2}, {-4, 0, 49}, {3, 0, 21}, {9, 1, 67}};
+    if (scan(capture) != expected)
+        throw cRuntimeError("Four-source carrier scan missed or invented a code, bin or delay at offset %g", drift);
+}
 EV << "Two-code bulletin acquisition passed\n";
 
 %contains: stdout

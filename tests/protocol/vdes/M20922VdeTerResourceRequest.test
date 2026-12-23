@@ -1,5 +1,5 @@
 %description:
-Check Message 90 and Message 4 through the two MACs with three independently verified activation delays.
+Check Message 90 and Message 4 through the two MACs with three activation delays and a competing assignment.
 
 %includes:
 #include "VdeTerAllocationTestSupport.h"
@@ -16,7 +16,9 @@ sim-time-limit = 75s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "request"
-*.probe.variant = ${variant=0,1,2}
+*.probe.variant = ${variant=0,1,2,3}
+*.shore.hasTerApp = true
+*.shore.terApp.typename = "VdeTerSocketProbe"
 *.shore.terMac.allocationDelay = ${variant} == 0 ? 1 : ${variant} == 1 ? 2 : 4
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
@@ -31,3 +33,6 @@ seed-set = 0
 
 %contains: stdout
 VDE-TER allocation observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

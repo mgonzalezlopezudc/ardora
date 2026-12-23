@@ -150,6 +150,8 @@ class Observer : public GmskObservationProbe
             const bool inside = offset == -4 || offset == 18 || offset == 833 || offset == -1979;
             AIS_CHECK(busy == (inside ? 10 : 0));
             AIS_CHECK(!tx.empty());
+            for (const auto& event : tx)
+                AIS_CHECK(std::abs(std::fmod(event.time.dbl() * 9600, 256) - 20) < 0.001);
             if (inside)
                 AIS_CHECK(tx.size() == 1 && tx.front().time >= SimTime(240));
             else

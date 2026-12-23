@@ -89,6 +89,7 @@ class TrafficParedSender : public cSimpleModule
 class TrafficParedProbe : public cSimpleModule, public cListener
 {
     cMessage *action = nullptr;
+    cMessage *postDeletion = nullptr;
     int role = 0;
     int scenario = 0;
     int admissions = 0;
@@ -124,6 +125,13 @@ class TrafficParedProbe : public cSimpleModule, public cListener
 
     void handleMessage(cMessage *msg) override
     {
+        if (msg == postDeletion) {
+            const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+            const uint64_t creation = scenario >= 9 ? 0 : 1000;
+            if (agent->getForwardingRecords().count({"dtn://sensor/", creation, 0, std::nullopt}))
+                throw cRuntimeError("Subject still retained after deletion processing");
+            return;
+        }
         if (msg == action) {
             if (role == 2) {
                 auto request = new BundleRegistration("register service");
@@ -165,6 +173,13 @@ class TrafficParedProbe : public cSimpleModule, public cListener
                 (scenario == 6 && simTime() != SimTime(300, SIMTIME_MS)))
                 throw cRuntimeError("Unexpected deletion indication in case %d (reason %u, time %llu)", scenario,
                                     report->getReasonCode(), static_cast<unsigned long long>(report->getStatusTimeMs()));
+            // Observe the actual subject at the deleting node when the
+            // report reaches the source, before ordinary expiry can mask it.
+            if (scenario == 6) {
+                const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+                if (agent->getForwardingRecords().count({"dtn://sensor/", 1200, 0, std::nullopt}))
+                    throw cRuntimeError("Locally deleted subject still retained");
+            }
             ++reports;
         }
         else {
@@ -192,6 +207,13 @@ class TrafficParedProbe : public cSimpleModule, public cListener
                 !decoded.statusReport->reason || static_cast<int>(*decoded.statusReport->reason) != expectedReason() ||
                 decoded.statusReport->statusTimeMs != expectedReportTime())
                 throw cRuntimeError("Incorrect submitted deletion report");
+            // RFC 9171 §5.10 generates the report before releasing constraints.
+            // Observe the completed event, outside the submission callback.
+            Enter_Method_Silent();
+            if (postDeletion)
+                throw cRuntimeError("Duplicate deletion report");
+            postDeletion = new cMessage("check deletion");
+            scheduleAfter(SimTime::fromRaw(1), postDeletion);
             ++reportSubmissions;
         }
         else {
@@ -204,10 +226,11 @@ class TrafficParedProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
-        if (role == 1 && scenario >= 9) {
+        if (role == 1) {
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
-            if (ingress != 1 || agent->getForwardingRecords().count({"dtn://sensor/", 0, 0, std::nullopt}) != 0)
-                throw cRuntimeError("Expected one Age-bearing ingress and no residual forwarding record");
+            const uint64_t creation = scenario >= 9 ? 0 : 1000;
+            if (ingress != (scenario >= 9) || agent->getForwardingRecords().count({"dtn://sensor/", creation, 0, std::nullopt}) != 0)
+                throw cRuntimeError("Unexpected ingress count or residual forwarding record");
         }
         if (reports != (role == 0 && expectsReport()) ||
             reportSubmissions != (role == 1 && expectsReport() && scenario != 6) ||
@@ -219,7 +242,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
     }
 
   public:
-    ~TrafficParedProbe() override { unsubscribeAll(); cancelAndDelete(action); }
+    ~TrafficParedProbe() override { unsubscribeAll(); cancelAndDelete(action); cancelAndDelete(postDeletion); }
 };
 
 Define_Module(TrafficParedSender);

@@ -2,13 +2,13 @@
 Observe Class B SO Message 18 and both Message 24 static parts.
 
 %includes:
-#include "AisTestSupport.h"
+#include "AisEntryTestSupport.h"
 
 %global:
 using namespace inet;
 using namespace inet::ais;
 
-class Observer : public inet::aistest::ObservationProbe
+class Observer : public inet::aistest::EntryProbe
 {
     virtual void verify() const override
     {
@@ -41,8 +41,24 @@ class Observer : public inet::aistest::ObservationProbe
                 throw cRuntimeError("Message 18 missed its announced same-channel slot");
         }
         const auto reports = select("ship", true, 24, 24);
-        if (reports.size() != 4)
-            throw cRuntimeError("Expected two complete Message 24 pairs");
+        if (reports.size() != 4 || reports[0].frequency == reports[2].frequency)
+            throw cRuntimeError("Message 24A must alternate channels");
+        const auto heard = select("shore", false, 24, 24);
+        if (heard.size() != reports.size())
+            throw cRuntimeError("Expected two complete Message 24 pairs at shore");
+        for (size_t i = 0; i < reports.size(); ++i) {
+            const auto& rx = heard[i];
+            const auto flight = (rx.frameStart - reports[i].time).dbl();
+            if (rx.report->getMmsi() != 244001001 || rx.frequency != reports[i].frequency ||
+                std::abs(flight - 1200. / 299792458) > 1e-8 ||
+                (i % 2 == 0 ? !dynamicPtrCast<const AisStaticDataReportA>(rx.report) : !dynamicPtrCast<const AisStaticDataReportB>(rx.report)))
+                throw cRuntimeError("Shore reception did not match the transmitted static report");
+            const auto frame = shipFrames.at(reports[i].time);
+            if (frame->getMmsi() != 244001001 || frame->getMessageId() != 24 ||
+                shipFrequencies.at(reports[i].time) != reports[i].frequency ||
+                (i % 2 == 0 ? !dynamicPtrCast<const AisStaticDataReportA>(frame) : !dynamicPtrCast<const AisStaticDataReportB>(frame)))
+                throw cRuntimeError("Unexpected static report on air");
+        }
         for (size_t i = 0; i < reports.size(); i += 2)
             if (!dynamicPtrCast<const AisStaticDataReportA>(reports[i].report) ||
                 !dynamicPtrCast<const AisStaticDataReportB>(reports[i+1].report) ||

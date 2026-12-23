@@ -3,7 +3,7 @@ Exercise both edges of an empty-channel Class A entry candidate interval with co
 For a 10 s report interval, select the earliest, interior and latest nominal
 start, then force each eligible edge independently (M.1371-6 Table 16).
 
-%extraargs: -r 0..80
+%extraargs: -r 0..155
 
 %includes:
 #include "AisEntryTestSupport.h"
@@ -41,6 +41,13 @@ class EntryRng : public cMersenneTwister
                 throw cRuntimeError("Expected 376 possible nominal starts, got %u", n);
             return variant < 2 ? 0 : variant < 4 || variant >= 6 ? 150 : 375;
         }
+        // For the last 75 runs take the earliest first slot and sweep
+        // every index of the full second-channel window.
+        if (variant >= 81)
+            return simTime() >= SimTime(69) ? (variant - 81) % n : 0;
+        // Reverse the second draw to separate the two channel choices.
+        if (simTime() >= SimTime(69) && n <= 75)
+            return variant >= 6 ? n - 1 - (variant - 6) % n : variant % 2 == 0 ? n - 1 : 0;
         return variant >= 6 ? (variant - 6) % n : variant % 2 == 0 ? 0 : n - 1;
     }
 };
@@ -49,7 +56,7 @@ Register_Class(EntryRng);
 
 class Observer : public inet::aistest::EntryProbe
 {
-    std::optional<int64_t> selected;
+    std::optional<int64_t> selected, nextSelection;
 
     void initialize() override
     {
@@ -61,9 +68,29 @@ class Observer : public inet::aistest::EntryProbe
     {
         if (signal == registerSignal("candidateSetEvaluated")) {
             const auto evaluation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
-            if (selected)
+            if (selected) {
+                if (nextSelection || evaluation->purpose != AisMac::SelectionPurpose::CURRENT_REPORT)
+                    return;
+                const auto center = par("nominal").intValue() + 375;
+                const auto draw = par("draw").intValue();
+                // Entry on the other channel may leave only a suffix of the window.
+                const auto lower = evaluation->first;
+                if (lower < center - 37 || lower > center + 37 || (draw >= 75 && lower != center - 37))
+                    throw cRuntimeError("Invalid lower bound on second-channel selection");
+                const auto expected = draw >= 75 ? lower + draw - 75 :
+                    draw >= 0 ? center + 37 - draw % (center + 38 - lower) : par("upper").boolValue() ? lower : center + 37;
+                if (evaluation->frequency != 162025000 || evaluation->last != center + 37 ||
+                    evaluation->span != 1 || evaluation->priorities.size() != size_t(center + 38 - lower) || evaluation->selectedSlot != expected)
+                    throw cRuntimeError("Second interval %lld..%lld chose %lld instead of %lld",
+                        (long long)evaluation->first, (long long)evaluation->last,
+                        (long long)evaluation->selectedSlot.value_or(-1), (long long)expected);
+                for (auto slot = lower; slot <= center + 37; ++slot)
+                    if (evaluation->priorities.at(slot) != 0)
+                        throw cRuntimeError("Unexpected second-channel reservation");
+                nextSelection = expected;
                 return;
-            if (simTime() < SimTime(60) || evaluation->span != 1 ||
+            }
+            if (evaluation->frequency != 161975000 || simTime() < SimTime(60) || evaluation->span != 1 ||
                 evaluation->first <= 2250 || evaluation->last <= evaluation->first)
                 throw cRuntimeError("Invalid first entry candidate interval");
             const auto first = evaluation->first;
@@ -81,7 +108,7 @@ class Observer : public inet::aistest::EntryProbe
                     throw cRuntimeError("Expected free candidate at slot %lld", (long long)slot);
             selected = evaluation->selectedSlot;
             const auto draw = par("draw").intValue();
-            const auto expected = draw >= 0 ? first + draw : par("upper").boolValue() ? last : first;
+            const auto expected = draw >= 75 ? first : draw >= 0 ? first + draw : par("upper").boolValue() ? last : first;
             if (!selected || *selected != expected)
                 throw cRuntimeError("Entry interval %lld..%lld selected %lld instead of controlled edge %lld",
                     (long long)first, (long long)last, (long long)selected.value_or(-1), (long long)expected);
@@ -106,7 +133,8 @@ class Observer : public inet::aistest::EntryProbe
         const auto air = shipFrames.find(second.time);
         const auto slot = std::llround(second.time.dbl() * 37.5);
         const auto nominal = par("nominal").intValue() + 375;
-        if (air == shipFrames.end() || air->second->getMessageId() != 3 ||
+        if (!nextSelection || slot != *nextSelection || shipFrequencies.at(entry.time) != entry.frequency ||
+            shipFrequencies.at(second.time) != second.frequency || air == shipFrames.end() || air->second->getMessageId() != 3 ||
             air->second->getMmsi() != 244001001 || std::abs(slot - nominal) > 37)
             throw cRuntimeError("Second-channel RF start %lld outside nominal window around %lld",
                 (long long)slot, (long long)nominal);
@@ -150,7 +178,7 @@ network AisTestNet
 [General]
 network = AisTestNet
 sim-time-limit = 85s
-seed-set = ${variant=0..80}
+seed-set = ${variant=0..155}
 *.ship.mac.randomizeEntryNominalStart = true
 *.observer.nominal = ${variant} < 2 ? 2250 : (${variant} < 4 || ${variant} >= 6 ? 2400 : 2625)
 *.observer.upper = ${variant} % 2 == 1
@@ -170,4 +198,4 @@ cmdenv-event-banners = false
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 81, successful 81
+Run statistics: total 156, successful 156

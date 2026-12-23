@@ -1,7 +1,7 @@
 %description:
-Learn 227 versus 228 reserved slots over real RF before a queued request and compare first legal ASM access.
+Learn 226, 227 or 228 reserved slots over real RF before a queued request and compare first legal ASM access.
 
-%extraargs: -r 0..13
+%extraargs: -r 0..14
 
 %includes:
 #include "AsmAccessTestSupport.h"
@@ -18,7 +18,7 @@ sim-time-limit = 90s
 seed-set = 0
 cmdenv-event-banners = false
 *.probe.scenario = "liveRatdma"
-*.probe.accessPattern = ${pattern=0,1,2,3,4,5,6,7,8,9,10,11,12,13}
+*.probe.accessPattern = ${pattern=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14}
 *.station[0].scenario = "liveRatdma"
 **.mac.asm2Enabled = false
 *.station[0].mac.accessPattern = ${pattern}

@@ -82,6 +82,16 @@ for (const auto& mode : modes) {
         getAsmMitdmaCapacity(mode.linkId) != mode.appBits || encodeAsmMitdmaFrame(mode.linkId, decoded)->getBytes() != expected)
         throw cRuntimeError("Wrong ASM capacity, fields or encoding for Link ID %d", int(mode.linkId));
 }
+const auto replaceCrc = [](std::vector<uint8_t>& full) {
+    uint32_t crc = 0xffffffff;
+    for (size_t i = 1; i < full.size() - 4; ++i) {
+        crc ^= uint32_t(full[i]) << 24;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
+    }
+    for (int i = 0; i < 4; ++i)
+        full[full.size() - 4 + i] = crc >> (24 - 8 * i);
+};
 // Full-capacity Table 27 blocks in all six terrestrial modes, and a
 // one-bit overclaim in the Data count field with an independently valid CRC.
 for (const auto& [link, capacity, bytes] : std::array<std::tuple<int, int, int>, 6>{{
@@ -103,14 +113,7 @@ for (const auto& [link, capacity, bytes] : std::array<std::tuple<int, int, int>,
     // Data Count starts at bit 45 of the information block.
     full[6] = (full[6] & 0xf8) | ((capacity + 1) >> 8);
     full[7] = (capacity + 1) & 255;
-    uint32_t crc = 0xffffffff;
-    for (size_t i = 1; i < full.size() - 4; ++i) {
-        crc ^= uint32_t(full[i]) << 24;
-        for (int bit = 0; bit < 8; ++bit)
-            crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
-    }
-    for (int i = 0; i < 4; ++i)
-        full[full.size() - 4 + i] = crc >> (24 - 8 * i);
+    replaceCrc(full);
     if (decodeAsmMitdmaFrame(Packet("One-bit excessive Data Count", makeShared<BytesChunk>(full))))
         throw cRuntimeError("Accepted excessive Data Count on Link ID %d", link);
     auto oversized = staticPtrCast<AsmMitdmaMessage>(message->dupShared());
@@ -137,6 +140,17 @@ const auto checkAck = [](const std::vector<uint8_t>& bytes, unsigned mask) {
 };
 checkAck(octets("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c"), 0);
 checkAck(octets("0551c03ade68a9d6f3458a0028c800000000000000000000000000000000000000bc027f46"), 0x4005);
+// Table 31. One missing block at a time distinguishes reversed mask
+// indexing even if a multi-bit test vector happens to be symmetric.
+for (unsigned bit = 0; bit < 15; ++bit) {
+    auto wire = octets("0551c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c");
+    const unsigned mask = 1u << bit;
+    wire[10] |= mask >> 13;
+    wire[11] |= (mask >> 5) & 255;
+    wire[12] |= (mask << 3) & 255;
+    replaceCrc(wire);
+    checkAck(wire, mask);
+}
 EV << "ASM framing vectors passed\n";
 
 %contains: stdout

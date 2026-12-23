@@ -1,5 +1,5 @@
 %description:
-Recover a repeat-enabled scheduled broadcast and count deliveries through the full 20-minute repeat window.
+Recover a repeat-enabled scheduled broadcast and count deliveries including a replay near the 20-minute deadline.
 
 %includes:
 #include "AsmDeliveryTestSupport.h"
@@ -15,6 +15,10 @@ ned-path = ../../fixture
 sim-time-limit = 1300s
 cmdenv-event-banners = false
 seed-set = 0
+*.lateReplay = true
+*.scriptedMobility.initialX = -100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
 *.probe.scenario = "repeat"
 *.probe.variant = ${variant=0,1}
 *.station[1].mac.drop = "repeat"

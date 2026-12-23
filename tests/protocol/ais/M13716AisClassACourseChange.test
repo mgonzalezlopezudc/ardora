@@ -3,7 +3,7 @@ Keep the Class A regular cadence as the track crosses north, then observe
 supplemental reports during a qualifying turn and recovery in autonomous
 and assigned operation, including course-over-ground fallback.
 
-%extraargs: -r 0..2
+%extraargs: -r 0..6
 
 %includes:
 #include "AisCheck.h"
@@ -51,6 +51,44 @@ class CourseObserver : public inet::aistest::ObservationProbe
 
     void verify() const override
     {
+        const int speedCase = par("speedCase").intValue();
+        if (speedCase >= 3) {
+            // Table 1. Above 23 kn a turn cannot further reduce the
+            // two-second interval. Compare complete cycles in the turn.
+            const double normal = speedCase == 3 ? 10 : speedCase == 6 ? 2 : 6;
+            const double fast = speedCase == 3 ? 10. / 3 : 2;
+            int extra = 0, cycles = 0;
+            simtime_t previous, regular;
+            for (const auto& [time, report] : positionBursts) {
+                if (time < SimTime(120))
+                    continue;
+                const int expected[] = {140, 141, 229, 253};
+                AIS_CHECK(std::abs(int(report->getSpeedOverGround()) - expected[speedCase - 3]) <= 1);
+                const bool turning = time >= SimTime(165) && time < SimTime(210);
+                if (turning)
+                    AIS_CHECK(report->getCourseOverGround() >= 140 && report->getCourseOverGround() <= 160);
+                if (report->getMessageId() == 3) {
+                    AIS_CHECK(turning && normal > 2);
+                    ++extra;
+                }
+                else {
+                    AIS_CHECK(report->getMessageId() == 1);
+                    if (regular > SIMTIME_ZERO && std::abs((time - regular).dbl() - normal) > normal * 0.2 + 0.027)
+                        throw cRuntimeError("Expected %g s between reports, got %s to %s at speed %d", normal, regular.str().c_str(), time.str().c_str(), int(report->getSpeedOverGround()));
+                    if (regular >= SimTime(170) && time < SimTime(199)) {
+                        AIS_CHECK(extra == (normal == 2 ? 0 : 2));
+                        ++cycles;
+                    }
+                    extra = 0;
+                    regular = time;
+                }
+                if (previous >= SimTime(170) && time < SimTime(199))
+                    AIS_CHECK(std::abs((time - previous).dbl() - fast) <= fast * 0.3 + 0.027);
+                previous = time;
+            }
+            AIS_CHECK(cycles >= 1 && regular > SimTime(230));
+            return;
+        }
         const bool headingAvailable = par("headingAvailable").boolValue();
         const bool assigned = getParentModule()->par("assigned").boolValue();
         const unsigned regularId = assigned ? 2 : 1;
@@ -178,6 +216,7 @@ simple CourseObserver
 {
     parameters:
         bool headingAvailable;
+        int speedCase;
 }
 
 network CourseChangeNetwork
@@ -208,11 +247,18 @@ network = CourseChangeNetwork
 sim-time-limit = 250s
 seed-set = 0
 cmdenv-event-banners = false
-*.assigned = ${variant=0..2} == 2
-*.ship.mobility.typename = "${mobility=GnssTrackMobility,GnssWithoutHeading,GnssTrackMobility ! variant}"
+*.assigned = ${variant=0..6} == 2
+*.ship.mobility.typename = "${mobility=GnssTrackMobility,GnssWithoutHeading,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility,GnssTrackMobility ! variant}"
 *.ship.mobility.coordinateSystemModule = "^.^.geographicCoordinateSystem"
 *.ship.mobility.updateInterval = 1s
-*.ship.mobility.trackData = "52,4.5,0,0\n52.00584091,4.49983440,0,130\n52.00741347,4.49987898,0,165\n52.01175404,4.50176810,0,265"
+*.observer.speedCase = ${variant}
+*.ship.mobility.trackData = ${track="52,4.5,0,0\n52.00584091,4.49983440,0,130\n52.00741347,4.49987898,0,165\n52.01175404,4.50176810,0,265", \
+    "52,4.5,0,0\n52.00584091,4.49983440,0,130\n52.00741347,4.49987898,0,165\n52.01175404,4.50176810,0,265", \
+    "52,4.5,0,0\n52.00584091,4.49983440,0,130\n52.00741347,4.49987898,0,165\n52.01175404,4.50176810,0,265", \
+    "52,4.5,0,0\n52.00838755,4.49976220,0,130\n52.01064574,4.49982622,0,165\n52.01687880,4.50253899,0,265", \
+    "52,4.5,0,0\n52.00845764,4.49976021,0,130\n52.01073470,4.49982476,0,165\n52.01701985,4.50256021,0,265", \
+    "52,4.5,0,0\n52.01377287,4.49960952,0,130\n52.01748096,4.49971463,0,165\n52.02771603,4.50416918,0,265", \
+    "52,4.5,0,0\n52.01518637,4.49956944,0,130\n52.01927502,4.49968535,0,165\n52.03056050,4.50459706,0,265" ! variant}
 *.ship.reporting.navigationStatus = 0
 *.observer.headingAvailable = ${variant} != 1
 
@@ -220,4 +266,4 @@ cmdenv-event-banners = false
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 3, successful 3
+Run statistics: total 7, successful 7

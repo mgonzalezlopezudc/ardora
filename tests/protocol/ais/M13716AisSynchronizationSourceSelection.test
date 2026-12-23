@@ -3,10 +3,11 @@ Verify UTC, base, base-relay and mobile-semaphore selection from radio reports,
 including ties, qualification, source loss and Class B SO exclusion. Check
 Class A semaphore reporting cadence, release and announced slot alignment.
 
-%extraargs: -r 0..20
+%extraargs: -r 0..22
 
 %includes:
 #include "AisCheck.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
@@ -29,9 +30,24 @@ class Observer : public inet::aistest::ObservationProbe
         int timeout = 3;
     };
 
+    std::map<simtime_t, unsigned> transmittedStates;
     std::vector<ClockReport> stimuli;
     size_t sent = 0;
     cMessage *timer = nullptr;
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *object, cObject *details) override
+    {
+        if (signal == registerSignal("transmissionStarted")) {
+            const auto tx = check_and_cast<const physicallayer::ITransmission *>(object);
+            const auto frame = dynamicPtrCast<const AisClassAPositionReport>(decodeAisFrame(*tx->getPacket()));
+            if (frame && frame->getMessageId() == 1) {
+                AIS_CHECK(frame->getMmsi() == 244001001);
+                transmittedStates.emplace(tx->getStartTime(), frame->getCommunicationState());
+            }
+        }
+        else
+            ObservationProbe::receiveSignal(source, signal, object, details);
+    }
 
     simtime_t stimulusTime(size_t index) const
     {
@@ -131,7 +147,9 @@ class Observer : public inet::aistest::ObservationProbe
         const auto synchronizationReport = dynamicPtrCast<const AisClassAPositionReport>(clock.report);
         AIS_CHECK(synchronizationReport);
         const auto slotNumber = synchronizationReport->getCommunicationState() & 0x3FFF;
-        AIS_CHECK(slotNumber == 100);
+        const int variant = par("variant");
+        AIS_CHECK(slotNumber == (variant == 16 ? 100 : 679 + variant - 21));
+        bool edgeSeen = false;
         unsigned checked = 0;
         for (const auto& event : select("ship", true, 1, 1)) {
             if (event.time <= clock.time)
@@ -139,6 +157,7 @@ class Observer : public inet::aistest::ObservationProbe
             const auto payload = dynamicPtrCast<const AisClassAPositionReport>(event.report);
             AIS_CHECK(payload);
             const auto state = payload->getCommunicationState();
+            AIS_CHECK(transmittedStates.at(event.time) == state);
             const auto timeout = (state >> 14) & 7;
             if (timeout != 2 && timeout != 4 && timeout != 6)
                 continue;
@@ -146,8 +165,18 @@ class Observer : public inet::aistest::ObservationProbe
             const auto slots = std::llround(elapsedSlots);
             AIS_CHECK(std::abs(elapsedSlots - slots) < 0.0001);
             const auto expected = (slotNumber + slots) % 2250;
+            // The same instant relative to the source clock falls on
+            // opposite sides of its minute in the two shifted runs.
+            if (variant >= 21 && slots == 1570) {
+                AIS_CHECK(expected == (variant == 21 ? 2249 : 0));
+                edgeSeen = true;
+            }
             AIS_CHECK((state & 0x3FFF) == unsigned(expected));
             checked++;
+        }
+        if (variant >= 21) {
+            AIS_CHECK(edgeSeen && checked >= 2);
+            return;
         }
         // Locate the last and first reports around the source's next
         // minute boundary. The announced slot index is deliberately 100,
@@ -174,6 +203,8 @@ class Observer : public inet::aistest::ObservationProbe
     void initialize() override
     {
         ObservationProbe::initialize();
+        getParentModule()->getSubmodule("ship")->getSubmodule("radio")
+            ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
         const int variant = par("variant");
         if (variant < 4) {
             stimuli = {{2625, 2, 1234500, 2, variant == 1 ? 10 : 20},
@@ -198,7 +229,7 @@ class Observer : public inet::aistest::ObservationProbe
                        {3375, 2, 244001002, 3, 20, 0, CLASS_A},
                        {3455, 10, 244001003, 3, 20, 0, CLASS_A}};
         }
-        else if (variant >= 18) {
+        else if (variant == 18 || variant == 19) {
             stimuli = {{2625, 2, 1234500, 2, 20},
                        {2663, 10, 1234501, 2, 30},
                        {3375, 2, 1234500, 2, 20},
@@ -229,9 +260,9 @@ class Observer : public inet::aistest::ObservationProbe
                        {3975, 2, 244001003, 1, 30, 0, CLASS_A},
                        {4313, 10, 244001002, 3, 20, 0, CLASS_A}};
         }
-        else if (variant == 16) {
+        else if (variant == 16 || variant >= 21) {
             stimuli = {{2625, 2, 244001003, 3, 20, 0, CLASS_A},
-                       {3375, 2, 244001003, 3, 100, 0, CLASS_A, 2}};
+                       {3375, 2, 244001003, 3, variant == 16 ? 100 : 679 + (variant - 21), 0, CLASS_A, 2}};
         }
         else {
             // The higher MMSI qualifies first. The second peer has the lower
@@ -283,6 +314,7 @@ class Observer : public inet::aistest::ObservationProbe
                 // interval can move by seven whole slots within its SI.
                 const auto shortest = aisBitTime((75 - 2 * 7) * AIS_BITS_PER_SLOT);
                 const auto longest = aisBitTime((75 + 2 * 7) * AIS_BITS_PER_SLOT);
+                verifyCadence(SimTime(80), SimTime(285), shortest, longest);
                 verifyCadence(SimTime(80), SimTime(100), shortest, longest);
                 verifyCadence(SimTime(260), SimTime(285), shortest, longest);
                 verifyCadence(SimTime(306), SimTime(344), SimTime(8), SimTime(12), true);
@@ -292,7 +324,7 @@ class Observer : public inet::aistest::ObservationProbe
             verifyState(SimTime(91), SimTime(105), 3, 244001003);
             verifyState(SimTime(116), SimTime(134), 3, 244001002);
         }
-        else if (variant == 16) {
+        else if (variant == 16 || variant >= 21) {
             verifyState(SimTime(91), SimTime(109), 3, 244001003);
             verifySlotAlignment();
         }
@@ -387,8 +419,8 @@ cmdenv-event-banners = false
 *.peer.mobility.initialY = 0m
 *.ship.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
-sim-time-limit = (${case} >= 10 && ${case} <= 13) || ${case} == 16 ? 345s : ${case} == 9 || ${case} == 14 ? 161s : ${case} >= 18 ? 171s : 111s
-*.observer.variant = ${case=0..20}
+sim-time-limit = (${case} >= 10 && ${case} <= 13) || ${case} == 16 || ${case} >= 21 ? 345s : ${case} == 9 || ${case} == 14 ? 161s : ${case} >= 18 ? 171s : 111s
+*.observer.variant = ${case=0..22}
 *.ship.mac.directUtc = ${case} == 19
 *.ship.mac.initialPhase = 6ms
 *.ship.mobility.typename = "LinearMobility"

@@ -2,18 +2,30 @@
 Cross the 2, 14 and 23 knot Class B SO thresholds in either direction.
 Check consecutive physical reports after each transition and the encoded speed.
 
-%extraargs: -r 0..5
+%extraargs: -r 0..6
 
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "inet/mobility/contract/IMobility.h"
+#include "inet/mobility/single/TurtleMobility.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
 using namespace inet;
 using namespace inet::ais;
+
+class LossOfSpeed : public TurtleMobility
+{
+  public:
+    const Coord& getCurrentVelocity() override
+    {
+        return simTime() >= SimTime(800) ? Coord::NIL : TurtleMobility::getCurrentVelocity();
+    }
+};
+
+Define_Module(LossOfSpeed);
 
 class Observer : public inet::aistest::ObservationProbe
 {
@@ -34,7 +46,7 @@ class Observer : public inet::aistest::ObservationProbe
             const auto mobility = check_and_cast<IMobility *>(getParentModule()->getSubmodule("ship")->getSubmodule("mobility"));
             const auto actual = mobility->getCurrentVelocity().length();
             const auto expected = par(simTime() >= SimTime(800) ? "secondSpeed" : "firstSpeed").doubleValue();
-            if (std::abs(actual - expected) >= 0.0001)
+            if (expected < 0 ? std::isfinite(actual) : !std::isfinite(actual) || std::abs(actual - expected) >= 0.0001)
                 throw cRuntimeError("Mobility speed %g expected %g", actual, expected);
             positions.emplace_back(tx->getStartTime(), position);
         }
@@ -62,6 +74,11 @@ class Observer : public inet::aistest::ObservationProbe
 
     void verify() const override
     {
+        if (par("secondSpeed").doubleValue() < 0) {
+            checkStable(SimTime(180), SimTime(800), 30, 78);
+            checkStable(SimTime(1160), SimTime(1700), 180, 1023);
+            return;
+        }
         const int boundary = par("boundary").intValue();
         const bool decreasing = par("decreasing").boolValue();
         const double lower[] = {180, 30, 15}, upper[] = {30, 15, 5};
@@ -82,6 +99,14 @@ EV << "Class B SO speed probe compiled\n";
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+import inet.mobility.single.TurtleMobility;
+
+simple LossOfSpeed extends TurtleMobility
+{
+    parameters:
+        @class(LossOfSpeed);
+}
 
 simple Observer
 {
@@ -110,21 +135,21 @@ network = ClassBSoSpeedCadence
 sim-time-limit = 1700s
 seed-set = 0
 cmdenv-event-banners = false
-*.observer.boundary = int(${variant=0..5} / 2)
+*.observer.boundary = int(${variant=0..6} / 2)
 *.observer.decreasing = ${variant} % 2 == 1
-*.observer.firstSpeed = ${first=1.02,1.04,7.20,7.21,11.83,11.84 ! variant}
-*.observer.secondSpeed = ${second=1.04,1.02,7.21,7.20,11.84,11.83 ! variant}
-*.ship.mobility.typename = "TurtleMobility"
+*.observer.firstSpeed = ${first=1.02,1.04,7.20,7.21,11.83,11.84,4 ! variant}
+*.observer.secondSpeed = ${second=1.04,1.02,7.21,7.20,11.84,11.83,-1 ! variant}
+*.ship.mobility.typename = "${mobility=TurtleMobility,TurtleMobility,TurtleMobility,TurtleMobility,TurtleMobility,TurtleMobility,LossOfSpeed ! variant}"
 *.ship.mobility.constraintAreaMinX = -50000m
 *.ship.mobility.constraintAreaMaxX = 50000m
 *.ship.mobility.constraintAreaMinY = -50000m
 *.ship.mobility.constraintAreaMaxY = 50000m
 *.ship.mobility.constraintAreaMinZ = 0m
 *.ship.mobility.constraintAreaMaxZ = 0m
-*.ship.mobility.turtleScript = xml("<movement><set x='0' y='0' speed='" + string(${first}) + "' angle='0'/><forward t='800'/><set speed='" + string(${second}) + "'/><forward t='900'/></movement>")
+*.ship.mobility.turtleScript = xml("<movement><set x='0' y='0' speed='" + string(${first}) + "' angle='0'/><forward t='800'/><set speed='" + string(${variant} == 6 ? 4 : ${second}) + "'/><forward t='900'/></movement>")
 
 %contains: stdout
 AIS protocol observations passed
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 7, successful 7

@@ -185,6 +185,10 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
                 injectChainBlock(1, 0);
             }
         }
+        else if (scenario == "queued") {
+            for (int i = 0; i < 2; ++i)
+                socket.scheduledBroadcast(0x3710 + i, std::vector<uint8_t>(65, 0x40 + i), 0, SIMTIME_ZERO, par("coded").boolValue());
+        }
         else if (scenario == "dutyChain" && index == 0) {
             for (int i = 0; i < 48; ++i)
                 socket.broadcast(0x1000 + i, {});
@@ -234,13 +238,14 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
         const auto slot = clock.slotAt(tx->getStartTime());
         ASM_CHECK(clock.atSlot(slot) == tx->getStartTime());
         ASM_CHECK(tx->getEndTime() - tx->getStartTime() == getVdesPhyMode(linkId).getDuration());
-        if (!bursts.empty() && (scenario != "dutyChain" || bursts.back().message->getSessionId() == frame->getSessionId())) {
+        if (!bursts.empty() && (scenario != "queued" || frame->getBlockId() != 0) &&
+            (scenario != "dutyChain" || bursts.back().message->getSessionId() == frame->getSessionId())) {
             const auto& prior = bursts.back();
             const auto& next = prior.message->getReservations(0);
             const auto increment = scenario == "periodic" ?
                 ((next.increment << 8) | prior.message->getReservations(1).increment) : next.increment;
             ASM_CHECK(prior.slot + increment == slot && prior.frequency == analog->getCenterFrequency());
-            if (scenario == "chain")
+            if (scenario == "chain" || scenario == "queued")
                 ASM_CHECK(next.slots == getVdesPhyMode(linkId).slots && prior.message->getSessionId() == frame->getSessionId());
         }
         else if (scenario == "interrupt")
@@ -292,6 +297,23 @@ class AsmMitdmaProbe : public cSimpleModule, public cListener
                 }
             }
             verifyPayload(*deliveries[0], 0x3c7d, payload);
+        }
+        else if (scenario == "queued") {
+            ASM_CHECK(deliveries.size() == 2 && outcomes.size() == 2 && bursts.size() == 4);
+            ASM_CHECK(bursts[2].slot > bursts[1].slot);
+            for (int i = 0; i < 2; ++i) {
+                ASM_CHECK(outcomes[i].first == i + 1 && outcomes[i].second == ASM_SUCCESS);
+                const auto& start = bursts[2 * i];
+                const auto& tail = bursts[2 * i + 1];
+                ASM_CHECK(start.linkId == (par("coded").boolValue() ? 5 : 1));
+                ASM_CHECK(start.message->getSessionId() == tail.message->getSessionId());
+                if (i == 1)
+                    for (int j = 0; j < 3; ++j)
+                        ASM_CHECK(tail.message->getReservations(j).increment == 0 && tail.message->getReservations(j).slots == 0);
+                ASM_CHECK(start.message->getBlockCounter() == 2 && tail.message->getBlockCounter() == 1);
+                ASM_CHECK(start.message->getBlockId() == 0 && tail.message->getBlockId() == 1);
+                verifyPayload(*deliveries[i], 0x3710 + i, std::vector<uint8_t>(65, 0x40 + i));
+            }
         }
         else if (scenario == "chainQuiet") {
             ASM_CHECK(deliveries.size() == 1 && outcomes.size() == 2 && bursts.size() >= 2 && ordinaryBursts == 1);

@@ -5,6 +5,11 @@ partial evidence, six are outside the selected profile and one needs
 licensed source text. All 404 native fixtures and 19 supplemental DTN
 cases passed in each build mode.
 
+The [ASM follow-up](asm-startup-load.md) verifies that two senders can
+share a session ID without mixing their payloads. It also checks a
+three-slot burst across the load window boundary. V11 remains partial
+and V13 remains covered within scope.
+
 The [24-item review](round24.md) resolves both previously failing Class B SO
 comparisons and the missing DTN reception report. The [boundary follow-up](boundaries.md)
 narrows the AIS state change to a single tick and checks queued ASM
@@ -144,7 +149,8 @@ SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
 runs. The last full replay includes all ten migration runs. The boundary
-follow-up reran all six affected fixtures in both modes. Other results
+follow-up reran six affected fixtures and the ASM follow-up reran all
+13 fixtures using the shared access helper in both modes. Other results
 carry forward from the full replay. The extended
 entry sweep is a historical result. The three supplementary DTN checks
 were repeated separately. TLS uses the delivery probe with both plaintext

@@ -239,7 +239,7 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 238,tests/protocol/vdes/M20922AsmMitdmaExpiry.test,3f2b5d7b7c45e00f5b97a661b8ecd0de97d0fb0984330e923078d30b3c16db3e,Harness default,PASS,PASS,Same
 239,tests/protocol/vdes/M20922AsmMitdmaInterrupted.test,3e4985240d92c78b95770085966168de039954815539b133f563948b8905e738,Harness default,PASS,PASS,Same
 240,tests/protocol/vdes/M20922AsmMitdmaPeriodic.test,fc7f4990a5e6560b6cd162e0e3f658c42363bdffed1287efd550db308a6e0521,%extraargs: -r 0..2,PASS,PASS,Changed
-241,tests/protocol/vdes/M20922AsmNetworkEntry.test,85e22d50df650933527f1fea719b4015aafafd925322556ee06000080a23d2e1,%extraargs: -r 0..3,PASS,PASS,Changed
+241,tests/protocol/vdes/M20922AsmNetworkEntry.test,4660240f07a43edfab3f5bba2089f0c13fa7724eb2cfc6208e6122d7116ab7e2,%extraargs: -r 0..6,PASS,PASS,Changed
 242,tests/protocol/vdes/M20922AsmPhyReception.test,17f8316a2ddc7c90404add360d8fff1fde4b22a2ec1e5a8717321cc6581b85a7,Harness default,PASS,PASS,Same
 243,tests/protocol/vdes/M20922AsmPhyTiming.test,386f605796a1feba7207cd638ed7a624f1aa0cec0098c5ec527f2b52df138a77,%extraargs: -r 0..1,PASS,PASS,Changed
 244,tests/protocol/vdes/M20922AsmQueueLifecycle.test,1f93715283f7d8bdf3dc677ec8b25c195bcece18b7708794fbc7c4d911ff9d18,Harness default,PASS,PASS,Same
@@ -391,7 +391,7 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 390,tests/protocol/janus/JanusChatCargo.test,f53b4134786e6cb828ab2de1d6fd073d88686305c6e1bddd038f17a0824c1e5e,%extraargs: -r 0..1 --check-signals=true,PASS,PASS,Added
 391,tests/protocol/vdes/M20922AsmChainQuietAndDuty.test,4d94d7d198f65f3985804d7c3ceea18d16e17be5d378e76ca65a2d53bc73edc2,Harness default,PASS,PASS,Added
 392,tests/protocol/vdes/M20922AsmLiveRatdma.test,ee555da4a02d4b4c46e874598ef881b00ec09156611cce9df72e0026446a8acf,%extraargs: -r 0..16,PASS,PASS,Added
-393,tests/protocol/vdes/M20922AsmLoadWindow.test,fe45d8080030d35e529b615783f9eca6ec952804bf0f4fe3b326deb143d9457c,%extraargs: -r 0..5,PASS,PASS,Added
+393,tests/protocol/vdes/M20922AsmLoadWindow.test,ec6154b4fd1c21a324349752a6312892b1e54ef255b2d7ef23cbcb8c2595289d,%extraargs: -r 0..7,PASS,PASS,Added
 394,tests/protocol/vdes/M20922VdeSatRacDraw.test,bed62773e70270c7b7909809146ab5d39a629eb32fba5a6bf8e1543efdbd8fa8,%extraargs: -r 0..100,PASS,PASS,Added
 395,tests/protocol/vdes/M20922VdeSatReallocation.test,d0bedbdfc9fe736ef4f79d35790009884247e9e2985d58f7a877c335e5533125,%extraargs: -r 0..2,PASS,PASS,Added
 396,tests/protocol/vdes/M20922VdeTerAutonomousFreeLanes.test,087411ea368ded17bead0bcf280589e2b0c4f6be7a1a0105e494a95ce56f74f1,%extraargs: -r 0..5,PASS,PASS,Added

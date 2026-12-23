@@ -7,17 +7,19 @@ rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
 All 404 native fixtures passed in both modes. The suite grew by 27
-fixtures including the [follow-up](followup.md). Each comparison here supplements the prior evidence in the
+fixtures including the [follow-up](followup.md). The [latest review](round47.md)
+reassesses the remaining 47 items and records the separate A11 failure
+in both modes. Each comparison here supplements the prior evidence in the
 [requirements ledger](requirements.csv). The table counts requirements,
 so a single fixture may contribute to several rows.
 
 | Selection | Reviewed | Covered within scope | Partial |
 |---|---:|---:|---:|
 | P1 | 8 | 8 | 0 |
-| P2 | 58 | 42 | 16 |
-| P3 | 78 | 48 | 30 |
+| P2 | 58 | 46 | 12 |
+| P3 | 78 | 57 | 21 |
 | V64, J09, J08a | 3 | 2 | 1 |
-| Total | 147 | 100 | 47 |
+| Total | 147 | 113 | 34 |
 
 A passing fixture establishes its specified comparisons. For example,
 the three A02 runs place a second received report one tick before, on and
@@ -55,7 +57,8 @@ truncation and the wrong frequency hypothesis. This establishes the
 two-code case. Annex 6 §5 allows a wider set of systems depending on
 modulation and coding. The [radio test](../../tests/protocol/vdes/M20922VdeSatTraining.test)
 checks two overlapping codes. The four-preamble detector experiment
-uses two known carrier offsets. Four-system reception remains open.
+now includes a search across 25 carrier bins with exact and off-grid
+signals. Four-system reception remains open.
 
 ## Corrections exposed by the tests
 

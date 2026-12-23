@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Keep the fixture's cadence oracle and change only the last GNSS track,
+# expected speed and (for the straight continuation) expected course.
+set -eu
+cd "$(dirname "$0")/../.."
+suite=tests/protocol/ais
+case ${1:-turn} in
+    turn) end=52.02795111,4.50420454; course=150 ;;
+    straight) end=52.02831366,4.50001510; course=10 ;;
+    *) echo "Usage: $0 [turn|straight]" >&2; exit 2 ;;
+esac
+probe=$(mktemp "$suite/AisTurnNear23XXXXXXXX.test")
+trap 'rm -f "$probe"' EXIT
+sed -e 's/140, 141, 229, 253/140, 141, 229, 231/' \
+    -e 's/52.01518637,4.49956944/52.01388968,4.49960620/' \
+    -e 's/52.01927502,4.49968535/52.01762923,4.49971221/' \
+    -e "s/52.03056050,4.50459706/$end/" \
+    -e "s/getCourseOverGround() >= 140/getCourseOverGround() >= (speedCase == 6 ? $course - 10 : 140)/" \
+    -e "s/getCourseOverGround() <= 160/getCourseOverGround() <= (speedCase == 6 ? $course + 10 : 160)/" \
+    "$suite/M13716AisClassACourseChange.test" >"$probe"
+for marker in '140, 141, 229, 231' 52.01388968 52.01762923 "$end" "$course - 10 : 140" "$course + 10 : 160"; do
+    grep -Fq "$marker" "$probe"
+done
+MODE=${MODE:-debug} .agents/skills/ardora-simulation/scripts/with-ardora tests/run-test "$probe"

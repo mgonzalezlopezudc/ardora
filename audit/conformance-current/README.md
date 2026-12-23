@@ -1,15 +1,24 @@
 # ARDORA conformance verification
 
-**124 of 178 requirements are covered within scope.** Another 47 have
+**137 of 178 requirements are covered within scope.** Another 34 have
 partial evidence, six are outside the selected profile and one needs
 licensed source text. All 404 native fixtures and 19 supplemental DTN
 cases passed in each build mode.
 
-The [follow-up review](followup.md) revisits all 63 partial requirements
-at `9f4ea19e`. Sixteen now have sufficient evidence for the selected
-scenarios, including the remaining P1 item, V54. The
-[decision table](followup.csv) records the disposition of each of the 63.
-Across the 147 selections, 100 are covered and 47 remain partial.
+**Open finding A11.** A separate [23.1-knot turn diagnostic](check-a11)
+fails in both modes. The vessel goes 145 slots between transmissions
+where the nominal interval is 75. See the [reproduction and results](round47.md)
+before interpreting the suite totals.
+
+The latest [47 decisions](round47.csv) move 13 requirements to covered
+within scope. The [focused fixture review](round47-review.csv) links
+each new comparison to its test or helper. Across the 147 selections,
+113 are covered and 34 remain partial.
+
+The earlier [follow-up review](followup.md) revisited 63 partial
+requirements at `9f4ea19e`. Sixteen gained sufficient evidence at that
+stage, including the remaining P1 item, V54. Its [decision table](followup.csv)
+preserves those assessments.
 
 The [expansion report](expansion.md) explains the P1 results, two new
 profiles and the corrections prompted by the tests. The
@@ -58,8 +67,9 @@ window yields to the first channel's advertised slot.
 | [Migration](../../tests/protocol/ais/M13716AisAutonomousReservationMigration.test) | The earlier entry correction changed 29 prior allocations to 28. Each still needs a matching retention or release, with recurrence checked separately. |
 | [Equipment conflict](../../tests/protocol/vdes/M20922VdesAisMigrationConflict.test) | The clear trace shows a retirement at slot 12151, or 324.026666666667 s. The paired ASM conflict targets that slot and must suppress the retirement while still allowing recovery. |
 
-The two-channel comparison constrains the observed slot geometry and cannot establish
-the distribution of random choices. A17 therefore remains partial.
+A17 now checks all 75 positions independently on each complete interior
+window. It covers the mapping from a controlled draw to a radio start.
+The separate equal-probability question in A21 remains open.
 
 ## Coverage and priorities
 
@@ -70,8 +80,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 124 |
-| Partially covered | 151 | 149 | 145 | 47 |
+| Covered within scope | 18 | 20 | 24 | 137 |
+| Partially covered | 151 | 149 | 145 | 34 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -107,7 +117,7 @@ J09 uses the optional Generic Text Chat profile. J03, J04 and J07 concern
 baseline waveform processing. That broader baseline claim, J08b, legacy
 JANUS J16 and ASM coded bits V01 remain outside the selected profile.
 V64 has two-code radio evidence and a separate four-preamble experiment
-with known frequency offsets. Four-system acquisition remains open.
+that searches 25 frequency bins. Four-system radio acquisition remains open.
 
 **NMEA.** No licensed NMEA 0183 v4.30 sentence definitions were found
 in the available standards archives or connected Drive. The
@@ -130,13 +140,14 @@ traces disabled.
 | Selection | Debug | Release |
 |---|---:|---:|
 | Current native fixtures | 404/404 | 404/404 |
+| Separate A11 diagnostic | Fail | Fail |
 | Earlier extended entry runs | 64/64 | 64/64 |
 | [S01 two-node TLS](../../doc/project/evidence/model/dtn/verify_tcpcl_tls.py) | 8/8 | 8/8 |
 | [S02 TLS wire peer](../../doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py) | 8/8 | 8/8 |
 | [S03 contact refusal](../../tests/protocol/dtn/check-tcpcl-contact-refusal) | 3/3 | 3/3 |
 
 OMNeT++ 6.5.0 loaded the matching debug and release INET libraries from
-revision `fc85ff9`. Both ARDORA libraries were rebuilt. Each native path
+revision `fc85ff9`. The latest replay reused the built ARDORA libraries. Each native path
 ran separately through `tests/run-test` with its corresponding `MODE`.
 A pass requires exit zero, the named fixture pass, aggregate pass and
 zero skips. Each path counts once per mode on the final libraries.

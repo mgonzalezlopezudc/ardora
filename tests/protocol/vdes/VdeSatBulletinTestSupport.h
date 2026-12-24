@@ -27,6 +27,7 @@
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "ardora/physicallayer/wireless/vdes/VdesModeReq_m.h"
 #include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
+#include "ardora/physicallayer/wireless/vdes/VdesTransmitter.h"
 
 namespace inet::vdes::test {
 
@@ -204,6 +205,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     std::vector<simtime_t> sharedData;
     std::vector<simtime_t> receivedTer;
     std::vector<intval_t> acquisitions;
+    std::map<int, std::multiset<std::pair<int, int>>> trainingPeaks;
     std::map<int, std::set<int>> trainingSources;
     std::map<std::vector<uint8_t>, int> trainingBlocks;
     simtime_t lastQueryEnd;
@@ -334,8 +336,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         if (elevation < 89) {
             // A1-2.1 gives a limit per 4 kHz at a vertical dipole. Compare
             // actual scalar power with free space and the short dipole gain.
-            // Scaling by 4/72 estimates the central band for white chips
-            // (Link 28, Table 10). The radio does not sample the spectrum.
+            // Table 10. Compare integrated power with independent midpoint
+            // quadrature of the squared root-raised-cosine response.
             const auto reception = medium->getReception(monitor, &tx);
             const auto analog = check_and_cast<const ScalarReceptionAnalogModel *>(reception->getAnalogModel());
             const double wavelength = 299792458. / 161837500;
@@ -344,7 +346,24 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             const double power = analog->getPower().get();
             requireBulletin(std::abs(range - 1200000) < 1 && std::abs(power / reference - 1) < 1e-4,
                 "Unexpected inclined-path power at the vertical dipole");
-            const double estimate = 10 * std::log10(power * 4 * M_PI / (wavelength * wavelength) * 4000 / 72000);
+            double peak = 0, total = 0;
+            for (int low = -50000; low <= 46000; low += 1000) {
+                double expected = 0;
+                for (int j = 0; j < 4000; j += 10) {
+                    const auto f = std::abs(low + j + 5);
+                    const auto amplitude = f <= 27000 ? 1.0 : f >= 45000 ? 0.0 :
+                        std::cos(M_PI * (f - 27000) / 36000);
+                    expected += amplitude * amplitude * 10 / 72000;
+                }
+                const auto measured = VdesTransmitter::link28BandPower(analog->getPower(), Hz(low), Hz(low + 4000)).get();
+                requireBulletin(std::abs(measured / power - expected) < 1e-8, "Unexpected Link 28 spectral power");
+                peak = std::max(peak, measured);
+                if ((low + 50000) % 4000 == 0)
+                    total += measured;
+            }
+            requireBulletin(std::abs(total / power - 1) < 1e-12 && std::abs(peak / power - 4.0 / 72) < 1e-12,
+                "Link 28 power not conserved or wrong peak 4 kHz band");
+            const double estimate = 10 * std::log10(peak * 4 * M_PI / (wavelength * wavelength));
             // At 54.2 and 54.4 degrees the estimated central flux is
             // respectively 0.068 dB above and 0.080 dB below A1-2.1.
             struct MaskPoint { double angle, limit; bool within; };
@@ -1206,6 +1225,14 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     for (size_t i = 0; i < receivedTer.size(); ++i)
                         requireBulletin(receivedTer[i] > terrestrial[i] && receivedTer[i] < terrestrial[i] + SimTime(2) / 75,
                             "Terrestrial reception outside the corresponding slot");
+                    // A complete outage during the burst is a sufficient
+                    // local interruption criterion. Matched controls must
+                    // deliver all frames at the same power and geometry.
+                    if (terrestrialPower() == W(8e-6) && variant == 0) {
+                        requireBulletin(receivedTer.empty() && terrestrial.back() - terrestrial.front() == SimTime(176) / 75,
+                            "Missing sustained terrestrial interruption");
+                        EV_INFO << "All 89 terrestrial frames interrupted during the shared burst\n";
+                    }
                     if (variant == 2) {
                         requireBulletin(sharedData.empty() && sharedAcks.empty(), "Satellite data in the terrestrial-only control");
                         EV_INFO << "Satellite sharing passed\n";
@@ -1711,6 +1738,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         if (scenario == "training") {
             auto receiver = ship->getSubmodule("satRadio")->getSubmodule("receiver");
             receiver->subscribe("bulletinCodes", this);
+            receiver->subscribe("bulletinSS0Offset", this);
+            receiver->subscribe("bulletinSS1Offset", this);
             if (variant >= 3)
                 receiver->subscribe("packetSentToUpper", this);
             const auto first = makeBulletin(1, 0, 5).encode().front();
@@ -1783,6 +1812,18 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     const int fourth = variant < 5 || position == 3 ? rare : common;
                     const auto combined = first | second | third | fourth;
                     std::vector<intval_t> expected{first, second, first | second, third, fourth, combined};
+                    if (variant == 3 || variant == 4) {
+                        // 4200 symbols/s, 8 chips per symbol. At 1 ms spacing
+                        // the four starts round to 0, 34, 67 and 101 chips.
+                        // With aligned arrivals only two codes are resolvable.
+                        std::multiset<std::pair<int, int>> peaks{{0, 0}, {1, 0}};
+                        if (variant == 4)
+                            peaks = {{0, 0}, {1, 34}, {0, 67}, {1, 101}};
+                        requireBulletin(trainingPeaks[6] == peaks, "Wrong four-source correlation peaks");
+                        for (int i : {1, 2, 4, 5})
+                            requireBulletin(trainingPeaks[i] == std::multiset<std::pair<int, int>>{{i == 2 || i == 5, 0}},
+                                "Wrong isolated training peak");
+                    }
                     if (variant == 3) {
                         // This compares the observed capture policy. A6-5
                         // does not require decoding every overlapping payload.
@@ -1932,6 +1973,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
 
     virtual void receiveSignal(cComponent *, simsignal_t signal, intval_t value, cObject *) override
     {
+        if (signal == registerSignal("bulletinSS0Offset") || signal == registerSignal("bulletinSS1Offset"))
+            trainingPeaks[simTime().inUnit(SIMTIME_S)].emplace(signal == registerSignal("bulletinSS1Offset"), value);
         if (signal == registerSignal("bulletinCodes")) {
             const auto sent = SimTime(1 + int(acquisitions.size()));
             requireBulletin(simTime() > sent + SimTime(390, SIMTIME_MS) && simTime() < sent + SimTime(400, SIMTIME_MS),
@@ -2019,6 +2062,11 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     requireBulletin(trainingBlocks.emplace(bytes, tx->getTransmitterRadioId()).second, "Repeated isolated training block");
                 const int order = trainingSources[second].size();
                 const int spacing = variant == 3 && second >= 7 ? 100 : variant == 4 && second == 6 ? 1 : 0;
+                if (spacing == 1) {
+                    constexpr int controls[] = {1, 2, 4, 5};
+                    requireBulletin(order < 4 && trainingSources.at(controls[order]).count(tx->getTransmitterRadioId()),
+                        "Wrong radio at staggered training offset");
+                }
                 if (spacing == 100) {
                     constexpr int controls[] = {1, 2, 4, 5};
                     requireBulletin(trainingSources.at(controls[(second - 7 + order) % 4]).count(tx->getTransmitterRadioId()),

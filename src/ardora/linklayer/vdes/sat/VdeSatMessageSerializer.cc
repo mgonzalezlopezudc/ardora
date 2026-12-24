@@ -7,6 +7,7 @@
 namespace inet::vdes::sat {
 
 Register_Serializer(VdeSatSbbStart, VdeSatMessageSerializer);
+Register_Serializer(VdeSatPreconfiguredUplink, VdeSatMessageSerializer);
 Register_Serializer(VdeSatShortUplink, VdeSatMessageSerializer);
 Register_Serializer(VdeSatSbbChannels, VdeSatMessageSerializer);
 Register_Serializer(VdeSatSbbSignature, VdeSatMessageSerializer);
@@ -62,6 +63,15 @@ void VdeSatMessageSerializer::serializeFields(MemoryOutputStream& stream, const 
         stream.writeUint16Be(board->getTotalBytes());
         for (size_t i = 0; i < board->getCertificateArraySize(); i++)
             stream.writeByte(board->getCertificate(i));
+    }
+    else if (const auto data = dynamicPtrCast<const VdeSatPreconfiguredUplink>(chunk)) {
+        if (data->getMessageType() < 24 || data->getMessageType() > 28 ||
+            data->getSourceId() == 0 || data->getChunkLength() != B(shortBytes))
+            throw cRuntimeError("Invalid VDE-SAT preconfigured uplink");
+        stream.writeByte(data->getMessageType());
+        stream.writeUint32Be(data->getSourceId());
+        for (size_t i = 0; i < data->getDataArraySize(); ++i)
+            stream.writeByte(data->getData(i));
     }
     else if (const auto data = dynamicPtrCast<const VdeSatShortUplink>(chunk)) {
         if ((data->getMessageType() != 23 && data->getMessageType() != 33) ||
@@ -238,6 +248,20 @@ const Ptr<Chunk> VdeSatMessageSerializer::deserializeFields(MemoryInputStream& s
         if (service != capabilities || reserved != 0 || !valid(*board))
             board->markIncorrect();
         return board;
+    }
+    if (typeInfo == typeid(VdeSatPreconfiguredUplink)) {
+        auto data = makeShared<VdeSatPreconfiguredUplink>();
+        if (stream.getRemainingLength() < B(shortBytes)) {
+            data->markIncorrect();
+            return data;
+        }
+        data->setMessageType(stream.readByte());
+        data->setSourceId(stream.readUint32Be());
+        for (size_t i = 0; i < data->getDataArraySize(); ++i)
+            data->setData(i, stream.readByte());
+        if (data->getMessageType() < 24 || data->getMessageType() > 28 || data->getSourceId() == 0)
+            data->markIncorrect();
+        return data;
     }
     if (typeInfo == typeid(VdeSatShortUplink)) {
         auto data = makeShared<VdeSatShortUplink>();

@@ -456,7 +456,7 @@ AisMac::ReportPlan AisMac::getReportPlan(simtime_t now, std::optional<simtime_t>
             }
         }
     }
-    else if (!position && !assigned && ((profile == CLASS_A && positionInterval <= SimTime(30)) ||
+    else if (!position && !assigned && (profile == CLASS_A ||
              (profile == CLASS_B_SO && positionInterval > SimTime(30))) &&
              announcedSlots[positionChannel] > currentSlot) {
         // Wake in time for the advertised ITDMA slot even if the intervening

@@ -115,7 +115,7 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 114,tests/protocol/ais/M13716AisClassAAssignmentPrecedence.test,4ccfa690095c8b130fc7aebe2bf25896331023a54bcb447304552357bf01a2fd,Harness default,PASS,PASS,Changed
 115,tests/protocol/ais/M13716AisClassACourseChange.test,b3aca7d9f94ed207436669ffbc831639067be020d7ad5d22a0b2e05278502a40,%extraargs: -r 0..8,PASS,PASS,Changed
 116,tests/protocol/ais/M13716AisClassAEntry.test,2a515c761c4e80f546fb70e470dbbc13970881b6845ef3f5f7c499456bd5108b,%extraargs: -r 0..9,PASS,PASS,Changed
-117,tests/protocol/ais/M13716AisClassAReporting.test,dd446e282a07129668f4704ebf2ed98b29cfc263ff7b5ac298c2d316db71581c,%extraargs: -r 0..1,PASS,PASS,Changed
+117,tests/protocol/ais/M13716AisClassAReporting.test,567e4bb04e286db6a2fc688ebd482017bc6219d009449402db8d9020026e02d3,%extraargs: -r 0..36,PASS,PASS,Changed
 118,tests/protocol/ais/M13716AisClassASpeedCadence.test,2300f0baf373104ba90b4ace28db0c93431b0960e3852a3177308ea929ecc786,%extraargs: -r 0..5,PASS,PASS,Changed
 119,tests/protocol/ais/M13716AisClassAStaticPair.test,966f6a6e104bb580dce6014efeddf88eb5a229ce4594800fd75c5bafcb912b6a,%extraargs: -r 0..1,PASS,PASS,Same
 120,tests/protocol/ais/M13716AisClassAStaticReport.test,f5f5704fc4f2522dcf4185f52fec4b5f58bce5d58b694997fc3a15e8fbe8918c,%extraargs: -r 0..4,PASS,PASS,Changed
@@ -132,7 +132,7 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 131,tests/protocol/ais/M13716AisCsSafetyAck.test,939377659408947c9e6e0a4b9a55c51d2328ac3a3b1fffb925d3f735e6cf59d0,%extraargs: -r 0..7,PASS,PASS,Same
 132,tests/protocol/ais/M13716AisEntrySelection.test,77bcb654564d2fa9a7f395f4e67d3ff6af8dbc096b6ac868e8e1be23881ac69e,%extraargs: -r 0..155,PASS,PASS,Changed
 133,tests/protocol/ais/M13716AisGmskInterference.test,51b0ebe292f5f6e40d86ec8aefe20be9a9778641d77997c84d0f1e55b92d9620,%extraargs: -r 0..11,PASS,PASS,Same
-134,tests/protocol/ais/M13716AisGmskReception.test,08edfbde5bfeff4d7363ece5c3dff2748ad1fb886ed01f3594dd322a2a18ae94,%extraargs: -r 0..9,PASS,PASS,Changed
+134,tests/protocol/ais/M13716AisGmskReception.test,14289c507eae34a07df4c00c504aada8672ff3cb46fc4c0dbc4c056a794e6cd9,%extraargs: -r 0..9,PASS,PASS,Changed
 135,tests/protocol/ais/M13716AisGmskRetune.test,6f30cf9f9ed8bbb1971daaff678abfee217ae83ae963d57a0863b57e496d57f9,%postrun-command: python3 check_nmea.py,PASS,PASS,Same
 136,tests/protocol/ais/M13716AisGroupAssignmentSelectors.test,7fc76a9dfdb2051b02f004c1923c4d0322bab16e83d3312c1190134a4dde1a09,%extraargs: -r 0..8,PASS,PASS,Changed
 137,tests/protocol/ais/M13716AisIntentionalMobileSlotReuse.test,b31cdde140a6d1cd72a82c90c8150fdf41d6f08bfe937fa44a060b2bfb4ba611,%extraargs: -r 0..141 / %postrun-command: python3 check.py,PASS,PASS,Changed
@@ -228,7 +228,7 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 227,tests/protocol/underwaterrouting/Vbf.test,dbc1f6e92194af68341f63f15411e08c4f86d2c97004f369cf24efcad60e17cd,%extraargs: -r 0..9,PASS,PASS,Same
 228,tests/protocol/vdes/AsmMotionProvider.test,40435bf9103efe441aab3b636ea0c88a12f82914c0acc6204a3e5d02179c0b54,%extraargs: -r 0..1,PASS,PASS,Same
 229,tests/protocol/vdes/M20922AsmAddressedDelivery.test,0ca598b6fc6696ebfc93ebe0e86c89ca44bcf2cd326253695f4a854e755e44a9,%extraargs: -r 0..1,PASS,PASS,Same
-230,tests/protocol/vdes/M20922AsmBroadcastDelivery.test,a9c4680966dfd554d7192ec21c6c212b5fdfbd042ebb38178575ed945aac3350,"%extraargs: -r 0..6,8..9",PASS,PASS,Changed
+230,tests/protocol/vdes/M20922AsmBroadcastDelivery.test,7781df95d1dcab193c41a24e672b7b75c25dc1834eb9f9253ed72dcad83c0f35,%extraargs: -r 0..15,PASS,PASS,Changed
 231,tests/protocol/vdes/M20922AsmChannelSelection.test,a937d206bd25cd411a174b5d64349b52a593aa84cc9d5f81e039916fcf5120ad,Harness default,PASS,PASS,Same
 232,tests/protocol/vdes/M20922AsmDesignatedAccess.test,bef6a89f8d8b040b01759563cc0e0ae3cdf906d29fc237f5fb8d4548bfb3cbbb,Harness default,PASS,PASS,Same
 233,tests/protocol/vdes/M20922AsmFatdma.test,4b99f53b184b346e3070c032222ee924bfc0ab6f13afe11e8b49d421b353bba6,%extraargs: -r 0..5,PASS,PASS,Changed
@@ -261,7 +261,7 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 260,tests/protocol/vdes/M20922VdeSatInterference.test,2b5cd711804327b7b90a6747a50785172a12d7239f83fce8fc70d369a167c02e,%extraargs: -r 0..3,PASS,PASS,Same
 261,tests/protocol/vdes/M20922VdeSatMacAccessClass.test,a2f8036d92bfc0d1bab6718285cff01ee34af59e1d1dec45605c12e67e0af34b,Harness default,PASS,PASS,Same
 262,tests/protocol/vdes/M20922VdeSatMacVersion.test,7e5fcf76fbc8c0d55fcc1e27c991257775de10da0a5fda06e528bdbf7570f063,%extraargs: -r 0..4,PASS,PASS,Changed
-263,tests/protocol/vdes/M20922VdeSatModes.test,6ab5d2361c4f1268e4fcc4708c31ac93a8a5399557dc765c5d45c95490b2c727,Harness default,PASS,PASS,Changed
+263,tests/protocol/vdes/M20922VdeSatModes.test,593540db77f58073c34c00c30d6142d98ea28cde559c0c78d876c9a73de381c2,Harness default,PASS,PASS,Changed
 264,tests/protocol/vdes/M20922VdeSatPaging.test,227b65d429d932c446d3b0d444ddcd49723ef0b028b64d81fc44c2a8517cb907,%extraargs: -r 0..8,PASS,PASS,Changed
 265,tests/protocol/vdes/M20922VdeSatPhyTiming.test,8d30431aefd88ac80ceb83fa29c22e486affed902ebe35a703c60e74200e0c02,Harness default,PASS,PASS,Same
 266,tests/protocol/vdes/M20922VdeSatPriority.test,c80a09117630ecc03cf225d70f57213db146920d074ff4f0b71ebefc5184ed4a,Harness default,PASS,PASS,Same
@@ -329,7 +329,7 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 328,tests/protocol/vdes/M20922VdesLateAisCommitment.test,a339239ba88c6e60146127c88be0fd9256b02982b24bd63dcc2ef4a2ad805ffc,%extraargs: -r 0..4,PASS,PASS,Changed
 329,tests/protocol/vdes/M20922VdesMitdmaTier.test,81dc18fa9609b922f7a3345526d01c438615e098774dcd65069b0670e0d65831,Harness default,PASS,PASS,Same
 330,tests/protocol/vdes/M20922VdesOwnEquipmentReception.test,4caf3b63bda170eaf80822e7752f46b2ae9c9aed13ed171eb25fe5744f718da5,Harness default,PASS,PASS,Same
-331,tests/protocol/vdes/M20922VdesSharedInterference.test,ef83bb2169c51d6d20c2c7cfe4d9029dc5261bc36bcffd7d1549a9425137813e,%extraargs: -r 0..65,PASS,PASS,Changed
+331,tests/protocol/vdes/M20922VdesSharedInterference.test,bf7f3a7a32ca607a4a927320f87cfae2cd4d1bfcdc5816cc176862085106b389,%extraargs: -r 0..65,PASS,PASS,Changed
 332,tests/protocol/vdes/M20922VdesSharedMode28.test,c6c037715fd369735ebabac309660744acc9e170b0c06fa25484408b14677988,%extraargs: -r 0..14,PASS,PASS,Changed
 333,tests/protocol/vdes/M20922VdesTerSatelliteSharing.test,1038cb5532f41ccd886e69f23ff4f3ac0ed63c4d966cf77ed02db7934a4d6442,Harness default,PASS,PASS,Same
 334,tests/protocol/vdes/M20922VdesTerrestrialSharing.test,d9890dea12a88ff793ca50e672f109ad8b09cac37748671a56285fc9514eb2e6,Harness default,PASS,PASS,Same
@@ -353,7 +353,7 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 352,tests/unit/BundleContactRouting_1.test,e6789feefaaf0dbfa4fa7fecbc78ba5d9209420c8cf484fab82baa9b6c82b1b0,Harness default,PASS,PASS,Same
 353,tests/unit/BundleEncoding_1.test,0d43612a1ce96810d985367b9f8eca0fe54ff6d3cf8a1a928a685360a9792ceb,Harness default,PASS,PASS,Changed
 354,tests/unit/BundleErasureCode_1.test,4f57f4cf802b8a4b0e0c919a5b804237335dadd82cbc0d2baeaf5a64d0a1da71,Harness default,PASS,PASS,Same
-355,tests/unit/BundleStore_1.test,df4763a33fba883374ffd1816d7411a013090b7107b60ba06006c94eec8ade26,Harness default,PASS,PASS,Changed
+355,tests/unit/BundleStore_1.test,80c2a6a4e23686cbb961126ffcdca100594bd52923e12a187534b7ae71c01524,Harness default,PASS,PASS,Changed
 356,tests/unit/CooperativeWireCodec_1.test,b7eed28ddad1dfd8ff9885f807d6648b14903bd68554fdba6c74fb8a06af975e,Harness default,PASS,PASS,Same
 357,tests/unit/JanusBackgroundEstimation_1.test,8327df0b59cf59c045e1d6d443d397c4a22add7e7c87e51e6ebff050ca555ad2,Harness default,PASS,PASS,Same
 358,tests/unit/JanusBaselineFormat_1.test,8ab08223fc0727a54767303eb3651688a55f65d78e29afd419c613d89a92fef8,Harness default,PASS,PASS,Same

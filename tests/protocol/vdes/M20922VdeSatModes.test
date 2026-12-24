@@ -227,18 +227,28 @@ for (int type : {36, 34}) {
             throw cRuntimeError("Wrong short ACK encoding, type %d", type);
     }
 }
-// Table 88 is assessed separately by check-boundary V24-table88.
-// A missing decode must never count as a successful format comparison.
+// Table 88. The type identifies a destination configured at the satellite.
+// 0x23 in the data must survive even though it also serves as padding.
 int recovered = 0;
 for (uint8_t type = 24; type <= 28; ++type) {
     std::vector<uint8_t> bytes{type, 0x10, 0x20, 0x30, 0x40, 0x00, 0x23, 0x81, 0x42, 0xff};
     finishLink20(bytes);
-    const auto frame = decodeVdeSatFrame(20, Packet("Destination-free uplink", makeShared<BytesChunk>(bytes)));
-    if (frame) {
-        if (frame->getMessageType() != type || encodeVdeSatFrame(20, frame)->getBytes() != bytes)
-            throw cRuntimeError("Changed destination-free uplink, type %d", type);
-        ++recovered;
+    const auto frame = dynamicPtrCast<const VdeSatPreconfiguredUplink>(
+        decodeVdeSatFrame(20, Packet("Preconfigured uplink", makeShared<BytesChunk>(bytes))));
+    if (!frame || frame->getMessageType() != type || frame->getSourceId() != 0x10203040 ||
+        frame->getDataArraySize() != 5 || frame->getChunkLength() != B(10))
+        throw cRuntimeError("Wrong Table 88 header, type %d", type);
+    auto outbound = makeShared<VdeSatPreconfiguredUplink>();
+    outbound->setMessageType(type);
+    outbound->setSourceId(0x10203040);
+    for (int i = 0; i < 5; ++i) {
+        if (frame->getData(i) != bytes[5 + i])
+            throw cRuntimeError("Wrong Table 88 byte %d, type %d", i, type);
+        outbound->setData(i, bytes[5 + i]);
     }
+    if (encodeVdeSatFrame(20, outbound)->getBytes() != bytes)
+        throw cRuntimeError("Wrong Table 88 encoding, type %d", type);
+    ++recovered;
 }
 EV << "Table 88 exact round trips: " << recovered << "/5\n";
 // Table 80. Independently place every single lost fragment in each

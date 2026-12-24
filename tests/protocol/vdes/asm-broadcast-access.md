@@ -6,7 +6,7 @@ C3 binds an ASM socket to the broadcast MAC, then uses local radio observations 
 
 | Test | Production path and assertion |
 | --- | --- |
-| [M20922AsmBroadcastDelivery.test](M20922AsmBroadcastDelivery.test) | Send an encapsulated AIS Message 8 and an ordinary ASM Message 2, then invalid and oversized requests. Compare physical message type, application identifiers, received data and terminal results. |
+| [M20922AsmBroadcastDelivery.test](M20922AsmBroadcastDelivery.test) | Check Message 2 and encapsulated AIS reception. Verify seven inner message types, immediate presentation output, relay identity and clearing of communication state. |
 | [M20922AsmRatdma.test](M20922AsmRatdma.test) | Give the production access procedure seven candidates in one interval and eight in the next. Check a decline followed by exact-equality acceptance, last-candidate refusal, and invalidation with and without a replacement. Runs 4–15 bracket 12.5% and 23.4375% with draws just below, equal to and just above each threshold, both with and without candidate replacement. Verify the actual RF slot in each case. |
 | [M20922AsmChannelSelection.test](M20922AsmChannelSelection.test) | Submit successive observations with both channels clear, then remove availability from the next preferred channel. Observe alternation and fallback after a full selection interval. |
 | [M20922AsmQuietTime.test](M20922AsmQuietTime.test) | Inject detectable bursts around the load thresholds, including one with a corrupted CRC. Check the quiet deadline from actual RF end and exclude below-threshold and wrong-band bursts. With one channel enabled, submit 51 ordinary broadcasts and verify the rolling allowance with actual RF. |
@@ -31,3 +31,24 @@ sequenceDiagram
 In the scripted availability fixture the probe changes the availability predicate and draws. Normal access takes candidates from locally observed RF, and the fixture still uses the production scheduler, transmitter and receiver. C2 has only scripted PHY access and has no socket or access scheduler.
 
 The fresh debug library built on OMNeT++ 6.5.0. All nine VDES protocol test files passed with `opp_run_protocol_tests --load . -p inet -m debug --no-build -w '^tests/protocol/vdes$'`. The quiet-time fixture uses the configured load repetitions, and the lifecycle fixture restarts the station with a queue pending. The local artifacts are `asm-access-app-build-65.log` and `asm-access-protocol-65-ratdma.log` under `~/workspace/.codex-artifacts/inet-vdes-implementation/`.
+
+
+## Automatic repetition and presentation
+
+Set `aisRelayModule` on the ASM MAC to the local AIS reporting module
+(for example, `^.reporting` on a VDES vessel). Its default empty value
+keeps repetition disabled. An eligible received AIS payload that fits
+in one Message 0 is queued through the regular access procedure. The
+outer source identifies the repeater. The original source remains in
+the AIS payload. For Message 26 the relay clears the selector and
+communication state.
+
+Upon reception the MAC emits `encapsulatedVdm` with a checksummed
+AIVDM sentence. Channels A and B represent ASM 1 and ASM 2. A bound
+socket receives the logical AIS payload at the same simulation time.
+The socket's local Message 0 submission API still constructs Message 8.
+
+Run 8 keeps the relay disabled. Run 12 repeats two real AIS receptions
+without local socket submissions and compares the resulting sentences.
+The external repeater cases deliver Messages 6, 8, 12, 14, 21, 25 and
+26 to both stations and check that neither station transmits a reply.

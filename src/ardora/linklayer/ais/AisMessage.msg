@@ -100,6 +100,13 @@ class AisSafetyBroadcast extends AisMessage
     string text;
 }
 
+// Logical bits after the common header of Messages 21, 25 and 26.
+// Relays preserve application fields without interpreting their contents.
+class AisRelayPayload extends AisMessage
+{
+    bool body[];
+}
+
 class AisBinaryBroadcast extends AisMessage
 {
     chunkLength = b(56);

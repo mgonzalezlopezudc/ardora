@@ -31,7 +31,7 @@ std::array<double, 384> vdeSatTrainingSequence(int code)
 
 std::array<std::optional<size_t>, 2> detectVdeSatBulletins(
         const std::vector<std::complex<double>>& chips, double minimumCorrelation,
-        const std::vector<double>& offsetsPerChip)
+        const std::vector<double>& offsetsPerChip, std::array<std::vector<size_t>, 2> *peaks)
 {
     if (!(minimumCorrelation > 0 && minimumCorrelation <= 1))
         throw cRuntimeError("Bulletin correlation limit must be in (0, 1]");
@@ -41,6 +41,9 @@ std::array<std::optional<size_t>, 2> detectVdeSatBulletins(
         const auto reference = vdeSatTrainingSequence(code);
         // Normalize to reject silence and remove absolute gain. Magnitude
         // makes the peak independent of a constant residual phase.
+        std::vector<double> scores;
+        if (peaks && chips.size() >= length)
+            scores.resize(chips.size() - length + 1);
         double best = 0;
         for (double offset : offsetsPerChip) {
             if (!std::isfinite(offset) || std::abs(offset) > 0.5)
@@ -58,11 +61,22 @@ std::array<std::optional<size_t>, 2> detectVdeSatBulletins(
                 if (energy == 0)
                     continue;
                 const double score = std::norm(sum) / (length * energy);
+                if (peaks)
+                    scores[start] = std::max(scores[start], score);
                 if (score >= minimumCorrelation * minimumCorrelation && score > best) {
                     best = score;
                     starts[code] = start;
                 }
             }
+        }
+        if (peaks) {
+            auto& matches = (*peaks)[code];
+            matches.clear();
+            for (size_t i = 0; i < scores.size(); ++i)
+                if (scores[i] >= minimumCorrelation * minimumCorrelation &&
+                    (i == 0 || scores[i] > scores[i - 1]) &&
+                    (i + 1 == scores.size() || scores[i] >= scores[i + 1]))
+                    matches.push_back(i);
         }
     }
     return starts;

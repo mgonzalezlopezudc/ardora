@@ -25,7 +25,7 @@ uint16_t satelliteCrc16(const std::vector<uint8_t>& bytes)
 bool supports(uint8_t linkId, uint8_t messageType)
 {
     if (linkId == 20)
-        return messageType == 20 || messageType == 21 || messageType == 23 || messageType == 29 || messageType == 33 || messageType == 36;
+        return messageType == 20 || messageType == 21 || (messageType >= 23 && messageType <= 29) || messageType == 33 || messageType == 36;
     if (linkId == 32)
         return (messageType >= 1 && messageType <= 6) || (messageType >= 10 && messageType <= 14) ||
             messageType == 16 || messageType == 34;
@@ -53,6 +53,11 @@ const std::type_info& getMessageType(uint8_t type)
         case 21: return typeid(VdeSatPageResponse);
         case 23:
         case 33: return typeid(VdeSatShortUplink);
+        case 24:
+        case 25:
+        case 26:
+        case 27:
+        case 28: return typeid(VdeSatPreconfiguredUplink);
         case 29: return typeid(VdeSatDownlinkAck);
         case 30:
         case 31:

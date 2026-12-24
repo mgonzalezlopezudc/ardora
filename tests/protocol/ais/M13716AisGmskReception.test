@@ -5,6 +5,7 @@ Compare threshold eligibility and calibrated GMSK delivery of one- and two-slot 
 
 %includes:
 #include "AisCheck.h"
+#include "ardora/physicallayer/wireless/ais/AisTransmitter.h"
 #include "AisGmskTestSupport.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
 
@@ -99,6 +100,32 @@ class Observer : public GmskObservationProbe
                 const bool inverted = departures == 1 && testCase == 9 && i < 24 && i % 2 == 0;
                 AIS_CHECK(levels[i] == ((expected[i] == '1') != inverted));
             }
+            // Independently integrate the continuous Gaussian over each
+            // symbol. The reference does not use the transmitter's taps.
+            if (testCase <= 1) {
+                const int rate = testCase ? 20 : 16;
+                const auto samples = dynamic_cast<const AisGmskSamples *>(transmission->getSampleModel());
+                AIS_CHECK(samples && samples->getDataSampleRate() == 9600 * rate);
+                const auto& iq = samples->getEnvelope();
+                AIS_CHECK(iq.size() == expected.size() * rate);
+                const double sigma = std::sqrt(std::log(2.0)) / (2 * M_PI * 0.4);
+                const auto cdf = [sigma](double t) { return 0.5 * std::erfc(-t / (std::sqrt(2.0) * sigma)); };
+                double error = 0;
+                for (size_t j = 0; j < iq.size(); ++j) {
+                    AIS_CHECK(std::abs(std::norm(iq[j]) - 1) < 1e-12);
+                    if (j == 0)
+                        continue;
+                    const double time = (j - 0.5) / rate;
+                    double frequency = 0;
+                    for (int k = std::max(0, int(time) - 2); k <= int(time) + 2 && k < int(expected.size()); ++k)
+                        frequency += (expected[k] == '1' ? 1 : -1) * (cdf(time - k) - cdf(time - k - 1));
+                    const double delta = std::arg(iq[j] * std::conj(iq[j - 1])) - M_PI * 0.5 * frequency / rate;
+                    error += delta;
+                    AIS_CHECK(std::abs(delta) < 0.00015 && std::abs(error) < 0.002);
+                }
+            }
+            else
+                AIS_CHECK(!transmission->getSampleModel());
             // The ramp and encoded levels each round to the simulation grid.
             const auto nominal = SimTime(bits + 8) / 9600;
             AIS_CHECK(std::abs((transmission->getDuration() - nominal).raw()) <= 1);
@@ -231,6 +258,7 @@ num-rngs = 2
 seed-set = 0
 seed-1-mt = ${1,1,1,1,1,9,1,1,1,1 ! variant}
 *.observer.testCase = ${variant=0..9}
+*.source.radio.transmitter.transmitter.samplesPerBit = ${variant} == 0 ? 16 : (${variant} == 1 ? 20 : 0)
 *.sink.radio.receptionModel = ${"threshold","threshold","gmsk","gmsk","gmsk","gmsk","gmsk","gmsk","gmsk","gmsk" ! variant}
 *.sink.radio.receiver[*].receiver.typename = "ObservedAisReceiver"
 *.sink.radio.receiver[0].receiver.rng-0 = 1

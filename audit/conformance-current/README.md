@@ -1,15 +1,19 @@
 # ARDORA conformance verification
 
-**164 of 178 requirements are covered within scope.** Another seven have
-partial evidence, six are outside the selected profile and one needs
-licensed source text.
+**169 of 178 requirements are covered within scope.** Two have partial
+evidence, six are outside the selected profile and one needs licensed
+source text.
 
-The [latest review of all seven partial requirements](seven-partial.md)
-reproduced 35 late AIS departures in 160 comparisons. Both radios
-received encapsulated Messages 14, 25 and 26, but neither socket did.
-An equal-length Message 8 reached both sockets. None of five Table 88
-uplinks decoded on Link 20. The [strict checks](check-boundary) keep
-these discrepancies separate from passing regression results.
+The [seven-requirement reassessment](seven-corrections.md) closes A09,
+A47, V22, V24 and V64 within their tested profiles. All 160 isolated
+AIS departures match their announcements. Both ASM stations present all
+seven permitted AIS types. All five Table 88 types decode and encode.
+The [earlier measurements](seven-partial.md) record the discrepancies
+before correction.
+
+B20 still needs a simultaneous deletion check in the live bundle agent.
+V55 still needs evidence of terrestrial service protection under
+representative operating conditions.
 
 The [eight-requirement reassessment](eight-partial.md) closes V11 for
 the selected two-channel startup traffic. All 4,500 identities appeared on
@@ -51,7 +55,7 @@ narrows the AIS state change to a single tick and checks queued ASM
 traffic with one and two channels. The [24 decisions](round24.csv),
 [22 fixture reviews](round24-review.csv) and [assertion groups](round24-groups.csv)
 explain the evidence and its limits. Of the 147 prioritized selections,
-140 are now covered and seven remain partial.
+145 are now covered and two remain partial.
 
 The [previous review](round29.md) documents the original Class B SO
 failures. Its [29 decisions](round29.csv) and [25 fixture reviews](round29-review.csv)
@@ -130,8 +134,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 164 |
-| Partially covered | 151 | 149 | 145 | 7 |
+| Covered within scope | 18 | 20 | 24 | 169 |
+| Partially covered | 151 | 149 | 145 | 2 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -182,7 +186,8 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The [previous full review](eight-partial.md) includes the full native
+runs. The [current replay](seven-corrections.md) covers the native suite
+and supplemental DTN cases. The [previous full review](eight-partial.md) includes the full native
 and supplemental replay, A47 timing, V22 reception and the finite V18
 transaction checks. Other boundary results below retain their original
 execution dates. The [earlier targeted replay](remaining9.md) covers the 19 selected
@@ -194,16 +199,11 @@ traces disabled.
 
 | Selection | Debug | Release |
 |---|---:|---:|
-| Native fixtures in the latest targeted replay | 51/51 | 51/51 |
-| Native fixtures in the previous full replay | 404/404 | 404/404 |
-| A47 sweep, late departures | 35/160 | 35/160 |
-| A47 sweep, reproduction of the recorded discrepancy | 1/1 | 1/1 |
-| V22 Messages 14, 25 and 26, socket checks | 3 failures | 3 failures |
-| V22 radio arrival without socket delivery | 3/3 | 3/3 |
-| V24 Table 88 exact round trips | 0/5 | 0/5 |
-| V24 reproduction of five missing decodes | 1/1 | 1/1 |
-| A47 isolated announcement comparisons | 3 failures | 3 failures |
-| A47 mismatch controls | 3/3 | 3/3 |
+| Current native replay | 404/404 | 404/404 |
+| A47 sweep, departures at the advertised slot | 160/160 | 160/160 |
+| V22 permitted inner types at both presentation outputs | 7/7 | 7/7 |
+| V24 Table 88 independently encoded and decoded types | 5/5 | 5/5 |
+| V64 staggered Link 32 training peaks | 4/4 | 4/4 |
 | Native fixtures replayed for the nine partial requirements | 58/58 | 58/58 |
 | Satellite fixtures replayed after the V47 correction | 34/34 | 34/34 |
 | V47 long-range application delivery | 2/2 | 2/2 |

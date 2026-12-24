@@ -8,6 +8,14 @@ channel starts at the announced slot. The static case receives a complete
 424-bit Message 5 and verifies the configured vessel name. Both drive the
 vessel and production radio configuration.
 
+The anchored fixture also runs without the shore station. Runs 5–36
+use seeds 0–31. Each has seven Message 3 departures and five observable
+same-channel successors. The test removes NRZI coding and bit stuffing,
+checks the frame checksum, then compares code 5's extended increment
+with the actual radio start within one simulation tick. The report on
+the other channel can move within its own selection interval without
+changing this commitment.
+
 The two static variants change one field at 380 s. The control changes
 the destination to `PORT`. The second variant changes ship type from 70 to
 80. Shore must decode 70 before the change, then 80 in the triggered

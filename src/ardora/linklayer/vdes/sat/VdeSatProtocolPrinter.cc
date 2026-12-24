@@ -17,6 +17,10 @@ class VdeSatProtocolPrinter : public ProtocolPrinter
                 context.sourceColumn << uplink->getSourceId();
                 context.destinationColumn << uplink->getDestinationId();
             }
+            else if (const auto data = dynamicPtrCast<const VdeSatPreconfiguredUplink>(message)) {
+                context.typeColumn << "Preconfigured uplink";
+                context.sourceColumn << data->getSourceId();
+            }
             else if (const auto downlink = dynamicPtrCast<const VdeSatShortDownlink>(message)) {
                 context.typeColumn << "Short downlink";
                 context.sourceColumn << downlink->getSourceId();

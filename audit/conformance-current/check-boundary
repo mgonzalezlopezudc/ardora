@@ -22,13 +22,13 @@ case $1 in
         suite=tests/protocol/vdes
         fixture=M20922VdeSatModes
         expected="Table 88 exact round trips: 5/5"
-        observed="Table 88 exact round trips: 0/5"
+        observed=$expected
         run=0 ;;
     V22-message14|V22-message25|V22-message26)
         suite=tests/protocol/vdes
         fixture=M20922AsmBroadcastDelivery
         expected="Both sockets received the encapsulated AIS message"
-        observed="Both radios received Message ${1#V22-message} without socket delivery"
+        observed=$expected
         case $1 in
             V22-message26) run=7 ;;
             V22-message25) run=10 ;;
@@ -44,7 +44,7 @@ case $1 in
         suite=tests/protocol/ais
         fixture=M13716AisClassAReporting
         expected="All ITDMA announcements matched"
-        observed="ITDMA announcement mismatch"
+        observed=$expected
         case $1 in
             A47-seed0) run=2 ;;
             A47-seed1) run=3 ;;
@@ -105,7 +105,7 @@ if [[ $1 == A47-sweep ]]; then
 fi
 MODE=${MODE:-debug} .agents/skills/ardora-simulation/scripts/with-ardora tests/run-test "$probe"
 if [[ $1 == A47-sweep ]]; then
-    python3 - "$trace" "${2:-}" <<'PYTHON'
+    python3 - "$trace" <<'PYTHON'
 from pathlib import Path
 import sys
 
@@ -114,10 +114,7 @@ if sorted(row[:2] for row in rows) != [(s, i) for s in range(32) for i in range(
     raise SystemExit("Missing or repeated announcement")
 misses = [(s, i, hz, actual - expected) for s, i, hz, expected, actual, ticks in rows if abs(ticks) > 1]
 print(f"{len(misses)} mismatches in {len(rows)} announcements across {len({m[0] for m in misses})} affected seeds")
-if "--observed" in sys.argv:
-    if len(misses) != 35 or len({m[0] for m in misses}) != 22 or min(m[3] for m in misses) != 2 or max(m[3] for m in misses) != 14:
-        raise SystemExit("Isolated sweep differs from the recorded timing discrepancy")
-elif misses:
+if misses:
     raise SystemExit(f"Missed advertised slots (seed, report, Hz, error in slots): {misses}")
 PYTHON
 fi

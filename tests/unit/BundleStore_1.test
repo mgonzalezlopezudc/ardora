@@ -19,6 +19,45 @@ auto admitSecond = [&](BundleStore& store, uint64_t now) {
     return store.admit(BundleEncoding::encode(second, {0xbb}), now);
 };
 
+// RFC 9171 §§5.3, 5.7 and 5.10. A fragment pending reassembly can
+// still be in dispatch. Exercise both removal orders and deletion while
+// both constraints remain. Use a second sequence to detect global cleanup.
+using Constraint = BundleStore::Constraint;
+const auto dispatch = Constraint::DISPATCH_PENDING;
+const auto reassembly = Constraint::REASSEMBLY_PENDING;
+const auto fragment = BundleEncoding::encode(first, {0xaa}, BundleDecodeResult::Fragment{0, 2});
+for (int order = 0; order < 3; ++order) {
+    BundleStore held;
+    const auto subject = held.admit(std::vector<uint8_t>(fragment), 1000, std::nullopt, true);
+    const auto control = admitSecond(held, 1000);
+    PROTOCOL_CHECK(subject.acceptedIdentity && control.acceptedIdentity);
+    const auto& id = *subject.acceptedIdentity;
+    const auto& other = *control.acceptedIdentity;
+    const auto set = [&](const BundleIdentity& key, Constraint constraint, bool pending) {
+        const auto changed = held.setConstraint(key, constraint, pending);
+        PROTOCOL_CHECK(changed && held.hasConstraint(key, constraint) == pending);
+    };
+    set(other, dispatch, true);
+    set(id, dispatch, true);
+    set(id, reassembly, true);
+    const auto blocked = held.release(id, 3000);
+    PROTOCOL_CHECK(!blocked && held.hasConstraint(id, dispatch) && held.hasConstraint(id, reassembly));
+    if (order < 2) {
+        set(id, order ? dispatch : reassembly, false);
+        const auto stillHeld = held.release(id, 3000);
+        PROTOCOL_CHECK(!stillHeld && held.findWire(id) && *held.findWire(id) == fragment);
+        set(id, order ? reassembly : dispatch, false);
+        const auto releasedFragment = held.release(id, 3000);
+        PROTOCOL_CHECK(releasedFragment == fragment);
+    }
+    const auto expired = held.expire(3001);
+    PROTOCOL_CHECK(expired == (order == 2) && !held.containsIdentity(id) && !held.findWire(id));
+    PROTOCOL_CHECK(!held.hasConstraint(id, dispatch) && !held.hasConstraint(id, reassembly));
+    PROTOCOL_CHECK(held.getRecordCount() == 1 && held.hasConstraint(other, dispatch));
+    const auto last = held.expire(3002);
+    PROTOCOL_CHECK(last == 1 && !held.getByteCount() && !held.hasConstraint(other, dispatch));
+}
+
 // Both records share a source and creation time. Releasing sequence
 // zero leaves its duplicate marker and the full bytes of sequence one.
 BundleStore shared(2, 2, wire.size() * 2);

@@ -35,6 +35,15 @@ class VdeSatShortUplink extends VdeSatMessage
     uint8_t data;
 }
 
+// M.2092-2 Table 88. The type selects a preconfigured destination.
+class VdeSatPreconfiguredUplink extends VdeSatMessage
+{
+    chunkLength = B(10);
+    messageType = 24;
+    uint32_t sourceId;
+    uint8_t data[5];
+}
+
 class VdeSatSbbChannels extends VdeSatMessage
 {
     chunkLength = B(35);

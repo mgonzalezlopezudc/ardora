@@ -159,6 +159,25 @@ BundleStore::Admission BundleStore::admitFragmentSet(std::vector<std::vector<uin
     return Admission::ACCEPTED;
 }
 
+bool BundleStore::setConstraint(const BundleIdentity& identity, Constraint constraint, bool pending)
+{
+    auto it = entries.find(identity);
+    if (it == entries.end() || !it->second.wire)
+        return false;
+    const auto mask = static_cast<uint8_t>(constraint);
+    if (pending)
+        it->second.constraints |= mask;
+    else
+        it->second.constraints &= ~mask;
+    return true;
+}
+
+bool BundleStore::hasConstraint(const BundleIdentity& identity, Constraint constraint) const
+{
+    const auto it = entries.find(identity);
+    return it != entries.end() && (it->second.constraints & static_cast<uint8_t>(constraint));
+}
+
 std::optional<std::vector<uint8_t>> BundleStore::release(const BundleIdentity& identity, uint64_t nowMs)
 {
     return release(identity, nowMs, ReleaseDisposition::COMPLETED);
@@ -166,6 +185,7 @@ std::optional<std::vector<uint8_t>> BundleStore::release(const BundleIdentity& i
 
 void BundleStore::Entry::retire(ReleaseDisposition reason)
 {
+    constraints = 0;
     wire.reset();
     previousNode = {};
     disposition = reason;
@@ -179,7 +199,10 @@ std::optional<std::vector<uint8_t>> BundleStore::release(const BundleIdentity& i
 {
     expire(nowMs);
     auto existing = entries.find(identity);
-    if (existing == entries.end() || !existing->second.wire)
+    // RFC 9171 §§5.10–11. Only ordinary discard waits for pending work.
+    // Deletion (including expiry) cancels every constraint unconditionally.
+    if (existing == entries.end() || !existing->second.wire ||
+        (disposition == ReleaseDisposition::COMPLETED && existing->second.constraints))
         return std::nullopt;
     byteCount -= existing->second.wire->size();
     recordCount--;

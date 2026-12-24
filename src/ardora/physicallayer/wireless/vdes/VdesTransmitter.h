@@ -15,6 +15,13 @@ namespace inet::physicallayer {
 class INET_API VdesTransmitter : public TransmitterBase
 {
   public:
+    /**
+     * Integrate the Link 28 transmit power spectrum between two frequency
+     * offsets from the carrier. Assumes white chips and flat path gain when
+     * applied to received power. Scalar interference decisions are unchanged.
+     */
+    static W link28BandPower(W total, Hz lower, Hz upper);
+
     virtual const ITransmission *createTransmission(const IRadio *radio, const Packet *packet, simtime_t startTime) const override;
 };
 

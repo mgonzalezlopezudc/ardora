@@ -64,7 +64,13 @@ void VdesCoSiteRadio::observeTraining(const ITransmission *transmission)
     const auto interference = medium->getInterference(this, transmission);
     for (const auto arrival : *interference->getInterferingReceptions())
         add(arrival);
-    const auto peaks = detectVdeSatBulletins(capture, par("bulletinCorrelation").doubleValue());
+    // Resolve distinct delays even when two satellites reuse a code.
+    // The correlator receives only the composite chip stream.
+    std::array<std::vector<size_t>, 2> matches;
+    const auto peaks = detectVdeSatBulletins(capture, par("bulletinCorrelation").doubleValue(), {0}, &matches);
+    for (int code = 0; code < 2; ++code)
+        for (auto start : matches[code])
+            emit(registerSignal(code ? "bulletinSS1Offset" : "bulletinSS0Offset"), intval_t(start) - chips);
     emit(registerSignal("bulletinCodes"), (peaks[0] ? 1L : 0L) | (peaks[1] ? 2L : 0L));
 }
 

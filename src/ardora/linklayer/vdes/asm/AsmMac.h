@@ -261,6 +261,7 @@ class INET_API AsmMac : public OperationalBase, public cListener
     void completeSubmission(const Submission& request, AsmServiceResult result, bool notify);
     void awaitAcknowledgment(Submission&& request, uint16_t attemptMask, int64_t slot);
     void receiveAcknowledgment(const AsmAcknowledgment& frame, int channel, simtime_t start);
+    void relayAis(const Packet& packet);
     void queueIndividualReply(const AsmIndividualMessage& message, int channel);
     void handleAckTimer();
     void scheduleAck();

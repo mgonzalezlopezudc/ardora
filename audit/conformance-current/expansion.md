@@ -6,10 +6,10 @@ comparison for each of the 147 selections. The starting revision was
 rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
-The [seven remaining partial requirements](seven-partial.md) have
-stronger tests. The total remains 140 of 147 covered. The new results
-separate radio reception from socket delivery and identify five
-destination-free uplink formats that did not decode on Link 20.
+The [current reassessment](seven-corrections.md) covers 145 of 147
+selected requirements. Only B20 and V55 remain partial. The [previous
+measurements](seven-partial.md) show the original timing, socket and
+codec discrepancies.
 
 The [reassessment of eight partial requirements](eight-partial.md)
 closes V11 for the selected startup traffic. B20 and V55 remain the
@@ -18,8 +18,8 @@ in 160 comparisons, and the Message 26 diagnostic found no socket
 delivery after two successful radio arrivals.
 
 The [seven-step review](seven-steps.md) closes V47 for the default and
-custom pair A boards. A47 remains partial with three failing isolated
-seeds in the separate timing checks.
+custom pair A boards. At that stage three isolated seeds still failed
+the separate A47 timing checks.
 
 The [previous review](remaining9.md) revisits all nine partial requirements.
 The V47 follow-up isolates a guard violation that blocked the first
@@ -42,9 +42,9 @@ so a single fixture may contribute to several rows.
 |---|---:|---:|---:|
 | P1 | 8 | 8 | 0 |
 | P2 | 58 | 56 | 2 |
-| P3 | 78 | 74 | 4 |
-| V64, J09, J08a | 3 | 2 | 1 |
-| Total | 147 | 140 | 7 |
+| P3 | 78 | 78 | 0 |
+| V64, J09, J08a | 3 | 3 | 0 |
+| Total | 147 | 145 | 2 |
 
 ## What changed for P1
 

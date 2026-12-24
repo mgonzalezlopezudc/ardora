@@ -11,6 +11,8 @@ import inet.common.SimpleModule;
 simple AsmMac extends SimpleModule
 {
     parameters:
+        string aisRelayModule = default(""); // Reporting module whose eligible AIS receptions are repeated. Empty disables repetition.
+        @signal[encapsulatedVdm](type=string); // Immediate AIVDM output, using A/B for the two ASM receive channels.
         bool preferObservedChannel = default(false); // Start addressed access on the only channel heard from the peer in the last minute.
         int sourceId; // Transmitting station identity carried by ASM messages.
         int utcEpochSeconds = default(0); // Unix seconds at simulation time zero. Use a common value across stations.

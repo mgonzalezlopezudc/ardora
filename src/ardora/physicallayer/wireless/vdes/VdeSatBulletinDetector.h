@@ -23,10 +23,12 @@ INET_API std::array<double, 384> vdeSatTrainingSequence(int code);
  * one per chip. Supply trial carrier offsets in cycles per chip, or zero
  * for carrier-corrected input. Each result is the start chip of
  * the strongest match for SS0 or SS1 above the supplied correlation limit.
+ * Optional peaks lists every local maximum meeting the threshold per code,
+ * taking the strongest carrier trial at each chip.
  */
 INET_API std::array<std::optional<size_t>, 2> detectVdeSatBulletins(
         const std::vector<std::complex<double>>& chips, double minimumCorrelation,
-        const std::vector<double>& offsetsPerChip = {0});
+        const std::vector<double>& offsetsPerChip = {0}, std::array<std::vector<size_t>, 2> *peaks = nullptr);
 
 } // namespace inet::physicallayer
 

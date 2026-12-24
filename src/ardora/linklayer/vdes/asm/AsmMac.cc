@@ -7,6 +7,7 @@
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "inet/common/socket/SocketTag_m.h"
+#include "ardora/applications/ais/AisNmeaEncoder.h"
 #include "ardora/linklayer/ais/AisMessageSerializer.h"
 #include "ardora/linklayer/vdes/VdesTransmissionCoordinator.h"
 #include "ardora/linklayer/vdes/asm/AsmDeliveryMessageSerializer.h"
@@ -30,6 +31,15 @@ namespace {
 const std::array<Hz, 2> frequencies{Hz(161950000), Hz(162000000)};
 const simsignal_t transmissionEndedSignal = cComponent::registerSignal("transmissionEnded");
 const simsignal_t baseStationObservedSignal = cComponent::registerSignal("aisBaseStationObserved");
+const simsignal_t reportReceivedSignal = cComponent::registerSignal("reportReceived");
+const simsignal_t encapsulatedVdmSignal = cComponent::registerSignal("encapsulatedVdm");
+
+// M.2092-2 A3-7.3 limits Message 0 to these seven AIS types.
+bool canEncapsulate(unsigned id)
+{
+    return id == 6 || id == 8 || id == 12 || id == 14 || id == 21 || id == 25 || id == 26;
+}
+
 using Mitdma = AsmMitdmaMessageSerializer;
 
 // M.2092-2 Table 33. A zero code means one block per UTC frame.
@@ -82,6 +92,13 @@ void AsmMac::initialize(int stage)
         const auto reportingPath = par("reportingModule").stdstringValue();
         if (!reportingPath.empty())
             motionProvider = check_and_cast<ais::IAisMotionProvider *>(getModuleByPath(reportingPath.c_str()));
+        const auto relayPath = par("aisRelayModule").stdstringValue();
+        if (!relayPath.empty()) {
+            auto reporting = getModuleByPath(relayPath.c_str());
+            if (!reporting)
+                throw cRuntimeError("Missing AIS relay module: %s", relayPath.c_str());
+            reporting->subscribe(reportReceivedSignal, this);
+        }
         maximumArrivalMargin = par("maximumArrivalMargin");
         if (maximumArrivalMargin < SIMTIME_ZERO)
             throw cRuntimeError("ASM maximumArrivalMargin cannot be negative");
@@ -403,9 +420,6 @@ void AsmMac::receiveFrame(Packet *packet)
     if (!frame || frame->getSourceId() == sourceId)
         return;
     observedPeers[channel][frame->getSourceId()] = clock.slotAt(packet->getTag<SignalTimeInd>()->getStartTime());
-    if (socketId == -1 || !gate("appOut")->isConnected())
-        return;
-
     Ptr<const Chunk> payload = frame;
     const Protocol *protocol = &asmProtocol;
     if (frame->getMessageId() == 0) {
@@ -413,9 +427,13 @@ void AsmMac::receiveFrame(Packet *packet)
         for (size_t i = 0; i < bits.size(); i++)
             bits[i] = frame->getPayloadBits(i);
         const Packet inner("ASM encapsulated payload", makeShared<BitsChunk>(bits));
-        payload = dynamicPtrCast<const ais::AisBinaryBroadcast>(ais::decodeAisPayload(inner));
-        if (!payload)
+        const auto message = ais::decodeAisPayload(inner);
+        if (!message || !canEncapsulate(message->getMessageId()))
             return;
+        // Presentation output is independent of an application socket binding.
+        for (const auto& sentence : ais::AisNmeaEncoder::encode(bits, false, channel ? 'B' : 'A', 0))
+            emit(encapsulatedVdmSignal, sentence.c_str());
+        payload = message;
         protocol = &ais::aisProtocol;
     }
     deliverFrame(frame->getMessageId() == 0 ? "ASM Message 0" : "ASM Message 2", payload, *protocol, channel);
@@ -1302,12 +1320,37 @@ void AsmMac::recordArrival(const IReception& reception)
         observedSlots[channel].insert(slot);
 }
 
+void AsmMac::relayAis(const Packet& packet)
+{
+    const auto message = packet.peekAtFront<ais::AisMessage>();
+    if (!canEncapsulate(message->getMessageId()) || message->getMmsi() == sourceId ||
+        message->getRepeatIndicator() == 3 || packet.getDataLength() > b(AsmMessageSerializer::MAX_APPLICATION_BITS))
+        return;
+    auto bits = packet.peekDataAsBits()->getBits();
+    // Table 81 of M.1371-6 ends with a selector and 19 state bits.
+    if (message->getMessageId() == 26)
+        std::fill(bits.end() - 20, bits.end(), false);
+    auto frame = makeShared<AsmBroadcastMessage>();
+    frame->setMessageId(0);
+    frame->setSourceId(sourceId);
+    frame->setSessionId(nextSessionId++ % 64);
+    frame->setRepeatIndicator(message->getRepeatIndicator() + 1);
+    frame->setChunkLength(b(AsmMessageSerializer::HEADER_BITS + bits.size()));
+    frame->setPayloadBitsArraySize(bits.size());
+    for (size_t i = 0; i < bits.size(); ++i)
+        frame->setPayloadBits(i, bits[i]);
+    queue.push_back({-1, 0, 0, SIMTIME_ZERO, encodeAsmFrame(frame), false, false, {}});
+    scheduleNext(simTime());
+}
+
 void AsmMac::receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *)
 {
     Enter_Method_Silent();
     if (!isUp())
         return;
-    if (signal == transmissionEndedSignal)
+    if (signal == reportReceivedSignal)
+        relayAis(*check_and_cast<const Packet *>(value));
+    else if (signal == transmissionEndedSignal)
         completeTransmission();
     else if (signal == IRadioMedium::signalArrivalStartedSignal)
         recordArrival(*check_and_cast<const IReception *>(value));

@@ -44,6 +44,9 @@ struct BundleIdentity
 class INET_API BundleStore
 {
   public:
+    /** RFC 9171 constraints that a store client can hold independently on one identity. */
+    enum class Constraint : uint8_t { DISPATCH_PENDING = 1, FORWARD_PENDING = 2, REASSEMBLY_PENDING = 4 };
+
     enum class Admission { ACCEPTED, INVALID, DUPLICATE, CONFLICT, FULL, ROUTING_DELETED, TRAFFIC_PARED };
 
     /**
@@ -78,6 +81,8 @@ class INET_API BundleStore
         BlockRange previousNode{};
         ReleaseDisposition disposition = ReleaseDisposition::COMPLETED;
         std::optional<uint64_t> originalExpiryMs = std::nullopt;
+
+        uint8_t constraints = 0;
 
         void retire(ReleaseDisposition reason);
     };
@@ -114,7 +119,11 @@ class INET_API BundleStore
      */
     Admission admitFragmentSet(std::vector<std::vector<uint8_t>>&& wires, uint64_t nowMs,
                                std::vector<BundleIdentity>& identities, const BundleDecodeResult *parent = nullptr);
-    /** Transfer the unexpired bytes to the caller while retaining the identity for duplicate checks. */
+    /** Set or clear one constraint on a live record. Return false for a missing or retired record. */
+    bool setConstraint(const BundleIdentity& identity, Constraint constraint, bool pending);
+    /** Whether a client still needs this record for the given operation. */
+    bool hasConstraint(const BundleIdentity& identity, Constraint constraint) const;
+    /** Transfer unconstrained bytes to the caller while retaining the identity for duplicate checks. */
     std::optional<std::vector<uint8_t>> release(const BundleIdentity& identity, uint64_t nowMs);
     /** Remove entries due by nowMs and return the number of live records removed. */
     size_t expire(uint64_t nowMs, std::vector<ExpiredReportSubject> *reportSubjects = nullptr);

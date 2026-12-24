@@ -7,6 +7,19 @@ the number of encoded bits. The scalar medium treats distinct AIS channels as
 independent. If a custom medium filters by range or neighbors, that filtering
 can remove a burst before the receiver calculates its probability.
 
+## Transmit samples
+
+Set `*.source.radio.transmitter.transmitter.samplesPerBit = 16` in the
+[GMSK reception fixture](M13716AisGmskReception.test) to sample the data
+interval at 153,600 samples/s. The parameter accepts 0–256. The default
+zero disables sampling. On a sampled transmission, `AisGmskSamples`
+provides power samples in watts and a normalized complex envelope. The
+ramp contributes to the preamble duration and has no envelope samples.
+
+Runs 0 and 1 compare both frame lengths at 16 and 20 samples per bit.
+The observer calculates expected phase from the Gaussian integral over
+each symbol. The receive chains continue to use scalar radio decisions.
+
 ## Reference and fit
 
 The nominal GMSK waveform uses 9,600 bit/s, modulation index 0.5, transmit

@@ -3,12 +3,14 @@ Exercise Message 2 and AIS Message 8 encapsulation through socket submissions.
 
 Run 5 uses the fixture as a relay. Two real AIS receptions trigger Message 0 requests.
 Runs 6 and 7 inject Message 0 with distinct repeater and original identities.
-Diagnostic run 7 compares Message 26 socket delivery via check-boundary V22-message26.
+Run 7 checks Message 26 at both sockets and presentation outputs.
 Run 8 leaves the listener passive after two AIS receptions from a distinct ship.
-Run 9 uses Message 8 with the same 88-bit length as diagnostic runs 7, 10 and 11.
-Runs 10 and 11 check Message 25 and Message 14 via check-boundary.
+Run 9 uses Message 8 with the same 88-bit length as runs 7, 10 and 11.
+Runs 10 and 11 check Message 25 and Message 14 at both stations.
+Run 12 enables automatic repetition of Messages 8 and 26 with nonzero input state.
+Runs 13–15 inject Messages 6, 12 and 21.
 
-%extraargs: -r 0..6,8..9
+%extraargs: -r 0..15
 
 %includes:
 #include "AsmAccessTestSupport.h"
@@ -42,13 +44,14 @@ network AsmRelayFixture extends AsmAccessFixture
 %inifile: omnetpp.ini
 
 [General]
-network = ${layout="AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmRelayFixture","AsmAccessFixture","AsmAccessFixture","AsmRelayFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture" ! case}
+network = ${layout="AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmRelayFixture","AsmAccessFixture","AsmAccessFixture","AsmRelayFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmRelayFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture" ! case}
 ned-path = ../../fixture
 sim-time-limit = 75s
 seed-set = 0
 cmdenv-event-banners = false
-*.original.mmsi = ${case} == 8 ? 244001099 : 244001001
-*.probe.scenario = ${case=0..11} == 0 ? "delivery" : "encapsulation"
+*.station[0].mac.aisRelayModule = ${case} == 12 ? "^.^.listener.reporting" : ""
+*.original.mmsi = (${case} == 8 || ${case} == 12) ? 244001099 : 244001001
+*.probe.scenario = ${case=0..15} == 0 ? "delivery" : "encapsulation"
 # Move both submissions one tick to either side of a slot boundary.
 *.probe.accessPattern = ${case} >= 3 ? ${case} - 2 : 0
 *.station[0].scenario = ${case} == 0 ? "delivery" : "encapsulation"
@@ -67,4 +70,4 @@ cmdenv-event-banners = false
 ASM access observations passed
 
 %contains: stdout
-Run statistics: total 9, successful 9
+Run statistics: total 16, successful 16

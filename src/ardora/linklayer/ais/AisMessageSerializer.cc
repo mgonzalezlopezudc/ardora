@@ -12,6 +12,7 @@ const Protocol aisProtocol("ais", "Automatic Identification System");
 Register_Serializer(AisClassAPositionReport, AisMessageSerializer);
 Register_Serializer(AisBaseStationReport, AisMessageSerializer);
 Register_Serializer(AisStaticVoyageReport, AisMessageSerializer);
+Register_Serializer(AisRelayPayload, AisMessageSerializer);
 Register_Serializer(AisBinaryBroadcast, AisMessageSerializer);
 Register_Serializer(AisAssignment, AisMessageSerializer);
 Register_Serializer(AisClassBPositionReport, AisMessageSerializer);
@@ -632,6 +633,31 @@ void readBody(MemoryInputStream& stream, AisStaticDataReportB& message)
     message.setVdesCapabilities(stream.readNBitsToUint64Be(2));
 }
 
+// M.1371-6 Annex 7. Check the transport envelope, including optional
+// address and application identifier, before exposing a relay payload.
+void checkRelayPayload(const AisRelayPayload& message)
+{
+    const auto id = message.getMessageId();
+    const auto bits = 38 + message.getBodyArraySize();
+    if (bits >= 40 && bits % 8 == 0) {
+        if (id == 21 && bits >= 272 && bits <= 360)
+            return;
+        const size_t header = 40 + (message.getBody(0) ? 32 : 0) + (message.getBody(1) ? 16 : 0);
+        if ((id == 25 && bits >= header && bits <= 168) ||
+            (id == 26 && bits >= header + 24 && bits <= 1064))
+            return;
+    }
+    throw cRuntimeError("Invalid AIS relay payload type or length");
+}
+
+void readBody(MemoryInputStream& stream, AisRelayPayload& message)
+{
+    message.setBodyArraySize(stream.getRemainingLength().get<b>());
+    for (size_t i = 0; i < message.getBodyArraySize(); ++i)
+        message.setBody(i, stream.readBit());
+    checkRelayPayload(message);
+}
+
 template<typename T>
 Ptr<Chunk> readMessage(MemoryInputStream& stream, int expectedId, int expectedLength)
 {
@@ -706,6 +732,14 @@ void AisMessageSerializer::serializeFields(MemoryOutputStream& stream, const Ptr
         if (id != 15)
             throw cRuntimeError("Invalid AIS payload type");
         writeBody(stream, *typed);
+        return;
+    }
+    if (const auto *typed = dynamic_cast<const AisRelayPayload *>(&message)) {
+        checkRelayPayload(*typed);
+        if (message.getChunkLength() != b(38 + typed->getBodyArraySize()))
+            throw cRuntimeError("Invalid AIS relay payload length");
+        for (size_t i = 0; i < typed->getBodyArraySize(); ++i)
+            stream.writeBit(typed->getBody(i));
         return;
     }
     if (const auto *typed = dynamic_cast<const AisBinaryBroadcast *>(&message)) {
@@ -783,6 +817,10 @@ const Ptr<Chunk> AisMessageSerializer::deserializeFields(MemoryInputStream& stre
         return readMessage<AisAcknowledgement>(stream, 7, 0);
     if (typeInfo == typeid(AisInterrogation))
         return readMessage<AisInterrogation>(stream, 15, 0);
+    if (typeInfo == typeid(AisRelayPayload)) {
+        auto header = stream;
+        return readMessage<AisRelayPayload>(stream, header.readNBitsToUint64Be(6), 0);
+    }
     if (typeInfo == typeid(AisBinaryBroadcast))
         return readMessage<AisBinaryBroadcast>(stream, 8, 0);
     if (typeInfo == typeid(AisAssignment))
@@ -824,6 +862,9 @@ Ptr<const AisMessage> decodeAisPayload(const Packet& packet)
             case 13:
             case 7: return packet.peekAtFront<AisAcknowledgement>();
             case 15: return packet.peekAtFront<AisInterrogation>();
+            case 21:
+            case 25:
+            case 26: return packet.peekAtFront<AisRelayPayload>();
             case 8: return packet.peekAtFront<AisBinaryBroadcast>();
             case 16: return packet.peekAtFront<AisAssignment>();
             case 18: return packet.peekAtFront<AisClassBPositionReport>();

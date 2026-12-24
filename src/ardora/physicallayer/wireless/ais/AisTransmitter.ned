@@ -11,6 +11,7 @@ import inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter;
 module AisTransmitter extends TransmitterBase like ITransmitter
 {
     parameters:
+        int samplesPerBit = default(0); // Optional normalized complex GMSK samples. Zero keeps scalar-only transmission.
         int rampUpBits = default(8); // Ramp-up duration in AIS bit periods at 9600 bits per second.
         @class(AisTransmitter);
         @display("i=ardora/block/rf_tx");

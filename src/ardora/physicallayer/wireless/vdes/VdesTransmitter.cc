@@ -2,6 +2,7 @@
 
 #include "ardora/physicallayer/wireless/vdes/VdesTransmitter.h"
 
+#include <algorithm>
 #include "inet/mobility/contract/IMobility.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/physicallayer/wireless/generic/GenericTransmission.h"
@@ -11,6 +12,24 @@
 namespace inet::physicallayer {
 
 Define_Module(VdesTransmitter);
+
+W VdesTransmitter::link28BandPower(W total, Hz lower, Hz upper)
+{
+    if (!std::isfinite(lower.get()) || !std::isfinite(upper.get()) || lower > upper)
+        throw cRuntimeError("Invalid Link 28 frequency interval");
+    // M.2092-2 Table 10. Squaring the root-raised-cosine response
+    // gives a raised cosine with a 27–45 kHz transition on each side.
+    const auto integral = [](double frequency) {
+        constexpr double chipRate = 72000, rollOff = 0.25;
+        constexpr double flat = chipRate * (1 - rollOff) / 2;
+        constexpr double width = chipRate * rollOff;
+        const double offset = std::abs(frequency);
+        const double x = std::clamp(offset - flat, 0.0, width);
+        const double area = std::min(offset, flat) + (x + width / M_PI * std::sin(M_PI * x / width)) / 2;
+        return std::copysign(area / chipRate, frequency);
+    };
+    return total * (integral(upper.get()) - integral(lower.get()));
+}
 
 const ITransmission *VdesTransmitter::createTransmission(const IRadio *radio, const Packet *packet, simtime_t startTime) const
 {

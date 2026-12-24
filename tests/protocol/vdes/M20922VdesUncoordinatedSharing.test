@@ -1,0 +1,59 @@
+%description:
+Compare unreserved default-map deliveries under matched satellite downlink policies.
+
+%extraargs: -r 0..127
+%postrun-command: python3 ../../check-uncoordinated-sharing.py test.out
+
+%includes:
+#include "VdeSatBulletinTestSupport.h"
+
+%activity:
+EV << "Uncoordinated sharing fixture compiled\n";
+
+%inifile: omnetpp.ini
+[General]
+network = VdeSatBulletinFixture
+ned-path = ../../fixture
+sim-time-limit = 300s
+cmdenv-event-banners = false
+*.probe.scenario = "uncoordinated"
+# Four policies per seed. The same seeds repeat at each operating point.
+iteration-nesting-order = profile, access, policy
+*.probe.variant = 32 * ${profile=0..3} + 4 * (${access=701..708} - 701) + ${policy=0..3}
+num-rngs = 2
+seed-set = 0
+seed-1-mt = ${access}
+*.extra[0].terMac.rng-0 = 1
+*.shoreCount = 0
+*.sharing = true
+*.terrestrial = true
+*.extraVessels = 2
+*.extra[*].enableTer = true
+*.extra[*].hasTerApp = true
+*.extra[*].terApp.typename = "VdeSatSocketProbe"
+*.extra[*].terMac.duplex = false
+*.extra[*].terMac.reuseFreeDataForRac = false
+*.extra[0].mobility.initialY = ${profile} == 2 ? -8990m : 10m
+*.extra[1].mobility.initialY = 1010m
+*.extra[1].mobility.initialElevation = 90deg
+*.extra[1].terRadio.receiver[3].antenna.typename = "DipoleAntenna"
+*.extra[1].terRadio.receiver[3].antenna.length = 0.927m
+# A hidden sender cannot sense the satellite. The receiver retains normal sensitivity.
+*.extra[0].terRadio.sensitivity = -85dBm
+*.extra[1].terRadio.sensitivity = -109dBm
+*.extra[0].terMac.transmitPower = ${profile} == 3 ? 0.000004W : ${profile} == 2 ? 0.0008W : ${profile} == 1 ? 0.000016W : 0.000008W
+*.altitude = 1200000m * sin(54.4 * 0.017453292519943295)
+*.satellite.mobility.initialZ = 1200000m * cos(54.4 * 0.017453292519943295)
+*.satellite.satMac.minimumSlantRange = 1200000m
+*.satellite.satMac.minimumElevation = 54.4deg
+*.satellite.satMac.transmitPower = ${policy} == 2 ? 6.25W : 12.5W
+*.satellite.satMac.preferSharedDownlink = ${policy} != 3
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 128, successful 128

@@ -13,10 +13,11 @@ before correction.
 
 The [live retention and sharing review](two-corrections.md) closes B20.
 Both holds disappear at expiry while a sibling fragment remains intact.
-The [live V55 review](v55-live.md) checks 1,500-byte transfers on
-both terrestrial bands. A late shore grant postpones satellite data
-until after the protected interval. V55 remains partial because weak
-traffic can still be lost outside the coordinated profile.
+The [live V55 review](v55-live.md) verifies coordinated grants on both
+terrestrial bands. The [uncoordinated trials](v55-uncoordinated.md)
+show why V55 remains partial. Halving satellite power prevented loss
+on two weak links. On the weakest link, 16 of 192 messages were still
+lost. Exclusive operation preserved delivery at all four operating points.
 
 The [eight-requirement reassessment](eight-partial.md) closes V11 for
 the selected two-channel startup traffic. All 4,500 identities appeared on
@@ -190,9 +191,9 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The [latest replay](v55-live.md#verification) covers all 404 native
-fixtures and 19 supplemental DTN cases per mode. It includes all 34
-fixtures using the satellite helper. The [calendar comparison](v55-sharing.md)
+runs. The [latest replay](v55-uncoordinated.md#verification) covers all 405 native
+fixtures and 19 supplemental DTN cases per mode. It includes all 35
+fixtures using the satellite helper. The [live-grant comparison](v55-live.md)
 records the preceding replay. The [previous full review](eight-partial.md) includes the full native
 and supplemental replay, A47 timing, V22 reception and the finite V18
 transaction checks. Other boundary results below retain their original
@@ -205,7 +206,7 @@ traces disabled.
 
 | Selection | Debug | Release |
 |---|---:|---:|
-| Current native replay | 404/404 | 404/404 |
+| Current native replay | 405/405 | 405/405 |
 | A47 sweep, departures at the advertised slot | 160/160 | 160/160 |
 | V22 permitted inner types at both presentation outputs | 7/7 | 7/7 |
 | V24 Table 88 independently encoded and decoded types | 5/5 | 5/5 |

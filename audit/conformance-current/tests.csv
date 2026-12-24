@@ -403,3 +403,4 @@ ID,Repository path,SHA256,Selection and postrun,Debug,Release,Fixture file vs 1e
 402,tests/unit/JanusChatCoding_1.test,becebc7bd1d1b641b436b709e211ad7f4385000302e70b1693ba18c764b8036b,Harness default,PASS,PASS,Added
 403,tests/unit/VdeSatBulletinDetector_1.test,8bbcbe131c9ba28dae7770ba25be936aa6b3be0b96c92f02d116234f09bc5167,Harness default,PASS,PASS,Added
 404,tests/protocol/vdes/M20922VdeSatTraining.test,a272812a2574d2beb43a9650816cde0824a3f2d9c5b4bfa802c1c92e36255a47,%extraargs: -r 0..14,PASS,PASS,Added
+405,tests/protocol/vdes/M20922VdesUncoordinatedSharing.test,a68dd922c040edd64eaf3ce08c102e437b7b54db2a86d2e83b880fe458017d1d,%extraargs: -r 0..127 / %postrun-command: python3 ../../check-uncoordinated-sharing.py test.out,PASS,PASS,Added

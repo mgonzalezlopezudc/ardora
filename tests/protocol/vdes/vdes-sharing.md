@@ -125,3 +125,25 @@ access and delivery at the addressed ship. Runs 2–4 move the comparison
 to the lower band. A live assignment places a ship-to-shore fragment in
 slot 4262. A second ship starts its satellite transfer in 4264. Without
 the assignment the satellite transfer starts in 4262.
+
+## Comparing policies without a terrestrial schedule
+
+`M20922VdesUncoordinatedSharing` repeats the same 24 default-map
+messages with satellite data off, on shared pair C at 12.5 W and
+6.25 W, and on exclusive pair A at 12.5 W. The satellite has no
+shore feed or reservation calendar. Eight terrestrial access seeds
+are repeated at each of four operating points.
+
+The post-run checker compares actual slots and arrival times before
+comparing deliveries. It distinguishes a message already in reception
+from one starting during satellite interference. It reports application
+delay, consecutive losses and satellite goodput. The expected service
+outcomes are regression checks for these link settings. M.2092-2
+§A1-2.1 gives a flux limit without a packet-loss threshold.
+
+| Profile | Distance | Terrestrial power | Runs |
+|---|---:|---:|---|
+| 0 | 1 km | 8 µW | 0–31 |
+| 1 | 1 km | 16 µW | 32–63 |
+| 2 | 10 km | 0.8 mW | 64–95 |
+| 3 | 1 km | 4 µW | 96–127 |

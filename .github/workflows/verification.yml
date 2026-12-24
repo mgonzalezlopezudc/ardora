@@ -60,32 +60,59 @@ jobs:
         id: inet
         with:
           repository: inet-framework/inet
-          ref: fc85ff93b4e1494ed26a991b52deb6c7ee2b463c
+          ref: d32fbda99f64004f9797f40da6626b1b390cf033 # INET v4.8.0
           path: inet
       - uses: actions/checkout@v6
         id: omnetpp
         with:
           repository: omnetpp/omnetpp
-          ref: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f
+          ref: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f # OMNeT++ 6.5.0
           path: omnetpp
       - run: make -C ardora check-models
       - uses: ./inet/.github/actions/packages
-      - name: Identify the compiler caches
+      - name: Install OpenSSL headers and identify the build environment
         id: cache
         run: |
-          echo "prefix=ccache-v1-$ImageOS-$RUNNER_ARCH-$MODE-${{ steps.omnetpp.outputs.commit }}-${{ steps.inet.outputs.commit }}" >> "$GITHUB_OUTPUT"
+          sudo apt-get install -y libssl-dev
+          pair="$ImageOS-$RUNNER_ARCH-$MODE-${{ steps.omnetpp.outputs.commit }}-${{ steps.inet.outputs.commit }}"
+          echo "prefix=ccache-v1-$pair" >> "$GITHUB_OUTPUT"
           echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
-      # Both pinned INET build scripts set CCACHE_DIR to this path. Keep the
-      # large dependency cache independent of changes to ARDORA and its tests.
+          # OMNeT++ writes absolute library paths into its executables.
+          environment=$({ echo "$GITHUB_WORKSPACE"; dpkg-query -W; } | sha256sum | cut -d ' ' -f 1)
+          echo "frameworks=frameworks-v1-$pair-$ImageVersion-$environment" >> "$GITHUB_OUTPUT"
+      # The checkouts supply source headers, Python tools and NED files. Restore
+      # only build products, and only for the exact runner and package versions.
+      - name: Restore OMNeT++ and INET
+        uses: actions/cache/restore@v5
+        id: frameworks
+        with:
+          key: ${{ steps.cache.outputs.frameworks }}
+          path: &frameworks |
+            omnetpp/bin
+            omnetpp/lib
+            omnetpp/configure.user
+            omnetpp/Makefile.inc
+            omnetpp/include/omnetpp/platdep/config.h
+            omnetpp/include/omnetpp/sim_std_m.h
+            omnetpp/src/qtenv/ui_mainwindow.h
+            inet/.nedexclusions
+            inet/.oppfeaturestate
+            inet/src/inet/features.h
+            inet/src/inet/opp_defines.h
+            inet/src/**/*_m.h
+            inet/src/libINET*.so
+      # On a new runner image, ccache can still reuse compatible objects.
+      # Both pinned INET build scripts set CCACHE_DIR to this path.
       - uses: actions/cache/restore@v5
         id: dependencies
+        if: steps.frameworks.outputs.cache-hit != 'true'
         with:
           path: /home/runner/work/ccache
           key: ${{ steps.cache.outputs.prefix }}-dependencies-${{ steps.cache.outputs.image }}
           restore-keys: ${{ steps.cache.outputs.prefix }}-dependencies-
       - name: Build OMNeT++ and INET
+        if: steps.frameworks.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get install -y libssl-dev
           source "$GITHUB_WORKSPACE/inet/_scripts/github/build-omnetpp.sh"
           source "$GITHUB_WORKSPACE/inet/_scripts/github/build-inet.sh"
       - uses: actions/cache/restore@v5
@@ -124,8 +151,14 @@ jobs:
           python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/native"
       - name: Show ARDORA and probe compiler cache statistics
         run: ccache --show-stats
+      - name: Save OMNeT++ and INET
+        uses: actions/cache/save@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.frameworks.outputs.cache-hit != 'true'
+        with:
+          path: *frameworks
+          key: ${{ steps.frameworks.outputs.cache-primary-key }}
       - uses: actions/cache/save@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.dependencies.outputs.cache-hit != 'true'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.dependencies.outcome == 'success' && steps.dependencies.outputs.cache-hit != 'true'
         with:
           path: /home/runner/work/ccache
           key: ${{ steps.dependencies.outputs.cache-primary-key }}

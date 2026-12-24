@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out/docs"
 INET = Path(os.environ.get("INET_ROOT", ROOT.parent / "inet")).resolve()
-INET_NEDDOC = "https://inet.omnetpp.org/docs/4.7/api/types"
+INET_NEDDOC = "https://inet.omnetpp.org/docs/4.8/api/types"
 
 
 def build_ned(work):
@@ -55,7 +55,7 @@ def style_ned(generated):
             html = html.replace(" mdl-layout--fixed-header", "")
         html = html.replace("</head>", head + "</head>", 1)
         html = html.replace('<nav id="side-nav"', home + '<nav id="side-nav"', 1)
-        # INET 4.7's Sphinx reference uses a different filename for MSG types.
+        # INET's Sphinx reference uses a different filename for MSG types.
         html = re.sub(rf'{re.escape(INET_NEDDOC)}/(inet-[\w-]+)\.html',
                       lambda match: f"{INET_NEDDOC}/msg-{match[1].replace('-', '--')}.html", html)
         # Usage maps link inner types to nonexistent pages. Their definitions

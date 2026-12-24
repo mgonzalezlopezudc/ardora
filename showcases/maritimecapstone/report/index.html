@@ -771,11 +771,8 @@ load(new File([atob(&quot;eyJjb25maWciOiJPYnNlcnZhdG9yeSIsImhvcml6b24iOjI0MC4wLC
 <p>Both fixtures passed in release and debug. I also checked the <a href="https://github.com/mgonzalezlopezudc/ardora/blob/main/tests/protocol/maritime/marine-unified-gateway.md">gateway refactor</a> against the earlier implementation. All nine scenarios produced identical observation logs after moving the optional satellite service out of the gateway inheritance chain.</p>
 <p>Finally I tested the report in Firefox. Its embedded trace opens just after the first shore receipt. The replay accepted all 13 case files and exported a configuration that the simulator could run. I extended the analyzer to accept that fully qualified network name and compare each first receipt against the sink's delay vector. This catches a wrong capture file even when the totals agree but the receipt times differ.</p>
 <h2 id="9-reproduce-the-results">9. Reproduce the results</h2>
-<p>The results above describe the December 2026 development build. To repeat the studies in standalone ARDORA, build INET and ARDORA with INET’s VisualizationOsg feature enabled. The full sequence uses release and debug builds. Start in the ARDORA root with INET alongside it and use fresh output directories.</p>
-<pre><code class="language-sh">source &quot;$HOME/omnetpp/setenv&quot; -q
-source ../inet/setenv -q
-source ./setenv
-out=$(mktemp -d)
+<p>The results above describe the December 2026 development build. To repeat the studies in standalone ARDORA, follow the <a href="https://github.com/mgonzalezlopezudc/ardora#build-and-run-on-linux">Linux build instructions</a> for both release and debug with INET’s <code>VisualizationOsg</code> feature enabled. Start in the ARDORA root in the same shell and use fresh output directories.</p>
+<pre><code class="language-sh">out=$(mktemp -d)
 python3 tests/maritime/maritime.py tutorial integration extensions benchmark scale \
   --sizes 4 8 --pairs 3 --output &quot;$out/release&quot;
 python3 tests/maritime/maritime.py contacts --output &quot;$out/contacts&quot;

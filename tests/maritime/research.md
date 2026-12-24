@@ -1,11 +1,8 @@
 # Maritime research validation
 
-The research runner extends the [maritime regression suite](README.md) with reproducible parameter studies and an evidence inventory. The following commands run from the ARDORA root after building matching INET and ARDORA libraries. The observed environment used OMNeT++ 6.5.0 and Python 3.14.4 on Linux x86-64.
+The research runner extends the [maritime regression suite](README.md) with reproducible parameter studies and an evidence inventory. Follow the [release build instructions](../../README.md#build-ardora) and run these commands from the ARDORA root in the same shell. The observed environment used OMNeT++ 6.5.0 and Python 3.14.4 on Linux x86-64.
 
 ```sh
-source "$HOME/omnetpp/setenv" -q
-source ../inet/setenv -q
-source ./setenv -q
 work=$(mktemp -d)
 python3 tests/maritime/research.py catalogue > "$work/catalogue.json"
 python3 tests/maritime/research.py sensitivity "$work/sensitivity"

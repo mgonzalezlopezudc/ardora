@@ -11,7 +11,8 @@ classBSo, or classBCs per vessel. The default profile applies to identities
 omitted from that CSV. The supplied synthetic dataset covers a 180-second
 window and uses Class A and Class B SO.
 
-Run from the INET root after setting up the environment.
+Follow the [build instructions](../../README.md#build-and-run-on-linux)
+through the debug build, then run these commands from the ARDORA root.
 
 ```sh
 fleet="$(mktemp -d)"

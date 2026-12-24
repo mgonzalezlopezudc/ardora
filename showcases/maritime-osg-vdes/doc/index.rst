@@ -25,17 +25,12 @@ Entering the Harbor
 -------------------
 
 This showcase requires OMNeT++ with Qtenv, OpenSceneGraph (OSG), and an OpenGL
-compatibility context supporting GLSL 1.20. From the INET root with the OMNeT++
-environment active, build and launch the overview:
+compatibility context supporting GLSL 1.20. Follow the :doc:`release build
+instructions </install>` with INET's ``VisualizationOsg`` feature enabled.
+From the ARDORA root in the same shell, open the harbor.
 
 .. code-block:: shell
 
-   source setenv
-   opp_featuretool enable -r VisualizationOsg
-   make -j4 MODE=release
-   cd ../ardora
-   source ./setenv
-   make -j4 MODE=release
    cd showcases/maritime-osg-vdes
    ardora --release -u Qtenv -c General -r 0
 

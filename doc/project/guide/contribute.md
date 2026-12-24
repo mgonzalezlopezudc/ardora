@@ -34,8 +34,10 @@ claims in `doc/project/evidence`.
 
 ## Choose a check
 
-Run commands from the ARDORA root. For simulations, load OMNeT++, INET
-and ARDORA in that order and use matching builds of both libraries.
+Run commands from the ARDORA root. For simulations, run `source ./setenv`
+to load [matching framework builds](../../../COMPATIBILITY.md). Then
+run `make -j4 MODE=release` for receiver validation or `make -j4 MODE=debug`
+for native tests. Repeat the relevant ARDORA build after a C++ or message change.
 
 | Command | What it covers |
 |---|---|

@@ -78,7 +78,7 @@ In ``Imported``, the radio medium owns the channel dataset and maps endpoint
 ``a`` to the surveyor radio and endpoint ``b`` to the logger radio. Each
 :ned:`MobileAcousticMobility` instance reads its own trajectory directly from that
 same dataset, guaranteeing lockstep alignment. The ``Analytical`` control uses
-`BonnMotionMobility <https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.single.BonnMotionMobility.html>`__ to replay the identical positions while computing
+`BonnMotionMobility <https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.BonnMotionMobility.html>`__ to replay the identical positions while computing
 direct-path propagation analytically. Always verify the endpoint identifier
 mapping before interpreting power measurements.
 

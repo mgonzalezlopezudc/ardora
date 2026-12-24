@@ -1,6 +1,9 @@
 # Live AIS NMEA output
 
-On Linux, enable `NetworkEmulationSupport` in INET and build INET and ARDORA in debug mode. Bind a UDP listener to 127.0.0.1:40001 and run the following command.
+Follow the [Linux build instructions](../../README.md#build-and-run-on-linux)
+through the debug build. Use an INET installation with
+[`NetworkEmulationSupport`](../../COMPATIBILITY.md#choose-inet-features) enabled.
+Bind a UDP listener to 127.0.0.1:40001 and run this command from `examples/aisnmea`.
 
 ```sh
 ardora --debug -u Cmdenv -c LoopbackNmea -r 0

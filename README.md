@@ -41,30 +41,75 @@ require separate validation.
 
 ## Build and run on Linux
 
-Use Bash, OMNeT++ 6.5.0, Python 3.11 or later and OpenSSL 3 development
-headers for the bundle, TCP convergence layer and VDE terrestrial bulletin models. Start in the
-parent directory of the two projects. The INET revision below pins the
-upstream APIs used by ARDORA. No patches or submodules are required.
+Build [OMNeT++ 6.5.0](https://github.com/omnetpp/omnetpp/releases/tag/omnetpp-6.5.0)
+and [INET 4.8.0](https://github.com/inet-framework/inet/releases/tag/v4.8.0)
+once and share them across ARDORA checkouts. If you already have this
+pair with INET's release library (`src/libINET.so`), skip to
+[Build ARDORA](#build-ardora). You also need Bash, Python 3.11 or later
+and OpenSSL 3 development headers.
+
+For a new OMNeT++ installation, unpack the Linux distribution and run
+`./install.sh` from its root. The examples below assume you unpacked it
+in `~/omnetpp-6.5.0`.
+
+### Prepare INET once
+
+This example enables OpenSceneGraph (OSG) for tutorial Step 5 and the 3D
+showcases. It requires OMNeT++ built with OSG support. For 2D only, omit
+the `opp_featuretool` command and use a directory such as `inet-4.8.0`
+instead of `inet-4.8.0-osg` throughout.
+
+For [live NMEA over UDP](COMPATIBILITY.md), add
+`opp_featuretool enable -r NetworkEmulationSupport` before `make`.
+The 3D build below leaves network emulation disabled.
 
 ```bash
-source "$HOME/omnetpp/setenv" -q
-git clone https://github.com/inet-framework/inet.git
-git clone https://github.com/mgonzalezlopezudc/ardora.git
-cd inet
-git checkout fc85ff93b4e1494ed26a991b52deb6c7ee2b463c
-source ./setenv -q
-make makefiles
-make -j4 MODE=release
-cd ../ardora
-source ./setenv
-make -j4 MODE=release
+(
+    set -e
+    source "$HOME/omnetpp-6.5.0/setenv" -q
+    git clone --branch v4.8.0 --depth 1 https://github.com/inet-framework/inet.git \
+        "$HOME/workspace/inet-4.8.0-osg"
+    cd "$HOME/workspace/inet-4.8.0-osg"
+    source ./setenv -q
+    opp_featuretool enable -r VisualizationOsg
+    make -j4 MODE=release
+)
 ```
 
-In a new shell, source OMNeT++, then INET's `setenv`, then ARDORA's
-`setenv`. The latter adds `ardora` to your path. For a different directory
-layout, point `INET_ROOT` at the built INET checkout. Use the same build
-mode in both projects. See [Compatibility](COMPATIBILITY.md) for 3D
-visualization, live UDP, native tests and differences from the old branch.
+### Build ARDORA
+
+Clone ARDORA once with `git clone https://github.com/mgonzalezlopezudc/ardora.git`.
+In each new Bash shell, start in the ARDORA root. One command loads the
+shared OMNeT++ and INET installations above and adds `ardora` to your path.
+
+```bash
+source ./setenv && make -j4 MODE=release
+```
+
+For other installation paths, set `OMNETPP_ROOT` and `INET_ROOT` before
+activation. Already loaded frameworks are also checked against the
+supported releases. See [Compatibility](COMPATIBILITY.md) for directory
+selection and how to switch builds.
+
+After editing ARDORA C++ or message files, repeat `make -j4 MODE=release`.
+For changes to an INI configuration or NED network, rerun the simulation
+directly.
+
+### Add a debug build
+
+Native tests default to debug so that OMNeT++ evaluates assertions.
+From the same shell in the ARDORA root, build the INET debug library
+only if it is missing, then build ARDORA. Both modes can coexist.
+
+```bash
+if [ ! -f "$INET_ROOT/src/libINET_dbg.so" ]; then
+    make -C "$INET_ROOT" -j4 MODE=debug
+fi
+make -j4 MODE=debug
+```
+
+Use `ardora --debug` for the debug pair and `ardora --release` for the
+release pair. The example below uses release.
 
 ### Confirm the first delivery
 
@@ -123,6 +168,7 @@ library needs to be compiled. The first run uses `uv` to obtain Python
 
 ```bash
 source "$HOME/omnetpp-6.5.0/setenv" -q
+source "$HOME/workspace/inet-4.8.0-osg/setenv" -q
 make docs
 ```
 

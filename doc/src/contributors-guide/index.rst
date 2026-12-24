@@ -33,6 +33,9 @@ Find the right guide for your task
    * - What you need to do
      - Start here
      - Key artifact or check
+   * - **Build a new checkout**
+     - :doc:`Reuse OMNeT++ and INET </install>`
+     - :doc:`Check library paths and features </COMPATIBILITY>`
    * - **Plan and validate a model change**
      - :doc:`/doc/project/guide/contribute`
      - ``make check-project``, ``make check-models``, ``make check-manual``

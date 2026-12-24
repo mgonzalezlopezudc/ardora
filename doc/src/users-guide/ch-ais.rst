@@ -470,9 +470,9 @@ decodes, or compare the two to find gaps in coverage.
 Connect a live chart or closed-loop controller
 ----------------------------------------------
 
-On Linux, build INET and ARDORA in debug mode. For live UDP output,
-enable INET's ``NetworkEmulationSupport`` before building. See
-:doc:`/COMPATIBILITY` for details.
+Follow the :doc:`Linux build instructions </install>` through the debug
+build. For live UDP output, choose an INET build with
+``NetworkEmulationSupport`` enabled. See :doc:`/COMPATIBILITY` for details.
 
 The export targets NMEA 0183 version 4.30. The fixtures check the local
 sentence format and recorded receiver output. Verification against the

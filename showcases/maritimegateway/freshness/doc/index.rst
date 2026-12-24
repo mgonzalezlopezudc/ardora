@@ -139,8 +139,8 @@ counts.
 Reproducing the Measurements
 ----------------------------
 
-Build INET and ARDORA in debug mode. Load all three environments and
-start in the ARDORA root. Each recorder
+Follow the :doc:`build instructions </install>` through the debug build.
+Start in the ARDORA root in the same shell. Each recorder
 configuration runs to 36.001 s so the analyzer can close the common horizon
 cleanly at 36 s:
 

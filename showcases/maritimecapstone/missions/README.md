@@ -68,14 +68,13 @@ largest value reaching shore was 16.3 °C, the reading taken at 69 s.
 
 ## Reproduce the pairs
 
-From the INET checkout, load the OMNeT++ and INET environments. Build the
-selected library first. The runner needs Python 3, the HTML report uses
+Follow the [build instructions](../../../README.md#build-and-run-on-linux)
+for both release and debug, then start in the ARDORA root in the same shell.
+The runner needs Python 3, the HTML report uses
 Matplotlib through the shared diagram helpers, and the optional PDF uses
 WeasyPrint 70.0 in the reference run.
 
 ```sh
-source "$HOME/omnetpp/setenv" -q
-source ./setenv -q
 cd showcases/maritimecapstone/missions
 out=$(mktemp -d)
 python3 run.py --run "$out/release" --report "$out/report"

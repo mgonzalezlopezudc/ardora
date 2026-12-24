@@ -22,17 +22,12 @@ Opening the Survey
 
 This showcase requires OMNeT++ built with Qtenv, OpenSceneGraph (OSG) support,
 and an OpenGL compatibility context supporting GLSL 1.20. All geometry and
-shaders are generated procedurally—no external model or texture downloads are
-needed. From the INET root with the OMNeT++ environment active, run:
+shaders are generated procedurally. Follow the :doc:`release build instructions
+</install>` with INET's ``VisualizationOsg`` feature enabled. From the ARDORA
+root in the same shell, open the survey.
 
 .. code-block:: shell
 
-   source setenv
-   opp_featuretool enable -r VisualizationOsg
-   make -j4 MODE=release
-   cd ../ardora
-   source ./setenv
-   make -j4 MODE=release
    cd showcases/maritime-osg-underwater
    ardora --release -u Qtenv -c General -r 0
 

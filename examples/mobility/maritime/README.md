@@ -12,7 +12,7 @@ The icon artwork lives under `images/ardora/` in three selectable physical node 
 
 ## Synthetic traffic
 
-Load the OMNeT++ and INET environments and run these commands from this directory. The supplied map and tracks require no downloads at simulation time.
+Follow the [build instructions](../../../README.md#build-and-run-on-linux) through the debug build. In the same shell, run these commands from this directory. The supplied map and tracks require no downloads at simulation time.
 
 ```sh
 ardora --debug -u Qtenv -i images -c SyntheticTraffic
@@ -93,10 +93,10 @@ Run the preprocessing tests from this directory:
 python3 -m unittest discover -s scripts -p 'test_prepare_*.py'
 ```
 
-Run the mobility checks from the INET root:
+Run the mobility checks from the ARDORA root in the same shell.
 
 ```sh
-opp_run_module_tests --load . -p inet -m debug -f 'Maritime(Mobility|IconRotation)_1\.test'
+MODE=debug tests/run-test tests/module/MaritimeMobility_1.test tests/module/MaritimeIconRotation_1.test
 ```
 
 The playback test checks positions at fixed simulation times, including the staggered AIS start and end-of-track dwell. The rotation test uses the Cmdenv fake GUI to check all eight compass directions, angle retention during a dwell and a vertical leg, and the behavior with the rotation option or map projection disabled.

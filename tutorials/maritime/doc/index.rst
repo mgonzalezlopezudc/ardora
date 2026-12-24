@@ -76,7 +76,7 @@ Follow :doc:`/install` for a release build. Step 5 and the full tutorial
 check require INET's ``VisualizationOsg`` feature. If you built without
 it, remove ``Step5`` from the loop and work through Steps 1 to 4.
 
-Start Bash in the ARDORA root with OMNeT++ and INET loaded. Keep this
+Start Bash in the ARDORA root. Keep this
 shell open. The loop prints the path to a temporary directory, and the
 later commands use ``$results`` to find each baseline there.
 
@@ -109,9 +109,9 @@ horizontally. The sound travels along the diagonal, so the distance is
 25 m. At 1,500 m/s that takes about 16.7 ms. Should you expect the
 application to receive each 48-byte UDP datagram that quickly?
 
-:ned:`Step1AcousticLink` in ``MaritimeTutorial.ned`` connects two `StandardHost <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.inet.StandardHost.html>`__
+:ned:`Step1AcousticLink` in ``MaritimeTutorial.ned`` connects two `StandardHost <https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html>`__
 nodes through :ned:`AcousticRadioMedium` using :ned:`AcousticInterface` (10 kbps) and
-`GlobalArp <https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.arp.ipv4.GlobalArp.html>`__:
+`GlobalArp <https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.arp.ipv4.GlobalArp.html>`__:
 
 .. code-block:: ini
 
@@ -191,7 +191,7 @@ The buoy now sends a new packet to shore. To recognize the same reading
 in both packets, follow its source ID and sequence number.
 
 :ned:`Step2GatewayToShore` adds a 100 Mbps
-`EthernetLink <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html>`__
+`EthernetLink <https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html>`__
 between ``buoy`` and ``shore``. Follow one reading through three applications.
 
 - :ned:`MarineObservationSource` on ``sensor`` sends ``"temp=12.4C"`` at
@@ -499,7 +499,7 @@ reading and stop at the first stage where it disappears.
    bypass the Slotted FAMA handshake.
 3. **IPv4 MTU & ARP:** Acoustic and optical links often configure small MTUs
    (e.g., ``100B``–``256B``). Ensure ``egressIpv4Mtu`` and payload sizes fit
-   without unexpected fragmentation, and verify `GlobalArp <https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.arp.ipv4.GlobalArp.html>`__ or static routes
+   without unexpected fragmentation, and verify `GlobalArp <https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.arp.ipv4.GlobalArp.html>`__ or static routes
    match ``interfaces.xml``.
 4. **Gateway queue & freshness:** Inspect ``expiredOnArrival``,
    ``expiredInQueue``, ``overflow``, and ``admissionRefused`` on

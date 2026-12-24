@@ -174,7 +174,7 @@ Underwater MAC Protocols
      - Channel Access Mechanism
      - Best For
      - Watch Out For
-   * - `AckingMac <https://inet.omnetpp.org/docs/4.7/api/types/inet.linklayer.acking.AckingMac.html>`__ (default in :ned:`AcousticInterface`)
+   * - `AckingMac <https://inet.omnetpp.org/docs/4.8/api/types/inet.linklayer.acking.AckingMac.html>`__ (default in :ned:`AcousticInterface`)
      - Unscheduled transmit-immediately (no contention resolution).
      - Point-to-point links, PHY/routing isolation, and tutorials.
      - No collision avoidance when multiple transmitters share a channel.
@@ -241,7 +241,7 @@ Surface & Shore Backhaul Bearers
    * - Wired Ethernet / Direct UDP
      - Cable length, line rate and queueing.
      - Cabled observatories and baseline gateway testing.
-     - :ned:`MarineObservationGateway`, `EthernetLink <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html>`__
+     - :ned:`MarineObservationGateway`, `EthernetLink <https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html>`__
    * - Coastal VDE-TER (VHF)
      - Shore coverage, grant timing and transfer size.
      - Near-shore buoys, vessels, and AIS/ASM offloading.

@@ -126,11 +126,13 @@ the journey you are testing.
   This lets you measure how much time passed after the sender
   reported success.
 
-Build INET and ARDORA with ``make MODE=debug`` and load the simulation
-environments. From the ARDORA root, run these two protocol checks.
+Follow the :doc:`build instructions </install>` to load the environments
+and add a debug build. With INET's debug library already available, run
+these commands from the ARDORA root.
 
 .. code-block:: sh
 
+   make -j4 MODE=debug
    tests/run-test tests/protocol/dtn/BundleTcpSession.test tests/protocol/janus/JanusPerReception.test
 
 The runner defaults to debug so that OMNeT++ evaluates ``ASSERT``.
@@ -141,10 +143,9 @@ For a result that must also hold in release, use an unconditional check
 such as throwing ``cRuntimeError`` on a mismatch. Run that comparison
 with ``MODE=release tests/run-test`` and matching release libraries.
 
-The runner executes two test files covering 25 scenarios. The JANUS
-file checks seven reception cases and the TCP convergence layer
-(TCPCL) file checks 18 session cases. Each scenario exercises a
-different condition. To estimate variability under one condition,
+The JANUS fixture checks seven reception cases and the TCP convergence
+layer (TCPCL) fixture checks 49 session cases. Each scenario exercises
+a different condition. To estimate variability under one condition,
 repeat that condition with independent seeds.
 
 For a new deadline rule, test an arrival just before the deadline,

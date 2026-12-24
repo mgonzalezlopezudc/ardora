@@ -117,7 +117,7 @@ Opposing traffic
 ----------------
 
 A Class A vessel steams east at 7 m/s while a Class B SO vessel steams west at
-5 m/s, both driven by `LinearMobility <https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.single.LinearMobility.html>`__ along parallel lanes 380 m apart.
+5 m/s, both driven by `LinearMobility <https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.LinearMobility.html>`__ along parallel lanes 380 m apart.
 They pass each other about 142 seconds into the run.
 
 .. figure:: figures/qtenv-opposing-traffic.png
@@ -136,7 +136,7 @@ As their longitudes move in opposite directions, the Class A vessel reports
 Harbor maneuver
 ---------------
 
-A single Class A vessel uses `BonnMotionMobility <https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.single.BonnMotionMobility.html>`__ to follow the synthetic
+A single Class A vessel uses `BonnMotionMobility <https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.BonnMotionMobility.html>`__ to follow the synthetic
 ``harbor.movements`` trace at 6 m/s between waypoints, specified as
 ``time x y`` triplets in seconds and meters (with positive X pointing east and
 positive Y pointing south).

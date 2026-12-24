@@ -5,10 +5,9 @@ The reference launcher starts the controller and simulator,
 checks the final exchange, and retains the process output in the chosen
 directory.
 
-On Linux, build INET and ARDORA with `make MODE=debug` in each project.
-Source the OMNeT++, INET and ARDORA environments and
-run the following commands from this example directory. Choose new output
-paths for each run.
+Follow the [Linux build instructions](../../README.md#build-and-run-on-linux)
+through the debug build. In the same shell, run the following commands
+from this example directory. Choose new output paths for each run.
 
 ```sh
 python3 run_cosimulation.py --config MotionOnly --seed 0 --output-dir motion-output

@@ -7,6 +7,7 @@ build and the differences from the integrated INET branch.
 
 | Decision | Read |
 |---|---|
+| How do I reuse OMNeT++ and INET across checkouts? | [Build ARDORA](../../README.md#build-ardora) and [check the selected libraries](../../COMPATIBILITY.md#reuse-a-build) |
 | What behavior must survive a change? | [Scope](requirement/scope.md) and [ownership](design/architecture.md) |
 | Why was the design chosen? | [Decisions](design/decisions.md) and [engineering requirements](rule/engineering.md) |
 | How do I design a comparison? | [Researcher’s guide](../src/researchers-guide/index.rst) and [qualification register](evidence/qualification.md) |
@@ -34,14 +35,17 @@ Use the revision in the record for exact historical reproduction. Record new
 standalone results separately with both library identities.
 
 The organization and test methods draw on the
-[INET project documentation](https://github.com/inet-framework/inet/tree/fc85ff93b4e1494ed26a991b52deb6c7ee2b463c/doc/project).
+[INET project documentation](https://github.com/inet-framework/inet/tree/v4.8.0/doc/project).
 Keep proposals in [plans](../../plan/pending/), decisions with their rationale
 in design or model records, and user instructions in the manuals.
 
 ## Check a change
 
 Run these checks at the ARDORA root. Use uv for the project, manual and
-showcase checks. Point `INET_ROOT` at the upstream checkout for model checks.
+showcase checks. Model checks need `INET_ROOT` pointing to INET sources.
+For simulations, load the [shared installation](../../README.md#build-ardora)
+and build the mode you need in this checkout. Receiver validation defaults
+to release and [native tests](../../README.md#add-a-debug-build) to debug.
 
 | Command | Scope |
 |---|---|
@@ -67,9 +71,15 @@ at a time. Select `native` on a manual run for the full selection in both build 
 [measured costs and limits](audit/verification.md) before increasing the
 default workload.
 
-Simulation jobs restore separate compiler caches for OMNeT++ with INET and
-for ARDORA with its test probes. Debug and release use separate entries.
-The workflow always configures, builds and runs the checks. On a cache miss
-the compiler rebuilds the affected objects. Only successful pushes to
-`main` populate the caches. To assess reuse, compare the `ccache` statistics
-in the dependency build and the ARDORA job step with the elapsed build times.
+### How GitHub Actions reuses builds
+
+The workflow pins [OMNeT++ 6.5.0](https://github.com/omnetpp/omnetpp/commit/ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f)
+and [INET 4.8.0](https://github.com/inet-framework/inet/commit/d32fbda99f64004f9797f40da6626b1b390cf033).
+When the release commits, build mode, runner image, architecture, workspace
+path and installed package versions match, GitHub Actions restores the tools,
+libraries and generated files over the source checkouts. In the job log,
+**Build OMNeT++ and INET** is then skipped.
+
+On a miss, the job builds both frameworks with `ccache`. A separate compiler
+cache serves ARDORA and its test probes. Both paths build ARDORA and run the
+same checks. Only successful pushes to `main` populate these caches.

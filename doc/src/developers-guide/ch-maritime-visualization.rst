@@ -46,7 +46,7 @@ to three different changes.
 From mobility notification to rendered contact
 -----------------------------------------------
 
-At ``INITSTAGE_LOCAL``, `VisualizerBase <https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.base.VisualizerBase.html>`__ resolves the subject and
+At ``INITSTAGE_LOCAL``, `VisualizerBase <https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.base.VisualizerBase.html>`__ resolves the subject and
 target. In a GUI run, :ned:`MaritimeVisualizerBase` subscribes to
 ``IMobility::mobilityStateChangedSignal`` and ``PRE_MODEL_CHANGE``
 on the subject. The OSG subclass checks that the target canvas has
@@ -57,7 +57,7 @@ Trace the first notification from ``OceanSurvey.vehicle[0].mobility``
 in ``showcases/maritime-osg-underwater``.
 
 1. The OSG signal handler delegates mobility events to the base.
-   ``receiveSignal()`` checks the source for `IMobility <https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html>`__, selects
+   ``receiveSignal()`` checks the source for `IMobility <https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.contract.IMobility.html>`__, selects
    the first matching role and keys a ``Track`` by the source component
    ID. The display name can change without changing this key.
 2. The handler reads ``getCurrentPosition()`` once. Polling mobility

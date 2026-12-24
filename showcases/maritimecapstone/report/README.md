@@ -154,12 +154,9 @@ Finally I tested the report in Firefox. Its embedded trace opens just after the 
 
 ## 9. Reproduce the results
 
-The results above describe the December 2026 development build. To repeat the studies in standalone ARDORA, build INET and ARDORA with INET’s VisualizationOsg feature enabled. The full sequence uses release and debug builds. Start in the ARDORA root with INET alongside it and use fresh output directories.
+The results above describe the December 2026 development build. To repeat the studies in standalone ARDORA, follow the [Linux build instructions](https://github.com/mgonzalezlopezudc/ardora#build-and-run-on-linux) for both release and debug with INET’s `VisualizationOsg` feature enabled. Start in the ARDORA root in the same shell and use fresh output directories.
 
 ```sh
-source "$HOME/omnetpp/setenv" -q
-source ../inet/setenv -q
-source ./setenv
 out=$(mktemp -d)
 python3 tests/maritime/maritime.py tutorial integration extensions benchmark scale \
   --sizes 4 8 --pairs 3 --output "$out/release"

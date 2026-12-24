@@ -338,7 +338,7 @@ From visibility to permission
 Use the spherical calculation to estimate how much time might be
 available. Now check the simulated trajectory. In the scenario,
 :ned:`VdesSatellite` and :ned:`VdesSatelliteRadioMedium` use INET’s
-`Wgs84EcefGeographicCoordinateSystem <https://inet.omnetpp.org/docs/4.7/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html>`__.
+`Wgs84EcefGeographicCoordinateSystem <https://inet.omnetpp.org/docs/4.8/api/types/inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem.html>`__.
 Positions are in metres from Earth's centre on axes that rotate
 with Earth (Earth-centred, Earth-fixed or ECEF). Give the ship and
 satellite the same time origin in UTC. Otherwise the ship may try

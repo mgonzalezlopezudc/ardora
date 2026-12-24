@@ -4,13 +4,11 @@
 
 The [research extension](research.md) adds precision-based stopping, full factorial sensitivity, an independent acoustic delay check, matched-input external comparisons, dataset provenance, a selectable scenario catalogue, profiling and the searchable model maturity dashboard.
 
-Run the tutorial and multi-hop delivery checks from the ARDORA root after building both libraries with INET's VisualizationOsg feature enabled.
+For the tutorial and multi-hop delivery checks, use [INET 4.8.0 with OpenSceneGraph](../../README.md#prepare-inet-once). Start in the ARDORA root. If you installed the frameworks elsewhere, [select those paths](../../COMPATIBILITY.md#reuse-a-build) before activation.
 
-```sh
-source "$HOME/omnetpp/setenv" -q
-source ../inet/setenv -q
-source ./setenv -q
-python3 tests/maritime/maritime.py tutorial integration
+```bash
+source ./setenv && make -j4 MODE=release && \
+    python3 tests/maritime/maritime.py tutorial integration --mode release
 ```
 
 The runner prints the new output directory. Set `--output /path/to/new-directory` to keep a named run. Every direct simulation has its own directory with the actual command, Cmdenv log, input scalars and vectors, and CSV-R export. `environment.json` records the revision, local change list, requested mode and SHA-256 digests of both shared libraries. `runs.json` records each completed direct run. The scripts invoked by `extensions` and `python` keep their own logs and file conventions.
@@ -19,13 +17,13 @@ The runner prints the new output directory. Set `--output /path/to/new-directory
 
 | Study | Required model features and inputs | Expected evidence |
 |---|---|---|
-| [Acoustic tutorial](../../tutorials/maritime/doc/index.rst) | AcousticNetworking for Step1. The full tutorial needs the enabled optical, power, gateway, bundle and OSG models. | Three Step1 deliveries, mean delay approximately 0.2055 s, then all 12 tutorial configurations and controls checked by the driver. |
-| [Position fusion](../../showcases/underwaterranging/FUSION.md) and [waypoint navigation](../../showcases/underwaterranging/WAYPOINT-NAVIGATION.md) | SyntheticAcousticRangingExchange and RuntimeRoutingShowcase with acoustic dependencies, NumPy, supplied route and anchor geometry. | 171 runs across four checked studies. Compare pose error, uncertainty, requests and mission outcomes. |
-| [Fleet autonomy](../../showcases/maritimecooperation/FLEET-AUTONOMY.md) and [adaptive docking](../../showcases/maritimecooperation/ADAPTIVE-RELIABLE-DOCK.md) | CooperativeUnderwaterNetworking with acoustic, ranging and power dependencies. Supplied scenario inputs. | 94 runs across six checkers. Task decisions, leader recovery, docking leases and energy balance. |
+| [Acoustic tutorial](../../tutorials/maritime/doc/index.rst) | Steps 1–4 work in 2D. Step 5 and the full suite require INET's `VisualizationOsg`. | Three Step1 deliveries, mean delay approximately 0.2055 s, then all 12 tutorial configurations and controls checked by the driver. |
+| [Position fusion](../../showcases/underwaterranging/FUSION.md) and [waypoint navigation](../../showcases/underwaterranging/WAYPOINT-NAVIGATION.md) | ARDORA's acoustic ranging and routing models, NumPy, supplied route and anchor geometry. | 171 runs across four checked studies. Compare pose error, uncertainty, requests and mission outcomes. |
+| [Fleet autonomy](../../showcases/maritimecooperation/FLEET-AUTONOMY.md) and [adaptive docking](../../showcases/maritimecooperation/ADAPTIVE-RELIABLE-DOCK.md) | ARDORA's cooperative networking, acoustic, ranging and power models with the supplied scenario inputs. | 94 runs across six checkers. Task decisions, leader recovery, docking leases and energy balance. |
 
 Build the selected release or debug library using the [build instructions](../../README.md#build-and-run-on-linux). Run the tutorial, navigation and cooperation commands independently or in a single invocation with an output directory. The study INIs and standalone checker commands are linked in the study reports. The [metric definitions](research.md) explain aggregate results and limitations. Missing NED types generally indicate missing features or a mismatched library; verify the feature state and mode before repeating a failed initialization. Configuration errors appear in each simulation log, and membership or checker failures in the campaign or checker logs. A missing study or failed check leaves its suite summary incomplete.
 
-Use Python 3.11 or later and the Linux shared-library build with the maritime, routing, VDES, bundles, optical, and OSG features. Invocations that include `native`, including `all`, default to debug so that OMNeT++ evaluates `ASSERT`. Other selections default to release. Use `--mode debug` or `--mode release` to choose one mode for the whole invocation. Build the matching library before each run and keep it unchanged throughout the suite. Some existing Python tests explicitly use the release or debug library regardless of this flag.
+Use Python 3.11 or later. Invocations that include `native`, including `all`, default to debug so that OMNeT++ evaluates `ASSERT`. Other selections default to release. Use `--mode debug` or `--mode release` to choose one mode for the whole invocation. Keep both libraries unchanged throughout the suite. Some Python tests explicitly use the release or debug library regardless of this flag.
 
 ## Select checks
 
@@ -37,13 +35,13 @@ Use Python 3.11 or later and the Linux shared-library build with the maritime, r
 | `missions` | Synthetic modem calibration qualification and holdout tests, paired clock calibration, JANUS decoder battery cases, delivery feedback, native online acoustic access and gateway learning, and the eight paired [maritime missions](../../showcases/maritimecapstone/missions/README.md). No field recordings or pre-generated mission captures are needed. |
 | `contacts` | Fourteen controlled runs of the observatory. Compare one 12 s ground contact with two 6 s contacts under a common opening delay of 0, 1, 2, 4, 6, 8 or 12 s. Closing times stay fixed. `contacts.json` records the resulting windows, transmissions, unique receipts and first sensor receipt. |
 | `python` | Discovers `test*.py` in the maritime example and showcase directories plus this folder. Runs each folder separately so similarly named modules stay isolated. Requires the OMNeT++ Python dependencies, SciPy and [pyais 3.3.1](../../examples/mobility/maritime/README.md). The optional `sgp4` package enables a [reference epoch check](../../showcases/vdes/constellation/test_generate_leo_pass.py). Live NMEA tests have a separate selector. Review each log for optional dependencies and skipped cases. |
-| `live` | [Live NMEA loopback](../../examples/aisnmea/test_nmea_live.py) requires a debug build, local UDP sockets and permission to trace child processes with `strace`. Set `AIS_NMEA_MULTIPART=1` for the additional long case. |
+| `live` | [Live NMEA loopback](../../examples/aisnmea/test_nmea_live.py) requires a debug build with [NetworkEmulationSupport](../../COMPATIBILITY.md#choose-inet-features), local UDP sockets and permission to trace child processes with `strace`. Set `AIS_NMEA_MULTIPART=1` for the additional long case. |
 | `select` | List the extracted unit, module and protocol fixtures without executing them. |
 | `native` | Run the selected fixtures with OMNeT++ `opp_test`. Use `--jobs` to run independent fixtures concurrently. |
 | `benchmark` | Paired acoustic medium access comparisons at several sensor counts. Requires SciPy and GNU `/usr/bin/time`. |
 | `scale` | AIS vessel fleet and VDE-SAT constellation scaling. Requires GNU `/usr/bin/time`. |
 
-Run the aggregate selection with `python3 tests/maritime/maritime.py all`. Request navigation and cooperation explicitly.
+Run the aggregate selection with `python3 tests/maritime/maritime.py all`. It includes both the 3D and live UDP cases, so enable `VisualizationOsg` and `NetworkEmulationSupport` in the same INET tree and build both modes. Request navigation and cooperation explicitly.
 
 Run the newer mission and feedback experiments independently with `python3 tests/maritime/maritime.py missions --mode release`. The output directory contains one log per component and the saved delivery, online-access and paired-mission results. The battery and online-gateway checkers manage their own temporary results and assert native outcomes before returning.
 
@@ -65,7 +63,7 @@ The tutorial uses its published rounding precision for mean delay and battery en
 
 ## Run native fixtures
 
-Build the matching libraries first. Use debug for checks that rely on OMNeT++ `ASSERT`. Run one fixture, a pair, or the complete selection from the ARDORA root.
+Use the same shell in the ARDORA root. If `$INET_ROOT/src/libINET_dbg.so` is missing, [add the debug build](../../README.md#add-a-debug-build) first. Otherwise, build just ARDORA with `make -j4 MODE=debug`. Use debug for checks that rely on OMNeT++ `ASSERT`. Choose one fixture, a pair, or the complete selection.
 
 ```sh
 MODE=debug tests/run-test tests/module/BonnMotionInitialSegment_1.test

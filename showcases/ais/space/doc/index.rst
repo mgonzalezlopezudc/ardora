@@ -25,7 +25,8 @@ decode **all 12**.
 Reproduce the comparison
 ------------------------
 
-Build ARDORA against INET with ``PhysicalEnvironment`` enabled.
+Follow the :doc:`release build instructions </install>`. Keep INET's
+``PhysicalEnvironment`` feature enabled, as it is by default in INET 4.8.0.
 From ``showcases/ais/space``, run the
 following commands with a fresh results directory.
 

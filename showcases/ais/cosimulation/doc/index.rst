@@ -91,9 +91,9 @@ alone never prove simultaneous occupancy.
 Record and replay the experiment
 --------------------------------
 
-On Linux, build INET and ARDORA in debug mode.
-Load the OMNeT++, INET and ARDORA environments and work from
-``examples/aiscosimulation``. The supplied launcher starts the reference
+Follow the :doc:`Linux build instructions </install>` through the debug
+build. In the same shell, change to ``examples/aiscosimulation``.
+The supplied launcher starts the reference
 controller on loopback, runs the simulation, and supports exact
 record-and-replay verification across separate output directories:
 

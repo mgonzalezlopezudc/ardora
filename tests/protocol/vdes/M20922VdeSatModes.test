@@ -308,6 +308,29 @@ catch (const cRuntimeError&) {
 }
 if (!rejected)
     throw cRuntimeError("Accepted an oversized Link 32 short message");
+// Table 73 occupies the entire Link 32 information field at both
+// occupancies. Empty ship identifiers must stay zero, unlike block fill.
+for (int count : {1, 8}) {
+    std::vector<uint8_t> query{11, 0, 32};
+    for (int i = 0; i < 8; ++i) {
+        const uint32_t ship = i < count ? 244001001 + i * 0x010203 : 0;
+        for (int shift = 24; shift >= 0; shift -= 8)
+            query.push_back(ship >> shift);
+    }
+    const auto bytes = paddedBlock(query, 39);
+    const auto page = dynamicPtrCast<const VdeSatPage>(decodeVdeSatFrame(32, Packet("Paging", makeShared<BytesChunk>(bytes))));
+    if (!page || page->getMessageType() != 11)
+        throw cRuntimeError("Rejected Table 73 paging vector");
+    auto outbound = makeShared<VdeSatPage>();
+    for (int i = 0; i < 8; ++i) {
+        const uint32_t expected = i < count ? 244001001 + i * 0x010203 : 0;
+        if (page->getShips(i) != expected)
+            throw cRuntimeError("Wrong ship in Table 73 position %d", i + 1);
+        outbound->setShips(i, expected);
+    }
+    if (encodeVdeSatFrame(32, outbound)->getBytes() != bytes)
+        throw cRuntimeError("Table 73 paging vector with %d ships differs", count);
+}
 EV << "Allocated satellite modes passed\n";
 
 %contains: stdout

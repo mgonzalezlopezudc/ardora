@@ -26,6 +26,12 @@ static std::vector<uint8_t> block(int link, size_t size, std::vector<uint8_t> me
     return message;
 }
 
+// Distinguish adjacent bytes and successive 256-byte regions of long blocks.
+static uint8_t payloadByte(size_t index)
+{
+    return uint8_t(0x9b + 37 * index + index / 256);
+}
+
 static Ptr<VdeTerShortData> shortData(uint32_t source, uint32_t destination, size_t count)
 {
     auto message = makeShared<VdeTerShortData>();
@@ -33,7 +39,7 @@ static Ptr<VdeTerShortData> shortData(uint32_t source, uint32_t destination, siz
     message->setDestinationId(destination);
     message->setPayloadArraySize(count);
     for (size_t i = 0; i < count; ++i)
-        message->setPayload(i, 0x9b);
+        message->setPayload(i, payloadByte(i));
     message->setChunkLength(B(12 + count));
     return message;
 }
@@ -56,12 +62,10 @@ for (const auto& [link, size] : std::array<std::pair<int, int>, 3>{{{11, 54}, {1
         start->setFragmentCount(4);
         start->setPayloadArraySize(38);
         for (size_t i = 0; i < 38; ++i)
-            start->setPayload(i, 0x9b);
+            start->setPayload(i, payloadByte(i));
         start->setChunkLength(B(50));
         full = start;
         message = {20, 0, 50, 0x10, 0x20, 0x30, 0x40, 7, 2, 0x12, 0x34, 4};
-        // Table 42 payload begins after the fixed header.
-        message.resize(50, 0x9b);
     }
     else if (link == 17) {
         auto ack = makeShared<VdeTerAcknowledgment>();
@@ -100,7 +104,6 @@ for (const auto& [link, size] : std::array<std::pair<int, int>, 3>{{{11, 54}, {1
         const int length = size - 4;
         full = shortData(0x10203040, 0x50607080, length - 12);
         message = {93, uint8_t(length >> 8), uint8_t(length), 0x10, 0x20, 0x30, 0x40, 0, 0x50, 0x60, 0x70, 0x80};
-        message.resize(length, 0x9b);
     }
     else {
         auto fragment = makeShared<VdeTerDataFragment>();
@@ -111,12 +114,13 @@ for (const auto& [link, size] : std::array<std::pair<int, int>, 3>{{{11, 54}, {1
         fragment->setFramePosition(1);
         fragment->setPayloadArraySize(683);
         for (size_t i = 0; i < 683; ++i)
-            fragment->setPayload(i, 0x9b);
+            fragment->setPayload(i, payloadByte(i));
         fragment->setChunkLength(B(698));
         full = fragment;
         message = {74, 2, 0xba, 0x10, 0x20, 0x30, 0x40, 0, 0x50, 0x60, 0x70, 0x80, 1, 0, 0};
-        message.resize(698, 0x9b);
     }
+    for (size_t i = 0, count = size - 4 - message.size(); i < count; ++i)
+        message.push_back(payloadByte(i));
     const auto expected = block(link, size, message);
     const auto encoded = encodeVdeTerFrame(link, full);
     check("Wrong full-capacity information-block vector", encoded->getBytes() == expected);
@@ -126,7 +130,7 @@ for (const auto& [link, size] : std::array<std::pair<int, int>, 3>{{{11, 54}, {1
     const auto checkPayload = [](const auto& data, size_t count) {
         check("Wrong decoded payload length", data->getPayloadArraySize() == count);
         for (size_t i = 0; i < count; ++i)
-            check("Wrong decoded payload byte", data->getPayload(i) == 0x9b);
+            check("Wrong decoded payload byte", data->getPayload(i) == payloadByte(i));
     };
     if (link == 11) {
         const auto start = dynamicPtrCast<const VdeTerTbbStart>(decoded.front());

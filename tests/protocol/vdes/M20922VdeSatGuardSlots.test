@@ -1,9 +1,10 @@
 %description:
-Check the pair-A RAC guard boundaries in six subframes across two minutes against actual uplink arrivals at 3,000 and 600 km.
+Check the pair-A RAC guard boundaries in six subframes across two minutes against actual uplink arrivals from 600 to 3,000 km.
 
-In case 1 the satellite advertises its board and accepts only complete RAC bursts after activation.
+Case 0 disables the board. Cases 1–4 enable it. Require clean reception at every range and positive delivery at 600 and 1,800 km.
+At longer ranges check guard exclusion and report legal delivery separately for check-boundary.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..4
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -19,12 +20,12 @@ ned-path = ../../fixture
 sim-time-limit = 121s
 cmdenv-event-banners = false
 seed-set = 0
-*.probe.variant = ${case=0,1}
+*.probe.variant = ${case=0,1,2,3,4}
 *.scripted = ${case} == 0
 *.satellite.hasSatApp = true
 *.satellite.satApp.typename = "VdeSatSocketProbe"
 *.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
-*.altitude = ${case} == 0 ? 3000000m : 600000m
+*.altitude = ${range=3000000m,600000m,1800000m,2000000m,3000000m ! case}
 *.probe.scenario = "guard"
 **.mobility.initFromDisplayString = false
 
@@ -32,4 +33,4 @@ seed-set = 0
 Satellite guard arrival passed
 
 %contains: stdout
-Run statistics: total 2, successful 2
+Run statistics: total 5, successful 5

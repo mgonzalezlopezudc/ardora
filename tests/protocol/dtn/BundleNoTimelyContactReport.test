@@ -75,6 +75,15 @@ class ContactFailureProbe : public cSimpleModule, public cListener
             // removal alone must not satisfy this deletion policy.
             if (retained != expected || deadline.has_value() != expected || (deadline && *deadline != SimTime(1)))
                 throw cRuntimeError("Case %d subject retention after attempted contact differs from policy", scenario);
+            if (scenario == 6) {
+                // Sequence 0 shares the creation time but expires independently.
+                const BundleIdentity prime{"dtn://source/", 1200, 0, std::nullopt};
+                const auto expiry = agent->getForwardingExpiry(prime);
+                const bool present = storageChecks == 0;
+                if (agent->getForwardingRecords().count(prime) != size_t(present) ||
+                    expiry.has_value() != present || (expiry && *expiry != SimTime(450, SIMTIME_MS)))
+                    throw cRuntimeError("Deletion changed the other bundle's retention");
+            }
             ++storageChecks;
             if (storageChecks == 1)
                 scheduleAt(SimTime(550, SIMTIME_MS), storageCheck);

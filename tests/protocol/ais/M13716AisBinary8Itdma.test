@@ -56,6 +56,8 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     uint64_t reboundId = 0;
     bool carrierSelected = false;
     bool carrierObserved = false;
+    std::vector<bool> carrierLevels;
+    std::vector<bool> transmittedLevels;
     bool carrierReceived = false;
     bool closed = false;
     bool followupCompleted = false;
@@ -108,6 +110,8 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     {
         if (sender()) {
             burstCheck.watch(getParentModule(), 1);
+            getParentModule()->getParentModule()->getSubmodule("radioMedium")->subscribe(
+                physicallayer::IRadioMedium::signalAddedSignal, this);
             std::vector<uint8_t> ordinary = {0x04, 0x3b, 0x9a, 0xca, 0x04, 0x00, 0x03,
                 0xc0, 0x14, 0x99, 0x6f, 0x9d, 0xc1, 0x2f, 0x13, 0xe8, 0x32, 0x28, 0x00, 0x08, 0xca};
             auto carrier = ordinary;
@@ -340,6 +344,16 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
     void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *) override
     {
         Enter_Method_Silent();
+        if (signal == physicallayer::IRadioMedium::signalAddedSignal) {
+            const auto tx = check_and_cast<const physicallayer::ITransmission *>(value);
+            const auto medium = check_and_cast<physicallayer::IRadioMedium *>(source);
+            const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
+            if (carrierSelected && tx->getStartTime() == carrierTime && findContainingNode(radio) == getParentModule()) {
+                AIS_CHECK(transmittedLevels.empty());
+                transmittedLevels = tx->getPacket()->peekAtFront<BitsChunk>()->getBits();
+            }
+            return;
+        }
         if (!sender() && signal == candidateSet) {
             if (variant() != 11)
                 return;
@@ -419,8 +433,9 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             return;
         const auto frequency = int(packet->getTag<SignalBandInd>()->getCenterFrequency().get());
         if (signal == received) {
-            if (carrierObserved && simTime() > carrierTime && simTime() < carrierTime + SimTime(1) &&
-                report->getMessageId() != 8 && frequency == announcedFrequency)
+            if (carrierObserved && source->getParentModule() == getParentModule()->getParentModule()->getSubmodule("receiver") &&
+                slotAt(packet->getTag<SignalTimeInd>()->getStartTime()) == slotAt(carrierTime) &&
+                frequency == announcedFrequency && wire.peekAtFront<BitsChunk>()->getBits() == carrierLevels)
                 carrierReceived = true;
             return;
         }
@@ -519,6 +534,7 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
                 AIS_CHECK(increment == unsigned(controlIncrement()));
             AIS_CHECK(increment > 0 && spanCode == 1 && (state & 1) == 0);
             carrierObserved = true;
+            carrierLevels = wire.peekAtFront<BitsChunk>()->getBits();
             announcedFrequency = frequency;
             announcedSpan = spanCode + 1;
             announcedTime = aisBitTime((slotAt(carrierTime) + increment) * 256);
@@ -545,6 +561,8 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
             return;
         }
         burstCheck.verify();
+        if (carrierObserved)
+            AIS_CHECK(!carrierLevels.empty() && transmittedLevels == carrierLevels);
         AIS_CHECK(carrierSelected && requestId != 0);
         AIS_CHECK(preloadSuccesses == unsigned(preloadRequestCount()) && preloadSlots == unsigned(preloadCount()));
         if (variant() == 2)

@@ -22,7 +22,7 @@ sequenceDiagram
 | `M20922VdeSatChannelPairs` | Checks the six pair directions and bandwidths. Compares every pair-A slot with Figure 52. The nominal subframe starts are 0, 810 and 1530. |
 | `M20922VdeSatSbbBroadcast` | Observes six production bursts in the 50 kHz downlink at 161.9125 MHz. A scripted uplink reaches the production satellite between the first and second fragments in one run. The first window remains incomplete and the vessel acquires the next. |
 | `M20922VdeSatSbbReception` | Decodes actual RF for three versions, including an incomplete replacement and a foreign settings update. Checks activation, fallback and expiry. The actual local TER request starts during discovery and reaches RF after the protected reception interval. |
-| `M20922VdeSatGuardSlots` | Checks the last complete five-slot RAC burst and an intentionally illegal burst that overlaps the guard. The independent physical arrival times use a 3,000 km slant range. |
+| `M20922VdeSatGuardSlots` | Checks clean reception of five-slot RAC bursts starting ten and five slots before each change. Only the earlier start avoids the guard. The [range comparison](../../../audit/conformance-current/remaining9.md) distinguishes radio reception from application delivery. |
 
 ```mermaid
 flowchart LR

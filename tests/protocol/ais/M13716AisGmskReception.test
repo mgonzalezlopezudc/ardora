@@ -40,6 +40,11 @@ class Observer : public GmskObservationProbe
             ++rejected;
     }
 
+    static constexpr std::string_view corruptLevels =
+        "1100110011001100110011001111111010010101100001011111000101100010100110010101010101010101"
+        "1110101000111111010001110101011010110001011011010100110101010101010101010101010101010101"
+        "0101010101010101010100010110001000011111110";
+
     virtual void handleMessage(cMessage *message) override
     {
         if (simTime() == SimTime(0.1)) {
@@ -47,10 +52,9 @@ class Observer : public GmskObservationProbe
             scheduleAt(SimTime(0.2), message);
         }
         else if (testCase == 7) {
-            const char *bits = "110011001100110011001100111111101001010110000101111100010110001010011001010101010101010111101010001111110100011101010110101100010110110101001101010101010101010101010101010101010101010101010101010100010110001000011111110";
             std::vector<bool> levels;
-            for (; *bits; ++bits)
-                levels.push_back(*bits == '1');
+            for (char bit : corruptLevels)
+                levels.push_back(bit == '1');
             sendFrame("emitter", makeShared<BitsChunk>(levels), AIS1);
         }
         else if (testCase == 9) {
@@ -75,13 +79,26 @@ class Observer : public GmskObservationProbe
             AIS_CHECK(analog->getCenterFrequency() == Hz(AIS1) && analog->getBandwidth() == Hz(25000) && analog->getPower() == W(12.5));
             const auto bits = transmission->getPacket()->getDataLength().get<b>();
             AIS_CHECK(bits == (departures == 0 ? 226 : testCase == 7 ? 219 : 480));
-            // Check the actual transmitted NRZI levels up to the opening flag.
+            // Frozen vectors from the payload octets, LSB first, with reflected
+            // X.25 FCS, zero stuffing across data and FCS, then NRZI (zero toggles).
+            constexpr std::string_view position =
+                "1100110011001100110011001111111010010101001111010111001000101100100100110101010110010101"
+                "0100000101100101110001000110110001111011110101110010111111010010011100011111101101010001"
+                "00101010101010101010101010011001101110010011111110";
+            constexpr std::string_view voyage =
+                "1100110011001100110011001111111010011010110000101000110111010011010011001010101010101010"
+                "1010101010101010101000101000100101011101010101010101010101111001011001101001100010101011"
+                "0101110101011001011001010101010101010101010101010101010101010101010101010101010101010101"
+                "0001011011001010000101011001010010011010101010010100010101011111010000010101010011011001"
+                "0100101010011111010101001010101010101010101010101010101010101010101010101010101010101010"
+                "1010101010101010001110000110010011111110";
             const auto levels = transmission->getPacket()->peekAtFront<BitsChunk>()->getBits();
-            const std::string prefix = testCase == 9 && departures == 1 ?
-                "01100110011001100110011011111110" : "11001100110011001100110011111110";
-            AIS_CHECK(levels.size() >= prefix.size());
-            for (size_t i = 0; i < prefix.size(); ++i)
-                AIS_CHECK(levels[i] == (prefix[i] == '1'));
+            const auto expected = departures == 0 ? position : testCase == 7 ? corruptLevels : voyage;
+            AIS_CHECK(levels.size() == expected.size());
+            for (size_t i = 0; i < expected.size(); ++i) {
+                const bool inverted = departures == 1 && testCase == 9 && i < 24 && i % 2 == 0;
+                AIS_CHECK(levels[i] == ((expected[i] == '1') != inverted));
+            }
             // The ramp and encoded levels each round to the simulation grid.
             const auto nominal = SimTime(bits + 8) / 9600;
             AIS_CHECK(std::abs((transmission->getDuration() - nominal).raw()) <= 1);

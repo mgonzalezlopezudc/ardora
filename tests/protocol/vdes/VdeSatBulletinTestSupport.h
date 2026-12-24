@@ -196,6 +196,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     std::vector<Transmission> uplinks;
     std::vector<simtime_t> terrestrial;
     int observedGuards = 0;
+    int receivedGuards = 0;
     std::vector<simtime_t> sharedAcks;
     std::vector<simtime_t> shortReplyEnds;
     std::vector<simtime_t> sharedData;
@@ -1120,7 +1121,9 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     const auto range = getParentModule()->par("monitorRange").doubleValueInUnit("m");
                     const bool strong = terrestrialPower() == W(12.5);
                     const bool upper = terrestrialPower() == W(range == 1000 ? 1.6e-6 : 1.6e-4);
-                    const size_t expected = strong || (upper && variant != 0) ? 89 : 0;
+                    const auto site = getParentModule()->getSubmodule("monitorSite");
+                    const bool vertical = site->par("initialElevation").doubleValueInUnit("deg") == 90;
+                    const size_t expected = strong || (upper && (variant != 0 || vertical)) ? 89 : 0;
                     if (receivedTer.size() != expected || terrestrial.size() != 89)
                         throw cRuntimeError("Terrestrial monitor received %zu of %zu frames for variant %d",
                             receivedTer.size(), terrestrial.size(), variant);
@@ -1717,6 +1720,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             return;
         }
         if (scenario == "guard") {
+            network->getSubmodule("satellite")->getSubmodule("satRadio")->getSubmodule("receiver")->subscribe("packetSentToUpper", this);
             const VdesSlotClock clock;
             satApp = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("satellite")->getSubmodule("satApp"));
             uint8_t sequence = 0;
@@ -1726,14 +1730,20 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 sequence += 2;
             }
             at(SimTime(120.5), [this] {
-                requireBulletin(observedGuards == 12, "Missing guard-boundary transmissions");
+                requireBulletin(observedGuards == 12 && receivedGuards == 12, "Missing guard-boundary transmissions or receptions");
                 std::vector<int> received;
                 for (const auto& [source, destination, payload] : satApp->delivered) {
                     requireBulletin(source == 244001001 && destination == 1 && payload.size() == 1, "Wrong guard probe");
                     received.push_back(payload.front());
                 }
                 const std::vector<int> expected = variant ? std::vector<int>{6, 8, 10} : std::vector<int>{};
-                if (received != expected)
+                // The distant cases isolate guard exclusion from a separate
+                // positive admission check in audit/conformance-current/check-boundary.
+                if (variant >= 3 && received.empty())
+                    EV << "No legal distant RAC delivery\n";
+                else if (received == expected)
+                    EV << "RAC delivery matched the board\n";
+                else
                     throw cRuntimeError("Guard admission delivered %zu probes, first %d, last %d", received.size(),
                         received.empty() ? -1 : received.front(), received.empty() ? -1 : received.back());
                 EV_INFO << "Satellite guard arrival passed\n";
@@ -1814,6 +1824,12 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     {
         if (signal == registerSignal("packetSentToUpper")) {
             const auto packet = check_and_cast<const Packet *>(value);
+            if (scenario == "guard") {
+                const auto data = dynamicPtrCast<const VdeSatShortUplink>(decodeVdeSatFrame(20, *packet));
+                requireBulletin(!packet->hasBitError() && data && data->getData() == receivedGuards, "Wrong guard probe at receiver");
+                ++receivedGuards;
+                return;
+            }
             if (scenario == "paging" && variant >= 5 && !packet->hasBitError()) {
                 // Figure 52. Identify the ASC from arrival time independently
                 // of the board implementation. The 600 km propagation delay
@@ -2069,9 +2085,11 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 const int end = 810 + 720 * (observedGuards / 2 % 3) + 2250 * (observedGuards / 6);
                 const bool legal = observedGuards % 2 == 0;
                 const auto& map = vessel->getSlotMap();
-                requireBulletin(start == end - (legal ? 10 : 5) && std::abs((arrival->getStartTime() - tx->getStartTime()).dbl() - (variant ? 600000. : 3000000.) / 299792458) < 1e-10 &&
+                const auto range = getParentModule()->par("altitude").doubleValueInUnit("m");
+                requireBulletin(start == end - (legal ? 10 : 5) &&
+                    std::abs((arrival->getStartTime() - tx->getStartTime()).dbl() - range / 299792458) < 1e-10 &&
                     map.fits(start, 5, VdeSatSlotFunction::RAC) == legal && map.at(end - 1).function == VdeSatSlotFunction::GUARD &&
-                    (arrival->getEndTime() <= clock.atSlot(end) - SimTime(2, SIMTIME_MS)) == (legal || variant == 1),
+                    (arrival->getEndTime() <= clock.atSlot(end) - SimTime(2, SIMTIME_MS)) == (legal || variant == 1 || variant == 2),
                     "RAC guard or slant-range arrival bound was incorrect");
                 observedGuards++;
             }

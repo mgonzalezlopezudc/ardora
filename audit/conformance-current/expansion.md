@@ -6,12 +6,16 @@ comparison for each of the 147 selections. The starting revision was
 rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
-All 404 native fixtures passed in both modes. The suite grew by 27
+The [latest review](remaining9.md) revisits all nine partial requirements.
+Both strict long-range delivery checks fail in each mode despite clean
+radio reception. The native replay covers 58 fixtures per mode.
+
+All 404 native fixtures passed in both modes at the previous baseline. The suite grew by 27
 fixtures including the [follow-up](followup.md). The [24-item review](round24.md)
 reassesses the previous 24 partial items. The A23 checks now pass.
 The [timing review](review7.md) closes A02 and V48. The [previous
 follow-up](remaining19.md) closes A06, A23, A56 and V07. The
-[latest review](remaining15.md) closes B05, B15, B23, V18, V42 and V62
+[15-item review](remaining15.md) closes B05, B15, B23, V18, V42 and V62
 within the selected profiles. Two finite
 ASM reservation comparisons still fail in both modes. Each comparison here supplements
 the prior evidence in the

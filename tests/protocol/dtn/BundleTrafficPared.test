@@ -135,8 +135,9 @@ class TrafficParedProbe : public cSimpleModule, public cListener
             // Straddle the local residence limit before ordinary expiry.
             // In case 5 the first submission intervenes at 300 ms.
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
-            const bool retained = agent->getForwardingRecords().count({"dtn://sensor/", 1000, 0, std::nullopt});
-            if (retained != (snapshots == 0))
+            const BundleIdentity identity{"dtn://sensor/", 1000, 0, std::nullopt};
+            const bool retained = agent->getForwardingRecords().count(identity);
+            if (retained != (snapshots == 0) || agent->getForwardingExpiry(identity).has_value() != retained)
                 throw cRuntimeError("Unexpected subject retention in case %d at %s", scenario, simTime().str().c_str());
             if (++snapshots == 1)
                 scheduleAt(SimTime(302, SIMTIME_MS), retention);
@@ -147,7 +148,9 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         if (msg == postDeletion) {
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
             const uint64_t creation = scenario >= 9 ? 0 : 1000;
-            if (agent->getForwardingRecords().count({"dtn://sensor/", creation, 0, std::nullopt}))
+            const BundleIdentity identity{"dtn://sensor/", creation, 0, std::nullopt};
+            if (agent->getForwardingRecords().count(identity) || agent->getForwardingExpiry(identity) ||
+                agent->getScheduledSnapshot(identity))
                 throw cRuntimeError("Subject still retained after deletion processing");
             return;
         }
@@ -196,7 +199,9 @@ class TrafficParedProbe : public cSimpleModule, public cListener
             // report reaches the source, before ordinary expiry can mask it.
             if (scenario == 6) {
                 const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
-                if (agent->getForwardingRecords().count({"dtn://sensor/", 1200, 0, std::nullopt}))
+                const BundleIdentity identity{"dtn://sensor/", 1200, 0, std::nullopt};
+                if (agent->getForwardingRecords().count(identity) || agent->getForwardingExpiry(identity) ||
+                    agent->getScheduledSnapshot(identity))
                     throw cRuntimeError("Locally deleted subject still retained");
             }
             ++reports;

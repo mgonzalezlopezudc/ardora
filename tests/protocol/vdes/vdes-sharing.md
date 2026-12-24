@@ -21,6 +21,6 @@ In the first default subframe, DC1 starts at slot 210 and its acknowledgment sta
 |---|---|
 | `M20922VdesSharedMode28` | Tests clear shared downlink, foreign-shore assignment protection, exact propagation of the shared acknowledgment, an injected acknowledgment on pair A and eventual recovery. After an initial assignment expires, a separate pair of runs compares a decoded DSCH renewal with a control without the renewal. |
 | `M20922VdesTerSatelliteSharing` | Tests a mode-21 uplink on pair C outside shore coverage alongside autonomous terrestrial use. |
-| `M20922VdesSharedInterference` | Applies actual 100 kHz upper-band terrestrial RF during the shared downlink. The first acknowledgment reports loss, and recovery follows in a later opportunity. |
+| `M20922VdesSharedInterference` | Applies actual 100 kHz upper-band terrestrial RF during the shared downlink. The monitor compares 89 terrestrial frames at 1 and 10 km with co-channel, separated-frequency and satellite-data-off controls. Near threshold a 90-degree dipole rotation restores co-channel reception in this geometry. |
 
 Coverage is limited to the configured pair-A and pair-C maps, functional scalar reception and the named resources. The fixtures do not establish quantitative partial-band behavior.

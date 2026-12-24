@@ -127,6 +127,25 @@ for (double drift : {0., -0.125, 0.125}) {
             throw cRuntimeError("Disturbed scan changed subset %u at offset %g", mask, drift);
     }
 }
+// Two carriers each carry both codes. Reverse the relative delay order
+// to distinguish the code decision from simply ordering peaks by time.
+for (bool reverse : {false, true}) {
+    for (unsigned mask = 1; mask < 16; ++mask) {
+        auto capture = disturbance;
+        std::vector<Hit> expected;
+        for (int i = 0; i < 4; ++i) {
+            if (!(mask & (1u << i)))
+                continue;
+            const int bin = i < 2 ? -7 : 7;
+            const int code = i % 2;
+            const size_t delay = 8 + 14 * (reverse ? 3 - i : i);
+            add(capture, code, delay, 1., bin / 384.);
+            expected.emplace_back(bin, code, delay);
+        }
+        if (scan(capture) != expected)
+            throw cRuntimeError("Wrong co-channel peaks for subset %u, reverse %d", mask, reverse);
+    }
+}
 // A code mask alone contains just one bit in each of these captures.
 // Four separated carriers permit four simultaneous detections even
 // when every transmitter uses the same code and training delay.

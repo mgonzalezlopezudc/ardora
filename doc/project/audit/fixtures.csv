@@ -38,7 +38,7 @@ tests/unit/SphericalEarthDiffractionPathLoss_1.test,0,1,exception+stdout
 tests/unit/UnderwaterRoutingHeader_1.test,0,1,exception+stdout
 tests/unit/VbfForwarderHistory_1.test,0,1,exception+stdout
 tests/unit/VbfHop_1.test,0,1,exception+stdout
-tests/unit/VdeSatBulletinDetector_1.test,0,11,exception+stdout
+tests/unit/VdeSatBulletinDetector_1.test,0,12,exception+stdout
 tests/unit/VdesSlotClock_1.test,0,2,exception+stdout
 tests/module/AcousticChannelBinding_1.test,0,3,exception+diagnostic+postrun+stdout
 tests/module/AcousticFamaPhyFraming_1.test,0,21,exception+stdout
@@ -145,7 +145,7 @@ tests/protocol/ais/M13716AisBinary8ApplicationReception.test,0,20,exception+stdo
 tests/protocol/ais/M13716AisBinary8Arbitration.test,0,29,exception+stdout
 tests/protocol/ais/M13716AisBinary8ClassBSoAccess.test,0,38,exception+stdout
 tests/protocol/ais/M13716AisBinary8Fatdma.test,0,43,exception+stdout
-tests/protocol/ais/M13716AisBinary8Itdma.test,0,53,exception+stdout
+tests/protocol/ais/M13716AisBinary8Itdma.test,0,55,exception+stdout
 tests/protocol/ais/M13716AisBinary8Lifecycle.test,0,44,exception+stdout
 tests/protocol/ais/M13716AisBinary8MobileAllowance.test,0,20,exception+stdout
 tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test,0,66,exception+stdout
@@ -217,7 +217,7 @@ tests/protocol/dtn/BundleDeliveryReport.test,0,18,exception+file+stdout
 tests/protocol/dtn/BundleFormat.test,0,19,exception+file+stdout
 tests/protocol/dtn/BundleHopLimitReport.test,0,14,exception+file+stdout
 tests/protocol/dtn/BundleNoRouteReport.test,0,8,exception+file+stdout
-tests/protocol/dtn/BundleNoTimelyContactReport.test,0,7,exception+file+stdout
+tests/protocol/dtn/BundleNoTimelyContactReport.test,0,8,exception+file+stdout
 tests/protocol/dtn/BundleProtectedCrc.test,0,2,exception+file+stdout
 tests/protocol/dtn/BundleReassembly.test,0,7,exception+file+stdout
 tests/protocol/dtn/BundleReportDefaults.test,0,9,exception+file+stdout
@@ -318,7 +318,7 @@ tests/protocol/vdes/M20922VdeSatGuardSlots.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatInterference.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatMacAccessClass.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatMacVersion.test,0,0,stdout
-tests/protocol/vdes/M20922VdeSatModes.test,0,31,exception+stdout
+tests/protocol/vdes/M20922VdeSatModes.test,0,34,exception+stdout
 tests/protocol/vdes/M20922VdeSatPaging.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatPhyTiming.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatPriority.test,0,0,stdout

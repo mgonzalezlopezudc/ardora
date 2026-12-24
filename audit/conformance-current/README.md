@@ -4,7 +4,13 @@
 partial evidence, six are outside the selected profile and one needs
 licensed source text.
 
-The [latest review](remaining15.md) closes B05, B15, B23, V18, V42
+The [review of the nine partial requirements](remaining9.md) found
+that the satellite radio decoded all twelve probes at 2,000 and
+3,000 km. No legal probe reached the application at either range.
+The [strict delivery checks](check-boundary) reproduce both failures
+in debug and release.
+
+The [previous review](remaining15.md) closes B05, B15, B23, V18, V42
 and V62 within the selected profiles. B20, V11 and V55 remain the
 three partial P2 requirements. The [comparison ledger](expansion.csv)
 lists the observations needed for each open item.
@@ -162,14 +168,19 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The [latest replay](remaining15.md) covers all 404 native paths
+runs. The [targeted replay](remaining9.md) covers the 19 selected
+fixtures and 39 other fixtures using the changed test helpers in each
+mode. The [full baseline](remaining15.md) covers all 404 native paths
 and 19 supplemental DTN cases per mode. The extended entry sweep is
 a historical result. TLS uses the delivery probe with both plaintext
 traces disabled.
 
 | Selection | Debug | Release |
 |---|---:|---:|
-| Current native fixtures | 404/404 | 404/404 |
+| Native fixtures at the previous baseline | 404/404 | 404/404 |
+| Native fixtures replayed for the nine partial requirements | 58/58 | 58/58 |
+| V47 long-range application delivery | 2 failures | 2 failures |
+| V47 empty delivery controls | 2/2 | 2/2 |
 | [A23 separate comparisons](check-a23) | 4/4 | 4/4 |
 | [A02 expiry comparisons](check-boundary) | 3/3 | 3/3 |
 | A02 packet creation controls | 3/3 | 3/3 |

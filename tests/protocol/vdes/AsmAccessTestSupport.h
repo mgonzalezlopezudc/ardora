@@ -6,6 +6,7 @@
 #include "AsmCheck.h"
 #include <set>
 #include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "ardora/linklayer/ais/AisMessage_m.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 #include "ardora/linklayer/vdes/asm/AsmMac.h"
@@ -152,6 +153,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
 
     std::array<Endpoint, 2> endpoints;
     std::vector<Sent> sent;
+    int entryBursts = 0;
     std::string scenario;
     cMessage *action = nullptr;
     std::array<uint64_t, 3> queuedIds;
@@ -556,6 +558,15 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             return;
         }
         const auto tx = check_and_cast<const ITransmission *>(object);
+        if (scenario == "entry" || scenario == "entryLearned") {
+            const auto medium = check_and_cast<IRadioMedium *>(source);
+            const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
+            ASM_CHECK(radio);
+            if (radio->getParentModule() == getParentModule()->getSubmodule("station", 0)->getSubmodule("radioPort")) {
+                ASM_CHECK(tx->getStartTime() >= SimTime(60));
+                ++entryBursts;
+            }
+        }
         const auto packet = tx->getPacket();
         if (packet == nullptr)
             return;
@@ -587,11 +598,17 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         const auto frame = decodeAsmFrame(*packet);
         if (!frame)
             throw cRuntimeError("Could not decode ASM broadcast at %s", simTime().str().c_str());
+        // Table 26 follows the link ID. Check Message 0, reserved retransmit
+        // and the initial repeat count directly, leaving the session bit free.
+        if (scenario == "encapsulation")
+            ASM_CHECK((packet->peekDataAsBytes()->getByte(1) & 0xfe) == 0);
         sent.push_back({tx->getStartTime(), tx->getEndTime(), analog->getCenterFrequency(), frame});
     }
 
     virtual void finish() override
     {
+        if (scenario == "entry" || scenario == "entryLearned")
+            ASM_CHECK(entryBursts >= 1);
         if (peerSelection()) {
             ASM_CHECK(peerChannelChecked && sent.empty());
             EV << "ASM access observations passed\n";
@@ -789,7 +806,8 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                     const int delivery = pattern == 5 ? 0 : i;
                     ASM_CHECK(VdesSlotClock().slotAt(from.deliveryTimes[delivery]) == (pattern >= 6 ? 2162 : 2202) + 3 * i);
                     const auto data = dynamicPtrCast<const AsmScheduledBroadcastData>(from.deliveries[delivery]);
-                    ASM_CHECK(data && data->getSessionId() == 1 && data->getApplicationId() == 0x3711);
+                    ASM_CHECK(data && data->getSourceId() == 244002000u + sender &&
+                        data->getSessionId() == 1 && data->getApplicationId() == 0x3711);
                     ASM_CHECK(data->getPayloadBitsArraySize() == 1520);
                     for (int bit = 0; bit < 240; ++bit)
                         ASM_CHECK(data->getPayloadBits(bit) == bool(sender));

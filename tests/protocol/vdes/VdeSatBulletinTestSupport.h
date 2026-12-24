@@ -1191,8 +1191,11 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     // decoding threshold without satellite data. Near the
                     // threshold only the co-channel run loses the upper pair.
                     const auto range = getParentModule()->par("monitorRange").doubleValueInUnit("m");
-                    const bool strong = terrestrialPower() == W(12.5);
-                    const bool upper = terrestrialPower() == W(range == 1000 ? 1.6e-6 : 1.6e-4);
+                    // Matched 1 km runs bracket the co-channel transition
+                    // at both inclined paths. These are local receiver outcomes.
+                    const bool strong = terrestrialPower() == W(12.5) || terrestrialPower() == W(16e-6);
+                    const bool upper = terrestrialPower() == W(range == 1000 ? 1.6e-6 : 1.6e-4) ||
+                        terrestrialPower() == W(8e-6);
                     const auto site = getParentModule()->getSubmodule("monitorSite");
                     const bool vertical = site->par("initialElevation").doubleValueInUnit("deg") == 90;
                     const bool overhead = getParentModule()->par("altitude").doubleValueInUnit("m") == 1200000;
@@ -1729,6 +1732,18 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 at(SimTime(6) + step, [=] { transmit(second, 32, "interfering"); });
                 at(SimTime(6) + 2 * step, [=] { transmit(third, 32, "third"); });
                 at(SimTime(6) + 3 * step, [=] { transmit(fourth, 32, "fourth"); });
+                if (variant == 3) {
+                    // Four 390 ms bursts overlap for the final 90 ms of
+                    // the first burst. Rotate which satellite arrives first.
+                    const std::array<Ptr<const VdeSatMessage>, 4> frames{first, second, third, fourth};
+                    const char *paths[] = {nullptr, "interfering", "third", "fourth"};
+                    for (int lead = 0; lead < 4; ++lead)
+                        for (int order = 0; order < 4; ++order) {
+                            const int index = (lead + order) % 4;
+                            at(SimTime(7 + lead) + SimTime(100 * order, SIMTIME_MS),
+                                [this, frame = frames[index], path = paths[index]] { transmit(frame, 32, path); });
+                        }
+                }
                 if (variant >= 5) {
                     for (int omit = 0; omit < 4; ++omit)
                         at(SimTime(7 + omit), [=] {
@@ -1748,7 +1763,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                         requireBulletin(trainingSources.at(t).size() == 1, "Missing isolated radio control");
                         isolated.insert(*trainingSources.at(t).begin());
                     }
-                    requireBulletin(trainingSources.size() == (variant >= 5 ? 10 : 6) && isolated.size() == 4 && trainingSources.at(6) == isolated &&
+                    requireBulletin(trainingSources.size() == (variant == 4 ? 6 : 10) && isolated.size() == 4 && trainingSources.at(6) == isolated &&
                         trainingSources.at(3) == std::set<int>{*trainingSources.at(1).begin(), *trainingSources.at(2).begin()},
                         "Unexpected training radio identities");
                     requireBulletin(trainingBlocks.size() == 4, "Expected four distinct bulletin blocks");
@@ -1768,6 +1783,17 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     const int fourth = variant < 5 || position == 3 ? rare : common;
                     const auto combined = first | second | third | fourth;
                     std::vector<intval_t> expected{first, second, first | second, third, fourth, combined};
+                    if (variant == 3) {
+                        // This compares the observed capture policy. A6-5
+                        // does not require decoding every overlapping payload.
+                        constexpr int controls[] = {1, 2, 4, 5};
+                        for (int lead = 0; lead < 4; ++lead) {
+                            requireBulletin(trainingSources.at(7 + lead) == isolated &&
+                                decodedTraining[7 + lead] == trainingSources.at(controls[lead]),
+                                "Staggered overlap did not deliver only the leading bulletin");
+                            expected.push_back(lead % 2 ? 2 : 1);
+                        }
+                    }
                     if (variant >= 5) {
                         // Removing a unique code clears its bit.
                         constexpr int isolatedTimes[] = {1, 2, 4, 5};
@@ -1991,8 +2017,15 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     requireBulletin(trainingBlocks.at(bytes) == tx->getTransmitterRadioId(), "Changed training source or block");
                 else
                     requireBulletin(trainingBlocks.emplace(bytes, tx->getTransmitterRadioId()).second, "Repeated isolated training block");
+                const int order = trainingSources[second].size();
+                const int spacing = variant == 3 && second >= 7 ? 100 : variant == 4 && second == 6 ? 1 : 0;
+                if (spacing == 100) {
+                    constexpr int controls[] = {1, 2, 4, 5};
+                    requireBulletin(trainingSources.at(controls[(second - 7 + order) % 4]).count(tx->getTransmitterRadioId()),
+                        "Unexpected order of the four overlapping radios");
+                }
                 requireBulletin(tx->getStartTime() == SimTime(second) +
-                    SimTime(variant == 4 && second == 6 ? int(trainingSources[second].size()) : 0, SIMTIME_MS) && downlinkMode == 32 &&
+                    SimTime(order * spacing, SIMTIME_MS) && downlinkMode == 32 &&
                     trainingSources[second].insert(tx->getTransmitterRadioId()).second, "Unexpected training transmitter");
             }
             if (scenario == "version")

@@ -163,11 +163,21 @@ class AsmAccessProbe : public cSimpleModule, public cListener
 
     std::array<bool, 2> externalArrivals{};
 
+    int innerType() const
+    {
+        switch (par("accessPattern").intValue()) {
+            case 5: return 26;
+            case 8: return 25;
+            case 9: return 14;
+            default: return 8;
+        }
+    }
+
     // M.2092-2 Table 26. The repeater and original AIS sender have
     // different identities. Pack the header and inner data MSB first.
     std::vector<uint8_t> repeatedBlock() const
     {
-        const bool multi = par("accessPattern").intValue() == 5;
+        const bool shortVector = par("accessPattern").intValue() == 4;
         std::vector<uint8_t> bytes(45);
         bytes[0] = 1; // Link ID, outside the CRC
         int bit = 8;
@@ -179,20 +189,26 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         append(1, 2);
         append(7, 6);
         append(244001003, 32);
-        append(multi ? 88 : 72, 11);
-        append(multi ? 26 : 8, 6);
+        append(shortVector ? 72 : 88, 11);
+        append(innerType(), 6);
         append(0, 2);
         append(244001099, 30);
         append(0, 2);
-        if (multi) {
-            // M.1371-6 Table 81. Unaddressed, unstructured, selector
-            // and all 19 communication-state bits already cleared.
+        if (shortVector)
+            append(0x45abaa55, 32);
+        else if (innerType() == 14) {
+            append(0x5054d4, 24); // Table 61 six-bit text TESTTEST
+            append(0x5054d4, 24);
+        }
+        else {
+            // Only the six-bit message ID differs for 8, 25 and 26.
+            // Table 81 uses four spare bits and a cleared selector/state.
+            // Table 79 treats all 48 bits as unstructured binary data.
             append(0xabcdef, 24);
-            append(0, 4); // Spare bits for byte alignment
+            append(0, 4);
             append(0, 20);
         }
-        else
-            append(0x45abaa55, 32);
+        ASM_CHECK(bit == 8 + 56 + (shortVector ? 72 : 88));
         uint32_t crc = 0xffffffff;
         for (size_t i = 1; i < bytes.size(); ++i) {
             crc ^= uint32_t(bytes[i]) << 24;
@@ -207,7 +223,7 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     bool externalRelay() const
     {
         const auto pattern = par("accessPattern").intValue();
-        return scenario == "encapsulation" && (pattern == 4 || pattern == 5);
+        return scenario == "encapsulation" && (pattern == 4 || pattern == 5 || (pattern >= 7 && pattern <= 9));
     }
 
     bool passive() const { return scenario == "encapsulation" && par("accessPattern").intValue() == 6; }
@@ -741,8 +757,8 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         const auto& to = endpoints[1];
         if (externalRelay()) {
             ASM_CHECK(sent.size() == 1 && externalArrivals[0] && externalArrivals[1]);
-            if (par("accessPattern").intValue() == 5 && from.deliveries.empty() && to.deliveries.empty()) {
-                EV << "Both radios received Message 26 without socket delivery\n";
+            if (innerType() != 8 && from.deliveries.empty() && to.deliveries.empty()) {
+                EV << "Both radios received Message " << innerType() << " without socket delivery\n";
                 EV << "ASM access observations passed\n";
                 return;
             }
@@ -756,8 +772,19 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                     ASM_CHECK(data && data->getDac() == (0x45ab >> 6) && data->getFi() == (0x45ab & 63) &&
                         data->getApplicationDataArraySize() == 2 && data->getApplicationData(0) == 0xaa && data->getApplicationData(1) == 0x55);
                 }
+                else if (innerType() == 8) {
+                    const auto data = dynamicPtrCast<const ais::AisBinaryBroadcast>(inner);
+                    ASM_CHECK(data && data->getDac() == (0xabcd >> 6) && data->getFi() == (0xabcd & 63) &&
+                        data->getApplicationDataArraySize() == 4 && data->getApplicationData(0) == 0xef);
+                    for (int i = 1; i < 4; ++i)
+                        ASM_CHECK(data->getApplicationData(i) == 0);
+                }
+                else if (innerType() == 14) {
+                    const auto text = dynamicPtrCast<const ais::AisSafetyBroadcast>(inner);
+                    ASM_CHECK(text && std::string(text->getText()) == "TESTTEST");
+                }
                 else
-                    ASM_CHECK(inner->getMessageId() == 26);
+                    ASM_CHECK(inner->getMessageId() == innerType());
             }
             EV << "Both sockets received the encapsulated AIS message\n";
         }

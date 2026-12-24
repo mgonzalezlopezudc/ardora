@@ -190,6 +190,57 @@ for (uint8_t priority : {0, 1, 10, 15}) {
     }
 }
 
+// Tables 81 and 83. Link 20 carries one ship and three fill bytes.
+// Link 32 carries all six records plus a single fill byte. Move a
+// single NACK through every record while keeping identities distinct.
+for (int type : {36, 34}) {
+    const int link = type == 36 ? 20 : 32;
+    const int count = type == 36 ? 1 : 6;
+    for (int lost = -1; lost < count; ++lost) {
+        std::vector<uint8_t> bytes = type == 36 ? std::vector<uint8_t>{36, 7} : std::vector<uint8_t>{34, 0, 31, 7};
+        for (int i = 0; i < count; ++i) {
+            bytes.insert(bytes.end(), {0x10, 0x20, 0x30, uint8_t(0x40 + i), uint8_t(i == lost)});
+        }
+        if (link == 20) {
+            bytes.resize(10, 0x23);
+            finishLink20(bytes);
+        }
+        else
+            bytes = paddedBlock(bytes, 39);
+        const auto ack = dynamicPtrCast<const VdeSatShortAck>(
+            decodeVdeSatFrame(link, Packet("Short acknowledgment", makeShared<BytesChunk>(bytes))));
+        if (!ack || ack->getMessageType() != type || ack->getSatelliteId() != 7 ||
+            ack->getShipsArraySize() < count || ack->getNackArraySize() < count)
+            throw cRuntimeError("Wrong short ACK header, type %d", type);
+        for (int i = 0; i < count; ++i)
+            if (ack->getShips(i) != 0x10203040u + i || ack->getNack(i) != (i == lost))
+                throw cRuntimeError("Wrong type %d short ACK record %d", type, i);
+        auto outbound = makeShared<VdeSatShortAck>();
+        outbound->setMessageType(type);
+        outbound->setChunkLength(B(type == 36 ? 7 : 34));
+        outbound->setSatelliteId(7);
+        for (int i = 0; i < count; ++i) {
+            outbound->setShips(i, 0x10203040u + i);
+            outbound->setNack(i, i == lost);
+        }
+        if (encodeVdeSatFrame(link, outbound)->getBytes() != bytes)
+            throw cRuntimeError("Wrong short ACK encoding, type %d", type);
+    }
+}
+// Table 88 is assessed separately by check-boundary V24-table88.
+// A missing decode must never count as a successful format comparison.
+int recovered = 0;
+for (uint8_t type = 24; type <= 28; ++type) {
+    std::vector<uint8_t> bytes{type, 0x10, 0x20, 0x30, 0x40, 0x00, 0x23, 0x81, 0x42, 0xff};
+    finishLink20(bytes);
+    const auto frame = decodeVdeSatFrame(20, Packet("Destination-free uplink", makeShared<BytesChunk>(bytes)));
+    if (frame) {
+        if (frame->getMessageType() != type || encodeVdeSatFrame(20, frame)->getBytes() != bytes)
+            throw cRuntimeError("Changed destination-free uplink, type %d", type);
+        ++recovered;
+    }
+}
+EV << "Table 88 exact round trips: " << recovered << "/5\n";
 // Table 80. Independently place every single lost fragment in each
 // of the three subframes. Keep the two neighboring masks clear.
 for (int mask = 0; mask < 3; ++mask) {
@@ -259,65 +310,71 @@ for (uint8_t capability : {0x20, 0x21}) {
             throw cRuntimeError("Accepted an unprotected change to the simplified-terminal bit");
     }
 }
-// A2-1.2.5 reserves the short CRC for Link 20. Table 87 has one
-// fixed data octet. Vary only the enclosing block length and its CRC.
-auto uplink = makeShared<VdeSatShortUplink>();
-uplink->setSourceId(0x10203040);
-uplink->setDestinationId(0x50607080);
-uplink->setData(0x9b);
-for (size_t length : {9, 10, 11}) {
-    std::vector<uint8_t> bytes{23, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x9b};
-    bytes.resize(length, 0x23);
-    finishLink20(bytes);
-    const auto frame = decodeVdeSatFrame(20, Packet("Link 20", makeShared<BytesChunk>(bytes)));
-    if (length == 10) {
-        const auto data = dynamicPtrCast<const VdeSatShortUplink>(frame);
-        if (!data || data->getSourceId() != 0x10203040 || data->getDestinationId() != 0x50607080 ||
-            data->getData() != 0x9b || encodeVdeSatFrame(20, uplink)->getBytes() != bytes)
-            throw cRuntimeError("Link 20 fixed uplink vector differs");
+// Tables 86 and 87. Hold the addressed payload fixed with and without
+// a requested acknowledgment. Link 20 uses the short CRC (A2-1.2.5).
+for (uint8_t type : {33, 23}) {
+    auto uplink = makeShared<VdeSatShortUplink>();
+    uplink->setMessageType(type);
+    uplink->setSourceId(0x10203040);
+    uplink->setDestinationId(0x50607080);
+    uplink->setData(0x9b);
+    for (size_t length : {9, 10, 11}) {
+        std::vector<uint8_t> bytes{type, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x9b};
+        bytes.resize(length, 0x23);
+        finishLink20(bytes);
+        const auto frame = decodeVdeSatFrame(20, Packet("Link 20", makeShared<BytesChunk>(bytes)));
+        if (length == 10) {
+            const auto data = dynamicPtrCast<const VdeSatShortUplink>(frame);
+            if (!data || data->getMessageType() != type || data->getSourceId() != 0x10203040 || data->getDestinationId() != 0x50607080 ||
+                data->getData() != 0x9b || encodeVdeSatFrame(20, uplink)->getBytes() != bytes)
+                throw cRuntimeError("Link 20 fixed uplink vector differs");
+        }
+        else if (frame)
+            throw cRuntimeError("Accepted a wrong-length Link 20 block");
     }
-    else if (frame)
-        throw cRuntimeError("Accepted a wrong-length Link 20 block");
 }
-// Table 85. Mode 32 leaves 23 octets after the header and CRC.
-auto downlink = makeShared<VdeSatShortDownlink>();
-downlink->setSatelliteId(1);
-downlink->setSourceId(0x10203040);
-downlink->setShipId(0x50607080);
-downlink->setPayloadArraySize(23);
-downlink->setChunkLength(B(35));
-std::vector<uint8_t> message{16, 0, 32, 1, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80};
-for (int i = 0; i < 23; ++i) {
-    downlink->setPayload(i, i);
-    message.push_back(i);
-}
-if (encodeVdeSatFrame(32, downlink)->getBytes() != paddedBlock(message, 39))
-    throw cRuntimeError("Link 32 downlink capacity differs");
-for (size_t size : {38, 39, 40}) {
-    const auto frame = decodeVdeSatFrame(32, Packet("Link 32", makeShared<BytesChunk>(paddedBlock(message, size))));
-    if (size == 39) {
-        const auto data = dynamicPtrCast<const VdeSatShortDownlink>(frame);
-        if (!data || data->getSatelliteId() != 1 || data->getSourceId() != 0x10203040 ||
-            data->getShipId() != 0x50607080 || data->getPayloadArraySize() != 23)
-            throw cRuntimeError("Invalid Link 32 downlink fields");
-        for (int i = 0; i < 23; ++i)
-            if (data->getPayload(i) != i)
-                throw cRuntimeError("Invalid Link 32 byte %d", i);
+// Tables 84 and 85. Mode 32 leaves 23 octets after the header and CRC.
+for (uint8_t type : {14, 16}) {
+    auto downlink = makeShared<VdeSatShortDownlink>();
+    downlink->setMessageType(type);
+    downlink->setSatelliteId(1);
+    downlink->setSourceId(0x10203040);
+    downlink->setShipId(0x50607080);
+    downlink->setPayloadArraySize(23);
+    downlink->setChunkLength(B(35));
+    std::vector<uint8_t> message{type, 0, 32, 1, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80};
+    for (int i = 0; i < 23; ++i) {
+        downlink->setPayload(i, i);
+        message.push_back(i);
     }
-    else if (frame)
-        throw cRuntimeError("Accepted a wrong-length Link 32 block");
+    if (encodeVdeSatFrame(32, downlink)->getBytes() != paddedBlock(message, 39))
+        throw cRuntimeError("Link 32 downlink capacity differs");
+    for (size_t size : {38, 39, 40}) {
+        const auto frame = decodeVdeSatFrame(32, Packet("Link 32", makeShared<BytesChunk>(paddedBlock(message, size))));
+        if (size == 39) {
+            const auto data = dynamicPtrCast<const VdeSatShortDownlink>(frame);
+            if (!data || data->getMessageType() != type || data->getSatelliteId() != 1 || data->getSourceId() != 0x10203040 ||
+                data->getShipId() != 0x50607080 || data->getPayloadArraySize() != 23)
+                throw cRuntimeError("Invalid Link 32 downlink fields");
+            for (int i = 0; i < 23; ++i)
+                if (data->getPayload(i) != i)
+                    throw cRuntimeError("Invalid Link 32 byte %d", i);
+        }
+        else if (frame)
+            throw cRuntimeError("Accepted a wrong-length Link 32 block");
+    }
+    downlink->setPayloadArraySize(24);
+    downlink->setChunkLength(B(36));
+    rejected = false;
+    try {
+        encodeVdeSatFrame(32, downlink);
+    }
+    catch (const cRuntimeError&) {
+        rejected = true;
+    }
+    if (!rejected)
+        throw cRuntimeError("Accepted an oversized Link 32 short message");
 }
-downlink->setPayloadArraySize(24);
-downlink->setChunkLength(B(36));
-rejected = false;
-try {
-    encodeVdeSatFrame(32, downlink);
-}
-catch (const cRuntimeError&) {
-    rejected = true;
-}
-if (!rejected)
-    throw cRuntimeError("Accepted an oversized Link 32 short message");
 // Table 73 occupies the entire Link 32 information field at both
 // occupancies. Empty ship identifiers must stay zero, unlike block fill.
 for (int count : {1, 8}) {

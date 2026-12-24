@@ -1,7 +1,7 @@
 %description:
 Verify actual satellite pair C resources, reception and terrestrial sharing.
 
-%extraargs: -r 0..53
+%extraargs: -r 0..65
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -24,15 +24,15 @@ seed-set = 0
 *.monitorTer = true
 *.monitorFrequency = ${case} == 1 ? 161637500Hz : 161837500Hz
 # Three bands/traffic controls at each matched distance and power.
-*.monitorRange = ${range=1000m,10000m,1000m,1000m,10000m,10000m,1000m,10000m,1000m,10000m,1000m,1000m,1000m,1000m,1000m,1000m,1000m,1000m}
-*.terrestrialPower = ${power=12.5W,12.5W,0.0000008W,0.0000016W,0.00008W,0.00016W,0.0000016W,0.00016W,0.0000016W,0.00016W,0.0000016W,0.0000016W,0.0000016W,0.0000016W,0.0000016W,0.0000016W,12.5W,12.5W ! range}
+*.monitorRange = ${range=1000m,10000m,1000m,1000m,10000m,10000m,1000m,10000m,1000m,10000m,1000m,1000m,1000m,1000m,1000m,1000m,1000m,1000m,1000m,1000m,1000m,1000m}
+*.terrestrialPower = ${power=12.5W,12.5W,0.0000008W,0.0000016W,0.00008W,0.00016W,0.0000016W,0.00016W,0.0000016W,0.00016W,0.0000016W,0.0000016W,0.0000016W,0.0000016W,0.0000016W,0.0000016W,12.5W,12.5W,0.000008W,0.000008W,0.000016W,0.000016W ! range}
 # Rotate the dipole from z to local vertical x. The terrestrial path stays broadside along y.
-*.monitorRadio.antenna.typename = ${pattern="IsotropicAntenna","IsotropicAntenna","IsotropicAntenna","IsotropicAntenna","IsotropicAntenna","IsotropicAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna" ! range}
+*.monitorRadio.antenna.typename = ${pattern="IsotropicAntenna","IsotropicAntenna","IsotropicAntenna","IsotropicAntenna","IsotropicAntenna","IsotropicAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna","DipoleAntenna" ! range}
 *.monitorRadio.antenna.length = 0.927m
-*.monitorSite.initialElevation = ${angle=0deg,0deg,0deg,0deg,0deg,0deg,0deg,0deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg ! range}
+*.monitorSite.initialElevation = ${angle=0deg,0deg,0deg,0deg,0deg,0deg,0deg,0deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg,90deg ! range}
 *.monitorSite.initFromDisplayString = false
 # Keep the 1200 km satellite-to-vessel path fixed and rotate in the x-z plane.
-*.altitude = 1200000m * sin(${elevation=90,90,90,90,90,90,90,90,90,90,30,50,65,80,54.2,54.4,54.2,54.4 ! range} * 0.017453292519943295)
+*.altitude = 1200000m * sin(${elevation=90,90,90,90,90,90,90,90,90,90,30,50,65,80,54.2,54.4,54.2,54.4,54.2,54.4,54.2,54.4 ! range} * 0.017453292519943295)
 *.satellite.mobility.initialZ = 1200000m * cos(${elevation} * 0.017453292519943295)
 *.shoreCount = 0
 *.terrestrial = false
@@ -47,7 +47,7 @@ seed-set = 0
 Satellite sharing passed
 
 %contains: stdout
-Run statistics: total 54, successful 54
+Run statistics: total 66, successful 66
 
 %contains: stdout
 at 30 degrees above mask

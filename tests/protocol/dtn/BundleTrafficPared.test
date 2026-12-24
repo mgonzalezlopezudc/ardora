@@ -6,6 +6,8 @@ Case 13 records local refusal without the deletion report recommended by RFC 917
 
 Cases 15–17 offer the same fragment with and without a local registration.
 The configured next hop and its contact are unchanged.
+Cases 15 and 18 hold both fragments until a contact opens at 500 ms. Only the
+longer contact fits the second paced submission before both fragments expire.
 
 %file: TrafficParedProbe.cc
 #include "ardora/applications/dtn/BundleEncoding.h"
@@ -142,7 +144,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
                 scheduleAt(SimTime(299, SIMTIME_MS), retention);
             }
         }
-        if ((role == 2 && scenario < 16) || (role == 1 && scenario >= 16) || (role == 0 && scenario == 6)) {
+        if (getParentModule()->par("sourceEid").stdstringValue() == "dtn://sink/" || (role == 0 && scenario == 6)) {
             action = new cMessage("register or originate");
             scheduleAt(SimTime(role != 0 ? 100 : 200, SIMTIME_MS), action);
         }
@@ -153,13 +155,27 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         if (msg == retention) {
             if (scenario >= 15) {
                 const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
-                const auto identity = BundleIdentity::fromDecoded(BundleEncoding::decode(offeredBundle(scenario), 1299, BundleEncoding::MAX_BUNDLE_BYTES, true));
-                const bool pending = scenario == 15 && snapshots == 0;
-                if (bool(agent->getForwardingRecords().count(identity)) != pending ||
-                    agent->getForwardingExpiry(identity).has_value() != pending)
-                    throw cRuntimeError("Unexpected suffix forwarding state in case %d at %s", scenario, simTime().str().c_str());
-                if (++snapshots == 1)
-                    scheduleAt(SimTime(2100, SIMTIME_MS), retention);
+                // Only the fragment offsets distinguish these two records.
+                // The relay is a destination in cases 16 and 17.
+                const auto boundary = SimTime(2001, SIMTIME_MS);
+                for (bool prefix : {false, true}) {
+                    const auto id = BundleIdentity::fromDecoded(BundleEncoding::decode(offeredBundle(scenario, prefix),
+                        1299, BundleEncoding::MAX_BUNDLE_BYTES, true));
+                    const bool pending = (scenario == 15 || scenario == 18) &&
+                        simTime() < boundary && (!prefix || snapshots > 0);
+                    const auto expiry = agent->getForwardingExpiry(id);
+                    if (bool(agent->getForwardingRecords().count(id)) != pending ||
+                        expiry.has_value() != pending || (expiry && *expiry != boundary) ||
+                        (!pending && agent->getScheduledSnapshot(id)))
+                        throw cRuntimeError("Wrong retention for prefix=%d at %s in case %d",
+                            prefix, simTime().str().c_str(), scenario);
+                }
+                // Sample before contact, either side of expiry and after
+                // the late prefix in case 17. The first sample is at 299 ms.
+                const auto tick = SimTime::fromRaw(1);
+                const simtime_t next[] = {SimTime(499, SIMTIME_MS), boundary - tick, boundary + tick, SimTime(2100, SIMTIME_MS)};
+                if (++snapshots <= 4)
+                    scheduleAt(next[snapshots - 1], retention);
                 return;
             }
             // Straddle the local residence limit before ordinary expiry.
@@ -239,7 +255,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         else {
             const auto delivery = check_and_cast<BundleDelivery *>(msg);
             if (scenario >= 15) {
-                if (scenario == 17 || role != (scenario == 15 ? 2 : 1) || delivery->getCreationMs() != 1000 ||
+                if (scenario == 17 || scenario == 18 || role != (scenario == 16 ? 1 : 2) || delivery->getCreationMs() != 1000 ||
                     std::string(delivery->getDestination()) != "dtn://sink/app" ||
                     delivery->getAduArraySize() != 5 || std::string(delivery->getSource()) != "dtn://sensor/")
                     throw cRuntimeError("Unexpected fragment delivery");
@@ -282,8 +298,11 @@ class TrafficParedProbe : public cSimpleModule, public cListener
             return;
         }
         if (scenario >= 15) {
-            if (scenario != 15 || dataSubmissions >= 2 || data != offeredBundle(scenario, dataSubmissions != 0))
+            if (scenario == 16 || scenario == 17 || dataSubmissions >= 2 ||
+                data != offeredBundle(scenario, dataSubmissions != 0))
                 throw cRuntimeError("Unexpected fragment submission");
+            if (simTime() != SimTime(500 + dataSubmissions, SIMTIME_MS))
+                throw cRuntimeError("Unexpected paced fragment submission at %s", simTime().str().c_str());
             ++dataSubmissions;
             return;
         }
@@ -314,9 +333,11 @@ class TrafficParedProbe : public cSimpleModule, public cListener
     void finish() override
     {
         if (scenario >= 15) {
-            if ((role == 1 && (snapshots != 2 || ingress != 2)) ||
-                deliveries != ((role == 1 && scenario == 16) || (role == 2 && scenario == 15)) ||
-                dataSubmissions != (role == 1 && scenario == 15 ? 2 : 0))
+            const bool complete = scenario == 15;
+            const int expectedSubmissions = role != 1 ? 0 : complete ? 2 : scenario == 18 ? 1 : 0;
+            if ((role == 1 && (snapshots != 5 || ingress != 2)) ||
+                deliveries != ((role == 1 && scenario == 16) || (role == 2 && complete)) ||
+                dataSubmissions != expectedSubmissions)
                 throw cRuntimeError("Fragment case %d role %d deliveries %d submissions %d", scenario, role, deliveries, dataSubmissions);
             return;
         }
@@ -391,7 +412,7 @@ module TrafficParedApp like IApp
             sourceEid = parent.sourceEid;
             epochOffsetMs = 1000;
             producerIds = parent.role == 0 ? "probe" : "";
-            localServiceEids = ((parent.role == 2 && parent.scenario < 16) || (parent.role == 1 && parent.scenario >= 16)) ? "dtn://sink/app" : "";
+            localServiceEids = parent.sourceEid == "dtn://sink/" ? "dtn://sink/app" : "";
             udpClaModule = "^.cla";
         }
         cla: BundleUdpCla {
@@ -413,7 +434,7 @@ module TrafficParedApp like IApp
             probe.requestOut --> agent.producerIn++;
             agent.producerOut++ --> probe.resultIn;
         }
-        if (role == 2 && scenario < 16) || (role == 1 && scenario >= 16) {
+        if sourceEid == "dtn://sink/" {
             probe.registrationOut --> agent.registrationIn++;
             agent.consumerOut++ --> probe.consumerIn;
         }
@@ -444,13 +465,13 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[1].typename = "TrafficParedSender"
 *.relay.app[0].typename = "TrafficParedApp"
 *.receiver.app[0].typename = "TrafficParedApp"
-**.app[*].scenario = ${case=0..17}
+**.app[*].scenario = ${case=0..18}
 *.sensor.app[0].role = 0
 *.relay.app[0].role = 1
 *.receiver.app[0].role = 2
 *.sensor.app[0].sourceEid = "dtn://sensor/"
-*.relay.app[0].sourceEid = ${case} >= 16 ? "dtn://sink/" : "dtn://relay/"
-*.receiver.app[0].sourceEid = ${case} >= 16 ? "dtn://relay/" : "dtn://sink/"
+*.relay.app[0].sourceEid = (${case} == 16 || ${case} == 17) ? "dtn://sink/" : "dtn://relay/"
+*.receiver.app[0].sourceEid = (${case} == 16 || ${case} == 17) ? "dtn://relay/" : "dtn://sink/"
 *.sensor.app[0].localPort = 9010
 *.relay.app[0].localPort = 9020
 *.receiver.app[0].localPort = 9030
@@ -461,7 +482,7 @@ output-scalar-file = "case-${case}.sca"
 *.relay.app[0].routes = "dtn://sensor/ 1 dtn://sink/app 2"
 *.receiver.app[0].routes = ""
 *.sensor.app[0].contacts = ""
-*.relay.app[0].contacts = ${case} >= 9 ? "2 0.5 0.6 1 0.6 0.7 2 2.5 2.7" : ${case} == 5 ? "2 0.3 0.3005 2 0.301 0.35 1 0.6 0.7" : ${case} == 1 || ${case} == 2 || ${case} == 8 ? "1 2.2 2.5" : "2 0.5 0.6 1 0.6 0.7"
+*.relay.app[0].contacts = ${case} == 18 ? "2 0.5 0.5005 1 0.6 0.7 2 2.5 2.7" : ${case} >= 9 ? "2 0.5 0.6 1 0.6 0.7 2 2.5 2.7" : ${case} == 5 ? "2 0.3 0.3005 2 0.301 0.35 1 0.6 0.7" : ${case} == 1 || ${case} == 2 || ${case} == 8 ? "1 2.2 2.5" : "2 0.5 0.6 1 0.6 0.7"
 *.receiver.app[0].contacts = ""
 *.relay.app[0].cla.pacingSeconds = "0.001"
 *.relay.app[0].agent.maxDataBundleResidence = ${case} >= 15 || ${case} == 1 || ${case} == 9 ? 0ms : ${case} == 2 ? 1800ms : ${case} == 8 ? 1801ms : 100ms
@@ -473,9 +494,9 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[0].agent.enableDeletionReports = true
 seed-set = 0
 
-%extraargs: -r 0..17
+%extraargs: -r 0..18
 %contains: stdout
-Run statistics: total 18, successful 18
+Run statistics: total 19, successful 19
 %contains: case-0.sca
 scalar BundleTrafficParedFixture.relay.app[0].agent expired 1
 %contains: case-0.sca

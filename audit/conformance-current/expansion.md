@@ -6,6 +6,11 @@ comparison for each of the 147 selections. The starting revision was
 rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
+The [seven remaining partial requirements](seven-partial.md) have
+stronger tests. The total remains 140 of 147 covered. The new results
+separate radio reception from socket delivery and identify five
+destination-free uplink formats that did not decode on Link 20.
+
 The [reassessment of eight partial requirements](eight-partial.md)
 closes V11 for the selected startup traffic. B20 and V55 remain the
 two partial P2 items. The isolated AIS sweep found 35 late departures

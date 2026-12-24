@@ -58,6 +58,33 @@ class WaveformReferenceTests(unittest.TestCase):
             gain = abs(pulse @ tone) / pulse.sum() / abs(tone[:rate].mean())
             self.assertAlmostEqual(gain, 2 ** -0.5, delta=0.0001)
 
+    def test_complete_burst_phase(self):
+        # Integrate the continuous Gaussian over each rectangular symbol
+        # analytically. The generator instead convolves discrete samples.
+        from scipy.special import ndtr
+
+        sigma = np.sqrt(np.log(2)) / (2 * np.pi * 0.4)
+        for payload in (ONE_SLOT, TWO_SLOT):
+            levels = frame(payload)
+            for rate in (16, 20):
+                with self.subTest(bits=len(levels), rate=rate):
+                    burst = waveform(levels, 8, rate)
+                    data = burst[8 * rate:]
+                    self.assertEqual(len(data), len(levels) * rate)
+                    # Compare phase changes so the initial carrier phase cancels.
+                    actual = np.angle(data[1:] * data[:-1].conj())
+                    times = (np.arange(len(actual)) + 0.5) / rate
+                    expected = np.zeros_like(times)
+                    for i, level in enumerate(levels):
+                        # Beyond six sigma the discarded area is below 2e-9.
+                        window = slice(max(0, (i - 2) * rate), (i + 3) * rate)
+                        t = times[window] - i
+                        expected[window] += (2 * int(level) - 1) * (ndtr(t / sigma) - ndtr((t - 1) / sigma))
+                    expected *= np.pi * 0.5 / rate
+                    # Allow for midpoint sampling and the finite filter span.
+                    np.testing.assert_allclose(actual, expected, rtol=0, atol=0.00015)
+                    np.testing.assert_allclose(np.cumsum(actual - expected), 0, atol=0.002)
+
 
 class CompareTests(unittest.TestCase):
     def setUp(self):

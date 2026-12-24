@@ -5,6 +5,7 @@ Correlate autonomous three-minute Class A reports with successive extended ITDMA
 
 %includes:
 #include <fstream>
+#include <array>
 #include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
@@ -19,6 +20,33 @@ using namespace inet::physicallayer;
 
 class Observer : public inet::aistest::ObservationProbe
 {
+    // Recover the allocation directly from the NRZI levels. The normal
+    // decoder and the reporting signal might agree on the same wrong bits.
+    static unsigned wireState(const Packet& packet)
+    {
+        const auto levels = packet.peekAtFront<BitsChunk>()->getBits();
+        AIS_CHECK(levels.size() >= 24 + 8 + 168 + 16 + 8);
+        std::array<unsigned, 23> bytes{};
+        unsigned ones = 0, count = 0, crc = 0xffff;
+        for (size_t i = 32; i < levels.size() - 8; ++i) {
+            const bool bit = levels[i] == levels[i - 1];
+            if (ones == 5) {
+                AIS_CHECK(!bit);
+                ones = 0;
+                continue;
+            }
+            ones = bit ? ones + 1 : 0;
+            AIS_CHECK(count < 184);
+            bytes[count / 8] |= unsigned(bit) << (count % 8);
+            ++count;
+            crc = (crc >> 1) ^ (((crc ^ unsigned(bit)) & 1) ? 0x8408 : 0);
+        }
+        // Reflected X.25 residue includes the received FCS.
+        AIS_CHECK(count == 184 && ones != 5 && crc == 0xf0b8 && (bytes[0] >> 2) == 3);
+        // Message 3 ends with 19 communication-state bits (149..167).
+        return ((bytes[18] & 7) << 16) | (bytes[19] << 8) | bytes[20];
+    }
+
     struct Burst {
         simtime_t start;
         int frequency;
@@ -46,7 +74,9 @@ class Observer : public inet::aistest::ObservationProbe
         if (report && report->getMmsi() == 244001001) {
             const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
             AIS_CHECK(report->getMessageId() == 3);
-            bursts.push_back({tx->getStartTime(), int(band->getCenterFrequency().get()), unsigned(report->getCommunicationState())});
+            const auto state = wireState(*tx->getPacket());
+            AIS_CHECK(state == report->getCommunicationState());
+            bursts.push_back({tx->getStartTime(), int(band->getCenterFrequency().get()), state});
         }
     }
 
@@ -96,7 +126,7 @@ class Observer : public inet::aistest::ObservationProbe
                     if (emission.first != bursts[i + 2].start)
                         AIS_CHECK(emission.second <= begin || emission.first >= end);
                 trace << seed << " " << i << " " << bursts[i].frequency << " " << slot
-                      << " " << std::llround(bursts[i + 2].start.dbl() * 37.5) << "\n";
+                      << " " << std::llround(bursts[i + 2].start.dbl() * 37.5) << " " << delta.raw() << "\n";
                 AIS_CHECK(trace.good());
             }
             if (!matched) {

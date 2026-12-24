@@ -75,10 +75,12 @@ default workload.
 
 The workflow pins [OMNeT++ 6.5.0](https://github.com/omnetpp/omnetpp/commit/ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f)
 and [INET 4.8.0](https://github.com/inet-framework/inet/commit/d32fbda99f64004f9797f40da6626b1b390cf033).
-When the release commits, build mode, runner image, architecture, workspace
-path and installed package versions match, GitHub Actions restores the tools,
-libraries and generated files over the source checkouts. In the job log,
-**Build OMNeT++ and INET** is then skipped.
+GitHub Actions matches the release commits, build mode, runner image,
+architecture and workspace path. It also checks the compiler and linker
+versions, the packages requested by INET, and the OpenSSL and C/C++ library
+packages. Changes to unrelated packages leave the cache available.
+On a hit, **Restore OMNeT++ and INET** restores the tools, libraries and
+generated files over the source checkouts. The job skips **Build OMNeT++ and INET**.
 
 On a miss, the job builds both frameworks with `ccache`. A separate compiler
 cache serves ARDORA and its test probes. Both paths build ARDORA and run the

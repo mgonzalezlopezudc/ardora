@@ -72,16 +72,25 @@ jobs:
       - uses: ./inet/.github/actions/packages
       - name: Install OpenSSL headers and identify the build environment
         id: cache
+        shell: bash
         run: |
           sudo apt-get install -y libssl-dev
           pair="$ImageOS-$RUNNER_ARCH-$MODE-${{ steps.omnetpp.outputs.commit }}-${{ steps.inet.outputs.commit }}"
           echo "prefix=ccache-v1-$pair" >> "$GITHUB_OUTPUT"
           echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
-          # OMNeT++ writes absolute library paths into its executables.
-          environment=$({ echo "$GITHUB_WORKSPACE"; dpkg-query -W; } | sha256sum | cut -d ' ' -f 1)
-          echo "frameworks=frameworks-v1-$pair-$ImageVersion-$environment" >> "$GITHUB_OUTPUT"
+          # OMNeT++ embeds absolute paths. Other packages on two runners
+          # with the same image can differ even when the build inputs match.
+          packages=$(inet/_scripts/github/install-packages.sh list)
+          read -r -a dependencies <<< "$packages"
+          environment=$({
+            echo "$GITHUB_WORKSPACE"
+            clang++ --version
+            ld.lld --version
+            dpkg-query -W "${dependencies[@]}" libssl-dev libc6-dev libstdc++6
+          } | sha256sum | cut -d ' ' -f 1)
+          echo "frameworks=frameworks-v2-$pair-$ImageVersion-$environment" >> "$GITHUB_OUTPUT"
       # The checkouts supply source headers, Python tools and NED files. Restore
-      # only build products, and only for the exact runner and package versions.
+      # only build products for the same runner image and build dependencies.
       - name: Restore OMNeT++ and INET
         uses: actions/cache/restore@v5
         id: frameworks

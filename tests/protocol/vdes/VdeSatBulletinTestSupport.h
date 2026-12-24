@@ -195,8 +195,9 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     std::vector<Transmission> downlinks;
     std::vector<Transmission> uplinks;
     std::vector<simtime_t> terrestrial;
-    int observedGuards = 0;
-    int receivedGuards = 0;
+    std::vector<int> guardSequences;
+    size_t observedGuards = 0;
+    size_t receivedGuards = 0;
     std::vector<simtime_t> sharedAcks;
     std::vector<simtime_t> shortReplyEnds;
     std::vector<simtime_t> sharedData;
@@ -1725,27 +1726,43 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             satApp = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("satellite")->getSubmodule("satApp"));
             uint8_t sequence = 0;
             for (int end : {810, 1530, 2250, 3060, 3780, 4500}) {
+                guardSequences.push_back(sequence);
                 at(clock.atSlot(end - 10), [this, sequence] { transmitShort(sequence); });
-                at(clock.atSlot(end - 5), [this, sequence] { transmitShort(sequence + 1); });
+                // Keep later sequence numbers fixed when isolating the one
+                // illegal uplink that can block the first bulletin at 59.998 s.
+                if (end != 2250 || (variant != 3 && variant != 4)) {
+                    guardSequences.push_back(sequence + 1);
+                    at(clock.atSlot(end - 5), [this, sequence] { transmitShort(sequence + 1); });
+                }
                 sequence += 2;
             }
-            at(SimTime(120.5), [this] {
-                requireBulletin(observedGuards == 12 && receivedGuards == 12, "Missing guard-boundary transmissions or receptions");
+            const bool active = (variant >= 1 && variant <= 4) || variant == 7;
+            at(SimTime(62300, SIMTIME_MS), [this, active] {
+                requireBulletin(downlinks.size() == (active ? 6u : 0u), "Unexpected first bulletin transmission count");
+                for (size_t i = 0; i < downlinks.size(); ++i)
+                    requireBulletin(downlinks[i].type == int(i + 1) &&
+                        downlinks[i].start == SimTime(59998 + 400 * int(i), SIMTIME_MS), "Wrong first bulletin fragment or time");
+            });
+            at(SimTime(63), [this, active] {
+                const auto board = vessel->getActiveBoard();
+                requireBulletin(active ? board && board->value.start->getVersion() == 1 : !board, "Unexpected bulletin activation");
+            });
+            at(SimTime(120.5), [this, active] {
+                requireBulletin(observedGuards == guardSequences.size() && receivedGuards == guardSequences.size(),
+                    "Missing guard-boundary transmissions or receptions");
                 std::vector<int> received;
                 for (const auto& [source, destination, payload] : satApp->delivered) {
                     requireBulletin(source == 244001001 && destination == 1 && payload.size() == 1, "Wrong guard probe");
                     received.push_back(payload.front());
                 }
-                const std::vector<int> expected = variant ? std::vector<int>{6, 8, 10} : std::vector<int>{};
-                // The distant cases isolate guard exclusion from a separate
-                // positive admission check in audit/conformance-current/check-boundary.
-                if (variant >= 3 && received.empty())
-                    EV << "No legal distant RAC delivery\n";
-                else if (received == expected)
-                    EV << "RAC delivery matched the board\n";
-                else
+                const std::vector<int> expected = active ? std::vector<int>{6, 8, 10} : std::vector<int>{};
+                if (received != expected)
                     throw cRuntimeError("Guard admission delivered %zu probes, first %d, last %d", received.size(),
                         received.empty() ? -1 : received.front(), received.empty() ? -1 : received.back());
+                if (active)
+                    EV << "RAC delivery matched the board\n";
+                else if (variant != 0)
+                    EV << "Guard overlap blocked the first bulletin and delivery\n";
                 EV_INFO << "Satellite guard arrival passed\n";
             });
             return;
@@ -1826,7 +1843,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             const auto packet = check_and_cast<const Packet *>(value);
             if (scenario == "guard") {
                 const auto data = dynamicPtrCast<const VdeSatShortUplink>(decodeVdeSatFrame(20, *packet));
-                requireBulletin(!packet->hasBitError() && data && data->getData() == receivedGuards, "Wrong guard probe at receiver");
+                requireBulletin(!packet->hasBitError() && data && data->getData() == guardSequences.at(receivedGuards), "Wrong guard probe at receiver");
                 ++receivedGuards;
                 return;
             }
@@ -2082,14 +2099,18 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 const VdesSlotClock clock;
                 const auto start = clock.slotAt(tx->getStartTime());
                 const auto arrival = medium->getArrival(satelliteReceiver, tx);
-                const int end = 810 + 720 * (observedGuards / 2 % 3) + 2250 * (observedGuards / 6);
-                const bool legal = observedGuards % 2 == 0;
+                const int sequence = guardSequences.at(observedGuards);
+                const int end = 810 + 720 * (sequence / 2 % 3) + 2250 * (sequence / 6);
+                const bool legal = sequence % 2 == 0;
                 const auto& map = vessel->getSlotMap();
                 const auto range = getParentModule()->par("altitude").doubleValueInUnit("m");
-                requireBulletin(start == end - (legal ? 10 : 5) &&
+                // Table 9, Link 20. Compare the actual arrival end with the
+                // next downlink lead independently of the board outcome.
+                const bool clearsLead = 263.0 / 2100 + range / 299792458 + 0.002 <= (legal ? 10 : 5) * 60.0 / 2250;
+                requireBulletin(start == end - (legal ? 10 : 5) && tx->getEndTime() - tx->getStartTime() == SimTime(263) / 2100 &&
                     std::abs((arrival->getStartTime() - tx->getStartTime()).dbl() - range / 299792458) < 1e-10 &&
                     map.fits(start, 5, VdeSatSlotFunction::RAC) == legal && map.at(end - 1).function == VdeSatSlotFunction::GUARD &&
-                    (arrival->getEndTime() <= clock.atSlot(end) - SimTime(2, SIMTIME_MS)) == (legal || variant == 1 || variant == 2),
+                    (arrival->getEndTime() <= clock.atSlot(end) - SimTime(2, SIMTIME_MS)) == clearsLead,
                     "RAC guard or slant-range arrival bound was incorrect");
                 observedGuards++;
             }

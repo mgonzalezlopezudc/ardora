@@ -1,10 +1,13 @@
 %description:
 Check the pair-A RAC guard boundaries in six subframes across two minutes against actual uplink arrivals from 600 to 3,000 km.
 
-Case 0 disables the board. Cases 1–4 enable it. Require clean reception at every range and positive delivery at 600 and 1,800 km.
-At longer ranges check guard exclusion and report legal delivery separately for check-boundary.
+Run 0 disables the bulletin. Runs 1–2 and 7 finish the invalid probe before the first bulletin.
+Runs 3–4 omit only probe 5 at 2,000 and 3,000 km. Runs 5–6 restore it at the same ranges.
+Runs 7–8 straddle the first bulletin start at 1,827 and 1,828 km.
+Require clean reception of each transmitted probe, check bulletin transmission and activation,
+then admit exactly the three legal post-activation uplinks when the bulletin is active.
 
-%extraargs: -r 0..4
+%extraargs: -r 0..8
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -20,12 +23,12 @@ ned-path = ../../fixture
 sim-time-limit = 121s
 cmdenv-event-banners = false
 seed-set = 0
-*.probe.variant = ${case=0,1,2,3,4}
+*.probe.variant = ${case=0..8}
 *.scripted = ${case} == 0
 *.satellite.hasSatApp = true
 *.satellite.satApp.typename = "VdeSatSocketProbe"
 *.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
-*.altitude = ${range=3000000m,600000m,1800000m,2000000m,3000000m ! case}
+*.altitude = ${range=3000000m,600000m,1800000m,2000000m,3000000m,2000000m,3000000m,1827000m,1828000m ! case}
 *.probe.scenario = "guard"
 **.mobility.initFromDisplayString = false
 
@@ -33,4 +36,4 @@ seed-set = 0
 Satellite guard arrival passed
 
 %contains: stdout
-Run statistics: total 5, successful 5
+Run statistics: total 9, successful 9

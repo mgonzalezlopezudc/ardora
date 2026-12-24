@@ -7,8 +7,9 @@ rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
 The [latest review](remaining9.md) revisits all nine partial requirements.
-Both strict long-range delivery checks fail in each mode despite clean
-radio reception. The native replay covers 58 fixtures per mode.
+The V47 follow-up isolates a guard violation that blocked the first
+bulletin. Both long-range delivery checks and their overlap controls
+pass in each mode.
 
 All 404 native fixtures passed in both modes at the previous baseline. The suite grew by 27
 fixtures including the [follow-up](followup.md). The [24-item review](round24.md)

@@ -48,9 +48,10 @@ case $1 in
         suite=tests/protocol/vdes
         fixture=M20922VdeSatGuardSlots
         expected="RAC delivery matched the board"
-        observed="No legal distant RAC delivery"
+        observed="Guard overlap blocked the first bulletin and delivery"
         run=3
-        if [[ $1 == V47-3000 ]]; then run=4; fi ;;
+        if [[ $1 == V47-3000 ]]; then run=4; fi
+        if [[ ${2:-} == --observed ]]; then run=$((run + 2)); fi ;;
     *) usage ;;
 esac
 probe=$(mktemp "$suite/BoundaryCheckXXXXXXXX.test")

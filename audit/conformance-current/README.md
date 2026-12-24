@@ -4,11 +4,11 @@
 partial evidence, six are outside the selected profile and one needs
 licensed source text.
 
-The [review of the nine partial requirements](remaining9.md) found
-that the satellite radio decoded all twelve probes at 2,000 and
-3,000 km. No legal probe reached the application at either range.
-The [strict delivery checks](check-boundary) reproduce both failures
-in debug and release.
+The [V47 follow-up](remaining9.md) explains the missing deliveries
+at 2,000 and 3,000 km. A deliberately invalid uplink blocked the
+first bulletin. Removing only that probe restored all three legal
+deliveries at both ranges. The [paired checks](check-boundary) also
+reproduce the blocked bulletin in debug and release.
 
 The [previous review](remaining15.md) closes B05, B15, B23, V18, V42
 and V62 within the selected profiles. B20, V11 and V55 remain the
@@ -179,8 +179,9 @@ traces disabled.
 |---|---:|---:|
 | Native fixtures at the previous baseline | 404/404 | 404/404 |
 | Native fixtures replayed for the nine partial requirements | 58/58 | 58/58 |
-| V47 long-range application delivery | 2 failures | 2 failures |
-| V47 empty delivery controls | 2/2 | 2/2 |
+| Satellite fixtures replayed after the V47 correction | 34/34 | 34/34 |
+| V47 long-range application delivery | 2/2 | 2/2 |
+| V47 blocked bulletin controls | 2/2 | 2/2 |
 | [A23 separate comparisons](check-a23) | 4/4 | 4/4 |
 | [A02 expiry comparisons](check-boundary) | 3/3 | 3/3 |
 | A02 packet creation controls | 3/3 | 3/3 |

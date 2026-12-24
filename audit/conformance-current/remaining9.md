@@ -1,9 +1,10 @@
 # Follow-up on the nine partial requirements
 
-**The satellite receiver decoded all twelve probes at 2,000 and 3,000 km.
-The application received none of the three expected legal probes at
-either distance.** This is the most important new finding. The tests
-separate radio reception from delivery. They do not identify the cause.
+**The satellite delivers all three legal probes at both 2,000 and
+3,000 km when the first bulletin reaches the vessel.** The original
+test sent an invalid uplink across the first bulletin opportunity.
+The comparison assumed that enabling the bulletin guaranteed activation.
+The corrected fixture checks transmission and activation separately.
 
 The review started at `1dab1d24`. Three independent reviewers examined
 the 19 [indexed fixtures](tests.csv) selected for these nine requirements,
@@ -16,30 +17,59 @@ suite baseline.
 
 ## V47 and satellite guard slots
 
-ITU-R M.2092-2 §A5-3.6 recommends that the ship account for a guard slot
-when changing direction. Section A5-2.1.1 uses 3,000 km for timing and
-describes a 2 ms downlink lead. Fixture 259 sends two five-slot probes
-per subframe, starting ten and five slots before each of six changes.
-Only the second probe touches the guard. On an active board the first
-three pairs precede activation. The expected application sequence after
-activation is 6, 8, 10.
+The follow-up starting from `5d4423f8` isolated the failure in
+[fixture 259](../../tests/protocol/vdes/M20922VdeSatGuardSlots.test).
+The satellite uses one radio direction at a time. Probe 5, a deliberately
+invalid uplink, occupied the receiver when the satellite needed to start
+its first bulletin. At both long ranges, removing only probe 5 restored
+all six downlink fragments, bulletin activation and delivery of probes
+6, 8 and 10. Restoring probe 5 reproduced the original empty result.
+A temporary trace at the satellite MAC gates also recorded the clean
+uplinks entering the MAC. In the blocked cases neither the first
+bulletin nor the later short data indications left it. The paired
+runs establish the trigger without inspecting implementation source.
+No model change was needed.
 
-| Board | Range | Clean radio sequence | Application sequence |
-|---|---:|---|---|
-| Disabled | 3,000 km | 0–11 | Empty |
-| Active | 600 km | 0–11 | 6, 8, 10 |
-| Active | 1,800 km | 0–11 | 6, 8, 10 |
-| Active | 2,000 km | 0–11 | Empty |
-| Active | 3,000 km | 0–11 | Empty |
+### Why the range matters
 
-The native fixture checks arrival timing, the slot map, clean reception
-of each sequence number and exclusion of every forbidden delivery.
-It requires positive delivery at the two shorter active ranges. At the
-two longer ranges it distinguishes an empty sequence from complete
-delivery and rejects every other result. The separate strict checks
-require complete delivery. Empty output alone cannot establish that the
-guard caused rejection. Fixture 254 exercises custom schedules at the
-slot-map interface. Application delivery on those schedules remains open.
+ITU-R M.2092-2 §A5-3.6 recommends reserving a guard slot at direction
+changes. Each pair of random access channel (RAC) probes starts ten
+and five slots before a change. The earlier five-slot burst fits. The
+later burst uses the guard even if it finishes before the next downlink.
+
+Probe 5 starts at slot 2245, five slots before 60 s. Table 9 gives
+263 symbols at 2,100 symbols/s for Link 20. Section A5-2.1.1 describes
+a 2 ms downlink lead, so the first bulletin is due at 59.998 s.
+The predicted end of reception in seconds is
+`60 − 5 × 60 / 2250 + 263 / 2100 + range_metres / 299792458`.
+At 1,827 km reception ends about 1.02 µs before the bulletin.
+At 1,828 km it ends about 2.31 µs after the scheduled start. These
+distances bracket the timing transition for this fixture.
+
+| Run | Range | Probe 5 relative to bulletin start | Bulletin fragments | Vessel board | Application sequence |
+|---|---:|---|---:|---|---|
+| 0 | 3,000 km | Bulletin disabled | 0 | None | Empty |
+| 1 | 600 km | 4.094 ms early | 6 | Version 1 | 6, 8, 10 |
+| 2 | 1,800 km | 91.08 µs early | 6 | Version 1 | 6, 8, 10 |
+| 3 | 2,000 km | Omitted | 6 | Version 1 | 6, 8, 10 |
+| 4 | 3,000 km | Omitted | 6 | Version 1 | 6, 8, 10 |
+| 5 | 2,000 km | 0.576 ms late | 0 | None | Empty |
+| 6 | 3,000 km | 3.912 ms late | 0 | None | Empty |
+| 7 | 1,827 km | 1.02 µs early | 6 | Version 1 | 6, 8, 10 |
+| 8 | 1,828 km | 2.31 µs late | 0 | None | Empty |
+
+The [test helper](../../tests/protocol/vdes/VdeSatBulletinTestSupport.h)
+checks every transmitted probe’s start, duration, propagation delay,
+slot eligibility and clean reception by sequence number. Runs 3 and 4
+receive eleven probes each. The other runs receive twelve. At 62.3 s
+it checks the fragment identifiers and transmission starts, then checks
+the vessel’s active board at 63 s after the last fragment can arrive.
+Every run requires one exact delivery sequence. The paired long-range
+controls show why an empty sequence alone cannot prove guard exclusion.
+
+The long-range finding is resolved for the default pair A schedule.
+V47 remains partial because fixture 254 exercises custom schedules
+at the slot-map interface only. Admission on those schedules remains open.
 
 ## P2 findings
 
@@ -91,8 +121,8 @@ slot-map interface. Application delivery on those schedules remains open.
   wire layouts. The terrestrial payload now varies by position, including
   across 256-byte boundaries. Table 73 paging vectors exercise one and
   eight occupied positions in both directions. Each decoded identifier
-  and each empty field is checked individually. Other message layouts still need independent
-  comparisons.
+  and each empty field is checked individually. Other message layouts
+  still need independent comparisons.
 
 ## V64 and overlapping bulletins
 
@@ -107,33 +137,34 @@ selected modulation and coding.
 
 ## Verification and reproduction
 
-The targeted replay covers 58 native fixtures per mode, including all
-19 selected fixtures and 39 others that use the changed helpers. The
-[404-fixture baseline](remaining15.md) includes the rest of the suite.
-The two earlier V18 failures belong to that separate comparison.
+The original review replayed 58 native fixtures per mode, including all
+19 selected fixtures. The V47 follow-up replayed all 34 fixtures that
+include the satellite helper directly or indirectly. These sets overlap.
+The [full baseline](remaining15.md) covers 404 fixtures. The separate
+V18 reservation comparisons remain open.
 
 | Comparison | Debug | Release |
 |---|---:|---:|
-| Native fixtures, including all five guard runs | 58/58 | 58/58 |
-| Strict V47 delivery of 6, 8, 10 at the two longer ranges | 0/2 | 0/2 |
-| V47 reproduction of empty application delivery | 2/2 | 2/2 |
+| Native fixtures using the satellite helper | 34/34 | 34/34 |
+| Guard scenarios within fixture 259 | 9/9 | 9/9 |
+| Separate V47 delivery checks at 2,000 and 3,000 km | 2/2 | 2/2 |
+| Separate V47 overlap controls | 2/2 | 2/2 |
 
 Run each command from the repository root. The first requires legal
-delivery. The second requires the observed empty sequence. Substitute
-`V47-3000` for the other distance and `debug` for the other build.
+delivery. The second restores probe 5 and requires a blocked first
+bulletin and empty delivery. Substitute `V47-3000` for the other
+distance and `debug` for the other build.
 
 ```sh
 MODE=release audit/conformance-current/check-boundary V47-2000
 MODE=release audit/conformance-current/check-boundary V47-2000 --observed
 ```
 
-All four strict runs failed on the missing positive delivery marker.
-The corresponding controls passed. The next diagnostic is to compare
-the satellite’s admission decision for a clean legal arrival at 1,800 km
-with one at 2,000 km. A failure at that interface would narrow the
-investigation before any change to the radio or slot map.
+A temporary release check moved run 7 from 1,827 to 1,828 km while
+keeping the expectation of six fragments. The fixture failed at the
+bulletin count at 62.3 s, before the final delivery check.
 
-Three temporary release mutations failed at the intended comparisons.
+Three earlier release mutations also failed at the intended comparisons.
 One flipped a reference level near the end of the AIS position frame.
 Another read the eight paging positions in reverse. The third shifted
 an expected training delay by one sample. The original fixtures passed

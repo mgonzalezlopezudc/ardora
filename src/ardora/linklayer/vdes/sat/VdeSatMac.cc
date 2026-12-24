@@ -4,11 +4,13 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <cstring>
 
 #include "inet/common/ProtocolTag_m.h"
 #include "inet/common/lifecycle/ModuleOperations.h"
 #include "ardora/linklayer/vdes/VdesTransmissionCoordinator.h"
+#include "ardora/linklayer/vdes/ter/VdeTerAssignment.h"
 #include "ardora/linklayer/vdes/sat/VdeSatFrameCodec.h"
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarReceptionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
@@ -93,6 +95,29 @@ bool VdeSatMac::isModuleStopStage(int stage) const
     return stage == ModuleStopOperation::STAGE_LINK_LAYER;
 }
 
+static bool withinSharedFluxMask(double range, double elevation, double watts)
+{
+    if (!std::isfinite(range) || range < 0 || !std::isfinite(elevation) || elevation < 0 || elevation > 90)
+        throw cRuntimeError("Invalid shared downlink footprint");
+    if (range == 0)
+        return true;
+    // M.2092-2 A1-2.1 and Table 10. The central 4 kHz contains
+    // 4/72 of the ideal Link 28 power. Bound the vertical dipole gain
+    // at minimum elevation and account for the mask step at 45 degrees.
+    const double limit = elevation < 45 ? std::min(-149 + 0.16 * elevation, -142.0) :
+        elevation < 60 ? -142 + 0.53 * (elevation - 45) : -134 + 0.1 * (elevation - 60);
+    const double cosine = std::cos(elevation * M_PI / 180);
+    const double peak = watts * (4.0 / 72) * 1.5 * cosine * cosine / (4 * M_PI * range * range);
+    return peak <= std::pow(10.0, limit / 10);
+}
+
+bool VdeSatMac::overlapsShoreGrant(simtime_t start, simtime_t end) const
+{
+    return std::any_of(shoreWindows.begin(), shoreWindows.end(), [=](const auto& window) {
+        return start < window.second && window.first < end;
+    });
+}
+
 void VdeSatMac::initialize(int stage)
 {
     if (stage == INITSTAGE_LOCAL) {
@@ -101,6 +126,9 @@ void VdeSatMac::initialize(int stage)
         enableSharing = par("enableSharing");
         preferSharedUplink = par("preferSharedUplink");
         preferSharedDownlink = par("preferSharedDownlink");
+        if (satellite)
+            sharedFluxAllowed = withinSharedFluxMask(par("minimumSlantRange").doubleValueInUnit("m"),
+                par("minimumElevation").doubleValueInUnit("deg"), par("transmitPower").doubleValueInUnit("W"));
         const auto reservations = par("terrestrialReservations").xmlValue();
         if (std::string(reservations->getTagName()) != "reservations")
             throw cRuntimeError("Expected terrestrial <reservations>");
@@ -140,6 +168,9 @@ void VdeSatMac::initialize(int stage)
     }
     if (stage == INITSTAGE_LINK_LAYER && satellite) {
         auto medium = check_and_cast<cComponent *>(const_cast<physicallayer::IRadioMedium *>(receiver->getMedium()));
+        const auto shore = par("coordinatedShoreMac").stdstringValue();
+        if (!shore.empty())
+            getModuleByPath(shore.c_str())->subscribe(registerSignal("upperDownlinkReserved"), this);
         medium->subscribe(physicallayer::IRadioMedium::signalArrivalStartedSignal, this);
     }
     OperationalBase::initialize(stage);
@@ -184,6 +215,7 @@ void VdeSatMac::stop()
     ascQuality = {};
     partial.reset();
     advertised.reset();
+    shoreWindows.clear();
     boards.clear();
     settings.clear();
     advertisements.clear();
@@ -294,6 +326,9 @@ bool VdeSatMac::transmitFrame(const Ptr<const VdeSatMessage>& message, uint8_t l
     if (satellite && (simTime() < rxBusyUntil || simTime() < txBusyUntil))
         return false;
     const auto& mode = physicallayer::getVdesPhyMode(linkId);
+    // A grant can arrive after the satellite has advertised its assignment.
+    if (satellite && shared && overlapsShoreGrant(simTime(), simTime() + mode.getDuration() + maximumArrivalDelay()))
+        return false;
     if (shared && !satellite && coordinator && !coordinator->canUseSharedSatelliteUplink(simTime(),
             clock.atSlot(clock.slotAt(simTime()) + mode.slots)))
         return false;
@@ -592,6 +627,13 @@ void VdeSatMac::receiveSignal(cComponent *, simsignal_t signal, cObject *value, 
             setSatelliteReceivers(true);
         if (completion)
             serviceChanged();
+    }
+    else if (signal == registerSignal("upperDownlinkReserved") && isUp()) {
+        const auto window = check_and_cast<const ter::VdeTerDownlinkWindow *>(value);
+        const auto now = simTime();
+        shoreWindows.erase(std::remove_if(shoreWindows.begin(), shoreWindows.end(),
+            [now](const auto& interval) { return interval.second <= now; }), shoreWindows.end());
+        shoreWindows.emplace_back(window->start, window->end);
     }
     else if (signal == physicallayer::IRadioMedium::signalArrivalStartedSignal && isUp()) {
         const auto reception = check_and_cast<const physicallayer::IReception *>(value);

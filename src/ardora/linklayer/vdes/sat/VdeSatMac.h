@@ -114,6 +114,9 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     bool enableSharing = false;
     bool preferSharedUplink = false;
     bool preferSharedDownlink = false;
+    std::vector<std::pair<simtime_t, simtime_t>> shoreWindows;
+    bool sharedFluxAllowed = true;
+    bool overlapsShoreGrant(simtime_t start, simtime_t end) const;
     std::bitset<VdesSlotClock::SLOTS_PER_MINUTE> terrestrialReservations;
     int64_t epochSeconds = 0;
     VdesSlotClock clock;

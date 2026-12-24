@@ -1,7 +1,7 @@
 %description:
 Verify actual satellite pair C resources, reception and terrestrial sharing.
 
-%extraargs: -r 0..51
+%extraargs: -r 0..62
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -17,8 +17,8 @@ ned-path = ../../fixture
 sim-time-limit = 216s
 cmdenv-event-banners = false
 seed-set = 0
-*.probe.scenario = ${case} >= 15 ? "operational" : "shared"
-*.probe.variant = ${case=0..51}
+*.probe.scenario = ((${case} >= 52 && ${case} <= 55) || ${case} == 60) ? "liveGrant" : ${case} >= 15 ? "operational" : "shared"
+*.probe.variant = ${case=0..62}
 *.sharing = true
 # Matched ship-to-ship trials under a duplex board (15–20) and the default board (21–26).
 # Isolate the sender's access draw from satellite activity.
@@ -28,7 +28,7 @@ num-rngs = ${case} >= 15 ? 2 : 1
 *.extra[*].enableTer = true
 *.extra[*].hasTerApp = true
 *.extra[*].terApp.typename = "VdeSatSocketProbe"
-*.extra[*].terMac.duplex = ${case} < 21 || ${case} == 27 || ${case} == 30 || (${case} >= 29 && ${case} % 2 == 1)
+*.extra[*].terMac.duplex = (${case} >= 52 && ${case} <= 55) || ${case} == 60 || ${case} < 21 || ${case} == 27 || ${case} == 30 || (${case} >= 29 && ${case} % 2 == 1)
 *.extra[*].terMac.reuseFreeDataForRac = false
 *.extra[0].mobility.initialY = ${case} >= 37 ? -8990m : 10m
 *.extra[1].mobility.initialY = 1010m
@@ -41,9 +41,9 @@ num-rngs = ${case} >= 15 ? 2 : 1
 *.extra[0].terMac.transmitPower = ${case} == 19 || ${case} == 25 || (${case} >= 47 && ${case} <= 49) ? 12.5W : \
     ${case} >= 45 ? 0.0016W : ${case} >= 37 ? 0.0008W : \
     ${case} == 18 || ${case} == 24 || ${case} == 30 || (${case} >= 33 && ${case} <= 36) ? 0.000016W : 0.000008W
-*.satellite.satMac.transmitPower = ${case} == 17 || ${case} == 23 ? 6.25W : 12.5W
-*.altitude = ${case} >= 15 ? 1200000m * sin((${case} == 41 || ${case} == 42 ? 65 : ${case} == 43 || ${case} == 44 ? 80 : 54.4) * 0.017453292519943295) : 600000m
-*.satellite.mobility.initialZ = ${case} >= 15 ? 1200000m * cos((${case} == 41 || ${case} == 42 ? 65 : ${case} == 43 || ${case} == 44 ? 80 : 54.4) * 0.017453292519943295) : 0m
+*.satellite.satMac.transmitPower = ${case} == 17 || ${case} == 23 || ${case} == 62 ? 6.25W : 12.5W
+*.altitude = ${case} >= 15 ? (${case} == 61 ? 1180000m : 1200000m) * sin((${case} == 41 || ${case} == 42 ? 65 : ${case} == 43 || ${case} == 44 ? 80 : ${case} == 56 || ${case} == 57 || ${case} == 62 ? 54.2 : 54.4) * 0.017453292519943295) : 600000m
+*.satellite.mobility.initialZ = ${case} >= 15 ? (${case} == 61 ? 1180000m : 1200000m) * cos((${case} == 41 || ${case} == 42 ? 65 : ${case} == 43 || ${case} == 44 ? 80 : ${case} == 56 || ${case} == 57 || ${case} == 62 ? 54.2 : 54.4) * 0.017453292519943295) : 0m
 # Only 27 and 28 force pair A. All automatic cases prefer shared pair C.
 *.satellite.satMac.preferSharedDownlink = ${case} != 27 && ${case} != 28
 # Upper TBB fragments in 29 overlap DC1. In 30 the board ends before DC1.
@@ -56,14 +56,24 @@ num-rngs = ${case} >= 15 ? 2 : 1
     ${case} == 34 ? xml("<reservations><window first='209' count='1'/></reservations>") : \
     ${case} == 35 ? xml("<reservations><window first='300' count='1'/></reservations>") : \
     ${case} == 36 ? xml("<reservations><window first='301' count='1'/></reservations>") : xml("<reservations/>")
-*.shoreCount = ${case} < 11 ? 2 : ${case} < 21 || ${case} == 27 || ${case} == 30 || (${case} >= 29 && ${case} % 2 == 1) ? 1 : 0
+# Live shore grant with no calendar entries. 52 omits satellite data,
+# 53 protects the first block, 54 releases it and 55 arrives after assignment.
+*.shore[*].hasTerApp = ((${case} >= 52 && ${case} <= 55) || ${case} == 60)
+*.shore[*].terApp.typename = "VdeSatSocketProbe"
+*.shore[*].terMac.allocationDelay = ${case} == 52 || ${case} == 53 ? 12 : 1
+*.satellite.satMac.coordinatedShoreMac = ((${case} >= 52 && ${case} <= 55) || ${case} == 60) ? "^.^.shore[0].terMac" : ""
+# 56–59 straddle the A1-2.1 mask under both controlled and default maps.
+*.satellite.satMac.minimumSlantRange = ${case} == 61 ? 1180000m : ${case} >= 56 && ${case} != 60 ? 1200000m : 0m
+*.satellite.satMac.minimumElevation = ${case} == 56 || ${case} == 57 || ${case} == 62 ? 54.2deg : 54.4deg
+*.shoreCount = ((${case} >= 52 && ${case} <= 55) || ${case} == 60) ? 1 : ${case} < 11 ? 2 : ${case} < 21 || ${case} == 27 || ${case} == 30 || (${case} >= 29 && ${case} % 2 == 1) ? 1 : 0
 *.shore[*].terMac.bulletinLeg = ${case} == 29 || ${case} == 30 ? "upper" : "lower"
 *.shore[0].terMac.bulletinFrameOffset = ${case} == 29 ? 2 : ${case} == 30 ? 1 : 0
 *.shore[*].terMac.duplex = ${case} >= 11
 *.shore[*].terMac.sharingSimplex = ${case} < 11
 *.shore[*].terMac.firstAscPosition = ${case} >= 11 ? 10 : 9
 *.shore[*].terMac.lastAscPosition = ${case} >= 11 ? 10 : 9
-*.terrestrial = true
+# 60 repeats 55 with a satellite-only recipient. The terrestrial peer is unchanged.
+*.terrestrial = ${case} != 60
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
@@ -79,4 +89,7 @@ Satellite sharing passed
 Operational sharing passed
 
 %contains: stdout
-Run statistics: total 52, successful 52
+Run statistics: total 63, successful 63
+
+%contains: stdout
+Live grant sharing passed

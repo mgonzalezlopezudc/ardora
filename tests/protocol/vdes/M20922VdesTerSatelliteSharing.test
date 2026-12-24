@@ -1,5 +1,7 @@
 %description:
-Verify actual satellite pair C resources, reception and terrestrial sharing.
+Check default ship-to-ship delivery and live lower-band grants during a pair C uplink.
+
+%extraargs: -r 0..4
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -15,13 +17,27 @@ ned-path = ../../fixture
 sim-time-limit = 216s
 cmdenv-event-banners = false
 seed-set = 0
-*.probe.scenario = "sharedOutside"
-*.probe.variant = ${case=0}
+*.probe.scenario = ${case} < 2 ? "sharedOutside" : "lowerGrant"
+*.probe.variant = ${case=0..4}
 *.sharing = true
-*.shoreCount = 0
+# 0–1 default upper access with and without a concurrent satellite uplink.
+# 2–4 same lower band with terrestrial traffic, both services and satellite only.
+*.shoreCount = ${case} < 2 ? 0 : 1
+*.shore[*].hasTerApp = true
+*.shore[*].terApp.typename = "VdeSatSocketProbe"
+*.shore[*].terMac.firstAllocationLane = 2
+*.shore[*].terMac.allocationDelay = 3
 *.terrestrial = true
-*.vessel.terApp.sendTime = 74s
-*.vessel.terApp.destinationId = 244001008
+num-rngs = 2
+*.extraVessels = 2
+*.extra[*].enableTer = true
+*.extra[*].hasTerApp = true
+*.extra[*].terApp.typename = "VdeSatSocketProbe"
+*.extra[*].terMac.reuseFreeDataForRac = false
+*.extra[0].terMac.rng-0 = 1
+*.extra[1].mobility.initialY = 1010m
+*.vessel.terApp.sendTime = ${case} < 2 ? 74s : 300s
+*.vessel.terApp.destinationId = 244001003
 *.vessel.terApp.payload = "Autonomous"
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
@@ -33,3 +49,12 @@ seed-set = 0
 
 %contains: stdout
 Satellite sharing passed
+
+%contains: stdout
+Run statistics: total 5, successful 5
+
+%contains: stdout
+Default map sharing passed
+
+%contains: stdout
+Lower grant sharing passed

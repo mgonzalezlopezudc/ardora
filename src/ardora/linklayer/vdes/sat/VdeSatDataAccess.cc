@@ -73,7 +73,7 @@ void VdeSatMac::submitSegment(const VdeServiceRequest& message, int socket)
         session.key = {destination, *sessionId, true};
         session.request = std::move(request);
         session.retries = getAccessSettings().getFragmentRetries();
-        session.downlinkMode = preferSharedDownlink && mapForBand(true) ? 28 : downlinkMode;
+        session.downlinkMode = preferSharedDownlink && sharedFluxAllowed && mapForBand(true) ? 28 : downlinkMode;
         const auto capacity = physicallayer::getVdesPhyMode(session.downlinkMode).informationBytes - 19;
         session.fragments.resize((session.request->segment.size() + capacity - 1) / capacity);
         auto& current = dataSessions.emplace(session.key, std::move(session)).first->second;
@@ -182,7 +182,7 @@ bool VdeSatMac::isDataChannelFree(uint32_t ship, const VdeSatOpportunity& opport
 
 bool VdeSatMac::overlapsTerrestrialReservation(const VdeSatOpportunity& block) const
 {
-    if (terrestrialReservations.none())
+    if (terrestrialReservations.none() && shoreWindows.empty())
         return false;
     const auto& mode = physicallayer::getVdesPhyMode(28);
     // Protect every possible Link 28 arrival, including the early RF start
@@ -190,6 +190,8 @@ bool VdeSatMac::overlapsTerrestrialReservation(const VdeSatOpportunity& block) c
     const auto lastStart = block.first + (block.length / mode.slots - 1) * mode.slots;
     const auto start = clock.atSlot(block.first) - downlinkLead();
     const auto end = clock.atSlot(lastStart) - downlinkLead() + mode.getDuration() + maximumArrivalDelay();
+    if (overlapsShoreGrant(start, end))
+        return true;
     constexpr auto minute = VdesSlotClock::SLOTS_PER_MINUTE;
     const auto last = clock.slotAt(end - SimTime::fromRaw(1));
     for (auto slot = clock.slotAt(start); slot <= last; ++slot)

@@ -20,6 +20,9 @@ simple VdeSatMac extends SimpleModule
         // Operator-coordinated pair C exclusions, repeated every UTC minute.
         // Each <window first="..." count="..."/> starts at a zero-based slot and may cross slot 2249.
         xml terrestrialReservations = default(xml("<reservations/>"));
+        string coordinatedShoreMac = default(""); // Optional ideal backhaul from a shore MAC for live upper-band grants.
+        double minimumSlantRange @unit(m) = default(0m); // Positive footprint bound enables the Link 28 flux check.
+        double minimumElevation @unit(deg) = default(0deg); // Lowest elevation in the protected footprint.
         bool preferSharedDownlink = default(enableSharing); // Prefer a shared downlink when available.
         int utcEpochSeconds = default(946684800); // Unix seconds at simulation time zero. Use a common value across stations.
         int satelliteId = default(1); // Identifier of the satellite associated with the channel plan.

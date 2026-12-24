@@ -20,7 +20,7 @@ In the first default subframe, DC1 starts at slot 210 and its acknowledgment sta
 | Fixture | Evidence |
 |---|---|
 | `M20922VdesSharedMode28` | Tests clear shared downlink, foreign-shore assignment protection, exact propagation of the shared acknowledgment, an injected acknowledgment on pair A and eventual recovery. After an initial assignment expires, a separate pair of runs compares a decoded DSCH renewal with a control without the renewal. |
-| `M20922VdesTerSatelliteSharing` | Tests a mode-21 uplink on pair C outside shore coverage alongside autonomous terrestrial use. |
+| `M20922VdesTerSatelliteSharing` | Checks default upper-band delivery and a live lower-band assignment during a Link 21 uplink. |
 | `M20922VdesSharedInterference` | Applies actual 100 kHz upper-band terrestrial RF during the shared downlink. The monitor compares 89 terrestrial frames at 1 and 10 km with co-channel, separated-frequency and satellite-data-off controls. Near threshold a 90-degree dipole rotation restores co-channel reception in this geometry. |
 
 Coverage is limited to the configured pair-A and pair-C maps, functional scalar reception and the named resources. The fixtures do not establish quantitative partial-band behavior.
@@ -97,3 +97,31 @@ transmitted satellite bulletin. It checks grants against actual data
 times and frequencies in both directions. The configured exclusions
 model prior coordination. A newly issued shore grant could still
 conflict with an unreserved satellite burst.
+
+## Live grants and footprint bounds
+
+In `M20922VdesSharedMode28`, runs 52–55 and 60 leave the recurring
+calendar empty. The satellite receives the shore station's upper-band
+grant interval via `coordinatedShoreMac`, an optional ideal backhaul.
+The terrestrial receiver must reconstruct 1,500 bytes on lane 1.
+
+| Run | What distinguishes the case |
+|---|---|
+| 52 | Terrestrial delivery without satellite data. |
+| 53 | Advance notice makes the satellite choose A before the first assignment. |
+| 54 | The shore grant expires before the first C burst. |
+| 55 | Notice after the assignment suppresses the first burst. Data arrives on C at the next opportunity. The dual-service receiver sends no satellite confirmation. |
+| 60 | A satellite-only recipient reports the suppressed and received bursts separately. |
+
+Runs 56–59, 61 and 62 supply a positive `minimumSlantRange` and a
+`minimumElevation`. They bound the estimated peak flux over the
+protected footprint. At 1,200 km and 12.5 W, 54.2° selects A and
+54.4° allows C. Reducing the range to 1,180 km at 54.4° selects A.
+Halving power at 54.2° and 1,200 km permits C. The default zero range
+leaves this guard disabled for scenarios without footprint information.
+
+In `M20922VdesTerSatelliteSharing`, runs 0–1 check default upper-band
+access and delivery at the addressed ship. Runs 2–4 move the comparison
+to the lower band. A live assignment places a ship-to-shore fragment in
+slot 4262. A second ship starts its satellite transfer in 4264. Without
+the assignment the satellite transfer starts in 4262.

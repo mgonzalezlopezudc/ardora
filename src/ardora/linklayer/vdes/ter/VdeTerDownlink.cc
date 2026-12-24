@@ -66,6 +66,14 @@ void VdeTerMac::processDownlinkAccess(int64_t slot)
     }), assignments.end());
     const auto frequency = frequencyOf(ascMap());
 
+    const auto publish = [this](const VdeTerAssignment& grant) {
+        if (grant.dataMap == VdeTerMap::DEFAULT_UPPER) {
+            VdeTerDownlinkWindow window(clock.atSlot(VdeTerSlot::toAbsoluteSlot(grant.activation, 0, 0)),
+                clock.atSlot(VdeTerSlot::toAbsoluteSlot(grant.expiry, 0, 0)));
+            emit(registerSignal("upperDownlinkReserved"), &window);
+        }
+    };
+
     for (auto& entry : transmitSessions) {
         auto& session = entry.second;
         if (!session.renewalSlot || slot < *session.renewalSlot)
@@ -94,6 +102,7 @@ void VdeTerMac::processDownlinkAccess(int64_t slot)
             session.grant.activation = frame + 1;
             session.grant.expiry = frame + 1 + holdFrames;
             assignments.push_back(session.grant);
+            publish(session.grant);
             session.renewalSlot.reset();
             session.missingRenewal.reset();
             scheduleDataSession();
@@ -136,6 +145,7 @@ void VdeTerMac::processDownlinkAccess(int64_t slot)
         const auto grant = makeDownlinkGrant(assignment, allocationDelay);
         if (sendFrames({announcement, grant}, downlinkMode, frequency, "VDE-TER Message 90 and 4")) {
             assignments.push_back(assignment);
+            publish(assignment);
             auto request = std::move(*it);
             shortQueue.erase(it);
             if (request.originalSource != 0)

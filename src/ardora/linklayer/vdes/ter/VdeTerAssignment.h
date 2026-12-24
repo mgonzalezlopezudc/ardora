@@ -8,6 +8,15 @@
 
 namespace inet::vdes::ter {
 
+// Shared with a cooperating satellite operator when the shore commits a grant.
+struct VdeTerDownlinkWindow : public cObject
+{
+    simtime_t start;
+    simtime_t end;
+
+    VdeTerDownlinkWindow(simtime_t start, simtime_t end) : start(start), end(end) {}
+};
+
 /**
  * @ingroup maritime_ter
  *

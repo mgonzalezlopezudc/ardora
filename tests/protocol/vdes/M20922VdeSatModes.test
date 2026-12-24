@@ -52,7 +52,7 @@ static void verifyNumberedFragments(int link, int size, int capacity, const Ptr<
             vector[13] = index >> 8;
             vector[14] = index & 255;
             for (int i = 0; i < capacity; ++i) {
-                vector[15 + i] = (i * 37 + 11) & 255;
+                vector[15 + i] = (i * 37 + 11 + i / 256) & 255;
                 part->setPayload(i, vector[15 + i]);
             }
             const auto wire = paddedBlock(vector, size);
@@ -199,7 +199,7 @@ for (int mask = 0; mask < 3; ++mask) {
         finishLink20(bytes);
         const auto ack = dynamicPtrCast<const VdeSatDownlinkAck>(
             decodeVdeSatFrame(20, Packet("Downlink ACK", makeShared<BytesChunk>(bytes))));
-        if (!ack || ack->getShipId() != 0x10203040 || ack->getSatelliteId() != 1)
+        if (!ack || ack->getDownlinkCqi() != 0x33 || ack->getShipId() != 0x10203040 || ack->getSatelliteId() != 1)
             throw cRuntimeError("Incorrect ACK endpoints");
         for (int i = 0; i < 3; ++i)
             if (ack->getLoss(i) != (i == mask ? 1 << bit : 0))
@@ -232,6 +232,7 @@ auto secondAck = dynamicPtrCast<const VdeSatDownlinkAck>(
     decodeVdeSatFrame(20, Packet("Second history", makeShared<BytesChunk>(right))));
 if (!firstAck || !secondAck || firstAck->getSatelliteId() != 1 || secondAck->getSatelliteId() != 2 ||
     firstAck->getShipId() != 0x10203040 || secondAck->getShipId() != 0x10203041 ||
+    firstAck->getDownlinkCqi() != 0x32 || secondAck->getDownlinkCqi() != 0x31 ||
     encodeVdeSatFrame(20, firstAck)->getBytes() != left || encodeVdeSatFrame(20, secondAck)->getBytes() != right)
     throw cRuntimeError("Interleaved acknowledgment endpoints or bytes changed");
 for (int i = 0; i < 3; ++i)
@@ -342,16 +343,18 @@ for (int count : {1, 8}) {
 }
 // Table 76. Distinct tuples expose record transposition and byte order.
 // The third record is broadcast and the fourth denies a resource.
-{
+for (bool varied : {false, true}) {
     const uint32_t ships[] = {0x10203040, 0x11223344, 0, 0x12345678};
     const uint8_t channels[] = {3, 8, 2, 255};
     const uint8_t links[] = {25, 28, 29, 25};
     const uint8_t sessions[] = {7, 33, 99, 13};
+    const uint8_t quality[] = {0, 0x31, 0x82, 0xff};
+    const auto wire = [=](uint8_t value) -> uint8_t { return varied ? value : 0; };
     const auto bytes = paddedBlock({12, 0, 32,
         0x10, 0x20, 0x30, 0x40, 3, 25, 7, 0,
-        0x11, 0x22, 0x33, 0x44, 8, 28, 33, 0,
-        0, 0, 0, 0, 2, 29, 99, 0,
-        0x12, 0x34, 0x56, 0x78, 255, 25, 13, 0}, 39);
+        0x11, 0x22, 0x33, 0x44, 8, 28, 33, wire(0x31),
+        0, 0, 0, 0, 2, 29, 99, wire(0x82),
+        0x12, 0x34, 0x56, 0x78, 255, 25, 13, wire(0xff)}, 39);
     const auto grant = dynamicPtrCast<const VdeSatAllocation>(
         decodeVdeSatFrame(32, Packet("Allocation", makeShared<BytesChunk>(bytes))));
     if (!grant || grant->getMessageType() != 12)
@@ -359,12 +362,14 @@ for (int count : {1, 8}) {
     auto outbound = makeShared<VdeSatAllocation>();
     for (int i = 0; i < 4; ++i) {
         if (grant->getShips(i) != ships[i] || grant->getChannels(i) != channels[i] ||
-            grant->getLinkIds(i) != links[i] || grant->getSessions(i) != sessions[i])
+            grant->getLinkIds(i) != links[i] || grant->getSessions(i) != sessions[i] ||
+            grant->getUplinkCqi(i) != (varied ? quality[i] : 0))
             throw cRuntimeError("Wrong Table 76 record %d", i + 1);
         outbound->setShips(i, ships[i]);
         outbound->setChannels(i, channels[i]);
         outbound->setLinkIds(i, links[i]);
         outbound->setSessions(i, sessions[i]);
+        outbound->setUplinkCqi(i, varied ? quality[i] : 0);
     }
     if (encodeVdeSatFrame(32, outbound)->getBytes() != bytes)
         throw cRuntimeError("Incorrect Table 76 allocation bytes");

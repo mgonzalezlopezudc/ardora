@@ -1,9 +1,10 @@
 %description:
 Verify receive-only startup, queued expiry and subsequent first RF.
 Replay a completed session alongside a fresh source, first during
-startup and then across the UTC frame boundary.
+startup and then across the UTC frame boundary. Run 14 checks a new peer
+on each channel in every slot of the first minute.
 
-%extraargs: -r 0..13
+%extraargs: -r 0..14
 
 %includes:
 #include "AsmAccessTestSupport.h"
@@ -11,15 +12,108 @@ startup and then across the UTC frame boundary.
 %activity:
 EV << "ASM access fixture compiled\n";
 
+%global:
+using namespace inet;
+using namespace inet::vdes;
+using namespace inet::vdes::asm_;
+using namespace inet::physicallayer;
+using namespace inet::units::values;
+
+class StartupSweepProbe : public cSimpleModule
+{
+    cMessage *action = nullptr;
+    int slot = 0;
+    bool complete = false;
+
+    void initialize() override
+    {
+        action = new cMessage("next startup slot");
+        scheduleAt(SIMTIME_ZERO, action);
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        ASM_CHECK(msg == action);
+        const auto mac = check_and_cast<AsmMac *>(getParentModule()->getSubmodule("station", 0)->getSubmodule("mac"));
+        if (slot == 2250) {
+            ASM_CHECK(simTime() == SimTime(60) - SimTime::fromRaw(1));
+            for (int i = 0; i < 4500; ++i) {
+                if (!mac->heardPeer(244010000 + i, i % 2) || mac->heardPeer(244010000 + i, 1 - i % 2))
+                    throw cRuntimeError("Wrong startup directory at slot %d on channel %d", i / 2, i % 2);
+            }
+            complete = true;
+            EV << "Verified all 4500 peer and channel pairs before network entry\n";
+            return;
+        }
+        for (int channel : {0, 1}) {
+            const int source = 244010000 + 2 * slot + channel;
+            ASM_CHECK(!mac->heardPeer(source, 0) && !mac->heardPeer(source, 1));
+            auto frame = makeShared<AsmBroadcastMessage>();
+            frame->setSourceId(source);
+            frame->setApplicationId(0x0123);
+            auto packet = new Packet("Startup broadcast", encodeAsmFrame(frame));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
+            auto band = packet->addTag<SignalBandReq>();
+            band->setCenterFrequency(Hz(channel == 0 ? 161950000 : 162000000));
+            band->setBandwidth(Hz(16000));
+            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            send(packet, "out", channel);
+        }
+        ++slot;
+        scheduleAt(slot == 2250 ? SimTime(60) - SimTime::fromRaw(1) : VdesSlotClock().atSlot(slot), action);
+    }
+
+    void finish() override { ASM_CHECK(complete); }
+  public:
+    ~StartupSweepProbe() override { cancelAndDelete(action); }
+};
+Define_Module(StartupSweepProbe);
+
+%file: startup.ned
+import inet.mobility.static.StationaryMobility;
+import ardora.physicallayer.wireless.vdes.VdesRadio;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple StartupSweepProbe
+{
+    gates:
+        output out[2];
+}
+
+network StartupSweep
+{
+    submodules:
+        radioMedium: VdesRadioMedium;
+        station[1]: AsmAccessStation {
+            sourceId = 244001001;
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        radio[2]: VdesRadio {
+            initialRadioMode = "transmitter";
+            antenna.mobilityModule = "^.^.scriptedMobility";
+            receiver.energyDetection = -109dBm;
+            receiver.analogModel.defaultCenterFrequency = 161.950MHz;
+            receiver.analogModel.defaultBandwidth = 16kHz;
+            receiver.analogModel.defaultSensitivity = -109dBm;
+        }
+        probe: StartupSweepProbe;
+    connections allowunconnected:
+        for i=0..1 {
+            probe.out[i] --> radio[i].upperLayerIn;
+        }
+}
+
 %inifile: omnetpp.ini
 
 [General]
-network = AsmAccessFixture
+network = ${layout="AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","StartupSweep" ! variant}
 ned-path = ../../fixture
 sim-time-limit = 75s
 seed-set = 0
 cmdenv-event-banners = false
-*.probe.scenario = ${variant=0..13} == 0 ? "entry" : "entryLearned"
+*.probe.scenario = ${variant=0..14} == 0 ? "entry" : "entryLearned"
 *.probe.accessPattern = ${variant} == 0 ? 0 : ${variant} - 1
 *.station[0].scenario = ${variant} == 0 ? "entry" : "entryLearned"
 # 9–13 learn the addressed peer on B, change the destination, disable
@@ -41,4 +135,7 @@ cmdenv-event-banners = false
 ASM access observations passed
 
 %contains: stdout
-Run statistics: total 14, successful 14
+Run statistics: total 15, successful 15
+
+%contains: stdout
+Verified all 4500 peer and channel pairs before network entry

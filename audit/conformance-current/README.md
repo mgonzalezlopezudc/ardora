@@ -1,14 +1,23 @@
 # ARDORA conformance verification
 
-**163 of 178 requirements are covered within scope.** Another eight have
+**164 of 178 requirements are covered within scope.** Another seven have
 partial evidence, six are outside the selected profile and one needs
 licensed source text.
 
-The [seven-step review](seven-steps.md) closes V47 for two pair A
-schedules and identifies three A47 timing failures in each build.
-An isolated AIS ship sometimes transmits 6–11 slots after the slot it
-announced. The [strict checks](check-boundary) run separately from
-the regular fixture selectors.
+The [eight-requirement reassessment](eight-partial.md) closes V11 for
+the selected two-channel startup traffic. All 4,500 identities appeared on
+the correct channels before entry. Under competing reservations the last
+reported shore position changed the actual ASM transmit slot.
+
+**Seven requirements remain partial.** B20 and V55 are P2. A09, A47,
+V22 and V24 are P3. V64 concerns overlapping satellite signals.
+The [strict checks](check-boundary) reproduce 35 late AIS departures
+in 160 comparisons and an encapsulated Message 26 received by both
+radios without socket delivery. These diagnostics are separate from
+the regular selectors.
+
+The [seven-step review](seven-steps.md) closed V47 for two pair A
+schedules and identified the first three A47 timing failures.
 
 The [V47 follow-up](remaining9.md) explains the missing deliveries
 at 2,000 and 3,000 km. A deliberately invalid uplink blocked the
@@ -17,8 +26,7 @@ deliveries at both ranges. The [paired checks](check-boundary) also
 reproduce the blocked bulletin in debug and release.
 
 The [previous review](remaining15.md) closes B05, B15, B23, V18, V42
-and V62 within the selected profiles. B20, V11 and V55 remain the
-three partial P2 requirements. The [comparison ledger](expansion.csv)
+and V62 within the selected profiles. The [comparison ledger](expansion.csv)
 lists the observations needed for each open item.
 
 The [previous review](remaining19.md) closes A06, A23, A56 and V07.
@@ -26,7 +34,7 @@ A five-slot AIS safety broadcast crosses the minute boundary. Class A
 and B SO senders enforce the shared allowance. All five ASM priorities
 compete in a single selection interval.
 
-**Two strict ASM comparisons still fail in each mode.** They require
+The two additional V18 comparisons still fail in each mode. They require
 a reservation linking two independent finite transactions. Queued
 recurring requests use their announced slot in both coding modes.
 The [earlier review](review7.md) covers A02, V48 and the original
@@ -34,8 +42,8 @@ co-channel reception measurements.
 
 The [ASM follow-up](asm-startup-load.md) verifies that two senders can
 share a session ID without mixing their payloads. It also checks a
-three-slot burst across the load window boundary. V11 remains partial
-and V13 remains covered within scope.
+three-slot burst across the load window boundary. At that stage V11 remained partial
+and V13 was covered within scope.
 
 The [24-item review](round24.md) resolves both previously failing Class B SO
 comparisons and the missing DTN reception report. The [boundary follow-up](boundaries.md)
@@ -43,7 +51,7 @@ narrows the AIS state change to a single tick and checks queued ASM
 traffic with one and two channels. The [24 decisions](round24.csv),
 [22 fixture reviews](round24-review.csv) and [assertion groups](round24-groups.csv)
 explain the evidence and its limits. Of the 147 prioritized selections,
-139 are now covered and eight remain partial.
+140 are now covered and seven remain partial.
 
 The [previous review](round29.md) documents the original Class B SO
 failures. Its [29 decisions](round29.csv) and [25 fixture reviews](round29-review.csv)
@@ -122,8 +130,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 163 |
-| Partially covered | 151 | 149 | 145 | 8 |
+| Covered within scope | 18 | 20 | 24 | 164 |
+| Partially covered | 151 | 149 | 145 | 7 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -174,8 +182,8 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The [seven-step review](seven-steps.md) includes the full native
-and supplemental replay, the A47 comparisons and the finite V18
+runs. The [latest review](eight-partial.md) includes the full native
+and supplemental replay, A47 timing, V22 reception and the finite V18
 transaction checks. Other boundary results below retain their original
 execution dates. The [earlier targeted replay](remaining9.md) covers the 19 selected
 fixtures and 39 other fixtures using the changed test helpers in each
@@ -186,7 +194,11 @@ traces disabled.
 
 | Selection | Debug | Release |
 |---|---:|---:|
-| Native fixtures in the seven-step review | 404/404 | 404/404 |
+| Native fixtures in the latest review | 404/404 | 404/404 |
+| A47 sweep, late departures | 35/160 | 35/160 |
+| A47 sweep, reproduction of the recorded discrepancy | 1/1 | 1/1 |
+| V22 Message 26 socket delivery | 1 failure | 1 failure |
+| V22 radio arrival without socket delivery | 1/1 | 1/1 |
 | A47 isolated announcement comparisons | 3 failures | 3 failures |
 | A47 mismatch controls | 3/3 | 3/3 |
 | Native fixtures replayed for the nine partial requirements | 58/58 | 58/58 |
@@ -207,7 +219,7 @@ traces disabled.
 | [S03 contact refusal](../../tests/protocol/dtn/check-tcpcl-contact-refusal) | 3/3 | 3/3 |
 
 OMNeT++ 6.5.0 loaded the matching debug and release INET libraries from
-revision `fc85ff9`. The seven-step review reused the existing libraries. Each native path
+INET 4.8.0 OSG at `d32fbda9`. Each native path
 ran separately through `tests/run-test` with its corresponding `MODE`.
 A pass requires exit zero, the named fixture pass, aggregate pass and
 zero skips. Each path counts once per mode on the final libraries.

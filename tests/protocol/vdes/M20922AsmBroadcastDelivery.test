@@ -2,8 +2,11 @@
 Exercise Message 2 and AIS Message 8 encapsulation through socket submissions.
 
 Run 5 uses the fixture as a relay. Two real AIS receptions trigger Message 0 requests.
+Runs 6 and 7 inject Message 0 with distinct repeater and original identities.
+Diagnostic run 7 compares Message 26 socket delivery via check-boundary V22-message26.
+Run 8 leaves the listener passive after two AIS receptions from a distinct ship.
 
-%extraargs: -r 0..5
+%extraargs: -r 0..6,8
 
 %includes:
 #include "AsmAccessTestSupport.h"
@@ -23,7 +26,7 @@ network AsmRelayFixture extends AsmAccessFixture
             sceneLongitude = 4.5deg;
         }
         original: VdesVessel {
-            mmsi = 244001001;
+            mmsi = default(244001001);
             aisProfile = "scripted";
             mobility.initialX = 300m;
         }
@@ -37,12 +40,13 @@ network AsmRelayFixture extends AsmAccessFixture
 %inifile: omnetpp.ini
 
 [General]
-network = ${layout="AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmRelayFixture" ! case}
+network = ${layout="AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmRelayFixture","AsmAccessFixture","AsmAccessFixture","AsmRelayFixture" ! case}
 ned-path = ../../fixture
 sim-time-limit = 75s
 seed-set = 0
 cmdenv-event-banners = false
-*.probe.scenario = ${case=0..5} == 0 ? "delivery" : "encapsulation"
+*.original.mmsi = ${case} == 8 ? 244001099 : 244001001
+*.probe.scenario = ${case=0..8} == 0 ? "delivery" : "encapsulation"
 # Move both submissions one tick to either side of a slot boundary.
 *.probe.accessPattern = ${case} >= 3 ? ${case} - 2 : 0
 *.station[0].scenario = ${case} == 0 ? "delivery" : "encapsulation"
@@ -61,4 +65,4 @@ cmdenv-event-banners = false
 ASM access observations passed
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 8, successful 8

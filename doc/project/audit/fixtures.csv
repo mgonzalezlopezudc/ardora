@@ -38,7 +38,7 @@ tests/unit/SphericalEarthDiffractionPathLoss_1.test,0,1,exception+stdout
 tests/unit/UnderwaterRoutingHeader_1.test,0,1,exception+stdout
 tests/unit/VbfForwarderHistory_1.test,0,1,exception+stdout
 tests/unit/VbfHop_1.test,0,1,exception+stdout
-tests/unit/VdeSatBulletinDetector_1.test,0,12,exception+stdout
+tests/unit/VdeSatBulletinDetector_1.test,0,13,exception+stdout
 tests/unit/VdesSlotClock_1.test,0,2,exception+stdout
 tests/module/AcousticChannelBinding_1.test,0,3,exception+diagnostic+postrun+stdout
 tests/module/AcousticFamaPhyFraming_1.test,0,21,exception+stdout
@@ -156,7 +156,7 @@ tests/protocol/ais/M13716AisClassAAnchorDrag.test,0,2,exception+stdout
 tests/protocol/ais/M13716AisClassAAssignmentPrecedence.test,0,10,exception+stdout
 tests/protocol/ais/M13716AisClassACourseChange.test,0,32,exception+stdout
 tests/protocol/ais/M13716AisClassAEntry.test,0,10,exception+stdout
-tests/protocol/ais/M13716AisClassAReporting.test,0,15,exception+stdout
+tests/protocol/ais/M13716AisClassAReporting.test,0,17,exception+stdout
 tests/protocol/ais/M13716AisClassASpeedCadence.test,0,13,exception+stdout
 tests/protocol/ais/M13716AisClassAStaticPair.test,0,14,exception+stdout
 tests/protocol/ais/M13716AisClassAStaticReport.test,0,18,exception+stdout
@@ -231,7 +231,7 @@ tests/protocol/dtn/BundleTcpPreviousNode.test,0,10,exception+file+stdout
 tests/protocol/dtn/BundleTcpReconnect.test,0,9,exception+file+stdout
 tests/protocol/dtn/BundleTcpResidenceExpiry.test,0,27,exception+file+stdout
 tests/protocol/dtn/BundleTcpSession.test,0,65,exception+file+stdout
-tests/protocol/dtn/BundleTrafficPared.test,0,14,exception+file+stdout
+tests/protocol/dtn/BundleTrafficPared.test,0,20,exception+file+stdout
 tests/protocol/dtn/MarineDeliveryFeedback.test,0,0,file
 tests/protocol/dtn/MarineDeliveryFeedbackOrder.test,0,6,exception+file
 tests/protocol/dtn/Tcpclv4Stream.test,0,8,exception+stdout
@@ -296,12 +296,12 @@ tests/protocol/vdes/M20922AsmMitdmaEncoding.test,0,4,exception+stdout
 tests/protocol/vdes/M20922AsmMitdmaExpiry.test,0,0,stdout
 tests/protocol/vdes/M20922AsmMitdmaInterrupted.test,0,0,stdout
 tests/protocol/vdes/M20922AsmMitdmaPeriodic.test,0,0,stdout
-tests/protocol/vdes/M20922AsmNetworkEntry.test,0,0,stdout
+tests/protocol/vdes/M20922AsmNetworkEntry.test,0,5,exception+stdout
 tests/protocol/vdes/M20922AsmPhyReception.test,0,0,stdout
 tests/protocol/vdes/M20922AsmPhyTiming.test,0,0,stdout
 tests/protocol/vdes/M20922AsmQueueLifecycle.test,0,0,stdout
 tests/protocol/vdes/M20922AsmQuietTime.test,0,0,stdout
-tests/protocol/vdes/M20922AsmRatdma.test,0,2,exception+stdout
+tests/protocol/vdes/M20922AsmRatdma.test,0,8,exception+stdout
 tests/protocol/vdes/M20922AsmRetransmission.test,0,0,stdout
 tests/protocol/vdes/M20922AsmRetryAllowance.test,0,0,stdout
 tests/protocol/vdes/M20922AsmScheduledMessages.test,0,0,stdout

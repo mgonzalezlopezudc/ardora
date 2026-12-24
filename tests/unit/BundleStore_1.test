@@ -141,6 +141,7 @@ const auto assertCopyDisposition = [&](const auto& retained, const auto& offered
         scoped.admit(std::vector<uint8_t>(offered), 3000).outcome != disposition ||
         scoped.getRecordCount() != 1 || scoped.getTombstoneCount() != 1 ||
         scoped.getByteCount() != retained.size() || scoped.getNextExpiry() != 3001 ||
+        !scoped.findWire(*original.acceptedIdentity) ||
         *scoped.findWire(*original.acceptedIdentity) != retained)
         throw cRuntimeError("Unexpected Previous Node disposition or retained state");
 };

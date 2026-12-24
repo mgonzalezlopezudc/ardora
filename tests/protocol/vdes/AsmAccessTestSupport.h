@@ -161,7 +161,58 @@ class AsmAccessProbe : public cSimpleModule, public cListener
     bool peerChannelChecked = false;
     std::vector<simtime_t> relayReceptions;
 
-    bool relay() const { return scenario == "encapsulation" && par("accessPattern").intValue() == 3; }
+    std::array<bool, 2> externalArrivals{};
+
+    // M.2092-2 Table 26. The repeater and original AIS sender have
+    // different identities. Pack the header and inner data MSB first.
+    std::vector<uint8_t> repeatedBlock() const
+    {
+        const bool multi = par("accessPattern").intValue() == 5;
+        std::vector<uint8_t> bytes(45);
+        bytes[0] = 1; // Link ID, outside the CRC
+        int bit = 8;
+        const auto append = [&](uint32_t value, int width) {
+            for (int i = width - 1; i >= 0; --i, ++bit)
+                bytes.at(bit / 8) |= ((value >> i) & 1) << (7 - bit % 8);
+        };
+        append(0, 5); // Message 0, retransmit flag clear
+        append(1, 2);
+        append(7, 6);
+        append(244001003, 32);
+        append(multi ? 88 : 72, 11);
+        append(multi ? 26 : 8, 6);
+        append(0, 2);
+        append(244001099, 30);
+        append(0, 2);
+        if (multi) {
+            // M.1371-6 Table 81. Unaddressed, unstructured, selector
+            // and all 19 communication-state bits already cleared.
+            append(0xabcdef, 24);
+            append(0, 4); // Spare bits for byte alignment
+            append(0, 20);
+        }
+        else
+            append(0x45abaa55, 32);
+        uint32_t crc = 0xffffffff;
+        for (size_t i = 1; i < bytes.size(); ++i) {
+            crc ^= uint32_t(bytes[i]) << 24;
+            for (int j = 0; j < 8; ++j)
+                crc = (crc << 1) ^ (crc & 0x80000000 ? 0x04c11db7 : 0);
+        }
+        for (int shift = 24; shift >= 0; shift -= 8)
+            bytes.push_back(crc >> shift);
+        return bytes;
+    }
+
+    bool externalRelay() const
+    {
+        const auto pattern = par("accessPattern").intValue();
+        return scenario == "encapsulation" && (pattern == 4 || pattern == 5);
+    }
+
+    bool passive() const { return scenario == "encapsulation" && par("accessPattern").intValue() == 6; }
+    bool relay() const { return passive() || (scenario == "encapsulation" && par("accessPattern").intValue() == 3); }
+    int originalMmsi() const { return passive() ? 244001099 : 244001001; }
 
     simtime_t encapsulationTime(int index) const
     {
@@ -328,6 +379,9 @@ class AsmAccessProbe : public cSimpleModule, public cListener
         scenario = par("scenario").stdstringValue();
         if (scenario == "quietWindow" || scenario == "entryLearned")
             getParentModule()->getSubmodule("station", 0)->getSubmodule("radioPort")->subscribe("packetSentToUpper", this);
+        if (externalRelay())
+            for (int i : {0, 1})
+                getParentModule()->getSubmodule("station", i)->getSubmodule("radioPort")->subscribe("packetSentToUpper", this);
         if (relay())
             getParentModule()->getSubmodule("listener")->subscribe("reportReceived", this);
         loadSlots = par("loadSlots").intValue();
@@ -367,11 +421,20 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 socket.sendAddressed(pattern == 9 ? 244001004 : 244001003, 0x3711, {0xaa});
             }
         }
+        else if (externalRelay()) {
+            auto packet = new Packet("External repeater", makeShared<BytesChunk>(repeatedBlock()));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
+            auto band = packet->addTag<SignalBandReq>();
+            band->setCenterFrequency(Hz(161950000));
+            band->setBandwidth(Hz(16000));
+            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            send(packet, "scriptedOut");
+        }
         else if (relay()) {
             const bool first = simTime() == encapsulationTime(0);
             const auto identifier = first ? 0x45ab : 0x72cd;
             auto data = makeShared<ais::AisBinaryBroadcast>();
-            data->setMmsi(244001001);
+            data->setMmsi(originalMmsi());
             data->setDac(identifier >> 6);
             data->setFi(identifier & 63);
             data->setChunkLength(b(72));
@@ -552,16 +615,24 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             const auto packet = check_and_cast<const Packet *>(object);
             const auto data = packet->peekAtFront<ais::AisBinaryBroadcast>();
             const auto index = relayReceptions.size();
-            ASM_CHECK(index < 2 && data->getMmsi() == 244001001 && data->getApplicationDataArraySize() == 2);
+            ASM_CHECK(index < 2 && data->getMmsi() == originalMmsi() && data->getApplicationDataArraySize() == 2);
             ASM_CHECK(packet->getTag<SignalBandInd>()->getCenterFrequency() == Hz(index ? 162025000 : 161975000));
             ASM_CHECK(simTime() > encapsulationTime(index) && simTime() < encapsulationTime(index) + SimTime(2) / 75);
             relayReceptions.push_back(simTime());
+            if (passive())
+                return;
             endpoints[0].socket.broadcast((data->getDac() << 6) | data->getFi(),
                 {data->getApplicationData(0), data->getApplicationData(1)}, 0, SIMTIME_ZERO, 0);
             return;
         }
         if (signal == registerSignal("packetSentToUpper")) {
             const auto packet = check_and_cast<const Packet *>(object);
+            if (packet->isName("External repeater")) {
+                ASM_CHECK(!packet->hasBitError() && packet->peekDataAsBytes()->getBytes() == repeatedBlock());
+                const auto index = source->getParentModule()->getParentModule()->getIndex();
+                ASM_CHECK(!externalArrivals.at(index));
+                externalArrivals[index] = true;
+            }
             if (scenario == "quietWindow" && packet->isName("Scripted ASM")) {
                 const bool continuation = packet->getDataLength() == B(177);
                 const auto slot = VdesSlotClock().slotAt(simTime() - SimTime(continuation ? 760 : 248) / 9600);
@@ -629,6 +700,13 @@ class AsmAccessProbe : public cSimpleModule, public cListener
                 ASM_CHECK(frame->getPayloadBits(bit) == (bit % 2 == 0));
             peerChannelChecked = true;
         }
+        if (packet->isName("External repeater")) {
+            const auto frame = decodeAsmFrame(*packet);
+            ASM_CHECK(frame && frame->getMessageId() == 0 && frame->getSourceId() == 244001003 &&
+                frame->getRepeatIndicator() == 1 && frame->getSessionId() == 7);
+            sent.push_back({tx->getStartTime(), tx->getEndTime(), Hz(161950000), frame});
+            return;
+        }
         if (!packet->isName("ASM broadcast"))
             return;
         const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
@@ -651,11 +729,39 @@ class AsmAccessProbe : public cSimpleModule, public cListener
             EV << "ASM access observations passed\n";
             return;
         }
+        if (passive()) {
+            ASM_CHECK(relayReceptions.size() == 2 && sent.empty());
+            EV << "Two AIS receptions without a fixture submission produced no ASM broadcast\n";
+            EV << "ASM access observations passed\n";
+            return;
+        }
         if (sent.empty() || sent.front().start < SimTime(60))
             throw cRuntimeError("Missing ASM broadcast or transmission before network entry");
         const auto& from = endpoints[0];
         const auto& to = endpoints[1];
-        if (scenario == "delivery") {
+        if (externalRelay()) {
+            ASM_CHECK(sent.size() == 1 && externalArrivals[0] && externalArrivals[1]);
+            if (par("accessPattern").intValue() == 5 && from.deliveries.empty() && to.deliveries.empty()) {
+                EV << "Both radios received Message 26 without socket delivery\n";
+                EV << "ASM access observations passed\n";
+                return;
+            }
+            for (const auto& endpoint : endpoints) {
+                ASM_CHECK(endpoint.deliveries.size() == 1);
+                const auto inner = dynamicPtrCast<const ais::AisMessage>(endpoint.deliveries.front());
+                ASM_CHECK(inner && inner->getMmsi() == 244001099 && inner->getRepeatIndicator() == 0);
+                ASM_CHECK(std::abs((endpoint.deliveryTimes.front() - sent.front().end).dbl() - 100 / 299792458.) <= 1e-9);
+                if (par("accessPattern").intValue() == 4) {
+                    const auto data = dynamicPtrCast<const ais::AisBinaryBroadcast>(inner);
+                    ASM_CHECK(data && data->getDac() == (0x45ab >> 6) && data->getFi() == (0x45ab & 63) &&
+                        data->getApplicationDataArraySize() == 2 && data->getApplicationData(0) == 0xaa && data->getApplicationData(1) == 0x55);
+                }
+                else
+                    ASM_CHECK(inner->getMessageId() == 26);
+            }
+            EV << "Both sockets received the encapsulated AIS message\n";
+        }
+        else if (scenario == "delivery") {
             if (sent.size() != 2 || sent[0].frame->getMessageId() != 0 ||
                 sent[0].frame->getPayloadBitsArraySize() != 72 || sent[1].frame->getApplicationId() != 0x1234)
                 throw cRuntimeError("Expected a 72-bit encapsulation followed by ASM application 0x1234");

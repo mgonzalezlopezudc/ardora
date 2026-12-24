@@ -4,6 +4,9 @@ Check a local BPv7 lifetime override, exact expiry, and deletion reporting witho
 Cases 14, 12 and 13 enter with age one millisecond below, at or above the lifetime.
 Case 13 records local refusal without the deletion report recommended by RFC 9171 §5.10.
 
+Cases 15–17 offer the same fragment with and without a local registration.
+The configured next hop and its contact are unchanged.
+
 %file: TrafficParedProbe.cc
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
@@ -16,8 +19,18 @@ Case 13 records local refusal without the deletion report recommended by RFC 917
 using namespace inet;
 using namespace inet::dtn;
 
-static std::vector<uint8_t> offeredBundle(int scenario)
+static std::vector<uint8_t> offeredBundle(int scenario, bool prefix = false)
 {
+    if (scenario >= 15) {
+        // Independent suffix and overlapping prefix from BundleReassembly.
+        const std::string hex = prefix ?
+            "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d0000544e558780786010100024341425a44109e2e7cff" :
+            "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d0020544355e219786010100024343444544d1439cffff";
+        std::vector<uint8_t> wire;
+        for (size_t i = 0; i < hex.size(); i += 2)
+            wire.push_back(std::stoul(hex.substr(i, 2), nullptr, 16));
+        return wire;
+    }
     BundlePrimaryBlock primary{"dtn://sink/app", "dtn://sensor/", 1000, 0, 2000};
     std::vector<uint8_t> payload{0xaa};
     if (scenario == 7) {
@@ -72,10 +85,12 @@ class TrafficParedSender : public cSimpleModule
             socket.setOutputGate(gate("socketOut"));
             socket.bind(9011);
         }
-        const auto wire = offeredBundle(scenario);
+        const auto wire = offeredBundle(scenario, offers != 0);
         socket.sendTo(new Packet("subject", makeShared<BytesChunk>(wire)),
                       L3AddressResolver().resolve("relay%ppp0"), 9020);
         ++offers;
+        if (scenario >= 15 && offers == 1)
+            scheduleAt(SimTime(scenario == 17 ? 2002 : 400, SIMTIME_MS), timer);
         if (scenario == 0) {
             if (offers == 1)
                 scheduleAt(SimTime(250, SIMTIME_MS), timer);
@@ -105,7 +120,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
     int ingress = 0;
     int deliveries = 0;
 
-    bool expectsReport() const { return scenario == 0 || scenario == 1 || scenario == 2 || scenario == 5 || scenario == 6 || scenario == 8 || (scenario >= 9 && scenario != 13); }
+    bool expectsReport() const { return scenario == 0 || scenario == 1 || scenario == 2 || scenario == 5 || scenario == 6 || scenario == 8 || (scenario >= 9 && scenario <= 14 && scenario != 13); }
     bool ordinaryExpiry() const { return scenario == 1 || scenario == 2 || scenario == 8 || scenario == 9 || scenario >= 11; }
     int expectedReason() const { return ordinaryExpiry() ? 1 : 10; }
     uint64_t expectedReportTime() const { return scenario == 9 ? 1303 : scenario == 14 ? 1203 : scenario == 12 ? 1202 : scenario >= 10 ? 1301 : ordinaryExpiry() ? 3001 : scenario == 6 ? 1300 : 1301; }
@@ -122,20 +137,31 @@ class TrafficParedProbe : public cSimpleModule, public cListener
             getParentModule()->getSubmodule("cla")->subscribe("bundleSubmitted", this);
             if (scenario != 6)
                 getParentModule()->getSubmodule("cla")->subscribe("bundleReceived", this);
-            if (scenario == 0 || scenario == 3 || scenario == 4 || scenario == 5) {
+            if (scenario == 0 || scenario == 3 || scenario == 4 || scenario == 5 || scenario >= 15) {
                 retention = new cMessage("check retained subject");
                 scheduleAt(SimTime(299, SIMTIME_MS), retention);
             }
         }
-        if (role == 2 || (role == 0 && scenario == 6)) {
+        if ((role == 2 && scenario < 16) || (role == 1 && scenario >= 16) || (role == 0 && scenario == 6)) {
             action = new cMessage("register or originate");
-            scheduleAt(SimTime(role == 2 ? 100 : 200, SIMTIME_MS), action);
+            scheduleAt(SimTime(role != 0 ? 100 : 200, SIMTIME_MS), action);
         }
     }
 
     void handleMessage(cMessage *msg) override
     {
         if (msg == retention) {
+            if (scenario >= 15) {
+                const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+                const auto identity = BundleIdentity::fromDecoded(BundleEncoding::decode(offeredBundle(scenario), 1299, BundleEncoding::MAX_BUNDLE_BYTES, true));
+                const bool pending = scenario == 15 && snapshots == 0;
+                if (bool(agent->getForwardingRecords().count(identity)) != pending ||
+                    agent->getForwardingExpiry(identity).has_value() != pending)
+                    throw cRuntimeError("Unexpected suffix forwarding state in case %d at %s", scenario, simTime().str().c_str());
+                if (++snapshots == 1)
+                    scheduleAt(SimTime(2100, SIMTIME_MS), retention);
+                return;
+            }
             // Straddle the local residence limit before ordinary expiry.
             // In case 5 the first submission intervenes at 300 ms.
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
@@ -159,7 +185,7 @@ class TrafficParedProbe : public cSimpleModule, public cListener
             return;
         }
         if (msg == action) {
-            if (role == 2) {
+            if (role != 0) {
                 auto request = new BundleRegistration("register service");
                 request->setEndpoint("dtn://sink/app");
                 request->setActive(true);
@@ -212,6 +238,17 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         }
         else {
             const auto delivery = check_and_cast<BundleDelivery *>(msg);
+            if (scenario >= 15) {
+                if (scenario == 17 || role != (scenario == 15 ? 2 : 1) || delivery->getCreationMs() != 1000 ||
+                    std::string(delivery->getDestination()) != "dtn://sink/app" ||
+                    delivery->getAduArraySize() != 5 || std::string(delivery->getSource()) != "dtn://sensor/")
+                    throw cRuntimeError("Unexpected fragment delivery");
+                for (int i = 0; i < 5; ++i)
+                    if (delivery->getAdu(i) != 'A' + i)
+                        throw cRuntimeError("Wrong fragment byte %d", i);
+                ++deliveries;
+                return;
+            }
             if (role != 2 || scenario != 5 || delivery->getAduArraySize() != 1 || delivery->getAdu(0) != 0xaa)
                 throw cRuntimeError("Unexpected local delivery");
             ++deliveries;
@@ -223,6 +260,13 @@ class TrafficParedProbe : public cSimpleModule, public cListener
         const auto packet = check_and_cast<Packet *>(value);
         const auto data = packet->peekDataAsBytes()->getBytes();
         if (id == cComponent::registerSignal("bundleReceived")) {
+            if (scenario >= 15) {
+                const int arrival = ingress == 0 ? 201 : scenario == 17 ? 2003 : 401;
+                if (ingress >= 2 || data != offeredBundle(scenario, ingress != 0) || simTime().inUnit(SIMTIME_MS) != arrival)
+                    throw cRuntimeError("Unexpected fragment ingress");
+                ++ingress;
+                return;
+            }
             const int arrivals[] = {201, 251, 401, 2201};
             if (ingress >= (scenario == 0 ? 4 : 1) || data != offeredBundle(scenario) ||
                 simTime().inUnit(SIMTIME_MS) != arrivals[ingress])
@@ -235,6 +279,12 @@ class TrafficParedProbe : public cSimpleModule, public cListener
                 // Sample one tick and one millisecond after actual ingress.
                 scheduleAt(simTime() + SimTime::fromRaw(1), retention);
             }
+            return;
+        }
+        if (scenario >= 15) {
+            if (scenario != 15 || dataSubmissions >= 2 || data != offeredBundle(scenario, dataSubmissions != 0))
+                throw cRuntimeError("Unexpected fragment submission");
+            ++dataSubmissions;
             return;
         }
         const auto decoded = BundleEncoding::decode(data, 1000 + simTime().inUnit(SIMTIME_MS));
@@ -263,6 +313,13 @@ class TrafficParedProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        if (scenario >= 15) {
+            if ((role == 1 && (snapshots != 2 || ingress != 2)) ||
+                deliveries != ((role == 1 && scenario == 16) || (role == 2 && scenario == 15)) ||
+                dataSubmissions != (role == 1 && scenario == 15 ? 2 : 0))
+                throw cRuntimeError("Fragment case %d role %d deliveries %d submissions %d", scenario, role, deliveries, dataSubmissions);
+            return;
+        }
         if (role == 1) {
             const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
             const uint64_t creation = scenario >= 9 ? 0 : 1000;
@@ -334,7 +391,7 @@ module TrafficParedApp like IApp
             sourceEid = parent.sourceEid;
             epochOffsetMs = 1000;
             producerIds = parent.role == 0 ? "probe" : "";
-            localServiceEids = parent.role == 2 ? "dtn://sink/app" : "";
+            localServiceEids = ((parent.role == 2 && parent.scenario < 16) || (parent.role == 1 && parent.scenario >= 16)) ? "dtn://sink/app" : "";
             udpClaModule = "^.cla";
         }
         cla: BundleUdpCla {
@@ -356,7 +413,7 @@ module TrafficParedApp like IApp
             probe.requestOut --> agent.producerIn++;
             agent.producerOut++ --> probe.resultIn;
         }
-        if role == 2 {
+        if (role == 2 && scenario < 16) || (role == 1 && scenario >= 16) {
             probe.registrationOut --> agent.registrationIn++;
             agent.consumerOut++ --> probe.consumerIn;
         }
@@ -387,13 +444,13 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[1].typename = "TrafficParedSender"
 *.relay.app[0].typename = "TrafficParedApp"
 *.receiver.app[0].typename = "TrafficParedApp"
-**.app[*].scenario = ${case=0..14}
+**.app[*].scenario = ${case=0..17}
 *.sensor.app[0].role = 0
 *.relay.app[0].role = 1
 *.receiver.app[0].role = 2
 *.sensor.app[0].sourceEid = "dtn://sensor/"
-*.relay.app[0].sourceEid = "dtn://relay/"
-*.receiver.app[0].sourceEid = "dtn://sink/"
+*.relay.app[0].sourceEid = ${case} >= 16 ? "dtn://sink/" : "dtn://relay/"
+*.receiver.app[0].sourceEid = ${case} >= 16 ? "dtn://relay/" : "dtn://sink/"
 *.sensor.app[0].localPort = 9010
 *.relay.app[0].localPort = 9020
 *.receiver.app[0].localPort = 9030
@@ -407,15 +464,18 @@ output-scalar-file = "case-${case}.sca"
 *.relay.app[0].contacts = ${case} >= 9 ? "2 0.5 0.6 1 0.6 0.7 2 2.5 2.7" : ${case} == 5 ? "2 0.3 0.3005 2 0.301 0.35 1 0.6 0.7" : ${case} == 1 || ${case} == 2 || ${case} == 8 ? "1 2.2 2.5" : "2 0.5 0.6 1 0.6 0.7"
 *.receiver.app[0].contacts = ""
 *.relay.app[0].cla.pacingSeconds = "0.001"
-*.relay.app[0].agent.maxDataBundleResidence = ${case} == 1 || ${case} == 9 ? 0ms : ${case} == 2 ? 1800ms : ${case} == 8 ? 1801ms : 100ms
+*.relay.app[0].agent.maxDataBundleResidence = ${case} >= 15 || ${case} == 1 || ${case} == 9 ? 0ms : ${case} == 2 ? 1800ms : ${case} == 8 ? 1801ms : 100ms
 *.sensor.app[0].agent.maxDataBundleResidence = ${case} == 6 ? 100ms : 0ms
+*.relay.app[0].agent.forwardFragments = ${case} >= 15
+*.relay.app[0].agent.maxReassemblyBytes = ${case} >= 15 ? 5B : 0B
+*.receiver.app[0].agent.maxReassemblyBytes = ${case} >= 15 ? 5B : 0B
 *.relay.app[0].agent.enableDeletionReports = ${case} != 4
 *.sensor.app[0].agent.enableDeletionReports = true
 seed-set = 0
 
-%extraargs: -r 0..14
+%extraargs: -r 0..17
 %contains: stdout
-Run statistics: total 15, successful 15
+Run statistics: total 18, successful 18
 %contains: case-0.sca
 scalar BundleTrafficParedFixture.relay.app[0].agent expired 1
 %contains: case-0.sca

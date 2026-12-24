@@ -51,6 +51,28 @@ static void check(const char *text, bool condition)
 }
 
 %activity:
+// Table 36. Cross the octet boundary in the nine-bit selection
+// interval and vary the quota independently of the system status.
+for (int interval : {0, 255, 256, 511}) {
+    for (uint8_t status : {0, 10, 20, 30}) {
+        const uint8_t limit = interval == 0 ? 127 : interval == 511 ? 0 : 37;
+        const auto expected = block(17, 234, {0, 0, 12, 0x10, 0x20, 0x30, 0x40, 0,
+            uint8_t(interval >> 8), uint8_t(interval), limit, status});
+        auto control = makeShared<VdeTerMacControl>();
+        control->setSourceId(0x10203040);
+        control->setRacInterval(interval);
+        control->setShortDataLimit(limit);
+        control->setSystemStatus(status);
+        check("Wrong Table 36 control bytes", encodeVdeTerFrame(17, control)->getBytes() == expected);
+        const auto decoded = decodeVdeTerFrames(Packet("Control", makeShared<BytesChunk>(expected)));
+        check("Expected one Table 36 message", decoded.size() == 1);
+        const auto received = dynamicPtrCast<const VdeTerMacControl>(decoded.front());
+        check("Wrong Table 36 fields", received && received->getSourceId() == 0x10203040 &&
+            received->getRacInterval() == interval && received->getShortDataLimit() == limit &&
+            received->getSystemStatus() == status);
+    }
+}
+
 // Tables 45 and 46. The version precedes the fragment number.
 // Use a full continuation followed by a shorter final fragment.
 for (uint8_t type : {21, 22}) {
@@ -204,7 +226,8 @@ for (const auto& [link, size] : std::array<std::pair<int, int>, 3>{{{11, 54}, {1
     }
     check("Accepted one-byte oversized message", rejected);
 }
-// A4-4.8.1: only bulletin messages may be encoded with Link ID 11.
+// A4-4.8.1 requires Link 11 in the bulletin slots. Rejecting all other
+// messages on this link is a separate local encoder policy.
 // The field mismatch diagnostic verifies rejection is attributable to the
 // selected Link ID rather than an unrelated invalid message field.
 std::vector<Ptr<const VdeTerMessage>> forbidden;

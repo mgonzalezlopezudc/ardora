@@ -4,7 +4,10 @@ With eight or seven all-free starts, check whether the earlier candidate
 occupied only on the other ASM channel enters the draw. Combine all five
 tiers and verify the actual transmission as the free count drops to four.
 
-%extraargs: -r 0..22
+Runs 23–34 hold the draw and channel windows fixed. The latest shore
+position controls whether the fifth or fourth tier is needed.
+
+%extraargs: -r 0..34
 
 %includes:
 #include "AsmAccessTestSupport.h"
@@ -21,21 +24,74 @@ using namespace inet::units::values;
 
 // Five tiers in one selection interval. With 8, 7, 6, 5 or 4 free
 // choices, the last admitted tier must be 1, 2, 3, 4 or 5 respectively.
-class MixedTraffic : public cSimpleModule
+class MixedTraffic : public cSimpleModule, public cListener
 {
     VdesSlotClock clock;
     cMessage *action = nullptr;
     int step = 0;
+    int positions = -1;
+    int reports = 0;
+    bool booking = false;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto packet = check_and_cast<const Packet *>(value);
+        const auto msg = packet->peekAtFront<ais::AisMessage>();
+        if (msg->getMmsi() != 2440001)
+            return;
+        ASM_CHECK(simTime() < SimTime(60));
+        if (const auto report = dynamicPtrCast<const ais::AisBaseStationReport>(msg)) {
+            ASM_CHECK(reports < 2 && report->getLongitude() == 2700000);
+            ASM_CHECK(report->getLatitude() == (positions & (1 << reports) ? 32412000 : 32388000));
+            ++reports;
+        }
+        else {
+            const auto order = dynamicPtrCast<const ais::AisDataLinkManagement>(msg);
+            ASM_CHECK(reports == 2 && !booking && order && order->getReservationsArraySize() == 1);
+            ASM_CHECK(order->getReservations(0).offset == 162 && order->getReservations(0).slotCount == 1);
+            booking = true;
+        }
+    }
 
     void initialize() override
     {
         action = new cMessage("mixed reservations");
-        scheduleAt(clock.atSlot(2100), action);
+        positions = getParentModule()->par("positions").intValue();
+        if (positions >= 0)
+            getParentModule()->getSubmodule("equipment")->subscribe("reportReceived", this);
+        scheduleAt(clock.atSlot(positions < 0 ? 2100 : 2080), action);
     }
 
     void handleMessage(cMessage *) override
     {
-        if (step == 0) {
+        if (positions >= 0 && step < 3) {
+            auto base = getParentModule()->getSubmodule("base")->getSubmodule("aisMac");
+            if (step < 2) {
+                auto report = makeShared<ais::AisBaseStationReport>();
+                report->setMmsi(2440001);
+                report->setLongitude(2700000);
+                report->setLatitude(positions & (1 << step) ? 32412000 : 32388000);
+                sendDirect(new Packet("Shore position", report), base->gate("scriptedIn"));
+            }
+            else {
+                auto order = makeShared<ais::AisDataLinkManagement>();
+                order->setMmsi(2440001);
+                order->setReservationsArraySize(1);
+                ais::AisReservation reservation;
+                reservation.offset = 2252 - 2090;
+                reservation.slotCount = 1;
+                reservation.timeoutMinutes = 1;
+                order->setReservations(0, reservation);
+                sendDirect(new Packet("Shore booking", order), base->gate("scriptedIn"));
+            }
+            ++step;
+            scheduleAt(clock.atSlot(step == 3 ? 2100 : 2080 + 5 * step), action);
+            return;
+        }
+        const int phase = step - (positions >= 0 ? 3 : 0);
+        if (phase == 0) {
             for (int channel : {0, 1}) {
                 auto peer = getParentModule()->getSubmodule("other", channel)->getSubmodule("aisMac");
                 auto message = makeShared<ais::AisClassAPositionReport>();
@@ -43,14 +99,14 @@ class MixedTraffic : public cSimpleModule
                 message->setMmsi(244001099 + channel);
                 message->setLongitude(2700000);
                 message->setLatitude(31200000);
-                message->setCommunicationState(((2251 - 2100) << 4) | (channel ? 0 : 2));
+                message->setCommunicationState(((2251 - 2100) << 4) | (channel || positions >= 0 ? 0 : 2));
                 auto packet = new Packet("Reusable AIS booking", message);
                 packet->setKind(channel);
                 sendDirect(packet, peer->gate("scriptedIn"));
             }
             scheduleAt(SimTime(59999, SIMTIME_MS), action);
         }
-        else if (step == 1) {
+        else if (phase == 1) {
             auto control = makeShared<VdeTerMacControl>();
             control->setSourceId(244000001);
             control->setRacInterval(60);
@@ -65,13 +121,16 @@ class MixedTraffic : public cSimpleModule
             scheduleAt(SimTime(60) - SimTime::fromRaw(1), action);
         }
         else {
+            ASM_CHECK(positions < 0 || booking);
             auto coordinator = check_and_cast<VdesTransmissionCoordinator *>(
                 getParentModule()->getSubmodule("equipment")->getSubmodule("coordinator"));
+            const bool nearShore = positions == 0 || positions == 1;
             for (int slot = 2250; slot <= 2262; ++slot) {
                 if (slot == 2253)
                     continue;
                 const int tier = coordinator->getAsmCandidateTier(clock.atSlot(slot), clock.atSlot(slot + 1), slot != 2254);
-                const int expected = slot == 2250 ? 2 : slot == 2251 ? 5 : slot == 2252 ? 4 : slot == 2254 ? 3 : 1;
+                const int expected = slot == 2250 ? 2 : slot == 2251 ? 5 :
+                    slot == 2252 ? (nearShore ? 0 : 4) : slot == 2254 ? 3 : 1;
                 if (tier != expected)
                     throw cRuntimeError("ASM tier %d at slot %d, expected %d", tier, slot, expected);
             }
@@ -79,7 +138,7 @@ class MixedTraffic : public cSimpleModule
         ++step;
     }
 
-    void finish() override { ASM_CHECK(step == 3); }
+    void finish() override { ASM_CHECK(step == (positions < 0 ? 3 : 6)); }
   public:
     ~MixedTraffic() override { cancelAndDelete(action); }
 };
@@ -103,6 +162,7 @@ network MixedAsmFixture extends AsmAccessFixture
 {
     parameters:
         bool mixed;
+        int positions;
     submodules:
         geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem if mixed {
             sceneLatitude = 52deg;
@@ -114,6 +174,11 @@ network MixedAsmFixture extends AsmAccessFixture
             mobility.initialX = 0m;
             // Isolate occupancy from protection of the frame-start bulletin.
             terMac.protectBbsc = false;
+        }
+        base: VdesVessel if positions >= 0 {
+            mmsi = 2440001;
+            aisProfile = "scripted";
+            mobility.initialX = 200m;
         }
         other[2]: VdesVessel if mixed {
             mmsi = 244001099 + index;
@@ -139,14 +204,17 @@ network MixedAsmFixture extends AsmAccessFixture
 network = MixedAsmFixture
 ned-path = ../../fixture
 sim-time-limit = 75s
-seed-set = 0
+seed-set = ${pattern} < 23 ? 0 : (${pattern} < 27 ? 1 : (${pattern} < 31 ? 2 : 3))
 cmdenv-event-banners = false
 *.probe.scenario = "ratdma"
-*.probe.accessPattern = ${pattern=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22}
+*.positions = ${pattern} < 23 ? -1 : (${pattern} - 23) % 4
+# The probe chooses the expected RF slot. The transmitting MAC uses
+# the identical pattern 21 in all four position combinations.
+*.probe.accessPattern = ${pattern} >= 23 ? ((${pattern} - 23) % 4 < 2 ? 22 : 21) : ${pattern}
+*.station[0].mac.accessPattern = ${pattern=0..34} >= 23 ? 21 : ${pattern}
 *.mixed = ${pattern} >= 18
 *.station[0].mac.transmissionCoordinatorModule = ${pattern} >= 18 ? "^.^.equipment.coordinator" : ""
 *.station[0].scenario = "ratdma"
-*.station[0].mac.accessPattern = ${pattern}
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -162,4 +230,4 @@ cmdenv-event-banners = false
 ASM access observations passed
 
 %contains: stdout
-Run statistics: total 23, successful 23
+Run statistics: total 35, successful 35

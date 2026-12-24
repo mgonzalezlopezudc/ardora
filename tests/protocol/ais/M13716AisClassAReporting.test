@@ -4,6 +4,7 @@ Correlate autonomous three-minute Class A reports with successive extended ITDMA
 %extraargs: -r 0..1
 
 %includes:
+#include <fstream>
 #include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
@@ -24,6 +25,7 @@ class Observer : public inet::aistest::ObservationProbe
         unsigned state;
     };
     std::vector<Burst> bursts;
+    std::vector<std::pair<simtime_t, simtime_t>> emissions;
 
     virtual void initialize() override
     {
@@ -39,6 +41,7 @@ class Observer : public inet::aistest::ObservationProbe
             return;
         }
         const auto tx = check_and_cast<const ITransmission *>(value);
+        emissions.emplace_back(tx->getStartTime(), tx->getEndTime());
         const auto report = dynamicPtrCast<const AisClassAPositionReport>(decodeAisFrame(*tx->getPacket()));
         if (report && report->getMmsi() == 244001001) {
             const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
@@ -71,6 +74,10 @@ class Observer : public inet::aistest::ObservationProbe
         // A2-3.3.7.3.2, Table 20. The next report *on this channel*
         // is two reporting intervals away. Code 5 adds 8192 for one slot.
         int misses = 0;
+        const int seed = getParentModule()->par("sweepSeed");
+        std::ofstream trace;
+        if (seed >= 0)
+            trace.open("announcements.txt", std::ios::app);
         for (size_t i = 0; i + 2 < tx.size(); ++i) {
             const auto state = bursts[i].state;
             AIS_CHECK(((state >> 1) & 7) == 5 && (state & 1) == 0);
@@ -79,6 +86,19 @@ class Observer : public inet::aistest::ObservationProbe
             const auto separation = SimTime(2 * advertised) / 75;
             const auto delta = bursts[i + 2].start - bursts[i].start - separation;
             const bool matched = std::abs(delta.raw()) <= 1;
+            if (seed >= 0) {
+                // Screen for a competing burst on either channel throughout
+                // the advertised slot. Exclude the intended successor itself.
+                const auto slot = std::llround(bursts[i].start.dbl() * 37.5) + advertised;
+                const auto begin = SimTime(2 * slot) / 75;
+                const auto end = SimTime(2 * (slot + 1)) / 75;
+                for (const auto& emission : emissions)
+                    if (emission.first != bursts[i + 2].start)
+                        AIS_CHECK(emission.second <= begin || emission.first >= end);
+                trace << seed << " " << i << " " << bursts[i].frequency << " " << slot
+                      << " " << std::llround(bursts[i + 2].start.dbl() * 37.5) << "\n";
+                AIS_CHECK(trace.good());
+            }
             if (!matched) {
                 ++misses;
                 EV << "Announcement " << i + 1 << " advertised " << advertised << " slots, error " << delta.dbl() * 37.5 << " slots\n";
@@ -116,6 +136,7 @@ network AisTestNet
     parameters:
         bool isolated;
         bool diagnostic;
+        int sweepSeed;
     submodules:
         geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
             parameters:
@@ -134,11 +155,13 @@ network AisTestNet
 network = AisTestNet
 # Preserve the original shore exchange. Remove competing transmissions
 # when following consecutive allocations over nineteen minutes.
-*.isolated = ${case=0..4} > 0
+*.isolated = ${case=0..36} > 0
 # Runs 2..4 expose mismatches via audit/conformance-current/check-boundary.
 *.diagnostic = ${case} >= 2
 sim-time-limit = ${case} == 0 ? 440s : 1160s
-seed-set = ${seed=0,2,0,1,3 ! case}
+# The separate A47-sweep comparison uses runs 5..36.
+*.sweepSeed = ${case} - 5
+seed-set = ${case} < 2 ? 2 * ${case} : (${case} < 4 ? ${case} - 2 : (${case} == 4 ? 3 : ${case} - 5))
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 **.mobility.initialZ = 0m

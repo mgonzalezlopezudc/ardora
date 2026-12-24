@@ -6,6 +6,8 @@ Cases 14–15 leave a one-byte gap with duplicate data. Cases 16–17 and 2
 vary prefix arrival around expiry. Cases 18–20 vary registration instead.
 Cases 22–24 compete for one reassembly slot across expiry of an incomplete ADU.
 Case 21 completes the ADU while its active registration is unavailable.
+Cases 25–29 repeat after successful delivery with one or two entries,
+8 or 10 bytes and a second ADU before or after the first expires.
 
 %file: probe.cc
 #include "ardora/applications/dtn/BundleEncoding.h"
@@ -97,6 +99,17 @@ class BundleReassemblyProbe : public cSimpleModule
             const int delayMs = testCase >= 21 ? 0 : testCase >= 18 ? 999 + testCase - 18 : testCase == 1 ? 500 : 0;
             sendDelayed(registration, SimTime(delayMs, SIMTIME_MS), "registrationOut");
             submit(suffix, SimTime(10, SIMTIME_MS));
+            if (testCase >= 25) {
+                // Complete the first ADU. Vary entry and byte limits
+                // independently, then retry after its lifetime in run 29.
+                const int start = testCase == 29 ? 1010 : 910;
+                submit(firstByte, SimTime(20, SIMTIME_MS));
+                submit(gapByte, SimTime(30, SIMTIME_MS));
+                submit(laterFirst, SimTime(start, SIMTIME_MS));
+                submit(laterGap, SimTime(start + 10, SIMTIME_MS));
+                submit(laterSuffix, SimTime(start + 20, SIMTIME_MS));
+                return;
+            }
             if (testCase >= 22) {
                 // Equality still retains the incomplete original. Test the same
                 // competing fragment before expiry, after it, and at both times.
@@ -152,9 +165,11 @@ class BundleReassemblyProbe : public cSimpleModule
             }
         }
         else if (auto delivery = dynamic_cast<BundleDelivery *>(message)) {
-            const auto time = testCase >= 22 ? SimTime(2004, SIMTIME_MS) : testCase == 21 ? SimTime(1200, SIMTIME_MS) : testCase == 1 ? SimTime(1500, SIMTIME_MS) :
+            const bool later = testCase >= 25 ? deliveries == 1 : testCase >= 22;
+            const auto time = testCase >= 25 ? SimTime(later ? (testCase == 29 ? 2030 : 1930) : 1030, SIMTIME_MS) :
+                testCase >= 22 ? SimTime(2004, SIMTIME_MS) : testCase == 21 ? SimTime(1200, SIMTIME_MS) : testCase == 1 ? SimTime(1500, SIMTIME_MS) :
                 SimTime(testCase == 13 ? 1020 : testCase >= 16 ? 1999 + (testCase - 16) % 2 : 1100, SIMTIME_MS);
-            if (simTime() != time || delivery->getAduArraySize() != 5 || delivery->getCreationMs() != (testCase >= 22 ? 1900 : 1000) ||
+            if (simTime() != time || delivery->getAduArraySize() != 5 || delivery->getCreationMs() != (later ? 1900 : 1000) ||
                 std::string_view(delivery->getSource()) != "dtn://sensor/" ||
                 std::string_view(delivery->getDestination()) != "dtn://sink/app")
                 throw cRuntimeError("Wrong reassembly delivery metadata");
@@ -177,7 +192,9 @@ class BundleReassemblyProbe : public cSimpleModule
     {
         if (testCase == 21 && (registrations != 3 || disconnectedOutput))
             throw cRuntimeError("Missing registration recovery");
-        if (deliveries != (testCase == 2 || testCase == 3 || testCase == 15 || testCase == 20 || testCase == 22 ? 0 : 1))
+        const bool blocked = testCase == 2 || testCase == 3 || testCase == 15 || testCase == 20 || testCase == 22;
+        const bool both = testCase == 26 || testCase == 28 || testCase == 29;
+        if (deliveries != (blocked ? 0 : both ? 2 : 1))
             throw cRuntimeError("Wrong number of completed reassembly deliveries");
     }
 };
@@ -219,13 +236,13 @@ network = BundleReassemblyFixture
 sim-time-limit = 3s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
-*.probe.testCase = ${case=0..24}
-*.agent.maxReassemblyBytes = ${case} == 3 ? 0B : 8B
-*.agent.maxReassemblies = ${case} == 5 || ${case} >= 22 ? 1 : 32
+*.probe.testCase = ${case=0..29}
+*.agent.maxReassemblyBytes = ${case} == 3 ? 0B : (${case} >= 27 ? 10B : 8B)
+*.agent.maxReassemblies = ${case} == 26 || ${case} == 28 ? 2 : (${case} == 5 || ${case} >= 22 ? 1 : 32)
 
-%extraargs: -r 0..24
+%extraargs: -r 0..29
 %contains: stdout
-Run statistics: total 25, successful 25
+Run statistics: total 30, successful 30
 %contains: case-0.sca
 scalar BundleReassemblyFixture.agent conflicts 1
 %contains: case-0.sca
@@ -282,3 +299,23 @@ scalar BundleReassemblyFixture.agent refused 1
 scalar BundleReassemblyFixture.agent refused 0
 %contains: case-24.sca
 scalar BundleReassemblyFixture.agent refused 1
+%contains: case-25.sca
+scalar BundleReassemblyFixture.agent refused 3
+%contains: case-25.sca
+scalar BundleReassemblyFixture.agent reassembledDelivered 1
+%contains: case-26.sca
+scalar BundleReassemblyFixture.agent refused 0
+%contains: case-26.sca
+scalar BundleReassemblyFixture.agent reassembledDelivered 2
+%contains: case-27.sca
+scalar BundleReassemblyFixture.agent refused 3
+%contains: case-27.sca
+scalar BundleReassemblyFixture.agent reassembledDelivered 1
+%contains: case-28.sca
+scalar BundleReassemblyFixture.agent refused 0
+%contains: case-28.sca
+scalar BundleReassemblyFixture.agent reassembledDelivered 2
+%contains: case-29.sca
+scalar BundleReassemblyFixture.agent refused 0
+%contains: case-29.sca
+scalar BundleReassemblyFixture.agent reassembledDelivered 2

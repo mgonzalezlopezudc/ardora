@@ -159,6 +159,19 @@ for (int code : {0, 1}) {
     if (scan(capture) != expected)
         throw cRuntimeError("Failed to separate four co-timed SS%d carriers", code);
 }
+// Reuse both code and carrier, with four different start times.
+// The single peak per code cannot identify all four senders. Change
+// only the strongest signal and verify that the reported delay follows.
+for (int code : {0, 1}) {
+    for (size_t strongest : {5, 21, 37, 53}) {
+        auto capture = disturbance;
+        for (size_t delay : {5, 21, 37, 53})
+            add(capture, code, delay, delay == strongest ? 1. : 0.55, 0.);
+        const auto peaks = detectVdeSatBulletins(capture, 0.35);
+        if (peaks[code] != Start(strongest) || peaks[1 - code])
+            throw cRuntimeError("Wrong dominant SS%d peak at delay %zu", code, strongest);
+    }
+}
 EV << "Two-code bulletin acquisition passed\n";
 
 %contains: stdout

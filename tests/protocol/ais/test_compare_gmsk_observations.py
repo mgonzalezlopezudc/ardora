@@ -34,6 +34,31 @@ def interferer(payload=TWO_SLOT, **overrides):
     return item
 
 
+class WaveformReferenceTests(unittest.TestCase):
+    def test_modulation_index_and_gaussian_bandwidth(self):
+        # M.1371-6 A2-2.3. Test the reference generator separately from
+        # the packet radio, which reports no instantaneous phase.
+        for rate in (16, 20):
+            def increments(levels):
+                burst = waveform(levels, 8, rate)
+                self.assertEqual(len(burst), (8 + len(levels)) * rate)
+                np.testing.assert_allclose(np.abs(burst), 1, atol=1e-12, rtol=0)
+                data = burst[8 * rate:]
+                return np.angle(data[1:] * data[:-1].conj())
+
+            levels = np.zeros(20)
+            baseline = increments(levels)
+            levels[10] = 1
+            pulse = increments(levels) - baseline
+            # Reversing one symbol changes integrated phase by 2*pi*h.
+            self.assertAlmostEqual(pulse.sum() / (2 * np.pi), 0.5, places=10)
+            # Divide out the rectangular symbol to isolate the filter.
+            # Its amplitude at 0.4 cycles per bit should be down by 3 dB.
+            tone = np.exp(-2j * np.pi * 0.4 * np.arange(len(pulse)) / rate)
+            gain = abs(pulse @ tone) / pulse.sum() / abs(tone[:rate].mean())
+            self.assertAlmostEqual(gain, 2 ** -0.5, delta=0.0001)
+
+
 class CompareTests(unittest.TestCase):
     def setUp(self):
         context = TemporaryDirectory()

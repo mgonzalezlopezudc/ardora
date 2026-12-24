@@ -6,6 +6,12 @@ comparison for each of the 147 selections. The starting revision was
 rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
+The [reassessment of eight partial requirements](eight-partial.md)
+closes V11 for the selected startup traffic. B20 and V55 remain the
+two partial P2 items. The isolated AIS sweep found 35 late departures
+in 160 comparisons, and the Message 26 diagnostic found no socket
+delivery after two successful radio arrivals.
+
 The [seven-step review](seven-steps.md) closes V47 for the default and
 custom pair A boards. A47 remains partial with three failing isolated
 seeds in the separate timing checks.
@@ -15,14 +21,14 @@ The V47 follow-up isolates a guard violation that blocked the first
 bulletin. Both long-range delivery checks and their overlap controls
 pass in each mode.
 
-All 404 native fixtures passed in both modes at the previous baseline. The suite grew by 27
+All 404 native fixtures passed again in both modes. The suite grew by 27
 fixtures including the [follow-up](followup.md). The [24-item review](round24.md)
 reassesses the previous 24 partial items. The A23 checks now pass.
 The [timing review](review7.md) closes A02 and V48. The [previous
 follow-up](remaining19.md) closes A06, A23, A56 and V07. The
 [15-item review](remaining15.md) closes B05, B15, B23, V18, V42 and V62
 within the selected profiles. Two finite
-ASM reservation comparisons still fail in both modes. Each comparison here supplements
+V18 reservation comparisons still fail in both modes. Each comparison here supplements
 the prior evidence in the
 [requirements ledger](requirements.csv). The table counts requirements,
 so a single fixture may contribute to several rows.
@@ -30,10 +36,10 @@ so a single fixture may contribute to several rows.
 | Selection | Reviewed | Covered within scope | Partial |
 |---|---:|---:|---:|
 | P1 | 8 | 8 | 0 |
-| P2 | 58 | 55 | 3 |
+| P2 | 58 | 56 | 2 |
 | P3 | 78 | 74 | 4 |
 | V64, J09, J08a | 3 | 2 | 1 |
-| Total | 147 | 139 | 8 |
+| Total | 147 | 140 | 7 |
 
 ## What changed for P1
 

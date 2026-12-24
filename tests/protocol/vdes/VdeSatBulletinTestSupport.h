@@ -345,14 +345,16 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             requireBulletin(std::abs(range - 1200000) < 1 && std::abs(power / reference - 1) < 1e-4,
                 "Unexpected inclined-path power at the vertical dipole");
             const double estimate = 10 * std::log10(power * 4 * M_PI / (wavelength * wavelength) * 4000 / 72000);
-            const int angle = std::lround(elevation);
-            // Independent mask values at the four test angles. Preserve the
-            // two above-limit stimuli as negative controls.
-            const double expectedLimit = angle == 30 ? -144.2 : angle == 50 ? -139.35 : angle == 65 ? -133.5 : -132;
-            requireBulletin((angle == 30 || angle == 50 || angle == 65 || angle == 80) &&
-                std::abs(limit - expectedLimit) < 0.001 && (estimate <= limit) == (angle >= 65),
-                "Incorrect inclined-path flux comparison");
-            EV << "Link 28 estimated central flux " << estimate << " at " << angle << " degrees "
+            // At 54.2 and 54.4 degrees the estimated central flux is
+            // respectively 0.068 dB above and 0.080 dB below A1-2.1.
+            struct MaskPoint { double angle, limit; bool within; };
+            const MaskPoint points[] = {{30, -144.2, false}, {50, -139.35, false},
+                {54.2, -137.124, false}, {54.4, -137.018, true}, {65, -133.5, true}, {80, -132, true}};
+            const auto point = std::find_if(std::begin(points), std::end(points),
+                [=](const auto& p) { return std::abs(elevation - p.angle) < 0.001; });
+            requireBulletin(point != std::end(points) && std::abs(limit - point->limit) < 0.001 &&
+                (estimate <= limit) == point->within, "Incorrect inclined-path flux comparison");
+            EV << "Link 28 estimated central flux " << estimate << " at " << point->angle << " degrees "
                << (estimate <= limit ? "within mask" : "above mask") << "\n";
             return;
         }

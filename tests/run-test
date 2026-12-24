@@ -2,10 +2,13 @@
 # Build each fixture separately so probes with the same class name cannot collide.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
+# Check the frameworks once before dispatching individual fixtures.
+if [[ ${ARDORA_ROOT:-} != "$root" || -z ${INET_ROOT:-} ]]; then
+    source "$root/setenv"
+fi
 if [[ ${1:-} == --jobs* || ${1:-} == -j* ]]; then
     exec python3 "$root/tests/parallel-fixtures.py" "$@"
 fi
-source "$root/setenv"
 # Native fixtures rely on OMNeT++ ASSERT, which release builds omit.
 mode=${MODE:-debug}
 if (( !$# )); then echo "Usage: tests/run-test [--jobs N] FILE.test ..." >&2; exit 2; fi

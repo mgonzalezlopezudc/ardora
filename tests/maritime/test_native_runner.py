@@ -58,7 +58,8 @@ fi
         path.chmod(0o755)
 
     def invoke(self, *args, mode=None):
-        env = dict(os.environ, PATH=f"{self.directory}:{os.environ['PATH']}")
+        env = dict(os.environ, PATH=f"{self.directory}:{os.environ['PATH']}",
+                   ARDORA_ROOT=str(ROOT), INET_ROOT=str(self.directory))
         env.pop("MODE", None)
         if mode:
             env["MODE"] = mode

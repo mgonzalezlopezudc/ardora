@@ -1,5 +1,63 @@
-# Source in Bash after loading OMNeT++ and INET.
-export ARDORA_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export INET_ROOT=${INET_ROOT:-"$ARDORA_ROOT/../inet"}
-export PATH="$ARDORA_ROOT/bin:$PATH"
-export OMNETPP_IMAGE_PATH="$ARDORA_ROOT/images:${OMNETPP_IMAGE_PATH:-}"
+# Source from Bash. Check both installations before changing the caller's environment.
+_ardora_check_revision() {
+    local directory=$1 revision=$2 current
+    # Release archives have version metadata but no Git history.
+    [[ -e "$directory/.git" ]] || return 0
+    current=$(git -C "$directory" rev-parse --verify HEAD) || return 1
+    if [[ $current != "$revision" ]]; then
+        echo "ARDORA: $directory is at $current, expected $revision. See COMPATIBILITY.md." >&2
+        return 1
+    fi
+}
+
+_ardora_activate() {
+    # The upstream environment scripts read optional variables without defaults.
+    local -
+    set +u
+    local project omnet inet
+    # Keep temporary variables from the two upstream scripts local to activation.
+    local dir quiet sourced varname __root_dir
+    project=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || return 1
+    omnet=${OMNETPP_ROOT:-${__omnetpp_root_dir:-"$HOME/omnetpp-6.5.0"}}
+    inet=${INET_ROOT:-"$HOME/workspace/inet-4.8.0-osg"}
+    if [[ -z $INET_ROOT && ! -d $inet && -d $HOME/workspace/inet-4.8.0 ]]; then
+        inet="$HOME/workspace/inet-4.8.0"
+    fi
+
+    if [[ ! -r $omnet/setenv || ! -r $omnet/Version || $(<"$omnet/Version") != omnetpp-6.5.0 ||
+          ! -f $omnet/Makefile.inc || ! -x $omnet/bin/opp_makemake ]]; then
+        echo "ARDORA: expected a built OMNeT++ 6.5.0 at $omnet. Set OMNETPP_ROOT to its root." >&2
+        return 1
+    fi
+    _ardora_check_revision "$omnet" ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f || return 1
+    _ardora_check_revision "$inet" d32fbda99f64004f9797f40da6626b1b390cf033 || return 1
+    if [[ ! -r $inet/setenv || ! -x $inet/bin/inet || ! -x $inet/bin/inet_version ||
+          ! -f $inet/src/inet/features.h || ( ! -f $inet/src/libINET.so && ! -f $inet/src/libINET_dbg.so ) ||
+          $("$inet/bin/inet_version") != 4.8.0 ]]; then
+        echo "ARDORA: expected a built INET 4.8.0 at $inet. Set INET_ROOT to its root." >&2
+        return 1
+    fi
+    if [[ ! $__omnetpp_root_dir -ef $omnet || ! $(type -P opp_makemake) -ef $omnet/bin/opp_makemake ]]; then
+        source "$omnet/setenv" -q || return 1
+    fi
+    if [[ ! $INET_ROOT -ef $inet || ! $(type -P inet) -ef $inet/bin/inet ]]; then
+        # INET treats a path override as a previously loaded environment.
+        unset INET_ROOT
+        source "$inet/setenv" -q || return 1
+    fi
+
+    export ARDORA_ROOT="$project" INET_ROOT
+    if [[ ${PATH%%:*} != "$project/bin" ]]; then
+        export PATH="$project/bin:$PATH"
+    fi
+    if [[ ${OMNETPP_IMAGE_PATH%%:*} != "$project/images" ]]; then
+        export OMNETPP_IMAGE_PATH="$project/images${OMNETPP_IMAGE_PATH:+:$OMNETPP_IMAGE_PATH}"
+    fi
+}
+
+if _ardora_activate; then
+    unset -f _ardora_activate _ardora_check_revision
+else
+    unset -f _ardora_activate _ardora_check_revision
+    return 1
+fi

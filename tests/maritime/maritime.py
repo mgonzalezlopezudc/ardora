@@ -619,7 +619,7 @@ def main():
     if args.mode is None:
         args.mode = "debug" if "native" in suites else "release"
     if Path(os.environ.get("ARDORA_ROOT", "")).resolve() != ROOT or not os.environ.get("ARDORA_ROOT"):
-        parser.error("source the OMNeT++, INET and ARDORA setenv scripts")
+        parser.error("run 'source ./setenv' in the ARDORA root")
     if args.output:
         args.output.mkdir(parents=True)
     output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="inet-maritime-"))

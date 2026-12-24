@@ -213,9 +213,31 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     std::vector<simtime_t> sharedData;
     std::vector<simtime_t> receivedTer;
     simtime_t terArrival, terEnd, satArrival, satEnd;
-    int lowerBulletins = 0;
+    int terrestrialBulletins = 0;
 
-    bool hasOperationalShore() const { return variant < 21 || variant == 27; }
+    bool hasOperationalShore() const
+    {
+        return variant < 21 || variant == 27 || variant == 30 || (variant >= 29 && variant % 2 == 1);
+    }
+
+    bool usesUpperBulletin() const { return variant == 29 || variant == 30; }
+
+    bool expectsExclusiveDownlink() const
+    {
+        // 27–28 force pair A. Others protect occupied or guard slots.
+        return variant == 27 || variant == 28 || variant == 29 || variant == 31 || variant == 32 ||
+            variant == 34 || variant == 35 || variant == 39 || variant == 40 || variant == 49;
+    }
+
+    int bulletinSlot(int fragment) const
+    {
+        constexpr int slots[] = {12, 90, 96, 102};
+        const int offset = variant == 29 ? 180 : variant == 30 ? 90 : 0;
+        return 2250 * (fragment / 4) + offset + slots[fragment % 4];
+    }
+
+    int satelliteBulletinParts = 0;
+
     std::vector<intval_t> acquisitions;
     std::map<int, std::multiset<std::pair<int, int>>> trainingPeaks;
     std::map<int, std::set<int>> trainingSources;
@@ -1216,11 +1238,11 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             auto sender = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("extra", 0)->getSubmodule("terApp"));
             auto receiver = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("extra", 1)->getSubmodule("terApp"));
             const bool silent = variant == 15 || variant == 21;
-            const bool exclusive = variant == 27 || variant == 28;
-            const bool lost = variant == 16 || variant == 22;
+            const bool exclusive = expectsExclusiveDownlink();
+            const bool lost = variant == 16 || variant == 22 || variant == 37 || variant == 38;
             const bool senses = variant == 20 || variant == 26;
             if (!silent)
-                at(SimTime(100), [this] { satApp->submitSegment(shipId, 500); });
+                at(SimTime(100), [this] { satApp->submitSegment(shipId, variant == 49 ? 900 : 500); });
             at(SimTime(125), [=] {
                 for (int i = 0; i < 2; i++) {
                     auto mac = check_and_cast<VdeTerMac *>(network->getSubmodule("extra", i)->getSubmodule("terMac"));
@@ -1228,10 +1250,14 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     requireBulletin(hasOperationalShore() ? board && board->value.duplex && std::get<0>(board->identity) == 244000001 :
                         !board, "Unexpected terrestrial controller or duplex mode");
                 }
+                auto port = network->getSubmodule("extra", 1)->getSubmodule("terRadio");
+                requireBulletin(port->par("sensitivity").doubleValueInUnit("dBm") == (variant == 45 || variant == 46 ? -105 : -109),
+                    "Unexpected terrestrial receiver sensitivity");
                 sender->submit(244001003, 17);
             });
             at(SimTime(215), [=] {
-                requireBulletin(lowerBulletins == (hasOperationalShore() ? 16 : 0),
+                requireBulletin(satelliteBulletinParts == 18, "Missing satellite bulletin fragments");
+                requireBulletin(terrestrialBulletins == (hasOperationalShore() ? 16 : 0),
                     "Unexpected terrestrial bulletin count");
                 expectResults(*sender, {VDE_SUCCESS});
                 requireBulletin(terEnd > terArrival && receiver->delivered.size() == (lost ? 0 : 1),
@@ -1261,7 +1287,18 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                         grant->getLinkIds(0) == (exclusive ? 25 : 28) &&
                         grant->getSessions(0) != 0 && grant->getSessions(0) == fragment->getSessionId(),
                         "Shared downlink did not match the advertised allocation");
-                    expectSegment(*shipApp, 1, shipId, 500);
+                    if (variant == 49) {
+                        // A 900-byte segment fits one shared burst but requires two exclusive bursts.
+                        const auto last = std::find_if(downlinks.begin(), downlinks.end(), [](const auto& t) { return t.type == 32; });
+                        requireBulletin(fragment->getIndex() == 1 && last != downlinks.end() &&
+                            last->start == slotStart(5430) - lead &&
+                            std::count_if(downlinks.begin(), downlinks.end(), [](const auto& t) { return t.type == 31 || t.type == 32; }) == 1,
+                            "Incorrect fragmentation after selecting pair A");
+                        const auto terminal = staticPtrCast<const VdeSatFragment>(last->message);
+                        requireBulletin(terminal->getSessionId() == fragment->getSessionId() && terminal->getIndex() == 1,
+                            "Unexpected final fragment after selecting pair A");
+                    }
+                    expectSegment(*shipApp, 1, shipId, variant == 49 ? 900 : 500);
                 }
                 EV_INFO << "Operational sharing passed\n";
             });
@@ -1454,6 +1491,19 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 expectResults(*sender, {VDE_SUCCESS});
                 expectSegment(*recipient, up ? shipId : 1, destination, 500);
                 if (!outside && up) {
+                    if (variant == 5 || variant == 8 || variant == 9 || variant == 10) {
+                        const auto grant = std::find_if(downlinks.begin(), downlinks.end(), [](const auto& t) { return t.type == 12; });
+                        const auto data = std::find_if(uplinks.begin(), uplinks.end(), [](const auto& t) { return t.type == 30; });
+                        requireBulletin(satelliteBulletinParts == 18 && grant != downlinks.end() && data != uplinks.end(),
+                            "Incomplete uplink announcement or transfer");
+                        const auto allocation = staticPtrCast<const VdeSatAllocation>(grant->message);
+                        const auto fragment = staticPtrCast<const VdeSatFragment>(data->message);
+                        requireBulletin(grant->start == slotStart(3780) - SimTime(2, SIMTIME_MS) &&
+                            allocation->getShips(0) == shipId && allocation->getLinkIds(0) == 21 &&
+                            allocation->getChannels(0) == (variant < 9 ? 31 : 7) && allocation->getSessions(0) != 0 &&
+                            allocation->getSessions(0) == fragment->getSessionId() && data->start == slotStart(variant < 9 ? 4262 : 4260),
+                            "Uplink assignment, satellite bulletin and actual data disagree");
+                    }
                     requireBulletin(count(uplinks, 20) == 1 && count(downlinks, 12) >= 1 && count(downlinks, 13) >= 1,
                         "Missing uplink request, assignment or acknowledgment on the signaling channel");
                     if (variant == 9 || variant == 10) {
@@ -2122,20 +2172,21 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
                     // Four BBSC opportunities beginning at position 2 of
                     // TDMA channel 0, repeated every minute in this setup.
-                    constexpr int slots[] = {12, 90, 96, 102};
                     constexpr int types[] = {20, 21, 21, 22};
                     const auto bytes = packet->peekDataAsBytes()->getBytes();
-                    const auto slot = 2250 * (lowerBulletins / 4) + slots[lowerBulletins % 4];
-                    requireBulletin(band->getCenterFrequency() == Hz(157200000) && band->getBandwidth() == Hz(25000) &&
-                        bytes.at(0) == 11 && bytes.at(1) == types[lowerBulletins % 4] && frame->getSourceId() == 244000001 &&
+                    const auto slot = bulletinSlot(terrestrialBulletins);
+                    requireBulletin(band->getCenterFrequency() == Hz(usesUpperBulletin() ? 161800000 : 157200000) && band->getBandwidth() == Hz(25000) &&
+                        bytes.at(0) == 11 && bytes.at(1) == types[terrestrialBulletins % 4] && frame->getSourceId() == 244000001 &&
                         tx->getStartTime() == slotStart(slot) && tx->getEndTime() <= slotStart(slot + 1),
-                        "Wrong lower terrestrial bulletin fragment, band or slot");
-                    ++lowerBulletins;
+                        "Wrong terrestrial bulletin fragment, band or slot");
+                    ++terrestrialBulletins;
                 }
                 const auto data = dynamicPtrCast<const VdeTerShortData>(frame);
                 if (data) {
                     const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
-                    const double watts = variant == 19 || variant == 25 ? 12.5 : variant == 18 || variant == 24 ? 16e-6 : 8e-6;
+                    const bool stronger = variant == 18 || variant == 24 || variant == 30 || (variant >= 33 && variant <= 36);
+                    const double watts = variant == 19 || variant == 25 || (variant >= 47 && variant <= 49) ? 12.5 :
+                        variant >= 45 ? 1.6e-3 : variant >= 37 ? 8e-4 : stronger ? 16e-6 : 8e-6;
                     requireBulletin(terEnd == SIMTIME_ZERO && data->getSourceId() == 244001002 &&
                         data->getDestinationId() == 244001003 && data->getPayloadArraySize() == 17 &&
                         analog->getPower() == W(watts) && analog->getCenterFrequency() == Hz(161837500) &&
@@ -2145,7 +2196,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     const auto arrival = medium->getArrival(terrestrialReceiver(), tx);
                     terArrival = arrival->getStartTime();
                     terEnd = arrival->getEndTime();
-                    requireBulletin(std::abs(arrival->getStartPosition().distance(tx->getStartPosition()) - 1000) < 1e-6 &&
+                    requireBulletin(std::abs(arrival->getStartPosition().distance(tx->getStartPosition()) - (variant >= 37 ? 10000 : 1000)) < 1e-6 &&
                         // Figure 28 upper RAC, TDMA 0 positions 13 and 9.
                         tx->getStartTime() == slotStart(variant == 20 || variant == 26 ? 5094 : 4758),
                         "Terrestrial range or access slot changed");
@@ -2156,11 +2207,18 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         if (!protocol || protocol->getProtocol() != &vdeSatProtocol)
             return;
         const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
-        // The controlled trials announce the TBB on channel 1024. Even
-        // during silent bulletin slots no satellite RF may use that band.
-        if (scenario == "operational" && hasOperationalShore())
-            requireBulletin(std::abs(band->getCenterFrequency().get() - 157200000) >= 12500 + band->getBandwidth().get() / 2,
-                "Satellite burst entered the terrestrial bulletin band");
+        if (scenario == "operational" && hasOperationalShore()) {
+            const double frequency = usesUpperBulletin() ? 161800000 : 157200000;
+            if (std::abs(band->getCenterFrequency().get() - frequency) < 12500 + band->getBandwidth().get() / 2) {
+                requireBulletin(usesUpperBulletin(), "Satellite burst entered the lower terrestrial bulletin band");
+                const auto arrival = medium->getArrival(terrestrialReceiver(), tx);
+                for (int i = 0; i < 16; ++i) {
+                    const auto slot = bulletinSlot(i);
+                    requireBulletin(tx->getStartTime() >= slotStart(slot + 1) || arrival->getEndTime() <= slotStart(slot),
+                        "Satellite RF entered a reserved terrestrial bulletin slot");
+                }
+            }
+        }
         const auto scripted = std::string(packet->getName()) == "Scripted satellite fixture burst";
         const auto downlinkMode = packet->getDataLength() == B(2640) ? 28 : packet->getDataLength() == B(597) ? 25 : 32;
         const auto uplinkMode = packet->getDataLength() == B(92) ? 21 : 20;
@@ -2189,6 +2247,31 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 requireBulletin(tx->getStartTime() == SimTime(second) +
                     SimTime(order * spacing, SIMTIME_MS) && downlinkMode == 32 &&
                     trainingSources[second].insert(tx->getTransmitterRadioId()).second, "Unexpected training transmitter");
+            }
+            if ((scenario == "operational" || scenario == "shared") && downlink->getMessageType() <= 6) {
+                // Tables 67–68. Read the actual broadcast bytes independently
+                // of the SBB decoder and the active channel map.
+                const auto bytes = packet->peekDataAsBytes()->getBytes();
+                const int part = satelliteBulletinParts % 6 + 1;
+                const int first = (satelliteBulletinParts / 6 + 1) * 2250;
+                requireBulletin(downlinkMode == 32 && bytes.size() == 39 && bytes[0] == part &&
+                    tx->getStartTime() == slotStart(first + (part - 1) * 15) - SimTime(2, SIMTIME_MS),
+                    "Wrong satellite bulletin order or time");
+                if (part == 2 || part == 3) {
+                    const bool pairA = part == 2;
+                    const int down = 256 * bytes[1] + bytes[2], up = 256 * bytes[3] + bytes[4];
+                    constexpr int lengths[] = {6, 6, 2, 6, 6, 6, 6, 2, 2, 12, 0, 0};
+                    constexpr int functions[] = {0, 1, 4, 4, 4, 4, 4, 4, 2, 3, 5, 5};
+                    requireBulletin(down == (pairA ? 2226 : 2284) && up == (pairA ? 1226 : 1225) &&
+                        bytes[5] == (pairA ? 0x11 : 0x21), "Wrong announced channel pair or bandwidth");
+                    for (int i = 0; i < 12; ++i) {
+                        const int shift = i % 2 ? 0 : 4;
+                        requireBulletin(((bytes[6 + i / 2] >> shift) & 15) == lengths[i] &&
+                            ((bytes[12 + i / 2] >> shift) & 15) == (!pairA && i < 2 ? 5 : functions[i]),
+                            "Unexpected satellite slot length or function");
+                    }
+                }
+                ++satelliteBulletinParts;
             }
             if (scenario == "version")
                 requireBulletin(downlinkMode == 32, "BBSC or ASC used the wrong Link ID");
@@ -2222,7 +2305,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 shortReplyEnds.push_back(medium->getArrival(receiver, tx)->getEndTime());
             }
             if (scenario == "operational" && downlink->getMessageType() == 30) {
-                const bool exclusive = variant == 27 || variant == 28;
+                const bool exclusive = expectsExclusiveDownlink();
                 requireBulletin(satEnd == SIMTIME_ZERO && downlinkMode == (exclusive ? 25 : 28),
                     "Unexpected downlink mode or repeated satellite data");
                 if (exclusive)

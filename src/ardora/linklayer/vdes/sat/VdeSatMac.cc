@@ -101,6 +101,18 @@ void VdeSatMac::initialize(int stage)
         enableSharing = par("enableSharing");
         preferSharedUplink = par("preferSharedUplink");
         preferSharedDownlink = par("preferSharedDownlink");
+        const auto reservations = par("terrestrialReservations").xmlValue();
+        if (std::string(reservations->getTagName()) != "reservations")
+            throw cRuntimeError("Expected terrestrial <reservations>");
+        for (auto window = reservations->getFirstChild(); window; window = window->getNextSibling()) {
+            if (std::string(window->getTagName()) != "window")
+                throw cRuntimeError("Expected a terrestrial reservation <window>");
+            constexpr unsigned minute = VdesSlotClock::SLOTS_PER_MINUTE;
+            const auto first = attribute(*window, "first", 0, minute - 1);
+            const auto count = attribute(*window, "count", 1, minute);
+            for (unsigned i = 0; i < count; ++i)
+                terrestrialReservations.set((first + i) % minute);
+        }
         epochSeconds = par("utcEpochSeconds").intValue();
         clock = VdesSlotClock(epochSeconds);
         const auto id = par("stationId").intValue();

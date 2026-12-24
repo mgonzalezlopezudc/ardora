@@ -6,7 +6,7 @@ comparison for each of the 147 selections. The starting revision was
 rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
-The [current reassessment](two-corrections.md) covers 146 of 147
+The [current reassessment](v55-sharing.md) covers 146 of 147
 selected requirements. V55 remains partial. The [preceding review](seven-corrections.md)
 closed A09, A47, V22, V24 and V64. The [previous
 measurements](seven-partial.md) show the original timing, socket and

@@ -13,10 +13,10 @@ before correction.
 
 The [live retention and sharing review](two-corrections.md) closes B20.
 Both holds disappear at expiry while a sibling fragment remains intact.
-V55 remains partial. At the weak operating point, both services succeed
-when satellite power is halved or the satellite uses exclusive pair A.
-The [pair A comparison](two-corrections.md#satellite-exclusive-downlink)
-holds power and transmit start time fixed under both control regimes.
+The [V55 review](v55-sharing.md) finds that a declared reservation
+restores terrestrial delivery at 1 and 10 km. The satellite selects
+exclusive pair A at unchanged power and time. V55 remains partial
+because the tests still allow losses without prior coordination.
 
 The [eight-requirement reassessment](eight-partial.md) closes V11 for
 the selected two-channel startup traffic. All 4,500 identities appeared on
@@ -190,9 +190,10 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The [latest replay](two-corrections.md#targeted-replay-after-the-pair-a-addition)
-covers all 34 fixtures using the changed satellite helper. The same
-report records the preceding full native and supplemental DTN replay. The [previous full review](eight-partial.md) includes the full native
+runs. The [latest replay](v55-sharing.md#verification) covers all 404 native
+fixtures and 19 supplemental DTN cases per mode. It includes all 34
+fixtures using the satellite helper. The [pair A comparison](two-corrections.md)
+records the preceding replay. The [previous full review](eight-partial.md) includes the full native
 and supplemental replay, A47 timing, V22 reception and the finite V18
 transaction checks. Other boundary results below retain their original
 execution dates. The [earlier targeted replay](remaining9.md) covers the 19 selected

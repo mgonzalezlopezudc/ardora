@@ -1,7 +1,7 @@
 %description:
 Verify actual satellite pair C resources, reception and terrestrial sharing.
 
-%extraargs: -r 0..28
+%extraargs: -r 0..51
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -18,7 +18,7 @@ sim-time-limit = 216s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = ${case} >= 15 ? "operational" : "shared"
-*.probe.variant = ${case=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28}
+*.probe.variant = ${case=0..51}
 *.sharing = true
 # Matched ship-to-ship trials under a duplex board (15–20) and the default board (21–26).
 # Isolate the sender's access draw from satellite activity.
@@ -28,21 +28,37 @@ num-rngs = ${case} >= 15 ? 2 : 1
 *.extra[*].enableTer = true
 *.extra[*].hasTerApp = true
 *.extra[*].terApp.typename = "VdeSatSocketProbe"
-*.extra[*].terMac.duplex = ${case} < 21 || ${case} == 27
+*.extra[*].terMac.duplex = ${case} < 21 || ${case} == 27 || ${case} == 30 || (${case} >= 29 && ${case} % 2 == 1)
 *.extra[*].terMac.reuseFreeDataForRac = false
+*.extra[0].mobility.initialY = ${case} >= 37 ? -8990m : 10m
 *.extra[1].mobility.initialY = 1010m
 *.extra[1].mobility.initialElevation = 90deg
 *.extra[1].terRadio.receiver[3].antenna.typename = "DipoleAntenna"
 *.extra[1].terRadio.receiver[3].antenna.length = 0.927m
 # A raised detection threshold hides the downlink at the sender only.
 *.extra[0].terRadio.sensitivity = ${case} == 20 || ${case} == 26 ? -109dBm : -85dBm
-*.extra[0].terMac.transmitPower = ${case} == 19 || ${case} == 25 ? 12.5W : ${case} == 18 || ${case} == 24 ? 0.000016W : 0.000008W
+*.extra[1].terRadio.sensitivity = ${case} == 45 || ${case} == 46 ? -105dBm : -109dBm
+*.extra[0].terMac.transmitPower = ${case} == 19 || ${case} == 25 || (${case} >= 47 && ${case} <= 49) ? 12.5W : \
+    ${case} >= 45 ? 0.0016W : ${case} >= 37 ? 0.0008W : \
+    ${case} == 18 || ${case} == 24 || ${case} == 30 || (${case} >= 33 && ${case} <= 36) ? 0.000016W : 0.000008W
 *.satellite.satMac.transmitPower = ${case} == 17 || ${case} == 23 ? 6.25W : 12.5W
-*.altitude = ${case} >= 15 ? 1200000m * sin(54.4 * 0.017453292519943295) : 600000m
-*.satellite.mobility.initialZ = ${case} >= 15 ? 1200000m * cos(54.4 * 0.017453292519943295) : 0m
-# Cases 27 and 28 repeat 16 and 22 on satellite-exclusive pair A.
-*.satellite.satMac.preferSharedDownlink = ${case} < 27
-*.shoreCount = ${case} >= 21 && ${case} != 27 ? 0 : ${case} >= 11 ? 1 : 2
+*.altitude = ${case} >= 15 ? 1200000m * sin((${case} == 41 || ${case} == 42 ? 65 : ${case} == 43 || ${case} == 44 ? 80 : 54.4) * 0.017453292519943295) : 600000m
+*.satellite.mobility.initialZ = ${case} >= 15 ? 1200000m * cos((${case} == 41 || ${case} == 42 ? 65 : ${case} == 43 || ${case} == 44 ? 80 : 54.4) * 0.017453292519943295) : 0m
+# Only 27 and 28 force pair A. All automatic cases prefer shared pair C.
+*.satellite.satMac.preferSharedDownlink = ${case} != 27 && ${case} != 28
+# Upper TBB fragments in 29 overlap DC1. In 30 the board ends before DC1.
+# 31/32 and 39/40 reserve the terrestrial message. 33–36 straddle the RF arrival bounds.
+*.satellite.satMac.terrestrialReservations = \
+    ${case} == 29 ? xml("<reservations><window first='192' count='1'/><window first='270' count='1'/><window first='276' count='1'/><window first='282' count='1'/></reservations>") : \
+    ${case} == 30 ? xml("<reservations><window first='102' count='1'/><window first='180' count='1'/><window first='186' count='1'/><window first='192' count='1'/></reservations>") : \
+    ${case} == 31 || ${case} == 32 || ${case} == 39 || ${case} == 40 || ${case} == 49 ? xml("<reservations><window first='258' count='1'/></reservations>") : \
+    ${case} == 33 ? xml("<reservations><window first='208' count='1'/></reservations>") : \
+    ${case} == 34 ? xml("<reservations><window first='209' count='1'/></reservations>") : \
+    ${case} == 35 ? xml("<reservations><window first='300' count='1'/></reservations>") : \
+    ${case} == 36 ? xml("<reservations><window first='301' count='1'/></reservations>") : xml("<reservations/>")
+*.shoreCount = ${case} < 11 ? 2 : ${case} < 21 || ${case} == 27 || ${case} == 30 || (${case} >= 29 && ${case} % 2 == 1) ? 1 : 0
+*.shore[*].terMac.bulletinLeg = ${case} == 29 || ${case} == 30 ? "upper" : "lower"
+*.shore[0].terMac.bulletinFrameOffset = ${case} == 29 ? 2 : ${case} == 30 ? 1 : 0
 *.shore[*].terMac.duplex = ${case} >= 11
 *.shore[*].terMac.sharingSimplex = ${case} < 11
 *.shore[*].terMac.firstAscPosition = ${case} >= 11 ? 10 : 9
@@ -63,4 +79,4 @@ Satellite sharing passed
 Operational sharing passed
 
 %contains: stdout
-Run statistics: total 29, successful 29
+Run statistics: total 52, successful 52

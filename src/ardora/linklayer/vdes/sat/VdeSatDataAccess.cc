@@ -180,6 +180,24 @@ bool VdeSatMac::isDataChannelFree(uint32_t ship, const VdeSatOpportunity& opport
     return true;
 }
 
+bool VdeSatMac::overlapsTerrestrialReservation(const VdeSatOpportunity& block) const
+{
+    if (terrestrialReservations.none())
+        return false;
+    const auto& mode = physicallayer::getVdesPhyMode(28);
+    // Protect every possible Link 28 arrival, including the early RF start
+    // and propagation to the farthest supported ship. The end is exclusive.
+    const auto lastStart = block.first + (block.length / mode.slots - 1) * mode.slots;
+    const auto start = clock.atSlot(block.first) - downlinkLead();
+    const auto end = clock.atSlot(lastStart) - downlinkLead() + mode.getDuration() + maximumArrivalDelay();
+    constexpr auto minute = VdesSlotClock::SLOTS_PER_MINUTE;
+    const auto last = clock.slotAt(end - SimTime::fromRaw(1));
+    for (auto slot = clock.slotAt(start); slot <= last; ++slot)
+        if (terrestrialReservations.test((slot % minute + minute) % minute))
+            return true;
+    return false;
+}
+
 bool VdeSatMac::queueAllocation(VdeSatDataSession& session, int64_t subframe)
 {
     const auto& map = getSlotMap();
@@ -196,6 +214,16 @@ bool VdeSatMac::queueAllocation(VdeSatDataSession& session, int64_t subframe)
         const auto block = dataResource(subframe, channel);
         if (!block || block->length < slots || !isDataChannelFree(session.ship(), *block, session.downlink()))
             continue;
+        if (session.downlink() && shared && overlapsTerrestrialReservation(*block)) {
+            // Change the fragment capacity only before the first grant.
+            // Later allocations must keep the original session's numbering.
+            if (!session.rows.empty() || session.fragments.front().firstTransmission)
+                continue;
+            session.downlinkMode = downlinkMode;
+            const auto capacity = physicallayer::getVdesPhyMode(downlinkMode).informationBytes - 19;
+            session.fragments.resize((session.request->segment.size() + capacity - 1) / capacity);
+            return queueAllocation(session, subframe);
+        }
         auto grant = makeShared<VdeSatAllocation>();
         grant->setShips(0, session.ship());
         grant->setChannels(0, channel);

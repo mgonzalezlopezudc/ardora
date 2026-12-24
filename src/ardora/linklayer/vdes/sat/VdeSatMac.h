@@ -3,6 +3,7 @@
 #ifndef __INET_VDESATMAC_H
 #define __INET_VDESATMAC_H
 
+#include <bitset>
 #include <deque>
 #include <map>
 #include <tuple>
@@ -113,6 +114,7 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     bool enableSharing = false;
     bool preferSharedUplink = false;
     bool preferSharedDownlink = false;
+    std::bitset<VdesSlotClock::SLOTS_PER_MINUTE> terrestrialReservations;
     int64_t epochSeconds = 0;
     VdesSlotClock clock;
     physicallayer::IRadio *receiver = nullptr;
@@ -201,6 +203,7 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     simtime_t dataWake() const;
     std::optional<uint8_t> allocateSessionId(uint32_t ship, bool downlink);
     bool hasAssociation(uint32_t ship) const;
+    bool overlapsTerrestrialReservation(const VdeSatOpportunity& block) const;
     bool queueAllocation(VdeSatDataSession& session, int64_t subframe);
     void queueDataPage(VdeSatDataSession& session, int64_t first);
     void installDataRow(VdeSatDataSession& session, const VdeSatOpportunity& opportunity, uint8_t mode, bool advertised);

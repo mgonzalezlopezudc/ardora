@@ -72,3 +72,28 @@ terrestrial sender to expose a hidden transmitter. The final row restores
 bracket a modeled reception threshold. They are experimental controls.
 At 54.4° elevation the estimated flux is within the mask for both satellite
 powers. The loss at 12.5 W illustrates why a separate service check matters.
+
+## Coordinated pair C exclusions
+
+Runs 29–51 start with a preference for shared pair C. The satellite
+receives a recurring list of terrestrial slots before the simulation.
+It checks the entire possible arrival interval, including the 2 ms
+transmit advance and propagation to the most distant supported ship.
+For the first data burst this covers slots 209 through 300. The
+reservation list is empty by default.
+
+| Runs | What to compare |
+|---|---|
+| 29–30 | Channel 2024 bulletin fragments inside and before the interval select A and C respectively. |
+| 31–32, 39–40 | Protecting slot 258 restores the 17 bytes lost in 16, 22, 37 and 38 at 1 and 10 km. |
+| 33–36 | Single-slot exclusions at 208, 209, 300 and 301 select C, A, A and C. |
+| 37–38, 41–44 | At 10 km and 0.8 mW, compare 54.4°, 65° and 80° with no exclusions. |
+| 45–46, 50–51 | At 1.6 mW, change receiver sensitivity from −105 to −109 dBm. |
+| 47–48 | Both services deliver at 12.5 W terrestrial power. |
+| 49 | Check both fragments and the 900-byte segment after the switch to A. |
+
+The probe reads the A and C channel pairs and slot maps from the
+transmitted satellite bulletin. It checks grants against actual data
+times and frequencies in both directions. The configured exclusions
+model prior coordination. A newly issued shore grant could still
+conflict with an unreserved satellite burst.

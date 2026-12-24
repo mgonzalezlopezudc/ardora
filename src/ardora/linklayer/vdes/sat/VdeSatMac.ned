@@ -17,6 +17,9 @@ simple VdeSatMac extends SimpleModule
         bool enableBulletin = default(true); // Enable satellite bulletin transmission.
         bool enableSharing = default(false); // Enable use of the additional shared satellite channels.
         bool preferSharedUplink = default(false); // Prefer a shared uplink when the equipment permits access.
+        // Operator-coordinated pair C exclusions, repeated every UTC minute.
+        // Each <window first="..." count="..."/> starts at a zero-based slot and may cross slot 2249.
+        xml terrestrialReservations = default(xml("<reservations/>"));
         bool preferSharedDownlink = default(enableSharing); // Prefer a shared downlink when available.
         int utcEpochSeconds = default(946684800); // Unix seconds at simulation time zero. Use a common value across stations.
         int satelliteId = default(1); // Identifier of the satellite associated with the channel plan.

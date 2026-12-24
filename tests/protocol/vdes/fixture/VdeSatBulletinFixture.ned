@@ -69,7 +69,7 @@ network VdeSatBulletinFixture
             enableTer = true;
             terMac.controllerId = 1 + index;
             terMac.sharingSimplex = default(true);
-            terMac.bulletinFrameOffset = index * 3;
+            terMac.bulletinFrameOffset = default(index * 3);
             terMac.bulletinPriority = index;
             terMac.firstAscPosition = default(9);
             terMac.lastAscPosition = default(9);

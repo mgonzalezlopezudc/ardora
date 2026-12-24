@@ -89,6 +89,35 @@ limited resource samples and absence of a calibrated service impairment
 criterion preclude a general protection claim. The earlier uplink and
 duplex cases still check only selected grants and reception decisions.
 
+### Satellite-exclusive downlink
+
+Runs 27 and 28 repeat the loss cases 16 and 22 with satellite-exclusive
+pair A (ITU-R M.2092-2 §A6-4 and Table 64). The 8 µW terrestrial message
+now arrives in both cases. The satellite delivers the same 500 bytes at
+12.5 W. On each pair, the downlink begins at 125.598 s and covers the entire
+terrestrial message at its receiver. The terrestrial sender uses slot 4758 in all four
+cases. This controls for reduced power and delayed access. Switching
+pairs changes both the band and the physical mode.
+
+| Downlink | Carrier | Bandwidth | Link ID | Logical channel | Terrestrial result |
+|---|---:|---:|---:|---:|---|
+| Shared pair C | 161.8375 MHz | 100 kHz | 28 | 27 | Lost |
+| Exclusive pair A | 161.9125 MHz | 50 kHz | 25 | 3 | Delivered |
+
+The test matches the assignment and first data burst to absolute slots
+4590 and 4710, including the configured 2 ms advance (Figures 52–53).
+Each controlled run also checks all 16 lower-band Link 11 fragments
+from shore 244000001. The four-fragment sequence starts at minute slots
+12, 90, 96 and 102 and repeats every minute in this fixture. These exact
+times describe the selected schedule. Other schedules and upper-leg
+bulletins remain untested here.
+
+In temporary release copies of run 27, forcing pair C or changing the
+satellite power to 6.25 W independently triggered the expected checks
+at 125.598 s. The unchanged run completed. The comparison establishes
+an alternative configuration for these paths. It leaves the original
+co-channel outage and the V55 partial verdict intact.
+
 ## Scope decisions
 
 | IDs | Decision and evidence needed to revisit it |
@@ -107,7 +136,7 @@ for splitting, fragment references, fill bits and checksums.
 
 ## Review and reproduction
 
-Two independent reviewers read exported test sources, fixture helpers
+At the preceding review, two independent reviewers read exported test sources, fixture helpers
 and the selected standards without consulting the implementation.
 The B20 review covered the store and live deletion cases. The V55
 review covered the two shared downlink fixtures and the outside-coverage
@@ -119,8 +148,8 @@ flags and reason. All new comparisons throw in both build modes.
 The terrestrial review confirmed the sampled random access positions.
 In the controlled runs the test requires a transmitted lower-leg TBB
 and excludes satellite transmissions from its 25 kHz band throughout.
-The satellite allocation must precede the data and match the vessel,
-logical channel 27, Link 28 and session. Upper-leg TBB use, general
+In the shared-band cases the allocation must precede the data and match
+the vessel, logical channel 27, Link 28 and session. Upper-leg TBB use, general
 bulletin timing and complete satellite bulletin contents remain outside
 these checks.
 
@@ -136,7 +165,15 @@ do
 done
 ```
 
-## Final replay
+## Targeted replay after the pair A addition
+
+All 34 fixtures that include `VdeSatBulletinTestSupport.h` passed in
+debug and release with zero skips. This includes all 29 runs of
+`M20922VdesSharedMode28` in each mode. The full suite results below
+precede the two additional runs. The follow-up changed test code and
+documentation only.
+
+## Full replay at `168db358`
 
 | Checks | Debug | Release |
 |---|---:|---:|

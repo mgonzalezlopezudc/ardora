@@ -59,7 +59,14 @@ The satellite sends a 500-byte segment to a third ship.
 | 19, 25 | 12.5 W | 12.5 W | Both arrive during shared operation. |
 | 20, 26 | 12.5 W | 8 µW | The sender detects the satellite burst and transmits later. Both arrive. |
 
-The first five rows use a raised detection threshold of −85 dBm at the
+Runs 27 and 28 repeat 16 and 22 on satellite-exclusive pair A. Both
+services deliver with the same satellite power and start time. The
+terrestrial burst still falls inside the satellite arrival interval.
+The grant changes from Link 28 on logical channel 27 to Link 25 on
+logical channel 3. The lower-band bulletin check covers all four
+Link 11 fragments each minute in the controlled cases.
+
+The first five rows and runs 27–28 use a raised detection threshold of −85 dBm at the
 terrestrial sender to expose a hidden transmitter. The final row restores
 −109 dBm. The receiving ship stays at −109 dBm throughout. The weak powers
 bracket a modeled reception threshold. They are experimental controls.

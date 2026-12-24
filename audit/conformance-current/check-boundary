@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 usage() {
-    echo "Usage: $0 A02-tick|A02-10ms|A02-before-slot|V18-uncoded|V18-coded|V18-recurring-uncoded|V18-recurring-coded|V42-last|V42-distant|V47-2000|V47-3000 [--observed]" >&2
+    echo "Usage: $0 A02-tick|A02-10ms|A02-before-slot|A47-seed0|A47-seed1|A47-seed3|V18-uncoded|V18-coded|V18-recurring-uncoded|V18-recurring-coded|V42-last|V42-distant|V47-2000|V47-3000 [--observed]" >&2
     exit 2
 }
 [[ $# == 1 || ( $# == 2 && $2 == --observed ) ]] || usage
@@ -17,6 +17,16 @@ case $1 in
             A02-tick) run=6 ;;
             A02-10ms) run=7 ;;
             A02-before-slot) run=10 ;;
+        esac ;;
+    A47-seed0|A47-seed1|A47-seed3)
+        suite=tests/protocol/ais
+        fixture=M13716AisClassAReporting
+        expected="All ITDMA announcements matched"
+        observed="ITDMA announcement mismatch"
+        case $1 in
+            A47-seed0) run=2 ;;
+            A47-seed1) run=3 ;;
+            A47-seed3) run=4 ;;
         esac ;;
     V18-uncoded|V18-coded)
         suite=tests/protocol/vdes

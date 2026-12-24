@@ -51,6 +51,37 @@ static void check(const char *text, bool condition)
 }
 
 %activity:
+// Tables 45 and 46. The version precedes the fragment number.
+// Use a full continuation followed by a shorter final fragment.
+for (uint8_t type : {21, 22}) {
+    const uint8_t index = type == 21 ? 2 : 3;
+    const uint8_t count = type == 21 ? 39 : 7;
+    auto part = makeShared<VdeTerTbbContinuation>();
+    part->setMessageType(type);
+    part->setSourceId(0x10203040);
+    part->setControllerId(7);
+    part->setVersion(0x1234);
+    part->setFragmentNumber(index);
+    part->setPayloadArraySize(count);
+    part->setChunkLength(B(11 + count));
+    std::vector<uint8_t> message{type, 0, uint8_t(11 + count), 0x10, 0x20, 0x30, 0x40, 7, 0x12, 0x34, index};
+    for (int i = 0; i < count; ++i) {
+        part->setPayload(i, payloadByte(i));
+        message.push_back(payloadByte(i));
+    }
+    const auto expected = block(11, 54, message);
+    check("Wrong bulletin fragment bytes", encodeVdeTerFrame(11, part)->getBytes() == expected);
+    const auto decoded = decodeVdeTerFrames(Packet("Bulletin fragment", makeShared<BytesChunk>(expected)));
+    check("Expected a single bulletin fragment", decoded.size() == 1);
+    const auto received = dynamicPtrCast<const VdeTerTbbContinuation>(decoded.front());
+    check("Wrong bulletin header", received && received->getMessageType() == type &&
+        received->getSourceId() == 0x10203040 && received->getControllerId() == 7 &&
+        received->getVersion() == 0x1234 && received->getFragmentNumber() == index &&
+        received->getPayloadArraySize() == count);
+    for (int i = 0; i < count; ++i)
+        check("Wrong bulletin payload", received->getPayload(i) == payloadByte(i));
+}
+
 for (const auto& [link, size] : std::array<std::pair<int, int>, 3>{{{11, 54}, {17, 234}, {19, 702}}}) {
     Ptr<VdeTerMessage> full;
     std::vector<uint8_t> message;

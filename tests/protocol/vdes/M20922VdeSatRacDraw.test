@@ -1,6 +1,7 @@
 %description:
 M.2092-2 A5-3.14. Force every selection index across the last complete
 burst of a guarded RAC and the beginning of the next RAC. Trace 64 ordinary draws as well.
+Repeat all 37 forced draws on a board with DSCH to DC, DC to ASC and RAC to downlink guards.
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -17,7 +18,7 @@ class RacDraw : public cMersenneTwister, public inet::vdes::test::RacDrawObserva
     {
         cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
         stream = id;
-        selected = seed;
+        selected = seed >= 101 ? seed - 101 : seed;
         index = -1;
     }
 
@@ -47,7 +48,7 @@ Register_Class(RacDraw);
 %activity:
 EV << "RAC selection compiled\n";
 
-%extraargs: -r 0..100
+%extraargs: -r 0..137
 
 %inifile: omnetpp.ini
 [General]
@@ -55,7 +56,7 @@ network = VdeSatBulletinFixture
 ned-path = ../../fixture
 sim-time-limit = 99s
 cmdenv-event-banners = false
-seed-set = ${case=0..100}
+seed-set = ${case=0..137}
 num-rngs = 2
 rng-class = "M20922VdeSatRacDraw::RacDraw"
 *.vessel.satMac.rng-0 = 1
@@ -63,12 +64,13 @@ rng-class = "M20922VdeSatRacDraw::RacDraw"
 *.probe.variant = ${case}
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.bulletins = ${case} < 101 ? xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'/></bulletins>") : xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'><pair index='0' sizes='662666622c00' functions='012414444355'/></board></bulletins>")
 *.satellite.hasSatApp = true
 *.satellite.satApp.typename = "VdeSatSocketProbe"
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
-Run statistics: total 101, successful 101
+Run statistics: total 138, successful 138
 
 %contains: stdout
 RAC selection passed

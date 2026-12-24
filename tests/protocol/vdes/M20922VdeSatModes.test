@@ -37,6 +37,39 @@ static void verifyFragment(const std::vector<uint8_t>& wire, int link, size_t ca
             throw cRuntimeError("Mode %d changed payload byte %zu", link, i);
 }
 
+static void verifyNumberedFragments(int link, int size, int capacity, const Ptr<VdeSatFragment>& fragment,
+                                    const std::vector<uint8_t>& message)
+{
+    // Tables 77–79. Exercise the high octet of the fragment number
+    // and the upper endpoints with an asymmetric byte sequence.
+    for (int type : {30, 31, 32}) {
+        for (int index : {1, 0x0102, type == 31 ? 65534 : 65535}) {
+            auto part = staticPtrCast<VdeSatFragment>(fragment->dupShared());
+            part->setMessageType(type);
+            part->setIndex(index);
+            auto vector = message;
+            vector[0] = type;
+            vector[13] = index >> 8;
+            vector[14] = index & 255;
+            for (int i = 0; i < capacity; ++i) {
+                vector[15 + i] = (i * 37 + 11) & 255;
+                part->setPayload(i, vector[15 + i]);
+            }
+            const auto wire = paddedBlock(vector, size);
+            const auto parsed = dynamicPtrCast<const VdeSatFragment>(
+                decodeVdeSatFrame(link, Packet("Numbered fragment", makeShared<BytesChunk>(wire))));
+            if (!parsed || parsed->getMessageType() != type || parsed->getIndex() != index ||
+                parsed->getSourceId() != 0x10203040 || parsed->getDestinationId() != 0x50607080 ||
+                parsed->getSatelliteId() != 1 || parsed->getSessionId() != 7 ||
+                parsed->getPayloadArraySize() != size_t(capacity) || encodeVdeSatFrame(link, part)->getBytes() != wire)
+                throw cRuntimeError("Mode %d type %d fragment %d differs", link, type, index);
+            for (int i = 0; i < capacity; ++i)
+                if (parsed->getPayload(i) != vector[15 + i])
+                    throw cRuntimeError("Numbered fragment changed byte %d", i);
+        }
+    }
+}
+
 %activity:
 using namespace inet;
 using namespace inet::vdes::sat;
@@ -64,32 +97,7 @@ for (const auto& [link, size, capacity, symbols, rate, slots] :
     if (bytes->getChunkLength() != B(size))
         throw cRuntimeError("Satellite block has the wrong length");
     verifyFragment(paddedBlock(message, size), link, capacity);
-    // Tables 78 and 79. Exercise the high octet of the fragment number
-    // and both upper endpoints with an asymmetric byte sequence.
-    for (int type : {31, 32}) {
-        for (int index : {1, 0x0102, type == 31 ? 65534 : 65535}) {
-            auto part = staticPtrCast<VdeSatFragment>(fragment->dupShared());
-            part->setMessageType(type);
-            part->setIndex(index);
-            auto vector = message;
-            vector[0] = type;
-            vector[13] = index >> 8;
-            vector[14] = index & 255;
-            for (int i = 0; i < capacity; ++i) {
-                vector[15 + i] = (i * 37 + 11) & 255;
-                part->setPayload(i, vector[15 + i]);
-            }
-            const auto wire = paddedBlock(vector, size);
-            const auto parsed = dynamicPtrCast<const VdeSatFragment>(
-                decodeVdeSatFrame(link, Packet("Numbered fragment", makeShared<BytesChunk>(wire))));
-            if (!parsed || parsed->getMessageType() != type || parsed->getIndex() != index ||
-                parsed->getPayloadArraySize() != size_t(capacity) || encodeVdeSatFrame(link, part)->getBytes() != wire)
-                throw cRuntimeError("Mode %d type %d fragment %d differs", link, type, index);
-            for (int i = 0; i < capacity; ++i)
-                if (parsed->getPayload(i) != vector[15 + i])
-                    throw cRuntimeError("Numbered fragment changed byte %d", i);
-        }
-    }
+    verifyNumberedFragments(link, size, capacity, fragment, message);
     // Incorrect physical block length with a valid short message and CRC.
     message.resize(16);
     message[1] = 0;
@@ -126,6 +134,7 @@ for (size_t i = 0; i < 2621; i++)
 if (encodeVdeSatFrame(28, fragment)->getBytes() != expected)
     throw cRuntimeError("Mode 28 differs from the independent 4 by 660 byte vector");
 verifyFragment(expected, 28, 2621);
+verifyNumberedFragments(28, 2640, 2621, fragment, {expected.begin(), expected.end() - 4});
 auto shortFragment = expected;
 shortFragment.resize(16);
 shortFragment[1] = 0;
@@ -330,6 +339,35 @@ for (int count : {1, 8}) {
     }
     if (encodeVdeSatFrame(32, outbound)->getBytes() != bytes)
         throw cRuntimeError("Table 73 paging vector with %d ships differs", count);
+}
+// Table 76. Distinct tuples expose record transposition and byte order.
+// The third record is broadcast and the fourth denies a resource.
+{
+    const uint32_t ships[] = {0x10203040, 0x11223344, 0, 0x12345678};
+    const uint8_t channels[] = {3, 8, 2, 255};
+    const uint8_t links[] = {25, 28, 29, 25};
+    const uint8_t sessions[] = {7, 33, 99, 13};
+    const auto bytes = paddedBlock({12, 0, 32,
+        0x10, 0x20, 0x30, 0x40, 3, 25, 7, 0,
+        0x11, 0x22, 0x33, 0x44, 8, 28, 33, 0,
+        0, 0, 0, 0, 2, 29, 99, 0,
+        0x12, 0x34, 0x56, 0x78, 255, 25, 13, 0}, 39);
+    const auto grant = dynamicPtrCast<const VdeSatAllocation>(
+        decodeVdeSatFrame(32, Packet("Allocation", makeShared<BytesChunk>(bytes))));
+    if (!grant || grant->getMessageType() != 12)
+        throw cRuntimeError("Rejected Table 76 allocation");
+    auto outbound = makeShared<VdeSatAllocation>();
+    for (int i = 0; i < 4; ++i) {
+        if (grant->getShips(i) != ships[i] || grant->getChannels(i) != channels[i] ||
+            grant->getLinkIds(i) != links[i] || grant->getSessions(i) != sessions[i])
+            throw cRuntimeError("Wrong Table 76 record %d", i + 1);
+        outbound->setShips(i, ships[i]);
+        outbound->setChannels(i, channels[i]);
+        outbound->setLinkIds(i, links[i]);
+        outbound->setSessions(i, sessions[i]);
+    }
+    if (encodeVdeSatFrame(32, outbound)->getBytes() != bytes)
+        throw cRuntimeError("Incorrect Table 76 allocation bytes");
 }
 EV << "Allocated satellite modes passed\n";
 

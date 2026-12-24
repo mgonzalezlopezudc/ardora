@@ -86,6 +86,8 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
     cMessage *step = nullptr;
     int stepIndex = 0;
     bool candidateChecked = false;
+    int baseReports = 0;
+    bool baseReservation = false;
     int lateConflicts = 0;
     int coSiteDrops = 0;
     int aisDenials = 0;
@@ -196,6 +198,54 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
                 if (coordinator->getAsmCandidateTier(start, end, false) != 3)
                     throw cRuntimeError("Expected tier 3 on the free ASM channel");
             }
+        }
+    }
+
+    // Two Message 4 reports at the same physical range. Vary only the
+    // advertised latitude, then protect one slot just after network entry.
+    int reportedLatitude(int index) const
+    {
+        const auto pattern = par("candidateVariant").intValue() - 13;
+        return pattern & (1 << index) ? 32412000 : 32388000;
+    }
+
+    void checkEntryPosition(int index)
+    {
+        const VdesSlotClock clock(firstMac->getParentModule()->par("utcEpochSeconds").intValue());
+        const auto first = clock.slotAt(SimTime(59680, SIMTIME_MS));
+        if (index < 2) {
+            auto report = makeAisReport(peerMac, 0);
+            report->setMmsi(2440001);
+            report->setLatitude(reportedLatitude(index));
+            sendDirect(new Packet("Startup base position", report), peerMac->gate("scriptedIn"));
+            scheduleAt(clock.atSlot(first + 3 * (index + 1)), step);
+        }
+        else if (index == 2) {
+            if (baseReports != 2)
+                throw cRuntimeError("Expected two startup reports, got %d from %zu transmissions", baseReports, bursts.size());
+            auto message = makeShared<ais::AisDataLinkManagement>();
+            message->setMmsi(2440001);
+            message->setReservationsArraySize(1);
+            ais::AisReservation reservation;
+            reservation.offset = 40;
+            reservation.slotCount = 1;
+            reservation.timeoutMinutes = 1;
+            message->setReservations(0, reservation);
+            sendDirect(new Packet("Startup base reservation", message), peerMac->gate("scriptedIn"));
+            scheduleAt(SimTime(60001, SIMTIME_MS), step);
+        }
+        else {
+            ASM_CHECK(baseReservation);
+            // The last reported location, not the first or the RF range,
+            // decides whether the reserved slot is beyond 120 nautical miles.
+            for (int offset : {-1, 0, 1}) {
+                const auto target = first + 46 + offset;
+                const auto tier = coordinator->getAsmCandidateTier(clock.atSlot(target), clock.atSlot(target + 1), true);
+                const int expected = offset ? 1 : reportedLatitude(1) == 32412000 ? 4 : 0;
+                if (tier != expected)
+                    throw cRuntimeError("Startup position gave tier %d at offset %d, expected %d", tier, offset, expected);
+            }
+            candidateChecked = true;
         }
     }
 
@@ -422,6 +472,11 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
         coordinator->subscribe("latePriorityConflict", this);
         parent->getSubmodule("first")->subscribe("coSiteDrop", this);
         step = new cMessage("equipment fixture");
+        if (scenario == "candidate" && par("candidateVariant").intValue() >= 13) {
+            parent->getSubmodule("first")->subscribe("reportReceived", this);
+            scheduleAt(SimTime(59680, SIMTIME_MS), step);
+            return;
+        }
         if (scenario == "cositeMatrix") {
             localService = par("localService");
             peerService = par("peerService");
@@ -448,7 +503,9 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
     virtual void handleMessage(cMessage *) override
     {
         const auto index = stepIndex++;
-        if (scenario == "candidate")
+        if (scenario == "candidate" && par("candidateVariant").intValue() >= 13)
+            checkEntryPosition(index);
+        else if (scenario == "candidate")
             checkAisCandidate(index);
         else if (scenario == "mitdmaTier")
             checkMitdmaTier(index);
@@ -573,6 +630,23 @@ class EquipmentProbe : public cSimpleModule, public cListener, public LifecycleC
     virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
     {
         Enter_Method_Silent();
+        if (signal == registerSignal("reportReceived")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto report = dynamicPtrCast<const ais::AisBaseStationReport>(packet->peekAtFront<ais::AisMessage>());
+            if (report) {
+                ASM_CHECK(baseReports < 2 && simTime() < SimTime(60) && report->getMmsi() == 2440001 &&
+                    report->getLatitude() == reportedLatitude(baseReports) && report->getLongitude() == 2700000);
+                ++baseReports;
+            }
+            else if (const auto order = dynamicPtrCast<const ais::AisDataLinkManagement>(packet->peekAtFront<ais::AisMessage>())) {
+                ASM_CHECK(!baseReservation && baseReports == 2 && simTime() < SimTime(60) && order->getMmsi() == 2440001);
+                ASM_CHECK(order->getReservationsArraySize() == 1);
+                const auto& reservation = order->getReservations(0);
+                ASM_CHECK(reservation.offset == 40 && reservation.slotCount == 1 && reservation.timeoutMinutes == 1);
+                baseReservation = true;
+            }
+            return;
+        }
         if (signal == IRadioMedium::signalAddedSignal) {
             const auto tx = check_and_cast<const ITransmission *>(value);
             const auto radio = medium->getRadio(tx->getTransmitterRadioId());

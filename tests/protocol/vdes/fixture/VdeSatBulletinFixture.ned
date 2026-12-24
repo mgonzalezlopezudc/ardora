@@ -48,7 +48,7 @@ network VdeSatBulletinFixture
             enableSharing = parent.sharing;
             mobility.initialX = 6378137m + parent.altitude;
             mobility.initialY = 0m;
-            mobility.initialZ = 0m;
+            mobility.initialZ = default(0m);
         }
         vessel: VdesVessel {
             mmsi = 244001001;

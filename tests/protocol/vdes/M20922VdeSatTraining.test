@@ -10,7 +10,7 @@ For each low-threshold code assignment, repeat with each radio absent in turn.
 %activity:
 EV << "Satellite training fixture compiled\n";
 
-%extraargs: -r 0..9
+%extraargs: -r 0..14
 
 %inifile: omnetpp.ini
 [General]
@@ -21,12 +21,13 @@ cmdenv-event-banners = false
 *.scripted = true
 *.fourRadios = ${case} >= 3
 *.probe.scenario = "training"
-*.probe.variant = ${case=0..9}
-# Rotate the sole SS1 transmitter through all four positions. Case 9 has no SS1.
-*.satellite.satRadio.transmitter.transmitter.satelliteSpreadingCode = ${case} == 5 ? 1 : 0
-*.downlink.transmitter.transmitter.satelliteSpreadingCode = ${case} >= 5 ? (${case} == 6 ? 1 : 0) : (${case} == 1 ? 0 : 1)
-*.thirdCode = ${case} == 7 ? 1 : 0
-*.fourthCode = ${case} < 5 || ${case} == 8 ? 1 : 0
+*.probe.variant = ${case=0..14}
+# Cases 5..9 place SS1 on each radio in turn, then on none.
+# Cases 10..14 repeat with exchanged codes.
+*.satellite.satRadio.transmitter.transmitter.satelliteSpreadingCode = ${first=0,0,0,0,0, 1,0,0,0,0, 0,1,1,1,1 ! case}
+*.downlink.transmitter.transmitter.satelliteSpreadingCode = ${second=1,0,1,1,1, 0,1,0,0,0, 1,0,1,1,1 ! case}
+*.thirdCode = ${third=0,0,0,0,0, 0,0,1,0,0, 1,1,0,1,1 ! case}
+*.fourthCode = ${fourth=1,1,1,1,1, 0,0,0,1,0, 1,1,1,0,1 ! case}
 *.vessel.satRadio.receiver.bulletinCorrelation = ${case} == 2 ? 0.9 : (${case} >= 5 ? 0.2 : 0.45)
 **.mobility.initFromDisplayString = false
 
@@ -34,4 +35,4 @@ cmdenv-event-banners = false
 Satellite training passed
 
 %contains: stdout
-Run statistics: total 10, successful 10
+Run statistics: total 15, successful 15

@@ -1,6 +1,11 @@
 %description:
 Transfer an unsigned segment across an assigned satellite data channel.
 
+Runs 5 and 6 place a downlink to a second vessel before an uplink from the first
+in the same subframe on the default and custom pair A maps.
+
+%extraargs: -r 0..6
+
 %includes:
 #include "VdeSatBulletinTestSupport.h"
 
@@ -15,8 +20,10 @@ ned-path = ../../fixture
 sim-time-limit = 236s
 cmdenv-event-banners = false
 seed-set = 0
-*.probe.scenario = "segmentDownlink"
-*.probe.variant = ${case=0,2,3,4,5}
+*.probe.scenario = ${case} >= 6 ? "mixedDirections" : "segmentDownlink"
+*.probe.variant = ${case=0,2,3,4,5,6,7}
+*.extraVessels = ${case} >= 6 ? 1 : 0
+*.satellite.satMac.bulletins = ${case} == 7 ? xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'><pair index='0' sizes='662666622c00' functions='012414444355'/></board></bulletins>") : xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'/></bulletins>")
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
@@ -26,3 +33,6 @@ seed-set = 0
 
 %contains: stdout
 Satellite segment passed
+
+%contains: stdout
+Run statistics: total 7, successful 7

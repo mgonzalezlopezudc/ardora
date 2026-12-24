@@ -4,6 +4,7 @@ CRC-32C vectors, in-ADU overlap, out-of-order delivery, registration and expiry.
 Cases 6–12 isolate one input each. Case 13 offers the same intact prefix early.
 Cases 14–15 leave a one-byte gap with duplicate data. Cases 16–17 and 2
 vary prefix arrival around expiry. Cases 18–20 vary registration instead.
+Cases 22–24 compete for one reassembly slot across expiry of an incomplete ADU.
 Case 21 completes the ADU while its active registration is unavailable.
 
 %file: probe.cc
@@ -40,6 +41,14 @@ class BundleReassemblyProbe : public cSimpleModule
         "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8011907d000054472298fc686010100024341425a44109e2e7cff";
     static inline constexpr std::string_view oversized =
         "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8021907d00009441ca4ce1c860101000243414243445fa46d44ff";
+
+    // A second ADU created 900 ms later, with independently updated CRC-32C.
+    static inline constexpr std::string_view laterFirst =
+        "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008219076c001907d00005442a9909cb8601010002414144afc13411ff";
+    static inline constexpr std::string_view laterGap =
+        "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008219076c001907d0010544429a250386010100024142449b7dffcbff";
+    static inline constexpr std::string_view laterSuffix =
+        "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201008219076c001907d0020544fa9f505b86010100024343444544d1439cffff";
 
     void submit(std::string_view hex, simtime_t delay, size_t corruptByte = 0)
     {
@@ -85,9 +94,20 @@ class BundleReassemblyProbe : public cSimpleModule
             registration->setEndpoint("dtn://sink/app");
             registration->setActive(true);
             // Creation and epoch are both 1000 ms, so lifetime equality is at t=2 s.
-            const int delayMs = testCase == 21 ? 0 : testCase >= 18 ? 999 + testCase - 18 : testCase == 1 ? 500 : 0;
+            const int delayMs = testCase >= 21 ? 0 : testCase >= 18 ? 999 + testCase - 18 : testCase == 1 ? 500 : 0;
             sendDelayed(registration, SimTime(delayMs, SIMTIME_MS), "registrationOut");
             submit(suffix, SimTime(10, SIMTIME_MS));
+            if (testCase >= 22) {
+                // Equality still retains the incomplete original. Test the same
+                // competing fragment before expiry, after it, and at both times.
+                if (testCase != 23)
+                    submit(laterFirst, SimTime(1));
+                if (testCase != 22)
+                    submit(laterFirst, SimTime(1002, SIMTIME_MS));
+                submit(laterGap, SimTime(1003, SIMTIME_MS));
+                submit(laterSuffix, SimTime(1004, SIMTIME_MS));
+                return;
+            }
             if (testCase == 0) {
                 submit(conflict, SimTime(20, SIMTIME_MS));
                 submit(competing, SimTime(30, SIMTIME_MS));
@@ -132,9 +152,9 @@ class BundleReassemblyProbe : public cSimpleModule
             }
         }
         else if (auto delivery = dynamic_cast<BundleDelivery *>(message)) {
-            const auto time = testCase == 21 ? SimTime(1200, SIMTIME_MS) : testCase == 1 ? SimTime(1500, SIMTIME_MS) :
+            const auto time = testCase >= 22 ? SimTime(2004, SIMTIME_MS) : testCase == 21 ? SimTime(1200, SIMTIME_MS) : testCase == 1 ? SimTime(1500, SIMTIME_MS) :
                 SimTime(testCase == 13 ? 1020 : testCase >= 16 ? 1999 + (testCase - 16) % 2 : 1100, SIMTIME_MS);
-            if (simTime() != time || delivery->getAduArraySize() != 5 || delivery->getCreationMs() != 1000 ||
+            if (simTime() != time || delivery->getAduArraySize() != 5 || delivery->getCreationMs() != (testCase >= 22 ? 1900 : 1000) ||
                 std::string_view(delivery->getSource()) != "dtn://sensor/" ||
                 std::string_view(delivery->getDestination()) != "dtn://sink/app")
                 throw cRuntimeError("Wrong reassembly delivery metadata");
@@ -157,7 +177,7 @@ class BundleReassemblyProbe : public cSimpleModule
     {
         if (testCase == 21 && (registrations != 3 || disconnectedOutput))
             throw cRuntimeError("Missing registration recovery");
-        if (deliveries != (testCase == 2 || testCase == 3 || testCase == 15 || testCase == 20 ? 0 : 1))
+        if (deliveries != (testCase == 2 || testCase == 3 || testCase == 15 || testCase == 20 || testCase == 22 ? 0 : 1))
             throw cRuntimeError("Wrong number of completed reassembly deliveries");
     }
 };
@@ -199,13 +219,13 @@ network = BundleReassemblyFixture
 sim-time-limit = 3s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
-*.probe.testCase = ${case=0..21}
+*.probe.testCase = ${case=0..24}
 *.agent.maxReassemblyBytes = ${case} == 3 ? 0B : 8B
-*.agent.maxReassemblies = ${case} == 5 ? 1 : 32
+*.agent.maxReassemblies = ${case} == 5 || ${case} >= 22 ? 1 : 32
 
-%extraargs: -r 0..21
+%extraargs: -r 0..24
 %contains: stdout
-Run statistics: total 22, successful 22
+Run statistics: total 25, successful 25
 %contains: case-0.sca
 scalar BundleReassemblyFixture.agent conflicts 1
 %contains: case-0.sca
@@ -256,3 +276,9 @@ scalar BundleReassemblyFixture.agent refused 0
 scalar BundleReassemblyFixture.agent reassembledDelivered 1
 %contains: case-21.sca
 scalar BundleReassemblyFixture.agent duplicates 1
+%contains: case-22.sca
+scalar BundleReassemblyFixture.agent refused 1
+%contains: case-23.sca
+scalar BundleReassemblyFixture.agent refused 0
+%contains: case-24.sca
+scalar BundleReassemblyFixture.agent refused 1

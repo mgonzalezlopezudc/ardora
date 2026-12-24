@@ -1,8 +1,14 @@
 # ARDORA conformance verification
 
-**162 of 178 requirements are covered within scope.** Another nine have
+**163 of 178 requirements are covered within scope.** Another eight have
 partial evidence, six are outside the selected profile and one needs
 licensed source text.
+
+The [seven-step review](seven-steps.md) closes V47 for two pair A
+schedules and identifies three A47 timing failures in each build.
+An isolated AIS ship sometimes transmits 6–11 slots after the slot it
+announced. The [strict checks](check-boundary) run separately from
+the regular fixture selectors.
 
 The [V47 follow-up](remaining9.md) explains the missing deliveries
 at 2,000 and 3,000 km. A deliberately invalid uplink blocked the
@@ -37,7 +43,7 @@ narrows the AIS state change to a single tick and checks queued ASM
 traffic with one and two channels. The [24 decisions](round24.csv),
 [22 fixture reviews](round24-review.csv) and [assertion groups](round24-groups.csv)
 explain the evidence and its limits. Of the 147 prioritized selections,
-138 are now covered and nine remain partial.
+139 are now covered and eight remain partial.
 
 The [previous review](round29.md) documents the original Class B SO
 failures. Its [29 decisions](round29.csv) and [25 fixture reviews](round29-review.csv)
@@ -116,8 +122,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 162 |
-| Partially covered | 151 | 149 | 145 | 9 |
+| Covered within scope | 18 | 20 | 24 | 163 |
+| Partially covered | 151 | 149 | 145 | 8 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -168,7 +174,10 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The [targeted replay](remaining9.md) covers the 19 selected
+runs. The [seven-step review](seven-steps.md) includes the full native
+and supplemental replay, the A47 comparisons and the finite V18
+transaction checks. Other boundary results below retain their original
+execution dates. The [earlier targeted replay](remaining9.md) covers the 19 selected
 fixtures and 39 other fixtures using the changed test helpers in each
 mode. The [full baseline](remaining15.md) covers all 404 native paths
 and 19 supplemental DTN cases per mode. The extended entry sweep is
@@ -177,7 +186,9 @@ traces disabled.
 
 | Selection | Debug | Release |
 |---|---:|---:|
-| Native fixtures at the previous baseline | 404/404 | 404/404 |
+| Native fixtures in the seven-step review | 404/404 | 404/404 |
+| A47 isolated announcement comparisons | 3 failures | 3 failures |
+| A47 mismatch controls | 3/3 | 3/3 |
 | Native fixtures replayed for the nine partial requirements | 58/58 | 58/58 |
 | Satellite fixtures replayed after the V47 correction | 34/34 | 34/34 |
 | V47 long-range application delivery | 2/2 | 2/2 |
@@ -196,7 +207,7 @@ traces disabled.
 | [S03 contact refusal](../../tests/protocol/dtn/check-tcpcl-contact-refusal) | 3/3 | 3/3 |
 
 OMNeT++ 6.5.0 loaded the matching debug and release INET libraries from
-revision `fc85ff9`. Both ARDORA libraries were rebuilt after the BP and VDES changes. Each native path
+revision `fc85ff9`. The seven-step review reused the existing libraries. Each native path
 ran separately through `tests/run-test` with its corresponding `MODE`.
 A pass requires exit zero, the named fixture pass, aggregate pass and
 zero skips. Each path counts once per mode on the final libraries.

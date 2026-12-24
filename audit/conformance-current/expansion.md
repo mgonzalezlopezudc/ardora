@@ -6,7 +6,11 @@ comparison for each of the 147 selections. The starting revision was
 rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
-The [latest review](remaining9.md) revisits all nine partial requirements.
+The [seven-step review](seven-steps.md) closes V47 for the default and
+custom pair A boards. A47 remains partial with three failing isolated
+seeds in the separate timing checks.
+
+The [previous review](remaining9.md) revisits all nine partial requirements.
 The V47 follow-up isolates a guard violation that blocked the first
 bulletin. Both long-range delivery checks and their overlap controls
 pass in each mode.
@@ -27,9 +31,9 @@ so a single fixture may contribute to several rows.
 |---|---:|---:|---:|
 | P1 | 8 | 8 | 0 |
 | P2 | 58 | 55 | 3 |
-| P3 | 78 | 73 | 5 |
+| P3 | 78 | 74 | 4 |
 | V64, J09, J08a | 3 | 2 | 1 |
-| Total | 147 | 138 | 9 |
+| Total | 147 | 139 | 8 |
 
 ## What changed for P1
 

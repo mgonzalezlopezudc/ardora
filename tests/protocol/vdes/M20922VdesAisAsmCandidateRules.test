@@ -1,7 +1,9 @@
 %description:
 Check decoded AIS timeout-zero targets, ITDMA occupancy, near and distant FATDMA allocations and simultaneous reusable AIS slots.
 
-%extraargs: -r 0..12
+Runs 13–16 update a shore station position across 120 NM during startup and check ASM access after one minute.
+
+%extraargs: -r 0..16
 
 %includes:
 #include "EquipmentTestSupport.h"
@@ -14,15 +16,16 @@ EV << "Equipment probe compiled\n";
 [General]
 network = VdesEquipmentFixture
 ned-path = ../../fixture
-sim-time-limit = 2s
+sim-time-limit = ${case} >= 13 ? 61s : 2s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.scenario = "candidate"
-*.probe.candidateVariant = ${case=0..12}
+*.probe.candidateVariant = ${case=0..16}
+*.peer.mmsi = ${case} >= 13 ? 2440001 : 244001002
 *.distantObserverPresent = ${case} == 6
 *.distantObserver.utcEpochSeconds = 946684937
-*.first.utcEpochSeconds = 946684937
-*.peer.utcEpochSeconds = 946684937
+*.first.utcEpochSeconds = ${case} >= 13 ? 946684800 : 946684937
+*.peer.utcEpochSeconds = ${case} >= 13 ? 946684800 : 946684937
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -38,4 +41,4 @@ seed-set = 0
 VDES equipment observations passed
 
 %contains: stdout
-Run statistics: total 13, successful 13
+Run statistics: total 17, successful 17

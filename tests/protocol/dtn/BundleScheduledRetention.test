@@ -61,6 +61,7 @@ NodePlan makeNodePlan(int scenario, int role)
     }
     else if (role == 1) {
         const auto subject = subjectWire();
+        plan.expiringSubject = BundleIdentity{"ipn:1.0", 1000, 0, std::nullopt};
         plan.injections.push_back({200000000, subject, "origin%ppp0", 9010});
         plan.receptions.push_back({200000000, subject});
         if (scenario == REPORT_WITH_RETURN)

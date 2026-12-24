@@ -79,6 +79,7 @@ struct NodePlan
     std::vector<Reception> receptions;
     std::vector<Delivery> deliveries;
     std::optional<int64_t> reportReceivedAt;
+    std::optional<BundleIdentity> expiringSubject;
 };
 
 NodePlan makeNodePlan(int scenario, int role);
@@ -108,6 +109,7 @@ class BundleScheduledFixtureProbe : public cSimpleModule, public cListener
     size_t injected = 0;
     size_t accepted = 0;
     size_t submitted = 0;
+    int expirySamples = 0;
     size_t received = 0;
     size_t transmitted = 0;
     size_t delivered = 0;
@@ -173,6 +175,12 @@ class BundleScheduledFixtureProbe : public cSimpleModule, public cListener
             registration->setActive(true);
             send(registration, "registrationOut");
         }
+        if (plan.expiringSubject) {
+            // The fixture uses a 1 s epoch offset, creation time 1000 ms
+            // and lifetime 12000 ms. Age must exceed the lifetime.
+            scheduleAt(SimTime(12001, SIMTIME_MS) - SimTime::fromRaw(1), new cMessage("before expiry"));
+            scheduleAt(SimTime(12001, SIMTIME_MS) + SimTime::fromRaw(1), new cMessage("after expiry"));
+        }
         scheduleAction();
     }
 
@@ -188,6 +196,18 @@ class BundleScheduledFixtureProbe : public cSimpleModule, public cListener
             return;
         }
         const std::unique_ptr<cMessage> owner(message);
+        if (message->isSelfMessage() && plan.expiringSubject) {
+            const auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+            const auto& id = *plan.expiringSubject;
+            const bool before = expirySamples++ == 0;
+            const auto deadline = agent->getForwardingExpiry(id);
+            if (agent->getForwardingRecords().count(id) != size_t(before) || bool(agent->getScheduledSnapshot(id)) != before ||
+                deadline.has_value() != before || (deadline && *deadline != SimTime(12001, SIMTIME_MS)))
+                throw cRuntimeError("Scheduled expiry at %s: record %zu, scheduled %d, expiry %s", simTime().str().c_str(),
+                    agent->getForwardingRecords().count(id), int(bool(agent->getScheduledSnapshot(id))),
+                    deadline ? deadline->str().c_str() : "none");
+            return;
+        }
         if (const auto result = dynamic_cast<const BundleRequestResult *>(message)) {
             if (accepted >= plan.offers.size())
                 throw cRuntimeError("Unexpected producer result");
@@ -271,7 +291,7 @@ class BundleScheduledFixtureProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
-        if (offered != plan.offers.size() || accepted != offered || injected != plan.injections.size() ||
+        if (expirySamples != (plan.expiringSubject ? 2 : 0) || offered != plan.offers.size() || accepted != offered || injected != plan.injections.size() ||
             submitted != plan.submissions.size() || transmitted != submitted ||
             received != plan.receptions.size() || delivered != plan.deliveries.size() ||
             reportReceived != plan.reportReceivedAt.has_value() || registered != (role == 2))

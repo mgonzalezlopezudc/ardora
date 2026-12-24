@@ -47,7 +47,7 @@ network VdesEquipmentFixture
             mmsi = 244001001;
         }
         peer: VdesVessel {
-            mmsi = 244001002;
+            mmsi = default(244001002);
         }
         distantObserver: VdesVessel if distantObserverPresent {
             mmsi = 244001004;

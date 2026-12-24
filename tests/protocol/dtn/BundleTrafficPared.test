@@ -1,6 +1,9 @@
 %description:
 Check a local BPv7 lifetime override, exact expiry, and deletion reporting without rewriting the bundle.
 
+Cases 14, 12 and 13 enter with age one millisecond below, at or above the lifetime.
+Case 13 records local refusal without the deletion report recommended by RFC 9171 §5.10.
+
 %file: TrafficParedProbe.cc
 #include "ardora/applications/dtn/BundleEncoding.h"
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
@@ -33,7 +36,8 @@ static std::vector<uint8_t> offeredBundle(int scenario)
         // At DTN time 1201 ms, 1899 ms leaves 102 ms and 1901 ms leaves 100 ms.
         const std::string hex = std::string("9f89071a000400440282016a2f2f73696e6b2f6170708201692f2f73656e736f722f8201692f2f73656e736f722f8200001907d044b605e03c") +
             (scenario == 11 ? "86070200024319076d4449483153" : scenario == 12 ? "8607020002431907d0442d7be447" :
-             scenario == 13 ? "8607020002431907d144c24b8f5e" : "86070200024319076b442031a6e7") +
+             scenario == 13 ? "8607020002431907d144c24b8f5e" : scenario == 14 ? "8607020002431907cf440b3830cb" :
+             "86070200024319076b442031a6e7") +
             "860101000241aa446c831d64ff";
         std::vector<uint8_t> wire;
         for (size_t i = 0; i < hex.size(); i += 2)
@@ -101,10 +105,10 @@ class TrafficParedProbe : public cSimpleModule, public cListener
     int ingress = 0;
     int deliveries = 0;
 
-    bool expectsReport() const { return scenario == 0 || scenario == 1 || scenario == 2 || scenario == 5 || scenario == 6 || scenario == 8 || (scenario >= 9 && scenario < 13); }
+    bool expectsReport() const { return scenario == 0 || scenario == 1 || scenario == 2 || scenario == 5 || scenario == 6 || scenario == 8 || (scenario >= 9 && scenario != 13); }
     bool ordinaryExpiry() const { return scenario == 1 || scenario == 2 || scenario == 8 || scenario == 9 || scenario >= 11; }
     int expectedReason() const { return ordinaryExpiry() ? 1 : 10; }
-    uint64_t expectedReportTime() const { return scenario == 9 ? 1303 : scenario == 12 ? 1202 : scenario >= 10 ? 1301 : ordinaryExpiry() ? 3001 : scenario == 6 ? 1300 : 1301; }
+    uint64_t expectedReportTime() const { return scenario == 9 ? 1303 : scenario == 14 ? 1203 : scenario == 12 ? 1202 : scenario >= 10 ? 1301 : ordinaryExpiry() ? 3001 : scenario == 6 ? 1300 : 1301; }
 
   protected:
     using cListener::finish;
@@ -383,7 +387,7 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[1].typename = "TrafficParedSender"
 *.relay.app[0].typename = "TrafficParedApp"
 *.receiver.app[0].typename = "TrafficParedApp"
-**.app[*].scenario = ${case=0..13}
+**.app[*].scenario = ${case=0..14}
 *.sensor.app[0].role = 0
 *.relay.app[0].role = 1
 *.receiver.app[0].role = 2
@@ -409,9 +413,9 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[0].agent.enableDeletionReports = true
 seed-set = 0
 
-%extraargs: -r 0..13
+%extraargs: -r 0..14
 %contains: stdout
-Run statistics: total 14, successful 14
+Run statistics: total 15, successful 15
 %contains: case-0.sca
 scalar BundleTrafficParedFixture.relay.app[0].agent expired 1
 %contains: case-0.sca
@@ -434,3 +438,7 @@ scalar BundleTrafficParedFixture.relay.app[0].agent deletionReportsGenerated 0
 scalar BundleTrafficParedFixture.relay.app[0].agent refused 1
 %contains: case-13.sca
 scalar BundleTrafficParedFixture.relay.app[0].agent deletionReportsGenerated 0
+%contains: case-12.sca
+scalar BundleTrafficParedFixture.relay.app[0].agent deletionReportsGenerated 1
+%contains: case-14.sca
+scalar BundleTrafficParedFixture.relay.app[0].agent deletionReportsGenerated 1

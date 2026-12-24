@@ -1,22 +1,65 @@
 %description:
-Observe the three-minute anchored cadence and extended ITDMA offset.
+Correlate autonomous three-minute Class A reports with successive extended ITDMA allocations on both channels.
+
+%extraargs: -r 0..1
 
 %includes:
 #include "AisCheck.h"
 #include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
 %global:
 using namespace inet;
 using namespace inet::ais;
+using namespace inet::physicallayer;
 
 class Observer : public inet::aistest::ObservationProbe
 {
+    struct Burst {
+        simtime_t start;
+        int frequency;
+        unsigned state;
+    };
+    std::vector<Burst> bursts;
+
+    virtual void initialize() override
+    {
+        ObservationProbe::initialize();
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalDepartureStartedSignal, this);
+    }
+
+    using ObservationProbe::receiveSignal;
+    virtual void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != IRadioMedium::signalDepartureStartedSignal) {
+            ObservationProbe::receiveSignal(source, signal, value, details);
+            return;
+        }
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto report = dynamicPtrCast<const AisClassAPositionReport>(decodeAisFrame(*tx->getPacket()));
+        if (report && report->getMmsi() == 244001001) {
+            const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            AIS_CHECK(report->getMessageId() == 3);
+            bursts.push_back({tx->getStartTime(), int(band->getCenterFrequency().get()), unsigned(report->getCommunicationState())});
+        }
+    }
+
     virtual void verify() const override
     {
         const auto tx = select("ship", true, 1, 3);
-        AIS_CHECK(tx.size() == 3);
+        const bool isolated = !getParentModule()->getSubmodule("shore");
+        AIS_CHECK(tx.size() == (isolated ? 7 : 3));
+        AIS_CHECK(bursts.size() == tx.size());
+        for (size_t i = 0; i < tx.size(); ++i) {
+            const auto report = dynamicPtrCast<const AisClassAPositionReport>(tx[i].report);
+            AIS_CHECK(report && report->getCommunicationState() == bursts[i].state);
+            AIS_CHECK(tx[i].time == bursts[i].start && tx[i].frequency == bursts[i].frequency);
+        }
         const auto rx = select("shore", false, 1, 3);
-        AIS_CHECK(rx.size() == tx.size());
+        AIS_CHECK(rx.size() == (isolated ? 0 : tx.size()));
         for (size_t i = 1; i < tx.size(); ++i) {
             AIS_CHECK(tx[i].frequency != tx[i - 1].frequency);
             AIS_CHECK(std::abs((tx[i].time - tx[i - 1].time).dbl() - 180) < 1);
@@ -25,13 +68,30 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK(rx[i].report->getMessageId() == 3 && rx[i].report->getMmsi() == 244001001);
             AIS_CHECK(rx[i].frequency == tx[i].frequency);
         }
-        const auto report = dynamicPtrCast<const AisClassAPositionReport>(rx.front().report);
-        const auto state = report->getCommunicationState();
-        AIS_CHECK(((state >> 1) & 7) == 5 && (state & 1) == 0);
-        // Table 20 encodes an extended one-slot allocation as 8192 plus the 13-bit increment.
-        const auto advertisedOffset = 8192 + ((state >> 4) & 0x1FFF);
-        AIS_CHECK(rx.front().frequency == rx.back().frequency);
-        AIS_CHECK(std::llround((tx.back().time - tx.front().time).dbl() * 37.5) == advertisedOffset);
+        // A2-3.3.7.3.2, Table 20. The next report *on this channel*
+        // is two reporting intervals away. Code 5 adds 8192 for one slot.
+        int misses = 0;
+        for (size_t i = 0; i + 2 < tx.size(); ++i) {
+            const auto state = bursts[i].state;
+            AIS_CHECK(((state >> 1) & 7) == 5 && (state & 1) == 0);
+            const auto advertised = 8192 + ((state >> 4) & 0x1FFF);
+            AIS_CHECK(tx[i].frequency == tx[i + 2].frequency);
+            const auto separation = SimTime(2 * advertised) / 75;
+            const auto delta = bursts[i + 2].start - bursts[i].start - separation;
+            const bool matched = std::abs(delta.raw()) <= 1;
+            if (!matched) {
+                ++misses;
+                EV << "Announcement " << i + 1 << " advertised " << advertised << " slots, error " << delta.dbl() * 37.5 << " slots\n";
+            }
+            if (!getParentModule()->par("diagnostic").boolValue())
+                AIS_CHECK(matched);
+            if (!isolated) {
+                const auto received = dynamicPtrCast<const AisClassAPositionReport>(rx[i].report);
+                AIS_CHECK(received && state == received->getCommunicationState());
+                AIS_CHECK(std::abs((rx[i + 2].frameStart - rx[i].frameStart - separation).raw()) <= 1);
+            }
+        }
+        EV << (misses ? "ITDMA announcement mismatch" : "All ITDMA announcements matched") << "\n";
     }
 };
 
@@ -53,6 +113,9 @@ simple Observer
 
 network AisTestNet
 {
+    parameters:
+        bool isolated;
+        bool diagnostic;
     submodules:
         geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
             parameters:
@@ -60,7 +123,7 @@ network AisTestNet
                 sceneLongitude = 4.5deg;
         }
         radioMedium: AisRadioMedium;
-        shore: AisShoreStation { mmsi = 1234500; }
+        shore: AisShoreStation if !isolated { mmsi = 1234500; mobility.initialY = 0m; }
         ship: AisVessel { mmsi = 244001001; profile = "classA"; }
         observer: Observer;
 }
@@ -69,16 +132,22 @@ network AisTestNet
 
 [General]
 network = AisTestNet
-sim-time-limit = 440s
-seed-set = 0
+# Preserve the original shore exchange. Remove competing transmissions
+# when following consecutive allocations over nineteen minutes.
+*.isolated = ${case=0..4} > 0
+# Runs 2..4 expose mismatches via audit/conformance-current/check-boundary.
+*.diagnostic = ${case} >= 2
+sim-time-limit = ${case} == 0 ? 440s : 1160s
+seed-set = ${seed=0,2,0,1,3 ! case}
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 **.mobility.initialZ = 0m
-*.shore.mobility.initialX = 0m
-*.shore.mobility.initialY = 0m
-*.ship.mobility.initialX = 0m
+**.mobility.initialX = 0m
 *.ship.mobility.initialY = 1200m
 *.ship.reporting.navigationStatus = 1
 
 %contains: stdout
 AIS protocol observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

@@ -4,6 +4,7 @@
 #define __INET_VDESATBULLETINTESTSUPPORT_H
 
 #include <functional>
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarReceptionAnalogModel.h"
 
 #include <omnetpp/cfutureeventset.h>
 
@@ -330,6 +331,31 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         requireBulletin(band->getPower() == W(12.5) && band->getBandwidth() == Hz(100000),
             "Unexpected power or bandwidth for the shared Link 28 burst");
         const auto limit = fluxLimit(elevation);
+        if (elevation < 89) {
+            // A1-2.1 gives a limit per 4 kHz at a vertical dipole. Compare
+            // actual scalar power with free space and the short dipole gain.
+            // Scaling by 4/72 estimates the central band for white chips
+            // (Link 28, Table 10). The radio does not sample the spectrum.
+            const auto reception = medium->getReception(monitor, &tx);
+            const auto analog = check_and_cast<const ScalarReceptionAnalogModel *>(reception->getAnalogModel());
+            const double wavelength = 299792458. / 161837500;
+            const double dipole = 1.5 * (1 - std::pow(path.x / range, 2));
+            const double reference = 12.5 * dipole * std::pow(wavelength / (4 * M_PI * range), 2);
+            const double power = analog->getPower().get();
+            requireBulletin(std::abs(range - 1200000) < 1 && std::abs(power / reference - 1) < 1e-4,
+                "Unexpected inclined-path power at the vertical dipole");
+            const double estimate = 10 * std::log10(power * 4 * M_PI / (wavelength * wavelength) * 4000 / 72000);
+            const int angle = std::lround(elevation);
+            // Independent mask values at the four test angles. Preserve the
+            // two above-limit stimuli as negative controls.
+            const double expectedLimit = angle == 30 ? -144.2 : angle == 50 ? -139.35 : angle == 65 ? -133.5 : -132;
+            requireBulletin((angle == 30 || angle == 50 || angle == 65 || angle == 80) &&
+                std::abs(limit - expectedLimit) < 0.001 && (estimate <= limit) == (angle >= 65),
+                "Incorrect inclined-path flux comparison");
+            EV << "Link 28 estimated central flux " << estimate << " at " << angle << " degrees "
+               << (estimate <= limit ? "within mask" : "above mask") << "\n";
+            return;
+        }
         if (!(elevation > 89 && elevation <= 90 && flux <= limit))
             throw cRuntimeError("Link 28 elevation %g, flux %g, limit %g, transmitter %g W",
                 elevation, flux, limit, band->getPower().get());
@@ -823,9 +849,23 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 // Pair A. Only 35 full five-slot bursts fit before the
                 // guard. Two more are required by the selection interval.
                 const auto draw = dynamic_cast<const RacDrawObservation *>(vessel->getRNG(0));
+                const bool custom = variant >= 101;
                 requireBulletin(draw && draw->index >= 0 && draw->index < 37 &&
-                    (variant >= 37 || variant == draw->index), "Missing or incorrect RAC selection draw");
-                const int slot = draw->index < 35 ? 2880 + 5 * draw->index : 3600 + 5 * (draw->index - 35);
+                    (custom ? variant - 101 == draw->index : variant >= 37 || variant == draw->index),
+                    "Missing or incorrect RAC selection draw");
+                // Two internal changes of direction consume slots from the
+                // following RAC. Its final guard remains at offset 719.
+                if (custom) {
+                    const auto& map = vessel->getSlotMap();
+                    for (int first : {2340, 3060}) {
+                        for (int offset : {120, 211, 719})
+                            requireBulletin(map.at(first + offset).function == VdeSatSlotFunction::GUARD,
+                                "Received custom board lost a direction guard");
+                        requireBulletin(map.at(first + 542).function == VdeSatSlotFunction::RAC &&
+                            map.at(first + 542).length == 177, "Custom board did not debit the following RAC");
+                    }
+                }
+                const int slot = (draw->index < 35 ? 2880 + 5 * draw->index : 3600 + 5 * (draw->index - 35)) + (custom ? 2 : 0);
                 requireBulletin(count(uplinks, 23) == 1 && uplinks.front().start == slotStart(slot) &&
                     satApp->delivered.size() == 1 &&
                     satApp->delivered.front() == std::make_tuple(shipId, 7u, std::vector<uint8_t>{0x5a}),
@@ -937,6 +977,35 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 expectResults(*shipApp, {variant == 0 ? VDE_SUCCESS : VDE_NO_ACK});
                 expectSegment(*satApp, shipId, 0x10203040u, 15000);
                 verifyRollover();
+                EV_INFO << "Satellite segment passed\n";
+            });
+        }
+        else if (scenario == "mixedDirections") {
+            // Let the second vessel answer paging before the first requests
+            // an uplink. Both transfers then need data in the same subframe.
+            auto peer = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("extra", 0)->getSubmodule("satApp"));
+            at(SimTime(64), [this] { satApp->submitSegment(shipId + 1, 1900); });
+            at(SimTime(90), [this] { shipApp->submitSegment(0x10203040u, 170); });
+            at(SimTime(235), [this, peer] {
+                expectSegment(*peer, 1, shipId + 1, 1900);
+                expectSegment(*satApp, shipId, 0x10203040u, 170);
+                const auto starts = [](const std::vector<Transmission>& frames) {
+                    std::vector<simtime_t> times;
+                    for (const auto& frame : frames)
+                        if (frame.type >= 30 && frame.type <= 32)
+                            times.push_back(frame.start);
+                    return times;
+                };
+                const auto lead = SimTime(2, SIMTIME_MS);
+                // In the subframe starting at 3780, the custom guards
+                // shift LC 3 by one slot and LC 7 by two (A5-3.6).
+                const int shift = variant == 7 ? 1 : 0;
+                const auto up = 4260 + 2 * shift;
+                requireBulletin(starts(downlinks) == std::vector<simtime_t>{
+                    slotStart(3180 + shift) - lead, slotStart(3900 + shift) - lead,
+                    slotStart(4710 + shift) - lead, slotStart(5430 + shift) - lead} &&
+                    starts(uplinks) == std::vector<simtime_t>{slotStart(up), slotStart(up + 1), slotStart(up + 2)},
+                    "Unexpected downlink or uplink position in dual-use data channels");
                 EV_INFO << "Satellite segment passed\n";
             });
         }
@@ -1124,7 +1193,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     const bool upper = terrestrialPower() == W(range == 1000 ? 1.6e-6 : 1.6e-4);
                     const auto site = getParentModule()->getSubmodule("monitorSite");
                     const bool vertical = site->par("initialElevation").doubleValueInUnit("deg") == 90;
-                    const size_t expected = strong || (upper && (variant != 0 || vertical)) ? 89 : 0;
+                    const bool overhead = getParentModule()->par("altitude").doubleValueInUnit("m") == 1200000;
+                    const size_t expected = strong || (upper && (variant != 0 || (vertical && overhead))) ? 89 : 0;
                     if (receivedTer.size() != expected || terrestrial.size() != 89)
                         throw cRuntimeError("Terrestrial monitor received %zu of %zu frames for variant %d",
                             receivedTer.size(), terrestrial.size(), variant);
@@ -1685,20 +1755,25 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                     // Report overlap separately. The acquisition mask identifies codes, not decoded payloads.
                     EV_INFO << "Decoded overlapping bulletins: " << decodedTraining[3].size() << "/2 and "
                             << decodedTraining[6].size() << "/4\n";
-                    const int first = variant == 5 ? 2 : 1;
-                    const int second = variant < 5 || variant == 6 ? 2 : 1;
-                    const int third = variant == 7 ? 2 : 1;
-                    const int fourth = variant < 5 || variant == 8 ? 2 : 1;
+                    // Cases 10..14 exchange SS0 and SS1. A detector that
+                    // always sets bit zero must fail the all-SS1 controls.
+                    const int common = variant < 10 ? 1 : 2;
+                    const int rare = 3 - common;
+                    const int position = variant < 10 ? variant - 5 : variant - 10;
+                    const int first = position == 0 ? rare : common;
+                    const int second = variant < 5 || position == 1 ? rare : common;
+                    const int third = position == 2 ? rare : common;
+                    const int fourth = variant < 5 || position == 3 ? rare : common;
                     const auto combined = first | second | third | fourth;
                     std::vector<intval_t> expected{first, second, first | second, third, fourth, combined};
                     if (variant >= 5) {
-                        // Only removing the sole SS1 source should clear bit 1.
+                        // Removing a unique code clears its bit.
                         constexpr int isolatedTimes[] = {1, 2, 4, 5};
                         for (int omit = 0; omit < 4; ++omit) {
                             auto remaining = isolated;
                             remaining.erase(*trainingSources.at(isolatedTimes[omit]).begin());
                             requireBulletin(trainingSources.at(7 + omit) == remaining, "Wrong radio omitted from overlap");
-                            expected.push_back(variant == 5 + omit ? 1 : combined);
+                            expected.push_back(position == omit ? common : combined);
                         }
                     }
                     requireBulletin(acquisitions == expected, "Training mask did not track the active radios");

@@ -24,3 +24,19 @@ In the first default subframe, DC1 starts at slot 210 and its acknowledgment sta
 | `M20922VdesSharedInterference` | Applies actual 100 kHz upper-band terrestrial RF during the shared downlink. The monitor compares 89 terrestrial frames at 1 and 10 km with co-channel, separated-frequency and satellite-data-off controls. Near threshold a 90-degree dipole rotation restores co-channel reception in this geometry. |
 
 Coverage is limited to the configured pair-A and pair-C maps, functional scalar reception and the named resources. The fixtures do not establish quantitative partial-band behavior.
+
+### Elevation and terrestrial reception
+
+The final four geometries in each traffic condition keep the slant range
+at 1,200 km and the terrestrial monitor at 1 km. The satellite is 30°, 50°,
+65° or 80° above the local horizon. The test checks the received power
+against free-space loss and the gain of a vertical short dipole. It then
+estimates central 4 kHz power flux density using white chips at 72 kchip/s
+and compares it with the ITU-R M.2092-2 §A1-2.1 mask referenced by §A6-4.
+
+The two lower angles deliberately exceed the estimated limit. The two
+higher angles fall within it. In all four cases the near-threshold receiver
+loses all 89 co-channel terrestrial frames and receives all 89 with the
+satellite data disabled or separated in frequency. The scalar model
+supports a reception comparison under these assumptions. It provides
+no direct spectral measurement.

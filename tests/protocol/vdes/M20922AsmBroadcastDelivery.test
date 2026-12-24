@@ -1,7 +1,9 @@
 %description:
 Exercise Message 2 and AIS Message 8 encapsulation through socket submissions.
 
-%extraargs: -r 0..4
+Run 5 uses the fixture as a relay. Two real AIS receptions trigger Message 0 requests.
+
+%extraargs: -r 0..5
 
 %includes:
 #include "AsmAccessTestSupport.h"
@@ -9,15 +11,38 @@ Exercise Message 2 and AIS Message 8 encapsulation through socket submissions.
 %activity:
 EV << "ASM access fixture compiled\n";
 
+%file: relay.ned
+import ardora.node.vdes.VdesVessel;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+
+network AsmRelayFixture extends AsmAccessFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        original: VdesVessel {
+            mmsi = 244001001;
+            aisProfile = "scripted";
+            mobility.initialX = 300m;
+        }
+        listener: VdesVessel {
+            mmsi = 244001003;
+            aisProfile = "scripted";
+            mobility.initialX = 0m;
+        }
+}
+
 %inifile: omnetpp.ini
 
 [General]
-network = AsmAccessFixture
+network = ${layout="AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmAccessFixture","AsmRelayFixture" ! case}
 ned-path = ../../fixture
 sim-time-limit = 75s
 seed-set = 0
 cmdenv-event-banners = false
-*.probe.scenario = ${case=0..4} == 0 ? "delivery" : "encapsulation"
+*.probe.scenario = ${case=0..5} == 0 ? "delivery" : "encapsulation"
 # Move both submissions one tick to either side of a slot boundary.
 *.probe.accessPattern = ${case} >= 3 ? ${case} - 2 : 0
 *.station[0].scenario = ${case} == 0 ? "delivery" : "encapsulation"
@@ -36,4 +61,4 @@ cmdenv-event-banners = false
 ASM access observations passed
 
 %contains: stdout
-Run statistics: total 5, successful 5
+Run statistics: total 6, successful 6

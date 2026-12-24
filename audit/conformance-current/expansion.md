@@ -6,13 +6,14 @@ comparison for each of the 147 selections. The starting revision was
 rows, V64, J09 and the timing part of J08. J08b records the separate
 question of baseline symbol values.
 
-The [current reassessment](seven-corrections.md) covers 145 of 147
-selected requirements. Only B20 and V55 remain partial. The [previous
+The [current reassessment](two-corrections.md) covers 146 of 147
+selected requirements. V55 remains partial. The [preceding review](seven-corrections.md)
+closed A09, A47, V22, V24 and V64. The [previous
 measurements](seven-partial.md) show the original timing, socket and
 codec discrepancies.
 
 The [reassessment of eight partial requirements](eight-partial.md)
-closes V11 for the selected startup traffic. B20 and V55 remain the
+closes V11 for the selected startup traffic. At that stage B20 and V55 were the
 two partial P2 items. The isolated AIS sweep found 35 late departures
 in 160 comparisons, and the Message 26 diagnostic found no socket
 delivery after two successful radio arrivals.
@@ -41,10 +42,10 @@ so a single fixture may contribute to several rows.
 | Selection | Reviewed | Covered within scope | Partial |
 |---|---:|---:|---:|
 | P1 | 8 | 8 | 0 |
-| P2 | 58 | 56 | 2 |
+| P2 | 58 | 57 | 1 |
 | P3 | 78 | 78 | 0 |
 | V64, J09, J08a | 3 | 3 | 0 |
-| Total | 147 | 145 | 2 |
+| Total | 147 | 146 | 1 |
 
 ## What changed for P1
 

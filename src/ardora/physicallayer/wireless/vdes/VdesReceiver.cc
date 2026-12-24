@@ -4,11 +4,26 @@
 
 #include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarReceptionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
+#include "ardora/physicallayer/wireless/vdes/VdesModeReq_m.h"
 #include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
 
 namespace inet::physicallayer {
 
 Define_Module(VdesReceiver);
+
+bool VdesReceiver::computeIsReceptionAttempted(const IListening *listening, const IReception *reception,
+    IRadioSignal::SignalPart part, const IInterference *interference) const
+{
+    // Link 28 shares the terrestrial data band, but its satellite preamble
+    // cannot acquire a TER demodulator. Its power still contributes to SNIR.
+    if (par("terrestrialData")) {
+        const auto packet = reception->getTransmission()->getPacket();
+        const auto mode = packet ? packet->findTag<VdesModeReq>() : nullptr;
+        if (mode && mode->getLinkId() == 28)
+            return false;
+    }
+    return GenericReceiver::computeIsReceptionAttempted(listening, reception, part, interference);
+}
 
 bool VdesReceiver::computeIsReceptionSuccessful(const IListening *listening, const IReception *reception,
     IRadioSignal::SignalPart part, const IInterference *interference, const ISnir *snir) const

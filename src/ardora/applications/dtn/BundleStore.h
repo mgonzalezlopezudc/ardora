@@ -44,8 +44,8 @@ struct BundleIdentity
 class INET_API BundleStore
 {
   public:
-    /** RFC 9171 constraints that a store client can hold independently on one identity. */
-    enum class Constraint : uint8_t { DISPATCH_PENDING = 1, FORWARD_PENDING = 2, REASSEMBLY_PENDING = 4 };
+    /** RFC 9171 constraints and a local hold while TCPCL still has unsent segments. */
+    enum class Constraint : uint8_t { DISPATCH_PENDING = 1, FORWARD_PENDING = 2, REASSEMBLY_PENDING = 4, TCP_SEGMENTS_PENDING = 8 };
 
     enum class Admission { ACCEPTED, INVALID, DUPLICATE, CONFLICT, FULL, ROUTING_DELETED, TRAFFIC_PARED };
 

@@ -1,7 +1,7 @@
 %description:
 Verify actual satellite pair C resources, reception and terrestrial sharing.
 
-%extraargs: -r 0..14
+%extraargs: -r 0..26
 
 %includes:
 #include "VdeSatBulletinTestSupport.h"
@@ -17,10 +17,30 @@ ned-path = ../../fixture
 sim-time-limit = 216s
 cmdenv-event-banners = false
 seed-set = 0
-*.probe.scenario = "shared"
-*.probe.variant = ${case=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14}
+*.probe.scenario = ${case} >= 15 ? "operational" : "shared"
+*.probe.variant = ${case=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26}
 *.sharing = true
-*.shoreCount = ${case} >= 11 ? 1 : 2
+# Matched ship-to-ship trials under a duplex board (15–20) and the default board (21–26).
+# Isolate the sender's access draw from satellite activity.
+num-rngs = ${case} >= 15 ? 2 : 1
+*.extra[0].terMac.rng-0 = 1
+*.extraVessels = ${case} >= 15 ? 2 : 0
+*.extra[*].enableTer = true
+*.extra[*].hasTerApp = true
+*.extra[*].terApp.typename = "VdeSatSocketProbe"
+*.extra[*].terMac.duplex = ${case} < 21
+*.extra[*].terMac.reuseFreeDataForRac = false
+*.extra[1].mobility.initialY = 1010m
+*.extra[1].mobility.initialElevation = 90deg
+*.extra[1].terRadio.receiver[3].antenna.typename = "DipoleAntenna"
+*.extra[1].terRadio.receiver[3].antenna.length = 0.927m
+# A raised detection threshold hides the downlink at the sender only.
+*.extra[0].terRadio.sensitivity = ${case} == 20 || ${case} == 26 ? -109dBm : -85dBm
+*.extra[0].terMac.transmitPower = ${case} == 19 || ${case} == 25 ? 12.5W : ${case} == 18 || ${case} == 24 ? 0.000016W : 0.000008W
+*.satellite.satMac.transmitPower = ${case} == 17 || ${case} == 23 ? 6.25W : 12.5W
+*.altitude = ${case} >= 15 ? 1200000m * sin(54.4 * 0.017453292519943295) : 600000m
+*.satellite.mobility.initialZ = ${case} >= 15 ? 1200000m * cos(54.4 * 0.017453292519943295) : 0m
+*.shoreCount = ${case} >= 21 ? 0 : ${case} >= 11 ? 1 : 2
 *.shore[*].terMac.duplex = ${case} >= 11
 *.shore[*].terMac.sharingSimplex = ${case} < 11
 *.shore[*].terMac.firstAscPosition = ${case} >= 11 ? 10 : 9
@@ -38,4 +58,7 @@ seed-set = 0
 Satellite sharing passed
 
 %contains: stdout
-Run statistics: total 15, successful 15
+Operational sharing passed
+
+%contains: stdout
+Run statistics: total 27, successful 27

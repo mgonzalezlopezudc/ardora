@@ -16,6 +16,8 @@ namespace inet::physicallayer {
 class INET_API VdesReceiver : public GenericReceiver
 {
   public:
+    virtual bool computeIsReceptionAttempted(const IListening *listening, const IReception *reception, IRadioSignal::SignalPart part,
+        const IInterference *interference) const override;
     virtual bool computeIsReceptionSuccessful(const IListening *listening, const IReception *reception, IRadioSignal::SignalPart part,
         const IInterference *interference, const ISnir *snir) const override;
     virtual const IReceptionResult *computeReceptionResult(const IListening *listening, const IReception *reception,

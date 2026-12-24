@@ -12,6 +12,7 @@ import inet.physicallayer.wireless.common.contract.packetlevel.IReceiver;
 module VdesReceiver extends SnirReceiverBase like IReceiver
 {
     parameters:
+        bool terrestrialData = default(false); // Treat satellite Link 28 as interference on a terrestrial data channel.
         double energyDetection @unit(dBm); // Received power threshold for declaring the listening band busy.
         snirThresholdMode = "mean";
         snirThreshold = default(6dB);

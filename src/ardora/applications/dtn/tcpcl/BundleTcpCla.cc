@@ -111,6 +111,7 @@ class BundleTcpCla : public ApplicationBase, public TcpSocket::ICallback
     void receiveSessionInit(const std::vector<uint8_t>& bytes);
     void receiveMessage(const std::vector<uint8_t>& bytes);
     void startSend();
+    void releaseTransfer();
     void completeSend();
     void interruptTransfer();
     void sendSegment();
@@ -425,6 +426,7 @@ void BundleTcpCla::startSend()
             attempted.insert(identity);
             outgoing = data;
             outgoingIdentity = identity;
+            agent->recordTcpProgress(identity, BundleProtocolAgent::TcpProgress::STARTED);
             outgoingExpiry = *expiry;
             outgoingSession = activeSessionInstance;
             rescheduleAt(*outgoingExpiry, transferExpiryTimer);
@@ -435,8 +437,13 @@ void BundleTcpCla::startSend()
     terminate(0);
 }
 
-void BundleTcpCla::completeSend()
+void BundleTcpCla::releaseTransfer()
 {
+    if (outgoingIdentity) {
+        const auto progress = lastFlags & END ? BundleProtocolAgent::TcpProgress::COMPLETED :
+                                               BundleProtocolAgent::TcpProgress::ABORTED_BEFORE_END;
+        agent->recordTcpProgress(*outgoingIdentity, progress);
+    }
     cancelEvent(transferExpiryTimer);
     outgoing.reset();
     outgoingIdentity.reset();
@@ -444,6 +451,11 @@ void BundleTcpCla::completeSend()
     outgoingSession = 0;
     written = 0;
     lastFlags = 0;
+}
+
+void BundleTcpCla::completeSend()
+{
+    releaseTransfer();
     ++outboundId;
     startSend();
 }
@@ -451,14 +463,8 @@ void BundleTcpCla::completeSend()
 void BundleTcpCla::interruptTransfer()
 {
     ASSERT(outgoing && outgoingIdentity && !(lastFlags & END));
-    cancelEvent(transferExpiryTimer);
     const auto identity = *outgoingIdentity;
-    outgoing.reset();
-    outgoingIdentity.reset();
-    outgoingExpiry.reset();
-    outgoingSession = 0;
-    written = 0;
-    lastFlags = 0;
+    releaseTransfer();
     ++interrupted;
     sessionInterrupted = true;
     agent->recordTcpInterrupted(identity);
@@ -488,8 +494,10 @@ void BundleTcpCla::sendSegment()
     appendUnsigned(bytes, length, 8);
     bytes.insert(bytes.end(), payload.begin() + written, payload.begin() + written + length);
     written += length;
-    if (lastFlags & END)
+    if (lastFlags & END) {
+        agent->recordTcpProgress(*outgoingIdentity, BundleProtocolAgent::TcpProgress::END_SENT);
         cancelEvent(transferExpiryTimer);
+    }
     ++sentSegments;
     sendBytes(bytes);
 }
@@ -711,9 +719,9 @@ void BundleTcpCla::fail()
 
 void BundleTcpCla::clearTransfer()
 {
+    releaseTransfer();
     cancelEvent(keepaliveTimer);
     cancelEvent(idleTimer);
-    cancelEvent(transferExpiryTimer);
     negotiatedKeepalive = 0;
     tls.reset();
     pending.clear();
@@ -722,16 +730,10 @@ void BundleTcpCla::clearTransfer()
     incomingIds.clear();
     declaredLength.reset();
     refusalReason.reset();
-    outgoing.reset();
-    outgoingIdentity.reset();
-    outgoingExpiry.reset();
     activeSessionInstance = 0;
-    outgoingSession = 0;
     sessionInterrupted = false;
     attempted.clear();
     outboundId = 0;
-    written = 0;
-    lastFlags = 0;
 }
 
 void BundleTcpCla::reset()

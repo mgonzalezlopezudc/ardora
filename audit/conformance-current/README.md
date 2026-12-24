@@ -1,6 +1,6 @@
 # ARDORA conformance verification
 
-**169 of 178 requirements are covered within scope.** Two have partial
+**170 of 178 requirements are covered within scope.** One has partial
 evidence, six are outside the selected profile and one needs licensed
 source text.
 
@@ -11,9 +11,10 @@ seven permitted AIS types. All five Table 88 types decode and encode.
 The [earlier measurements](seven-partial.md) record the discrepancies
 before correction.
 
-B20 still needs a simultaneous deletion check in the live bundle agent.
-V55 still needs evidence of terrestrial service protection under
-representative operating conditions.
+The [live retention and sharing review](two-corrections.md) closes B20.
+Both holds disappear at expiry while a sibling fragment remains intact.
+V55 remains partial. Reducing satellite power restores terrestrial delivery
+at one weak operating point in both shore-controlled and autonomous runs.
 
 The [eight-requirement reassessment](eight-partial.md) closes V11 for
 the selected two-channel startup traffic. All 4,500 identities appeared on
@@ -55,7 +56,7 @@ narrows the AIS state change to a single tick and checks queued ASM
 traffic with one and two channels. The [24 decisions](round24.csv),
 [22 fixture reviews](round24-review.csv) and [assertion groups](round24-groups.csv)
 explain the evidence and its limits. Of the 147 prioritized selections,
-145 are now covered and two remain partial.
+146 are now covered and one remains partial.
 
 The [previous review](round29.md) documents the original Class B SO
 failures. Its [29 decisions](round29.csv) and [25 fixture reviews](round29-review.csv)
@@ -123,7 +124,8 @@ window yields to the first channel's advertised slot.
 
 A17 now checks all 75 positions independently on each complete interior
 window. It covers the mapping from a controlled draw to a radio start.
-The separate equal-probability question in A21 remains open.
+A21 separately checks for gross bias among four candidates. Its finite
+sample cannot establish exact equality of selection probabilities.
 
 ## Coverage and priorities
 
@@ -134,8 +136,8 @@ are identical in the two build modes.
 
 | Coverage | Before entry follow-up | After entry follow-up | After initial P1 review | Current |
 |---|---:|---:|---:|---:|
-| Covered within scope | 18 | 20 | 24 | 169 |
-| Partially covered | 151 | 149 | 145 | 2 |
+| Covered within scope | 18 | 20 | 24 | 170 |
+| Partially covered | 151 | 149 | 145 | 1 |
 | Outside the selected profile | 7 | 7 | 7 | 6 |
 | Unresolved | 1 | 1 | 1 | 1 |
 
@@ -170,8 +172,8 @@ separate J08a timing and J08b symbol questions. Only J08a was selected.
 J09 uses the optional Generic Text Chat profile. J03, J04 and J07 concern
 baseline waveform processing. That broader baseline claim, J08b, legacy
 JANUS J16 and ASM coded bits V01 remain outside the selected profile.
-V64 has two-code radio evidence and a separate four-preamble experiment
-that searches 25 frequency bins. Four-system radio acquisition remains open.
+V64 checks four overlapping preambles at distinct arrival times on one
+carrier. Signals with the same code and arrival time remain unresolved.
 
 **NMEA.** No licensed NMEA 0183 v4.30 sentence definitions were found
 in the available standards archives or connected Drive. The
@@ -186,7 +188,7 @@ The [fixture index](tests.csv) maps numeric IDs to repository paths,
 SHA-256 digests, selectors, post-run commands and results. Its comparison
 column covers the fixture file itself. A shared helper can also change the
 behavior of an unchanged file. A fixture selection can contain multiple
-runs. The [current replay](seven-corrections.md) covers the native suite
+runs. The [current replay](two-corrections.md) covers the native suite
 and supplemental DTN cases. The [previous full review](eight-partial.md) includes the full native
 and supplemental replay, A47 timing, V22 reception and the finite V18
 transaction checks. Other boundary results below retain their original

@@ -89,7 +89,8 @@ class VdeSatSocketProbe : public ApplicationBase, public VdeSocket::Callback
         if (stage == INITSTAGE_LOCAL) {
             socket.setOutputGate(gate("socketOut"));
             socket.setCallback(this);
-            socket.setServiceProtocol(vdeSatProtocol);
+            if (!isName("terApp"))
+                socket.setServiceProtocol(vdeSatProtocol);
         }
     }
 
@@ -100,7 +101,14 @@ class VdeSatSocketProbe : public ApplicationBase, public VdeSocket::Callback
     virtual void socketBound(VdeServiceResult result) override { requireBulletin(result == VDE_SUCCESS, "Socket binding failed"); }
     virtual void socketClosed() override {}
     virtual void sendCompleted(uint64_t id, VdeServiceResult result) override { results.emplace_back(id, result, simTime()); }
-    virtual void shortDataReceived(const VdeTerShortData&) override { throw cRuntimeError("Unexpected terrestrial delivery"); }
+    virtual void shortDataReceived(const VdeTerShortData& data) override
+    {
+        requireBulletin(isName("terApp"), "Unexpected terrestrial delivery");
+        std::vector<uint8_t> bytes;
+        for (size_t i = 0; i < data.getPayloadArraySize(); i++)
+            bytes.push_back(data.getPayload(i));
+        delivered.emplace_back(data.getSourceId(), data.getDestinationId(), std::move(bytes));
+    }
     virtual void satelliteShortDataReceived(const VdeSatShortDelivery& data) override
     {
         std::vector<uint8_t> bytes;
@@ -204,6 +212,8 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
     std::vector<simtime_t> shortReplyEnds;
     std::vector<simtime_t> sharedData;
     std::vector<simtime_t> receivedTer;
+    simtime_t terArrival, terEnd, satArrival, satEnd;
+    int lowerBulletins = 0;
     std::vector<intval_t> acquisitions;
     std::map<int, std::multiset<std::pair<int, int>>> trainingPeaks;
     std::map<int, std::set<int>> trainingSources;
@@ -319,9 +329,17 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         return -134 + 0.1 * (elevation - 60);
     }
 
+    const IRadio *terrestrialReceiver() const
+    {
+        auto ship = getParentModule()->getSubmodule("extra", 1);
+        return check_and_cast<const IRadio *>(ship->getSubmodule("terRadio")->getSubmodule("receiver", 3));
+    }
+
     void checkDownlinkFlux(const ITransmission& tx) const
     {
-        const auto monitor = check_and_cast<const IRadio *>(getParentModule()->getSubmodule("monitorRadio"));
+        const auto monitor = scenario == "operational" ? terrestrialReceiver() :
+            check_and_cast<const IRadio *>(getParentModule()->getSubmodule("monitorRadio"));
+        const double watts = scenario == "operational" && (variant == 17 || variant == 23) ? 6.25 : 12.5;
         const auto arrival = medium->getArrival(monitor, &tx);
         const auto path = tx.getStartPosition() - arrival->getStartPosition();
         const double range = path.length();
@@ -330,7 +348,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
         const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx.getAnalogModel());
         const double flux = 10 * std::log10(band->getPower().get() * 4000 /
             (band->getBandwidth().get() * 4 * M_PI * range * range));
-        requireBulletin(band->getPower() == W(12.5) && band->getBandwidth() == Hz(100000),
+        requireBulletin(band->getPower() == W(watts) && band->getBandwidth() == Hz(100000),
             "Unexpected power or bandwidth for the shared Link 28 burst");
         const auto limit = fluxLimit(elevation);
         if (elevation < 89) {
@@ -342,7 +360,7 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             const auto analog = check_and_cast<const ScalarReceptionAnalogModel *>(reception->getAnalogModel());
             const double wavelength = 299792458. / 161837500;
             const double dipole = 1.5 * (1 - std::pow(path.x / range, 2));
-            const double reference = 12.5 * dipole * std::pow(wavelength / (4 * M_PI * range), 2);
+            const double reference = watts * dipole * std::pow(wavelength / (4 * M_PI * range), 2);
             const double power = analog->getPower().get();
             requireBulletin(std::abs(range - 1200000) < 1 && std::abs(power / reference - 1) < 1e-4,
                 "Unexpected inclined-path power at the vertical dipole");
@@ -1190,6 +1208,54 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 for (const auto app : peers)
                     expectResults(*app, {VDE_SUCCESS});
                 EV_INFO << "Satellite segment passed\n";
+            });
+        }
+        else if (scenario == "operational") {
+            auto sender = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("extra", 0)->getSubmodule("terApp"));
+            auto receiver = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("extra", 1)->getSubmodule("terApp"));
+            const bool silent = variant == 15 || variant == 21;
+            const bool lost = variant == 16 || variant == 22;
+            const bool senses = variant == 20 || variant == 26;
+            if (!silent)
+                at(SimTime(100), [this] { satApp->submitSegment(shipId, 500); });
+            at(SimTime(125), [=] {
+                for (int i = 0; i < 2; i++) {
+                    auto mac = check_and_cast<VdeTerMac *>(network->getSubmodule("extra", i)->getSubmodule("terMac"));
+                    auto board = mac->getActiveBoard();
+                    requireBulletin(variant < 21 ? board && board->value.duplex && std::get<0>(board->identity) == 244000001 :
+                        !board, "Unexpected terrestrial controller or duplex mode");
+                }
+                sender->submit(244001003, 17);
+            });
+            at(SimTime(215), [=] {
+                requireBulletin(variant < 21 ? lowerBulletins > 0 : lowerBulletins == 0,
+                    "Unexpected terrestrial bulletin count");
+                expectResults(*sender, {VDE_SUCCESS});
+                requireBulletin(terEnd > terArrival && receiver->delivered.size() == (lost ? 0 : 1),
+                    "Unexpected terrestrial transmission or delivery count");
+                if (!lost) {
+                    const auto& [source, destination, payload] = receiver->delivered.front();
+                    requireBulletin(source == 244001002 && destination == 244001003 && payload == std::vector<uint8_t>(17, 0x5a),
+                        "Wrong terrestrial service endpoints or payload");
+                }
+                if (silent)
+                    requireBulletin(sharedData.empty() && shipApp->segments.empty(), "Unexpected satellite data in control");
+                else {
+                    requireBulletin(sharedData.size() == 1 && sharedData.front() == SimTime(125598, SIMTIME_MS) &&
+                        (senses ? terArrival > satEnd : satArrival < terArrival && terEnd < satEnd),
+                        "Wrong satellite overlap or terrestrial deferral at receiver");
+                    const auto assignment = std::find_if(downlinks.begin(), downlinks.end(), [](const auto& t) { return t.type == 12; });
+                    const auto data = std::find_if(downlinks.begin(), downlinks.end(), [](const auto& t) { return t.type == 30; });
+                    requireBulletin(assignment != downlinks.end() && data != downlinks.end(), "Missing grant or satellite data");
+                    const auto grant = staticPtrCast<const VdeSatAllocation>(assignment->message);
+                    const auto fragment = staticPtrCast<const VdeSatFragment>(data->message);
+                    requireBulletin(assignment->start < data->start && grant->getShips(0) == shipId &&
+                        grant->getChannels(0) == 27 && grant->getLinkIds(0) == 28 &&
+                        grant->getSessions(0) != 0 && grant->getSessions(0) == fragment->getSessionId(),
+                        "Shared downlink did not match the advertised allocation");
+                    expectSegment(*shipApp, 1, shipId, 500);
+                }
+                EV_INFO << "Operational sharing passed\n";
             });
         }
         else if (scenario == "shared" || scenario == "sharedInterference" || scenario == "sharedOutside") {
@@ -2042,11 +2108,43 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
                 requireBulletin(analog->getBandwidth() == Hz(100000) &&
                     analog->getPower() == terrestrialPower() && analog->getCenterFrequency() == Hz(variant == 1 ? 161637500 : 161837500), "Wrong interfering band");
             }
+            if (scenario == "operational") {
+                const auto frame = decodeVdeTerFrame(*packet);
+                if (frame && frame->getMessageType() >= 20 && frame->getMessageType() <= 22) {
+                    const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+                    requireBulletin(band->getCenterFrequency() == Hz(157200000) && band->getBandwidth() == Hz(25000),
+                        "Wrong lower terrestrial bulletin band");
+                    ++lowerBulletins;
+                }
+                const auto data = dynamicPtrCast<const VdeTerShortData>(frame);
+                if (data) {
+                    const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+                    const double watts = variant == 19 || variant == 25 ? 12.5 : variant == 18 || variant == 24 ? 16e-6 : 8e-6;
+                    requireBulletin(terEnd == SIMTIME_ZERO && data->getSourceId() == 244001002 &&
+                        data->getDestinationId() == 244001003 && data->getPayloadArraySize() == 17 &&
+                        analog->getPower() == W(watts) && analog->getCenterFrequency() == Hz(161837500) &&
+                        analog->getBandwidth() == Hz(100000), "Wrong terrestrial short-data burst");
+                    for (int i = 0; i < 17; i++)
+                        requireBulletin(data->getPayload(i) == 0x5a, "Wrong terrestrial byte on air");
+                    const auto arrival = medium->getArrival(terrestrialReceiver(), tx);
+                    terArrival = arrival->getStartTime();
+                    terEnd = arrival->getEndTime();
+                    requireBulletin(std::abs(arrival->getStartPosition().distance(tx->getStartPosition()) - 1000) < 1e-6 &&
+                        // Figure 28 upper RAC, TDMA 0 positions 13 and 9.
+                        tx->getStartTime() == slotStart(variant == 20 || variant == 26 ? 5094 : 4758),
+                        "Terrestrial range or access slot changed");
+                }
+            }
             terrestrial.push_back(tx->getStartTime());
         }
         if (!protocol || protocol->getProtocol() != &vdeSatProtocol)
             return;
         const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        // The controlled trials announce the TBB on channel 1024. Even
+        // during silent bulletin slots no satellite RF may use that band.
+        if (scenario == "operational" && variant < 21)
+            requireBulletin(std::abs(band->getCenterFrequency().get() - 157200000) >= 12500 + band->getBandwidth().get() / 2,
+                "Satellite burst entered the terrestrial bulletin band");
         const auto scripted = std::string(packet->getName()) == "Scripted satellite fixture burst";
         const auto downlinkMode = packet->getDataLength() == B(2640) ? 28 : packet->getDataLength() == B(597) ? 25 : 32;
         const auto uplinkMode = packet->getDataLength() == B(92) ? 21 : 20;
@@ -2110,6 +2208,12 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             if (downlinkMode == 28) {
                 requireBulletin(tx->getEndTime() - tx->getStartTime() == SimTime(2392, SIMTIME_MS), "Mode 28 RF duration differed");
                 sharedData.push_back(tx->getStartTime());
+                if (scenario == "operational") {
+                    checkDownlinkFlux(*tx);
+                    const auto arrival = medium->getArrival(terrestrialReceiver(), tx);
+                    satArrival = arrival->getStartTime();
+                    satEnd = arrival->getEndTime();
+                }
                 if (scenario == "sharedInterference") {
                     checkDownlinkFlux(*tx);
                     sharedFrames.push_back(packet->peekDataAsBytes()->getBytes());

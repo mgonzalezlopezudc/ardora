@@ -3,7 +3,12 @@ Verify production TCPCLv4 sender behavior when a local BPA residence cap crosses
 an active multi-segment transfer, including exact-expiry event orders, stale
 old-connection ACK rejection at restart, and session recovery.
 
+Case 7 expires a forwarded fragment while another sequence remains available.
+Check the local unsent-segments hold separately from Forward pending.
+
 %file: observer.cc
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -156,6 +161,7 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
     std::vector<uint8_t> wireSession2;
     std::vector<simtime_t> deletionTimes;
     std::vector<simtime_t> forwardingTimes;
+    std::vector<uint8_t> fragmentWires[2];
     size_t admittedCount = 0;
     int caseNumber = 0;
     simtime_t cap;
@@ -190,6 +196,17 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
         auto host = getParentModule()->getParentModule();
         host->getSubmodule("tcp")->subscribe(packetSentToLowerSignal, this);
         host->getSubmodule("ipv4")->getSubmodule("ip")->subscribe(packetSentToUpperSignal, this);
+        if (caseNumber == 7) {
+            scheduleAt(SimTime(1), new cMessage("inject"));
+            scheduleAt(SimTime(1045, SIMTIME_MS) - SimTime::fromRaw(1), new cMessage("before"));
+            scheduleAt(SimTime(1045, SIMTIME_MS) + SimTime::fromRaw(1), new cMessage("after"));
+            return;
+        }
+        scheduleAt(SimTime(1044, SIMTIME_MS), new cMessage("prefix"));
+        if (caseNumber == 0) {
+            scheduleAt(SimTime(1060, SIMTIME_MS), new cMessage("end"));
+            scheduleAt(SimTime(1100, SIMTIME_MS), new cMessage("ack"));
+        }
         sendOffer(1, 0xaa, SimTime(1));
         if (caseNumber == 6)
             sendOffer(2, 0xaa, SimTime(2140, SIMTIME_MS));
@@ -198,6 +215,39 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
     void handleMessage(cMessage *msg) override
     {
         const std::unique_ptr<cMessage> owner(msg);
+        if (msg->isSelfMessage()) {
+            auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+            BundleIdentity id{"dtn://sensor/", 2000, 0};
+            if (caseNumber == 7) {
+                id.fragmentExtent = BundleFragmentExtent{2, 3};
+                if (msg->isName("inject")) {
+                    for (uint64_t seq : {0, 1}) {
+                        BundlePrimaryBlock primary{"dtn://sink/app", id.source, 2000, seq, seq ? 40000u : 44u};
+                        auto wire = BundleEncoding::encode(primary, {'C', 'D', 'E'}, BundleDecodeResult::Fragment{2, 5});
+                        fragmentWires[seq] = wire;
+                        if (agent->admitTcpBundle(std::move(wire), true) != BundleStore::Admission::ACCEPTED)
+                            throw cRuntimeError("Could not admit test fragment");
+                        ++admittedCount;
+                    }
+                    return;
+                }
+                auto survivor = id;
+                survivor.sequence = 1;
+                const auto data = agent->prepareForwardingData(survivor);
+                if (!data || data->getBytes() != fragmentWires[1] ||
+                    agent->hasRetentionConstraint(survivor, BundleStore::Constraint::FORWARD_PENDING) ||
+                    agent->hasRetentionConstraint(survivor, BundleStore::Constraint::TCP_SEGMENTS_PENDING))
+                    throw cRuntimeError("Unrelated fragment lost or selected for transfer");
+            }
+            const bool retained = !msg->isName("after");
+            if (agent->hasRetentionConstraint(id, BundleStore::Constraint::FORWARD_PENDING) != (retained && !msg->isName("ack")) ||
+                agent->hasRetentionConstraint(id, BundleStore::Constraint::TCP_SEGMENTS_PENDING) !=
+                    (msg->isName("prefix") || msg->isName("before")) ||
+                agent->getForwardingExpiry(id).has_value() != retained ||
+                agent->getForwardingRecords().count(id) != (retained ? 1u : 0u))
+                throw cRuntimeError("Wrong retention state at %s in case %d", msg->getName(), caseNumber);
+            return;
+        }
         if (const auto result = dynamic_cast<BundleRequestResult *>(msg)) {
             if (result->getOutcome() != BUNDLE_ACCEPTED)
                 throw cRuntimeError("Unexpected local bundle admission failure");
@@ -207,6 +257,8 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
         const auto report = check_and_cast<BundleDispositionReportIndication *>(msg);
         if (!report->getHasStatusTime() || report->getLifetimeExpired() || report->getSubjectIsFragment() ||
             report->getStatusTimeMs() != static_cast<uint64_t>(1000 + simTime().inUnit(SIMTIME_MS)) ||
+            report->getSubjectSequence() != 0 ||
+            report->getSubjectCreationMs() != (caseNumber == 6 && simTime() >= SimTime(2140, SIMTIME_MS) ? 3140 : 2000) ||
             std::string(report->getReporter()) != "dtn://sensor/" ||
             std::string(report->getSubjectSource()) != "dtn://sensor/" ||
             (report->getReasonCode() != 0 && report->getReasonCode() != 10))
@@ -304,6 +356,17 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
                 throw cRuntimeError("Unexpected forwarding report timestamp");
             if (caseNumber == 3 && !(segments[1].time < deletionTimes[0] && deletionTimes[0] < acknowledgements[1].time))
                 throw cRuntimeError("Case 3 final ACK did not cross expiry");
+        }
+        else if (caseNumber == 7) {
+            if (admittedCount != 2 || segments.size() != 1 || segments[0].flags != 2 || segments[0].length != 48 ||
+                segments[0].time >= SimTime(1045, SIMTIME_MS) ||
+                wireSession1.size() != 48 || fragmentWires[0].size() <= 48 ||
+                !std::equal(wireSession1.begin(), wireSession1.end(), fragmentWires[0].begin()) ||
+                terminationsSent.size() != 1 || terminationsSent[0].flags != 0 || terminationsSent[0].length != 0 ||
+                terminationsSent[0].time != SimTime(1045, SIMTIME_MS) ||
+                terminationsReceived.size() != 1 || terminationsReceived[0].flags != 1 || terminationsReceived[0].length != 0 ||
+                !forwardingTimes.empty() || !deletionTimes.empty())
+                throw cRuntimeError("Expired fragment left a stale transfer or unsolicited report");
         }
         else if (caseNumber == 2 || caseNumber == 4 || caseNumber == 5) {
             if (admittedCount != 1 || segments.size() != 1 || segments[0].flags != 2 || segments[0].length != 48)
@@ -458,9 +521,11 @@ output-scalar-file = "case-${case}.sca"
 *.scenarioManager.script = xmldoc(${case} == 6 ? "restart.xml" : "inactive.xml")
 *.sensor.app[0].active = true
 *.sensor.app[0].sourceEid = "dtn://sensor/"
-*.sensor.app[0].observer.caseNumber = ${case=0..6}
+*.sensor.app[0].observer.caseNumber = ${case=0..7}
 *.sensor.app[0].observer.cap = ${case} == 0 ? 0ms : ${case} == 1 ? 250ms : ${case} == 2 ? 45ms : ${case} == 3 ? 55ms : ${case} == 4 ? 51ms : ${case} == 5 ? 51ms : 45ms
-*.sensor.app[0].agent.maxDataBundleResidence = ${case} == 0 ? 0ms : ${case} == 1 ? 250ms : ${case} == 2 ? 45ms : ${case} == 3 ? 55ms : ${case} == 4 ? 51ms : ${case} == 5 ? 51ms : 45ms
+*.sensor.app[0].agent.forwardFragments = ${case} == 7
+*.sensor.app[0].cla.allowBundleFragments = ${case} == 7
+*.sensor.app[0].agent.maxDataBundleResidence = ${case} == 7 || ${case} == 0 ? 0ms : ${case} == 1 ? 250ms : ${case} == 2 ? 45ms : ${case} == 3 ? 55ms : ${case} == 4 ? 51ms : ${case} == 5 ? 51ms : 45ms
 *.sensor.app[0].adapter.mode = ${case} == 4 ? 1 : ${case} == 5 ? 2 : ${case} == 6 ? 3 : 0
 *.sensor.app[0].adapter.targetTime = 1051ms
 *.sensor.app[0].adapter.targetPriority = ${case} == 4 ? 0 : 2
@@ -472,9 +537,9 @@ output-scalar-file = "case-${case}.sca"
 *.receiver.app[0].cla.peerNodeId = "dtn://sensor/"
 **.cla.segmentMru = 48B
 
-%extraargs: -r 0..6
+%extraargs: -r 0..7
 %contains: stdout
-Run statistics: total 7, successful 7
+Run statistics: total 8, successful 8
 %contains: case-0.sca
 scalar BundleTcpResidenceExpiryFixture.receiver.app[0].agent delivered 1
 %contains: case-0.sca

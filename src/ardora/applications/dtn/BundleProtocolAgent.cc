@@ -880,6 +880,37 @@ BundleStore::Admission BundleProtocolAgent::admitTcpBundle(std::vector<uint8_t>&
     return admission;
 }
 
+bool BundleProtocolAgent::hasRetentionConstraint(const BundleIdentity& identity, BundleStore::Constraint constraint) const
+{
+    Enter_Method_Silent();
+    return store && store->hasConstraint(identity, constraint);
+}
+
+void BundleProtocolAgent::recordTcpProgress(const BundleIdentity& identity, TcpProgress progress)
+{
+    Enter_Method_Silent();
+    auto it = forwardingRecords.find(identity);
+    // Expiry takes precedence even when the CLA timer runs before the BPA timer.
+    // A persistent store may already be offline when the CLA stops.
+    if (it == forwardingRecords.end() || store->entries.at(identity).expiryMs <= getCurrentDtnTime())
+        return;
+    auto& record = it->second;
+    if (progress == TcpProgress::STARTED) {
+        ++record.activeTcpTransfers;
+        ++record.tcpTransfersWithUnsentData;
+    }
+    else {
+        if (!record.activeTcpTransfers || (progress != TcpProgress::COMPLETED && !record.tcpTransfersWithUnsentData))
+            throw cRuntimeError("TCPCL progress without a matching transfer");
+        if (progress != TcpProgress::END_SENT)
+            --record.activeTcpTransfers;
+        if (progress != TcpProgress::COMPLETED)
+            --record.tcpTransfersWithUnsentData;
+    }
+    store->setConstraint(identity, BundleStore::Constraint::FORWARD_PENDING, record.activeTcpTransfers != 0);
+    store->setConstraint(identity, BundleStore::Constraint::TCP_SEGMENTS_PENDING, record.tcpTransfersWithUnsentData != 0);
+}
+
 void BundleProtocolAgent::recordTcpForwarding(const BundleIdentity& identity)
 {
     Enter_Method_Silent();
@@ -1243,6 +1274,10 @@ void BundleProtocolAgent::handleStatusAssertion(const BundleDecodeResult& decode
                 const auto begin = subjectWire->begin() + subjectDecoded.payloadOffset;
                 deliveredObservation->insertAtBack(makeShared<BytesChunk>(
                     std::vector<uint8_t>(begin, begin + subjectDecoded.payloadLength)));
+                // A delivery report can precede the last TCPCL ACK. The CLA
+                // owns its transfer bytes and no longer needs the store copy.
+                store->setConstraint(subject, BundleStore::Constraint::TCP_SEGMENTS_PENDING, false);
+                store->setConstraint(subject, BundleStore::Constraint::FORWARD_PENDING, false);
                 if (!store->release(subject, nowMs))
                     throw cRuntimeError("Delivered bundle disappeared from store");
                 forwardingRecords.erase(record);

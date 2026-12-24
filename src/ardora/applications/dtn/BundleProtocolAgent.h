@@ -43,6 +43,8 @@ class INET_API BundleProtocolAgent : public ApplicationBase
         bool forwardingReported = false;
         std::optional<simtime_t> routingDeletionExpiry;
         bool udpAttempted = false;
+        size_t activeTcpTransfers = 0;
+        size_t tcpTransfersWithUnsentData = 0;
     };
 
     /** Retained bundle properties needed to compute a scheduled UDP route. */
@@ -231,6 +233,9 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     void markUdpAttempt(const BundleIdentity& identity);
     size_t countUdpAttemptedRecords() const;
     void recordUdpDisposition(bool submitted);
+    bool hasRetentionConstraint(const BundleIdentity& identity, BundleStore::Constraint constraint) const;
+    enum class TcpProgress { STARTED, END_SENT, COMPLETED, ABORTED_BEFORE_END };
+    void recordTcpProgress(const BundleIdentity& identity, TcpProgress progress);
     void recordTcpForwarding(const BundleIdentity& identity);
     void recordTcpInterrupted(const BundleIdentity& identity);
     ~BundleProtocolAgent() override;

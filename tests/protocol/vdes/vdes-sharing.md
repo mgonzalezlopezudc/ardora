@@ -40,3 +40,28 @@ loses all 89 co-channel terrestrial frames and receives all 89 with the
 satellite data disabled or separated in frequency. The scalar model
 supports a reception comparison under these assumptions. It provides
 no direct spectral measurement.
+
+## Two ships sharing the satellite data band
+
+Runs 15–20 of `M20922VdesSharedMode28` use a duplex shore bulletin.
+Runs 21–26 repeat the comparison with the default map. The two ships
+are 1 km apart. At 125 s one submits 17 bytes to the other. The
+terrestrial sender uses only random access slots, with a separate
+random stream to keep its selection independent of satellite traffic.
+The satellite sends a 500-byte segment to a third ship.
+
+| Runs | Satellite data | Terrestrial power | Receiver observation |
+|---|---|---|---|
+| 15, 21 | None | 8 µW | All 17 bytes arrive. |
+| 16, 22 | 12.5 W | 8 µW | The satellite segment arrives. The terrestrial message is lost. |
+| 17, 23 | 6.25 W | 8 µW | Both arrive during shared operation. |
+| 18, 24 | 12.5 W | 16 µW | Both arrive during shared operation. |
+| 19, 25 | 12.5 W | 12.5 W | Both arrive during shared operation. |
+| 20, 26 | 12.5 W | 8 µW | The sender detects the satellite burst and transmits later. Both arrive. |
+
+The first five rows use a raised detection threshold of −85 dBm at the
+terrestrial sender to expose a hidden transmitter. The final row restores
+−109 dBm. The receiving ship stays at −109 dBm throughout. The weak powers
+bracket a modeled reception threshold. They are experimental controls.
+At 54.4° elevation the estimated flux is within the mask for both satellite
+powers. The loss at 12.5 W illustrates why a separate service check matters.

@@ -63,10 +63,16 @@ sequenceDiagram
 | 4 | Exact-expiry prefix ACK first (`51ms`, ACK delayed to `1.051 s` at priority 0 < timer priority 1) | `sendSegment()` catches exact deadline; `END` suppressed, single interruption (`interrupted = 1`, `tcpInterrupted = 1`), `SESS_TERM(0)` at `1.051 s`, 1 reason-10 deletion report, 0 deliveries. |
 | 5 | Exact-expiry timer first (`51ms`, ACK delayed to `1.051 s` at priority 2 > timer priority 1) | `transferExpiryTimer` fires first; single interruption (`interrupted = 1`, `tcpInterrupted = 1`), same-tick prefix ACK ignored in `ENDING` without `MSG_REJECT`, `SESS_TERM(0)` at `1.051 s`, 1 reason-10 deletion report, 0 deliveries. |
 | 6 | Interrupted transfer + CLA restart + stale old-connection ACK replay + fresh offer at `2.140 s` | Session 1 interrupted at `1.045 s`; both CLAs restart at `1.100–1.110 s`; Session 1's captured prefix ACK (Transfer ID 0, old socketId) replayed after Session 2's `START` is ignored; Session 2 completes normally (`started = 2`, `interrupted = 1`, `acknowledged = 1`, `terminated = 1`, `failed = 1`, `sentSegments = 3`, `delivered = 1` for bundle created at DTN tick 3140 ms). |
+| 7 | Two fragments with different sequence numbers, one expiring mid-transfer | Both holds clear at 1.045 s on sequence 0. Only its 48-byte START goes out. Sequence 1 remains byte-identical and available. |
+
+Run 7 uses the original lifetime. A 44 ms lifetime first expires at
+age 45 ms. The agent stores Forward pending separately from a local
+hold on unsent TCPCL data. Run 0 observes their different end times.
+Sending END releases the data hold and the final ACK ends forwarding.
 
 ## Execution evidence and limits
 
-All 7 cases in `BundleTcpResidenceExpiry.test`, together with
+All 8 cases in `BundleTcpResidenceExpiry.test`, together with
 `BundleTcpSession.test`, `BundleTcpHopCount.test`,
 `BundleTcpPreviousNode.test`, `BundleTrafficPared.test`, and
 `BundleScheduledTcpConflict.test` (6/6 test files), passed with both

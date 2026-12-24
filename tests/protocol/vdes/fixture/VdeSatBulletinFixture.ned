@@ -85,7 +85,7 @@ network VdeSatBulletinFixture
             satApp.typename = "VdeSatSocketProbe";
             aisProfile = "scripted";
             mobility.initialX = 6378137m;
-            mobility.initialY = 10m * (index + 1);
+            mobility.initialY = default(10m * (index + 1));
             mobility.initialZ = 0m;
         }
         uplink: VdeSatRadioPort {

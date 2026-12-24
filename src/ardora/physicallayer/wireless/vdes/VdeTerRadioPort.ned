@@ -33,6 +33,7 @@ module VdeTerRadioPort
             vdesService = 2;
             transmitter.typename = "VdesTransmitter";
             receiver.typename = "VdesReceiver";
+            receiver.terrestrialData = index >= 2;
             receiver.analogModel.defaultCenterFrequency = index == 0 ? 157.200MHz : index == 1 ? 161.800MHz :
                 index == 2 ? 157.2375MHz : 161.8375MHz;
             receiver.analogModel.defaultBandwidth = index >= 2 ? 100kHz : 25kHz;

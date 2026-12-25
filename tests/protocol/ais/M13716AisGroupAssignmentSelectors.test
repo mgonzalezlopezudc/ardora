@@ -116,6 +116,9 @@ network GroupAssignmentNetwork
 %inifile: omnetpp.ini
 
 [General]
+cmdenv-event-banners = false
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
 network = GroupAssignmentNetwork
 sim-time-limit = 235s
 seed-set = 0

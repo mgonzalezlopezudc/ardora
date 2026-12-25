@@ -152,6 +152,8 @@ network AisSensingTest
 network = AisSensingTest
 sim-time-limit = 612s
 cmdenv-event-banners = false
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
 seed-set = 0
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m

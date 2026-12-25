@@ -110,6 +110,8 @@ network = ClassBCsAssignmentNetwork
 sim-time-limit = 1100s
 seed-set = 0
 cmdenv-event-banners = false
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
 *.observer.variant = ${variant=0..2}
 **.mobility.coordinateSystemModule = "^.^.geographicCoordinateSystem"
 **.mobility.initFromDisplayString = false

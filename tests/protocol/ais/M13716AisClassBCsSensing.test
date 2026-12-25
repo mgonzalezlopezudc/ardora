@@ -348,6 +348,8 @@ network = AisSensingTest
 sim-time-limit = ${case} == 0 ? 252s : ${updateTime} == 178 ? 210s : 175s
 *.observer.updateTime = ${updateTime=132,132,132,132,132,132,132,132,132,132,132,132,178,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132,132 ! case}
 cmdenv-event-banners = false
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
 seed-set = 0
 num-rngs = 5
 *.ship.radio.receptionModel = ${mode="threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","gmsk","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold","threshold" ! case}

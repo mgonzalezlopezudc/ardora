@@ -236,6 +236,15 @@ jobs:
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           python3 tests/performance.py measure "$RUNNER_TEMP/validation.json" make validation JOBS=4 OUTPUT="$RUNNER_TEMP/validation"
+      # Only a successful full job publishes the next scheduling hints.
+      # Keep debug and release separate because their slowest fixtures differ.
+      - name: Restore native fixture durations
+        if: env.FULL_NATIVE == 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/previous-durations.jsonl
+          key: native-durations-v1-${{ matrix.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: native-durations-v1-${{ matrix.mode }}-
       - name: Run native fixtures
         working-directory: ardora
         shell: bash
@@ -246,8 +255,11 @@ jobs:
           mkdir "$ARDORA_PROBE_STATS"
           if [[ "$FULL_NATIVE" == true ]]; then
             native=(python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch --output "$RUNNER_TEMP/native")
+            previous="$RUNNER_TEMP/previous-durations.jsonl"
+            if [[ -s "$previous" ]]; then native+=(--longest-first "$previous"); fi
             python3 tests/performance.py measure "$RUNNER_TEMP/native.json" "${native[@]}"
             cat "$RUNNER_TEMP"/native/*.jsonl > "$RUNNER_TEMP/durations.jsonl"
+            cp "$RUNNER_TEMP/durations.jsonl" "$previous"
           else
             native=(tests/run-test --jobs 2 --durations "$RUNNER_TEMP/durations.jsonl"
                     tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test

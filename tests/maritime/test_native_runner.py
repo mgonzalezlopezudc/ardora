@@ -209,6 +209,19 @@ fi
             self.assertIn("--keep-going", command)
             self.assertIn("--limit-ned", command)
 
+    def test_timing_history_orders_each_batch_without_changing_selection(self):
+        history = self.directory / "previous.jsonl"
+        history.write_text('{"fixture":"removed.test","exit":0,"elapsed_s":100}\n')
+        with patch("maritime.run_command") as run, patch("maritime.check_batch"), patch("builtins.print"):
+            Suite(self.directory, "debug", jobs=4).native(False, batch=True, longest_first=history)
+        self.assertEqual(run.call_count, 3)
+        for call, category in zip(run.call_args_list, ("unit", "module", "protocol")):
+            command = call.args[0]
+            self.assertEqual(command[command.index("--longest-first") + 1], str(history))
+            selected = json.loads((self.directory / f"{category}.json").read_text())["selected"]
+            self.assertEqual(command[command.index("--durations") + 2:], selected)
+            self.assertNotIn("removed.test", selected)
+
     def test_batch_requires_each_success_and_rejects_skips(self):
         durations = self.directory / "durations.jsonl"
         log = self.directory / "fixture.log"

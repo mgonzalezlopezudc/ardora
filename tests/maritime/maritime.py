@@ -378,7 +378,7 @@ class Suite:
         for name, folder, args in checks:
             run_command([sys.executable, *args], ROOT / "showcases" / folder, self.output / f"{name}.log")
 
-    def native(self, select_only, batch=False):
+    def native(self, select_only, batch=False, longest_first=None):
         failures = []
         for category in ("unit", "module", "protocol"):
             path = self.output / f"{category}.json"
@@ -388,6 +388,8 @@ class Suite:
             if not select_only:
                 options = ["--jobs", str(self.jobs)] if batch or self.jobs > 1 else []
                 if batch:
+                    if longest_first is not None:
+                        options += ["--longest-first", str(longest_first)]
                     options += ["--keep-going", "--batch-generate", "--reuse-probe-rules", "--limit-ned",
                                 "--durations", str(path.with_suffix(".jsonl"))]
                 try:
@@ -623,6 +625,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="+", choices=["all", "select", *SUITES, *STUDIES])
     parser.add_argument("--batch", action="store_true", help="use CI fixture optimizations and finish all native checks")
+    parser.add_argument("--longest-first", type=Path, help="order each native batch using previous durations.jsonl")
     parser.add_argument("--jobs", type=int, default=1, help="parallel native fixtures or simulations per study campaign")
     parser.add_argument("--mode", choices=["debug", "release"],
                         help="defaults to debug for suites including native tests, otherwise release")
@@ -642,6 +645,12 @@ def main():
     suites = SUITES if args.suites == ["all"] else args.suites
     if args.batch and "native" not in suites:
         parser.error("--batch requires the native suite")
+    if args.longest_first is not None:
+        if not args.batch:
+            parser.error("--longest-first requires --batch")
+        if not args.longest_first.is_file():
+            parser.error("--longest-first requires an existing timing file")
+        args.longest_first = args.longest_first.resolve()
     if args.mode is None:
         args.mode = "debug" if "native" in suites else "release"
     if Path(os.environ.get("ARDORA_ROOT", "")).resolve() != ROOT or not os.environ.get("ARDORA_ROOT"):
@@ -665,7 +674,7 @@ def main():
     suite = Suite(output, args.mode, args.jobs)
     for kind in suites:
         if kind in ("native", "select"):
-            suite.native(kind == "select", args.batch)
+            suite.native(kind == "select", args.batch, args.longest_first)
         elif kind in ("python", "live"):
             suite.python(kind == "live")
         elif kind == "benchmark":

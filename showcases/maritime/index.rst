@@ -46,6 +46,7 @@ Watch a packet exchange
 .. toctree::
    :maxdepth: 1
 
+   ../field/doc/index
    radio
    navigation
    fleet

@@ -1,0 +1,12 @@
+<config>
+    <interface hosts="source" names="eth0" address="10.0.0.1" netmask="255.255.255.0"/>
+    <interface hosts="gateway" names="eth0" address="10.0.0.2" netmask="255.255.255.0"/>
+    <interface hosts="source" names="wlan0" address="10.0.1.1" netmask="255.255.255.0"/>
+    <interface hosts="gateway" names="wlan0" address="10.0.1.2" netmask="255.255.255.0"/>
+    <interface hosts="gateway" names="eth1" address="10.2.0.1" netmask="255.255.255.0"/>
+    <interface hosts="groundIngress" names="eth1" address="10.2.0.2" netmask="255.255.255.0"/>
+    <interface hosts="groundIngress" names="eth0" address="10.3.0.1" netmask="255.255.255.0"/>
+    <interface hosts="groundRelay" names="eth1" address="10.3.0.2" netmask="255.255.255.0"/>
+    <interface hosts="groundRelay" names="eth0" address="10.4.0.1" netmask="255.255.255.0"/>
+    <interface hosts="shore" names="eth0" address="10.4.0.2" netmask="255.255.255.0"/>
+</config>

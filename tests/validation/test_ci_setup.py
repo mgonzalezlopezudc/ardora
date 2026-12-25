@@ -22,7 +22,7 @@ class SetupTest(unittest.TestCase):
         self.tool("tools/_scripts/github/install-packages.sh", 'echo "make clang"')
         self.tool("sudo", """
             echo "$*" >> "$RUNNER_TEMP/packages"
-            if [[ "$*" == *--no-download* ]]; then exit 2; fi
+            if [[ "$*" == *--no-download* ]]; then exit "${OFFLINE_STATUS:-2}"; fi
             if [[ "$*" == *install* ]]; then exit "${INSTALL_STATUS:-0}"; fi
         """)
         self.tool("git", """
@@ -54,6 +54,7 @@ class SetupTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(result.stdout.count("Retrying"), 2)
         self.assertEqual(self.invoke("ci-setup", "--wait").returncode, 0)
+        self.assertEqual((self.root / "apt.source").read_text().strip(), "fallback")
         lines = (self.root / "packages").read_text().splitlines()
         self.assertIn("--no-download", lines[0])
         self.assertIn("update", lines[1])
@@ -61,8 +62,16 @@ class SetupTest(unittest.TestCase):
         self.assertNotEqual(self.invoke("ci-fetch", "inet", "repository", "another").returncode, 0)
         self.assertEqual((self.root / "inet/pin").read_text().strip(), "inet-pin")
 
+    def test_package_source_records_cold_install_and_offline_hit(self):
+        source = self.root / "apt.source"
+        self.assertEqual(self.invoke("ci-packages", "miss").returncode, 0)
+        self.assertEqual(source.read_text().strip(), "miss")
+        self.assertEqual(self.invoke("ci-packages", "hit", OFFLINE_STATUS="0").returncode, 0)
+        self.assertEqual(source.read_text().strip(), "hit")
+
     def test_failed_or_interrupted_install_fails_setup(self):
         self.assertEqual(self.invoke("ci-setup", "miss", INSTALL_STATUS="7").returncode, 0)
         self.assertEqual(self.invoke("ci-setup", "--wait").returncode, 7)
+        self.assertFalse((self.root / "apt.source").exists())
         (self.root / "apt.status").unlink()
         self.assertNotEqual(self.invoke("ci-setup", "--wait").returncode, 0)

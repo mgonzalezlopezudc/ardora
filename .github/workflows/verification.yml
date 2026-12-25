@@ -41,7 +41,7 @@ jobs:
           if [ ! -x /usr/bin/time ]; then sudo apt-get install -y time; fi
           make benchmark-scripts OUTPUT="$RUNNER_TEMP/script-benchmarks.json"
           git show HEAD:tests/performance.py > "$RUNNER_TEMP/performance.py"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: script-benchmarks
           path: |
@@ -90,9 +90,12 @@ jobs:
           path: ${{ runner.temp }}/ardora-apt
           key: ${{ steps.packages.outputs.key }}
       - name: Install framework dependencies and OpenSSL alongside source checkouts
+        id: setup
         env:
           INET_REVISION: *inet_release
-        run: ardora/_scripts/ci-setup ${{ steps.apt.outputs.cache-hit == 'true' && 'hit' || 'miss' }}
+        run: |
+          echo "start=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+          ardora/_scripts/ci-setup ${{ steps.apt.outputs.cache-hit == 'true' && 'hit' || 'miss' }}
       - name: Identify the source trees and build flags
         id: sources
         run: |
@@ -122,10 +125,17 @@ jobs:
           key: ${{ steps.sources.outputs.prefix }}-${{ steps.sources.outputs.suite }}-ardora-${{ steps.sources.outputs.image }}-compact-${{ hashFiles('ardora/Makefile', 'ardora/src/**', 'ardora/tests/run-test', 'ardora/tests/parallel-fixtures.py', 'ardora/tests/**/*.test', 'ardora/tests/**/*.h', 'ardora/tests/**/*.cc') }}
           restore-keys: |
             ${{ steps.sources.outputs.prefix }}-${{ steps.sources.outputs.suite }}-ardora-
-            ${{ steps.sources.outputs.prefix }}-ardora-
             ${{ steps.sources.outputs.prefix }}-focused-ardora-
+            ${{ steps.sources.outputs.prefix }}-ardora-
       - name: Wait for Ubuntu packages
-        run: ardora/_scripts/ci-setup --wait
+        run: |
+          ardora/_scripts/ci-setup --wait
+          # Measure the overlapping setup steps once, before any framework builds.
+          elapsed=$((EPOCHSECONDS - ${{ steps.setup.outputs.start }}))
+          packages=$(cat "$RUNNER_TEMP/apt.source")
+          compiler=${{ steps.probes.outputs.cache-hit == 'true' && 'exact' || steps.probes.outputs.cache-matched-key && 'fallback' || 'miss' }}
+          printf '{"elapsed_seconds":%d,"packages":"%s","compiler":"%s"}\n' \
+            "$elapsed" "$packages" "$compiler" > "$RUNNER_TEMP/setup.json"
       - uses: actions/cache/save@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && matrix.mode == 'release' && steps.apt.outputs.cache-hit != 'true'
         with:
@@ -187,7 +197,9 @@ jobs:
         if: steps.simulator.outputs.cache-hit != 'true' || steps.libraries.outputs.cache-hit != 'true'
         with:
           path: /home/runner/work/ccache
-          key: ${{ steps.sources.outputs.prefix }}-dependencies-${{ steps.sources.outputs.suite }}-${{ steps.sources.outputs.image }}
+          # Only full debug changes compiler flags. Link flags affect the
+          # INET library key, but both release suites can reuse one archive.
+          key: ${{ steps.sources.outputs.prefix }}-dependencies-${{ steps.sources.outputs.omnet_cflags && 'full-' || '' }}${{ steps.sources.outputs.image }}
           restore-keys: |
             ${{ steps.sources.outputs.prefix }}-dependencies-
       - name: Build OMNeT++ and INET
@@ -286,7 +298,7 @@ jobs:
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ${{ steps.probes.outputs.cache-primary-key }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: verification-${{ matrix.mode }}
@@ -295,6 +307,7 @@ jobs:
             ${{ runner.temp }}/native
             ${{ runner.temp }}/focused.log
             ${{ runner.temp }}/durations.jsonl
+            ${{ runner.temp }}/setup.json
             ${{ runner.temp }}/build.json
             ${{ runner.temp }}/native.json
             ${{ runner.temp }}/validation.json
@@ -309,7 +322,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: measurements
       - uses: actions/cache/restore@v5
@@ -320,7 +333,7 @@ jobs:
           restore-keys: performance-v1-${{ env.FULL_NATIVE }}-
       - name: Compare validated results
         run: python3 -I measurements/script-benchmarks/performance.py report measurements history/performance.json >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: performance
           path: history/performance.json

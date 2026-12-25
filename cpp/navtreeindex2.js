@@ -1,5 +1,6 @@
 var NAVTREEINDEX2 =
 {
+"classArrival.html":[2,0,3],
 "classBitsChunk.html":[2,0,4],
 "classBitsChunkSerializer.html":[2,0,5],
 "classBonnMotionMobility.html":[2,0,6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX2 =
 "classinet_1_1CooperativeAvoidanceApp.html#a831bbf842b3b0f27bac5d71646f90a72":[2,0,0,64,2],
 "classinet_1_1CooperativeAvoidanceApp.html#a964f0a87baaa8b8757022bae4e6d874f":[1,0,0,71,9],
 "classinet_1_1CooperativeAvoidanceApp.html#a964f0a87baaa8b8757022bae4e6d874f":[2,0,0,64,9],
-"classinet_1_1CooperativeAvoidanceApp.html#a9dcef64c08345bdf5e4b4b0142b4ca0a":[1,0,0,71,12],
-"classinet_1_1CooperativeAvoidanceApp.html#a9dcef64c08345bdf5e4b4b0142b4ca0a":[2,0,0,64,12]
+"classinet_1_1CooperativeAvoidanceApp.html#a9dcef64c08345bdf5e4b4b0142b4ca0a":[1,0,0,71,12]
 };

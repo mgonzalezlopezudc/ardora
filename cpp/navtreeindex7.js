@@ -1,5 +1,6 @@
 var NAVTREEINDEX7 =
 {
+"classinet_1_1MarineVdeSatSender.html":[0,0,6,28],
 "classinet_1_1MarineVdeTerGateway.html":[0,0,6,31],
 "classinet_1_1MarineVdeTerGateway.html#a092475c5d837a45e9b229ce228775802":[0,0,6,31,7],
 "classinet_1_1MarineVdeTerGateway.html#a1aa478c853ebaf2ec82344cdb34988d5":[0,0,6,31,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX7 =
 "classinet_1_1UnderwaterNavigationSensor.html#a9702f7e112088477b1c8b7f50fc75b2b":[1,0,0,58,3],
 "classinet_1_1UnderwaterNavigationSensor.html#a9702f7e112088477b1c8b7f50fc75b2b":[2,0,0,51,3],
 "classinet_1_1UnderwaterNavigationSensor.html#aa585d40ca5a7e6db703c091e3fef1562":[1,0,0,58,0],
-"classinet_1_1UnderwaterNavigationSensor.html#aa585d40ca5a7e6db703c091e3fef1562":[2,0,0,51,0],
-"classinet_1_1UnderwaterNavigationSensor.html#abeef3c4741b5ef13bd98fa62e7d8d592":[1,0,0,58,7]
+"classinet_1_1UnderwaterNavigationSensor.html#aa585d40ca5a7e6db703c091e3fef1562":[2,0,0,51,0]
 };

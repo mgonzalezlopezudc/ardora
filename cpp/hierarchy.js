@@ -146,7 +146,8 @@ var hierarchy =
       [ "inet::visualizer::MaritimeVisualizerBase", "classinet_1_1visualizer_1_1MaritimeVisualizerBase.html", [
         [ "inet::visualizer::MaritimeCanvasVisualizer", "classinet_1_1visualizer_1_1MaritimeCanvasVisualizer.html", null ],
         [ "inet::visualizer::MaritimeOsgVisualizer", "classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html", null ]
-      ] ]
+      ] ],
+      [ "inet::visualizer::PortCallVisualizer", "classinet_1_1visualizer_1_1PortCallVisualizer.html", null ]
     ] ],
     [ "cMessage", "classcMessage.html", [
       [ "inet::UnderwaterObservationIndication", "classinet_1_1UnderwaterObservationIndication.html", null ]
@@ -455,7 +456,8 @@ var hierarchy =
       [ "inet::physicallayer::AcousticListenSchedule", "classinet_1_1physicallayer_1_1AcousticListenSchedule.html", null ],
       [ "inet::power::SignalEpEnergyConsumer", "classinet_1_1power_1_1SignalEpEnergyConsumer.html", null ],
       [ "inet::power::SurveyPropulsionEnergyConsumer", "classinet_1_1power_1_1SurveyPropulsionEnergyConsumer.html", null ],
-      [ "inet::vdes::VdesTransmissionCoordinator", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html", null ]
+      [ "inet::vdes::VdesTransmissionCoordinator", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html", null ],
+      [ "inet::visualizer::PortCallVisualizer", "classinet_1_1visualizer_1_1PortCallVisualizer.html", null ]
     ] ],
     [ "inet::janus::JanusMac::SingleRepeat", "structinet_1_1janus_1_1JanusMac_1_1SingleRepeat.html", null ],
     [ "inet::physicallayer::AcousticChannelData::Snapshot", "structinet_1_1physicallayer_1_1AcousticChannelData_1_1Snapshot.html", null ],

@@ -34,6 +34,9 @@ reply.
 Where to start
 --------------
 
+* Follow :doc:`a port arrival in A Coruña <coruna/doc/index>` on an electronic
+  nautical chart. Watch the shore station receive AIS positions while the ship
+  asks about its berth over terrestrial VDE.
 * Open :doc:`terrestrial/doc/index` to watch a ship transition from a
   shore-controlled coastal upload to an autonomous ship-to-ship transfer once
   the shore bulletin expires.
@@ -58,6 +61,7 @@ The examples reuse harbor networks from ``examples/vdes``. Start in
 .. toctree::
    :maxdepth: 1
 
+   coruna/doc/index
    asmoffloading/doc/index
    terrestrial/doc/index
    adaptation/doc/index

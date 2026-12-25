@@ -510,6 +510,9 @@ var NAVTREE =
         [`ConstellationVessel`, `ardora.showcases.vdes.constellation.ConstellationVessel.html`, null],
         [`VdesConstellationDtn`, `ardora.showcases.vdes.constellation.VdesConstellationDtn.html`, null],
       ] ],
+      [`ardora.showcases.vdes.coruna`, `packages.html#ardora_showcases_vdes_coruna`, [
+        [`CorunaArrival`, `ardora.showcases.vdes.coruna.CorunaArrival.html`, null],
+      ] ],
       [`ardora.showcases.visualizer.canvas.maritime`, `packages.html#ardora_showcases_visualizer_canvas_maritime`, [
         [`MaritimeSurvey`, `ardora.showcases.visualizer.canvas.maritime.MaritimeSurvey.html`, null],
         [`SurveyContact`, `ardora.showcases.visualizer.canvas.maritime.SurveyContact.html`, null],
@@ -538,6 +541,9 @@ var NAVTREE =
       ] ],
       [`ardora.visualizer.canvas.scene`, `packages.html#ardora_visualizer_canvas_scene`, [
         [`MaritimeCanvasVisualizer`, `ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html`, null],
+      ] ],
+      [`ardora.visualizer.canvas.vdes`, `packages.html#ardora_visualizer_canvas_vdes`, [
+        [`PortCallVisualizer`, `ardora.visualizer.canvas.vdes.PortCallVisualizer.html`, null],
       ] ],
       [`ardora.visualizer.osg.scene`, `packages.html#ardora_visualizer_osg_scene`, [
         [`MaritimeOsgVisualizer`, `ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html`, null],
@@ -588,6 +594,7 @@ var NAVTREE =
       [`CooperativeLocalization`, `ardora.showcases.maritimecooperation.CooperativeLocalization.html`, null],
       [`CooperativeSharedDock`, `ardora.showcases.maritimecooperation.CooperativeSharedDock.html`, null],
       [`CooperativeVehicles`, `ardora.showcases.maritimecooperation.CooperativeVehicles.html`, null],
+      [`CorunaArrival`, `ardora.showcases.vdes.coruna.CorunaArrival.html`, null],
       [`DtnCollection`, `ardora.showcases.dtncollection.DtnCollection.html`, null],
       [`FeedbackObservatory`, `ardora.showcases.maritimecapstone.delivery.FeedbackObservatory.html`, null],
       [`GeneratedChannelReplay`, `ardora.showcases.acousticmobilereplay.GeneratedChannelReplay.html`, null],
@@ -803,6 +810,7 @@ var NAVTREE =
       [`OpticalRadioMedium`, `ardora.physicallayer.wireless.opticalradio.OpticalRadioMedium.html`, null],
       [`OpticalReceiver`, `ardora.physicallayer.wireless.opticalradio.OpticalReceiver.html`, null],
       [`OpticalTrackingMobility`, `ardora.physicallayer.wireless.optical.OpticalTrackingMobility.html`, null],
+      [`PortCallVisualizer`, `ardora.visualizer.canvas.vdes.PortCallVisualizer.html`, null],
       [`RuntimeDepthAdapter`, `ardora.applications.ranging.runtime.RuntimeDepthAdapter.html`, null],
       [`RuntimePositionAdapter`, `ardora.applications.ranging.runtime.RuntimePositionAdapter.html`, null],
       [`RuntimeRangePositionEstimator`, `ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html`, null],
@@ -1197,6 +1205,7 @@ var NAVTREE =
       [`showcases/vdes/aiscoexistence/VdesAisReception.ned`, `showcases-vdes-aiscoexistence-VdesAisReception.ned.html`, null],
       [`showcases/vdes/constellation/package.ned`, `showcases-vdes-constellation-package.ned.html`, null],
       [`showcases/vdes/constellation/VdesConstellationDtn.ned`, `showcases-vdes-constellation-VdesConstellationDtn.ned.html`, null],
+      [`showcases/vdes/coruna/CorunaArrival.ned`, `showcases-vdes-coruna-CorunaArrival.ned.html`, null],
       [`showcases/vdes/VdesCoastalShowcase.ned`, `showcases-vdes-VdesCoastalShowcase.ned.html`, null],
       [`showcases/vdes/VdesSatelliteShowcase.ned`, `showcases-vdes-VdesSatelliteShowcase.ned.html`, null],
       [`showcases/visualizer/canvas/maritime/MaritimeSurvey.ned`, `showcases-visualizer-canvas-maritime-MaritimeSurvey.ned.html`, null],
@@ -1396,6 +1405,7 @@ var NAVTREE =
       [`src/ardora/visualizer/base/MaritimeVisualizerBase.ned`, `src-ardora-visualizer-base-MaritimeVisualizerBase.ned.html`, null],
       [`src/ardora/visualizer/canvas/ais/AisVesselTooltipVisualizer.ned`, `src-ardora-visualizer-canvas-ais-AisVesselTooltipVisualizer.ned.html`, null],
       [`src/ardora/visualizer/canvas/scene/MaritimeCanvasVisualizer.ned`, `src-ardora-visualizer-canvas-scene-MaritimeCanvasVisualizer.ned.html`, null],
+      [`src/ardora/visualizer/canvas/vdes/PortCallVisualizer.ned`, `src-ardora-visualizer-canvas-vdes-PortCallVisualizer.ned.html`, null],
       [`src/ardora/visualizer/osg/scene/MaritimeOsgVisualizer.ned`, `src-ardora-visualizer-osg-scene-MaritimeOsgVisualizer.ned.html`, null],
       [`src/ardora/visualizer/osg/scene/VdesOsgVisualizer.ned`, `src-ardora-visualizer-osg-scene-VdesOsgVisualizer.ned.html`, null],
       [`src/ardora/visualizer/package.ned`, `src-ardora-visualizer-package.ned.html`, null],

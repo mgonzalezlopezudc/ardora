@@ -225,6 +225,7 @@ var annotated_dup =
       [ "visualizer", "namespaceinet_1_1visualizer.html", [
         [ "MaritimeVisualizerBase", "classinet_1_1visualizer_1_1MaritimeVisualizerBase.html", "classinet_1_1visualizer_1_1MaritimeVisualizerBase" ],
         [ "MaritimeCanvasVisualizer", "classinet_1_1visualizer_1_1MaritimeCanvasVisualizer.html", "classinet_1_1visualizer_1_1MaritimeCanvasVisualizer" ],
+        [ "PortCallVisualizer", "classinet_1_1visualizer_1_1PortCallVisualizer.html", "classinet_1_1visualizer_1_1PortCallVisualizer" ],
         [ "MaritimeOsgVisualizer", "classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html", "classinet_1_1visualizer_1_1MaritimeOsgVisualizer" ]
       ] ],
       [ "MaritimeCoSimulationCoordinator", "classinet_1_1MaritimeCoSimulationCoordinator.html", "classinet_1_1MaritimeCoSimulationCoordinator" ],

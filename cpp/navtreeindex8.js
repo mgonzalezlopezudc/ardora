@@ -1,5 +1,6 @@
 var NAVTREEINDEX8 =
 {
+"classinet_1_1UnderwaterNavigationSensor.html#abeef3c4741b5ef13bd98fa62e7d8d592":[1,0,0,58,7],
 "classinet_1_1UnderwaterNavigationSensor.html#abeef3c4741b5ef13bd98fa62e7d8d592":[2,0,0,51,7],
 "classinet_1_1UnderwaterNavigationSensor.html#ae0cd10e6dedfce6c2c14f3ccd83e7534":[1,0,0,58,5],
 "classinet_1_1UnderwaterNavigationSensor.html#ae0cd10e6dedfce6c2c14f3ccd83e7534":[2,0,0,51,5],
@@ -248,6 +249,5 @@ var NAVTREEINDEX8 =
 "classinet_1_1ais_1_1AisVesselTracker.html#aeb5497700d55679c86ff20b8b9dbc7f8":[0,0,0,4,19],
 "classinet_1_1ais_1_1AisVesselTracker.html#aef1fa7296b50f8e87736d8e5562b1ed4":[0,0,0,4,3],
 "classinet_1_1ais_1_1AisVesselTracker.html#aef1fa7296b50f8e87736d8e5562b1ed4a696b031073e74bf2cb98e5ef201d4aa3":[0,0,0,4,3,0],
-"classinet_1_1ais_1_1AisVesselTracker.html#aef1fa7296b50f8e87736d8e5562b1ed4acfed6ea6641ace3fcb2638c0387f056f":[0,0,0,4,3,2],
-"classinet_1_1ais_1_1AisVesselTracker.html#aef1fa7296b50f8e87736d8e5562b1ed4af1e8ccbab4a287e66126e96f8d946117":[0,0,0,4,3,1]
+"classinet_1_1ais_1_1AisVesselTracker.html#aef1fa7296b50f8e87736d8e5562b1ed4acfed6ea6641ace3fcb2638c0387f056f":[0,0,0,4,3,2]
 };

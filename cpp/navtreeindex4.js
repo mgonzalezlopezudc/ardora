@@ -1,5 +1,6 @@
 var NAVTREEINDEX4 =
 {
+"classinet_1_1CooperativeDockingVehicleApp.html#adb3e78576df9affbf41b15a42fb51697":[2,0,0,67,32],
 "classinet_1_1CooperativeDockingVehicleApp.html#adbce73a9dc27a2fcdb4e9b5ad59a9b35":[1,0,0,74,59],
 "classinet_1_1CooperativeDockingVehicleApp.html#adbce73a9dc27a2fcdb4e9b5ad59a9b35":[2,0,0,67,59],
 "classinet_1_1CooperativeDockingVehicleApp.html#aded12b77a7dba3ab1023ca83a28c236c":[1,0,0,74,44],
@@ -248,6 +249,5 @@ var NAVTREEINDEX4 =
 "classinet_1_1CooperativeObservationApp.html#af799414a9acb91d7e4433e649a4762c4":[2,0,0,65,28],
 "classinet_1_1CooperativePositionProbe.html":[1,0,0,75],
 "classinet_1_1CooperativePositionProbe.html":[2,0,0,68],
-"classinet_1_1CooperativePositionProbe.html#a0a2600d5d63431ac88f7a6526de8ae6b":[1,0,0,75,10],
-"classinet_1_1CooperativePositionProbe.html#a0a2600d5d63431ac88f7a6526de8ae6b":[2,0,0,68,10]
+"classinet_1_1CooperativePositionProbe.html#a0a2600d5d63431ac88f7a6526de8ae6b":[1,0,0,75,10]
 };

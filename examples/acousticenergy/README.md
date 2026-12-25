@@ -1,10 +1,15 @@
 # Acoustic modem electrical energy
 
-Two stationary hosts exchange one UDP datagram over a 150 m acoustic link.
-The generic radio reports its operating states to StateBasedEpEnergyConsumer,
-and SimpleEpEnergyStorage integrates the electrical power over time.
+How much charge does a single report cost at each end of a
+150 m link? Begin with a modem that listens for five seconds.
+At 0.1 W it draws 0.5 J. During transmission the sensor draws
+1 W, so each second of transmission adds 0.9 J to that baseline.
 
-Run the example with the acoustic networking and Power features enabled.
+Two stationary hosts exchange one UDP datagram. The radio supplies
+its operating state to `StateBasedEpEnergyConsumer`.
+`SimpleEpEnergyStorage` integrates the corresponding electrical
+power. Use the [ARDORA build](../../README.md#build-and-run-on-linux)
+and run from this directory.
 
     ardora -u Cmdenv -f omnetpp.ini
 

@@ -1,9 +1,15 @@
 # Analytical acoustic reception
 
-The three configurations send a single abstract packet through generic radios
-over the dimensional acoustic medium. They use stationary positions and
-synthetic reference powers, with no modem-specific waveform or empirical packet
-error model.
+A receiver hears a signal 20 dB above the noise. Does that mean
+the whole listening band has the same margin? First match a
+one-kilometre reference calculation. Then change the noise spectrum
+and examine a wider band.
+
+Each ARDORA run sends a single abstract packet between stationary
+generic radios. The dimensional acoustic medium keeps power as a
+function of time and frequency. The reference powers are synthetic.
+These runs exercise the link budget without a modem waveform or a
+measured packet error curve.
 
 - ReferenceBudget uses matched 1 kHz bands at 12 kHz over 1 km. Its spreading
   factor includes Thorp absorption to produce exactly 60 dB of total loss and
@@ -13,8 +19,8 @@ error model.
 - FrequencySelective applies the medium's ten-interval frequency-resolved
   attenuation to a 4.16 kHz band centered at 45 kHz over 10 km.
 
-Run a configuration from this directory after enabling the analytical acoustic
-and generic radio features.
+Follow the [Linux build](../../README.md#build-and-run-on-linux).
+In the same shell, select a configuration from this directory.
 
 ```sh
 ardora -u Cmdenv -c ReferenceBudget

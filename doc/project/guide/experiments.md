@@ -1,8 +1,21 @@
 # Diagnose a missing shore delivery
 
-Does a successful terrestrial transfer mean the observation reached shore?
-Compare two runs that differ only in the destination port of the final UDP
-leg. Both send three 11-byte observations and stop at 36 s.
+The ship reports three successful terrestrial VHF data exchanges
+(VDE-TER). How many readings can you prove reached the shore
+application? This experiment changes one UDP destination port and
+follows the same three 11-byte observations to 36 s.
+
+## Where the paths separate
+
+At the base station two events become possible. A bridge sends the
+observation to shore over UDP. The radio sends a confirmation to
+the ship. The ship can hear that reply even if the bridge addresses
+a port where no application is listening.
+
+![Ship sends VDE-TER data to the base station, which splits into a shore bridge UDP handoff (12.825853 s) and a separate radio acknowledgement back to the ship (13.465834 s).](../design/gateway-sequence.svg)
+
+See [Who owns an event?](../design/architecture.md) for the module ownership
+behind each lifeline.
 
 ## Run the control
 
@@ -33,15 +46,10 @@ Read `handedOff` at `baseStation.terApp`, `completedSuccess` at
 | Port 3000, listening | 3 | 3 | 3 | 33 |
 | Port 3001, unbound | 3 | 3 | 0 | 0 |
 
-The shore bridge sends to port 3001 in the control while the sink listens
-on 3000. Both runs reach the bridge three times, yet only the listening port
-delivers the records. The sequence below shows why the ship's radio
-acknowledgement succeeds even when the final UDP leg fails:
-
-![Ship sends VDE-TER data to the base station, which splits into a shore bridge UDP handoff (12.825853 s) and a separate radio acknowledgement back to the ship (13.465834 s).](../design/gateway-sequence.svg)
-
-See [Who owns an event?](../design/architecture.md) for the module ownership
-behind each lifeline.
+The sink listens on port 3000 in both runs. Changing the bridge's
+destination to 3001 leaves the first two counts unchanged. The last
+two fall to zero. At the listening port each of the three distinct
+records contributes 11 bytes, giving 33 bytes at the application.
 
 ## Trace the first difference
 

@@ -1,14 +1,15 @@
-Vessel Tracking and AIS
-=======================
+Following a ship from an AIS report
+===================================
 
-A ship turns just after it broadcasts its position. Until the next
-report arrives, a coast station may keep projecting the ship along its
-old course. How far apart will the displayed and actual positions be?
+A ship moving at 5 m/s covers 150 m during a 30 s gap between
+position reports. A prediction along its old course could be
+accurate to the metre or point well outside the channel. What
+happened during those 30 seconds?
 
-Start with one vessel and compare its path with the reports the station
-decodes through the Automatic Identification System (AIS). Then add
-ships to see how interference changes the gaps between updates. The
-live chart and controller examples show how those gaps affect software
+Follow one turn from the vessel's motion model through an Automatic
+Identification System (AIS) broadcast to the shore tracker. Then
+add ships to change the interference at the receiver. The chart
+and controller experiments show how the same gap affects software
 that uses the reports.
 
 .. figure:: vesselmobility/doc/figures/harbor.svg

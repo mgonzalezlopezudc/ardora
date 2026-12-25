@@ -1,13 +1,16 @@
 # Can a moving sensor use the optical link?
 
-**At the turn in the survey, steering both ends reduced delivery time
-from 177.62 ms to 1.77 ms.** The fixed system still delivered the
-observation by switching to acoustic. Steering just one end gave the
-same result as leaving both ends fixed.
+At the survey turn, aim the transmitter at the buoy. Can the buoy see it
+through its receiving aperture, and can the reply reach the surveyor? The
+probe tests both directions.
 
-The surveyor tries a round trip before committing an observation to
-the beam. This tests the return path as well as the outward path.
-A timeout sends the observation over the acoustic subnet instead.
+**Steering both ends reduced delivery time from 177.62 ms to 1.77 ms** at
+the turn. With neither end steered, or with only one end steered, the
+acoustic link carried the reading.
+
+Follow the echo in the diagram. A matching reply before the deadline
+lets the surveyor use the beam. A timeout sends the observation over
+the acoustic subnet.
 
 ```mermaid
 flowchart LR
@@ -162,8 +165,8 @@ per scenario. The two added cases passed in release and debug builds.
 
 ## Reproduce the comparison
 
-From the activated repository root, use fresh result directories.
-Enable AcousticReservationMac for the reservation cases.
+After [building ARDORA](../../README.md#build-ardora), run from the
+repository root with fresh result directories.
 
 ```sh
 for mode in release debug; do
@@ -185,9 +188,9 @@ The [reservation checker](check_reservation.py) also passed all eight
 cases in each build. It compares transmission and reception intervals,
 reservation outcomes and the sequence numbers and times at the logger.
 
-Two invalid probe settings exposed a cleanup failure. The simulator
-reported the bad timeout or port, then tried to remove a radio before
-registration. The radio now records its medium ID only after joining.
-Both release runs now return the configuration error with exit code 1.
-The [regression test](../../tests/module/RadioInitializationFailure_1.test)
-isolates that sequence from the hybrid application.
+In the original integrated INET experiment, invalid probe timeouts
+and ports exposed a cleanup error. A radio tried to leave the medium
+before it had registered. Recording its medium ID only after joining
+left the original configuration error visible in both release runs
+(exit code 1). The separate INET fixture `RadioInitializationFailure_1`
+is outside this ARDORA checkout.

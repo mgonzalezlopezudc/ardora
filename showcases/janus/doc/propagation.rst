@@ -1,13 +1,14 @@
-Measuring Acoustic Propagation Delay
-====================================
+How long does a JANUS signal spend in the water?
+================================================
 
-Under water, acoustic waves crawl at roughly 1,500 m/s, turning even a short
-150 m vertical link into a measurable 100 ms flight. In this showcase, a fixed
-underwater sensor sits 150 m directly below a listening buoy and transmits
-standard NATO JANUS (ANEP-87) baseline packets. By holding the geometry and
-radio settings fixed while changing only the speed of sound, you can isolate
-acoustic propagation delay from the protocol's mandatory listen-before-talk
-period and frame duration.
+A buoy receives the first complete JANUS report at 3.4 s. How
+much of that time did the sound spend in the water?
+
+The sensor is 150 m directly below the buoy. At 1,500 m/s the
+flight accounts for only 100 ms. Follow the listening interval,
+the ANEP-87 baseline frame and its propagation separately. Then
+change only the sound speed in ARDORA. Predict which timestamps
+will move and which will stay fixed.
 
 .. figure:: figures/propagation-link.svg
    :width: 100%
@@ -152,7 +153,7 @@ the buoy application delivers six packets in each 30 s run.
    Qtenv side view of ``PointToPoint`` at 2.3 s, capturing the instant the first
    signal arrives at the buoy (``node[1]``), 100 ms after departing at 2.2 s.
 
-Inspecting Multiple JANUS Packets in Qtenv
+Inspecting multiple JANUS packets in Qtenv
 ------------------------------------------
 
 Running ``PointToPoint`` forward to ``25 s`` populates Qtenv's bottom packet

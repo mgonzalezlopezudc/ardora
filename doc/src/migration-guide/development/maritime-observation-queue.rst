@@ -1,9 +1,11 @@
-Update subclasses of MarineObservationGateway
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Updating a gateway queue subclass
+=================================
 
-:ned:`MarineObservationGateway` now owns the queue and byte count privately.
-Existing NED configurations need no changes. Rebuild C++ subclasses and update any
-direct access to the former protected members.
+A subclass removes a reading from the queue. How many bytes are
+available for the next arrival? :ned:`MarineObservationGateway`
+now updates the private queue and its byte count together. Rebuild
+C++ subclasses and replace access to the former protected members.
+Existing NED configurations can stay as they are.
 
 * Read records through ``getQueuedRecords()`` and their combined serialized
   size through ``getQueuedBytes()``. The capacity parameters remain
@@ -16,3 +18,7 @@ direct access to the former protected members.
   Supply the serialized ``BytesChunk`` and its matching ``MarineObservationHeader``.
   The method returns false if either capacity would be exceeded. The caller
   remains responsible for validation, expiry, event counters and scheduling.
+
+Check the change with a record that exactly fills the byte budget.
+Remove it, then offer a record of the same size. With one free slot
+and no other arrivals the byte limit should allow the replacement.

@@ -1,5 +1,10 @@
 # Orbit and contact generator
 
+Seeing a satellite for the last few seconds of a minute need not give a
+vessel a complete transmission opportunity. This generator turns orbital
+positions into a minute-by-minute bulletin schedule. Compare the selected
+spacecraft with the ground contacts before predicting an arrival ashore.
+
 Run `python3 generate_leo_pass.py --duration-s 86400 > generated.ini` and
 merge the output into a configuration that supplies the showcase's remaining
 settings. `--help` lists the inputs. The output sets the satellite count,
@@ -16,7 +21,7 @@ acquisition and service completion separately.
 
 ```text
   Sampled visibility ─┐
-                      ├─> Select one satellite each minute ─> INET bulletin schedule
+                      ├─> Select one satellite each minute ─> ARDORA bulletin schedule
   Predicted rates ────┘                                      └─> Actual MAC and shore receipt
 ```
 
@@ -28,8 +33,8 @@ physical bitrate or model in-flight handover.
 It does not position the ships: configure them consistently with the ground
 latitude and longitude used for prediction.
 
-For a complete runnable example from this directory, with OMNeT++ active and
-the release INET library built, run:
+For a complete pass, use the [release build](../../../README.md#build-ardora)
+and run from this directory.
 
 ```sh
 config="$(mktemp --suffix=.ini)"

@@ -1,10 +1,15 @@
-Fixed-Endpoint Acoustic Channel at an Observation Gateway
-=========================================================
+Checking an imported channel at the gateway
+===========================================
 
-Two stationary seabed sensors transmit identical telemetry to a surface buoy
-under two acoustic channel models: a direct-path analytical control that
-computes propagation delay and path loss from geometry, and an imported channel
-that replays a synthetic fixed-endpoint table.
+Two fixed seabed sensors send the same telemetry to a buoy.
+If every reading arrives at shore, how can you tell whether
+the simulation used the channel data you supplied?
+
+Compute the direct travel time and loss from the geometry.
+Then replay a synthetic table for the same endpoints in ARDORA.
+Compare the acoustic arrival at the buoy before checking the
+queue and the shore sink. A service window can hide an earlier
+difference between the channels.
 
 .. figure:: figures/fixed-links.svg
    :align: center
@@ -21,7 +26,7 @@ that replays a synthetic fixed-endpoint table.
 ``ImportedChannel``, run 0. Compare the two acoustic paths into the buoy.
 Both have the same 95.219 ms travel time in this dataset.
 
-Can Two Channels Look Identical at Shore?
+Can two channels look identical at shore?
 -----------------------------------------
 
 Begin with the link budget. In linear units, received power is the product of
@@ -48,7 +53,7 @@ times therefore validates the *timing* of the imported channel, whereas
 verifying its *loss* values requires inspecting received power at the buoy or
 sweeping transmit power across the sensitivity boundary at fixed noise.
 
-Constructing an Independent Reference
+Constructing an independent reference
 -------------------------------------
 
 The geometry places ``survey`` at (50, 50, -20) m, ``sensor`` at
@@ -82,7 +87,7 @@ dragging an icon in Qtenv cannot silently break geometric consistency with the
 table. The UDP sources, gateway queue, Ethernet link, and shore sink remain
 identical across both runs.
 
-Inspecting the Dataset Before the Sink
+Inspecting the dataset before the sink
 --------------------------------------
 
 The imported table prescribes a power gain of G = 0.0003 at both
@@ -104,7 +109,7 @@ To study a time-varying imported channel where snapshots evolve between
 departures while endpoints stay fixed, continue with
 :doc:`../../acousticchannels/doc/index`.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run from
@@ -127,7 +132,7 @@ imported delays match the direct-path geometry exactly; although the two models
 assign different gains, both sit comfortably above the configured receiver
 sensitivity threshold.
 
-What Would Count as a Failed Replay?
+What would count as a failed replay?
 ------------------------------------
 
 Diagnose paired runs layer by layer:

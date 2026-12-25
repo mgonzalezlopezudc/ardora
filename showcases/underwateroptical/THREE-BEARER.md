@@ -1,10 +1,13 @@
 # Selecting among optical, induction and acoustic links
 
-A moving surveyor delivered each of three observations over a
-different bearer. Optical delivered the first after **1.77 ms**,
-magnetic induction delivered the close-range observation after
-**22.68 ms**, and acoustic delivered the final observation after
-**197.63 ms**. All times include probing.
+On the first leg the surveyor can reach the receiver with light. At close
+range a magnetic link gives it another option if the beam misses. Farther
+away, the acoustic path can still carry the reading. How much time does it
+cost to find a working link?
+
+The three readings arrived by **optical transmission in 1.77 ms**,
+**magnetic induction in 22.68 ms** and **acoustic transmission in 197.63
+ms**. Each delay includes the probes sent for that reading.
 
 ![Survey positions, bearer choices and measured delivery times](doc/threebearer.png)
 
@@ -88,8 +91,8 @@ offer arriving while a previous probe was pending. All 31 earlier
 hybrid, reservation and dynamic-tracking configurations also
 passed in both builds.
 
-From the activated repository root, enable InductionPathLoss
-and OpticalAcousticComparison and use fresh output directories.
+After [building ARDORA](../../README.md#build-ardora), run from the
+repository root with fresh output directories.
 
 ```sh
 for mode in release debug; do

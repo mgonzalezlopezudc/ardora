@@ -1,14 +1,22 @@
-From the seabed to the chart room
-==================================
+Communication above and below the waterline
+===========================================
 
 A ship passes above a temperature sensor. The crew can pick up position
 reports from ships several kilometres away. Why can't they hear the
 sensor just 15 metres below the keel on the same radio?
 
-Start at the waterline. The ship's antenna sends electromagnetic waves
-through air. Seawater conducts electricity. At the very high frequencies
-(VHF) used by marine radio, currents induced in the water dissipate
-energy so rapidly that the instrument needs another way out.
+This chapter compares sound, light and physical carriage. You will
+use a cross-section of a mooring to predict when the first packet
+reaches a buoy, then see how ARDORA represents that exchange and
+which clock to read when the buoy forwards the packet.
+
+Why change links at the surface?
+--------------------------------
+
+The ship's antenna sends electromagnetic waves through air. Seawater
+conducts electricity. At the very high frequencies (VHF) used by
+marine radio, currents induced in the water dissipate energy rapidly.
+The instrument needs another way to reach the surface.
 
 Imagine recovering that temperature reading. A **mooring** holds the
 instrument in place with a line and an anchor. You could run a cable
@@ -79,8 +87,8 @@ and seabed can bring several copies of a signal to one hydrophone.
 The :doc:`link chapter <ch-acoustic>` explains which of
 these effects enter a simulation.
 
-What takes the time?
---------------------
+Propagation time and frame duration
+-----------------------------------
 
 Predict the first result of the tutorial. Suppose the sensor starts a
 frame at 1 s. The sound takes 25 / 1,500 = 0.0167 s to travel to the
@@ -102,10 +110,12 @@ still needs the rest of the frame.
    sending when the buoy begins receiving. Add the travel time once to
    the total time on the channel.
 
-Which change saves more time here? Moving directly overhead saves
-6.7 ms. Doubling the bit rate saves 44.4 ms if the preamble stays
-fixed. Neither change could save a second on this link. If you see a
-delay of several seconds, look for a queue, a retry or a longer path.
+.. admonition:: Moving the buoy or increasing the bit rate
+
+   Which change saves more time here? Moving directly overhead saves
+   6.7 ms. Doubling the bit rate saves 44.4 ms if the preamble stays
+   fixed. Neither change could save a second on this link. If you see a
+   delay of several seconds, look for a queue, a retry or a longer path.
 
 What happens above the surface?
 --------------------------------
@@ -131,22 +141,31 @@ sample taken at 7 s could arrive in the same transfer and still be
 six seconds fresher. These times combine a tutorial link with an
 illustrative wait. Later tutorial steps change the underwater geometry.
 
-Keep a log of one reading
--------------------------
+The sensor and buoy in ARDORA
+--------------------------------
 
-Follow :doc:`/install` and the :doc:`tutorial </tutorials/maritime/doc/index>`
-to check the 205.5 ms prediction. OMNeT++ advances a simulation clock
-from event to event. INET supplies network components, and ARDORA adds
-the maritime models. A network description file (NED) says which
-components exist and how they connect. An INI configuration supplies
-their settings. The clock in the event log measures simulated time,
-even when the animation is paused or sped up.
+OMNeT++ advances a simulation clock from event to event. INET supplies
+the network stack. ARDORA adds the underwater interface and medium.
+Open ``Step1AcousticLink`` in ``tutorials/maritime``. Its network
+description (NED) connects the nodes. The ``Step1`` configuration
+in ``omnetpp.ini`` supplies these settings.
 
-As you read, keep four entries for each sample. When was it taken?
-When did the buoy receive it? When could it leave the buoy? When did
-shore accept it? A blank entry tells you which part of the journey to
-investigate next.
+.. code-block:: ini
 
-To try that exercise, :doc:`install ARDORA </install>` and follow the
-:doc:`first reading </tutorials/maritime/doc/index>`. To keep working
-on paper, compare sound and radio at the :doc:`receiver <reception>`.
+   **.wlan[0].typename = "AcousticInterface"
+   **.wlan[0].bitrate = 10kbps
+   *.sensor.app[0].messageLength = 48B
+   *.buoy.app[0].typename = "UdpSink"
+
+The sensor passes 48 bytes to the protocol stack. The
+:ned:`AcousticInterface` on each node sees a larger frame by the
+time the headers have been added. Look for the first arrival at
+``buoy.app[0]`` about **205.5 ms** after the sensor starts.
+The animation speed has no effect on the event timestamps.
+
+Follow :doc:`/install` and :doc:`Step 1 </tutorials/maritime/doc/index>`
+to check the prediction. Keep a log with four columns for each
+reading. Enter the sampling time and buoy arrival first. Leave
+departure from the buoy and acceptance ashore blank until Step 2
+adds those events. To see what can go wrong before the second
+column, continue to :doc:`reception`.

@@ -1,17 +1,21 @@
 Satellite and coastal AIS reception
 ===================================
 
-Why can two coastal stations decode every report from their local ships while
-a low-Earth-orbit (LEO) satellite overhead decodes **none**?
+Two coast stations each decode all six reports from a nearby
+ship. A low-Earth-orbit (LEO) satellite hears both ships. Why
+might it decode **none** of the twelve reports?
 
-In this 121 s experiment, two Class A ships 222 km apart transmit **12 position
-reports** in total. Each coast station sits just 1.1 km from its local vessel,
-so it decodes all six reports cleanly while the distant vessel stays below its
-sensitivity cutoff. The satellite sees *both* vessels across a 610 km slant
-path at nearly equal power. When both ships pick the same time slots
-(``SatelliteOverlap``), every pair collides at the satellite and **0 of 12**
-decode. Separating their slots (``SatelliteDiversity``) lets the satellite
-decode **all 12**.
+Each ship is only 1.1 km from its own coast station. The ships
+are 222 km apart, so the distant ship falls below the local
+receiver's sensitivity. From orbit the two paths are both about
+610 km long. The same slot can now carry two signals of nearly
+equal power.
+
+In this 121 s ARDORA experiment, matching slot choices in
+``SatelliteOverlap`` give **0 of 12** satellite decodes. Separate
+the slots in ``SatelliteDiversity`` and the satellite decodes **all
+12**. Use the blocked path in the figure to distinguish interference
+from loss of visibility.
 
 .. figure:: satellite-ais-footprint.svg
    :width: 100%

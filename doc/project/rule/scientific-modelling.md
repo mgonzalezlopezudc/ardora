@@ -1,8 +1,13 @@
 # How far does the evidence reach?
 
-Classify each claim separately. A standardized message can travel through
-a synthetic channel and trigger a controller with exact position knowledge.
-Readers need all three qualifications to interpret a successful mission.
+Suppose a vehicle reacts to an acoustic alert. Its packet layout
+comes from a standard, its error probability comes from a synthetic
+table and its controller knows its exact position. What does a
+successful mission establish about the modem?
+
+Classify each part of the result separately. Use the table to name
+the basis of each claim, then check the inputs and an independent
+calculation before comparing model output with measurements.
 
 | Basis | Evidence to retain |
 |---|---|

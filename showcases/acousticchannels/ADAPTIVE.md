@@ -1,5 +1,10 @@
 # Trading acoustic delivery for energy
 
+The sea gets noisier halfway through a series of reports. The sender can
+react to the last reception, but what happens to the first report after the
+change? Follow the six departures in order and add up the radiated energy as
+well as the decodes.
+
 **The adaptive modem decoded five of six packets while using 43.75% less
 radiated energy than fixed robust mode.** The robust setting decoded all
 six. The choice depends on whether the first observation during a noise
@@ -96,9 +101,8 @@ actual transmit intervals, relative SNIR, mode changes and energy.
 
 ## Reproduce
 
-With the acoustic threshold feature enabled, rebuild INET after adding
-the new transmitter. Run from the repository root in an active INET
-environment with fresh result directories.
+Build ARDORA in release and debug modes. From the activated ARDORA
+root, use a fresh output directory for each mode.
 
 ```sh
 for mode in release debug; do

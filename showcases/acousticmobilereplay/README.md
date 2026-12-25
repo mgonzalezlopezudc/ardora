@@ -1,5 +1,9 @@
 # Mobile acoustic channel replay
 
+A pair of vehicles moves east at the same speed. What delay should a direct
+path predict as they travel? Check the distance between the vehicles at each
+departure before attributing a changing measurement to motion.
+
 Two survey nodes travel east at 1 m/s on parallel tracks, 150 m apart and 10 m below the local surface. The surveyor sends a synthetic 16-byte UDP observation at 1, 6 and 11 s. Both configurations use the same positions, radios, source workload and 10 ms frame duration.
 
 The Imported configuration binds the two version 2 tracks and replays the declared effective gain at departure. The Analytical configuration uses BonnMotion playback of those same tracks, direct propagation at 1500 m/s and the analytical acoustic loss model. The checked dataset uses a local east/south/up frame with a surface elevation of zero. Its fixture generator records the synthetic source and hashes the prepared playback bytes.
@@ -40,8 +44,8 @@ diff -r "$fixture_parent/dataset" showcases/acousticmobilereplay/dataset
 
 ![The analytical and generated channels predict nearly identical delays but different power gains.](doc/figures/gain.svg)
 
-With the mobile replay showcase and channel importer enabled, run these
-commands in this directory. The checked fixtures require no solver at run
+Run these commands in this directory after
+[building ARDORA](../../README.md#build-ardora). The checked fixtures require no solver at run
 time. Use a matching release build or substitute `--debug`.
 
 ```sh

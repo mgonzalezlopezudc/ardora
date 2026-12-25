@@ -1,13 +1,15 @@
-Transferring Bundles Across Intermittent TCP Connections
-========================================================
+How does a bundle cross a short TCP connection?
+===============================================
 
-A buoy buffers a single sensor reading until a passing vessel comes into radio
-range. Once a TCP connection is established, how many protocol layers must
-succeed before the vessel's application can actually read that measurement?
-This showcase starts with a single bundle over an ideal session, then
-systematically tightens receiver segment limits, transfer size limits,
-timeliness budgets, and finally splits one application record across multiple
-bundles.
+A passing vessel opens a TCP connection to a buoy. How much
+of the stored reading can the vessel now accept? A connection
+can be open even when the bundle exceeds a negotiated limit.
+
+Follow a 59-byte bundle through the TCP convergence layer (TCPCLv4)
+in ARDORA. Limit each segment to 19 bytes and the transfer can
+finish in four pieces. Limit the whole transfer to 58 bytes and
+those same pieces cannot rescue it. Then shorten the contact and
+compare segmentation with sending fragments in separate bundles.
 
 .. figure:: tcpcl.svg
    :width: 100%
@@ -24,7 +26,7 @@ bundles.
 bundle bytes. Each returns a transfer acknowledgment. The durations include
 framing on the link.
 
-Following Four Protocol Boundaries
+Following four protocol boundaries
 ----------------------------------
 
 A Bundle Protocol agent holds an application data unit in storage until a
@@ -49,7 +51,7 @@ Four distinct boundaries separate transmission from application usability:
    multiple bundles, the application cannot consume it until all fragments
    arrive and are reassembled.
 
-Running the Session Cases
+Running the session cases
 -------------------------
 
 Start in the ARDORA root with release builds of both libraries and the
@@ -68,7 +70,7 @@ numbered case is a controlled intervention rather than a random sample. Begin
 by comparing ``case-0.sca`` and ``case-1.sca``: both deliver one bundle and
 acknowledge one transfer, yet they exercise very different framing behavior.
 
-Separating Segmentation from Refusal
+Separating segmentation from refusal
 ------------------------------------
 
 When a bundle of encoded size :math:`S` crosses a TCPCLv4 session with segment
@@ -97,7 +99,7 @@ segments. In **case 2**, the transfer is permitted on the wire, but the
 receiving bundle agent has only 1 byte of storage—causing a rejected transfer
 at the bundle layer with no acknowledgment.
 
-Putting a Clock on the Transfer
+Putting a clock on the transfer
 -------------------------------
 
 Two runs can both end with an empty receiver for entirely different reasons.
@@ -116,7 +118,7 @@ delivers nothing. To a coarse inactivity timer, a slow link is
 indistinguishable from a stalled peer—and these cases isolate session failure
 without assuming automatic resumption of a partial transfer.
 
-Counting Delivered Application Records
+Counting delivered application records
 --------------------------------------
 
 Bundle-level acknowledgments still do not equal application-level delivery when

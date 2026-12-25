@@ -1,11 +1,14 @@
-Optical and Acoustic Transfer on the Same Survey
-================================================
+Light and sound on the same survey route
+========================================
 
-An underwater survey vehicle transmits three 16-byte observations to a
-stationary logger at 1, 4, and 7 s along the exact same trajectory. Static IP
-routes steer all three observations exclusively over either an underwater
-optical link or an acoustic link, letting us compare high-rate directional
-optics against low-rate omnidirectional acoustics on identical mission geometry.
+An optical modem can finish a report much sooner than an acoustic
+modem. Can it deliver fewer bytes over the same survey?
+
+A short burst helps only while the logger is inside the beam
+and the transmitter is in view. Check the vehicle's position
+and orientation at 1, 4 and 7 s. In each ARDORA run a static
+route sends all three 16-byte readings through one interface.
+The vehicle follows the same track in both runs.
 
 .. figure:: figures/optical-alignment.svg
    :align: center
@@ -22,7 +25,7 @@ optics against low-rate omnidirectional acoustics on identical mission geometry.
 ``OpticalBearer``, run 0. The logger decodes samples 0 and 2. The middle
 signal reaches the logger outside the beam and the receiver ignores it.
 
-Why the Faster Link Can Carry Fewer Bytes
+Why the faster link can carry fewer bytes
 -----------------------------------------
 
 An underwater optical transmitter illuminates a narrow cone of half-angle
@@ -60,7 +63,7 @@ middle 16-byte record as well, reaching 6 B/s. For monitoring missions that
 value completeness alongside latency, inspect missing sequence numbers together
 with per-packet delay.
 
-Two Interfaces on the Same Pair of Hosts
+Two interfaces on the same pair of hosts
 ----------------------------------------
 
 Holding the trajectory identical across both runs isolates bearer physics from
@@ -91,7 +94,7 @@ optical transfer to acoustics. To verify interface isolation, compare
 transmission counts on both MACs against application offers: in every run, the
 unselected interface must record zero data transmissions.
 
-Working Through the Middle Sample
+Working through the middle sample
 ---------------------------------
 
 Both nodes operate at a fixed depth of 5 m. Initially the surveyor sits at the
@@ -122,7 +125,7 @@ are declared *a priori* from geometry before inspecting packet receipts.
 Defining contact windows retroactively from successful deliveries would hide the
 very outage this experiment is designed to reveal.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run both bearers from
@@ -159,7 +162,7 @@ while the omnidirectional acoustic link delivers all three observations. The
 analysis script verifies which MAC transmitted each frame and computes goodput
 across the full 8 s survey.
 
-Inspecting Optical Survey Packets in Qtenv
+Inspecting optical survey packets in Qtenv
 ------------------------------------------
 
 Run ``OpticalBearer`` in Qtenv to ``20 s`` to inspect the periodic UDP packets

@@ -1,8 +1,13 @@
 # Gateway admission and delivery
 
-Give each queue one owner. Distinguish rejected input, overflow, admission,
-expiry, submission and service outcome. A local confirmation cannot
-establish a unique application receipt.
+A gateway has one slot free and 100 bytes of spare storage. Can it
+admit a 90-byte payload? The version 1 observation header adds 23
+bytes, bringing the serialized record to 113 bytes. The byte limit
+alone can reject it.
+
+Give the queue one owner. Observe rejection, overflow, admission,
+expiry, submission and service outcome separately. Use a receiver
+at shore to count distinct deliveries.
 
 ## Turn parameters into a test matrix
 

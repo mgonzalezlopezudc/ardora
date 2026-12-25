@@ -1,6 +1,15 @@
 # JANUS underwater communication
 
-Run `ardora -u Cmdenv -c PointToPoint` from this directory. The scenarios use the original JANUS frequency band and an unextended baseline message.
+A sensor sends an eight-byte JANUS baseline from 150 m below
+a buoy. The flight takes 100 ms, yet the first delivery occurs
+at 3.4 s. The sender listens for 2.2 s and the frame occupies
+the channel for 1.1 s.
+
+Run `ardora --release -u Cmdenv -c PointToPoint -r 0` from this
+directory after [building ARDORA](../../README.md#build-and-run-on-linux).
+Locate those three intervals. The remaining examples keep the
+original JANUS band and an unextended baseline while changing
+what the sender hears or announces.
 
 | Config | What to observe |
 | --- | --- |

@@ -1,12 +1,17 @@
 # Disconnected bundle collection
 
+A vessel visits a sensor and later passes a shore station. A route exists
+only if a copy survives the interval between visits. Follow one record
+through both stores before changing how many copies the routing policy
+permits.
+
 [Two-of-three recovery](ERASURE.md) demonstrates how a relay can
 recover after a crash and deliver a complete observation when only two
 of three bundles fit the next contact.
 
 A synthetic source generates one opaque record at 1 s. The first UDP contact opens at 5 s. A relay stores the bundle and has a later contact to the sink from 25 s. Each contact defines local submission times. The independent physical transmission path is IPv4 over wired PPP.
 
-Run the showcase with the `DtnCollectionShowcase` feature enabled.
+Run from this directory after [building ARDORA](../../README.md#build-ardora).
 
 The four `Collection` policies offer the same observation on the same pair
 of PPP links. Static uses one configured next hop. Blind replicates at

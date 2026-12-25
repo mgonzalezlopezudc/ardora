@@ -1,5 +1,9 @@
 # How local noise changes two identical links
 
+Place a hydrophone on either side of a transmitter at the same range. Should
+the two record the same signal quality? Equal paths can give equal wanted
+powers while a local source changes the noise at just one receiver.
+
 The eastern receiver experienced **5 times ambient noise** while the
 western receiver experienced **1.8 times ambient**. Both were 100 m
 from the transmitter. A brief increase during the second packet raised
@@ -74,7 +78,7 @@ per build. The existing acoustic background grid unit test passed in both
 modes. Release initialization rejected an incomplete group, zero radius,
 negative excess and a nonfinite coordinate.
 
-Run from the repository root with INET active and fresh output directories.
+Run from the repository root with the ARDORA environment loaded and fresh output directories.
 
 ```sh
 for mode in release debug; do

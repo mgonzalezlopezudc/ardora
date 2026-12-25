@@ -1,17 +1,19 @@
 Three ships at North Light
 ==========================
 
-Can a single maritime broadcast reach three stations simultaneously, and can
-three radios physically overhear a frame addressed to just one ship? At sunset,
-follow **Aurora**, **Meridian**, and **Vega** past the coastal lighthouse at
-**North Light** as the fleet shares a VHF Data Exchange System (VDES) radio
-medium across five filtered 3D views of the same two minutes of traffic.
+**Aurora**, **Meridian** and **Vega** pass the lighthouse at
+**North Light**. Three radios can hear a berth plan addressed
+to one vessel. How many applications should receive it?
 
-Unlike underwater acoustics—where sound crawls at 1500 m/s—VHF
-radio waves cross a coastal harbor at :math:`c \approx 3 \times 10^8\text{ m/s}`
-in microseconds (:math:`\tau = d / c \sim 10^{-5}\text{ s}`). Instead of slow
-expanding wavefronts, the visual story above the water is dominated by shared
-spectrum access, TDMA scheduling, and multi-burst protocol exchanges.
+Use the five filtered 3D views of the same two minutes of VHF
+Data Exchange System (VDES) traffic. Start with a broadcast,
+then compare the addressed message. Follow the receiver at each
+ship before following the application that acts on the plan.
+
+A VHF signal travels about 3 km in 10 µs. At this scale more of
+the exchange is visible in the scheduling of bursts than in the
+motion of a wavefront. Use the lights to locate the transmitters
+and the event log to time individual receptions.
 
 .. figure:: media/roadstead.png
    :width: 100%
@@ -21,7 +23,7 @@ spectrum access, TDMA scheduling, and multi-burst protocol exchanges.
    and 49 terrestrial VDE transmissions so far, while glowing arcs highlight
    the most recent radio receptions.
 
-Entering the Harbor
+Entering the harbor
 -------------------
 
 This showcase requires OMNeT++ with Qtenv, OpenSceneGraph (OSG), and an OpenGL
@@ -39,7 +41,7 @@ near 61 s. Drag to orbit and scroll to zoom; widening the inspector window
 gives the ships room to pass cleanly. Replace ``General`` after ``-c`` to
 switch among the other camera and service views.
 
-Reading the Lights
+Reading the lights
 ------------------
 
 Each visual primitive maps to a specific physical-layer event rather than an
@@ -84,7 +86,7 @@ application-layer guarantee:
 the single-service views, notice that the greyed-out counters still advance—the
 filter hides visual arcs without silencing the underlying radios.
 
-One Broadcast, Three Deliveries
+One broadcast, three deliveries
 -------------------------------
 
 Run **Broadcast**. Vega's application requests to transmit ``PILOT ABOARD`` at
@@ -115,7 +117,7 @@ visual arcs have already faded.
    independently of ASM while the other two services remain active in the
    background.
 
-Who Received the Berth Plan?
+Who received the berth plan?
 ----------------------------
 
 Switch to **Bridge** to ride along with Aurora's wake and watch the violet
@@ -147,7 +149,7 @@ berth plan to their application layers.
    ``ship[1].terApp`` at 89.813 s for that ID; the shore application records
    transfer completion later at 91.093 s.
 
-Checking the Evidence
+Checking the evidence
 ---------------------
 
 From ``showcases/maritime-osg-vdes``, run the automated invariance check:

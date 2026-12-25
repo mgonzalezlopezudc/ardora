@@ -1,10 +1,15 @@
 An announced JANUS repeat
 =========================
 
-At 3.4 s the buoy has received one packet. Can it predict the next
-one? In ``PointToPoint`` the sensor generates reports every five
-seconds, but the first packet says nothing about the next. In
-``SingleRepeat`` the first packet tells the buoy when to listen again.
+The first JANUS report reaches the buoy at 3.4 s. How soon
+should the buoy listen for another? A periodic source and a
+sender announcing a repeat can produce identical first arrival
+times while giving the receiver different information.
+
+In ``PointToPoint`` a five-second period belongs to the source
+configuration. The buoy cannot read it from the packet. In
+``SingleRepeat`` the receiver can decode a repeat interval.
+Apply it to the start of the first frame.
 
 Cover the bottom row in the figure. The sensor starts at 2.2 s.
 The sound takes 0.1 s to travel 150 m. A repeat is due nine seconds

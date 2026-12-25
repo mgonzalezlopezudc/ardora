@@ -1,10 +1,10 @@
 # Underwater localization with uncertain measurements
 
-> **Using a downloaded copy?** This file belongs in `showcases/underwaterranging/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
-> run `python3 tests/maritime/maritime.py navigation --mode release --jobs 4`.
-> In the printed output directory, open `fusion/checker.log` for the
-> measurements from `check_fusion.py` on `fusion.ini`.
+A depth gauge constrains vertical motion. A displacement sensor follows
+turns but accumulates error. An acoustic range ties the vehicle to an
+anchor, yet a single range leaves a whole sphere of possible positions. Here
+we combine those measurements and compare the estimated track with the
+actual trajectory.
 
 The [adaptive ranging study](ADAPTIVE-RANGING.md) uses the estimator's
 position uncertainty to vary the acoustic acquisition interval.
@@ -18,6 +18,12 @@ round-trip ranging, dead-reckoned displacement and pressure-derived depth.
 The acoustic packets pass through the existing synthetic ranging endpoint
 and acoustic radio medium. The other sensors are configurable measurement
 models. The estimator receives measurements and a surveyed anchor map.
+
+> **Using a downloaded copy?** This file belongs in `showcases/underwaterranging/`.
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
+> run `python3 tests/maritime/maritime.py navigation --mode release --jobs 4`.
+> In the printed output directory, open `fusion/checker.log` for the
+> measurements from `check_fusion.py` on `fusion.ini`.
 
 ## Measurement and estimation flow
 
@@ -123,8 +129,8 @@ the filter's assumed model uncertainty.
 
 ## Reproduce the study
 
-From the INET root in the active OMNeT++ environment, with
-`RuntimeRoutingShowcase` enabled and both modes built:
+Build [ARDORA in both modes](../../README.md#add-a-debug-build) and run
+from the repository root in the same shell.
 
 ```sh
 python3 tests/maritime/campaign.py /tmp/fusion-release \

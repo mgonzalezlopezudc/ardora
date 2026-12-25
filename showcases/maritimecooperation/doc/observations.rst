@@ -1,9 +1,16 @@
 From acoustic observations to target tracking
 =============================================
 
-How much does a target move while its report travels? Projecting the reported
-position forward using velocity estimated from successive reports reduced the mean tracking separation from 2.076 to
-1.159 m.
+A tracker receives a position while its target is moving. Should
+it aim for the reported point or project the target's motion?
+The answer depends on the age of the report and how well the
+last velocity describes the next part of the track.
+
+Start with a stationary receiver to separate transmission time
+from range. Then follow a moving target. In that experiment
+projecting the position from successive reports reduces the mean
+separation from 2.076 to 1.159 m. Check how long the prediction
+remains useful when reports go missing.
 
 .. figure:: track-scenario.svg
    :width: 100%
@@ -11,16 +18,16 @@ position forward using velocity estimated from successive reports reduced the me
 
    The diagram shows the moving-target experiment. Schematic, not to scale.
 
-How it works
-------------
+From a beacon timestamp to a position fix
+-----------------------------------------
 
 First, a stationary receiver uses synchronized clocks and four beacon positions. It
 subtracts the 176 ms transmission duration of a 32-byte report before multiplying
 propagation time by 1500 m/s. Localization produced 14 fixes, the first at 1.894 s.
 Coplanar anchors produced none.
 
-What changed
-------------
+Tracking a moving target through a gap
+--------------------------------------
 
 .. figure:: observations-comparison.svg
    :width: 100%

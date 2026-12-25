@@ -1,10 +1,15 @@
-JANUS Observations to Shore
-===========================
+When does a JANUS message become an observation?
+================================================
 
-An underwater sensor stationed 150 m below the surface transmits JANUS baseline
-packets to a surface buoy. Upon validating each acoustic reception, the buoy
-maps the payload into a timestamped marine observation, hands it across UDP
-loopback to its local gateway module, and forwards it to shore over Ethernet.
+A JANUS frame crosses 150 m of water in addition to the time
+the modem spends transmitting. Does the age recorded at shore
+include either interval?
+
+In this ARDORA network the buoy creates an observation when it
+validates a JANUS baseline packet. It timestamps the new record,
+passes it to the local gateway over UDP loopback and sends it
+over Ethernet. Follow both clocks, starting one at the sensor
+and one at the buoy.
 
 .. figure:: figures/janus-path.svg
    :align: center
@@ -32,7 +37,7 @@ loopback to its local gateway module, and forwards it to shore over Ethernet.
 buoy. The second can leave immediately. The local handoff separates the
 JANUS and Ethernet transmissions.
 
-Where Does an Observation Begin?
+Where does an observation begin?
 --------------------------------
 
 In this architecture, the underwater acoustic frame and the shore-bound
@@ -62,7 +67,7 @@ source timestamp or a trace-level match back to the subsea event. Simply adding
 the acoustic propagation time (150 m / 1500 m/s = 0.1 s)
 would still omit channel-access listening and frame serialization.
 
-Tracing the Protocol Boundary
+Tracing the protocol boundary
 -----------------------------
 
 Although the underwater receiver and the IP gateway reside on the same physical
@@ -89,7 +94,7 @@ Ethernet interface at 10.2.0.1; and the shore sink listens at 10.2.0.2 on port
 and expected—count only the final shore receiver when tallying delivered
 reports.
 
-Predicting the Queue Trace
+Predicting the queue trace
 --------------------------
 
 Each JANUS transmission follows a deterministic three-stage acoustic timeline
@@ -117,7 +122,7 @@ encounter a full queue. Always audit baseline receptions, gateway admissions,
 and shore deliveries in sequence—a clean underwater reception never guarantees
 that a record survived the surface buffer.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run from
@@ -135,7 +140,7 @@ observation waits in the gateway queue until the wired service window opens at
 4 s, whereas the second is forwarded immediately. The shore sink reports delay
 measured from each buoy receipt timestamp.
 
-Measuring the Handoff in Qtenv
+Measuring the handoff in Qtenv
 ------------------------------
 
 Run ``JanusObservation`` in Qtenv until ``12 s`` to watch the complete

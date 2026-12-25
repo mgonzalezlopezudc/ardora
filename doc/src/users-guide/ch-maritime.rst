@@ -8,25 +8,16 @@ Maritime networks
    :width: 128px
    :alt: ARDORA
 
-A ship broadcasts its position on schedule, yet the coast station still
-shows its old position. Where would you look first? Check whether the ship
-sent the report, whether the station decoded it and whether the tracking
-application updated the display. Each event answers a different question.
+How much of a seabed sensor's delivery delay can you save by replacing
+the radio at the buoy with a cable? To answer that question we need to
+know which packets cross the water, how long each occupies the modem
+and what the buoy does before it forwards a reading.
 
-Now follow a temperature reading from the seabed. The buoy can receive
-the reading immediately after the acoustic transmission reaches it and
-still wait minutes for a satellite pass. If you want to know what an
-operator ashore can see, follow the reading all the way to shore and
-keep the time when the sensor took the sample.
-
-.. figure:: maritime/journeys.svg
-   :width: 100%
-   :alt: A vessel reports its position directly to shore. A sensor reaches a buoy through a relay and uses a separate surface service.
-
-   At the top, ask when the ship last reported its position. Below,
-   ask when the sensor took the sample. In both cases the observer
-   learns something about the past. The wait at the gateway can
-   make that past much more distant.
+This chapter introduces the two networks you will meet throughout the
+guide. First we will calculate the delay of a packet and the age of
+the information it carries. Then we will run the same sensor with two
+different surface links in ARDORA and account for the difference
+down to the last millisecond.
 
 If the sea is new to you, start with :doc:`at-sea`. To build the
 network one link at a time, use the
@@ -35,10 +26,11 @@ network one link at a time, use the
 Following the ship and the reading
 ------------------------------------
 
-The experiment below follows the three acoustic transmissions needed
-to get one reading to the buoy. Then :doc:`reception` explains what
-a listener can recover from an arriving signal. From there, pick up
-either story. They meet at the buoy.
+A coast station learns about a ship from periodic broadcasts. The
+ship can be moving while the station still displays the last report.
+A sensor on the seabed has a different problem. It can stay in one
+place while the only vessel that could collect its data sails out
+of range. Choose a part of the network to follow.
 
 * **Above the surface**, :doc:`chart` explains what a ship's reported
   velocity means. Estimate :doc:`how far the coast station can hear
@@ -72,12 +64,74 @@ either story. They meet at the buoy.
    ch-observations
    freshness
 
-Run a first experiment
-----------------------
+How long did delivery take, and how old is the reading?
+-------------------------------------------------------
 
-If you replace the buoy's Ethernet cable with a radio, how much later
-will the reading reach shore? Both runs use the same acoustic link from
-the seabed. Only the link from the buoy to shore changes.
+For one successful hop with no processing delay, start the clock when the packet enters
+the queue and stop it when the last bit arrives. The elapsed time has
+three parts.
+
+.. math::
+
+   T_{\text{total}} = T_{\text{wait}} + T_{\text{tx}} + T_{\text{prop}}
+
+* **Waiting** (:math:`T_{\text{wait}}`). How long did the packet spend in
+  the queue or waiting for the channel?
+* **Transmission**. Sending :math:`L` bits at :math:`R` bits per second
+  takes :math:`L/R` seconds. Add any fixed preamble sent separately.
+  For the 111-byte tutorial frame at 10 kbit/s this gives
+  88.8 + 100 = 188.8 ms.
+* **Propagation** (:math:`T_{\text{prop}} = d/c`). How long did each bit
+  take to travel distance :math:`d` at speed :math:`c`?
+
+For a gateway that waits for the entire frame, repeat the calculation
+for each hop and add any processing time between hops.
+
+.. figure:: maritime/journeys.svg
+   :width: 100%
+   :alt: A vessel reports its position directly to shore. A sensor reaches a buoy through a relay and uses a separate surface service.
+
+   Count one hop for the position report at the top. Below, the
+   relay receives the whole frame before sending a second one.
+   The gateway sends a third. If you remove the relay, as we will
+   in the first experiment, which waiting times can remain?
+
+An operator looking at the display asks a different question. How long
+ago did the sensor take the freshest sample available here? That interval
+is the **Age of Information (AoI)** at time :math:`t`.
+
+.. math::
+
+   \Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)
+
+Use the latest **creation time** among the samples received so far
+from that source, :math:`t_{\text{gen}}^{\text{latest}}(t)`.
+
+* At **4 s** the sensor takes a sample. The buoy receives it at **6 s**.
+* At **14 s** the sample reaches shore. Its delivery delay is 14 − 4 = 10 s.
+* At **17 s** a duplicate arrives. It carries the same creation time,
+  so the displayed reading is already 13 s old.
+* At **19 s**, if no newer sample has arrived, the age is 15 s. The
+  original delivery delay is still 10 s.
+
+.. figure:: maritime/delay-vs-aoi.svg
+   :width: 100%
+   :align: center
+   :alt: Timeline of a seabed sample created at 4 s, arriving at shore at 14 s with 10 s delivery delay, duplicated at 17 s with AoI 13 s, and queried at 19 s with AoI 15 s.
+
+   Start the delay clock at 4 s and stop it at the first receipt.
+   At 17 s the second copy still carries the original timestamp.
+   The display has aged another three seconds since the first copy
+   arrived.
+
+A sensor, a gateway and a shore station in ARDORA
+-------------------------------------------------
+
+The sensor, buoy and shore station each run an application.
+:ned:`MarineObservationSource` timestamps a reading. The buoy's
+:ned:`MarineObservationGateway` accepts it on one interface and
+submits it on another. :ned:`MarineObservationSink` counts distinct
+readings at shore. Keep the first hop fixed and change the second.
 
 The :doc:`tutorial </tutorials/maritime/doc/index>` starts with a
 25 m link at 10,000 bit/s. Here the buoy is 150 m above
@@ -106,7 +160,7 @@ The sensor knows the buoy's IP address. To send a frame it also needs
 the address of the buoy's network interface. The **Address Resolution
 Protocol (ARP)** lets the sensor broadcast a question and the buoy
 reply with that address. The reading waits at the sensor until the
-reply comes back. Step 1 used ``GlobalArp``, which looks up the answer
+reply comes back. Tutorial Step 1 uses ``GlobalArp``, which looks up the answer
 inside the simulator without sending these frames.
 
 .. figure:: maritime/first-experiment-scenario.svg
@@ -118,22 +172,24 @@ inside the simulator without sending these frames.
    reaches the other end. The first two crossings carry no temperature
    data.
 
-Each 63-byte ARP frame takes 100 ms of preamble plus 504 ms for its
-bits. Add 100 ms for the last bit to travel 150 m. The request and
-reply together take **2 × 704 = 1,408 ms**.
+.. admonition:: Time on the acoustic link
 
-The reading contains 11 bytes of text, 23 bytes identifying and dating
-the observation, and 63 bytes of network and modem overhead. Sending
-97 bytes takes 776 ms. Add the preamble and travel time again for
-**976 ms**. The first two frames took longer together than the reading
-itself. A later reading could reuse a cached address.
+   Each 63-byte ARP frame takes 100 ms of preamble plus 504 ms for its
+   bits. Add 100 ms for the last bit to travel 150 m. The request and
+   reply together take **2 × 704 = 1,408 ms**.
+
+   The reading contains 11 bytes of text, 23 bytes identifying and dating
+   the observation, and 63 bytes of network and modem overhead. Sending
+   97 bytes takes 776 ms. Add the preamble and travel time again for
+   **976 ms**. The first two frames took longer together than the reading
+   itself. A later reading could reuse a cached address.
 
 What did the surface link change?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Look for ``observation`` at ``sensor.app[0]``, ``buoy.app[0]`` and
-``shore.app[0]``. Both sensors create the reading at **1 s**. Subtract
-that time from the log timestamp to get the delivery delay.
+``shore.app[0]``. In each run the sensor samples at **1 s**.
+Subtract that time from the log timestamp to get the delivery delay.
 
 * **At the buoy**, both runs receive and forward the reading at 3.384 s.
   The underwater leg took 3.384 − 1 = **2.384 s**.
@@ -159,60 +215,6 @@ If the reading is missing, find the last event you can confirm.
 
 To trace an observation by its persistent identity across multiple hops and
 protocol translations, see :doc:`ch-observations`.
-
-How long did delivery take, and how old is the reading?
--------------------------------------------------------
-
-For one successful hop with no processing delay, start the clock when the packet enters
-the queue and stop it when the last bit arrives. The elapsed time has
-three parts.
-
-.. math::
-
-   T_{\text{total}} = T_{\text{wait}} + T_{\text{tx}} + T_{\text{prop}}
-
-* **Waiting** (:math:`T_{\text{wait}}`). How long did the packet spend in
-  the queue or waiting for the channel?
-* **Transmission**. Sending :math:`L` bits at :math:`R` bits per second
-  takes :math:`L/R` seconds. Add any fixed preamble sent separately.
-  In the first tutorial link this gives 88.8 + 100 = 188.8 ms.
-* **Propagation** (:math:`T_{\text{prop}} = d/c`). How long did each bit
-  take to travel distance :math:`d` at speed :math:`c`?
-
-For a gateway that waits for the entire frame, repeat the calculation
-for each hop and add any processing time between hops.
-
-An operator looking at the display asks a different question. How long
-ago did the sensor take the freshest sample available here? That interval
-is the **Age of Information (AoI)** at time :math:`t`.
-
-.. math::
-
-   \Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)
-
-Use the latest **creation time** among the samples received so far
-from that source, :math:`t_{\text{gen}}^{\text{latest}}(t)`.
-
-* At **4 s** the sensor takes a sample. The buoy receives it at **6 s**.
-* At **14 s** the sample reaches shore. Its delivery delay is 14 − 4 = 10 s.
-* At **17 s** a duplicate arrives. It carries the same creation time,
-  so the displayed reading is already 13 s old.
-* At **19 s**, if no newer sample has arrived, the age is 15 s. The
-  original delivery delay is still 10 s.
-
-.. figure:: maritime/delay-vs-aoi.svg
-   :width: 100%
-   :align: center
-   :alt: Timeline of a seabed sample created at 4 s, arriving at shore at 14 s with 10 s delivery delay, duplicated at 17 s with AoI 13 s, and queried at 19 s with AoI 15 s.
-
-   Why delivery delay and Age of Information answer different questions. Once
-   a sample arrives ashore its delivery delay (10 s) never changes, whereas the
-   operator's Age of Information keeps climbing at one second per second—even
-   when a duplicate copy arrives at 17 s.
-
-A duplicate leaves the clock running. So does a missed report.
-In :doc:`reception`, watch what happens when two paths bring the same
-wave to the antenna, or two ships send different reports at once.
 
 Find a starting configuration
 -----------------------------

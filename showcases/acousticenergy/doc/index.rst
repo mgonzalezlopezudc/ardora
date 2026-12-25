@@ -1,16 +1,15 @@
-What Does One Acoustic Report Cost?
+What does one acoustic report cost?
 ===================================
 
-A seabed sensor can transmit a 72-byte observation in a single packet or split
-it into two 36-byte updates. Either way, the surface buoy receives the exact
-same 72 bytes of useful data—so should the battery last equally long?
+Sending 72 bytes once or 36 bytes twice gives the buoy the same
+amount of useful data. Which costs the sensor more energy? The
+modem pays for a preamble and headers every time it starts a frame.
+It also draws power between frames.
 
-This showcase measures the electrical energy consumed at both ends of a 150 m
-underwater acoustic link across three five-second scenarios: an idle control
-where both modems merely listen, a single 72-byte report, and two 36-byte
-reports. Keeping the observation window fixed at five seconds makes the baseline
-cost of idle listening immediately visible alongside the active transmission and
-reception overhead.
+Compare the two packet sizes on the same 150 m link in ARDORA.
+First let both modems listen for five seconds. Then measure each
+workload over those same five seconds. Subtract the listening
+baseline at each end to find the extra cost of sending and receiving.
 
 .. figure:: budget.svg
    :width: 100%
@@ -27,7 +26,7 @@ reception overhead.
 ``TwoReports``, run 0. Two 36-byte reports each occupy the transmitter for
 892 ms. Count how often the buoy must receive the framing overhead.
 
-Where the Watts Go
+Where the watts go
 ------------------
 
 Two distinct notions of power appear in the simulation model. *Acoustic signal
@@ -61,7 +60,7 @@ The second form separates the baseline listening floor from the incremental cost
 of active communication. In the silent control, each node spends the entire 5 s
 window listening, consuming 5 s × 0.1 W = 0.5 J.
 
-Counting the Bytes on the Channel
+Counting the bytes on the channel
 ---------------------------------
 
 Open ``examples/acousticenergy/omnetpp.ini`` to inspect the protocol stack. The
@@ -96,7 +95,7 @@ duration of 1.784 s. That additional 0.604 s of channel occupancy buys nothing
 except a second preamble and a second set of protocol headers. Predict the extra
 joules required at each endpoint before running the simulations.
 
-Running the Three Cases
+Running the three cases
 -----------------------
 
 Use an INET build with Power support. Start in ``showcases/acousticenergy``.
@@ -127,7 +126,7 @@ for the idle tail after the final packet, whereas taking an unweighted average
 of vector samples would bias the result toward intervals with frequent state
 transitions.
 
-Comparing the Results
+Comparing the results
 ---------------------
 
 .. list-table::

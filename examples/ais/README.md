@@ -1,11 +1,17 @@
 # Maritime AIS examples
 
-From this directory, run `ardora -u Cmdenv -c MixedFleet` with the INET
-environment loaded.
+Three ships listen for a minute before sending their first position
+reports. Will they make the same choice about a quiet slot? A
+Class A station, a self-organizing Class B station and a carrier-sense
+Class B station share the harbour. Each ship listens on two channels
+and has one transmitter.
 
-For moving vessels, see the [AIS vessel mobility showcase](../../showcases/ais/vesselmobility/doc/index.rst).
+Follow the [Linux build](../../README.md#build-and-run-on-linux) and
+run `ardora --release -u Cmdenv -c MixedFleet -r 0` in this directory.
+Compare the first three departures. To see the effect of motion, use
+the [vessel mobility showcase](../../showcases/ais/vesselmobility/doc/index.rst).
 
-`MixedFleet` places Class A, Class B SO and Class B CS vessels near a shore station. Each vessel has two receive channels and a shared transmitter. The first minute is receive-only for vessels.
+## Controlling a ship from shore
 
 `ShoreControl` sends a Message 16 position-rate assignment followed by a regional Message 22. The command payloads in the configuration are logical AIS bytes. The base station adds the link framing when it transmits.
 
@@ -97,7 +103,7 @@ coordinates and a UTC clock starting at 08:00 on June 14, 2026. Run from this
 directory:
 
 ```sh
-inet -u Qtenv -i ../mobility/maritime/images -c ChartedMixedFleet
+ardora --release -u Qtenv -i ../mobility/maritime/images -c ChartedMixedFleet
 ardora -u Cmdenv -c ChartedMixedFleet
 ```
 

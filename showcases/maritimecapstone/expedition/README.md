@@ -1,5 +1,10 @@
 # Maritime expeditions · M76–M154
 
+A delay of a few microseconds on the first hop and a wait of several minutes
+at a relay both appear in a delivery time. Which one can change the mission
+outcome? Follow an observation from the underwater link to a contact, then
+compare the routes available to the fleet.
+
 [Open the synchronized comparison](comparison.html) · [Direct links](direct.svg) · [Routed links](routes.svg)
 
 [Native acoustic refraction](../../acousticchannels/RAYS.md) advanced
@@ -179,7 +184,7 @@ cannot isolate the effect of traffic rate on delivery.
 
 ## Reproduce the checks
 
-From the repository root with the INET and OMNeT++ environments active,
+From the repository root with the OMNeT++, INET and ARDORA environments active,
 use a new output directory for each campaign.
 
 ```sh

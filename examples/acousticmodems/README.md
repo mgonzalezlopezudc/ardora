@@ -1,6 +1,14 @@
 # WHOI FSK Rate 0 timing reference
 
-The offline descriptor records a 32-byte modem service unit, 4 kHz of bandwidth and 3.9 s of packet duration. The 5 s signal with cycle initiation (CI) is documented separately by the manufacturer. The descriptor covers the packet duration alone. The table’s 80 bps value does not determine the packet duration. [WHOI Packet Burst Rates](https://acomms.whoi.edu/micro-modem/installation-testing-troubleshooting/).
+Does a 32-byte packet at 80 bit/s occupy the channel for 3.2 s?
+That division counts only 256 service bits. The [WHOI packet burst
+rates](https://acomms.whoi.edu/micro-modem/installation-testing-troubleshooting/)
+give **3.9 s** for the FSK Rate 0 packet and **5 s** for the signal
+including cycle initiation (CI).
+
+The offline descriptor uses the packet interval alone, 32 service
+bytes and 4 kHz of bandwidth. Check that the selected simulation
+clock can represent that interval exactly.
 
 Run the checker from the repository root with the retained manufacturer HTML and the simulation time resolution to be checked.
 

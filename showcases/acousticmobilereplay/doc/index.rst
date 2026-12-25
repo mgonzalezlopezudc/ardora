@@ -1,11 +1,14 @@
-Mobile Acoustic Channel Replay
-==============================
+Replaying an acoustic channel between moving vehicles
+=====================================================
 
-Two underwater survey nodes cruise along parallel tracks separated by 150 m,
-exchanging three identical UDP observations along the way. This showcase
-compares an imported channel medium—which looks up precomputed delay and power
-gain from the declared trajectories and packet departure time—against an
-analytical medium that evaluates direct-path propagation from the same motion.
+Two vehicles move along parallel tracks 150 m apart. Does their
+acoustic delay have to change? At equal speeds in the same direction
+their separation can stay constant throughout the survey.
+
+Follow three UDP observations along the recorded tracks. For each
+departure ARDORA can calculate the direct path from the motion or
+look up delay and gain in an imported channel. Match the endpoint
+identities and departure time before comparing the two predictions.
 
 .. figure:: figures/mobile-departures.svg
    :align: center
@@ -22,7 +25,7 @@ analytical medium that evaluates direct-path propagation from the same motion.
 ``Imported``, run 0. Each of the three acoustic reports takes 100 ms to
 reach the logger even as the surveyor moves.
 
-Does Motion Always Imply a Changing Delay?
+Does motion always imply a changing delay?
 ------------------------------------------
 
 Imagine riding aboard one of the moving platforms. If the partner vehicle holds
@@ -54,7 +57,7 @@ on your plot immediately distinguishes sampling discretization from physical
 motion; finer snapshot spacing shrinks those steps without changing the
 underlying tracks.
 
-Keeping Motion and Channel Data Consistent
+Keeping motion and channel data consistent
 ------------------------------------------
 
 Every mobile channel replay relies on two coupled inputs that must describe the
@@ -82,7 +85,7 @@ same dataset, guaranteeing lockstep alignment. The ``Analytical`` control uses
 direct-path propagation analytically. Always verify the endpoint identifier
 mapping before interpreting power measurements.
 
-Reading One Observation End to End
+Reading one observation end to end
 ----------------------------------
 
 Trace the first packet across the link: its leading edge leaves the surveyor at
@@ -114,7 +117,7 @@ Contrast this with
 where destructive phase interference from a second ray can actually reduce
 received power.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run from
@@ -135,7 +138,7 @@ whereas the analytical gain of approximately 0.000517 yields a linear SNIR of
 517, confirming that the synthetic imported gain governs the replayed link
 budget.
 
-Inspecting Replayed Acoustic Packets in Qtenv
+Inspecting replayed acoustic packets in Qtenv
 ---------------------------------------------
 
 Run ``Analytical`` in Qtenv to ``25 s`` to follow the series of mobile survey
@@ -152,7 +155,7 @@ packets in Qtenv's bottom packet log:
    (``10.0.0.2:5000``) over UDP; opening each packet confirms identical UDP/IPv4
    headers while the underlying channel snapshot updates its gain and delay.
 
-What Changes When the Receiver Moves Away?
+What changes when the receiver moves away?
 ------------------------------------------
 
 In the companion ``generated.ini`` study, the receiver pulls away from 150 m to

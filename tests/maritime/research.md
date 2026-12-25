@@ -1,6 +1,12 @@
 # Maritime research validation
 
-The research runner extends the [maritime regression suite](README.md) with reproducible parameter studies and an evidence inventory. Follow the [release build instructions](../../README.md#build-ardora) and run these commands from the ARDORA root in the same shell. The observed environment used OMNeT++ 6.5.0 and Python 3.14.4 on Linux x86-64.
+Move the buoy from 20 m to 3,000 m away horizontally. The sound takes longer to arrive, but will the receiver still decode the packet? Vary sound speed and receiver sensitivity independently. The first changes travel time. The second can remove a packet from the set for which you can measure delay.
+
+This guide extends the [maritime regression suite](README.md) from checking one network to comparing many runs. You will select scenarios, test a physical prediction and decide how many paired runs to collect. The later sections show how to compare an external simulator and save the inputs behind a result.
+
+## Run a first study
+
+Follow the [release build instructions](../../README.md#build-ardora) and run these commands from the ARDORA root in the same shell. The recorded experiments used OMNeT++ 6.5.0 and Python 3.14.4 on Linux x86-64.
 
 ```sh
 work=$(mktemp -d)
@@ -74,7 +80,9 @@ release results at seed 0.
 
 ### Stop paired experiments at specified precision
 
-Each ALOHA/CSMA pair uses identical per-sensor offers. The benchmark alternates simulator order by seed. The paired response is the CSMA delivery fraction minus its ALOHA counterpart. Each seed contributes one difference in [-1, 1].
+Give ALOHA and CSMA the same packets at the same times. For example, if ALOHA delivers 20 of 40 packets and CSMA delivers 30, the difference for that seed is 30/40 − 20/40 = 0.25, or 25 percentage points. The pair contributes **one** observation. Packets sharing a channel can interfere with one another.
+
+The benchmark alternates simulator order by seed. Each pair contributes the CSMA delivery fraction minus the ALOHA delivery fraction, in [-1, 1].
 
 The fixed-size benchmark uses the existing Student interval. When `--precision` is supplied, the runner uses Hoeffding's inequality with a union bound over all possible sample sizes from the minimum through the maximum and all requested sensor counts. If there are $L$ planned looks across those groups, the untruncated half-width is
 

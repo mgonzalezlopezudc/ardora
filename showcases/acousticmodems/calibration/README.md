@@ -1,5 +1,10 @@
 # Check acoustic reception evidence before decoding
 
+A collection of recordings contains successful decodes. Can it support an
+error probability? You also need to know which transmissions could have been
+heard and which of those attempts failed. Start with the denominator and the
+frame definition.
+
 The existing inventory cannot support an empirical packet error rate (PER)
 table for the 64-bit JANUS baseline. A qualification run can reject a study
 before anyone opens the decode outcomes. It never fits a table, rewrites a

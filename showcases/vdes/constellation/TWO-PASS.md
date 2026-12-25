@@ -1,9 +1,11 @@
 # One vessel, two passes, two deliveries
 
-The same vessel can send a salinity reading through each satellite. With both
-ground contacts open, shore receives two distinct records. Remove the second
-contact and both satellite transfers still succeed, but shore receives only
-the first record by the end of the 240 s run.
+Generate a salinity reading in each of two passes. Both satellites receive
+their records. Does that guarantee two arrivals at shore?
+
+With both ground contacts open, shore receives two distinct records. Remove
+only the second contact. The two satellite transfers still succeed, but just
+the first record reaches shore by the end of the 240 s run.
 
 ## Follow the records
 
@@ -42,8 +44,8 @@ It does not move an in-flight segment from one satellite to another.
 
 ## Reproduce the comparison
 
-With the INET release library built and the OMNeT++ and INET environments
-active, run from `showcases/vdes/constellation`.
+With the [release build](../../../README.md#build-ardora) loaded, run from
+`showcases/vdes/constellation`.
 
 ```sh
 ardora --release -u Cmdenv -c ConstellationTwoPassDelivery -r 0

@@ -1,11 +1,14 @@
 # Can a second route rescue the observation?
 
-**Yes, when the failure affects only the first route.** With the gateway
-sending UDP to an unbound port, neither UDP copy reached the application.
-Changing only the routing policy delivered the same record via terrestrial
-VDE 52.51 ms after service began. Both paths still depend on a working
-gateway and shore host. This experiment measures a deterministic failure,
-not the probability of independent outages.
+Send two copies to a UDP port with no listening application. Both encounter
+the same failure. Now send the second copy by terrestrial VDE while keeping
+the faulty port. Shore receives the record **52.51 ms after service
+begins**.
+
+A different route helps only if it avoids the failed component. Both routes
+still need the same gateway and shore host. This experiment isolates one
+deterministic failure. It gives no estimate of the probability of
+independent outages.
 
 ```mermaid
 flowchart LR
@@ -61,7 +64,7 @@ This policy handles a pair of copies. It does not track arbitrary fan-out.
 
 ## Reproduce
 
-From the repository root with INET active, use fresh result directories.
+From the repository root with the ARDORA environment loaded, use fresh result directories.
 
 ```sh
 for mode in release debug; do

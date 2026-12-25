@@ -6,14 +6,15 @@ Follow a reading from seabed to shore
    :width: 128px
    :alt: ARDORA
 
-Three temperature readings leave a seabed sensor. The buoy receives
-all three, yet the operator ashore may see only two. Can you tell which
-reading disappeared and where?
+The buoy receives all three readings from a seabed sensor. The
+operator ashore sees only two. How can you find the missing reading
+without guessing which link failed?
 
-If you have read :doc:`/doc/src/users-guide/at-sea`, keep your prediction for
-the first arrival handy. The first run sends ordinary datagrams.
-From Step 2 onward each sample carries an identifier, so you can follow
-it even when the buoy puts it into a new packet.
+In this tutorial you will build the path one step at a time.
+First calculate when a frame should arrive. Then follow a reading
+through a queue, compare the cost of light and sound, and give the
+buoy an intermittent connection to shore. Finally check whether
+the animation tells the same story as the application counters.
 
 1. **Send three packets to a buoy.** Predict when the last bit of each
    packet will arrive.
@@ -31,11 +32,29 @@ it even when the buoy puts it into a new packet.
    :align: center
    :alt: Five-panel scenario diagram showing the physical nodes, distances, depths, optical cone, DTN contact window, and 3D observer across Steps 1 to 5.
 
-   Physical scenario evolution across Steps 1–5. Steps 1–2 use a 25 m diagonal
-   acoustic link (sensor at z = −15 m, buoy at x = 20 m); Step 3 shifts both
-   nodes to 10 m horizontal spacing at z = −5 m so they face each other inside
-   the 20° blue-green optical cone; Steps 4–5 keep that underwater leg and add
-   a scheduled [10 s, 14 s) BPv7 contact and an observer-only 3D scene.
+   In Steps 1 and 2, the sensor is 15 m deep and the buoy is 20 m
+   away horizontally. Step 3 puts both ends at 5 m depth, 10 m
+   apart inside a 20° optical cone. Find the contact from 10 s
+   up to 14 s in Step 4. Step 5 adds a 3D view of the same exchange.
+
+Two clocks for one reading
+---------------------------
+
+The first clock measures **propagation**. In the first panel the
+straight path is :math:`\sqrt{15^2+20^2}=25` m. At 1,500 m/s the
+first bit takes 16.7 ms to reach the buoy. The last bit takes
+just as long, but leaves much later. In Step 1, look for a complete
+datagram at the receiving application. The :doc:`cross-section of
+the mooring </doc/src/users-guide/at-sea>` shows how to find the
+path length if you move the buoy.
+
+The second clock measures **age**. It starts when the sensor samples
+the water and keeps running while the buoy waits. From Step 2 onward,
+use the source and sequence number to follow the same sample across
+a change of packet. A new UDP datagram still carries the old time.
+
+The five networks in ARDORA
+----------------------------
 
 Compare each change with its own step's baseline. Moving from Step 2
 to Step 3 changes both the equipment and the positions. To isolate
@@ -52,8 +71,8 @@ browser or the :doc:`learning map <learning-map>` to choose a model and
 look up terms. For more practice, try the :doc:`three one-hour labs <labs>`
 or apply the same comparisons to an :doc:`autonomous survey <autonomous-survey>`.
 
-Reading the results
--------------------
+Reading the event log, scalars and vectors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 A **configuration** names the experiment. A **run number** selects
 one combination of parameters and random seed within it. Keep run 0
@@ -470,8 +489,8 @@ for run 0. Packet timing requires a separate event or vector comparison.
 
 ---
 
-How to Debug a Dropped Maritime Packet
---------------------------------------
+Where did the missing reading go?
+---------------------------------
 
 .. figure:: debug-funnel.svg
    :width: 100%
@@ -512,8 +531,9 @@ reading and stop at the first stage where it disappears.
 Check all five steps
 --------------------
 
-Before running the automated checker, confirm that you can answer the core
-question from each step:
+For each row, identify which node can answer the question. A
+sender can report a submission. Only the receiver can tell you
+whether the application got the reading.
 
 .. list-table:: Quick checkpoint across the five tutorial steps
    :header-rows: 1

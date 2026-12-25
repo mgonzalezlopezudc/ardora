@@ -1,8 +1,11 @@
 # Maritime radio and slot timing
 
-A reservation predicts use of airtime. To establish a transmission,
-observe the radio start on the selected channel. To establish successful
-reception, observe the peer independently.
+Two services on one ship request the same instant on different
+frequencies. A free channel can still coincide with a busy
+transmitter. Start with the reservation, find the actual radio
+start on the selected channel and check the receiving station's
+own log. These observations distinguish local contention from
+interference at the receiver.
 
 ## Shared equipment
 

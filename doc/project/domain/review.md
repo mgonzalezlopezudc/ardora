@@ -1,7 +1,13 @@
 # Maritime review checks
 
-Choose the rows that could change the conclusion of the study. For each,
-identify an observable and a control that changes only the suspected cause.
+A relay's transmission count doubles while unique deliveries stay
+constant. Could a changed timer explain both observations? Hold
+geometry and workload fixed and restore the old timer. Check
+cancellations at the relay as well as copies at the destination.
+
+Choose a similar control from the table for each part of a study
+that could change the conclusion. Name the observation that should
+change and the one that should stay fixed.
 
 | Area | Question | Discriminating control |
 |---|---|---|

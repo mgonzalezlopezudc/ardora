@@ -1,8 +1,13 @@
 # Live DBR during anchor loss and clock mismatch
 
+An acoustic relay loses contact with an anchor. When replies resume, can the
+relay trust the new depth estimate? First vary anchor availability. Then
+change the clock that measures the turnaround interval and trace the effect
+on forwarding.
+
 The separate [adaptive networking study](NETWORK-STUDY.md) explores in-run
 access decisions, relay selection and clock estimation with synthetic event
-inputs. Its results are analytical and independent of the INET configurations
+inputs. Its results are analytical and independent of the ARDORA configurations
 described below.
 
 The [clock calibration experiment](CLOCK-CALIBRATION.md) uses two actual
@@ -19,13 +24,12 @@ with each responder clock rate assumed to be 1.01 by the initiator while the
 configured clocks retain their nominal rates. The 1% mismatch is a synthetic
 sensitivity choice, not a measured deployment value.
 
-Run all four configurations with the same INET build and seed. The underlying
+Run all four configurations with the same ARDORA build and seed. The underlying
 recorder writes ranging, estimate, and packet events to CSV. Results depend on
 the simulated survey offset, topology, and observation times; they do not
 measure a calibrated estimator uncertainty or establish deployment performance.
 
-For example, after enabling the `RuntimeRoutingShowcase` feature and building
-INET, run from this directory:
+After [building ARDORA](../../../README.md#build-ardora), run from this directory.
 
 ```sh
 result_dir=$(mktemp -d)

@@ -1,6 +1,13 @@
 # ARDORA verification performance
 
-For a quick check, run the receiver references and the six focused fixtures. For regression coverage, run the complete suite in debug and release. [GitHub Actions](../../.github/workflows/verification.yml) runs the focused selection on pushes to main and pull requests. The Monday 03:37 UTC schedule and a manual dispatch with `native=true` run all fixtures, including the focused six, once per mode. Both selections also check the project, manual, model sources, analysis scripts and receiver references.
+Two fixtures take 12 s each. When they run together they can finish in 12 s, although their worker times add up to 24 s. Use elapsed time to judge how long a developer waits. Use individual timings to find the fixture that kept the last worker busy.
+
+This guide shows how to reproduce a verification run, read the timing report and check whether two builds used comparable compiler caches. Choose the same workload on both sides of a comparison.
+
+* **Focused checks** run the receiver references and six selected fixtures. [GitHub Actions](../../.github/workflows/verification.yml) uses this selection for pushes to main and pull requests.
+* **Full regression** runs every fixture, including the focused six, once in debug and once in release. The Monday 03:37 UTC schedule and a manual dispatch with `native=true` select this workload.
+
+Both selections also check the project, manual, model sources, analysis scripts and receiver references.
 
 ## Reproduce the checks
 

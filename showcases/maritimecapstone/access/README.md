@@ -1,12 +1,17 @@
 # Choose acoustic access and protect ranging exchanges
 
+A successful data transmission can still delay a ranging reply. Measure the
+delivery fraction and the time available for the acoustic exchange together.
+The choice made before a run and a choice revised during a run use different
+evidence.
+
 The separate [online access experiment](ONLINE.md) switches between two
-acoustic interfaces during one INET run. Its feedback is an ideal local
+acoustic interfaces during one ARDORA run. Its feedback is an ideal local
 signal and the study includes fixed-interface controls.
 
 Use the previous deployment's delivery ratio to choose a MAC for the next run. Check whether a shared acoustic channel leaves enough time to range and forward data. The experiments extend [the capstone configurations](../omnetpp.ini) without changing their defaults.
 
-With the OMNeT++ and INET environments loaded, run these commands from this directory. Use a new output directory for each invocation.
+With the ARDORA environment loaded, run these commands from this directory. Use a new output directory for each invocation.
 
 ```sh
 python3 -m unittest -v

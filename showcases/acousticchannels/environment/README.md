@@ -1,5 +1,9 @@
 # Synthetic environment preparation
 
+How does a moving noise source change the power at a stationary hydrophone?
+First check a sample at a known position and time. Then turn the same
+samples into a replay so that the radio sees the variation during a packet.
+
 Run `python3 prepare.py example.json /tmp/environment-replay` from this directory. The output directory must not exist. `manifest.json`, tracks and `links.csv` form a version-2 acoustic replay dataset validated by the existing mobile dataset validator. Copy the contents of `optical-availability.txt` into `MarineObservationSource.opticalAvailability`. Empty output means no availability; the source currently requires at least one interval, so do not configure the dual-bearer mode in that case. `noise.csv` lists independent received noise powers summed in watts; it is a diagnostic input for a separately configured noise model, not consumed by acoustic replay.
 
 All inputs and the example are synthetic, not measurements or calibrated modem performance. Coordinates are scene-local metres, z positive upwards, with a flat surface at zero and flat bottom at negative bottom depth. Sampled endpoint tracks are linearly interpolated by the mobility model, while channel snapshots and optical readiness are held from each sample until the next sample. The final sample ends the validity interval. This approximation cannot detect events between samples. Keep packet duration and snapshot age within the generated manifest bounds.

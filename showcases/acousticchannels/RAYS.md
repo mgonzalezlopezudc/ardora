@@ -1,5 +1,10 @@
 # How much does refraction change arrival time?
 
+A curved path can be longer than a straight path and still arrive first.
+Each metre takes less time where sound travels faster. Compare the travel
+times along both paths before interpreting the difference in arrival
+timestamps.
+
 At 1 km separation and 200 m depth, a direct refracted ray arrived
 **128.464 µs earlier** than the straight path in the same water.
 Both configurations used a surface speed of 1500 m/s and a gradient
@@ -75,7 +80,7 @@ zero bottom depth, a clamped endpoint and a surface crossing.
 
 ## Reproduce
 
-From the repository root with INET active, use fresh output directories.
+From the repository root with the ARDORA environment loaded, use fresh output directories.
 The final command regenerates Figure 1 from the synthetic geometry.
 
 ```sh

@@ -1,5 +1,12 @@
 # Synthetic underwater tracks
 
+The chart shows a clear path between two waypoints. Does it
+also clear the seabed? Check the numerical depths along the route.
+A depth of 30 m in the grid corresponds to a trajectory height
+of −30 m when the surface is at zero.
+
+## Reading the terrain grid
+
 The [showcase](../../showcases/underwatermobility/README.md) uses this
 3×3 synthetic grid and prepared BonnMotion traces. In `data/manifest.json`,
 the first pixel centre is (50,50) m, the spacing is 100 m and rows run south.

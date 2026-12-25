@@ -1,5 +1,10 @@
 # Can a pickup coil receive the observation?
 
+A pickup coil sits three metres from a transmitter. Will increasing the
+number of turns help as much as increasing the carrier frequency? Calculate
+the received power first. The sensitivity threshold turns that continuous
+change into an abrupt change in packet count.
+
 **At 3 m the baseline receiver missed all three packets.** The estimated
 power was 67.3 pW, below its 100 pW sensitivity. Doubling either the
 pickup turns or the carrier frequency raised the ideal power to 269.2 pW
@@ -80,8 +85,8 @@ focused recompilation and relinking. Five additional release runs
 rejected zero turns, an oversized pickup, zero drive resistance,
 negative attenuation and a gain above one.
 
-From the activated repository root, enable the InductionPathLoss and
-AcousticChannelImportExamples features and use fresh output directories.
+The standalone build includes the induction and channel import models.
+Run from the ARDORA root and use fresh output directories.
 
 ```sh
 for mode in release debug; do

@@ -1,9 +1,14 @@
 # Replanning after a vehicle failure
 
+A vehicle fails after the planner has assigned collection trips. Which trips
+can the remaining vehicles finish before they need to charge? Recalculate
+the round trip, including the effect of the current, then repeat when the
+failed vehicle returns.
+
 The mission control companion can reconsider independent collection trips when
 a vehicle fails or is repaired. It uses the same deterministic round-trip,
 current and charging calculations as [mission_planner.py](mission_planner.py).
-The initial decisions can also drive the existing INET collection experiment.
+The initial decisions can also drive the existing ARDORA collection experiment.
 
 The [native cooperative vehicle experiments](../maritimecooperation/README.md)
 extend this work with packet-based distributed bidding, runtime waypoint
@@ -46,7 +51,7 @@ energy. This approximation does not model movement, battery consumption or
 rescue during failure. Existing future release times need an explicit replan
 event. A vehicle remains reserved through its return after collection.
 
-With OMNeT++ and INET loaded, run
+With ARDORA loaded, run
 `python3 run-collection.py /tmp/controller-collection --controller` with a
 fresh output directory. The controller's initial two assignments generate the
 TurtleMobility tracks, observation times, drive power and charging phases. The
@@ -77,7 +82,7 @@ These are synthetic calculations for scenario exploration. Bids are sampled
 at a central coordinator with a shared fixed delay. No network packets or
 distributed consensus are modeled. Profiles do not represent measured craft.
 The dock calculation does not establish a physical connection and does not
-include battery degradation. No controller output changes an INET run after
+include battery degradation. No controller output changes an ARDORA run after
 its initial configuration. See the collection capture for actual packet paths.
 
 ## Plan an offload and dock

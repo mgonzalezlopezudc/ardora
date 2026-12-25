@@ -1,5 +1,13 @@
 # Imported AIS fleet
 
+Two vessels report at different instants. Where should each
+start in the simulation? Use a common interval in Coordinated
+Universal Time (UTC), then keep the fixes around its edges.
+That way both tracks refer to the same watch even when their first
+recorded fixes have different times.
+
+## From reports to waypoint files
+
 The research track converter selects observations bracketing a common UTC
 window. It writes one GNSS waypoint file per MMSI and a manifest containing
 the signed offset of the first observation and SHA-256 digests of the source

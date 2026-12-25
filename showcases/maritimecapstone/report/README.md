@@ -2,9 +2,19 @@
 
 **INET maritime experiments · 19 December 2026 · Development build based on `8ae480ada3`**
 
-The first seabed observation was the last to reach shore. It waited for a satellite allocation while five later observations took the coastal link. **All six arrived**, yet the shore station spent the first 111 seconds without a reading from the seabed sensor. Opening an earlier ground contact cut that wait by 30 seconds.
+How did the first seabed observation become the last to reach shore?
+The buoy sent that record towards a satellite. While it waited for an
+allocation, five later records travelled over the coastal link.
 
-This report follows the implementation from the original satellite experiment through the integrated observatory. Timings and counts are from controlled simulations. The final sections cover the companion experiments and how to reproduce them.
+All six reached shore. The first reading from the seabed sensor took
+until simulation time **111 s** to appear. Opening an earlier ground
+contact cut the wait by 30 s. The diagram below shows which of the
+two routes could benefit from that change.
+
+Follow one record from generation through the buoy queue and the
+ground relay. The controlled simulations then change one part of
+the route at a time. The final sections explain how to reproduce
+the studies and where the companion models apply.
 
 ![Two underwater sources, one buoy queue, two backhaul paths and a ground relay serving shore](path.svg)
 

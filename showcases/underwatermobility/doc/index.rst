@@ -1,11 +1,15 @@
-Underwater Mobility and Bathymetry
-==================================
+What does a chart leave out of a dive?
+======================================
 
-A surface buoy and a fixed seabed sensor anchor three underwater motion studies
-over a synthetic bathymetric grid. The bathymetry constrains offline track
-preparation, while Qtenv displays a static canvas overlay marking the starting
-point and planned horizontal route—independent of the mobility module that
-replays the full 3D trajectory at runtime.
+The vehicle's marker stands still on the chart. Has it stopped
+moving? A vertical dive can leave both horizontal coordinates
+unchanged.
+
+Follow three tracks relative to a buoy and a seabed sensor.
+The synthetic depth grid guides track preparation. In Qtenv a
+fixed overlay shows the planned horizontal route. ARDORA replays
+the three-dimensional positions independently. Read the depth
+alongside the chart to see which way the vehicle is moving.
 
 .. figure:: media/qtenv-underwatermobility.png
    :align: center
@@ -15,12 +19,12 @@ replays the full 3D trajectory at runtime.
    The Qtenv canvas at the start of ``Survey``. The orange line shows
    the planned horizontal track. The icon marks the starting position.
 
-What the 2D Map Leaves Out
+What the 2D map leaves out
 --------------------------
 
 Two vehicle icons can overlap completely on a top-down chart while their radios
-sit tens of meters apart vertically. In INET's local underwater coordinate
-frame, x increases eastward, y increases southward, and
+sit tens of metres apart vertically. In the local frame for this survey,
+x increases eastward, y increases southward, and
 z increases upward with the water surface at z = 0. Every
 submerged platform therefore has z ≤ 0, with depth D = -z
 (for example, 20 m below the surface corresponds to z = -20 m).
@@ -52,7 +56,7 @@ sampling dwell at 1 W adds 3 J. Completing the sample one second early saves 1 J
 even though the vehicle covers the exact same path, and the slope of the
 cumulative energy curve directly reveals which propulsion state is active.
 
-Three Tracks That Separate the Coordinates
+Three tracks that separate the coordinates
 ------------------------------------------
 
 Before introducing acoustic traffic, verify where each vehicle actually sits in
@@ -98,7 +102,7 @@ instrument. When designing new routes, always validate intermediate points along
 each segment rather than endpoints alone—a shallow ridge between two deep
 waypoints can invalidate an otherwise safe straight leg.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run the four interactive scenes
@@ -129,7 +133,7 @@ its final waypoint at 18 s. In all cases, vehicles follow their prepared 3D
 trajectories directly without runtime seabed avoidance or a hydrodynamic drag
 model.
 
-Live Propulsion Accounting
+Live propulsion accounting
 --------------------------
 
 Run ``livepropulsion.ini`` with either ``Timeout`` or ``EarlyCompletion``. During

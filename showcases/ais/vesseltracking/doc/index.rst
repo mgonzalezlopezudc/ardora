@@ -1,8 +1,13 @@
-AIS Vessel Tracking and Maritime Coverage
-=========================================
+How long can shore predict a silent ship's position?
+====================================================
 
-The ship goes silent for 90 s. Why does the coast station spend
-**140 consecutive seconds** without a predicted position?
+A ship stops transmitting for 90 s. Why does the coast station
+spend **140 consecutive seconds** without a predicted position?
+
+The tracker can extrapolate a recent fix while the ship is silent.
+When the transmitter restarts it still needs a reporting opportunity.
+Follow the last usable prediction and the first new report in
+ARDORA. The gap between those events is the outage on the chart.
 
 At 150 s the ship shuts down. At 240 s it restarts. On shore the
 tracker has its own clock. Each time it decodes a position report,

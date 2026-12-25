@@ -1,12 +1,15 @@
-Satellite Discovery, Paging and Data Transfer
-=============================================
+How a ship discovers a satellite and receives a page
+====================================================
 
-When a vessel sails beyond coastal VHF range, how do a ship with a report to
-send and an orbiting satellite with traffic for that ship find each other? Under
-ITU-R M.2092, satellite VHF Data Exchange (VDE-SAT) coordinates both directions
-using dedicated discovery and signaling channels (**pair A**): the satellite
-periodically broadcasts a bulletin describing how vessels may request service,
-and it transmits pages to alert individual ships to waiting downlink traffic.
+A ship has a report for a satellite. The satellite also has a
+message for the ship. How do the two stations find each other
+when the ship is beyond coastal coverage?
+
+In satellite VHF Data Exchange (VDE-SAT, ITU-R M.2092) the two
+directions begin on **pair A**. A bulletin tells a ship how to
+request service. A page tells an individual ship that downlink
+data are waiting. Follow the two signals in ARDORA, then place
+Earth between the fleet and the satellite.
 
 In this showcase, three vessels listen for the satellite bulletin on pair A. In
 run 0, the prescribed low-Earth-orbit (LEO) satellite track has unobstructed

@@ -1,17 +1,21 @@
-# Maritime AIS in INET
+# Following an AIS position report through ARDORA
 
-For configuration and receiver measurements, start with the
-[AIS chapter](ch-ais.rst). For callback ownership, lifecycle and test
-selection, see the [developer walkthrough](../developers-guide/ch-maritime-radio.rst).
-This companion note preserves the original measurements and inspector views.
+When a vessel turns, how soon does the coast station learn its new
+course? Follow a fix from the mobility model to the ship's reporting
+module. Find the slot the ship selects and the data the receiver
+decodes. Then use the inspector views and recorded results below to
+compare different ships in the same harbour.
 
-The Automatic Identification System (AIS) lets ships broadcast their identity,
-position, and motion over VHF. INET models what each vessel can hear, how it
-chooses when to transmit, and which reports a shore station decodes. Shore can
-also announce reserved slots and change reporting or channel settings. The
-model implements a terrestrial subset of ITU-R M.1371-6. The [coverage
-map](../../project/evidence/model/ais/coverage.md) links individual behaviors to
-their protocol tests.
+The Automatic Identification System (AIS) carries identity and motion
+reports over VHF. Shore stations can reserve slots and assign reporting
+rates or channel settings. ARDORA models a terrestrial subset of
+ITU-R M.1371-6. The [coverage map](../../project/evidence/model/ais/coverage.md)
+connects these behaviours to protocol tests.
+
+See the [AIS chapter](ch-ais.rst) for the slot arithmetic and receiver
+measurements. The [developer walkthrough](../developers-guide/ch-maritime-radio.rst)
+explains callback ownership, lifecycle and test selection. This note
+retains the original inspector views and measurements.
 
 ## Architecture
 
@@ -29,10 +33,10 @@ scene meters to latitude and longitude.
 | `AisRadioPort` | Holds one transmit chain and two independently tunable receive chains. Both can receive in parallel while the station is listening. The MAC puts both receivers to sleep during the station's own burst. |
 | `AisRadioMedium` | Uses INET's scalar radio model for propagation, received power, and interference. The default receive channels are 161.975 and 162.025 MHz, each with a 25 kHz band. The model accounts for RF burst timing and abstracts the GMSK waveform, adjacent-channel leakage, and antenna desensitization. |
 
-[Station definitions](../../../src/inet/node/ais/) ·
-[Reporting source](../../../src/inet/applications/ais/) ·
-[MAC and framing source](../../../src/inet/linklayer/ais/) ·
-[Radio source](../../../src/inet/physicallayer/wireless/ais/)
+[Station definitions](../../../src/ardora/node/ais/) ·
+[Reporting source](../../../src/ardora/applications/ais/) ·
+[MAC and framing source](../../../src/ardora/linklayer/ais/) ·
+[Radio source](../../../src/ardora/physicallayer/wireless/ais/)
 
 ### Class diagram
 
@@ -252,9 +256,11 @@ fleet composition, movement, and duration.
 
 ### Reproduce the figures
 
-These runs used INET commit `22b73245bb` and OMNeT++ 6.5 release libraries.
-From the INET root, with the OMNeT++ environment loaded and Python able to
-import `matplotlib`, `numpy`, and `pandas`:
+The published figures used INET commit `22b73245bb` and OMNeT++
+6.5 release libraries. To repeat the comparison in standalone ARDORA,
+start at the ARDORA root with the [release environment](../../../README.md#build-ardora)
+loaded and `matplotlib`, `numpy` and `pandas` available to Python.
+Record the new library revisions with your figures.
 
 ```sh
 result_root=$(mktemp -d)

@@ -2,7 +2,11 @@
 
 <a href="../../README.md"><img align="right" width="128" src="../../images/brand/ARDORA-emblem.svg" alt="ARDORA home"></a>
 
-The [research extension](research.md) adds precision-based stopping, full factorial sensitivity, an independent acoustic delay check, matched-input external comparisons, dataset provenance, a selectable scenario catalogue, profiling and the searchable model maturity dashboard.
+The sensor sends three packets and the buoy receives all three. Could a change in propagation still have broken the model? Check the time of arrival as well as the count. At 1,500 m/s the 25 m path adds 16.7 ms to the 188.8 ms needed to transmit a frame. The first tutorial check expects a mean delay of about 205.5 ms.
+
+Start with that one link, then check delivery across the gateway. The [research extension](research.md) varies the distance, sound speed and receiver threshold to show which part of the prediction changes. It also covers paired comparisons, profiling, dataset provenance and the model maturity dashboard.
+
+## Check the first two networks
 
 For the tutorial and multi-hop delivery checks, use [INET 4.8.0 with OpenSceneGraph](../../README.md#prepare-inet-once). Start in the ARDORA root. If you installed the frameworks elsewhere, [select those paths](../../COMPATIBILITY.md#reuse-a-build) before activation.
 
@@ -11,7 +15,13 @@ source ./setenv && make -j4 MODE=release && \
     python3 tests/maritime/maritime.py tutorial integration --mode release
 ```
 
-The runner prints the new output directory. Set `--output /path/to/new-directory` to keep a named run. Every direct simulation has its own directory with the actual command, Cmdenv log, input scalars and vectors, and CSV-R export. `environment.json` records the revision, local change list, requested mode and SHA-256 digests of both shared libraries. `runs.json` records each completed direct run. The scripts invoked by `extensions` and `python` keep their own logs and file conventions.
+Open the output directory printed by the runner. To choose the location in advance, pass `--output /path/to/new-directory`.
+
+1. Find the completed simulation in `runs.json`. Its directory contains the command, Cmdenv log, scalars, vectors and CSV-R export.
+2. Compare the receiver count and mean delay with the calculation above. If they differ, check the selected configuration and the recorded event times.
+3. Before comparing runs from different machines, inspect `environment.json` for the revision, local changes, requested mode and SHA-256 digests of both shared libraries.
+
+The scripts invoked by `extensions` and `python` keep their own logs and file conventions.
 
 ## Learning path
 

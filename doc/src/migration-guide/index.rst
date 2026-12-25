@@ -1,16 +1,31 @@
 Migration notes
 ===============
 
-Start with :doc:`/COMPATIBILITY` if you are moving an existing scenario from
-the standalone maritime INET branch to ARDORA, checking optional INET feature
-dependencies, or updating build flags.
+An older harbour network imports ``inet.node.ais.AisBaseStation``
+and asks you to enable ``AisExamples``. Which names still belong to
+INET? This guide takes you from the former maritime branch to a
+standalone ARDORA scenario. It also covers changes to custom radio
+ports, gateway subclasses and bundle providers.
+
+How the projects fit together
+------------------------------
+
+ARDORA supplies the maritime NED types. INET supplies shared types
+such as ``inet.node.inet.StandardHost``. Change the maritime import
+in this example to ``ardora.node.ais.AisShoreStation``. A submodule
+called ``shore`` can keep its instance name, so settings such as
+``*.shore.enableTracker`` still refer to it.
+
+Check :doc:`/COMPATIBILITY` before compiling. The C++ registrations
+still use the ``inet`` namespace. Load one copy of the maritime
+classes and select optional framework features in upstream INET.
 
 Find an example from an older checkout
 ---------------------------------------
 
-Suppose a paper asks you to enable ``AisExamples``. ARDORA builds
-the maritime models together. Go to ``examples/ais`` and choose a
-configuration there. The table maps the old feature names to the
+ARDORA builds the maritime models together. For ``AisExamples``
+open ``examples/ais`` and start with ``MixedFleet``. For the other
+former features, use the directories below and the
 :doc:`starting configurations <../users-guide/ch-maritime>`. Check
 INET's optional dependencies separately before using a 3D scene.
 
@@ -44,9 +59,10 @@ INET's optional dependencies separately before using a 3D scene.
 Update an existing model
 ------------------------
 
-The nine notes below document earlier targeted changes to individual ARDORA
-models. Use the table to jump directly to the subsystem affected by your
-configuration or C++ extension.
+For a network built from the supplied nodes, start with the type
+names. If your model assembles its own radios, trace the input paths
+as well. The last rows concern extensions that select a gateway or
+supply C++ behaviour.
 
 .. list-table:: Migration notes grouped by subsystem
    :header-rows: 1

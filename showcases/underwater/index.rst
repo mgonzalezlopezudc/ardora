@@ -1,10 +1,14 @@
-Underwater Physical Layers
-==========================
+Choosing an underwater physical link
+====================================
 
-A sensor can reach a buoy overhead. Can it reach a vehicle moving
-past the buoy at the same depth? First calculate the distance along
-the signal path. Then estimate how much power reaches the receiver
-and compare it with the background noise.
+A sensor reaches the buoy directly overhead. A vehicle passes
+at the same depth as the buoy but farther to one side. Will it
+hear the same signal?
+
+Draw the horizontal and vertical separations first. Their
+hypotenuse gives the straight path through the water. Use that
+path to calculate flight time, then check absorption and noise
+before deciding which receiver can decode the packet.
 
 Try the same route with a narrow optical beam. Even at close range,
 the result now depends on which way the vehicle is facing.
@@ -42,7 +46,7 @@ underwater optical links:
 Once a single link is well understood, add multiple contending transmitters and
 multi-hop relays in :doc:`networking`.
 
-Reproducing the Plots
+Reproducing the plots
 ---------------------
 
 From the ARDORA root, run ``python3 showcases/underwater/plot_results.py OUTPUT``

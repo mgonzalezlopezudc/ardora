@@ -1,5 +1,9 @@
 # Fixed acoustic modem timing
 
+How can the fraction of reports delivered vary when every transmission takes
+3.9 s? Hold packet duration and load fixed and vary the noise. Predict which
+trials should cross the receiver threshold before reading the sweep.
+
 This showcase holds the application load and packet format constant
 while varying the noise at one synthetic acoustic receiver. Each run
 offers one 32-byte service unit to the fixed-duration radio at 1 s.
@@ -30,7 +34,8 @@ pair the configurations. The showcase has no electrical power consumer.
 
 ## Reproduce the sweep
 
-Enable `AcousticModemTiming` and run from this directory. The summary
+Run from this directory after [building ARDORA](../../README.md#build-ardora).
+The summary
 checker requires Python 3. Matplotlib is needed only for the figure.
 
 ```sh

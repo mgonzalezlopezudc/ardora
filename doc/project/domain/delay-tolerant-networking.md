@@ -1,8 +1,10 @@
 # Delay-tolerant delivery
 
-Keep the application's observation identity and generation time when
-creating a bundle. Bundle creation, admission to storage and delivery to
-an application are separate events. Report them separately.
+A buoy stores a reading for a second before it creates a bundle.
+How much of the original lifetime remains? Keep the source,
+sequence and sampling time with the record. Trace bundle creation,
+storage admission and application delivery separately so that the
+waiting time at the buoy appears in the final age.
 
 ## Check the time budgets
 

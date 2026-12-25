@@ -1,5 +1,9 @@
 # Which acoustic bursts can one parity block repair?
 
+A short burst of noise can touch one block or straddle the boundary between
+two. Mark its arrival on the packet before counting damaged blocks. Then try
+the two layouts below with the same noise timing.
+
 **One parity block raised successful decodes from two to four out of
 six** on a synthetic 100 m link. Two layouts achieved that count at
 different costs. Three data blocks required 220.8 nJ over six packets,
@@ -90,7 +94,7 @@ while the damaged header on packet 1 still stops reception early.
 Three invalid settings were rejected in release mode, including negative
 and single-block counts and 205 data blocks for a 204-bit payload.
 
-From the repository root with INET active, use fresh result directories.
+From the repository root with the ARDORA environment loaded, use fresh result directories.
 
 ```sh
 for mode in release debug; do

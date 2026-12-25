@@ -1,9 +1,28 @@
 # Maritime co-simulation
 
-ARDORA runs a fixed-step controller over a local TCP connection.
-The reference launcher starts the controller and simulator,
-checks the final exchange, and retains the process output in the chosen
-directory.
+A vessel receives a position report halfway through a controller
+step. When can the report first change its course? ARDORA collects
+the reports received during the interval and passes them to an
+external controller at the next step boundary.
+
+The reference launcher connects the two processes over local TCP,
+checks the final exchange and saves their output. Run once with
+prescribed motion, then record and replay the feedback loop.
+
+```mermaid
+sequenceDiagram
+    participant I as ARDORA
+    participant P as Controller
+    I->>P: HELLO and initial STATE records
+    P-->>I: READY
+    I->>P: STEP, STATE records, receiver-local REPORT records
+    P-->>I: MOTION with one MOVE per vessel
+    Note over I: Validate the whole batch before installing segments
+    I->>P: FINISH with final states and reports
+    P-->>I: FINISHED
+```
+
+## Record and repeat a turn
 
 Follow the [Linux build instructions](../../README.md#build-and-run-on-linux)
 through the debug build. In the same shell, run the following commands
@@ -47,24 +66,11 @@ confirms completion, and the export succeeds. Comparison checks each
 export against its own observations before comparing the two runs. It
 permits different run IDs and original source locations.
 
-```mermaid
-sequenceDiagram
-    participant I as INET
-    participant P as Controller
-    I->>P: HELLO and initial STATE records
-    P-->>I: READY
-    I->>P: STEP, STATE records, receiver-local REPORT records
-    P-->>I: MOTION with one MOVE per vessel
-    Note over I: Validate the whole batch before installing segments
-    I->>P: FINISH with final states and reports
-    P-->>I: FINISHED
-```
-
 An external peer can listen on an IPv4 loopback port and supply that port
-with `--*.coordinator.peerPort=<port>` when running INET. Read each full
+with `--*.coordinator.peerPort=<port>` when running ARDORA. Read each full
 declared batch before replying. See [reference_peer.py](reference_peer.py)
 for an example of a policy driven by reports from each vessel's own receiver.
 
 Run the Python tests with `python3 -m unittest discover -s . -p test_cosimulation.py`.
-Set `INET_AIS_COSIM_INTEGRATION=1` to include tests that launch the feature-enabled
-INET debug build and the external peer.
+Set `INET_AIS_COSIM_INTEGRATION=1` to include tests that launch the ARDORA
+debug build and the external peer.

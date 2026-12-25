@@ -1,22 +1,22 @@
-From Shore-Controlled VDE to Autonomous Access
-==============================================
+What happens when the shore bulletin expires?
+=============================================
 
-How do vessels coordinate terrestrial radio transmissions once instructions from
-a coast station stop arriving? Under ITU-R M.2092, terrestrial VHF Data
-Exchange (VDE-TER) supports two distinct operating regimes. Within coastal
-coverage, a shore station publishes a **bulletin board**—a time-limited map of
-transmission opportunities—and governs channel access through explicit resource
-grants. Each ship maintains a local copy whose finite lifetime lets it detect
-when shore coordination has grown stale and fall back to **autonomous**
-ship-to-ship access.
+Two vessels stay at their moorings. During the first minute
+one requests a grant from shore. Later the other uses a schedule
+for direct ship-to-ship traffic. What changed?
 
-In this showcase, a coast station advertises a terrestrial bulletin with a
-one-minute lifetime. Ship 0 initiates a large 60,000-byte upload while that
-bulletin is active, and after the bulletin expires at 60 s, ship 1 starts a
-separate 1,400-byte peer-to-peer transfer to ship 0 using the autonomous
-upper-leg map. All stations remain stationary throughout the run so that
-bulletin expiry—rather than vessel movement—drives the transition between
-access modes.
+In terrestrial VHF Data Exchange (VDE-TER, ITU-R M.2092) a
+**bulletin board** describes a set of transmission opportunities.
+Each ship keeps its own copy with a limited lifetime. In this
+single-station example expiry removes shore control and lets
+the vessels use the autonomous plan.
+
+Follow two separate transfers in ARDORA. Ship 0 begins a
+60,000-byte upload while the bulletin is active. After expiry
+at 60 s, ship 1 sends 1,400 bytes to ship 0 using the autonomous
+upper-leg map. Keeping the positions fixed isolates the effect
+of expiry on access. The different payloads preclude a direct
+comparison of transfer speeds.
 
 .. figure:: exchange.svg
    :width: 100%

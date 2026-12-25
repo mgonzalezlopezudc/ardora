@@ -1,6 +1,13 @@
 # Coastal observatory surface bearers
 
-A seabed sensor sends three salinity records acoustically to a buoy. Each run selects a surface bearer through its configuration. The buoy holds observations until local service opens at 8 s. The wired run uses the existing IPv4 UDP gateway. The VDE-TER run uses acknowledged terrestrial short data and a final wired UDP leg from the base station to shore.
+A buoy holds three salinity readings until its surface link opens at 8 s. If
+the buoy hands all three to the coastal radio service, how many arrive at
+the shore application?
+
+Send the same acoustic workload twice. The wired configuration forwards the
+records over IPv4 UDP. In the VDE-TER configuration a terrestrial radio link
+acknowledges each transfer to a base station. A final wired UDP hop still
+separates that station from the shore application.
 
 The shared workload uses source ID 42, sequences 0–2 and generation times of 1, 6 and 11 s. Each 11-byte application payload occupies 34 bytes with its observation header. The shore sink has its own receipt and unique-delivery counts.
 

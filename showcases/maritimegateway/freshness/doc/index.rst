@@ -1,12 +1,17 @@
-When Every Reading Arrives but Some Arrive Late
-===============================================
+How long does a delivered reading stay useful?
+==============================================
 
-Does a ten-second target mean that every reading must reach shore
-within ten seconds, or that the operator must always have a reading
-at most ten seconds old? The same log gives two different answers.
-The :doc:`worked example </doc/src/users-guide/freshness>` counts
-seconds of fresh display time. Here we recover the log and count
-individual readings that met their deadline.
+Three measurements reach shore. Two arrive within ten seconds
+of sampling. For how many seconds does the operator have a reading
+at most ten seconds old?
+
+An early delivery can keep the display useful until the next
+measurement arrives. A late one may contribute to the archive
+without adding any useful display time. Follow the first drop in
+the age plot, then compare the cable and terrestrial radio paths
+with the same sampling schedule. The :doc:`worked example
+</doc/src/users-guide/freshness>` shows how to count the seconds
+of fresh display time by hand.
 
 .. figure:: age.svg
    :width: 100%
@@ -23,7 +28,7 @@ individual readings that met their deadline.
 ``ObservatoryUdp``, run 0. The first two readings wait at the buoy. The
 third leaves for shore as soon as the acoustic frame finishes arriving.
 
-Three Quantities to Keep Separate
+Three quantities to keep separate
 ---------------------------------
 
 Evaluating real-time telemetry requires separating three metrics that answer
@@ -56,7 +61,7 @@ fundamentally different questions:
   display. Before the very first receipt, :math:`\Delta(t)` is undefined, so
   always report the valid coverage duration alongside any time-averaged age.
 
-Setting Up the Comparison
+Setting up the comparison
 -------------------------
 
 In both runs, a seabed instrument transmits measurements over the same acoustic
@@ -79,7 +84,7 @@ payload expands to 34 bytes with its observation header, and the recorder logs
 the raw record bytes so the analyzer can distinguish identical salinity values
 and verify payload integrity end to end.
 
-Reading the First Drop in the Plot
+Reading the first drop in the plot
 ----------------------------------
 
 On the wired path, the reading sampled at 1 s reaches shore at roughly 8 s,
@@ -97,7 +102,7 @@ finish the 36 s analysis horizon in exact agreement at
 :math:`\Delta(36) = 36 - 11 = 25\text{ s}`. Comparing only the final age would
 completely conceal the operator's delay penalty during the first 17 s.
 
-Changing the Sampling Cadence
+Changing the sampling cadence
 -----------------------------
 
 Two additional workloads vary cadence and payload size while keeping the path
@@ -136,7 +141,7 @@ sampling times align with the 8 s service opening and radio schedule, shifting
 the first sample relative to the window can immediately alter the deadline
 counts.
 
-Reproducing the Measurements
+Reproducing the measurements
 ----------------------------
 
 Follow the :doc:`build instructions </install>` through the debug build.

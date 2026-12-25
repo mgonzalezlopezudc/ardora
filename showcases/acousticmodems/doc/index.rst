@@ -1,10 +1,15 @@
-Fixed Acoustic Modem Timing
-===========================
+Predicting delivery with a fixed-duration modem
+===============================================
 
-This showcase evaluates packet delivery for a fixed 32-byte telemetry service
-over a synthetic 300 m underwater acoustic link. Each simulation run offers a
-single 3.9 s packet, and a single seeded draw of the background noise power
-determines whether that packet is decoded or lost.
+One modem takes 3.9 s to send a 32-byte report. The receiver is
+300 m away. If both the packet duration and the distance stay
+fixed, why does the delivery count change between trials?
+
+Each run draws one background noise power and offers one packet.
+For a given power the receiver makes a threshold decision. Across
+many runs the fraction delivered depends on how often the noise
+falls below the limiting value. Predict that fraction, then check
+the 192 trials on ARDORA's synthetic link.
 
 .. figure:: delivery-sweep.png
    :align: center
@@ -21,7 +26,7 @@ determines whether that packet is decoded or lost.
 transmissions. Each lasts 3.9 s and the final bit arrives 4.1 s after
 departure.
 
-Predicting the Delivery Curve
+Predicting the delivery curve
 -----------------------------
 
 Begin by separating *emission duration* from *acoustic propagation delay*. A
@@ -74,7 +79,7 @@ even observing 64 out of 64 successes in a black-box experiment leaves statistic
 room for a small nonzero failure rate, whereas the threshold inequality above
 proves analytically why every ``Quiet`` trial must succeed.
 
-How the Experiment Isolates Reception
+How the experiment isolates reception
 -------------------------------------
 
 Picture an underwater sensor that periodically hands a fixed-size status block
@@ -97,7 +102,7 @@ that drawing uniformly in linear picowatts assigns equal probability to equal
 intervals of power; drawing uniformly in decibels instead would weight lower
 noise values more heavily and alter the delivery fraction above.
 
-Reproducing the 192 Trials
+Reproducing the 192 trials
 --------------------------
 
 From the showcase directory,

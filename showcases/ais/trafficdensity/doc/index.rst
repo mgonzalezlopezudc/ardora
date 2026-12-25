@@ -1,16 +1,23 @@
-AIS Traffic Density
-===================
+How long does each ship disappear in a busy harbour?
+====================================================
 
-The coast station decodes 110 out of 120 position reports. Does
-it have a good picture of the harbour? Before counting packets,
-decide how long you would let any one vessel go without an update.
+Suppose a coast station decodes 110 of 120 position reports. Does it
+have a good picture of the harbour? Ten missed reports spread
+over ten vessels leave a different chart from ten consecutive
+misses for one vessel.
 
-This showcase starts with a compact harbor fleet and scales both vessel count
-and spatial layout. ``LowLoad`` and ``HighLoad`` place a Class B SO station
-among Class A vessels (with ``HighLoad`` run 0 using 500 Class A vessels and
-run 1 using 750). ``MixedFleet`` combines both Class B access profiles, while
-``RegionalScalability`` distributes vessels across four clusters and records
-RF transmission counts without the detailed observer.
+Measure the longest gap for each ship alongside the fleet total.
+The first comparison increases the population in one harbour.
+The last spreads the ships across four clusters. A slot one ship
+can reuse may still be busy at a receiver that hears two clusters.
+
+In ``LowLoad`` and ``HighLoad`` one self-organizing Class B vessel
+shares the channel with Class A vessels. In ``HighLoad``, run 0 uses
+500 Class A vessels and run 1 uses 750. Use ``MixedFleet`` for both
+Class B access profiles. ``RegionalScalability`` records radio
+transmission counts across four clusters with the detailed observer
+disabled. Those counts alone cannot recover each vessel's update
+gaps at shore.
 
 Run the commands in ``showcases/ais/trafficdensity``. Allow one
 second after the measurement window for pending outcomes. Keep this

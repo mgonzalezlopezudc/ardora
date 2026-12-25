@@ -1,11 +1,15 @@
 # Acoustic IPv4 networks
 
-These examples use existing IPv4, UDP and acoustic radio modules. Select a run
-of each configuration to choose `AcousticInterface` or
-`AcousticCsmaInterface`. The two profiles use different MAC framing and are
-configured on separate runs. Each profile uses a 1 kbps radio, a 256-byte IPv4
-MTU, a 0.1 s preamble and 1500 m/s propagation. The runs use computed IPv4 and
-UDP checksums because they serialize complete frames.
+Which part of a relay delay comes from the acoustic path?
+At 1,500 m/s a signal crosses 150 m in 100 ms. A relay also
+waits for the last bit and for a chance to send the next frame.
+
+In `PointToPoint`, `SharedChannel` and `StaticRelay`, run 0 uses
+`AcousticInterface` and run 1 uses `AcousticCsmaInterface`.
+Both use a 1 kbit/s radio, a 256-byte IPv4 maximum transmission
+unit and a 100 ms preamble. The medium access control headers
+differ between profiles. The hosts compute UDP and IPv4 checksums
+because the radios serialize the entire frame.
 
 ```sh
 ardora -u Cmdenv -f omnetpp.ini -c PointToPoint -r 0

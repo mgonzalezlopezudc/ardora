@@ -1,9 +1,14 @@
-Underwater Forwarding at a Coastal Observatory
-==============================================
+When should a second underwater relay stay silent?
+==================================================
 
-A sensor at 200 m depth sends three readings to a receiver 20 m
-below the surface. The receiver cannot decode the source directly.
-One relay could do the job. Would a second one help?
+A seabed sensor at 200 m depth sends three readings to a receiver
+20 m below the surface. The direct signal is too weak. One relay
+can bridge the gap. How much does a second relay help?
+
+Another path gives the reading a second chance, but both relays
+use the same acoustic channel. Follow one copy until the other
+relay either hears it or decides to send. Check both the number
+of readings delivered and the airtime spent on duplicates.
 
 Start with both relays present. Flooding lets both repeat the
 message. Depth-based routing (DBR) gives the shallower relay
@@ -176,7 +181,7 @@ VBF and HH-VBF inspect the source, target and forwarder positions
 and the pipe radius. All three also carry a creation time and a
 remaining hop budget.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run from ``showcases/underwaterrouting``.

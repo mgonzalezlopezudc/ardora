@@ -1,5 +1,10 @@
 # Ocean mission dashboard
 
+Two mission replays show the same number of deliveries. Which one raised the
+first alarm sooner? Pause both at a common simulation time and select the
+observation that triggered the alarm. This guide connects the playback
+controls to the recorded events.
+
 Open [compare.html](compare.html) for the eight ready-to-use pairs.
 **Next AUV send** moves to the next vehicle transmission in run A and selects
 0.01× playback. Press **Play** to follow the acoustic wave. **Next observation
@@ -18,7 +23,7 @@ The page can run offline. Its `demo` JSON script element initially contains
 open with a ready-made example. An external file can still be selected.
 
 To try the existing reference runs without the report generator, run from
-`showcases/maritimecapstone` after loading the INET and OMNeT++ environments.
+`showcases/maritimecapstone` after loading the ARDORA environment.
 
 ```sh
 out=$(mktemp -d)

@@ -1,5 +1,10 @@
 # When only a reflected acoustic path is available
 
+Block the direct path from a sensor to its receiver. How long should the
+receiver wait for a surface or bottom reflection? First compare one path at
+a time. Even a perfect reflector leaves the extra spreading and absorption
+along the detour.
+
 The [simultaneous multipath experiment](MULTIPATH.md) uses overlapping
 direct and reflected ray powers to examine extended receive windows.
 
@@ -76,7 +81,7 @@ path loss and Doppler passed in both builds. Six negative release runs
 rejected a linear profile, zero water depth, two out-of-range coefficients,
 an incompatible loss module and an endpoint on the surface.
 
-From the repository root with INET active, use fresh output directories.
+From the repository root with the ARDORA environment loaded, use fresh output directories.
 
 ```sh
 for mode in release debug; do

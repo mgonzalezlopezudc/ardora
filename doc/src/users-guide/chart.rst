@@ -1,13 +1,15 @@
-Where did the ship go?
-=======================
+Vessel motion and position reports
+==================================
 
 A ferry leaves a berth and heads due north. Half a minute later
 the coast station plots it 90 m east of the line you drew from the
 berth. Is the receiver wrong?
 
-Before inspecting a single radio packet, draw the journey twice.
-On the first sketch, follow the water. On the second, stand on the
-quay and watch the ferry pass.
+A navigator can explain the displacement with two velocities. Add
+them to predict the ferry's course, turn two chart positions into a
+distance and then follow a gap in the reports through ARDORA's shore
+tracker. The example separates a change in heading from an error in
+the position a coast station displays.
 
 Two ways to measure motion
 ---------------------------
@@ -44,11 +46,13 @@ In general, add the velocity of the hull relative to the water to
 the velocity of the water relative to land. Add the **vectors**.
 Adding the two speeds would predict 210 m in 30 s.
 
-**Try the return leg.** Keep the same current and steer due south
-through the water at 4 m/s for another 30 s. Where are you? The two
-north–south contributions cancel. Both eastward drifts remain.
-You finish 180 m east of the berth. An underwater vehicle following
-a survey line faces the same problem when it turns around.
+.. admonition:: The return crossing
+
+   Keep the same current and steer due south
+   through the water at 4 m/s for another 30 s. Where are you? The two
+   north–south contributions cancel. Both eastward drifts remain.
+   You finish 180 m east of the berth. An underwater vehicle following
+   a survey line faces the same problem when it turns around.
 
 Read a position from a chart
 -----------------------------
@@ -94,15 +98,33 @@ too far north. The last fix is equally old in both cases. Age tells
 you how long you have been predicting. The manoeuvre determines how
 wrong that prediction becomes.
 
-For a real trace, compare three positions at the **same instant**.
-Mark the last fix, the position predicted by the receiver and the
-ship's actual position in the simulation. The distance from the fix
-to the ship measures displacement. The distance from the prediction
-to the ship measures tracking error. A tracker allowed to read the
-ship's simulated coordinates directly would learn about a turn before
-any report arrived.
+Tracking a vessel in ARDORA
+----------------------------
 
-In the :doc:`tracking experiment </showcases/ais/vesseltracking/doc/index>`,
-look for a gap in the reports. Which marker survives longest? Now imagine the ferry sailing out to sea.
-At what distance would you expect to lose its signal? Draw the
-:doc:`radio horizon <horizon>` before looking for a collision.
+In ``showcases/ais/vesseltracking``, the ship's mobility module
+knows its simulated position. The shore station's :ned:`AisVesselTracker`
+has to work from reports. The abstract ``Track`` configuration sets three
+different limits on what happens between reports.
+
+.. code-block:: ini
+
+   *.shore.tracker.predictionMode = "constantVelocity"
+   *.shore.tracker.staleAfter = 15s
+   *.shore.tracker.predictionHorizon = 20s
+   *.shore.tracker.expireAfter = 25s
+
+Suppose a fresh fix arrives and no update follows. After 17 s the
+track is stale but the prediction can still advance. The horizon
+limits extrapolation to 20 s. At 25 s the position expires.
+The tracker can retain the vessel entry longer, up to its separate
+``retentionTime`` limit measured from the last reception.
+Increasing the horizon lets the marker move farther along the old
+course. It cannot tell the tracker that the ferry turned.
+
+Compare ``ReliableTracking`` with ``TrackingOutage`` in the
+:doc:`tracking showcase </showcases/ais/vesseltracking/doc/index>`.
+At one instant mark the last fix, the predicted position and the
+simulated position. The distance from the fix to the ship measures
+displacement. The distance from the prediction to the ship measures
+tracking error. To investigate a gap that starts as the ferry leaves
+port, estimate the :doc:`radio horizon <horizon>`.

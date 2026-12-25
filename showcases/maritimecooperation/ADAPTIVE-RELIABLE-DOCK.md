@@ -1,22 +1,25 @@
 # Adaptive charging and reliable berth coordination
 
-> **Using a downloaded copy?** This file belongs in `showcases/maritimecooperation/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
-> run `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4`.
-> In the printed output directory, open `adaptive-dock/checker.log` for the
-> measurements from `check_adaptive_reliable_dock.py` on `adaptive-reliable-dock.ini` and `adaptive-rounding.ini`.
+At a shared dock two clocks matter. How long should a vehicle charge to
+finish its survey? Once it leaves, how long will the next vehicle wait for
+the station to hear that the berth is free?
 
-The [energy and shared dock experiments](ENERGY-SHARED-DOCK.md)
-showed two limitations of the first shared-berth model. A fixed
-charging interval could leave a vehicle unable to perform its
-remaining survey, and overlapping release and cancellation
-packets could keep the logical reservation occupied until
-the end of its lease.
+In the [first shared-berth model](ENERGY-SHARED-DOCK.md), a fixed charge
+could leave the vehicle short of energy. If a release and a cancellation
+overlapped on the acoustic channel, the station could keep an empty berth
+reserved until the lease expired. Here we vary the charging interval and the
+message retries separately.
 
 This study extends the existing cooperative docking station
 and vehicle applications. Both the adaptive charging decision and
 the reliable packet exchange are configurable. Existing configurations
 retain their fixed charging and packet timing.
+
+> **Using a downloaded copy?** This file belongs in `showcases/maritimecooperation/`.
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
+> run `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4`.
+> In the printed output directory, open `adaptive-dock/checker.log` for the
+> measurements from `check_adaptive_reliable_dock.py` on `adaptive-reliable-dock.ini` and `adaptive-rounding.ini`.
 
 ## 1. Adaptive charging
 
@@ -334,7 +337,7 @@ was terminated after recording 47 successful cases. The remaining
 together with the 47 recorded results. The final implementation
 has 188 verified runs across the new and previous configurations.
 
-From the repository root with the INET and OMNeT++ environments active:
+From the repository root with the OMNeT++, INET and ARDORA environments active:
 
 ```sh
 for mode in release debug; do

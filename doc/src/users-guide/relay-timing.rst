@@ -1,5 +1,5 @@
-How long should a relay wait?
-=============================
+Relay timers in depth-based routing
+===================================
 
 A seabed instrument sends the same measurement to two relays. One
 copy at the buoy would be enough. How can the relays agree which
@@ -10,10 +10,11 @@ relay a head start. If the other hears the forwarded packet in time,
 it can cancel its own copy. This is **suppression**. The interesting
 question underwater is how much of a head start is enough.
 
-We will follow the first reading in ``DbrDense``, then change one
-timer setting. Try to predict two things separately. How many times
-will the relays transmit? How many distinct readings will reach the
-buoy?
+This chapter derives the time available for one relay to cancel
+its copy. You will use a pair of arrival diagrams to predict when
+both relays transmit and when those two copies collide. ARDORA's
+``DbrDense`` experiment tests both predictions by changing one
+parameter.
 
 Two listeners start different clocks
 -------------------------------------
@@ -109,8 +110,18 @@ for 9.89 ms, and the configured receiver loses both. A different
 receiver or power imbalance could change the decoding outcome.
 The :doc:`reception chapter <reception>` explains why.
 
-Run the experiment
-------------------
+.. admonition:: Where does B stop cancelling?
+
+   Compare 55 and 60 m.
+   With these paths A needs a timer advantage greater than
+   19.45 + 83.33 = 102.78 ms. Solving
+   :math:`0.2 \times 30/\delta = 0.10278` puts the boundary near
+   **58.4 m**. This prediction assumes immediate access, equal frame
+   lengths, fixed endpoints and successful reception at B. A busy
+   channel could delay A. A longer frame would leave B less time.
+
+Configuring the holding time in ARDORA
+--------------------------------------
 
 After :doc:`/install`, start in the ARDORA root. The INI parameter
 takes **millimetres**. Each run offers the same three readings at
@@ -158,14 +169,6 @@ another.
      - 3
      - 0
      - 0
-
-Why include 55 m? It narrows the point where B stops cancelling.
-With these paths A needs a timer advantage greater than
-19.45 + 83.33 = 102.78 ms. Solving
-:math:`0.2 \times 30/\delta = 0.10278` puts the boundary near
-**58.4 m**. This prediction assumes immediate access, equal frame
-lengths, fixed endpoints and successful reception at B. A busy
-channel could delay A. A longer frame would leave B less time.
 
 Where would you look next?
 ---------------------------

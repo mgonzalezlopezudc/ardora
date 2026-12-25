@@ -1,5 +1,10 @@
 # Online acoustic access experiment
 
+A sender can choose a different access method for its next reading. How soon
+can it learn that the current method is losing packets? Mark the end of each
+measurement interval and identify the first transmission that can use the
+result.
+
 The source selects one of two acoustic interfaces every time it sends an
 observation. A controller counts source submissions and gateway admissions
 in 10-second epochs. If the fraction admitted in an epoch is below 0.9, the
@@ -30,8 +35,7 @@ epoch makes the next decision return to the unavailable primary. That
 oscillation illustrates why this simple policy needs a hold-down interval
 or a periodic probe before being used as a control strategy.
 
-With the INET release and debug libraries built and both environments
-loaded, run from this directory.
+Build INET and ARDORA in both modes. Run from this directory in the same shell.
 
 ```sh
 python3 check_online.py /tmp/online-release

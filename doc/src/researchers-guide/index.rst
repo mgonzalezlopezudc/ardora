@@ -2,16 +2,26 @@ Researcher’s guide
 ==================
 
 Would you spend battery power listening before each transmission?
-In a four-sensor experiment, carrier sensing improved delivery by
-**30 percentage points** on average. Three pairs of runs gained
-50 points each. Two gained nothing. Which result should you expect
-when you deploy another sensor?
+In an ARDORA experiment with four sensors, carrier sensing improved
+delivery by **30 percentage points** on average. Is that enough
+evidence to change the fleet?
 
-Start with the :doc:`time it takes to hear a neighbour
-<../users-guide/ch-underwater>`. Then work through the study below.
-Keep two questions separate. How much does the answer vary when
-you repeat the simulation? How well does the simulated channel
-represent the water where the sensors will operate?
+This guide takes the comparison from its first paired runs to a
+result another researcher can reproduce. We will estimate the
+uncertainty in the gain, check the receiver against independent
+references and state which conclusions apply to this experiment.
+
+Why the starting times matter
+------------------------------
+
+If two sensors start together, neither can hear the other in time.
+A later start can give one sensor a chance to defer. In five
+comparisons, three pairs gained 50 points each and two gained
+nothing. To see the mechanism, move the start of one burst in
+:doc:`../users-guide/sharing`. Then compare how the
+:doc:`access protocols <../users-guide/ch-underwater>` react to a
+busy channel. Keep the application start times fixed when switching
+protocols within a pair.
 
 .. figure:: study-lifecycle.svg
    :width: 100%
@@ -21,6 +31,9 @@ represent the water where the sensors will operate?
    Follow one claim across the figure. A gain in delivery depends
    on who transmits when, which overlapping packets the receiver
    can decode and whether another researcher can replay those events.
+
+From a comparison to a claim
+----------------------------
 
 .. list-table:: Three stages of a defensible study
    :header-rows: 1

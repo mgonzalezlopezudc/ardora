@@ -1,5 +1,9 @@
 # Recovering an observation when one bundle misses the contact
 
+Suppose the ship leaves range after forwarding only two of three bundles.
+Which two are enough? Test every pair at the receiver, then compare the
+tolerance of a lost bundle with the extra space required in the relay.
+
 [Concurrent observations](BATCH.md) compares interleaving and priority
 ordering when several records compete for the same contact.
 
@@ -88,7 +92,7 @@ The decoder still reconstructs the original 17 bytes.
 
 ## Reproduce the comparison
 
-From the repository root with the INET and OMNeT++ environments active,
+From the repository root with the OMNeT++, INET and ARDORA environments active,
 choose a new output directory for each mode.
 
 ```sh

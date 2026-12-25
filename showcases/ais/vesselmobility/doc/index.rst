@@ -1,12 +1,15 @@
-Vessel Mobility and AIS Position Reports
-========================================
+How does vessel motion become an AIS position report?
+=====================================================
 
-Every AIS position report is a snapshot of a vessel's motion translated from
-simulation coordinates into maritime navigation fields. These two scenarios
-connect INET mobility models to AIS reporting over a shared VHF radio medium
-and a fixed shore station. A WGS84 geographic coordinate system anchored at
-52° N, 4.5° E converts local scene positions in meters into the latitude and
-longitude encoded in each transmitted burst.
+A vessel turns. Which way should the bow point, and in which
+direction should the position marker move? The two answers can
+differ even in one position report.
+
+Follow two mobility examples through ARDORA's AIS reporting
+application to a fixed shore station. A WGS84 geographic coordinate
+system anchored at 52° N, 4.5° E converts local positions in metres
+to latitude and longitude. Compare the motion at the instant of
+reporting with the values decoded at shore.
 
 .. video:: vesselmobility-packets.mp4
    :width: 100%

@@ -1,16 +1,20 @@
 # Cooperative localization and target tracking
 
+A position beacon carries coordinates and a timestamp. From a surveyed
+anchor the timestamp lets a receiver estimate distance. From a moving target
+it tells a follower how far to extrapolate. Try both uses of the same
+32-byte UDP packet.
+
+Four fixed beacons let a stationary vehicle estimate its own position in
+three dimensions. In the second experiment one moving beacon supplies
+successive positions of the target. Each receiver checks the sender and the
+age of a report before using it.
+
 > **Using a downloaded copy?** This file belongs in `showcases/maritimecooperation/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
 > run `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4`.
 > In the printed output directory, open `observations/checker.log` for the
 > measurements from `check_observations.py` on `observations.ini`.
-
-The experiments use the same 32-byte UDP position beacon over a shared
-acoustic interface. Four surveyed, stationary beacons support a stationary
-vehicle's three-dimensional position fix. A moving beacon supports a
-following vehicle's constant-velocity target estimate. Both receivers
-process only configured sources and enforce an observation lifetime.
 
 ## 1. Localization
 
@@ -129,7 +133,7 @@ The existing 15 task allocation and navigation configurations also
 passed in both modes. The application package passed architecture
 checks.
 
-From the repository root with the INET and OMNeT++ environments active:
+From the repository root with the OMNeT++, INET and ARDORA environments active:
 
 ```sh
 for mode in release debug; do

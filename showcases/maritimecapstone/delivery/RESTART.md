@@ -1,5 +1,10 @@
 # Recovering BPv7 observations after an outage
 
+A ground relay receives a bundle and shuts down before the next contact.
+What can it forward when it restarts? Compare the records in storage before
+the outage with the first transmissions after recovery, keeping the incoming
+traffic fixed.
+
 **The ground relay recovered all six observations after either shutdown
 or crash.** The same shutdown with volatile storage discarded all six.
 Both cases use the same acoustic, optical and satellite workload. Only the
@@ -110,7 +115,7 @@ At 136.420 s the restart removes that record before forwarding.
 
 ## Reproduce the checks
 
-Run from the repository root with the INET and OMNeT++ environments
+Run from the repository root with the OMNeT++, INET and ARDORA environments
 active. Each invocation needs a fresh result directory.
 
 ```sh

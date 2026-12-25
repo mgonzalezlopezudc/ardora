@@ -1,5 +1,9 @@
 # Delivery reports across two contacts
 
+A bundle reaches its destination while the source still holds a copy. What
+would let the source safely remove it? Follow the delivery report back over
+the reverse contact and match it to the stored bundle.
+
 [Recovering stored bundles after a restart](RESTART.md) covers shutdown,
 crash, delayed service registration, expiry and duplicate suppression.
 
@@ -20,8 +24,7 @@ sequenceDiagram
     G->>S: Only records without reports during 110–160 s contact
 ```
 
-Run from this directory after building INET and sourcing the OMNeT++ and
-INET environments.
+Run from this directory with the ARDORA environment loaded.
 
 ```sh
 python3 check.py /tmp/delivery-feedback

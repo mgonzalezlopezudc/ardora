@@ -1,16 +1,21 @@
 # Information-based acoustic anchor selection
 
-> **Using a downloaded copy?** This file belongs in `showcases/underwaterranging/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
-> run `python3 tests/maritime/maritime.py navigation --mode release --jobs 4`.
-> In the printed output directory, open `anchor-selection/checker.log` for the
-> measurements from `check_anchor_selection.py` on `anchor-selection.ini`.
+Suppose the vehicle knows its northward position accurately but has drifted
+east by an uncertain amount. Which anchor would tell it most about that
+error? Compare the direction of each range measurement with the direction in
+which the position is least certain.
 
 The ranging initiator can now choose its next anchor using the
 predicted reduction in position uncertainty from each possible
 acoustic measurement. This extends the [sensor fusion study](FUSION.md)
 and can operate together with [adaptive ranging](ADAPTIVE-RANGING.md)
 and [closed-loop waypoint navigation](WAYPOINT-NAVIGATION.md).
+
+> **Using a downloaded copy?** This file belongs in `showcases/underwaterranging/`.
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
+> run `python3 tests/maritime/maritime.py navigation --mode release --jobs 4`.
+> In the printed output directory, open `anchor-selection/checker.log` for the
+> measurements from `check_anchor_selection.py` on `anchor-selection.ini`.
 
 ## Geometry and uncertainty
 
@@ -245,7 +250,7 @@ quantify operational benefits.
 
 ## Reproduce the study
 
-From the INET root in the active OMNeT++ environment, with both modes
+From the ARDORA root in the active ARDORA environment, with both modes
 built:
 
 ```sh

@@ -1,10 +1,10 @@
 # Can a timely pose report prevent a crossing?
 
-> **Using a downloaded copy?** This file belongs in `showcases/maritimecooperation/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
-> run `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4`.
-> In the printed output directory, open `cooperation/checker.log` for the
-> measurements from `check_cooperation.py` on `omnetpp.ini`.
+Two vehicles approach the same point at 1 m/s. One will cross it 0.4 s
+before the other. At the midpoint between those two instants, each is 0.2 m
+from the crossing on a different axis. Their separation is only √(0.2² +
+0.2²) ≈ 0.283 m. Follow the first report that gives one of them time to
+yield.
 
 With two crossing vehicles, the measured minimum separation
 increased from **0.283 m to 4.201 m** when the yielding AUV received
@@ -17,6 +17,12 @@ The maneuver delayed its arrival from 10.9 s to 16.9 s.
 B uses positions sampled every 50 ms. The shaded interval shows
 the nominal six-second hold. In the recovery case the vehicle
 waits longer while reports are unavailable.*
+
+> **Using a downloaded copy?** This file belongs in `showcases/maritimecooperation/`.
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
+> run `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4`.
+> In the printed output directory, open `cooperation/checker.log` for the
+> measurements from `check_cooperation.py` on `omnetpp.ini`.
 
 ## Local prediction from received packets
 

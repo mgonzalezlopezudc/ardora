@@ -1,9 +1,16 @@
 # Contributing to ARDORA
 
-Start with [the change workflow](guide/contribute.md). These chapters also
-appear in the website’s Contributor’s guide. The [Developer’s guide](../src/developers-guide/ch-maritime.rst)
-locates the implementation. [Compatibility](../../COMPATIBILITY.md) describes the
-build and the differences from the integrated INET branch.
+A ship says its transfer succeeded, yet shore has no reading.
+Before editing the radio, follow the [observation through the
+gateway](design/architecture.md). A confirmation at the ship and
+a receipt at shore depend on different events.
+
+Use [the change workflow](guide/contribute.md) to turn such an
+observation into a test and choose the evidence to keep. These
+chapters also appear in the website’s Contributor’s guide. For the
+implementation see the [Developer’s guide](../src/developers-guide/ch-maritime.rst).
+Check [compatibility](../../COMPATIBILITY.md) when working from an
+older INET scenario.
 
 | Decision | Read |
 |---|---|

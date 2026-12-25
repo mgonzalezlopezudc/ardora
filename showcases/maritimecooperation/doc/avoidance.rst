@@ -1,9 +1,15 @@
 When should a crossing vehicle yield?
 =====================================
 
-Can two vehicles avoid a close pass using only periodic acoustic reports? Yielding
-increased their sampled minimum separation from 0.283 to 4.201 m at the cost of six
-seconds of travel time.
+Two vehicles approach a crossing. How much warning does an
+acoustic position report give the vehicle that should yield?
+By the time a report arrives the other vehicle has already moved.
+
+Compare the closest sampled positions and the last arrival time
+on the same pair of routes. Yielding increases the sampled minimum
+separation from 0.283 to 4.201 m here. The last vehicle arrives six
+seconds later. Check what happens when the message that lets it
+resume goes missing.
 
 .. figure:: cross-scenario.svg
    :width: 100%
@@ -11,16 +17,16 @@ seconds of travel time.
 
    An eastbound vehicle crosses the path of a northbound peer. Schematic, not to scale.
 
-How it works
-------------
+From a position report to a stop
+--------------------------------
 
 At the same depth, one vehicle heads east and the other north at 1 m/s. Each sends a
 56-byte position and velocity report once a second. The yielding vehicle projects
 closest approach over 8 s. If separation would fall below 2 m and stopping is safe,
 it holds for at least 6 s.
 
-What changed
-------------
+Closest approach and arrival time
+---------------------------------
 
 .. figure:: avoidance-comparison.svg
    :width: 100%

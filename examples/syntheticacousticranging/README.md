@@ -1,5 +1,11 @@
 # Synthetic static range measurements
 
+Four anchor distances should locate a stationary instrument.
+How far does the estimated position move if the measured distances
+have a bias? Generate the same geometry twice, first with exact
+ranges and then with a seeded error. Compare the files before
+replaying the measurements in ARDORA.
+
 The generator writes precomputed observations from one static laboratory fixture. A replay consumer receives typed distances, validity flags, reference IDs and integer simulation timestamps grouped by tick. The fixed truth position is private to the generator.
 
 ```sh
@@ -73,7 +79,7 @@ python3 -B examples/syntheticacousticranging/plot_range_seed_sweep.py /tmp/range
 
 ## Replay in OMNeT++
 
-With the `SyntheticAcousticRanging` feature enabled, run
+With the [ARDORA environment](../../README.md#build-ardora) loaded, run
 `ardora -u Cmdenv` from this directory. The supplied XML replays the
 exact fixture and records two observation groups. To replay a new trace,
 validate and convert it with the exporter, then select the generated XML.

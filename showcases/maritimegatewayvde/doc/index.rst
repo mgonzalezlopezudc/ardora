@@ -1,10 +1,14 @@
-Observation Forwarding over VDE-TER
-===================================
+What does a terrestrial VDE confirmation prove?
+===============================================
 
-An underwater sensor transmits a UDP temperature observation acoustically to a
-surface vessel. The vessel submits an acknowledged terrestrial VHF Data
-Exchange (VDE-TER) short data request to a coastal base station, which bridges
-the recovered observation over UDP to the shore sink.
+The vessel has a successful radio confirmation for a temperature
+reading. Can the shore application still be missing it?
+
+An acoustic UDP datagram brings the reading to the vessel. An
+acknowledged terrestrial VHF Data Exchange (VDE-TER) request
+carries it to a coast station. From there, the radio reply and the
+UDP packet heading for shore take separate paths. Trace both in
+ARDORA before changing the port on the last hop.
 
 .. figure:: figures/vde-path.svg
    :align: center
@@ -36,7 +40,7 @@ arrivals across multiple bearers, compare
 VDE-TER transfer and the shore bridge. Notice when the radio acknowledgment
 returns.
 
-Who Can Confirm Delivery?
+Who can confirm delivery?
 -------------------------
 
 Every acknowledgment has a specific sender, recipient, and scope. Here, the
@@ -65,7 +69,7 @@ counter at the ship cannot establish end-to-end event order; you must correlate
 each radio request with its completion and match each observation identity to
 its first shore receipt.
 
-Connecting the Underwater and VHF Networks
+Connecting the underwater and VHF networks
 ------------------------------------------
 
 The seabed sensor and shore sink sit on disjoint IPv4 subnets, bridged in the
@@ -89,7 +93,7 @@ to the TER application models a local intra-station handoff—not a fourth radio
 link. Likewise, the VHF receiver and ``shoreBridge`` form the receiving side of
 the coastal service, cleanly separating measurement boundaries.
 
-Following a Short Data Request
+Following a short data request
 ------------------------------
 
 The vessel transmits Message 92 on a random access channel (RAC), and the coast
@@ -111,7 +115,7 @@ failure shows up immediately as a gap between base handoffs and shore receipts;
 the second requires inspecting the ship's pending request state and return
 feedback.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run from
@@ -132,7 +136,7 @@ completion at the ship, and observes one distinct receipt at shore, with base
 station handoffs and final UDP receipts accounted separately from VHF
 completion.
 
-Inspecting VDE-TER and AIS Packets in Qtenv
+Inspecting VDE-TER and AIS packets in Qtenv
 -------------------------------------------
 
 Run ``VdeTer`` in Qtenv to watch the ship's VHF radio transmissions arriving at
@@ -149,7 +153,7 @@ the coastal base station in Qtenv's bottom packet log:
    flow; inspect any row to compare its VHF link framing against the bridged
    shore UDP datagram.
 
-When Two Successful Requests Carry One Object
+When two successful requests carry one object
 ---------------------------------------------
 
 Real observations often exceed the payload of a single short data message. The

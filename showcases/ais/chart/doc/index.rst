@@ -1,12 +1,14 @@
-From Geographic Fixes to a Maritime Scenario
-============================================
+From chart positions to a vessel track
+======================================
 
-A track plotted on a nautical chart answers two questions at once—where a
-vessel was and when it was there—whereas a bare list of coordinates answers
-only the first. In this showcase, you build a maritime traffic scene off
-A Coruña from two short waypoint files and verify that the chart projection,
-the Qtenv velocity arrows, and the recorded 3D coordinates all tell the same
-kinematic story.
+A chart shows two points off A Coruña. How fast must a ship move
+between them? The positions give you a distance. The timestamps
+in the waypoint file turn that distance into a speed.
+
+This experiment builds a scene from two short tracks. Calculate
+one leg first. Then compare the chart projection, the velocity
+arrows in Qtenv and the three coordinates ARDORA records as the
+vessel moves.
 
 .. figure:: chart.svg
    :width: 100%

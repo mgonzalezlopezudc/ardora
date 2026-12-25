@@ -1,11 +1,15 @@
-Compare access protocols
-========================
+A paired comparison of underwater access protocols
+==================================================
 
-Decide what would justify a change before launching a campaign. For
-example, would a gain of ten percentage points in the fraction of
-datagrams received justify the cost of listening? Ten points is an
-illustrative decision threshold. A power-constrained mission also needs
-a measurement of listening energy.
+A change in channel access improves reception by ten percentage
+points. Would that justify the energy spent listening? Use ten
+points as an illustrative target. This chapter estimates the
+delivery gain from five pairs of ARDORA runs and shows how to
+choose a larger sample. A battery budget also needs a separate
+measurement of listening energy.
+
+Why pair the runs?
+------------------
 
 Recall the :doc:`blind interval <../users-guide/sharing>`.
 A listening sender can defer only after the other signal reaches it.
@@ -20,8 +24,8 @@ See how :doc:`two initial times can determine 36 outcomes
 </showcases/acousticnetwork/doc/index>` before treating packets
 as independent observations.
 
-Match the workload
-------------------
+Matching the workload in ARDORA
+-------------------------------
 
 The ``SensorFleet`` network in ``tests/maritime`` uses four stationary
 sensors in this example. Each starts at a random time between 1 and 5 s
@@ -50,10 +54,12 @@ Each random seed gives you a **pair** of runs, one per protocol.
 The driver checks that each sensor offers packets of the same size
 at the same times in both runs. It alternates which protocol runs first.
 
-Each run offers 4 × 10 = 40 packets. For seed 0, the buoy received
-40 with CSMA and 20 with ALOHA. Divide each count by 40 and subtract
-the ALOHA fraction from the CSMA fraction. The gain for this pair is
-1.00 − 0.50 = 0.50, or **50 percentage points**.
+.. admonition:: One difference for seed 0
+
+   Each run offers 4 × 10 = 40 packets. For seed 0, the buoy received
+   40 with CSMA and 20 with ALOHA. Divide each count by 40 and subtract
+   the ALOHA fraction from the CSMA fraction. The gain for this pair is
+   1.00 − 0.50 = 0.50, or **50 percentage points**.
 
 .. figure:: paired.svg
    :width: 100%
@@ -79,21 +85,20 @@ two-sided 95% multiplier is about 2.776, giving a half-width of
 mean. None of these five runs showed a negative gain. With so few
 pairs and only two distinct outcomes, treat the interval as approximate.
 
-Is a 30-point mean enough to justify switching protocols? Look at the
-approximate 95% Student's *t* interval on the right side of the figure: it
-spans **−4 to 64 percentage points**. Because the interval straddles both zero
-and our proposed 10-point decision threshold, five pairs leave too much
-uncertainty to call the winner—even for this single four-sensor geometry.
+The approximate 95% Student's *t* interval extends from **−4 to
+64 percentage points**. Both zero and the proposed 10-point target
+lie inside it. The five pairs leave the decision open even for
+this one geometry.
 
-.. tip:: Why is the sample size 5 instead of 400?
+.. admonition:: Why are there five observations?
 
-   Although the sensors transmit 400 packets in total across the five pairs,
-   packets inside the same simulation share a traffic schedule and collide with
-   one another on the same channel. Treating correlated packets as independent
-   Bernoulli trials (*pseudoreplication*) shrinks the confidence interval
-   artificially. Always reduce each run to one summary metric first, then pair
-   across independent seeds—and keep failed runs visible rather than dropping
-   incomplete pairs silently.
+   The two protocols together sent 400 packets. Within a run,
+   packets from one sensor share a schedule, and a collision
+   involves several senders. Counting every packet as an independent
+   trial would overstate the precision. The five independent inputs
+   are the five schedules. Calculate one delivery fraction per run
+   and one difference per complete pair. Report failed runs and any
+   incomplete pairs separately.
 
 Plan a larger study
 -------------------

@@ -1,10 +1,16 @@
 Fusing motion, depth and acoustic ranges
 ========================================
 
-How much drift can a moving autonomous underwater vehicle (AUV) remove with
-intermittent acoustic fixes? Over 40 s, adding range and pressure observations to
-displacement estimates cut the mean 3D error from 5.995 to 0.475 m, measured as root
-mean square error (RMSE).
+A vehicle estimates displacement from its motion. A small
+persistent error in speed moves the estimated position farther
+from the vehicle every second. Which observations can correct
+that drift?
+
+Follow the same autonomous underwater vehicle (AUV) for 40 s in
+ARDORA. Add depth from pressure and distances from acoustic
+replies. In this experiment the root mean square three-dimensional
+position error (RMSE) falls from 5.995 to 0.475 m. Inspect the
+intervals between replies as well as the final error.
 
 .. figure:: survey-scenario.svg
    :width: 100%
@@ -12,16 +18,16 @@ mean square error (RMSE).
 
    The vehicle ranges to three shallow anchors and a deeper fourth anchor. Schematic, not to scale.
 
-How it works
-------------
+How the filter combines the observations
+----------------------------------------
 
 Three anchors sit 5 m below the surface and one sits at 35 m. The vehicle measures
 round-trip travel time to one anchor at a time. A seven-state extended Kalman filter
 predicts position from displacement, estimates three velocity biases and a common
 range bias, then corrects the prediction using depth and individual ranges.
 
-What changed
-------------
+Drift along the same survey track
+---------------------------------
 
 .. figure:: fusion-comparison.svg
    :width: 100%

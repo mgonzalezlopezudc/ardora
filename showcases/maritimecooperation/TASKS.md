@@ -1,10 +1,9 @@
 # Two vehicles agree on distinct task locations
 
-> **Using a downloaded copy?** This file belongs in `showcases/maritimecooperation/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
-> run `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4`.
-> In the printed output directory, open `cooperation/checker.log` for the
-> measurements from `check_cooperation.py` on `omnetpp.ini`.
+With two vehicles and two sites, there are just two ways to give each
+vehicle a different task. Add the distances for each assignment. A vehicle
+knows its own row of the distance table. It needs one packet from its peer
+to complete the other row.
 
 Both AUVs initially prefer task 0, but each independently computes
 the same assignment after receiving the other's bid. AUV 1 reaches
@@ -17,6 +16,12 @@ next successful round.
 *Figure 1. A shows the measured baseline tracks. B compares AUV 2's
 remaining distance after no failure, loss of a bid, and a crash
 while travelling. AUV 2 remains stationary while down.*
+
+> **Using a downloaded copy?** This file belongs in `showcases/maritimecooperation/`.
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
+> run `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4`.
+> In the printed output directory, open `cooperation/checker.log` for the
+> measurements from `check_cooperation.py` on `omnetpp.ini`.
 
 ## Two-peer exchange
 

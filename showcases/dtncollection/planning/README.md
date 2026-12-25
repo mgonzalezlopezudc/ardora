@@ -1,13 +1,17 @@
 # Contact uncertainty and persistent observation study
 
-This study imports the original serialized observations from an INET
-observatory capture into SQLite. It reopens the database before simulating
-contacts and verifies byte identity on reconstruction. Source and sequence
-identify records. Importing the same identity with different bytes, creation
+Which observations should leave first when the next contact might end early?
+Use the recorded bytes and deadlines to compare candidate schedules offline.
+Then check which decisions would require new behaviour in the simulator.
+
+Import the serialized observations from an observatory capture into
+SQLite. The study closes the database and reopens it before replaying
+contacts. It checks every reconstructed byte against the capture.
+Source and sequence identify records. Importing the same identity with different bytes, creation
 time or lifetime fails.
 
 ```text
-INET capture  →  SQLite  →  rank unexpired observations
+Run capture   →  SQLite  →  rank unexpired observations
                                   ↓
                  compressed batch → three coded pieces
                                   ↓
@@ -51,7 +55,7 @@ next contact across a process restart. A resumed run must use the same
 parameters. Results for each invocation count that invocation's transmissions
 and events while delivered totals include earlier invocations. The contact
 process, ranking and coding model are analytical experiments. They do not
-alter INET's bundle store or model BPv7 fragmentation.
+alter ARDORA's bundle store or model BPv7 fragmentation.
 
 To run a native campaign, first follow the observatory report instructions
 to generate its configurations. Invoke this tool separately for each

@@ -1,9 +1,12 @@
 # How quickly must an optical antenna turn?
 
-On the three-observation survey, a 45°/s tracker delivered each
-observation optically. A 10°/s tracker fell behind the movement of
-the line of sight by 25° at the turn and used acoustic fallback.
-Both delivered all three observations.
+Watch the line of sight as the surveyor rounds the turn. Even if both
+antennas point correctly at the start, the bearing can change faster than a
+tracker can rotate.
+
+At **45°/s** the tracker kept all three observations on the optical link. At
+**10°/s** it fell 25° behind at the turn. The acoustic link carried that
+observation. Counting deliveries alone gives the same answer for both runs.
 
 ![Pointing error and actuator energy along the survey track](doc/dynamictracking.png)
 

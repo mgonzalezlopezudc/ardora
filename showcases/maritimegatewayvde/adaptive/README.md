@@ -1,5 +1,10 @@
 # Adaptive maritime observation delivery
 
+Which part of the route should adapt when a deadline approaches? The sensor
+can change how it reaches the surface. The gateway can change how it reaches
+shore. Keep the observation identity fixed and follow both decisions for a
+single reading.
+
 This showcase sends synthetic observations through an underwater optical or acoustic interface, one surface gateway and a common shore observation sink. The gateway can use wired IPv4 UDP, acknowledged terrestrial VDES or an allocated VDES satellite uplink.
 
 The source and gateway make separate decisions. Each works with its own configured probabilities, estimated delays and incremental attempt costs. An application contact window controls submission eligibility. TER and SAT still perform their own access and acknowledgment. The common shore sink records actual deliveries.
@@ -14,7 +19,8 @@ The two underwater links are isolated. The source selects the physical interface
 
 ## Run the composition checks
 
-Enable the `AdaptiveObservationShowcase` feature and build INET. The fixture uses no electrical consumers.
+Use the [debug build](../../../README.md#add-a-debug-build) in this directory.
+The fixture uses estimated costs and has no electrical consumers.
 
 ```sh
 result_dir="$(mktemp -d)"

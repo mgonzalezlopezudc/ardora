@@ -1,10 +1,14 @@
-Analytical Acoustic Links
-=========================
+How does bandwidth change an acoustic link budget?
+==================================================
 
-Can the average signal quality improve while the weakest part of the
-band gets worse? Imagine a hydrophone listening to a broadband pulse.
-Water absorbs more of the high notes than the low ones. A calculation
-at the middle frequency misses both effects.
+The receiver reports a better average signal-to-noise ratio (SNR).
+Can a modem that depends on the weakest part of the band now have
+more trouble decoding the packet?
+
+Water absorbs different frequencies at different rates. A number
+calculated at the centre of the band can hide both a strong lower
+edge and a weak upper edge. These two ARDORA comparisons separate
+what the ocean removes from what background noise adds.
 
 First listen at 12 kHz over a kilometre and change only the background
 noise. Then move to a separate experiment at 45 kHz over 10 km. Keep
@@ -20,7 +24,7 @@ before looking at the results.
 transmission with the 667 ms travel time. The recording extends the run to
 304 s.
 
-Why Bandwidth Matters
+Why bandwidth matters
 ---------------------
 
 A hydrophone captures the desired signal together with ambient background noise
@@ -83,8 +87,8 @@ both packets still clear the decoding threshold. In the attenuation pair below,
 the two means differ by 3.14 dB—a factor of about 2.06 in linear SNIR—yet a
 packet-success counter would report the exact same result in both runs.
 
-Building the Link Budget in INET
---------------------------------
+Configuring the hydrophone and channel in ARDORA
+------------------------------------------------
 
 Imagine selecting a hydrophone for a seabed instrument: one datasheet specifies
 its operating passband, while a site survey characterizes the local ambient
@@ -117,8 +121,8 @@ Which is louder? Here the ambient model gives about 19 pW integrated
 over the band, against 65 pW for the fixed reference. Another choice
 of wind, passband or reference could reverse that comparison.
 
-Testing the Loss Model Separately
----------------------------------
+Checking path loss without a receiver
+-------------------------------------
 
 The second pair of configurations moves the receiver to 10 km and drives a 1 W
 source across a 4.16 kHz band centered at 45 kHz (spanning 42.92 to 47.08 kHz).
@@ -145,7 +149,7 @@ Check the reception duration separately: increasing the propagation distance
 shifts the packet in time without altering its on-air duration for a given
 bitrate.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run the four configurations from

@@ -1,9 +1,9 @@
 # Four ways to reach shore
 
-[Transmitted receipts](RECEIPTS.md) compare local delivery signals with
-UDP confirmations returned from shore for all four forward services.
-[Multipath delivery](MULTIPATH.md) tests whether sending a second copy
-over a different service recovers an observation when UDP fails.
+A reading reaches the head of the gateway queue. Which service will accept
+it, and how will the gateway know it arrived? First trace one record through
+each of the four services. Then compare [receipts from shore](RECEIPTS.md)
+and [a second copy on another path](MULTIPATH.md).
 
 The surface gateway can send each observation over UDP, terrestrial VDE,
 allocated satellite VDE or a scheduled BPv7 link. It has one paced queue.
@@ -12,8 +12,7 @@ The [adaptive comparison](../adaptive/README.md) supplies the underwater
 links and VDE radio settings. The added bundle agent shares the gateway's
 Ethernet link with direct UDP and holds accepted records until a contact opens.
 
-Enable `UnifiedObservationShowcase`, build INET and run from this directory
-with the OMNeT++ and INET environments active.
+Run from this directory with the [ARDORA environment](../../../README.md#build-ardora) loaded.
 
 ```sh
 python3 check.py --run release "$(mktemp -d)"

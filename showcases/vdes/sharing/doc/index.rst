@@ -1,13 +1,14 @@
-Sharing Terrestrial and Satellite VDE Resources
-===============================================
+Why a terrestrial grant can delay a satellite reply
+===================================================
 
-Can a vessel receive its satellite payload on schedule and still keep the
-satellite waiting for confirmation? Under ITU-R M.2092, terrestrial VHF Data
-Exchange (VDE-TER) and satellite VHF Data Exchange (VDE-SAT) can share radio
-spectrum through paired uplink and downlink channels. Even after an
-uninterrupted satellite downlink, the receiving vessel still requires a clear
-uplink opportunity to transmit its acknowledgment—and on shared spectrum,
-terrestrial allocations take priority.
+A ship has already received a satellite segment. Why would a
+coast station's next grant delay confirmation to the satellite?
+
+Terrestrial and satellite VHF Data Exchange (VDE-TER and VDE-SAT,
+ITU-R M.2092) can share paired uplink and downlink channels.
+The reply needs its own uplink opportunity. A terrestrial allocation
+known to the vessel can take priority there even after a clear
+satellite downlink.
 
 In this showcase, a coast station advertises a terrestrial channel map while a
 satellite pages ship 1 and delivers an 1,800-byte segment. The two runs of

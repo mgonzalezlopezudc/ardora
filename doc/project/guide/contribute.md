@@ -1,11 +1,14 @@
 # Contribute a change
 
-Write down the decision your change affects and one observation that
-would disprove your expectation. For example, a JANUS emergency at the
-head of the queue can cancel a scheduled repeat and transmit at the same
-instant. In the [sender test](derive-tests.md), seeing the repeat’s data
-after an emergency cancellation would expose a fault. Departure time
-alone cannot distinguish the two packets.
+A JANUS sender has promised to repeat a measurement. An emergency
+reaches the head of the queue just as the appointment falls due.
+Which packet should leave? In the [sender test](derive-tests.md)
+the emergency cancels the repeat and uses that same instant. A test
+that checks only departure time would accept either packet.
+
+Start a contribution by naming a decision like this one. Write down
+the observation that would expose an error, then choose the module,
+the peer and the smallest test that can produce that observation.
 
 ## Before editing
 

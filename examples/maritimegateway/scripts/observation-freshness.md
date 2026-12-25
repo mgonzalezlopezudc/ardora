@@ -1,5 +1,12 @@
 # Observation freshness and deadlines
 
+A sample taken at 6 s reaches shore at 15.706 s. With a ten-second
+limit it meets its deadline but stays useful for only 294 ms.
+Count deadlines by observation and fresh time by the union of
+usable intervals. The recorder supplies the events for both.
+
+## Capturing the two clocks
+
 Add a `MarineObservationRecorder` submodule to the scenario network. Set
 `sourceModules` to the space-separated module paths for the source cohort
 and `sinkModule` to the module path for the final `MarineObservationSink`.

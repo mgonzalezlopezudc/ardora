@@ -1,5 +1,10 @@
 # When should an acoustic receiver wake up?
 
+A receiver sleeps between packets. A longer path shifts the entire reception
+interval. Would moving both ends of the listening window recover the frame
+without paying for a longer window? Compare the power trace with the first
+and last arrivals.
+
 **Moving a 401 ms listening window restored all three deliveries**
 after a bottom reflection lengthened the route. The corrected schedule
 used 119.917 mJ over 13 s, the same as the successful direct schedule.
@@ -79,7 +84,7 @@ and supply vectors, and independently calculates energy from state
 durations. Four negative release tests rejected an unmatched command,
 repeated times, a transition overlap and a receiver starting awake.
 
-From the repository root with INET active, use fresh directories.
+From the repository root with the ARDORA environment loaded, use fresh directories.
 
 ```sh
 for mode in release debug; do

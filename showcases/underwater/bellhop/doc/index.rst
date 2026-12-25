@@ -1,11 +1,15 @@
-From an Ocean Profile to a Simulated Channel
+From a BELLHOP ray trace to a packet arrival
 ============================================
 
-The transmitter and hydrophone from :doc:`/doc/src/users-guide/water-column`
-are still 150 m apart. This time a ray-tracing program, BELLHOP,
-calculates which paths connect them. Can a packet simulator preserve
-the arrival time and received power without tracing every ray again
-for every packet?
+A hydrophone 150 m from a transmitter hears a direct signal
+and a surface reflection. Which of the two arrivals should set
+the packet delay? Which should contribute to received power?
+
+Use the geometry from :doc:`/doc/src/users-guide/water-column`
+to predict both arrivals. BELLHOP traces rays through an ocean
+profile. ARDORA can replay the resulting channel data for many
+packets. Compare that replay with the analytical path before
+changing the profile or rerunning the solver.
 
 .. figure:: bellhop.svg
    :width: 100%
@@ -22,7 +26,7 @@ for every packet?
 through the generated channel. The direct and reflected paths carry the
 same frame.
 
-Predicting the First Two Arrivals
+Predicting the first two arrivals
 ---------------------------------
 
 Start with the fixed-geometry request in ``examples/acousticchannels``. In the
@@ -71,7 +75,7 @@ after the first arrival and the RMS spread is two fifths of the
 gap, about 354 µs. Equal delays can give different spreads when
 the powers differ.
 
-Running the Experiment Without the Solver
+Running the experiment without the solver
 -----------------------------------------
 
 Because the repository ships with a precomputed dataset, you can compare the
@@ -92,7 +96,7 @@ generated case delivers all three reports, illustrating once again that a
 packet delivery count alone cannot reveal which channel model supplied the
 underlying propagation parameters.
 
-Regenerating the Data
+Regenerating the data
 ---------------------
 
 To regenerate the dataset from scratch, obtain the external BELLHOP executable
@@ -113,7 +117,7 @@ solver):
    ardora --release -u Cmdenv -f generated.ini -c GeneratedFixedReplay -r 0 \
        "--*.radioMedium.datasetDirectory=\"$out/fixed/playback\"" --result-dir="$out/run"
 
-Inspecting the Link Before Trusting the Packets
+Inspecting the link before trusting the packets
 -----------------------------------------------
 
 At 11,520 Hz, the generated table row from ``a`` to ``b`` reports a delay of
@@ -123,8 +127,8 @@ first-arrival travel time, its power gain is roughly 0.000516526—nearly six
 times larger. Close agreement on propagation delay says very little about
 received signal power.
 
-The generator preserves both the raw BELLHOP inputs and individual eigenray
-arrivals for auditing, while INET consumes the normalized link rows without
-resolving separate multipath copies at the receiver. To see how a single fixed
-row generalizes to a time-indexed sequence of snapshots for moving platforms,
-continue with :doc:`../../../acousticmobilereplay/doc/index`.
+The generator saves the BELLHOP inputs and the arrival of each
+ray. ARDORA reads one normalized row for the link. The receiver
+therefore sees the combined effect of the paths. To follow the
+same link as a platform moves, replace the fixed row with a sequence
+of snapshots and continue with :doc:`../../../acousticmobilereplay/doc/index`.

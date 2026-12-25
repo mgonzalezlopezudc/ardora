@@ -1,5 +1,10 @@
 # Five ways to share an underwater channel
 
+Two sensors have long reports ready. Should they send, listen, reserve time
+or wait for assigned slots? Compare the same 192-byte observations at each
+offered load. Count the control traffic needed to deliver them as well as
+the reports that reach the logger.
+
 Two sensors transmit 192-byte observations to a shared logger.
 At the higher offered load and across six matched cases, static TDMA
 delivered every observation, local carrier sensing delivered 93.3%,

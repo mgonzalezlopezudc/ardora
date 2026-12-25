@@ -1,5 +1,10 @@
 # Estimate responder clock rate from two ranging exchanges
 
+An anchor waits before answering a ranging request. A fast clock shortens
+that wait and can make the anchor appear too close. Repeat the request with
+a longer wait. If the range stays fixed, subtracting the round trips cancels
+the travel time and exposes the clock-rate difference.
+
 The initiator can estimate each anchor's clock rate during a live ranging
 round. It sends two private ranging requests to the same anchor, specifying
 different turnaround intervals. The responder reports the elapsed interval
@@ -37,7 +42,7 @@ the requested delay only when enabled. Existing requests keep their zero
 turnaround field and existing configurations keep their configured rates.
 This is a private extension of the synthetic 22-byte laboratory frame.
 
-From this directory with INET and OMNeT++ loaded, run:
+From this directory with ARDORA loaded, run:
 
 ```sh
 python3 check_calibration.py /tmp/calibration-release

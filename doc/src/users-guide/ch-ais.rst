@@ -1,24 +1,16 @@
-How ships share a channel with AIS
-==================================
+Automatic Identification System (AIS)
+=====================================
 
-Two coast stations listen to the same ship. One updates its track and
-the other still shows the ship's previous position. To explain the
-difference, follow one report from the ship's time slot to each receiver.
+A ferry broadcasts its position once. Two coast stations are within
+range, yet only one updates its track. Which part of the exchange
+could account for the difference?
 
-Ships use the Automatic Identification System (AIS) to broadcast their
-identity, position, course and speed over very high frequency (VHF) radio.
-ARDORA models a subset of ITU-R M.1371-6 framing, time division multiple access (TDMA)
-and payload encoding. Its packet-level scalar radio model lets you
-compare interference and reception at each station.
-
-.. figure:: maritime/ais-harbor-scenario.svg
-   :width: 100%
-   :align: center
-   :alt: Harbor scenario showing Class A, Class B-SO, and Class B-CS vessels on AIS 1 and AIS 2, an opposing hidden-terminal vessel, and two coastal shore stations with overlapping reception coverage.
-
-   Pick one vessel in the overlap between the coast stations. If only
-   one station decodes its report, the two stations can disagree about
-   both its position and its next transmission slot.
+The **Automatic Identification System (AIS)** lets ships broadcast
+their identity and motion over very high frequency (VHF) radio.
+This chapter explains what a position report contains, how a ship
+chooses a transmission slot and how two ships can choose the same
+one. You will build a mixed fleet in ARDORA, trace its first reports
+and follow a decoded position all the way to a chart plotter.
 
 What does the report tell you?
 ------------------------------
@@ -51,16 +43,23 @@ listens for a clear opportunity before sending. These labels describe
 the equipment and its access rules. The same hull can appear in
 different runs with different equipment.
 
+A position report has two audiences. The navigator needs the fix,
+course and speed. A neighbouring transmitter can also use information
+in the report to plan when to send. A missed report can therefore
+affect both the chart and the next round of transmissions.
+
 How AIS organizes time and channels
 -----------------------------------
 
 How can ships share a channel without a central scheduler? Each ship
 uses a clock synchronized to Coordinated Universal Time (UTC) to
-identify transmission slots. Terrestrial AIS
-operates on two dedicated 25 kHz VHF channels—**AIS 1** (161.975 MHz) and
-**AIS 2** (162.025 MHz)—using Gaussian Minimum Shift Keying (GMSK) at
-9,600 bit/s. Each channel has **2,250 slots per UTC minute**. Dividing the minute
-by the number of slots gives the duration of one slot.
+identify transmission slots. In **time division multiple access**
+(TDMA), different stations take turns on the same frequency.
+Terrestrial AIS uses two 25 kHz VHF channels. **AIS 1** is centred
+at 161.975 MHz and **AIS 2** at 162.025 MHz. Both use Gaussian
+minimum shift keying (GMSK) at 9,600 bit/s. Each channel has
+**2,250 slots per UTC minute**. Divide the minute by the number
+of slots to find the duration of one slot.
 
 .. math::
 
@@ -77,10 +76,12 @@ sender needing two adjacent slots cannot join two isolated gaps.
 How many ships will fit?
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Take 100 ships, each sending one single-slot report every ten seconds.
-Together they need 600 slots per minute. Shared evenly between AIS 1
-and AIS 2, that is 300 of the 2,250 slots per channel, about 13%.
-At 750 ships the same calculation consumes both grids completely.
+.. admonition:: Demand from a fleet reporting every ten seconds
+
+   Take 100 ships, each sending one single-slot report every ten seconds.
+   Together they need 600 slots per minute. Shared evenly between AIS 1
+   and AIS 2, that is 300 of the 2,250 slots per channel, about 13%.
+   At 750 ships the same calculation consumes both grids completely.
 
 Would ship 751 necessarily fail? Two groups far enough apart can
 reuse a slot without disturbing each other's local receivers. A
@@ -147,12 +148,60 @@ The large footprint of a satellite puts many more simultaneous users
 in view. Compare the reports available to the two coast stations
 together with those decoded in orbit.
 
-Set up a harbor
----------------
+Why are ten-second reports sometimes closer together?
+-----------------------------------------------------
 
-Start with ``MixedFleet`` in ``examples/ais``. Pick one vessel
-and one coast station before starting the clock. Which event would
-convince you that the station knows the vessel's position?
+The reporting interval sets a rhythm. Ships need some freedom to
+avoid slots that their neighbours already use. The **nominal slot**
+is the centre of a selection window. The **chosen slot** is the
+one in that window where the radio actually starts.
+
+Consider autonomous Class A entry on two channels. For this example,
+number slots from the end of the listening minute. At 2,250 slots per
+minute, a ten-second reporting interval gives a **nominal increment**
+of 375 slots. If the first nominal slot is 100, the second is 475.
+Ten percent of 375 is 37.5, so the first window includes whole slots
+63 through 137. The second includes 438 through 512.
+
+.. figure:: maritime/ais-entry.svg
+   :width: 100%
+   :alt: The windows have centres 100 and 475 on alternating channels. Choosing slots 130 and 460 gives a separation of 330 slots.
+
+   The centres stay ten seconds apart. Choosing late in the first
+   window and early in the second gives 330 slots, or **8.8 s**,
+   between transmissions. These choices illustrate the arithmetic.
+
+If you centred the second window 375 slots after the first actual
+transmission, you would put it at 505. That would carry a local
+scheduling adjustment into the next nominal time. Preserve the
+nominal start when reconstructing the plan from a trace.
+
+AIS modelling in ARDORA
+-----------------------
+
+ARDORA implements a subset of ITU-R M.1371-6 framing, access
+procedures and payload encoding. Its packet-level scalar radio
+represents received power in the listening band. Two listeners can
+make different decisions about one transmission because they hear
+different combinations of signals.
+
+A harbour with three transponders
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In ``examples/ais/omnetpp.ini``, ``MixedFleet`` inherits the ship
+positions from ``LocalHarbor``. The following three lines select
+the access methods. Identify the ship that must find an opportunity
+by listening for carrier activity.
+
+.. code-block:: ini
+
+   *.ship[0].profile = "classA"
+   *.ship[1].profile = "classBSo"
+   *.ship[2].profile = "classBCs"
+
+Start the network and watch the ship that listens before sending,
+``ship[2]``. Which event would convince you that the coast station
+knows its position?
 
 .. code-block:: sh
 
@@ -194,33 +243,8 @@ Find three components in the network description.
    station. Because channel occupancy is local to each receiver, a slot that
    looks idle to one vessel can already be busy at shore.
 
-Why are ten-second reports sometimes closer together?
------------------------------------------------------
-
-The reporting interval sets a rhythm. Ships need some freedom to
-avoid slots that their neighbours already use. The **nominal slot**
-is the centre of a selection window. The **chosen slot** is the
-one in that window where the radio actually starts.
-
-Consider autonomous Class A entry on two channels. For this example,
-number slots from the end of the listening minute. At 2,250 slots per
-minute, a ten-second reporting interval gives a **nominal increment**
-of 375 slots. If the first nominal slot is 100, the second is 475.
-Ten percent of 375 is 37.5, so the first window includes whole slots
-63 through 137. The second includes 438 through 512.
-
-.. figure:: maritime/ais-entry.svg
-   :width: 100%
-   :alt: The windows have centres 100 and 475 on alternating channels. Choosing slots 130 and 460 gives a separation of 330 slots.
-
-   The centres stay ten seconds apart. Choosing late in the first
-   window and early in the second gives 330 slots, or **8.8 s**,
-   between transmissions. These choices illustrate the arithmetic.
-
-If you centred the second window 375 slots after the first actual
-transmission, you would put it at 505. That would carry a local
-scheduling adjustment into the next nominal time. Preserve the
-nominal start when reconstructing the plan from a trace.
+Measuring the first two transmissions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Now change how the Class A station enters the network. In
 ``examples/ais/omnetpp.ini``, the vessel in ``MixedFleet`` is
@@ -416,6 +440,15 @@ each height and compare the two predictions.
 Measure what a station actually knows
 -------------------------------------
 
+.. figure:: maritime/ais-harbor-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Harbor scenario showing Class A, Class B-SO, and Class B-CS vessels on AIS 1 and AIS 2, an opposing hidden-terminal vessel, and two coastal shore stations with overlapping reception coverage.
+
+   Pick one vessel in the overlap between the coast stations. If only
+   one station decodes its report, the two stations can disagree about
+   both its position and its next transmission slot.
+
 To record receiver-local observations cleanly without intrusive logging, place
 an :ned:`AisMeasurementObserver` module beside the stations in your network.
 Its ``sources`` and ``receivers`` expressions match sibling module names:
@@ -483,27 +516,31 @@ licensed sentence definitions remains open.
    :align: center
    :alt: Top panel shows one-way NMEA 0183 export via AisNmeaRecorder to shore.nmea and live UDP port 40001. Bottom panel shows bidirectional closed-loop co-simulation across fixed simulation-time barriers with session.jsonl record and replay.
 
-   Two ways to connect external maritime tools to ARDORA AIS: one-way NMEA 0183
-   streaming for live charts (top) and barrier-synchronized closed-loop
-   co-simulation with deterministic ``session.jsonl`` replay (bottom).
+   Follow a report to the chart in the upper panel. The ship
+   keeps sailing on its original course. In the lower panel the
+   controller can respond to the same report with a new heading.
 
-**Read-only live chart feed** (``AisNmeaLive``). Start a local UDP listener on
-port ``40001`` before launching ``LoopbackNmea`` in ``examples/aisnmea``, then
-compare the streamed sentences against the recorded ``nmea.txt`` file.
-``LoopbackStop`` demonstrates stopping the UDP stream before file recording
-completes, while ``LoopbackLoss`` degrades reception so no reports decode,
-leaving both outputs empty. Note that a multi-slot binary message spans
-multiple NMEA sentences even though it represents a single decoded broadcast.
+**Display a report on a chart.** In ``examples/aisnmea``, start a
+local UDP listener on port ``40001`` before launching ``LoopbackNmea``.
+Compare the sentences from ``AisNmeaLive`` with the file ``nmea.txt``.
+A single multi-slot binary broadcast can span several NMEA sentences.
+Count complete reports when comparing the two outputs.
 
-**Closed-loop co-simulation** (``AisCoSimulation``). When an external vessel
-controller or autopilot needs to *react* to decoded AIS reports, use
-``examples/aiscosimulation/run_cosimulation.py`` with the
-``ClosedLoopOperational`` scenario. The controller and OMNeT++ advance across
-fixed simulation-time barriers: the controller supplies vessel motion commands
-between barriers and receives decoded AIS observations in return, allowing a
-radio reception to trigger a subsequent evasive turn. Record the session and replay it to check whether the
-same inputs reproduce the maneuver. To test whether a particular report
-caused the turn, compare against a run that withholds that report.
+Run ``LoopbackStop`` to stop the UDP stream while the file is still
+growing. Then try ``LoopbackLoss``. This time the receiver decodes
+no reports, so both outputs stay empty.
+
+**Use a report to steer a ship.** In ``ClosedLoopOperational`` an
+external controller and ARDORA stop at agreed simulation times
+called *barriers*. In ``AisClosedLoop`` the
+:ned:`MaritimeCoSimulationCoordinator` hands over the reports
+received during the last interval. The controller
+returns motion commands for the next interval. A report received
+at 60.157503 s can therefore trigger a turn at the 61 s barrier.
+
+Record the session and replay it to see whether the same inputs
+reproduce the manoeuvre. To test whether that particular report
+caused the turn, compare with a run that withholds it.
 
 From ``examples/aiscosimulation``, use fresh directories for each run.
 

@@ -1,13 +1,14 @@
 # Underwater mobility and bathymetry
 
-This synthetic research example places a buoy at the surface and a fixed
-sensor 100 m below it. Select `Survey`, `Vertical`, or `Drift` in
-`omnetpp.ini`. The survey follows a prepared three-dimensional path; Vertical
-moves between 20 m and 40 m depth at a fixed horizontal coordinate; Drift
-applies a prescribed eastward current of 0.2 m/s for 50 s. The orange line on
-the chart is the Survey path, and the static label describes that path only.
-The nodes in this mobility showcase do not exchange acoustic packets; the
-acoustic propagation module test exercises the same prepared mobility model.
+A current of 0.2 m/s displaces a drifting vehicle by 10 m in 50 s. How would
+the same movement look on a depth chart? Start with `Drift` in
+`omnetpp.ini`, then switch to `Vertical`. The second vehicle moves between
+20 and 40 m depth while its horizontal position stays fixed.
+
+`Survey` follows a prepared three-dimensional path. Only this path appears
+in orange on the chart. The buoy at the surface and a fixed sensor 100 m
+below it provide reference points. These runs model motion alone. A separate
+acoustic propagation test uses the same prepared mobility model.
 
 The 300 m square grid uses the synthetic local frame `synthetic-east-south-up`:
 x is east, y south, z up, and the surface is z=0. Depth is positive down.
@@ -34,7 +35,7 @@ The trace was generated from waypoints (50, 50), (70, 50) and (70, 60) in the ex
 
 ## Live propulsion accounting
 
-Enable `UnderwaterMissionPropulsionShowcase` for `livepropulsion.ini`.
+Compare the two configurations in `livepropulsion.ini`.
 Both runs approach the sampling waypoint in 10 s. `Timeout` waits the
 full 3 s dwell, then takes a 5 s departure leg and parks at 18 s.
 `EarlyCompletion` sends a local sample-completion event after 2 s of

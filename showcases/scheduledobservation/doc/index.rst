@@ -1,10 +1,15 @@
-From an Underwater Sensor to Shore
-==================================
+Where does a reading wait on its way to shore?
+==============================================
 
-Which hop actually makes a subsea observation grow old? Follow sequence 1 from
-source 42: the seabed sensor creates it at 4.430 s, the surface gateway
-receives it just 1.255 s later at 5.685 s, yet the shore application does not
-see it until 14.002 s.
+At 4.430 s a seabed sensor creates a reading. The gateway has it
+at 5.685 s, but shore has to wait until 14.002 s. Where does most
+of the delay occur?
+
+Follow source 42, sequence 1. The acoustic path accounts for
+**1.255 s**. Another **8.317 s** elapse after the reading reaches
+the gateway. In ARDORA, check when the underwater relay has a
+usable depth estimate and when each bundle link can send.
+Those two conditions govern different parts of the trip.
 
 .. figure:: figures/route.svg
    :width: 100%
@@ -22,7 +27,7 @@ see it until 14.002 s.
    apart. The two scheduled bundle transfers reduce the gap to 100 ms at
    shore.
 
-The First Relay Decides What Survives
+The first relay decides what survives
 -------------------------------------
 
 The seabed sensor generates four synthetic observations at 2.430, 4.430, 6.430,
@@ -57,7 +62,7 @@ encapsulates it into a DTN bundle while preserving its *original* subsea
 creation timestamp. Every record still expires 30 s after creation regardless
 of how long it spent underwater.
 
-The Second Relay Decides When to Send
+The second relay decides when to send
 -------------------------------------
 
 .. figure:: figures/contacts.svg
@@ -75,7 +80,7 @@ generated 4 s later than sequence 1, it reaches shore only 0.1 s later—yieldin
 an end-to-end age of **5.672 s** compared with **9.572 s** for sequence 1. A
 shared contact window naturally compresses inter-arrival spacing.
 
-Changing Packet Format at the Surface
+Changing packet format at the surface
 -------------------------------------
 
 In this network, the node named ``sink`` serves a dual role: it is the sink of
@@ -97,7 +102,7 @@ Sequence 1 therefore expires at 4.430 + 30 = 34.430 s even
 though it reached the surface at 5.685 s. Resetting the 30 s lifetime at the
 gateway would silently grant every bundle an extra underwater grace period.
 
-Reading the Contact Plan Before the Capture
+Reading the contact plan before the capture
 -------------------------------------------
 
 .. literalinclude:: ../contacts.csv
@@ -117,7 +122,7 @@ group events by observation identity first and by node second—sorting purely b
 timestamp can make sequence 3's departure look like the next hop of sequence 1
 when both leave in rapid succession.
 
-Which Improvement Reaches Shore Sooner?
+Which improvement reaches shore sooner?
 ---------------------------------------
 
 Decompose sequence 1's 9.572 s total age into its constituent intervals:
@@ -142,7 +147,7 @@ of the first contact forfeits the entire opportunity. On scheduled links, a
 mean hop delay says very little about end-to-end timeliness near a window
 boundary.
 
-Removing One Prerequisite at a Time
+Removing one prerequisite at a time
 -----------------------------------
 
 Run from
@@ -163,7 +168,7 @@ both controls record zero gateway arrivals and zero shore deliveries,
 underscoring that no DTN contact plan can rescue observations that never reach
 the surface.
 
-Inspecting Ranging, DBR, and DTN Packets in Qtenv
+Inspecting ranging, DBR, and DTN packets in Qtenv
 -------------------------------------------------
 
 Run ``DbrLive`` in Qtenv to ``15 s`` to observe the concurrent ranging

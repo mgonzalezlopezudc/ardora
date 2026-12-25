@@ -1,32 +1,27 @@
 .. _ug:cha:underwater:
 
-Underwater motion, access and routing
-=====================================
+Underwater vehicle motion, access and routing
+=============================================
 
 A vehicle rises toward the surface while waiting to relay a packet.
 Which depth explains its forwarding decision?
 
-The acoustic medium uses the vehicle's position in the **mobility
-model**. The forwarding protocol may have an older estimate. Record the
-true depth, the estimate and the time of the last update. A packet can
-reach the vehicle even when its estimate is too old to use for forwarding.
+A pressure reading tells the vehicle how deep it was when it took
+the measurement. The sound from a neighbour reaches the vehicle
+where it is now. These two positions can lead to different answers
+about whether the vehicle should relay the packet.
 
-.. figure:: maritime/underwater-chapter-scenario.svg
-   :width: 100%
-   :align: center
-   :alt: Submerged coastal survey cross-section with Z = 0 m sea surface, bathymetric ridge, contending seabed sensors, multi-hop DBR/VBF relay, four ranging anchors around a moving AUV, surface buoy sink, and cooperative AUV fleet with seabed dock.
+This chapter develops the geometry and timing behind acoustic
+access, forwarding and position estimation. We will apply them
+to an ARDORA survey, trace a range measurement through a relay
+decision and see how vehicles steer, agree on tasks and share a
+charging berth when messages go missing.
 
-   Start at the seabed and trace a reading toward the buoy.
-   At the moving relay, pause. Which way is up? Where was the
-   relay when it measured each distance? Both questions matter
-   even when the acoustic link is perfect.
-
-Imagine pausing the simulation and reading the vehicle's coordinates.
-That gives you a reference against which to check its navigation.
-Giving those same coordinates to the vehicle would remove the problem
-you want it to solve. First establish where the vehicle really is.
-Then ask which measurements can reach it over the shared channel,
-how long they remain useful and which decisions depend on them.
+The **mobility model** supplies the position used by the acoustic
+medium. The vehicle can work with an earlier estimate or have no
+usable estimate at all. Record both positions and the age of the
+estimate. This lets you measure navigation error without giving
+the controller access to the answer.
 
 You can follow the same vehicle through three decisions.
 
@@ -43,6 +38,136 @@ You can follow the same vehicle through three decisions.
 Keep every depth in the same coordinate frame
 ---------------------------------------------
 
+The survey scenarios use a local Cartesian coordinate frame in which **height
+increases upward**: the sea surface sits at Z = 0 m, so a
+seabed sensor at 30 m depth has Z = -30 m. Even when an AUV at
+Z = -10 m is directly overhead horizontally, the vertical
+separation is still 20 m, which at 1,500 m/s
+adds 20 / 1,500 ≈ 13.33 ms of acoustic transit time.
+
+.. _ug:underwater:access:
+
+Propagation delay and channel access
+------------------------------------
+
+Recall the :doc:`two sensors separated by 300 m <sharing>`.
+A station listening 150 ms after its neighbour starts still hears
+silence. The first energy takes 200 ms to reach it. Compare that
+blind interval with the duration of a packet before choosing a
+medium access control (MAC) protocol.
+
+Carrier sense multiple access (CSMA) can still avoid transmissions
+once the other signal arrives. Reserving the channel first trades extra
+control traffic for fewer long overlaps. Assigning separate time slots
+trades unused capacity when a sender is quiet for predictable access.
+A common clock alone cannot assign slots. Two synchronized senders can
+still choose the same one.
+
+Geometry of a forwarding decision
+---------------------------------
+
+Why use a relay at all? Two 500 m hops have the same total flight
+time as one straight 1 km path at constant sound speed. But each
+receiver sees less spreading and absorption on its own hop. The relay
+can decode and generate a clean new signal. It also has to receive,
+wait and transmit. If each hop succeeds independently with probability
+0.9 and there is no retry, both succeed with probability 0.9 × 0.9 = 0.81. Compare
+that with the measured success probability of the long hop before
+choosing the route.
+
+A receiver needs a rule for deciding whether the extra transmission
+helps. **Depth-based routing** (DBR) rewards progress towards the
+surface. **Vector-based forwarding** (VBF) measures distance from
+a line joining the source and destination. Imagine a cylinder
+around that line. A candidate inside the cylinder can participate
+even if another candidate is shallower. In hop-by-hop VBF (HH-VBF)
+the cylinder starts at the most recent forwarder.
+
+.. figure:: maritime/underwater-routing-geometry.svg
+   :width: 100%
+   :alt: Three-panel geometric diagram of Depth-Based Routing (DBR), Vector-Based Forwarding (VBF / HH-VBF), and 4-anchor 3D acoustic multilateration.
+
+   Compare the inputs to each rule. On the left a pressure-derived
+   depth could be enough to rank relays. In the middle, two relays
+   at the same depth can lie on opposite sides of the pipe boundary.
+   On the right, the anchors supply the distances needed to estimate
+   a full position.
+
+.. _ug:underwater:ranging:
+
+Position from sequential range measurements
+-------------------------------------------
+
+A vehicle sends a request to an anchor at a known position. Suppose
+the interval from the end of the request to the start of the returning
+reply is 240 ms. The anchor waited 40 ms before replying. With matching
+clocks, that leaves 200 ms for the sound to travel both ways. At
+1,500 m/s, the estimated range is **150 m**. Including the wait would
+give 180 m.
+
+Why send a reply? Measuring one-way delay would require comparing
+a departure time on one clock with an arrival time on another. An
+unknown offset of 10 ms could look like 15 m of extra water. In a
+round trip the vehicle measures an interval on its own clock and
+the anchor measures its wait on its own clock. Each clock's fixed
+offset cancels in the subtraction. A clock that runs fast will still
+overstate the duration of its interval.
+
+For each anchor, correct for clock rates and subtract the turnaround
+time before calculating :math:`r_i = c\,\Delta t_i / 2`. Here
+:math:`\Delta t_i` is the two-way travel time and :math:`c` is the
+sound speed. The static estimator looks for a position
+:math:`\mathbf{p} = (x, y, z)` consistent with the measured ranges to
+surveyed anchors :math:`\mathbf{a}_i`.
+
+.. math::
+
+   \left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N \ge 4
+
+Why use four noncoplanar anchors? A point and its reflection across
+the plane of three anchors have the same ranges to all three. A fourth
+anchor outside that plane distinguishes the two positions. If the
+vehicle moves between replies, the ranges may describe different
+positions. Test the geometry first, then introduce motion.
+
+The resulting position estimate is called a **fix**.
+Even four anchors can give a poor fix. Picture all four nearly
+overhead. Moving sideways changes their ranges very little, so a small
+range error can hide a large horizontal error. A small **residual**
+(the mismatch between measured ranges and ranges predicted by the
+estimated position) tells you that the solution fits the measurements.
+It cannot by itself tell you how tightly the geometry constrains it.
+
+.. figure:: maritime/sequential-ranging-trilateration.svg
+   :width: 100%
+   :align: center
+   :alt: Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor.
+
+   Two-way acoustic ranging with turnaround subtraction (left) and the 3D
+   geometry showing how a fourth noncoplanar anchor resolves the mirror-plane
+   ambiguity left by three anchors (right).
+
+Underwater networks in ARDORA
+-----------------------------
+
+.. figure:: maritime/underwater-chapter-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Submerged coastal survey cross-section with Z = 0 m sea surface, bathymetric ridge, contending seabed sensors, multi-hop DBR/VBF relay, four ranging anchors around a moving AUV, surface buoy sink, and cooperative AUV fleet with seabed dock.
+
+   Start at the seabed and trace a reading toward the buoy.
+   At the moving relay, pause. Which way is up? Where was the
+   relay when it measured each distance? Both questions matter
+   even when the acoustic link is perfect.
+
+Begin with a known track. The network can then use the same path
+to compare access methods or to measure how far a navigation
+estimate drifts. In the first experiment, the question is how much
+time and energy the vehicle spends at a sampling site.
+
+Following a survey route
+~~~~~~~~~~~~~~~~~~~~~~~~
+
 .. figure:: maritime/qtenv-underwatermobility.png
    :width: 65%
    :alt: Qtenv shows the survey vehicle, sensor and buoy over the bathymetric grid.
@@ -51,13 +176,6 @@ Keep every depth in the same coordinate frame
    projects the prepared 3D vehicle track onto the horizontal plane. Switch to
    the ``Vertical`` configuration to watch depth vary while horizontal position
    remains fixed.
-
-The survey scenarios use a local Cartesian coordinate frame in which **height
-increases upward**: the sea surface sits at Z = 0 m, so a
-seabed sensor at 30 m depth has Z = -30 m. Even when an AUV at
-Z = -10 m is directly overhead horizontally, the vertical
-separation is still 20 m, which at 1,500 m/s
-adds 20 / 1,500 ≈ 13.33 ms of acoustic transit time.
 
 In ``examples/underwatermobility``, check the depth of the seabed along
 each leg of the prepared track. Two safe waypoints can lie on opposite
@@ -71,8 +189,9 @@ includes a pause at a station, open ``waypoint-mission.ini`` in
 Let a sampling event change vehicle motion and propulsion energy
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To couple sensing events directly with AUV trajectory and battery draw, run the following matched pair from
-``showcases/underwatermobility``:
+Suppose the vehicle can leave as soon as it finishes taking a
+sample. What is one second saved at the station worth? Compare
+these runs from ``showcases/underwatermobility``.
 
 .. code-block:: sh
 
@@ -88,24 +207,6 @@ propulsion separately from radio electronics. Both runs spend 15 s cruising at
 sampling dwell at 1 W. Total propulsion energy therefore comes
 out to **63 J** (``Timeout``) and **62 J** (``EarlyCompletion``)—the exact 1 J
 difference isolates the cost of one extra second of station-keeping.
-
-.. _ug:underwater:access:
-
-Why underwater MAC protocols differ from terrestrial Wi-Fi
-----------------------------------------------------------
-
-Recall the :doc:`two sensors separated by 300 m <sharing>`.
-A station listening 150 ms after its neighbour starts still hears
-silence. The first energy takes 200 ms to reach it. Compare that
-blind interval with the duration of a packet before choosing a
-medium access control (MAC) protocol.
-
-Carrier sense multiple access (CSMA) can still avoid transmissions
-once the other signal arrives. Reserving the channel first trades extra
-control traffic for fewer long overlaps. Assigning separate time slots
-trades unused capacity when a sender is quiet for predictable access.
-A common clock alone cannot assign slots. Two synchronized senders can
-still choose the same one.
 
 Choose an underwater access method
 ----------------------------------
@@ -221,28 +322,9 @@ The forwarding logic runs above UDP and uses its own rules to choose
 relays. The IPv4 routing table alone cannot tell you which relay will
 transmit next.
 
-Why use a relay at all? Two 500 m hops have the same total flight
-time as one straight 1 km path at constant sound speed. But each
-receiver sees less spreading and absorption on its own hop. The relay
-can decode and generate a clean new signal. It also has to receive,
-wait and transmit. If each hop succeeds independently with probability
-0.9 and there is no retry, both succeed with probability 0.81. Compare
-that with the measured success probability of the long hop before
-choosing the route.
-
 Give each participant a distinct ``originId``. At the source, set the
 payload, the maximum number of hops and the age limit. Keep these
 settings fixed when you compare forwarding rules.
-
-.. figure:: maritime/underwater-routing-geometry.svg
-   :width: 100%
-   :alt: Three-panel geometric diagram of Depth-Based Routing (DBR), Vector-Based Forwarding (VBF / HH-VBF), and 4-anchor 3D acoustic multilateration.
-
-   Compare the inputs to each rule. On the left a pressure-derived
-   depth could be enough to rank relays. In the middle, two relays
-   at the same depth can lie on opposite sides of the pipe boundary.
-   On the right, the anchors supply the distances needed to estimate
-   a full position.
 
 In ``showcases/underwaterrouting``, compare the dense, sparse and void
 topologies. For each packet a relay hears, ask what information it
@@ -278,59 +360,11 @@ Radius and range parameters ending in ``Mm`` take millimetres.
    ``DbrDense`` in ``showcases/underwaterrouting`` opened in Qtenv, showing the
    multi-hop seabed-to-surface relay geometry.
 
-.. _ug:underwater:ranging:
+Connecting a ranging system in ARDORA
+-------------------------------------
 
-Obtain a live 3D position from sequential acoustic ranging
-----------------------------------------------------------
-
-A vehicle sends a request to an anchor at a known position. Suppose
-the interval from the end of the request to the start of the returning
-reply is 240 ms. The anchor waited 40 ms before replying. With matching
-clocks, that leaves 200 ms for the sound to travel both ways. At
-1,500 m/s, the estimated range is **150 m**. Including the wait would
-give 180 m.
-
-Why send a reply? Measuring one-way delay would require comparing
-a departure time on one clock with an arrival time on another. An
-unknown offset of 10 ms could look like 15 m of extra water. In a
-round trip the vehicle measures an interval on its own clock and
-the anchor measures its wait on its own clock. Each clock's fixed
-offset cancels in the subtraction. A clock that runs fast will still
-overstate the duration of its interval.
-
-For each anchor, correct for clock rates and subtract the turnaround
-time before calculating :math:`r_i = c\,\Delta t_i / 2`. Here
-:math:`\Delta t_i` is the two-way travel time and :math:`c` is the
-sound speed. The static estimator looks for a position
-:math:`\mathbf{p} = (x, y, z)` consistent with the measured ranges to
-surveyed anchors :math:`\mathbf{a}_i`.
-
-.. math::
-
-   \left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N \ge 4
-
-Why use four noncoplanar anchors? A point and its reflection across
-the plane of three anchors have the same ranges to all three. A fourth
-anchor outside that plane distinguishes the two positions. If the
-vehicle moves between replies, the ranges may describe different
-positions. Test the geometry first, then introduce motion.
-
-The resulting position estimate is called a **fix**.
-Even four anchors can give a poor fix. Picture all four nearly
-overhead. Moving sideways changes their ranges very little, so a small
-range error can hide a large horizontal error. A small **residual**
-(the mismatch between measured ranges and ranges predicted by the
-estimated position) tells you that the solution fits the measurements.
-It cannot by itself tell you how tightly the geometry constrains it.
-
-.. figure:: maritime/sequential-ranging-trilateration.svg
-   :width: 100%
-   :align: center
-   :alt: Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor.
-
-   Two-way acoustic ranging with turnaround subtraction (left) and the 3D
-   geometry showing how a fourth noncoplanar anchor resolves the mirror-plane
-   ambiguity left by three anchors (right).
+A relay running VBF needs a position in the same frame as the
+source and sink. You can supply the distances in two ways.
 
 * Replay ranges from XML in ``examples/syntheticacousticranging`` to
   check the estimated position without waiting for radio replies.
@@ -338,8 +372,8 @@ It cannot by itself tell you how tightly the geometry constrains it.
   anchor fails to reply, the initiator waits for a timeout. Earlier
   measurements keep aging during that wait.
 
-Configure the exchange
-----------------------
+From the first request to a position fix
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Before wiring live estimates into a forwarding protocol, see how the four
 modules connect inside a ranging node: :ned:`SyntheticRangingEndpoint` polls

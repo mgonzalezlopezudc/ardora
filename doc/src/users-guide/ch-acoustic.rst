@@ -3,28 +3,33 @@
 Acoustic and optical links
 ==========================
 
-A sensor starts sending at 1 s. The buoy is 150 m above it. At a sound
-speed of 1,500 m/s, the first bit takes 0.100 s to reach the buoy.
-When can the buoy read the whole packet?
+A seabed sensor has 72 bytes to send to a buoy 150 m above it.
+Sound crosses that distance in a tenth of a second. Why does the
+buoy wait more than a second for the reading? Would an optical
+modem save time and battery power?
 
-In this example, the 1,000 bit/s modem takes **1.180 s** to send a
-72-byte UDP payload with its headers, framing and preamble. The first
-bit arrives at 1.100 s and the last at **2.280 s**. Each bit travels
-for the same 0.100 s, so you add that delay only once.
+This chapter separates transmission time from propagation delay.
+We will calculate the energy cost of a second frame, find the range
+at which a quieter acoustic band loses its advantage and work out
+how accurately an optical transmitter must point. Then we will
+assemble the links in ARDORA and choose a channel and receiver for
+each experiment.
 
-Try varying one quantity at a time. Moving the buoy changes the travel
-time. Changing the bit rate changes how long the transmitter is busy.
-For a short link, you can also try a blue-green optical beam. Check
-whether the receiver lies inside the beam and how much light reaches it.
+Transmission time and propagation delay
+---------------------------------------
 
-.. figure:: maritime/acoustic-optical-scenario.svg
-   :width: 100%
-   :align: center
-   :alt: Three physical link scenarios: a 150 m seabed-to-buoy acoustic path, a 10 m aligned blue-green optical beam with 20 degree half-angle, and a moving AUV experiencing sound-speed profiles, ocean currents, and Doppler shift.
+The sensor starts at 1 s. The leading edge travels 150 m at
+1,500 m/s and arrives at 1.100 s. The trailing edge must travel
+the same distance after the modem finishes sending.
 
-   The three physical-link scenarios used in this chapter: a 150 m acoustic
-   seabed-to-buoy hop (A), a 10 m directional blue-green optical link (B), and
-   a moving AUV under depth-varying sound speed, currents, and Doppler (C).
+For a 72-byte payload, count 8 bytes of UDP header, 20 of IPv4,
+23 of acoustic MAC and 12 of physical header. That adds **63 bytes**
+to every packet in this example.
+
+The complete frame carries 135 × 8 = 1,080 bits. Sending those bits
+takes 1.080 s at 1,000 bit/s. The preamble takes another 0.100 s.
+The last bit leaves at 2.180 s and arrives at **2.280 s**. Transmission
+and reception overlap, so the 100 ms travel time enters the sum once.
 
 Compare this with the :doc:`gateway experiment <ch-maritime>`.
 Both paths are 150 m long and both modems run at 1,000 bit/s.
@@ -42,46 +47,6 @@ modem is ten times slower and the buoy six times farther away.
    meaning a half-duplex sensor finishes transmitting before the buoy has
    finished receiving.
 
-Assemble a packet-level acoustic link
--------------------------------------
-
-Run ``PointToPoint`` in ``examples/acousticnetwork``. Run 0 uses
-:ned:`AcousticInterface` (immediate transmit), while run 1 switches to
-:ned:`AcousticCsmaInterface` (carrier-sense access). Both hosts need compatible
-radio parameters, a shared :ned:`AcousticRadioMedium`, and IPv4 routes (the
-example uses global ARP to isolate the data exchange from address-resolution
-chatter).
-
-The snippet below configures a **pair of hosts**, each with a single acoustic
-interface, matching the point-to-point topology:
-
-.. code-block:: ini
-
-   **.numWlanInterfaces = 1
-   **.wlan[0].typename = "AcousticInterface"
-   **.wlan[0].bitrate = 1000bps
-   **.wlan[0].centerFrequency = 11520Hz
-   **.wlan[0].bandwidth = 4160Hz
-   *.radioMedium.propagation.propagationSpeed = 1500mps
-   *.radioMedium.mediumLimitCache.maxTransmissionDuration = 4s
-   *.radioMedium.backgroundNoise.power = -100dBm
-
-Why does a 72-byte payload take more than a second to send at
-1,000 bit/s in run 0? The modem sends 8 bytes of UDP header, 20 of IPv4,
-23 of acoustic MAC and 12 of physical header. That adds **63 bytes**
-to every packet in this example.
-
-The complete frame carries 135 × 8 = 1,080 bits. Sending those bits
-takes 1.080 s. The preamble takes another 0.100 s, bringing the total
-to **1.180 s**. If you reduce the bit rate or increase the payload,
-check that ``mediumLimitCache.maxTransmissionDuration`` still covers
-the longest frame.
-
-Run 1 uses 21 bytes for the MAC header and frame check sequence
-together. Two fewer bytes save 16 ms. Listening before transmitting
-can cost much more than that. Measure how long a packet waits to
-start separately from its time on the channel.
-
 What does a second packet cost?
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -92,38 +57,6 @@ headers and the preamble twice. Predict how much longer it transmits.
 * One packet occupies the transmitter for 1.180 s.
 * Each smaller packet takes (36 + 63) × 8 / 1,000 + 0.100 = 0.892 s.
   Two take 1.784 s, an extra **0.604 s**.
-
-Run ``Listening``, ``OneReport`` and ``TwoReports`` in
-``showcases/acousticenergy``. The sensor draws 0.1 W while listening
-and 1.0 W while transmitting. Each second of transmission replaces
-one second of listening, adding 0.9 J to the listening baseline.
-
-1. In ``Listening``, the sensor uses 5 × 0.1 = **0.5000 J**.
-2. In ``OneReport``, it uses 0.5000 + 1.180 × 0.9 = **1.5620 J**.
-3. In ``TwoReports``, it uses 0.5000 + 1.784 × 0.9 = **2.1056 J**.
-   Splitting the report costs the sensor **0.5436 J** in this setup.
-
-.. figure:: maritime/acoustic-framing-cost.svg
-   :width: 100%
-   :align: center
-   :alt: Stacked bars comparing OneReport (1.180 s airtime, 1.5620 J) against TwoReports (1.784 s airtime, 2.1056 J) showing the duplicated 0.100 s preamble and 63 bytes of headers.
-
-   Compare the purple and orange sections with the green payload.
-   Splitting the report doubles the fixed cost. It might still help
-   if a link drops long frames more often. These runs deliver both
-   halves, so they measure only the cost of the extra framing.
-
-Check ``powerConsumption:timeavg`` on ``sensor.energyStorage``. Multiply
-the mean power by the 5 s run length. For example, ``OneReport``
-records 0.3124 W, giving 1.5620 J. The last recorded battery sample
-can precede the end of the run and miss part of the final listening
-interval.
-
-For a modem that also receives data, include each state it visits.
-For three states the calculation is
-:math:`E = P_{\text{tx}} T_{\text{tx}} + P_{\text{rx}} T_{\text{rx}} + P_{\text{idle}} T_{\text{idle}}`.
-Use the electrical power drawn by the modem. The acoustic power
-emitted into the water describes the signal reaching other nodes.
 
 Physics of underwater acoustic channels
 ---------------------------------------
@@ -262,6 +195,206 @@ response or available transmit power can move the crossing. An
 SNR comparison alone says nothing about which modem can carry
 more bits per second.
 
+Point an underwater optical link
+--------------------------------
+
+A fast optical transmitter can finish a transfer before a vehicle moves
+out of view. But spending energy on a burst that misses the receiver
+can erase that advantage. Compare joules per **delivered** reading over
+the same observation period and include any waiting and retries.
+
+A vehicle is 10 m from a sensor and the optical receiver reports
+nothing. Check two things before increasing transmit power. How much
+light survives the trip through the water? Is the receiver facing
+the source?
+
+The Beer–Lambert law describes the first effect. The extinction
+coefficient :math:`c` combines absorption and scattering. Here
+:math:`c` is measured in inverse meters and :math:`d` is the distance
+in meters.
+
+.. math::
+
+   P_{\text{rx}}(d) \propto P_{\text{tx}}\,e^{-c d}
+   \quad\Longleftrightarrow\quad
+   L_{\text{ext,dB}}(d) = 10\log_{10}\!\left(e^{c d}\right) \approx 4.343\,c\,d
+
+Try two values at 10 m. With c = 0.15 m⁻¹,
+extinction costs about 6.5 dB. With c = 1.2 m⁻¹,
+it costs about 52.1 dB. These examples isolate water clarity. They
+exclude the effect of beam spread and receiver orientation.
+
+.. figure:: maritime/optical-attenuation.svg
+   :width: 100%
+   :alt: Beer-Lambert extinction loss in decibels versus distance for pure ocean, clear ocean, coastal, and turbid harbor water.
+
+   Pick a loss budget on the vertical axis and follow it horizontally.
+   Where it meets each curve, read the corresponding distance below.
+   The curves isolate extinction. Beam spreading further reduces the
+   range for a given receiver. The water types label example
+   coefficients. Measure the local value for a site study.
+
+Now check alignment. At an axial distance :math:`d` along the beam,
+a transmitter with half-angle :math:`\theta` illuminates a circle
+of radius :math:`r = d\tan\theta` in the plane perpendicular to the beam.
+
+.. figure:: maritime/beam.svg
+   :width: 100%
+   :alt: A receiver inside the transmitter beam can still face away from the source.
+
+   Imagine rotating the receiver in place. It stays inside the beam
+   but can turn far enough to lose sight of the source. The receiver's
+   acceptance cone is its **field of view**.
+
+At 10 m along the axis, a 20° half-angle gives a beam radius of
+:math:`10\tan 20^\circ\approx 3.64` m. A receiver displaced 5 m
+sideways is outside this fixed beam. More power cannot correct the
+pointing error. Widening the beam can, at a price. The same watts
+now illuminate more water.
+
+How much light enters the receiver?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Put the receiver back on the axis and aim it at the source. Picture
+a sphere of radius :math:`d` around the transmitter. The beam lights
+a cap on this sphere. Its area is :math:`\Omega d^2`, where the
+**solid angle** :math:`\Omega=2\pi(1-\cos\theta)` measures how much
+of the surrounding sky the cone covers, in steradians. This area
+describes the spreading of power with range. The flat circle in the
+previous calculation helped us test whether the receiver was inside
+the beam.
+
+For a uniform beam and a small, directly facing aperture of area
+:math:`A`, the receiver collects a fraction :math:`A/(\Omega d^2)`
+of the surviving power. In the far field used here,
+
+.. math::
+
+   P_{\text{rx}} = P_{\text{tx}}\,\frac{A}{\Omega d^2}\,e^{-cd}.
+
+Try the :ref:`optical calculator <maritime-explorer-optical>` with
+the settings from Step 3 of the tutorial. A 20° half-angle gives
+0.379 steradians. At 10 m the beam covers 37.9 m² on the sphere.
+The 0.01 m² aperture collects about 264 µW from a 1 W source before
+extinction. Which of the following links clears a 10 µW threshold?
+
+* At 0.32 m⁻¹ multiply by :math:`e^{-3.2}` to get **10.76 µW**.
+* At 0.34 m⁻¹ multiply by :math:`e^{-3.4}` to get **8.81 µW**.
+
+A change of less than 1 dB takes the second signal below threshold.
+In :doc:`Lab 1 </tutorials/maritime/doc/labs>` two readings use
+light and one uses sound. Predict which one still reaches shore.
+
+Depth-dependent sound speed, ocean currents, and Doppler
+--------------------------------------------------------
+
+The :doc:`water column <water-column>` can contain a **thermocline**,
+a layer in which temperature changes rapidly with depth. A decrease
+in temperature can slow the sound. At greater depth, rising pressure
+can increase its speed again. See
+`NOAA's explanation of the ocean sound channel
+<https://oceanservice.noaa.gov/facts/sound.html>`_.
+
+A straight-path timing model answers a narrower question. If half a path
+crosses slower water and half crosses faster water, add the two travel
+times. Averaging the speeds first would give too little weight to the
+time spent in slower water. Integrating reciprocal speed along the
+straight segment follows this principle without tracing bent rays.
+
+Now let a current carry the receiver towards the source. It meets
+successive wave crests a little sooner, so the frequency it hears
+increases. This **Doppler shift** depends on the component of velocity
+along the line between the two nodes. At 12 kHz a closing speed of
+2.5 m/s in water with a sound speed of 1,500 m/s gives a shift of
+about :math:`12{,}000 \times 2.5/1{,}500 = 20` Hz. A receiver moving
+sideways at the same speed has zero shift at that instant.
+
+Acoustic links in ARDORA
+------------------------
+
+Begin with a stationary pair and the 72-byte reading. The model
+separates the network interface on each host from the radio medium
+they share. You can change channel access on both hosts without
+changing how sound propagates between them.
+
+.. figure:: maritime/acoustic-optical-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Three physical link scenarios: a 150 m seabed-to-buoy acoustic path, a 10 m aligned blue-green optical beam with 20 degree half-angle, and a moving AUV experiencing sound-speed profiles, ocean currents, and Doppler shift.
+
+   Start with the vertical acoustic path in A. In B the vehicle
+   approaches within 10 m of the sensor. In C the vehicle changes
+   depth and speed. Only the first two links have fixed geometry.
+
+Two hosts on one medium
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Run ``PointToPoint`` in ``examples/acousticnetwork``. Run 0 uses
+:ned:`AcousticInterface` (immediate transmit), while run 1 switches to
+:ned:`AcousticCsmaInterface` (carrier-sense access). Both hosts need compatible
+radio parameters, a shared :ned:`AcousticRadioMedium`, and IPv4 routes (the
+example uses global ARP to isolate the data exchange from address-resolution
+chatter).
+
+For a fixed version of run 0, give each host one interface. The
+first five lines set the same modem parameters at both ends.
+The last three belong to the medium.
+
+.. code-block:: ini
+
+   **.numWlanInterfaces = 1
+   **.wlan[0].typename = "AcousticInterface"
+   **.wlan[0].bitrate = 1000bps
+   **.wlan[0].centerFrequency = 11520Hz
+   **.wlan[0].bandwidth = 4160Hz
+   *.radioMedium.propagation.propagationSpeed = 1500mps
+   *.radioMedium.mediumLimitCache.maxTransmissionDuration = 4s
+   *.radioMedium.backgroundNoise.power = -100dBm
+
+Run 1 uses 21 bytes for the MAC header and frame check sequence
+together. Two fewer bytes save 16 ms. Listening before transmitting
+can cost much more than that. Measure how long a packet waits to
+start separately from its time on the channel.
+
+If you reduce the bit rate or increase the payload, check that
+``mediumLimitCache.maxTransmissionDuration`` still covers the
+longest frame.
+
+Measuring the cost of the second preamble
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Run ``Listening``, ``OneReport`` and ``TwoReports`` in
+``showcases/acousticenergy``. The sensor draws 0.1 W while listening
+and 1.0 W while transmitting. Each second of transmission replaces
+one second of listening, adding 0.9 J to the listening baseline.
+
+1. In ``Listening``, the sensor uses 5 × 0.1 = **0.5000 J**.
+2. In ``OneReport``, it uses 0.5000 + 1.180 × 0.9 = **1.5620 J**.
+3. In ``TwoReports``, it uses 0.5000 + 1.784 × 0.9 = **2.1056 J**.
+   Splitting the report costs the sensor **0.5436 J** in this setup.
+
+.. figure:: maritime/acoustic-framing-cost.svg
+   :width: 100%
+   :align: center
+   :alt: Stacked bars comparing OneReport (1.180 s airtime, 1.5620 J) against TwoReports (1.784 s airtime, 2.1056 J) showing the duplicated 0.100 s preamble and 63 bytes of headers.
+
+   Compare the purple and orange sections with the green payload.
+   Splitting the report doubles the fixed cost. It might still help
+   if a link drops long frames more often. These runs deliver both
+   halves, so they measure only the cost of the extra framing.
+
+Check ``powerConsumption:timeavg`` on ``sensor.energyStorage``. Multiply
+the mean power by the 5 s run length. For example, ``OneReport``
+records 0.3124 W, giving 1.5620 J. The last recorded battery sample
+can precede the end of the run and miss part of the final listening
+interval.
+
+For a modem that also receives data, include each state it visits.
+For three states the calculation is
+:math:`E = P_{\text{tx}} T_{\text{tx}} + P_{\text{rx}} T_{\text{rx}} + P_{\text{idle}} T_{\text{idle}}`.
+Use the electrical power drawn by the modem. The acoustic power
+emitted into the water describes the signal reaching other nodes.
+
 Which channel model fits your experiment?
 -----------------------------------------
 
@@ -358,97 +491,11 @@ instance, below sensitivity) increment neither counter. Review the :doc:`three
 synthetic profiles </showcases/underwater/reception/doc/index>` before
 plugging in your own sea-trial table.
 
-Point an underwater optical link
---------------------------------
+Optical links in ARDORA
+-----------------------
 
-A fast optical transmitter can finish a transfer before a vehicle moves
-out of view. But spending energy on a burst that misses the receiver
-can erase that advantage. Compare joules per **delivered** reading over
-the same observation period and include any waiting and retries.
-
-A vehicle is 10 m from a sensor and the optical receiver reports
-nothing. Check two things before increasing transmit power. How much
-light survives the trip through the water? Is the receiver facing
-the source?
-
-The Beer–Lambert law describes the first effect. The extinction
-coefficient :math:`c` combines absorption and scattering. Here
-:math:`c` is measured in inverse meters and :math:`d` is the distance
-in meters.
-
-.. math::
-
-   P_{\text{rx}}(d) \propto P_{\text{tx}}\,e^{-c d}
-   \quad\Longleftrightarrow\quad
-   L_{\text{ext,dB}}(d) = 10\log_{10}\!\left(e^{c d}\right) \approx 4.343\,c\,d
-
-Try two values at 10 m. With c = 0.15 m⁻¹,
-extinction costs about 6.5 dB. With c = 1.2 m⁻¹,
-it costs about 52.1 dB. These examples isolate water clarity. They
-exclude the effect of beam spread and receiver orientation.
-
-.. figure:: maritime/optical-attenuation.svg
-   :width: 100%
-   :alt: Beer-Lambert extinction loss in decibels versus distance for pure ocean, clear ocean, coastal, and turbid harbor water.
-
-   Pick a loss budget on the vertical axis and follow it horizontally.
-   Where it meets each curve, read the corresponding distance below.
-   The curves isolate extinction. Beam spreading further reduces the
-   range for a given receiver. The water types label example
-   coefficients. Measure the local value for a site study.
-
-Now check alignment. At an axial distance :math:`d` along the beam,
-a transmitter with half-angle :math:`\theta` illuminates a circle
-of radius :math:`r = d\tan\theta` in the plane perpendicular to the beam.
-
-.. figure:: maritime/beam.svg
-   :width: 100%
-   :alt: A receiver inside the transmitter beam can still face away from the source.
-
-   Imagine rotating the receiver in place. It stays inside the beam
-   but can turn far enough to lose sight of the source. The receiver's
-   acceptance cone is its **field of view**.
-
-At 10 m along the axis, a 20° half-angle gives a beam radius of
-:math:`10\tan 20^\circ\approx 3.64` m. A receiver displaced 5 m
-sideways is outside this fixed beam. More power cannot correct the
-pointing error. Widening the beam can, at a price. The same watts
-now illuminate more water.
-
-How much light enters the receiver?
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Put the receiver back on the axis and aim it at the source. Picture
-a sphere of radius :math:`d` around the transmitter. The beam lights
-a cap on this sphere. Its area is :math:`\Omega d^2`, where the
-**solid angle** :math:`\Omega=2\pi(1-\cos\theta)` measures how much
-of the surrounding sky the cone covers, in steradians. This area
-describes the spreading of power with range. The flat circle in the
-previous calculation helped us test whether the receiver was inside
-the beam.
-
-For a uniform beam and a small, directly facing aperture of area
-:math:`A`, the receiver collects a fraction :math:`A/(\Omega d^2)`
-of the surviving power. In the far field used here,
-
-.. math::
-
-   P_{\text{rx}} = P_{\text{tx}}\,\frac{A}{\Omega d^2}\,e^{-cd}.
-
-Try the :ref:`optical calculator <maritime-explorer-optical>` with
-the settings from Step 3 of the tutorial. A 20° half-angle gives
-0.379 steradians. At 10 m the beam covers 37.9 m² on the sphere.
-The 0.01 m² aperture collects about 264 µW from a 1 W source before
-extinction. Which of the following links clears a 10 µW threshold?
-
-* At 0.32 m⁻¹ multiply by :math:`e^{-3.2}` to get **10.76 µW**.
-* At 0.34 m⁻¹ multiply by :math:`e^{-3.4}` to get **8.81 µW**.
-
-A change of less than 1 dB takes the second signal below threshold.
-In :doc:`Lab 1 </tutorials/maritime/doc/labs>` two readings use
-light and one uses sound. Predict which one still reaches shore.
-
-:ned:`OpticalPathLoss` models this direct beam. It also accounts for
+:ned:`OpticalPathLoss` models the direct beam we used to calculate
+the power at the 10 m receiver. It also accounts for
 the projected area when the receiver tilts. Outside the permitted
 far field the model rejects the geometry. A zero there tells you
 the calculation is out of range, even if a real receiver at close
@@ -465,26 +512,13 @@ in ``examples/underwateroptical``. To compare energy use, try
    separate radio media and inspect the routing table—otherwise a successful
    UDP packet might have silently crossed the other bearer.
 
-Depth-dependent sound speed, ocean currents, and Doppler
---------------------------------------------------------
+Modelling a moving vehicle in ARDORA
+------------------------------------
 
-The :doc:`water column <water-column>` can contain a **thermocline**,
-a layer in which temperature changes rapidly with depth. A decrease
-in temperature can slow the sound. At greater depth, rising pressure
-can increase its speed again. See
-`NOAA's explanation of the ocean sound channel
-<https://oceanservice.noaa.gov/facts/sound.html>`_.
-
-A straight-path timing model answers a narrower question. If half a path
-crosses slower water and half crosses faster water, add the two travel
-times. Averaging the speeds first would give too little weight to the
-time spent in slower water. Integrating reciprocal speed along the
-straight segment follows this principle without tracing bent rays.
-
-The acoustic configurations above assumed still water and a constant
-1,500 m/s sound speed. When vertical depth differences span hundreds of meters
-or an AUV moves rapidly relative to a mooring, ARDORA provides three opt-in
-environmental refinements for mobile underwater missions:
+The stationary comparison assumes still water and a constant
+sound speed. A moving vehicle can change the travel time, the
+relative frequency at the receiver and the geometry of the next
+transmission. Add one effect at a time.
 
 - **Sound-speed profiles** (:ned:`AcousticSspPropagation`): Set
   ``*.acousticMedium.propagation.typename = "AcousticSspPropagation"`` and
@@ -522,8 +556,8 @@ or run the :doc:`AUV Data-Mule Swarm showcase </showcases/maritimeswarm/doc/inde
 
 .. tip:: Separate motion across the beam from motion along the path
 
-   At 12 kHz, closing at 2.5 m/s shifts the carrier by about 20 Hz.
-   With the example's 20 Hz scale, the penalty halves the power
+   Put the 20 Hz shift from the moving receiver calculation into
+   the loss formula. With a 20 Hz scale, the penalty halves the power
    (about 3 dB). Motion perpendicular to the line of sight gives
    zero instantaneous radial shift but can carry a vehicle out of
    an optical beam. The Doppler penalty approximates a power loss.

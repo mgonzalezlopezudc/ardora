@@ -1,10 +1,17 @@
 Can an autonomous vehicle finish a survey?
 ===========================================
 
-A vehicle can declare every waypoint reached and still miss its sampling
-sites. A fleet can have enough vehicles for every task and still leave
-all tasks unassigned. In four paired experiments, use recorded positions,
-decisions and battery measurements to decide what counts as success.
+A vehicle declares four waypoints reached. Did it sample the four
+sites? A controller can make a perfectly consistent decision from
+a position estimate that has drifted away from the vehicle.
+
+This tutorial follows four decisions in ARDORA. First estimate
+position, then steer to a waypoint, divide the work among vehicles
+and decide whether to stop for a charge. For each decision, compare
+what the controller knew with what the evaluator can measure.
+
+How a small speed error moves a sampling site
+---------------------------------------------
 
 An autonomous underwater vehicle (AUV) must act on what it can
 estimate. **Dead reckoning** starts from a known position and adds
@@ -13,18 +20,17 @@ one direction accumulates to 6 m in a minute. A range measurement
 from a fixed beacon can help correct that drift, but the vehicle
 moves while it waits for the reply.
 
-1. **Position fusion** compares biased dead reckoning against fused depth and
-   4-anchor acoustic ranging on a fixed route.
-2. **Waypoint guidance** closes the control loop over a four-waypoint survey
-   to test whether faster arrival trades away sampling accuracy.
-3. **Fleet task allocation** injects acoustic noise during a three-AUV bid
-   exchange to test whether the fleet recovers in the next round.
-4. **Energy-aware docking** compares skipping a charging dock against detouring
-   to reserve and charge before the return leg.
+.. admonition:: A survey in four comparisons
 
-Each exercise follows the same loop: inspect the scenario geometry, predict the
-outcome, run the paired ``Cmdenv`` configurations, and verify the recorded
-measurements.
+   #. Keep the route fixed and add depth and ranges from four
+      anchors to the displacement estimate. Measure the error.
+   #. Let the estimate steer the vehicle. At each declared arrival,
+      compare the actual position with the sampling radius.
+   #. Give three vehicles a common set of tasks. Suppress one
+      round of acoustic bids and check who commits in the next.
+   #. Compare the direct route with a detour to reserve a berth
+      and recharge. Count a completed return alongside the energy
+      left at the end of the run.
 
 Run the comparisons
 -------------------

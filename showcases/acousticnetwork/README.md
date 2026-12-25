@@ -1,5 +1,9 @@
 # Acoustic ALOHA and CSMA comparison
 
+A quiet channel on average can still lose every reading if two sources
+repeat the same overlap. Follow one pair of departures for a full reporting
+cycle. Then compare schedules and listening costs at the same offered load.
+
 Two collocated sensors send 72-byte UDP payloads to a receiver 150 m away.
 The acoustic bitrate is 1 kbps and the direct-path propagation speed is
 1500 m/s. Both profiles use the same host geometry, transmit power, noise,
@@ -10,8 +14,8 @@ The sources send periodically until 90 s, and the simulation runs to 120 s
 to allow the queues to drain. Two dedicated RNG streams select their initial
 send times. The default RNG is available for CSMA access decisions.
 
-Run all 60 configurations in this directory with both acoustic networking
-and Power features enabled.
+Run all 60 cases here with the [ARDORA environment](../../README.md#build-ardora)
+loaded. Keep INET's power models available for the energy comparison.
 
 ```sh
 ardora --debug -u Cmdenv -f omnetpp.ini -c Aloha -r 0..29

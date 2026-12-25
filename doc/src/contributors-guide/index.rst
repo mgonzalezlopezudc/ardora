@@ -2,18 +2,23 @@ Contributor’s guide
 ===================
 
 A ship reports three successful transfers. The shore application
-receives nothing. In the :doc:`gateway experiment </doc/project/guide/experiments>`
-you can produce this result by changing a single destination UDP port.
+receives nothing. Which part of the simulator should you change?
+In the :doc:`gateway experiment </doc/project/guide/experiments>`
+you can produce this result just by changing a UDP destination port.
 
-Turn that failure into a test. Keep the sender, workload and radio
-settings fixed. Run once with the listening port and once with the
-wrong port. If both runs pass a test for end-to-end delivery, the
-test may be checking only the sender.
+This guide shows how to turn a proposed behaviour into a check,
+locate the module that owns it and report what the evidence supports.
+Use the :doc:`developer guide <../developers-guide/ch-maritime>`
+for the NED and C++ paths.
 
-Use the :doc:`Developer’s guide <../developers-guide/ch-maritime>` to locate
-the module and C++ files to edit. Use this guide to decide what contract to
-preserve, how to derive tests before coding, and what claims your evidence can
-support.
+What would expose a faulty test?
+--------------------------------
+
+Hold the sender, workload and radio settings fixed. First use the
+port where the shore application listens. Then send to an unused
+port. Both transfers can succeed at the ship. Only the first
+run should pass a test for end-to-end delivery. If both pass,
+find out which counter the test reads.
 
 .. figure:: contribution-workflow.svg
    :width: 100%
@@ -23,8 +28,8 @@ support.
    The five checkpoints of an ARDORA contribution. Start by reproducing the
    current behavior and naming one observation that would falsify your change.
 
-Find the right guide for your task
-----------------------------------
+Making and checking a change in ARDORA
+--------------------------------------
 
 .. list-table::
    :header-rows: 1

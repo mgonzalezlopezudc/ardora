@@ -2,12 +2,24 @@
 
 <a href="README.md"><img align="right" width="128" src="images/brand/ARDORA-emblem.svg" alt="ARDORA home"></a>
 
-The supported pair is **OMNeT++ 6.5.0 and INET 4.8.0**. ARDORA builds
-`libARDORA` against a separately built `libINET`. The launcher
-uses INET's own runner for its library, NED folders and feature exclusions.
-It adds ARDORA's library, images and NED folders. The OMNeT++ project
-references a workspace project named `inet`. The [Linux build](README.md#build-and-run-on-linux)
-uses the root Makefile.
+For the first acoustic link, use **OMNeT++ 6.5.0 and INET 4.8.0**.
+You can reuse that pair across checkouts. Choose the optional features
+before following the [Linux build](README.md#build-and-run-on-linux).
+
+| Which experiment are you running? | What does it need? |
+| --- | --- |
+| The first seabed sensor and buoy | A release build of INET and ARDORA. Cmdenv runs it from a terminal. |
+| A dive in 3D or the last tutorial step | OpenSceneGraph in OMNeT++ and `VisualizationOsg` in INET, even if you run the network in Cmdenv. |
+| A chart plotter receiving live NMEA sentences over UDP | A Linux build with `NetworkEmulationSupport`. The live loopback tests also need debug libraries. |
+
+## How the two libraries work together
+
+The INET runner loads `libINET` and selects the network description
+(NED) folders and feature exclusions. The `ardora` launcher adds
+`libARDORA`, ARDORA's NED folders and its images. The OMNeT++ project
+refers to a workspace project called `inet`. A simulation therefore
+depends on both the library you built against and the model files
+you select when you run it.
 
 ## Reuse a build
 
@@ -58,19 +70,19 @@ or INET features, rebuild INET first.
 
 ## Choose INET features
 
-ARDORA builds the maritime models together, including OpenSSL-backed
-bundle security and TCPCL TLS. Old maritime feature names in the guides
-describe model groups from the integrated branch. Only INET's own features
-are selectable with `opp_featuretool` in the INET checkout.
+A network can instantiate a visualizer even when nobody opens a
+window. If Step 1 runs and Step 5 fails to find a visualizer, check
+the two OSG settings above. Enable `VisualizationOsg` in INET and
+rebuild with an OSG-capable OMNeT++.
 
-* **3D visualization** requires OMNeT++ with OpenSceneGraph and INET with
-  `VisualizationOsg`. The Linux build enables it for tutorial Step 5 and
-  the 3D showcases. Even a Cmdenv run needs this feature if the scenario
-  instantiates a 3D visualizer.
-* **Live NMEA over UDP** requires INET's `NetworkEmulationSupport` on
-  Linux. Run `opp_featuretool enable -r NetworkEmulationSupport` in INET
-  before building. The co-simulation scripts and live loopback tests use
-  debug libraries. Build both projects with `MODE=debug`.
+For live NMEA, run `opp_featuretool enable -r NetworkEmulationSupport`
+in INET before building. Use `MODE=debug` in both projects for the
+co-simulation scripts and loopback tests.
+
+ARDORA builds the maritime models together, including OpenSSL-backed
+bundle security and TCPCL TLS. An older paper may name individual
+maritime features. These refer to groups in the integrated branch.
+Use `opp_featuretool` in the INET checkout for INET features only.
 
 ## Port an existing scenario
 

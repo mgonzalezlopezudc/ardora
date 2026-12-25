@@ -1,8 +1,13 @@
 # Underwater communication
 
-Evaluate overlap at the receiving endpoint. A later departure can arrive
-first when two paths have different delays. The overlap fixture exercises
-both center-frequency and frequency-resolved attenuation.
+The first sender is 300 m from the buoy. A second sender 75 m away
+starts 100 ms later. At 1,500 m/s their leading edges reach the
+buoy at 200 and 150 ms respectively. The second packet arrives first.
+
+Use reception intervals to decide whether frames overlap. Check
+the order with both centre-frequency and frequency-resolved
+attenuation. For an optical link, also establish whether the two
+ends can see one another.
 
 ## Acoustic path
 

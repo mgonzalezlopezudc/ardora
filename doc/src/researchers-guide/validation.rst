@@ -1,18 +1,28 @@
-Qualify a receiver model
-========================
+Checking a packet receiver against independent references
+=========================================================
 
-If a packet goes missing, did too little power reach the receiver
-or did the receiver reject a signal it could hear? Check the two
-mechanisms independently. A link budget predicts power at the antenna.
-A packet error table specifies a probability for an eligible attempt.
-One can be correct while the other is wrong. Neither check establishes
-how a particular modem performs at sea.
+A packet is missing. Did too little power reach the antenna, or
+did the receiver reject a signal it could hear? This chapter checks
+the two decisions separately. You will reproduce six ARDORA reference
+cases and learn which observations require a different experiment.
 
-Run six reference cases
------------------------
+A power calculation and a probability
+--------------------------------------
 
-The built-in validation suite checks three stochastic packet-error-rate (PER)
-profiles and three over-water radio propagation budgets in one pass:
+An analytical link budget predicts the desired signal power at a
+specific position. Compare that prediction with the recorded power
+before interpreting packet counts. A signal below sensitivity may
+never reach the packet error rate (PER) model.
+
+For an eligible attempt the PER table specifies a probability.
+At PER 0.1, 10,000 attempts give an expected **1,000 failures**.
+A random sample need not contain exactly 1,000. The test therefore
+checks a range of counts. The power test and the probability test
+can pass independently. Neither establishes the range of a modem
+at sea.
+
+Running the ARDORA validation suite
+------------------------------------
 
 .. figure:: validation-scenarios.svg
    :width: 100%
@@ -57,13 +67,17 @@ raw results together.
      - 8,994
      - 8,911–9,087
 
-Each receiver must record **10,000 attempts** and **zero out-of-table queries**.
-Read counters on ``receiver.receiver`` (the transmitter's radio also exposes
-these counters). Notice an important boundary: a signal rejected before
-eligibility—for instance, below sensitivity—increments neither attempts nor PER
-failures. The two-sided binomial bounds split a family-wise significance level
-of 0.01 across the three profiles; changing the seed shifts the exact count
-inside those bounds without invalidating the sampling model.
+Read the counters on ``receiver.receiver``. The transmitter's
+radio also exposes them. Require **10,000 attempts** and **zero
+out-of-table queries**. A signal rejected before the attempt
+increments neither attempts nor PER failures.
+
+The two-sided binomial bounds divide a family-wise significance
+level of 0.01 across three profiles. In the first row the observed
+1,022 lies between 913 and 1,089. Another seed can give a different
+count and, occasionally, a value outside the interval even with
+correct sampling. Investigate such a result before changing any
+bounds.
 
 2. Check analytical link budgets
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

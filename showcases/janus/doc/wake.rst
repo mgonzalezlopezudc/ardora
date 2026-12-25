@@ -1,12 +1,15 @@
-Decoder duty cycling and a private two-byte exchange
-====================================================
+How long must a JANUS decoder stay awake?
+=========================================
 
-How long must an underwater decoder stay awake after detecting a wake marker?
-On this 150 m acoustic link, three consecutive JANUS baseline packets—the
-marker, the announcement, and the two-byte follow-up ``0x1234``—arrive at
-**3.4 s**, **6.7 s**, and **10.0 s**. Staying awake for 7 s captures both data
-frames; trimming the hold to 4 s saves energy while quietly losing the
-two-byte payload.
+A receiver detects a wake marker at 3.4 s. How long should it
+keep its decoder powered to receive two application bytes?
+
+On this 150 m link the marker, announcement and follow-up
+``0x1234`` each occupy a complete JANUS baseline frame. The
+announcement finishes at 6.7 s and the data at 10.0 s. A seven-second
+hold from the marker extends to 10.4 s. A four-second hold ends at
+7.4 s. Check the last decoded frame and the battery in both ARDORA
+runs.
 
 .. note:: Modeling scope
 

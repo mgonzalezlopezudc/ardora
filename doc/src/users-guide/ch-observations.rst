@@ -7,40 +7,29 @@ The sensor sends three identical temperature readings. The buoy retries
 one of them, so four packets reach shore. How many samples should you
 count? Comparing payloads gives one. Counting packets gives four.
 
-Instead, look for the **observation identifier**. ARDORA pairs the
-sensor's ``sourceId`` with a ``sequence`` number for each reading. If
-source 42 sends sequences 0, 1, 1 and 2, the sink sees **three distinct
-observations**. Both copies of sequence 1 describe the same sample.
+This chapter follows a sample through a change of packet format.
+First we will decide which copy counts and what makes a reading
+fresh. Then we will configure ARDORA's source, gateway and sink,
+size the queue and trace a choice between two links to shore.
 
-Keep that pair and the original **creation time** as the gateway
-changes packet formats. The pair tells you which sample arrived. The
-creation time tells you how old it was, including time spent waiting
-at the buoy.
+Observation identity and age
+-----------------------------
 
-.. figure:: maritime/observatory-scenario.svg
-   :width: 100%
-   :align: center
-   :alt: End-to-end marine observatory scenario from seabed source (id=42) and underwater relays (DBR, JANUS, optical) into a surface gateway buoy ranking UDP, VDE-TER, VDE-SAT, and BPv7 DTN bearers toward a shore sink.
+Give each instrument a source identifier and number its readings in
+order. If source 42 sends sequences 0, 1, 1 and 2, the shore archive
+contains **three distinct observations**. Both copies of sequence 1
+refer to the same measurement. Sequence 1 from source 43 would be a
+fourth observation.
 
-   Running scenario for this chapter: observations carry a persistent
-   ``(sourceId, sequence)`` identity and creation timestamp from the seabed
-   through underwater hops, a multi-bearer surface gateway buoy, and competing
-   shore links.
+Keep the original creation time with the pair. Even if a buoy sends
+a new packet for the final hop, time already spent underwater counts
+towards the age of the sample.
 
 Keep two questions apart. An oceanographer reconstructing yesterday's
 temperature curve may want every missing sample. An operator deciding
 whether to dispatch a vehicle wants the latest usable reading now.
 A late packet can improve the historical record without changing
 what the operator sees.
-
-.. figure:: maritime/qtenv-maritimegateway.png
-   :width: 88%
-   :alt: Underwater sources send readings to a surface gateway with a link to shore.
-
-   The charted coastal observatory in Qtenv (``showcases/maritimegateway``).
-   Always inspect the buoy's receiving interface and its surface-facing gateway
-   application separately: a queued record can sit inside the buoy while both
-   radios look completely idle.
 
 Which reading is freshest, and which link should carry it?
 ----------------------------------------------------------
@@ -92,33 +81,59 @@ Which reading is freshest, and which link should carry it?
    and a score per joule answer different questions. The worked
    example below uses the same two links for both decisions.
 
-Choose what the sensor reports
-------------------------------
+Arrival rate and service rate
+-----------------------------
 
-:ned:`MarineObservationSource` supports
-both periodic synthetic payloads and event-driven numeric time series loaded
-from CSV. In ``examples/maritimegateway``, compare ``NumericEverySample`` with
-``NumericThreshold`` in ``numeric-workload.ini``. Both read the same CSV of
-absolute ``timeNs`` and ``valueC`` readings:
+Can a larger queue solve a slow uplink? Suppose a reading arrives
+every 3 s and the gateway can submit one every 5 s. Over each 15 s
+cycle five arrive and at most three leave in steady operation. With
+no expiry or drops the backlog grows by two per cycle. More storage
+buys time during a short outage. For sustained traffic you must also
+reduce the offered load or increase the service rate.
 
-* **Change-threshold reporting** compares each incoming sample against the
-  *last value that actually generated a report*, so gradual drift accumulates
-  naturally. Starting from a reported 12.0 °C, subsequent
-  samples of 12.4, 12.8, and 13.2 °C each
-  step by only 0.4 °C—yet with a 1.0 °C
-  threshold, the third sample crosses the threshold relative to
-  12.0 °C and triggers a report.
-* **Silence watchdog** (``maxSilence``) forces a heartbeat report if too much
-  time has elapsed since the last transmission, evaluated whenever a new sample
-  is read (with no samples at all, ``maxSilence`` cannot invent one).
+An observation network in ARDORA
+--------------------------------
 
-To amortize underwater framing overhead, enable **batching** by setting a
-positive ``maxBatchItems`` on the source (with matching limits on
-:ned:`MarineObservationSink`) and bounding collection delay with
-``maxBatchWait``. Each batched item retains its own sample sequence number and
-original creation timestamp: even if the outer batch crosses the water rapidly,
-its earliest item has already aged during collection. Always check the sink's
-per-item history and age limits alongside the outer record count.
+Open ``examples/maritimegateway``. Start at the source and follow
+``(sourceId, sequence)`` through the gateway to the sink. A packet
+identifier from the first UDP hop ends at the gateway. The observation
+identifier survives the next submission.
+
+Sampling and reporting
+~~~~~~~~~~~~~~~~~~~~~~
+
+:ned:`MarineObservationSource` can send a periodic synthetic payload
+or read a time series from a CSV file. Compare ``NumericEverySample``
+and ``NumericThreshold`` in ``numeric-workload.ini``. Both use the same
+absolute sampling times (``timeNs``) and temperatures (``valueC``).
+
+.. admonition:: A temperature that rises by 0.4 °C per sample
+
+   The source reports 12.0 °C. With a change threshold of 1.0 °C,
+   the next values, 12.4 and 12.8 °C, stay below the threshold.
+   At 13.2 °C the source reports again. The reference is still
+   **12.0 °C**, the last value that generated a report.
+
+   What if the temperature stays steady? Set ``maxSilence`` to
+   request a heartbeat when the next sample arrives after a long
+   silence. The source evaluates the limit when it reads a sample.
+   An empty input stream produces no heartbeat.
+
+To share the framing cost across samples, set a positive
+``maxBatchItems`` and bound the wait with ``maxBatchWait``. Match
+the limits on :ned:`MarineObservationSink`. Each item retains its
+sequence number and creation time. The first item may already be
+old before the batch leaves the sensor. Inspect the sink's history
+and age limits for individual items alongside the batch count.
+
+.. figure:: maritime/qtenv-maritimegateway.png
+   :width: 88%
+   :alt: Underwater sources send readings to a surface gateway with a link to shore.
+
+   The charted coastal observatory in Qtenv (``showcases/maritimegateway``).
+   Always inspect the buoy's receiving interface and its surface-facing gateway
+   application separately: a queued record can sit inside the buoy while both
+   radios look completely idle.
 
 Size and pace the gateway queue
 -------------------------------
@@ -142,13 +157,6 @@ their respective interfaces. Both ``queueCapacity`` (records) and
 ``queueByteCapacity`` (bytes) limit admission. ``serviceInterval`` sets
 the spacing between submissions.
 
-Can a larger queue solve a slow uplink? Suppose a reading arrives
-every 3 s and the gateway can submit one every 5 s. Over each 15 s
-cycle five arrive and at most three leave in steady operation. With
-no expiry or drops the backlog grows by two per cycle. More storage
-buys time during a short outage. For sustained traffic you must also
-reduce the offered load or increase the service rate.
-
 A positive ``maxRecordAge`` measures age from the original sample time.
 A reading taken at 4 s with a 2 s limit expires **at 6 s**, even if
 the buoy received it only moments earlier. The basic gateway's default
@@ -164,6 +172,15 @@ Run ``DirectPathUdp``, ``ContendedAcoustic`` and ``BufferedSurface`` in
 
 Connect different underwater and surface services
 -------------------------------------------------
+
+.. figure:: maritime/observatory-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: End-to-end marine observatory scenario from seabed source (id=42) and underwater relays (DBR, JANUS, optical) into a surface gateway buoy ranking UDP, VDE-TER, VDE-SAT, and BPv7 DTN bearers toward a shore sink.
+
+   Follow source 42 from the seabed to shore. Each transmission
+   can acquire a different network header. To recognize a retry
+   after the change of link, find the identifier inside the record.
 
 When you change the input to a gateway, check where the observation's
 clock starts. These examples illustrate three different questions.

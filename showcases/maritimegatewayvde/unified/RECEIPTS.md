@@ -1,9 +1,12 @@
 # How long should the gateway wait for shore?
 
-**A UDP observation reached shore in 7.01 µs. The gateway learned about
-it at 13.06 µs.** A 10 µs budget marks the same delivery timely with ideal
-feedback and late with transmitted feedback. A timeout measures lack of
-confirmation and can occur even when the observation arrived.
+Set a timer for 10 µs when the gateway sends a UDP observation. **Shore
+receives the record after 7.01 µs. The reply returns after 13.06 µs.** Which
+event should stop the timer?
+
+With ideal feedback the gateway learns of delivery immediately and meets the
+budget. With a transmitted reply it times out. Both runs deliver the
+observation on time. Only the return message misses the deadline.
 
 ## Four forward paths, one return link
 
@@ -81,7 +84,7 @@ adds 6.05 µs under this configuration.*
 
 ## Verification
 
-Run from the repository root in an active INET environment with fresh
+Run from the repository root in an active ARDORA environment with fresh
 output directories.
 
 ```sh

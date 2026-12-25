@@ -1,5 +1,9 @@
 # Maritime missions
 
+What does a successful survey have to deliver? For a storm warning the first
+alarm matters. For a reef survey the highest temperature may matter more.
+Pick the measurement before choosing a mission pair.
+
 [Follow-up experiments, the reef peak and the global coverage atlas](../expedition/README.md)
 
 [Illustrated report](index.html) · [Print edition](report.pdf) · [Interactive comparison](compare.html) · [Model evidence](maturity.html) · [All 75 proposals](ROADMAP.md)

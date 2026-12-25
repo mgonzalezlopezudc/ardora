@@ -4,15 +4,17 @@
 
 **[Read the ARDORA documentation](https://mgonzalezlopezudc.github.io/ardora/)**
 
-A buoy receives a temperature reading from the seabed. By the time the
-next ship can relay it to shore, is the reading still useful? ARDORA lets
-you follow the reading from the sensor to the operator and measure where
-it spent time along the way.
+A sensor sends three readings to a buoy. How many reach shore before
+they expire? With ARDORA you can time the acoustic transmission, see
+which reading the buoy forwards and follow it over a coastal radio
+link or a satellite pass. The [first run](#build-and-run-on-linux)
+takes you as far as the buoy. The [tutorial](tutorials/maritime/doc/index.rst)
+adds the shore station and a queue where readings can expire.
 
-ARDORA simulates maritime networks with OMNeT++ and the
-[INET Framework](https://github.com/inet-framework/inet). It builds as a
-separate shared library. Its name comes from *Mar de Ardora*, the Galician
-term for the blue glow of marine bioluminescence at night.
+ARDORA builds as a separate OMNeT++ library against the
+[INET Framework](https://github.com/inet-framework/inet).
+*Mar de Ardora* is the Galician name for the blue glow of marine
+bioluminescence at night.
 
 ![A vessel shares terrestrial and satellite links while an underwater sensor reaches shore through a relay and gateway buoy.](showcases/maritime/sea.svg)
 
@@ -32,14 +34,19 @@ load the videos alongside the page.
 | Can a vehicle afford to return? | [Charging and shared docking](showcases/maritimecooperation/doc/energy-shared-dock.rst) | Return time and stored energy at a common end time |
 | Will a delayed observation still be useful ashore? | [Seabed-to-shore tutorial](tutorials/maritime/doc/index.rst) | Unique deliveries and record age after the next contact |
 
-These are simulated experiments. The survey uses synthetic sensor errors.
-Some fleet controllers know their own position exactly while peer reports
-travel over the acoustic channel. Docking models messages and electrical
-power, with mechanical capture omitted. The examples establish outcomes
-for their configurations. Field performance and standards conformance
-require separate validation.
+When comparing the survey with the fleet experiments, check what each
+vehicle knows. The survey controller sees synthetic sensor errors.
+Some fleet controllers know their own position exactly and learn about
+their neighbours over the acoustic link. A successful docking exchange
+models signalling and charging. Mechanical capture, performance at sea
+and conformance to a standard each need separate evidence.
 
 ## Build and run on Linux
+
+The first run sends three datagrams across 25 m of water. You can check
+the result from a terminal with a 2D build. If you also want to see
+the underwater scene in Step 5, enable the 3D visualizer when building
+INET. ARDORA uses that same INET library for every step.
 
 Build [OMNeT++ 6.5.0](https://github.com/omnetpp/omnetpp/releases/tag/omnetpp-6.5.0)
 and [INET 4.8.0](https://github.com/inet-framework/inet/releases/tag/v4.8.0)
@@ -126,8 +133,10 @@ unchanged and prints the path to the saved results.
 )
 ```
 
-Expect a count of **3**. The seabed sensor sends three 48-byte datagrams
-to a buoy 25 m away. To investigate a missing delivery, start with the
+Look for **3** at the end of the line. In `Step1`, the sensor sends
+three 48-byte payloads. The counter belongs to the application at
+the buoy, so it tells you how many made it through the complete link.
+For the time each packet spent in the water, follow the
 [acoustic link exercise](tutorials/maritime/doc/labs.rst).
 
 ### Reproduce the three replays

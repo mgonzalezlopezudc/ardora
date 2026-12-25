@@ -1,20 +1,26 @@
 .. _ug:cha:bundles:
 
-Delay-tolerant bundle delivery
-==============================
+Delay-tolerant networking and the Bundle Protocol
+=================================================
 
 An instrument on a mooring takes a reading at 1 s. A survey vessel
 collects it at 5 s and reaches coastal radio coverage at 25 s. By then
 the vessel has left the mooring behind. Can it still deliver the reading?
+
+This chapter explains how data can cross a network that never
+has a complete path at any one instant. We will calculate how the
+order, spacing and capacity of contacts affect a delivery, then
+configure Bundle Protocol agents in ARDORA. Follow one bundle
+through storage, forwarding and the limits imposed by each hop.
+
+A route through time
+--------------------
 
 The vessel stores the reading and carries it to the next **contact**,
 a time interval when it can send data to another node. The vessel waits
 20 s, but the reading is already **24 s old** when that contact opens.
 If the operator needs a reading less than 15 s old, the vessel is too
 late before it sends a single bit.
-
-Can a route exist when the network is disconnected?
----------------------------------------------------
 
 Draw the links available at 5 s. The vessel can hear the mooring but
 cannot reach shore. Draw them at 25 s and the reverse holds. Neither
@@ -85,20 +91,24 @@ example, a UDP datagram or a transfer over a TCP connection. The next
 hop can use a different adapter. This is why the destination EID stays
 with the bundle while the IP addresses can change.
 
+Bundle delivery in ARDORA
+-------------------------
+
 :ned:`BundleProtocolAgent` keeps admitted bundles in ``BundleStore``
 until it can forward them or they expire. For a UDP hop,
 :ned:`BundleUdpCla` schedules a submission. Check three separate
 events in the next experiment. Did the source submit the bundle?
 Did the relay store it? Did the application at shore accept it?
 
-Create a store-and-forward path
--------------------------------
+A sensor, a relay and a shore sink
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Compare ``Delivered`` and ``Expired`` in ``showcases/dtncollection``. Both scenarios
-connect a sensor, a relay, and a shore sink over wired PPP links with **IPv4
-forwarding deliberately disabled at the relay**—so the only way data can reach
-shore is through the Bundle Protocol agents. Compare the agents' delivered
-counts, expired records, and retained storage bytes at each node.
+Run ``Delivered`` and ``Expired`` in ``showcases/dtncollection``.
+Both networks use wired point-to-point (PPP) links. The relay has
+IPv4 forwarding disabled. A datagram addressed to the relay ends
+there. For a bundle to reach shore the relay's agent has to store
+it and arrange a new transfer. Compare delivered and expired counts
+and the bytes still in storage at all three nodes.
 
 .. figure:: maritime/dtn-collection-scenario.svg
    :width: 100%
@@ -145,6 +155,23 @@ Count distinct readings at the sink when measuring delivery.
    ``Delivered`` in ``showcases/dtncollection`` opened in Qtenv. Although the
    physical PPP links stay attached throughout the run, the bundle agents only
    submit datagrams during configured contact windows.
+
+.. tip:: How many bundles can a contact carry?
+
+   For a single static UDP contact, the first eligible bundle can leave at
+   opening. The closing instant is excluded. With a backlog ready at opening
+   and no previous pacing restriction, the upper bound on submissions is
+   :math:`\lceil (t_{\rm close}-t_{\rm open})/p \rceil`, where :math:`p`
+   is the interval set by ``pacingSeconds``. At one-second spacing, a contact
+   from 10 to 12 s allows submissions at 10 and 11 s. Extending it to
+   12.1 s adds a third opportunity at 12 s.
+
+   Check observation freshness separately. A record created at contact closure
+   has already aged by the revisit gap when the next contact opens.
+   :ned:`MarineDtnObservationSink` rejects it if its age at arrival reaches
+   ``maxRecordAge``. Allow time for queueing and delivery as well as the gap.
+   Bundle lifetime can also limit delivery. Explore both bounds in Section 4 of
+   the :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`.
 
 Choose a forwarding policy
 --------------------------
@@ -321,55 +348,40 @@ for transfer refusal, and cases ``14`` and ``15`` for reassembly. See the
 :doc:`TCPCL walkthrough </showcases/dtncollection/tcpcl/doc/index>` for
 session idle timeouts and keepalive tuning.
 
-Select the right scope of security: TLS vs. BPSec
--------------------------------------------------
+What reaches the relay in a protected transfer?
+-----------------------------------------------
 
-In a multi-hop DTN, encrypting a link is *not* the same as protecting the
-bundle end to end:
+Pause the run after the first connection closes. Which parts of
+the bundle remain protected while the ship carries it to shore?
+The answer depends on where protection begins and ends in the model.
 
-* ``BundleTcpclTls`` (**hop-by-hop transport security**): Establishes a
-  mutually authenticated TLS session between adjacent TCPCL peers. The relay
-  terminates the incoming TLS session, stores the bundle locally, and opens a
-  separate TLS session on the outgoing hop.
-* :ned:`BundleSecurity` (end-to-end BPSec, RFC 9172): Protects specific blocks
-  inside the bundle itself across untrusted relays. A **Block Integrity Block
-  (BIB)** cryptographically authenticates target blocks (such as the immutable
-  primary block and payload), while a **Block Confidentiality Block (BCB)**
-  encrypts payload bytes so intermediate relays cannot read them. Source and
-  destination must share a compatible security profile.
+* ``BundleTcpclTls`` sets up a mutually authenticated Transport Layer
+  Security (TLS) session between adjacent TCPCL peers. The relay ends
+  the incoming session, stores the bundle and opens a separate
+  session for the next hop.
+* :ned:`BundleSecurity` implements Bundle Protocol Security (BPSec,
+  RFC 9172). A **Block Integrity Block** (BIB) authenticates selected
+  blocks, for example the primary block and the payload. A **Block
+  Confidentiality Block** (BCB) encrypts the payload. The source and
+  destination use compatible profiles. The selected protection
+  travels with the bundle.
 
 .. figure:: maritime/dtn-security-boundaries.svg
    :width: 100%
    :alt: Architecture diagram contrasting hop-by-hop TCPCLv4+TLS sessions with end-to-end BPSec BIB/BCB protection while a relay updates the mutable Hop Count block.
 
-   Hop-by-hop TLS versus end-to-end BPSec. While TLS secures each individual
-   contact link, BPSec protects the primary and payload blocks across storage
-   at intermediate relays—even as the relay legitimately mutates the Hop Count
-   extension block.
+   Follow the two sessions in the upper path. Both end at a peer.
+   On the lower path, follow the protected blocks through the store.
+   The relay can still update the Hop Count extension block.
 
-Run ``sh showcases/dtncollection/run_contacts.sh waypoint`` to explore a subtle
-real-world edge case in CBOR-encoded bundles: the relay validly increments the
-mutable **Hop Count** block while leaving the BIB/BCB-protected primary and
-payload blocks untouched—yet incrementing a CBOR integer from ``23`` to ``24``
-adds **one extra encoded byte**, which can cause a tight outgoing size limit to
-reject a bundle that fit on ingress!
+.. admonition:: Why the next hop may need one more byte
 
-.. tip:: How many bundles can a contact carry?
-
-   For a single static UDP contact, the first eligible bundle can leave at
-   opening. The closing instant is excluded. With a backlog ready at opening
-   and no previous pacing restriction, the upper bound on submissions is
-   :math:`\lceil (t_{\rm close}-t_{\rm open})/p \rceil`, where :math:`p`
-   is the interval set by ``pacingSeconds``. At one-second spacing, a contact
-   from 10 to 12 s allows submissions at 10 and 11 s. Extending it to
-   12.1 s adds a third opportunity at 12 s.
-
-   Check observation freshness separately. A record created at contact closure
-   has already aged by the revisit gap when the next contact opens.
-   :ned:`MarineDtnObservationSink` rejects it if its age at arrival reaches
-   ``maxRecordAge``. Allow time for queueing and delivery as well as the gap.
-   Bundle lifetime can also limit delivery. Explore both bounds in Section 4 of
-   the :doc:`Interactive Maritime Physics Explorer </tutorials/maritime/doc/explorer>`.
+   Run ``sh showcases/dtncollection/run_contacts.sh waypoint``.
+   The relay increments Hop Count from 23 to 24. In Concise Binary
+   Object Representation (CBOR), that integer now takes one more
+   byte to encode. Even with the protected data unchanged, the
+   outgoing bundle can exceed a limit it met on arrival. Compare
+   the encoded sizes at both sides of the relay.
 
 Review the :doc:`waypoint protection
 cases </showcases/dtncollection/protection/doc/index>` before combining

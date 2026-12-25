@@ -1,13 +1,16 @@
-Maritime Gateways and Integration
-=================================
+How gateways carry a reading to shore
+=====================================
 
-A seabed measurement lives longer than any single packet that carries it. At a
-surface buoy, an incoming acoustic UDP datagram—or a validated JANUS baseline
-frame—can be transformed into a shore Ethernet datagram, a VDE-TER or VDE-SAT
-radio request, or a DTN bundle stored for a future contact. Across every
-protocol translation, two fields preserve continuity: the observation's unique
-identity ``(sourceId, sequence)`` and its original creation timestamp
-:math:`t_{\text{gen}}`.
+The buoy has decoded a message. Does the age of the observation
+start at the seabed or here at the surface? Follow the first
+timestamp assigned to the record.
+
+An acoustic UDP packet can already contain an observation. In the
+JANUS example a validated message causes the buoy to create one.
+Once the observation exists, track ``(sourceId, sequence)`` and the
+original creation time :math:`t_{\text{gen}}` as it travels over
+Ethernet, terrestrial or satellite VDE, or waits in a bundle for
+a later contact.
 
 .. figure:: ../scheduledobservation/doc/figures/route.svg
    :width: 100%

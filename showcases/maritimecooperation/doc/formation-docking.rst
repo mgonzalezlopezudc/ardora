@@ -1,9 +1,14 @@
 Following a leader and confirming a berth
 =========================================
 
-When is prediction enough, and when must a vehicle wait for confirmation? Followers
-can extrapolate a moving leader’s position. A docking vehicle needs explicit
-permission before drawing power.
+A follower misses a position report from its leader. A second
+vehicle misses a confirmation from the dock. Which can carry
+on using what it already knows?
+
+A follower can use the last velocity to predict where its place
+in the formation will move. At the dock even an accurate position
+cannot grant permission to charge. Compare the position error in
+the first experiment with the energy balance in the second.
 
 .. figure:: triangle-scenario.svg
    :width: 100%
@@ -11,15 +16,15 @@ permission before drawing power.
 
    The diagram shows the formation experiment. Schematic, not to scale.
 
-How it works
-------------
+Defining a place in the formation
+---------------------------------
 
 Two followers aim for offsets of 4 m behind and 3 m to either side of the leader.
 Each updates its desired position from acoustic reports. Slot error measures the
 distance to the intended position relative to the actual leader.
 
-What changed
-------------
+Predicting motion and waiting for permission
+--------------------------------------------
 
 .. figure:: formation-docking-comparison.svg
    :width: 100%

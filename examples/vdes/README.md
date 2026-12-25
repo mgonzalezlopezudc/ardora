@@ -1,6 +1,17 @@
 # Maritime VDES examples
 
-Run the examples from this directory after building INET with the `Vdes` and `VdesExamples` features enabled.
+A vessel has a short notice to broadcast while its position
+reports continue. Which channel should carry it? The VHF Data
+Exchange System (VDES) lets the station send application-specific
+messages (ASM) on separate channels. It still has to find a free
+moment on its transmitter.
+
+Start with one ASM broadcast, then compare the same traffic on
+AIS and ASM before adding more vessels. Follow the [debug build
+instructions](../../README.md#add-a-debug-build) for both ARDORA
+and INET. Run from this directory in the same shell.
+
+## Sharing the ship's transmitter
 
 ```sh
 ardora --debug -u Cmdenv -f omnetpp.ini -c AsmBroadcast -r 0

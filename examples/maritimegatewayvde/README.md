@@ -1,9 +1,14 @@
 # Acoustic observations over VDE-TER
 
-A stationary underwater sensor sends a UDP observation to a buoy 150 m above
-it. The buoy's collocated ship station uses acknowledged VDE-TER short data to
-send the record to a shore base station 200 m away. A wired UDP hop delivers
-the received record to the shore observation sink.
+The ship receives an acknowledgement. Has the shore application
+seen the reading yet? Trace the path from an underwater sensor
+to a buoy 150 m above it. The ship station at the buoy sends
+terrestrial VHF Data Exchange (VDE-TER) short data to a base
+station 200 m away. A wired UDP hop completes the route to shore.
+
+The radio confirmation returns to the ship independently of the
+last UDP datagram. Compare the sink's unique receipts with the
+ship's request results.
 
 The TER application owns the only observation forwarding queue. It submits
 at most one request at a time and uses the observation creation time to set

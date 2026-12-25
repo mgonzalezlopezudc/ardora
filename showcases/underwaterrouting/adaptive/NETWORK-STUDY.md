@@ -1,10 +1,16 @@
 # Adaptive underwater networking study
 
+One relay offers more progress towards the surface. Another has a
+more reliable link. Which should carry the next reading? Follow two
+decisions separately. The relay selector weighs progress, link quality
+and energy. The access controller uses recent delivery outcomes to
+decide when to reserve the channel.
+
 The accompanying [Python study](network_study.py) explores a controller that
 uses delivery outcomes to switch access modes during a single run. It also
 selects a relay using depth, link probability, remaining energy and a bound
 on position uncertainty. It is an analytical event simulation with synthetic
-inputs. It does not configure or run the INET MAC, ranging, routing or PHY
+inputs. It does not configure or run the ARDORA MAC, ranging, routing or PHY
 modules.
 
 ```mermaid
@@ -51,7 +57,7 @@ different turnarounds and the initiator clock rate is known. A test recovers
 the 1.01 rate from three ideal exchanges. A single fixed-turnaround
 measurement cannot distinguish propagation delay from responder clock rate.
 The [native clock calibration experiment](CLOCK-CALIBRATION.md) implements
-the same timing principle in the INET ranging endpoint. It sends two
+the same timing principle in the ARDORA ranging endpoint. It sends two
 real simulated frames per anchor and uses their recorded clock durations.
 
 Run from this directory.
@@ -95,5 +101,5 @@ The beacon arrivals, forwarding outcomes and position measurements are
 inputs to this analytical example. There is no beacon airtime, packet
 contention, distributed synchronization, or network traffic exchange.
 Further work must connect the controller and position estimate to native
-INET modules and compare independently measured clock and localization
+ARDORA modules and compare independently measured clock and localization
 errors under matched conditions.

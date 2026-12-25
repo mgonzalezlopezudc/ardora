@@ -1,6 +1,13 @@
 # Optical sensor transfer during a survey
 
-A survey vehicle sends one 16-byte synthetic water-quality observation at 1, 4 and 7 s. Run the example from this directory. The configurations select fixed aligned axes, fixed misalignment or a prescribed 3D survey track.
+At 4 s the logger stops receiving a vehicle's optical reports.
+The transmitter still works. Has the vehicle turned, or has its
+path taken the logger outside the beam?
+
+Send the same 16-byte synthetic water-quality observation at 1,
+4 and 7 s. Start with fixed alignment, compare fixed misalignment
+and then replay the three-dimensional survey. Run from this
+directory with the ARDORA environment loaded.
 
 ```sh
 ardora -u Cmdenv -c Survey omnetpp.ini

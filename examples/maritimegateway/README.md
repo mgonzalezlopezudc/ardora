@@ -1,13 +1,14 @@
 # Maritime observation gateway
 
-The underwater sensor sends a UDP observation to a buoy 150 m above it. The
-buoy receives the record through its acoustic interface and forwards a new
-UDP datagram to the shore application. Both examples use the same source,
-gateway and sink applications and keep the acoustic and surface subnets
-separate.
+How much later does a reading reach shore if you replace a cable
+with a radio? The sensor sends a UDP observation to a buoy 150 m
+above it. Both networks use the same source, gateway and sink.
+The acoustic and surface subnets are separate, so the buoy creates
+a new datagram for the last hop.
 
-Run either configuration from this directory after setting up INET with the
-`MaritimeObservationGatewayExamples` feature enabled.
+After [building ARDORA](../../README.md#build-and-run-on-linux),
+run both configurations here. Look for the record at 3.384 s
+at the buoy before comparing the two receipt times ashore.
 
 ```sh
 ardora -u Cmdenv -c AcousticToWired

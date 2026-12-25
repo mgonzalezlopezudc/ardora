@@ -1,16 +1,20 @@
-Offloading Application Data from AIS to ASM
-===========================================
+Which resource does moving six bytes off AIS free?
+==================================================
 
-In a busy port, routine vessel position reports on the Automatic Identification
-System (AIS) share radio airtime with binary application messages. Under
-ITU-R M.2092, the VHF Data Exchange System (VDES) relieves this congestion by
-providing dedicated Application-Specific Message (ASM) channels. In this
-showcase, twelve coastal vessels each broadcast the same six-byte payload within
-a tight time window: run 0 sends the payload on the 25 kHz AIS channels using
-Message 8, while run 1 offloads the same traffic to the dedicated 16 kHz ASM
-channels using Message 2. Vessel position reporting, station locations, message
-submission times, and the random seed remain identical across both runs, while a
-single shore application listens for each format.
+Twelve vessels each have six bytes of port information to
+broadcast. How much room can they leave for position reports
+by moving the data to another channel?
+
+The VHF Data Exchange System (VDES, ITU-R M.2092) provides
+dedicated channels for application-specific messages (ASM).
+Offloading frees slots on the Automatic Identification System
+(AIS) channels. The vessel still has to transmit the message.
+
+In run 0 each vessel sends AIS Message 8 on a 25 kHz channel.
+In run 1 it sends ASM Message 2 on a 16 kHz channel. Keep the
+positions, reporting schedule, application submission times and
+seed fixed. Compare the messages decoded by a single listener
+at shore for each format.
 
 .. figure:: exchange.svg
    :width: 100%

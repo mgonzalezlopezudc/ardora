@@ -1,9 +1,14 @@
 # Receiver-local co-simulation observations
 
-The `ClosedLoop` fixture has a shore station and two controlled vessels. The
-first vessel can receive the shore report. The second uses a high sensitivity
-threshold and does not decode it. At the next boundary, the reference peer
-changes the first vessel's motion.
+A coast station broadcasts once. Should the controller turn
+both ships? The controller receives a separate set of observations
+for each vessel. It can act on a report only for a vessel that
+decoded it.
+
+In `ClosedLoop`, the second vessel's sensitivity threshold
+excludes the report. At the next step the reference peer changes
+the first vessel's motion. Follow the receiver identity across
+the boundary in the diagram.
 
 ```mermaid
 sequenceDiagram
@@ -46,8 +51,8 @@ coordinator rejects the mismatch, and a listening socket confirms that no
 connection was made. The same fixture completes when the coordinator and
 both reporting modules use the alternate coordinate system.
 
-Run the integration cases with the feature-enabled debug library and the
-standard INET environment.
+Run the integration cases with the [debug build](../../README.md#add-a-debug-build)
+and the ARDORA environment loaded.
 
 ```sh
 INET_AIS_COSIM_INTEGRATION=1 python3 -m unittest discover -s examples/aiscosimulation -p test_cosimulation.py

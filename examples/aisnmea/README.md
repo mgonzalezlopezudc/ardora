@@ -1,5 +1,13 @@
 # Live AIS NMEA output
 
+A ship decodes a position report but the chart stays blank.
+Did the receiver produce a sentence? In this example ARDORA writes
+the same sentences to a file and to a UDP socket. Compare the
+two outputs to separate reception in simulation time from delivery
+to the live listener.
+
+## Listening on the loopback interface
+
 Follow the [Linux build instructions](../../README.md#build-and-run-on-linux)
 through the debug build. Use an INET installation with
 [`NetworkEmulationSupport`](../../COMPATIBILITY.md#choose-inet-features) enabled.

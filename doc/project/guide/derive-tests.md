@@ -1,9 +1,14 @@
 # Derive tests from a claim
 
-Write the expected observation before reading the implementation that will
-produce it. Derive the expectation from the standard, a parameter contract
-or an independent calculation. Copying an implementation formula into the
-test can preserve the same error in both places.
+Two JANUS packets leave at exactly the expected times. Did the
+sender honour a repeat or replace it with an emergency? This guide
+uses a scheduled exchange and a receiver bandwidth limit to show
+how to make a test distinguish two plausible outcomes.
+
+Derive the expected observation from the standard, a parameter
+contract or an independent calculation before inspecting the code
+under test. Reusing the implementation formula can reproduce its
+error in both places.
 
 ## From a standard to a peer observation
 

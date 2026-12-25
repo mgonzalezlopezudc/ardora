@@ -1,5 +1,10 @@
 # Cooperative underwater missions
 
+Start with two autonomous underwater vehicles (AUVs) that both want the
+nearer task. Can a single exchange of bids send them to different sites? The
+studies below add crossing traffic, shared measurements, a formation leader
+and a charging station. Each tests a separate decision.
+
 The AUVs communicate over a native shared acoustic link using
 21-byte task bids, 56-byte pose reports, 32-byte position beacons or 65-byte docking messages. Their controllers
 command continuous, bounded-speed waypoint motion. The experiments
@@ -25,8 +30,7 @@ sensor dwell, data transfer or propulsion energy model.
 
 ## Reproduce the results
 
-Enable the CooperativeUnderwaterNetworking feature. From the
-repository root with matching INET and OMNeT++ environments active,
+From the ARDORA root with the [release environment](../../README.md#build-ardora) loaded,
 use fresh result directories.
 
 ```sh

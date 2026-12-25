@@ -1,19 +1,20 @@
-When a Received AIS Report Changes a Vessel’s Course
-====================================================
+When does an AIS report change a vessel’s course?
+=================================================
 
-In a trace-driven simulation, every vessel follows a pre-recorded route even
-if all radio links fail. What happens when a ship's next maneuver depends on
-what its AIS receiver actually hears? This showcase couples the INET network
-simulator to an external controller in a closed loop: one vessel turns after
-decoding a broadcast position report, while a second vessel running the exact
-same control logic continues straight ahead because its receiver cannot hear
-the broadcast.
+Two vessels run the same controller. One turns when it receives
+a position report. The other sails straight on. Where did their
+inputs start to differ?
 
-We trace the causal chain from the transmitting antenna to the external
-controller and then verify the maneuver through a *different* radio at the
-shore station. The turn itself is intentionally simple—a single velocity
-change—so that every millisecond of communication and synchronization delay
-can be accounted for cleanly.
+A recorded track fixes every manoeuvre in advance. Here ARDORA
+passes decoded Automatic Identification System (AIS) reports to
+an external controller. The controller supplies the next motion
+segment, which changes the position from which the vessel will
+transmit. The second receiver misses the broadcast and provides
+a control for the turn.
+
+Verify the manoeuvre through a third receiver at shore. The
+controller changes velocity once. Compare the time of that change
+with the first AIS report that tells shore about the new course.
 
 .. figure:: turn.svg
    :width: 100%
@@ -59,12 +60,11 @@ substitute for reception at the ship itself.
 Why the turn occurs on a whole second
 -------------------------------------
 
-Discrete-event radio transmissions happen at arbitrary microsecond timestamps,
-whereas the external controller advances in fixed time steps. Each step
-boundary acts as a synchronization barrier: INET pauses, delivers the current
-vessel states together with all AIS reports received during the preceding
-interval, and waits for the controller to return velocity and heading commands
-that govern motion until the next barrier.
+A ship can receive a report between two controller steps. At each
+step boundary the two processes meet at a **barrier**. ARDORA hands
+the controller the vessel states and reports received since the last
+exchange. The controller returns the velocity and heading to use
+until the next barrier.
 
 This configuration uses a 1 µs simulation tick and
 1,000,000 ticks (1 s) per step. Consequently, the
@@ -75,9 +75,8 @@ exchange at 61 s, leaving v1 to continue east for another
 
    \Delta t_{\text{sample}} = 61\;\text{s} - 60.157503\;\text{s} = 0.842497\;\text{s}
 
-after radio reception. That lag is purely an artifact of sampling the
-controller once per simulated second—it reflects the co-simulation barrier
-period, not wall-clock latency on the local TCP socket.
+after radio reception. This interval is simulation time. A faster
+TCP connection to the controller would leave the turn at 61 s.
 
 You can predict both final positions before opening any logs. Vessel v1
 travels east for 61 s at 1 m/s (x = 61 m), then heads south

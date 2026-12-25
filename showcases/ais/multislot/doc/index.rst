@@ -1,13 +1,15 @@
-When One AIS Slot Is Too Small
+When one AIS slot is too small
 ==============================
 
-Suppose one vessel needs to broadcast a short application record while another
-wants to send a hundred bytes. If four isolated slots are free on the channel,
-can the second ship transmit right away? The answer depends on how AIS frames
-bits onto the air interface and whether free slots appear contiguously. This
-showcase follows AIS binary broadcast Message 8 from application submission to
-remote reception to show how payload length translates into multi-slot
-airtime.
+A shore station needs to broadcast 100 bytes. Four free slots
+appear in its schedule, with one occupied slot between each pair.
+Can the station use those gaps?
+
+An AIS binary broadcast (Message 8) occupies one continuous burst.
+Calculate a lower bound from the payload bits, then add the
+framing cost. In ARDORA, follow the application request to the
+radio and compare its reservation with the actual burst length
+and the time of reception aboard the ship.
 
 .. figure:: multislot.svg
    :width: 100%

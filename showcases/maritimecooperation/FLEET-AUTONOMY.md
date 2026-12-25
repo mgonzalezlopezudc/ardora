@@ -1,17 +1,18 @@
 # Distributed task allocation and fault-tolerant formations
 
+Four vehicles bid for three tasks. The vehicle nearest a task may lack the
+energy to return. How can all four vehicles agree on the same assignment?
+What happens to a formation if its leader fails?
+
+Start with the [two-vehicle auction](TASKS.md) and [three-vehicle
+formation](FORMATION-DOCKING.md). In the larger fleet each controller makes
+its own decision from the messages it receives over ARDORA’s acoustic link.
+
 > **Using a downloaded copy?** This file belongs in `showcases/maritimecooperation/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
 > run `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4`.
 > In the printed output directory, open `fleet/checker.log` for the
 > measurements from `check_fleet.py` on `fleet-tasks.ini` and `fleet-formation.ini`.
-
-The [two-vehicle allocation experiment](TASKS.md) and
-[three-vehicle formation experiment](FORMATION-DOCKING.md) established
-packet-based assignment and position following. The two fleet
-experiments below extend those mechanisms to distributed agreement
-among a configured roster of vehicles. Decisions are made locally
-from received packets over INET acoustic interfaces.
 
 ## 1. Distributed fleet task allocation
 
@@ -278,7 +279,7 @@ fixture does not inject a packet arriving exactly at the election
 deadline. Dynamic roster changes, arbitrary packet delays, adversarial
 senders and physical avoidance are outside the measured scope.
 
-From the repository root with the INET and OMNeT++ environments active:
+From the repository root with the OMNeT++, INET and ARDORA environments active:
 
 ```sh
 for mode in release debug; do

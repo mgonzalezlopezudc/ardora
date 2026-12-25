@@ -1,9 +1,15 @@
-AIS Reception and Overlapping Bursts
-====================================
+When does interference disrupt an AIS report?
+=============================================
 
-Two coast stations send reports on the same channel. The monitor hears
-both. Can you tell from the worst instant of interference whether it
-will recover the first report?
+Two overlapping AIS transmissions give a monitor the same minimum
+signal-to-noise-and-interference ratio in two runs. Can they still
+produce different packet error probabilities?
+
+A receiver uses the training sequence near the start of the burst
+to acquire timing. Interference there and interference confined to
+the tail disturb different parts of its work. Vary the second
+transmitter's timing in ARDORA and compare the threshold and
+Gaussian minimum shift keying (GMSK) receivers.
 
 Compare the blue training interval and the orange overlap in the
 :ref:`burst diagram <ais-phy-overlap>`. The worst signal quality is
@@ -210,7 +216,7 @@ own frequency, so both threshold and GMSK modes decode both reports within the
 9.99–10.06 s observation window (with the warm-up period excluding earlier
 transmissions from the counts).
 
-Inspecting AIS VHF Bursts in Qtenv
+Inspecting AIS VHF bursts in Qtenv
 ----------------------------------
 
 Run ``WeakLink`` in Qtenv past ``30 s`` to watch the repeated AIS

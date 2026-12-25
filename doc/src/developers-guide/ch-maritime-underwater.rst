@@ -1,23 +1,38 @@
-Underwater radios, motion and forwarding
-========================================
+Underwater radio and navigation architecture
+============================================
 
-A relay stays silent after a transmission. Did the signal reach it?
-Did its radio try to decode the frame? If decoding succeeded, did
-the relay still have a valid depth estimate when its timer fired?
-Follow those events in order. A forwarding trace alone cannot explain
-a loss at the receiver.
+A moving relay decodes a packet and stays silent. The forwarding
+timer, the depth estimate and the radio each have their own view
+of when the packet matters. Which state should you inspect?
 
-For a first investigation, keep the relay stationary and log a
-single reception. Then let it move across a channel update. If the
-decision changes, trace the channel snapshot and the age of the
-position estimate separately. They have different clocks.
+This chapter traces an acoustic arrival through channel lookup,
+reception and access control. We then follow a position update
+into a forwarding or steering decision and examine lost replies
+during docking. For the geometry see :doc:`../users-guide/ch-acoustic`
+and :doc:`../users-guide/ch-underwater`.
 
-Use the same channel data for delay and gain
---------------------------------------------
+Three times in a relay trace
+-----------------------------
 
-Suppose a packet leaves at 9.95 s, takes 0.10 s to travel and arrives
-at 10.05 s. The channel table changes at 10 s. In a replay that holds
-each snapshot until the next one, which row supplies the gain?
+1. **Departure** selects the channel data for the transmission.
+2. **Reception** determines whether a packet can reach the relay's
+   forwarding logic. Several listeners may inspect the same result.
+3. **Forwarding** can occur later. The relay may lose its position
+   estimate or hear another copy during the wait.
+
+Start with a stationary relay and a single packet. Then let the
+vehicle cross a channel update while the packet is in flight.
+Record the channel lookup time and the age of the position estimate
+separately.
+
+Channel lookup in ARDORA
+------------------------
+
+.. admonition:: A packet crosses a snapshot boundary
+
+   Suppose a packet leaves at 9.95 s, takes 0.10 s to travel and arrives
+   at 10.05 s. The channel table changes at 10 s. In a replay that holds
+   each snapshot until the next one, which row supplies the gain?
 
 Use the row in effect at **9.95 s** for both delay and gain. Looking
 up gain at arrival would mix two channel states. In
@@ -33,13 +48,14 @@ and receiver, in that order, through three steps.
    cells and integrates the gain curve within each cell. A narrow dip
    between cell edges can therefore affect the received power.
 
-When adding an importer, convert the external format offline. Verify the
-manifest, coordinates, time bounds, direction and frequency support before
-simulation. Compare a static direct path with its analytic delay. Use a
-second case where the transmitter moves between snapshots. A reciprocal test
-with identical gains can hide transposed endpoint IDs. Start with
-``AcousticChannelBinding_1.test`` and ``AcousticMobileBinding_1.test`` in
-``tests/module``.
+To add an importer, convert the external format offline. Validate
+the manifest, coordinate system, time bounds, direction and frequency
+support before running the simulation. Start with
+``AcousticChannelBinding_1.test`` and ``AcousticMobileBinding_1.test``
+in ``tests/module``. Use a static direct path to check delay and a
+moving transmitter to check snapshot selection. Give the return
+path a different gain so that exchanging the endpoint IDs will
+change a measurement.
 
 The analytical noise module :ned:`AcousticBackgroundNoise` accepts shipping
 activity and wind speed. Its spectrum covers 1 to 50 kHz. Keep absolute power

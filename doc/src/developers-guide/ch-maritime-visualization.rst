@@ -1,15 +1,23 @@
-Rendering a maritime survey
-===========================
+Maritime visualization in 2D and 3D
+===================================
 
-Pause a survey in Qtenv and orbit the camera. The vehicle's trail
-should keep the same points through every redraw. Now run the
-simulation fast enough for the vehicle to turn between two frames.
-The trail should still show the turn.
+Pause a survey in Qtenv and orbit the camera. Should the vehicle's
+trail acquire another point? Now speed up the run until the vehicle
+can turn between two redraws. Should the turn disappear?
 
-Both checks depend on one design choice. Record positions when the
-mobility model emits a signal and draw from those saved positions
-when Qtenv refreshes the view. See :ned:`MaritimeOsgVisualizer` for
-the parameters that control the 3D scene.
+This chapter explains how ARDORA records motion independently of
+the display refresh rate. We will follow a mobility notification
+into a track, connect a pair of send and receive events on the canvas
+and add a transmission to a three-dimensional OpenSceneGraph (OSG)
+scene.
+
+Simulation events and display updates
+--------------------------------------
+
+Record a position when the mobility model emits a signal. Draw
+from those saved positions when Qtenv refreshes the view. A camera
+movement then changes only the projection. A turn recorded between
+redraws survives until the next frame.
 
 .. figure:: maritime/survey-rendering.svg
    :width: 100%
@@ -20,9 +28,12 @@ the parameters that control the 3D scene.
    subscribes to the medium for wavefronts. The optional canvas
    exchange overlay listens to applications or radios on the subject.
 
-A useful test is to replay the same motion at two animation speeds.
-The number of redraws may change. The positions saved at mobility
-events should agree. Compare the samples before comparing pixels.
+Replay the same motion at two animation speeds. Compare the saved
+positions before comparing pixels. A difference in the number of
+redraws is expected. A difference in the recorded track points
+suggests that a display callback is sampling or changing model state.
+Open :ned:`MaritimeOsgVisualizer` to identify the parameters of
+the 3D scene.
 
 Choose the extension point
 --------------------------
@@ -220,8 +231,8 @@ the subject subscriptions and its animation speed request.
   Ordinary Cmdenv runs skip the GUI initialization, so use them as a
   reference for network behavior. Check the actual geometry in Qtenv.
 
-Extending the 3D Scene with Opt-In Overlays
--------------------------------------------
+Adding an overlay to the 3D scene
+---------------------------------
 
 :ned:`MaritimeOsgVisualizer` supports four independent opt-in 3D overlays—acoustic
 wavefronts (``radioMediumModule``), directional blue-green optical beam cones

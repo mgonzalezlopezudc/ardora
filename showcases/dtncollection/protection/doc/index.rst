@@ -1,12 +1,15 @@
-Protecting Data Across Maritime Relays
-======================================
+Which parts of a bundle change at a relay?
+==========================================
 
-Consider a vessel that collects a sensor bundle at sea and carries it to shore.
-Along the way, the vessel must increment the bundle's Hop Count block to track
-forwarding depth, while the shore station must cryptographically verify that
-the measurement and its metadata remain exactly as the source created them. Can
-both requirements hold simultaneously when the vessel holds no cryptographic
-key for the measurement?
+A vessel forwards a sensor bundle and increments its Hop Count.
+How can shore check the original measurement after the bundle
+has changed?
+
+The bundle contains separate blocks. Follow the source's choice
+of protected blocks through a relay that has no key for the
+measurement. Check two things at the second contact. Can the
+relay update the hop count, and does the resulting bundle still
+fit on the next link?
 
 .. figure:: protection.svg
    :width: 100%
@@ -24,7 +27,7 @@ key for the measurement?
 24. Watch the encoded bundle grow by one byte between the two
 transmissions.
 
-Deciding What Travels Through Storage
+Deciding what travels through storage
 -------------------------------------
 
 Transport-layer security (such as TLS) protects bytes only between two adjacent
@@ -51,7 +54,7 @@ context travels with the data across storage intervals and multiple hops:
   their plaintext—keep this distinction in mind when inspecting the separate
   confidentiality checks below.
 
-Predicting the Size at the Second Contact
+Predicting the size at the second contact
 -----------------------------------------
 
 At 1.2 s, the scripted source sends a 207-byte protected bundle whose initial
@@ -89,7 +92,7 @@ validates the encoded CBOR/BPSec structures. Inspect ``case-0.sca`` in the
 printed output directory to confirm that one authenticated application delivery
 completes the journey.
 
-Locating the First Point of Failure
+Locating the first point of failure
 -----------------------------------
 
 Because a bundle crosses admission, storage, outgoing framing, and final
@@ -109,7 +112,7 @@ reading the counters in order:
   bundle, yet the destination refuses it—demonstrating that observing a
   transmission at the relay never guarantees acceptance at shore.
 
-Comparing the Scope of Protection
+Comparing the scope of protection
 ---------------------------------
 
 The following two standalone checks use public test data. The first requires

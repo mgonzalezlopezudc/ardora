@@ -1,11 +1,13 @@
-ASM identifies listening radios through MAC connections
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Mapping ASM channel occupancy to receiving radios
+=================================================
 
-Check custom stations using :ned:`AsmMac`. The MAC previously assigned
-occupancy by the index of each receiver inside the radio port. Connect
-the ASM 1 radio to ``receiveIn[0]`` and ASM 2 to ``receiveIn[1]``.
-Each path must start at the corresponding radio. Compound gates may
-forward the connection. Keep the port's transmitter and sensitivity
-configuration unchanged.
+Suppose an application-specific message (ASM) arrives on ASM 2.
+Which channel should the MAC mark busy? In older stations the
+receiver's index inside the port decided the answer. :ned:`AsmMac`
+now follows the input connection.
 
-The supplied :ned:`AsmRadioPort` already has this order.
+In a custom port, trace the path from the ASM 1 radio to
+``receiveIn[0]`` and from the ASM 2 radio to ``receiveIn[1]``.
+Compound gates can carry either path. Leave the transmitter and
+sensitivity settings in place. Compare the result with
+:ned:`AsmRadioPort`, which already uses this order.

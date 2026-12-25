@@ -1,11 +1,15 @@
-Charted Underwater Monitoring
-=============================
+Where does a coastal observatory lose time?
+===========================================
 
-Two underwater sensors transmit timestamped temperature observations to a
-surface buoy, which buffers and forwards them over Ethernet to shore. Four
-paired configurations isolate three core phenomena in maritime telemetry:
-acoustic channel contention, a closed surface service window, and sensor
-mobility along a charted survey track.
+Two sensors send temperature readings through the water. A buoy
+receives them and forwards them over Ethernet. When the shore
+display stops changing, where should you look first?
+
+A collision can prevent a reading from entering the buoy. A closed
+service window can keep a received reading in the queue. Follow
+the same identifiers in four ARDORA configurations, then let one
+sensor move along a charted route and check how the first hop
+changes.
 
 .. figure:: media/qtenv-maritimegateway.png
    :align: center
@@ -24,7 +28,7 @@ mobility along a charted survey track.
 vehicle and the fixed sensor. The buoy sends each report on to shore over
 Ethernet.
 
-Keeping a Ledger at the Buoy
+Keeping a ledger at the buoy
 ----------------------------
 
 The surface buoy bridges two links with very different service schedules. An
@@ -63,7 +67,7 @@ successful runs below, the paired means differ by roughly 12 s; inspecting the
 records file confirms that nearly all of that increase lives in the gateway
 queueing term.
 
-Setting Up the Observatory
+Setting up the observatory
 --------------------------
 
 The network contains five hosts, though only ``survey`` (source 42) and
@@ -88,7 +92,7 @@ ordinary IP router forwarding datagrams immediately could not replicate.
    :language: ini
    :lines: 92-106
 
-Reconstructing the First Service Window
+Reconstructing the first service window
 ---------------------------------------
 
 In ``DirectPathUdp``, the first instrument begins transmitting at 2 s and the
@@ -120,7 +124,7 @@ As a quick diagnostic experiment, reduce the queue capacity to four entries:
 always inspect admission losses before interpreting any apparent drop in mean
 age among the surviving records.
 
-Inspecting an Observation Packet in Qtenv
+Inspecting an observation packet in Qtenv
 -----------------------------------------
 
 Run ``DirectPathUdp`` in Qtenv to ``2.15 s`` to observe the first acoustic
@@ -145,7 +149,7 @@ record, watch for a *second*, separate Ethernet/UDP packet departing ``buoy``
 for ``shore`` carrying the exact same ``(sourceId, sequence)`` and original
 creation timestamp.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run from

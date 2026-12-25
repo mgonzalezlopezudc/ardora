@@ -1,8 +1,12 @@
 # AIS observation files
 
-The optional AisMeasurementObserver runs beside the observed stations.
-The sources parameter matches eligible transmitting station names.
-The receivers parameter accepts a match expression such as
+A vessel has sent ten reports. How many had a chance to reach a particular
+shore station before recording stopped? Select both ends of the exchange and
+a common time window before interpreting a gap in the file.
+
+The optional `AisMeasurementObserver` runs beside the observed stations.
+The `sources` parameter matches eligible transmitting station names.
+The `receivers` parameter accepts a match expression such as
 `shore OR ship[100]`. The header captures these settings and the station
 records enumerate the actual modules selected. Select an observation window
 inside the run's actual start and end and reserve time for the last burst

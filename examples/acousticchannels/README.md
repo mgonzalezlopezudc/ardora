@@ -1,9 +1,14 @@
 # Synthetic acoustic channel data
 
-The [synthetic direct-path dataset](data/synthetic-direct-path/manifest.json)
-contains three stationary endpoints and six ordered links. Its link values are
-illustrative. They are stored in the normalized v1 format described by the
-[channel dataset specification](../../doc/project/evidence/model/acoustic/channel-dataset-v1.md).
+Three stationary endpoints give three pairs. Why does the file
+contain **six** links? Each pair has a direction. The row for
+a transmission from A to B need not describe the return from B
+to A.
+
+Start with the [synthetic direct-path dataset](data/synthetic-direct-path/manifest.json).
+Its six ordered links use illustrative values in the normalized v1
+[channel format](../../doc/project/evidence/model/acoustic/channel-dataset-v1.md).
+Check the data before asking ARDORA to replay the first arrival.
 
 Run the offline validation from the repository root.
 

@@ -1,5 +1,10 @@
 # Scheduled observation delivery
 
+A relay can hear a reading and still decline to forward it if its position
+estimate has expired. Even a forwarded reading may have to wait for two
+contacts. Trace the four sequence numbers to distinguish the gap in ranging
+from the wait for transport.
+
 This showcase composes a live ranging estimator, a depth-based acoustic
 relay and two scheduled UDP bundle contacts. The source offers four
 observations containing `water` at 2.43, 4.43, 6.43 and 8.43 s. Their
@@ -24,8 +29,8 @@ scheduled contact is open from 11 to 12 s and the second from 14 to 15 s.
 The recorder checks the chosen contact, the predicted finish and arrival
 ticks, and unchanged bundle bytes on both hops.
 
-Enable `ScheduledObservationShowcase` and build INET. From this directory,
-run the fixed seed in the matching build mode:
+After [building ARDORA](../../README.md#build-ardora), run the fixed seed
+from this directory in the matching build mode.
 
 ```sh
 result_dir=$(mktemp -d)

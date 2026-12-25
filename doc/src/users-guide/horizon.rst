@@ -1,14 +1,15 @@
-How far can a coast station hear?
-==================================
+Radio propagation over the sea
+==============================
 
 A ship is 30 km offshore. Its antenna is 5 m above sea level. The
 coast station can put its antenna on a 5 m pole at the quay or on a
 hill 100 m above the sea. Before buying a more powerful transmitter,
 the crew wants to know what the hill would buy them.
 
-Start with three questions. Can a straight ray clear the sea? How much
-of the wave can pass near that ray? How strong is the signal at the
-receiver? Each question needs a little more information than the last.
+This chapter derives the radio horizon from the two antenna heights,
+then examines how much of a wave can pass near the sea surface. Use
+both results to predict the effect of raising the mast by one metre.
+You can test that prediction with ARDORA's diffraction model.
 
 Draw the horizon from both ends
 -------------------------------
@@ -74,28 +75,10 @@ factor cannot describe every layer of warm or humid air over the sea.
 See `ITU-R P.834 on atmospheric refraction
 <https://www.itu.int/rec/R-REC-P.834/en>`_.
 
-Does the signal switch on at 25.4 metres?
-------------------------------------------
+Clearance around the direct path
+--------------------------------
 
-Compare 25 and 26 m. Only the second clears the model's radio
-horizon. Would you expect the power to jump?
-
-.. figure:: maritime/mast-sweep.svg
-   :width: 700px
-   :alt: With the ship 30 km away the receiver gets minus 108.76 dBm at 25 m and minus 108.39 dBm at 26 m. The power rises gradually through the horizon height.
-
-   Each dot is a separate run. Read the height of the antenna at
-   shore along the bottom. The two highlighted runs straddle the
-   radio horizon. The dashed horizontal line gives the free-space
-   prediction with both antennas at 5 m.
-
-Raising the antenna by that metre buys only **0.38 dB** using the
-unrounded powers. Moving from the quay to the hill buys **24.32 dB**.
-In the model some power reaches the quay even though the direct ray
-is blocked. And a receiver on the hill still sees less power than the
-free-space calculation predicts.
-
-Why? A wave occupies space around the line joining the antennas.
+A wave occupies space around the line joining the antennas.
 Imagine a point slightly to one side of that line. Add the distances
 from the ship to the point and from the point to shore. If the detour
 is half a wavelength longer than the direct path, the extra travel
@@ -133,6 +116,43 @@ the zone. The model evaluates the path geometry and the electrical
 properties of the surface using `ITU-R P.526
 <https://www.itu.int/rec/R-REC-P.526/en>`_. It does not impose a
 binary cutoff at the horizon.
+
+Modelling diffraction in ARDORA
+---------------------------------
+
+Open ``showcases/wireless/maritimepropagation/link-budget.ini``.
+The ``SphericalEarth`` run inherits the following settings from
+``SphericalEarthLink``. Both antennas start at 5 m. The longitude
+difference sets the length of the path.
+
+.. code-block:: ini
+
+   *.radioMedium.pathLoss.typename = "SphericalEarthDiffractionPathLoss"
+   *.transmitterMobility.initialAltitude = 5m
+   *.receiverMobility.initialLongitude = 0.269796109deg
+   *.receiverMobility.initialAltitude = 5m
+
+Change ``*.receiverMobility.initialAltitude`` for the shore mast.
+Keep frequency, power and coordinates fixed. The calculated horizon
+crosses the ship's position between two of the runs.
+
+Compare 25 and 26 m. Only the second clears the model's radio
+horizon. Would you expect the power to jump?
+
+.. figure:: maritime/mast-sweep.svg
+   :width: 700px
+   :alt: With the ship 30 km away the receiver gets minus 108.76 dBm at 25 m and minus 108.39 dBm at 26 m. The power rises gradually through the horizon height.
+
+   Each dot is a separate run. Read the height of the antenna at
+   shore along the bottom. The two highlighted runs straddle the
+   radio horizon. The dashed horizontal line gives the free-space
+   prediction with both antennas at 5 m.
+
+Raising the antenna by that metre buys only **0.38 dB** using the
+unrounded powers. Moving from the quay to the hill buys **24.32 dB**.
+In the model some power reaches the quay even though the direct ray
+is blocked. And a receiver on the hill still sees less power than the
+free-space calculation predicts.
 
 Which explanation fits a missing report?
 ------------------------------------------

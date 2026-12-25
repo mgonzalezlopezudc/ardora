@@ -1,12 +1,15 @@
-From Signal Quality to Packet Delivery
-======================================
+Does the packet receiver reproduce its error table?
+===================================================
 
-Two underwater receivers hear identical packets at the exact same received
-power. A deterministic threshold receiver accepts every packet that clears its
-decision boundary, whereas a receiver backed by a packet error rate (PER) table
-drops a fraction of packets stochastically even under completely steady channel
-conditions. How can you verify that a PER-based receiver faithfully implements
-its configured error probabilities?
+A receiver rejects some packets even though their power never
+changes. How can you tell whether it is sampling the intended
+packet error rate (PER)?
+
+A threshold receiver makes the same decision at a fixed signal
+quality. A table can instead give each eligible attempt a
+probability of failure. In ARDORA, count the attempts that
+actually reached the table, then compare the observed number
+of losses with the range expected for each of three profiles.
 
 .. figure:: reception.svg
    :width: 100%
@@ -23,7 +26,7 @@ its configured error probabilities?
 frames 4 and 5. This short sequence illustrates individual outcomes, not
 the error rate of the full run.
 
-Starting at the Correct Denominator
+Starting at the correct denominator
 -----------------------------------
 
 Before a receiver can succeed or fail at decoding, it must first *attempt*
@@ -50,7 +53,7 @@ table's domain cannot lower the error probability in this control.
 .. literalinclude:: ../../../../tests/validation/acoustic/per01.csv
    :language: text
 
-Running Three Controlled Trials
+Running three controlled trials
 -------------------------------
 
 Use the :doc:`validation runner </doc/src/researchers-guide/validation>` or run the three
@@ -71,7 +74,7 @@ also exports receiver statistics (with zero attempts), and the passive sink
 consumes valid packets without tracking physical-layer bit errors, so its drop
 counter cannot substitute for radio-level PER counts.
 
-How Close Is Close Enough?
+How close is close enough?
 --------------------------
 
 For n = 10,000 independent Bernoulli reception trials with failure
@@ -95,7 +98,7 @@ low, moderate, and high error regimes. Characterizing a real hardware modem's
 empirical PER curve, by contrast, requires independent measurements across
 calibrated SNIR levels, frame lengths, and operating modes.
 
-Following the Consequence into JANUS
+Following the consequence into JANUS
 ------------------------------------
 
 A JANUS station that misses a reservation might transmit during the

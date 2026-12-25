@@ -1,23 +1,31 @@
 .. _dg:cha:maritime:
 
-Extending maritime models
-=========================
+Maritime model architecture
+===========================
 
 .. image:: ../../../images/brand/ARDORA-emblem.svg
    :align: right
    :width: 128px
    :alt: ARDORA
 
-A shore station reports success while its radio is still sending the
-frame. Is that a bug? In the AIS binary broadcast example, the callback
-tells the application that the station accepted the transmission. The
-ship can only decode the message after the last bit arrives.
+A ship receives a broadcast almost 96 ms after the coast station
+has reported success. Which timestamp should a new statistic record?
+The answer depends on the event the statistic promises to measure.
 
-Before changing a module, identify the event it owns. The application
-requests a transmission, the medium access control (MAC) layer schedules
-it and the radio sends the frame. Follow the
-:doc:`Message 8 example <ch-maritime-radio>` to see all three events
-and the receiver's log.
+This guide follows an application request through ARDORA's C++
+modules. You will locate the owner of a scheduling decision, see
+which information crosses a gate or a signal subscription and choose
+an observation point that survives a change of protocol. For network
+configuration start with :doc:`../users-guide/ch-maritime`.
+
+Who can report success?
+-----------------------
+
+In the :doc:`AIS Message 8 example <ch-maritime-radio>`, the
+application supplies the bytes, the medium access control (MAC)
+layer schedules the frame and the radio starts the transmission.
+The application receives its local result at that start event.
+The receiving ship still has to collect the entire frame.
 
 .. figure:: maritime/owners.svg
    :width: 100%
@@ -33,12 +41,12 @@ when the sender is still waiting for confirmation. A measurement
 called “completion time” could therefore fall on either side of
 delivery. Name the event and the node in any new statistic.
 
-Read the NED network as a wiring diagram. Start at the application
-that generated the request and follow its gates to the next module.
-Then open the C++ handler for the event you want to change. In the
-example above, a different payload belongs in the application, a
-different slot choice belongs in the MAC, and a different propagation
-delay belongs in the channel model.
+A network description (NED) shows which modules can exchange
+messages. The configuration chooses the active types. Follow a
+request down through those gates, then follow the callback back
+to its subscriber. A change to the reported position belongs in
+the application. A change to the instant the ship can report it
+belongs in the MAC.
 
 .. toctree::
    :maxdepth: 1
@@ -51,15 +59,10 @@ delay belongs in the channel model.
 Locate the change
 -----------------
 
-Paths in this guide are relative to ``src/ardora`` unless they start
-at the repository root, as examples and tests do. Open the network's
-NED definition first to see which modules the configuration creates.
-Then follow the gate connection or signal subscription into C++.
-
-For example, to change a ship's reported position, start with
-``AisReporting.cc``. To change when that report goes on air, follow
-the request to the MAC. The table shows which behavior to check
-alongside each change.
+Paths below start in ``src/ardora``. Paths to tests and examples
+start at the repository root. Read each row across. The third
+column identifies a second observation to check while you change
+the code in the middle column.
 
 .. list-table::
    :header-rows: 1

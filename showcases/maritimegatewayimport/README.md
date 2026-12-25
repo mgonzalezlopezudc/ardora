@@ -1,5 +1,9 @@
 # Fixed-endpoint imported acoustic channel
 
+How much does the predicted arrival pattern change when the acoustic channel
+comes from a propagation study? Fix both ends of each path first. A moving
+source would change the geometry as well as the channel model.
+
 This optional comparison reuses the [charted gateway](../maritimegateway/README.md)
 with fixed underwater sensors and a buoy. `PairedDirect` extends the core
 `DirectPathUdp` case and disables dragging of stationary nodes;
@@ -47,7 +51,7 @@ documents the independent dataset, binding and medium controls.
 
 ![Paired delivery and delay](doc/comparison.png)
 
-From this directory, with the debug INET environment loaded:
+Build the [debug libraries](../../README.md#add-a-debug-build) and run from this directory.
 
 ```sh
 result_dir=$(mktemp -d)
@@ -60,5 +64,5 @@ python3 analyze_pair.py "$result_dir" --plot "$result_dir/comparison.png" > "$re
 
 Plotting requires matplotlib; simulation and the numeric analysis do not.
 The report uses the core gateway accounting checks, including transmission,
-delivery, queue and delay-vector counts. The optional feature must also be
-tested with its feature on and off as part of the project integration matrix.
+delivery, queue and delay-vector counts. Compare the two channel configurations
+with the same ARDORA build.

@@ -1,12 +1,15 @@
-Controlling AIS Traffic from Shore
-==================================
+Which shore command changes the reporting rate?
+===============================================
 
-In an eight-minute harbor run, a Class A vessel transmits 42 position reports
-on its own—but after the shore base station issues two management commands,
-that same vessel transmits 69 times. Which command actually drove the
-increase? To answer cleanly, start at the transmitter's own MAC counter rather
-than a distant receiver, where an omitted transmission and a lost radio burst
-are indistinguishable.
+A Class A ship sends 42 position reports in eight minutes. After
+two shore commands it sends 69. Which instruction accounts for
+the extra 27 reports?
+
+A station can change when a vessel reports or how it uses the
+channels. Run each command separately and then together. Read the
+medium access control (MAC) counter aboard the ship. A shore
+receiver cannot distinguish a report the ship skipped from one
+the receiver missed.
 
 .. figure:: control.svg
    :width: 100%

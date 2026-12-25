@@ -1,10 +1,15 @@
-When Does a Ranging Fix Change Forwarding?
-==========================================
+Why can a better position fix stop forwarding?
+==============================================
 
-Four readings leave a sensor 120 m deep. A relay at 90 m could pass
-them to a receiver at 60 m. Give the relay its exact depth and it
-forwards nothing. Give it a badly biased estimate and all four get
-through. What has the relay been told about the source?
+A sensor 120 m deep sends four readings towards a receiver at
+60 m. A relay at 90 m could help. Give that relay its exact depth
+and it forwards nothing. Give it a biased estimate and all four
+readings arrive. Which depth did the source put in its packet?
+
+Depth-based routing compares the sender's advertised depth with
+the relay's local estimate. The evaluator alone can compare those
+two values with the physical positions. Trace the comparison
+through the first ranging fix in ARDORA.
 
 First inspect the depths in the packets. Then change just one number
 and repeat the experiment. Keep separate records of where the relay
@@ -209,7 +214,6 @@ From ``showcases/underwaterranging``, run the three 10 s configurations at seed 
 The summary script also reports the fraction of the run with a valid fix
 (49.67%) and the acoustic airtime consumed to acquire it; see the
 :download:`capture notes <../README.md>` for details.
-
 
 Correct the source, then try the boundary
 ------------------------------------------

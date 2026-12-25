@@ -1,11 +1,15 @@
-Choosing a Path to Shore
-========================
+Can one observation overtake another?
+=====================================
 
-An underwater survey sensor can reach the surface over either an optical or an
-acoustic link, and the surface gateway can reach shore over three distinct
-backhauls: wired UDP, terrestrial VDE (VDE-TER), or satellite VDE (VDE-SAT).
-When both nodes adaptively choose their best available bearer, does the first
-observation sent still arrive at shore first?
+The first reading leaves the sensor first. Will it also reach
+shore first? A later sample can overtake it when the two samples
+travel by different routes.
+
+The sensor chooses between light and sound. At the surface the
+gateway can use wired UDP, terrestrial VHF data exchange (VDE-TER)
+or a satellite (VDE-SAT). Follow both decisions for one identifier
+in ARDORA. Compare the order of the requests at the gateway with
+the order of the receipts at shore.
 
 .. figure:: figures/choices.svg
    :width: 100%
@@ -23,7 +27,7 @@ observation sent still arrive at shore first?
 reach shore first via terrestrial VDE. The animation selects transmissions
 on both routes.
 
-Two Decisions on Different Clocks
+Two decisions on different clocks
 ---------------------------------
 
 Adaptive multi-bearer forwarding decomposes into two coupled local scheduling
@@ -84,7 +88,7 @@ immediately: a shifted ingress time points upstream, a different backhaul at
 equal ingress time points to the gateway's utility choice, and a long gap after
 submission reflects the chosen bearer's own schedule.
 
-Starting with One Path Open
+Starting with one path open
 ---------------------------
 
 In the four single-path controls, the sensor emits a 10-byte observation at
@@ -122,7 +126,7 @@ completion acknowledgment returns to the gateway; over wired UDP, there is no
 return acknowledgment at all. All four observations entered the gateway queue,
 including the one that ultimately expired in ``ShoreClosed``.
 
-Letting Both Nodes Choose
+Letting both nodes choose
 -------------------------
 
 All four policies process the same four observations generated at 63, 66, 69,
@@ -188,7 +192,7 @@ value itself. Remember that attempt costs are configured planning inputs—these
 runs do not simulate physical battery drain or crown a universally optimal
 policy.
 
-When Does the Preferred Path Flip?
+When does the preferred path flip?
 ----------------------------------
 
 A clean sensitivity test finds the indifference boundary where two bearers tie.
@@ -215,7 +219,7 @@ the late arrival enriches the historical archive but cannot reduce
 bearer won the local utility score, which records met their deadlines, and
 which arrivals actually refreshed the operator's display.
 
-Inspecting Multi-Bearer Messages in Qtenv
+Inspecting multi-bearer messages in Qtenv
 -----------------------------------------
 
 Run ``WeightedEnergy`` in Qtenv past ``50 s`` to watch terrestrial VDE
@@ -234,7 +238,7 @@ multi-bearer network:
    ingress, VDE-SAT uplink for sequence 0, and VDE-TER handoffs for sequences
    1–3 in the same packet log.
 
-Reproducing the Comparison
+Reproducing the comparison
 --------------------------
 
 From ``showcases/maritimegatewayvde/adaptive``, run all 17 configurations at seed

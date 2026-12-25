@@ -1,0 +1,550 @@
+<!doctype html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta name="generator" content="OMNeT++ NED doc generator"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+<link rel="stylesheet" href="material-icons.css">
+<link rel="stylesheet" href="material.blue-light_blue.min.css">
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<title>Reef</title>
+<link rel="icon" href="../_static/ARDORA-emblem.svg">
+<link rel="stylesheet" href="../_static/ardora.css">
+</head>
+<body>
+
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-drawer">
+  <div class="drawer mdl-layout__drawer">
+    <a class="ardora-home" href="../index.html">
+      <img src="../_static/ARDORA-wordmark-bioluminescence.svg" alt="ARDORA documentation">
+    </a>
+    <nav id="side-nav" class="mdl-navigation">
+      <div id="nav-tree">
+        <div id="nav-tree-contents">
+          <div id="nav-sync" class="sync"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+  <script type="text/javascript">
+  $(document).ready(function(){initNavTree(location.pathname.split("/").slice(-1).toString(),'');});
+  </script>
+
+  <main class="mdl-layout__content">
+    <header class="mdl-layout__header">
+      <div id="top" class="mdl-layout__header-row">
+        <span class="mdl-layout-title">Reef</span>
+        <div class="mdl-layout-spacer"></div>
+  <!--
+        <div class="mdl-textfield mdl-js-textfield mdl-textfield--expandable">
+          <label class="mdl-button mdl-js-button mdl-button--icon" for="search">
+            <i class="material-icons">search</i>
+          </label>
+          <div class="mdl-textfield__expandable-holder">
+            <input class="mdl-textfield__input" type="text" id="search" />
+            <label class="mdl-textfield__label" for="search">Enter your query...</label>
+          </div>
+        </div>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon">
+          <i class="material-icons">code</i>
+        </button>
+        <button class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--icon" id="hdrbtn">
+          <i class="material-icons">more_vert</i>
+        </button>
+        <ul class="mdl-menu mdl-js-menu mdl-js-ripple-effect mdl-menu--bottom-right" for="hdrbtn">
+          <li class="mdl-menu__item">OMNeT++ Website</li>
+        </ul>
+  -->
+      </div>
+    </header>
+
+    <div id="doc-content">
+
+    <p>Package: <a class="reference-ned" href="packages.html#ardora_showcases_field">ardora.showcases.field</a></p>
+<h2 class="comptitle" style="float: left;">Reef</h2>
+<span class="mdl-chip" style="float: right; margin-top: 6pt; background-color: #2196f340;">
+    <span class="mdl-chip__text">network</span>
+</span><div style="clear: both;"/>
+
+<p>The relays compete to forward each broadcast. A failed relay cannot overhear
+or suppress its peer. The crash uses an INET lifecycle operation.</p>
+<img src="ardora.showcases.field.Reef-type.png" width="624" height="446" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html" title="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=75,38;is=s&quot;);
+}" alt="configurator : Ipv4NetworkConfigurator
+[from inet] ↗
+
+Assigns IPv4 addresses and sets up static routing for an IPv4 network.
+
+Source:
+configurator: Ipv4NetworkConfigurator {
+    @display(&quot;p=75,38;is=s&quot;);
+}" coords="34,66,120,115">
+<area shape="rect" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" title="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=545,38;is=s&quot;);
+}" alt="acousticMedium : AcousticRadioMedium
+
+Dimensional medium for direct-path underwater acoustic links.
+
+Source:
+acousticMedium: AcousticRadioMedium {
+    @display(&quot;p=545,38;is=s&quot;);
+}" coords="491,66,604,115">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv4.RoutingTableRecorder.html" title="recorder : RoutingTableRecorder
+[from inet] ↗
+
+Records changes in the routing tables (~Ipv4RoutingTable) and interface tables (~InterfaceTable) of...
+
+Source:
+recorder: RoutingTableRecorder if recordRoutes {
+    @display(&quot;p=460,38;is=s&quot;);
+}" alt="recorder : RoutingTableRecorder
+[from inet] ↗
+
+Records changes in the routing tables (~Ipv4RoutingTable) and interface tables (~InterfaceTable) of...
+
+Source:
+recorder: RoutingTableRecorder if recordRoutes {
+    @display(&quot;p=460,38;is=s&quot;);
+}" coords="433,66,492,115">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="source : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+source: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=310,338;i=ardora/detailed/sensor&quot;);
+}" alt="source : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+source: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=310,338;i=ardora/detailed/sensor&quot;);
+}" coords="289,351,337,430">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="relayA : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+relayA: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=195,195;i=ardora/detailed/relay&quot;);
+}" alt="relayA : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+relayA: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=195,195;i=ardora/detailed/relay&quot;);
+}" coords="174,209,225,286">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="relayB : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+relayB: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=425,235;i=ardora/detailed/relay&quot;);
+}" alt="relayB : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+relayB: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=425,235;i=ardora/detailed/relay&quot;);
+}" coords="404,249,455,326">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.node.inet.StandardHost.html" title="sink : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+sink: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=310,76;i=ardora/detailed/buoy&quot;);
+}" alt="sink : like INetworkNode
+
+StandardHost [from inet] ↗: A comprehensive model of an IPv4/IPv6 host that provides a complete network stack with configurable...
+
+INetworkNode [from inet] ↗: INetworkNode defines the common interface for all network node types in INET.
+
+Source:
+sink: &lt;default(&quot;StandardHost&quot;)&gt; like INetworkNode {
+    @display(&quot;p=310,76;i=ardora/detailed/buoy&quot;);
+}" coords="297,88,331,169">
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" title="scenario : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenario: ScenarioManager {
+    @display(&quot;p=315,38;is=s&quot;);
+}" alt="scenario : ScenarioManager
+[from inet] ↗
+
+~ScenarioManager is for setting up and controlling simulation experiments.
+
+Source:
+scenario: ScenarioManager {
+    @display(&quot;p=315,38;is=s&quot;);
+}" coords="288,66,346,115">
+</map>
+<h3 class="subtitle">Usage diagram</h3>
+<p>The following diagram shows usage relationships between types.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.field.Reef-usage.png" width="145" height="114" usemap="#ardora.showcases.field.Reef-usage"/>
+<map id="ardora.showcases.field.Reef-usage" name="ardora.showcases.field.Reef-usage">
+<area shape="rect" id="node1" href="ardora.showcases.field.Reef.html" target="_parent" title="Network Reef" alt="" coords="37,6,109,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html" target="_parent" title="Simple Module ScenarioManager [from inet] ↗" alt="" coords="6,81,140,109"/>
+</map>
+<h3 class="subtitle">Inheritance diagram</h3>
+<p>The following diagram shows inheritance relationships for this type.
+Unresolved types are missing from the diagram.</p>
+<img src="ardora.showcases.field.Reef-inheritance.png" width="236" height="114" usemap="#ardora.showcases.field.Reef-inheritance"/>
+<map id="ardora.showcases.field.Reef-inheritance" name="ardora.showcases.field.Reef-inheritance">
+<area shape="rect" id="node1" href="ardora.showcases.field.Reef.html" target="_parent" title="Network Reef" alt="" coords="82,81,154,109"/>
+<area shape="rect" id="node2" href="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison.html" target="_parent" title="Network UnderwaterRoutingComparison" alt="" coords="6,6,231,33"/>
+</map>
+<h3 class="subtitle">Extends</h3>
+<table class="typestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a title="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison" href="ardora.showcases.underwaterrouting.UnderwaterRoutingComparison.html">UnderwaterRoutingComparison</a></td>
+      <td><i>network</i></td>
+      <td>
+<p>Places two potential relays between a source and sink on a common acoustic medium to
+compare relay selection and duplicate suppression.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Parameters</h3>
+<table class="paramstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="inherited">
+      <td>recordRoutes</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Enable recording of routing table changes.</p>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Properties</h3>
+<table class="propertiestable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="value">Value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td>isNetwork</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>display</td>
+      <td>bgb=620,400</td>
+      <td></td>
+   </tr>
+</table>
+<h3 class="subtitle">Unassigned submodule parameters</h3>
+<table class="deepparamstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="defaultvalue">Default value</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.minLinkWeight</td>
+      <td>double</td>
+      <td>1E-3</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.configureIsolatedNetworksSeparatly</td>
+      <td>bool</td>
+      <td>false</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.config</td>
+      <td>xml</td>
+      <td>xml("<config><interface hosts='**' address='10.x.x.x' netmask='255.x.x.x'/></config>")</td>
+      <td>
+<p>XML configuration parameters for IP address assignment and adding manual routes</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.assignAddresses</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Assign IP addresses to all interfaces in the network</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.assignUniqueAddresses</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Avoid using the same address and raise an error if not possible</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.assignDisjunctSubnetAddresses</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Avoid using the same address prefix and netmask on different links when assigning IP addresses to interfaces</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.addStaticRoutes</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Add static routes to the routing tables of all nodes to route to all destination interfaces (only where applicable; turn off when config file contains manual routes)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.addDefaultRoutes</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Add default routes if all routes from a source node go through the same gateway (used only if addStaticRoutes is true)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.addSubnetRoutes</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Add subnet routes instead of destination interface routes (only where applicable; used only if addStaticRoutes is true)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.addDirectRoutes</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Add direct routes towards local network members (i.e. directly connected interfaces) to the routing table (used only if addStaticRoutes is true)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.addRemoteRoutes</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Add routes towards remote (non-directly-connected) destinations via a gateway (used only if addStaticRoutes is true)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.optimizeRoutes</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Optimize routing tables by merging routes, the resulting routing table might route more packets than the original (used only if addStaticRoutes is true)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.addManualRoutes</td>
+      <td>bool</td>
+      <td>true</td>
+      <td>
+<p>Add manual routes from the XML configuration; independent of addStaticRoutes</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.updateRoutes</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Recalculate static routes if an interface goes down/up or a carrier is lost/back</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.dumpTopology</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Print extracted network topology to the module output</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.dumpLinks</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Print recognized network links to the module output</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.dumpAddresses</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Print assigned IP addresses for all interfaces to the module output</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.dumpRoutes</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Print configured and optimized routing tables for all nodes to the module output</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator.html">configurator</a>.dumpConfig</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Write configuration into the given config file that can be fed back to speed up subsequent runs (network configurations)</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">acousticMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td>double</td>
+      <td></td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv4.RoutingTableRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv4.RoutingTableRecorder.html">recorder</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv4.RoutingTableRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv4.RoutingTableRecorder.html">recorder</a>.enabled</td>
+      <td>bool</td>
+      <td>true</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.networklayer.ipv4.RoutingTableRecorder [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.ipv4.RoutingTableRecorder.html">recorder</a>.logfile</td>
+      <td>string</td>
+      <td>"${resultdir}/${configname}-#${runnumber}.rt"</td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.scenario.ScenarioManager [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html">scenario</a>.displayStringTextFormat</td>
+      <td>string</td>
+      <td>"total %c changes, %l left\nnext at: %t"</td>
+      <td>
+<p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr>
+      <td><a class="externaltype" title="inet.common.scenario.ScenarioManager [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.scenario.ScenarioManager.html">scenario</a>.script</td>
+      <td>xml</td>
+      <td>xml("<script></script>")</td>
+      <td>
+</td>
+   </tr>
+</table>
+<h3 class="subtitle">Source code</h3>
+<pre class="src">
+<span style="color: #a9a9a9; font-style: italic; ">// The relays compete to forward each broadcast. A failed relay cannot overhear
+// or suppress its peer. The crash uses an INET lifecycle operation.
+</span><span style="color: #8b0000; font-weight: bold; ">network</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">Reef</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">UnderwaterRoutingComparison</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #8b0000; font-weight: bold; ">submodules</span><span style="color: #1a1a1a; font-style: italic; ">:
+        </span><span style="color: #1a1a1a; ">scenario</span><span style="color: #1a1a1a; font-style: italic; ">: </span><span style="color: #1a1a1a; ">ScenarioManager</span><span style="color: #1a1a1a; font-style: italic; "> {
+            </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;p=315,38;is=s&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        }
+}
+</span></pre>
+File: <a href="showcases-field-Reef.ned.html">showcases/field/Reef.ned</a>
+<hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>
+
+
+    </div><!-- doc-content -->
+  </main>
+</div>
+
+<script type="text/javascript" src="material.min.js"></script>
+<script type="text/javascript">
+(function() {
+  var layout = document.querySelector('.mdl-layout--fixed-drawer');
+  if (!layout) {
+    return;
+  }
+  var drawer = layout.querySelector('.mdl-layout__drawer');
+  if (!drawer) {
+    return;
+  }
+  // restore width
+  if (window.localStorage && localStorage.getItem('neddoc-drawer-width')) {
+    var savedWidth = localStorage.getItem('neddoc-drawer-width') + 'px';
+    layout.style.setProperty('--drawer-width', savedWidth);
+    drawer.style.width = savedWidth;
+  }
+
+  var update = function() {
+    var width = drawer.getBoundingClientRect().width;
+    layout.style.setProperty('--drawer-width', width + 'px');
+    // save width
+    if (window.localStorage) {
+      localStorage.setItem('neddoc-drawer-width', width);
+    }
+  };
+  var observer;
+  if (window.ResizeObserver) {
+    observer = new ResizeObserver(function() { update(); });
+    observer.observe(drawer);
+  } else {
+    window.addEventListener('resize', update);
+  }
+})();
+</script>
+</body>
+</html>

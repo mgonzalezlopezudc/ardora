@@ -1,12 +1,21 @@
 %description:
-Move a radio's parent between two stations, then delete it and check
-the node lookup again.
+Move a radio's parent from a surface station to a station on a satellite.
+Check both hierarchy lookups after the move and after deletion.
 
 %file: check.cc
 #include "ardora/physicallayer/wireless/vdes/VdesRadioMedium.h"
+#include "ardora/physicallayer/wireless/vdes/VdeSatellitePathLoss.h"
 
 using namespace inet;
 using namespace inet::physicallayer;
+
+class CheckPathLoss : public VdeSatellitePathLoss
+{
+  public:
+    using VdeSatellitePathLoss::isSatellite;
+    bool empty() const { return satelliteRadios.empty(); }
+};
+Define_Module(CheckPathLoss);
 
 class CheckMedium : public VdesRadioMedium
 {
@@ -16,19 +25,20 @@ class CheckMedium : public VdesRadioMedium
         if (stage != INITSTAGE_LAST)
             return;
         auto first = getParentModule()->getSubmodule("first");
-        auto second = getParentModule()->getSubmodule("second");
+        auto second = getParentModule()->getSubmodule("satellite")->getSubmodule("second");
+        auto loss = check_and_cast<CheckPathLoss *>(getSubmodule("pathLoss"));
         auto port = first->getSubmodule("port");
         auto type = cModuleType::get("ardora.physicallayer.wireless.vdes.VdesRadio");
         // No physical-layer initialization is needed to look up a radio in the module tree.
         auto module = type->create("radio", port);
         auto radio = check_and_cast<IRadio *>(module);
-        if (findRadioNode(radio) != first)
+        if (findRadioNode(radio) != first || loss->isSatellite(radio))
             throw cRuntimeError("Could not identify the initial station");
         port->changeParentTo(second);
-        if (findRadioNode(radio) != second)
+        if (findRadioNode(radio) != second || !loss->isSatellite(radio))
             throw cRuntimeError("Moving the port retained the old station");
         port->deleteModule();
-        if (!radioNodes.empty())
+        if (!radioNodes.empty() || !loss->empty())
             throw cRuntimeError("A deleted radio remained in the station cache");
         EV << "Radio owner change passed\n";
     }
@@ -37,6 +47,7 @@ Define_Module(CheckMedium);
 
 %file: test.ned
 import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+import ardora.physicallayer.wireless.vdes.VdeSatellitePathLoss;
 
 module Port {}
 module First {
@@ -49,15 +60,26 @@ module Second {
     parameters:
         @networkNode;
 }
+module Satellite {
+    parameters:
+        @vdesSatellite;
+    submodules:
+        second: Second;
+}
+module CheckedPathLoss extends VdeSatellitePathLoss {
+    parameters:
+        @class(::CheckPathLoss);
+}
 module CheckedMedium extends VdesRadioMedium {
     parameters:
         @class(::CheckMedium);
+        pathLoss.typename = "CheckedPathLoss";
 }
 network RadioNodes {
     submodules:
         radioMedium: CheckedMedium;
         first: First;
-        second: Second;
+        satellite: Satellite;
 }
 
 %inifile: omnetpp.ini

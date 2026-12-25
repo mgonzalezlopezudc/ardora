@@ -11,15 +11,37 @@ namespace inet::physicallayer {
 
 Define_Module(VdeSatellitePathLoss);
 
-namespace {
-
-bool isSatellite(const IRadio *radio)
+void VdeSatellitePathLoss::initialize(int stage)
 {
-    for (auto module = dynamic_cast<const cModule *>(radio); module != nullptr; module = module->getParentModule())
-        if (module->getProperties()->get("vdesSatellite") != nullptr)
-            return true;
-    return false;
+    FreeSpacePathLoss::initialize(stage);
+    if (stage == INITSTAGE_LOCAL)
+        getSimulation()->getSystemModule()->subscribe(POST_MODEL_CHANGE, this);
 }
+
+void VdeSatellitePathLoss::receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *)
+{
+    // The marker can be on any ancestor, including one above the station.
+    if (dynamic_cast<cPostModuleReparentNotification *>(value) || dynamic_cast<cPostModuleDeleteNotification *>(value))
+        satelliteRadios.clear();
+}
+
+bool VdeSatellitePathLoss::isSatellite(const IRadio *radio) const
+{
+    if (!radio)
+        return false;
+    auto [it, inserted] = satelliteRadios.try_emplace(radio, false);
+    if (inserted) {
+        for (auto module = dynamic_cast<const cModule *>(radio); module != nullptr; module = module->getParentModule()) {
+            if (module->getProperties()->get("vdesSatellite") != nullptr) {
+                it->second = true;
+                break;
+            }
+        }
+    }
+    return it->second;
+}
+
+namespace {
 
 /**
  * @ingroup maritime_sat

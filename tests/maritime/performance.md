@@ -25,6 +25,8 @@ python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch
 
 The receiver checks use separate simulation and export directories and report in reference order. Omitting `JOBS` keeps validation serial. The native batch runs unit, module and protocol selections in order. It retains the selection, logs and timings for each category, continues after fixture failures and rejects missing, duplicate, skipped or failed results. Without `--batch`, the suite keeps its usual fail-fast behavior.
 
+Full GitHub Actions jobs start the longest fixtures first within each category. Debug and release each keep the durations from their last successful full job. A cache miss keeps the usual order. New fixtures still run, and removed fixtures stay out of the selection. To reproduce this ordering locally, append `--longest-first /path/to/durations.jsonl` to the native batch command using the matching verification artifact.
+
 For a smaller comparison, pass individual switches after `--jobs`.
 
 ```bash
@@ -72,3 +74,20 @@ The following pairs isolate two changes on one Linux host with OMNeT++ 6.5.0 and
 For the first three pairs, only the two `cmdenv-log-level` settings changed. Combined standard output fell from 483,837,721 to 404,501 bytes. The last pair used separate builds with and without the node cache. Every fixture check passed. The selected probe lines and the scalar, statistic, field and histogram bin records matched within every pair.
 
 The radio medium keeps the containing node of each radio and clears those entries when a module moves to another parent or is deleted. [VdesRadioNodes_1](../module/VdesRadioNodes_1.test) moves a port between stations and deletes it. A separate [detector test](../unit/VdeSatBulletinDetector_1.test) checks code selection, delay, ties and local peaks when SS0 and SS1 share carrier correction and energy calculations.
+
+## Follow-up measurements
+
+These local comparisons used the same host and timing method. The VDES row reports the median of three passes per build. Each other row reports one paired pass. The model comparisons use the same reduced log settings on both sides.
+
+| Change | Fixture | Build | Before (CPU s) | After (CPU s) |
+|---|---|---|---:|---:|
+| Keep observer messages and warnings, suppress event banners in GroupAssignmentSelectors | Ten AIS fixtures combined | Release | 54.30 | 28.14 |
+| Keep probe messages and warnings | JanusAcousticNoiseObservation_1 | Debug | 37.81 | 10.81 |
+| Partition the listening window before the noise spectrum | JanusAcousticNoiseObservation_1 | Debug | 10.81 | 2.25 |
+| Cache the satellite marker on the radio or its ancestors | M20922VdesSharedMode28 | Release | 8.36 | 7.96 |
+
+The AIS log comparison covers CsSafetyAck, InterrogationBusyRetry, ClassBCsSensing, GroupAssignmentSelectors, Interrogation, ClassBCsReports, IntentionalMobileSlotReuse, ClassBCsRelativeAssignment, RepeatedQuietCommand and ClassBCsThreshold. Combined standard output fell from 436,268,430 to 130,413 bytes. The event counts, observer messages, scalar records and additional sensing and choice files matched.
+
+The [idle AIS test](../module/AisBackgroundNoise_1.test) compares power at the pulse boundaries with INET. In a separate timing probe, 100,000 calls to compute noise and find its maximum for the first pulse took 1.126 CPU s with INET and 0.345 CPU s with the AIS shortcut in debug. Release took 0.090 and 0.022 CPU s respectively. These are medians of three batches per implementation with equal accumulated power. The whole CsSafetyAck fixture with reduced logging took 20.45 and 20.44 CPU s in the final debug comparison. The isolated gain had little effect on that run.
+
+The JANUS receiver listens from 9440 to 13600 Hz. Only 416 of the analytical model's 4900 bins contribute to this band. The model still handles partial bins, time-varying levels and receiver position. For satellite links the path loss model checks geometry and propagation speed on every reception. It clears the marker cache on reparenting or deletion, including changes to ancestors.

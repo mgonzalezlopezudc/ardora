@@ -79,11 +79,10 @@ def launch_arguments(directory):
 
 
 def fixture_exclusions(suite, source, reduced):
-    # Module fixtures using complete hosts, visualizers or external scenarios
-    # need the general network definitions.
+    # Fixtures can reference external scenarios by package name or file path.
     if suite.name == "module" and re.search(
-            r"inet\.node\.inet|inet\.networklayer\.configurator|visualizer|ned-path|examples/|showcases/|tutorials/",
-            source, re.I):
+            r"inet\.node\.inet|inet\.networklayer\.configurator|visualizer|ned-path|"
+            r"\b(?:examples|showcases|tutorials|validation)[./]", source, re.I):
         return ""
     scenarios = "ardora.examples;ardora.showcases;ardora.tutorials;ardora.validation"
     # Plain opp_test activities use the generated Test network alone.

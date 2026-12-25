@@ -222,7 +222,8 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
         for directive in ("%file: test.ned", "network = Custom", "include scenario.ini",
                           "%prerun-command: prepare", "cModuleType::get(name)"):
             self.assertTrue(exclusions(suite, activity + directive, "radio").endswith(";radio"))
-        for dependency in ("inet.node.inet.StandardHost", "examples/mobility", "GeoMapCanvasVisualizer", "ned-path"):
+        for dependency in ("inet.node.inet.StandardHost", "examples/mobility", "GeoMapCanvasVisualizer", "ned-path",
+                           "import ardora.showcases.ais.trafficdensity.AisTrafficDensity;"):
             self.assertEqual(exclusions(suite, dependency, "radio"), "")
 
     def test_batch_isolates_case_directories_and_reuses_simple_rules(self):

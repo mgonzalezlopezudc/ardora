@@ -63,6 +63,8 @@ The tutorial uses its published rounding precision for mean delay and battery en
 
 ## Run native fixtures
 
+See [verification performance](performance.md) for the focused selection, full CI batch, profiling switches and cache comparisons.
+
 Use the same shell in the ARDORA root. If `$INET_ROOT/src/libINET_dbg.so` is missing, [add the debug build](../../README.md#add-a-debug-build) first. Otherwise, build just ARDORA with `make -j4 MODE=debug`. Use debug for checks that rely on OMNeT++ `ASSERT`. Choose one fixture, a pair, or the complete selection.
 
 ```sh

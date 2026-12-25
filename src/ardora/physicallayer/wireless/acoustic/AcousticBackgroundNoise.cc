@@ -19,6 +19,37 @@ static constexpr int MAX_FREQUENCY_HZ = 50000;
 static constexpr int BIN_WIDTH_HZ = 10;
 static constexpr double REFERENCE_POWER = 1e-12 / (1025 * 1500);
 
+namespace {
+
+// Partition the listening window first. Otherwise a full-spectrum integral
+// splits all 4900 bins before discovering which ones have zero weight.
+class WindowedAcousticSpectrum : public MultipliedFunction<WpHz, Domain<simsec, Hz>>
+{
+    using Spectrum = IFunction<WpHz, Domain<simsec, Hz>>;
+    using Region = Interval<simsec, Hz>;
+
+  public:
+    using MultipliedFunction::MultipliedFunction;
+
+    virtual void partition(const Region& region, const std::function<void(const Region&, const Spectrum *)> callback) const override
+    {
+        function2->partition(region, [&](const Region& part, const auto *weight) {
+            // The boxcar window is constant on each of its partitions.
+            const double scale = weight->getValue(part.getLower());
+            if (scale == 0) {
+                ConstantFunction<WpHz, Domain<simsec, Hz>> zero(WpHz(0));
+                callback(part, &zero);
+            }
+            else if (scale == 1)
+                function1->partition(part, callback);
+            else
+                MultipliedFunction::partition(part, callback);
+        });
+    }
+};
+
+} // namespace
+
 // Stojanovic (WUWNet 2006), equation (6). The components add in linear power.
 static WpHz computePowerDensity(double frequencyKHz, double shipping, double windSpeed)
 {
@@ -120,7 +151,8 @@ const INoise *AcousticBackgroundNoise::computeNoise(const IListening *listening)
             throw cRuntimeError("Invalid acoustic noise multiplier at receiver");
     }
     const auto window = makeShared<Boxcar2DFunction<double, simsec, Hz>>(simsec(start), simsec(end), lower, upper, multiplier);
-    return new DimensionalNoise(start, end, center, bandwidth, powerDensity->multiply(window));
+    auto spectrum = makeShared<WindowedAcousticSpectrum>(powerDensity, window);
+    return new DimensionalNoise(start, end, center, bandwidth, spectrum);
 }
 
 } // namespace inet::physicallayer

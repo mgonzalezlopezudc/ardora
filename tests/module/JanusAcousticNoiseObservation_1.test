@@ -90,6 +90,8 @@ network JanusAcousticNoiseFixture
 
 %inifile: omnetpp.ini
 [General]
+*.probe.cmdenv-log-level = info
+**.cmdenv-log-level = warn
 network = JanusAcousticNoiseFixture
 simtime-resolution = ns
 sim-time-limit = 5s

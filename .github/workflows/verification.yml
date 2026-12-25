@@ -148,6 +148,16 @@ jobs:
             ${{ matrix.shard && format('{0}-full-ardora-', steps.sources.outputs.prefix) || '' }}
             ${{ steps.sources.outputs.prefix }}-focused-ardora-
             ${{ steps.sources.outputs.prefix }}-ardora-
+      # Keep the additions tied to the exact archive they supplement. Two
+      # debug batches can initially restore the same unpartitioned archive.
+      - name: Restore incremental ARDORA compiler entries
+        id: incremental
+        if: steps.probes.outputs.cache-hit != 'true' && contains(steps.probes.outputs.cache-matched-key, '-compact-')
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/ardora-incremental
+          key: ccache-v1-incremental-${{ steps.sources.outputs.suite }}-${{ steps.probes.outputs.cache-matched-key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-v1-incremental-${{ steps.sources.outputs.suite }}-${{ steps.probes.outputs.cache-matched-key }}-
       - name: Wait for Ubuntu packages
         run: |
           ardora/_scripts/ci-setup --wait
@@ -237,6 +247,12 @@ jobs:
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
+          # Only ARDORA uses this file-backed secondary store. ccache adds
+          # new results and promotes recovered objects into its local cache.
+          if [[ "${{ steps.incremental.outcome }}" == success ]]; then
+            export CCACHE_REMOTE_STORAGE="file://$RUNNER_TEMP/ardora-incremental"
+            echo "CCACHE_REMOTE_STORAGE=$CCACHE_REMOTE_STORAGE" >> "$GITHUB_ENV"
+          fi
           ccache --zero-stats
           python3 tests/performance.py measure "$RUNNER_TEMP/build.json" make -j"$(nproc)" MODE="$MODE"
       - name: Validate receivers
@@ -288,7 +304,6 @@ jobs:
             cat "$RUNNER_TEMP"/probes/*.log > "$RUNNER_TEMP/native-compiler.log"
           fi
       - name: Record compiler cache statistics and comparison inputs
-        id: compiler
         working-directory: ardora
         shell: bash
         run: |
@@ -296,9 +311,6 @@ jobs:
           nproc
           ccache --show-stats
           ccache --print-stats > "$RUNNER_TEMP/ccache.txt"
-          # Accumulate small edits against the last snapshot. Recompiling a few
-          # files costs less storage than saving another complete debug archive.
-          awk '$1 == "cache_miss" {print "misses=" $2}' "$RUNNER_TEMP/ccache.txt" >> "$GITHUB_OUTPUT"
           echo "OMNeT++ ${{ steps.simulator.outputs.cache-hit == 'true' && 'hit' || 'miss' }}, INET ${{ steps.libraries.outputs.cache-hit == 'true' && 'hit' || 'miss' }}" > "$RUNNER_TEMP/framework.txt"
           {
             echo "${{ steps.cache.outputs.inet }}-$FULL_NATIVE"
@@ -321,17 +333,25 @@ jobs:
         with:
           path: /home/runner/work/ccache
           key: ${{ steps.dependencies.outputs.cache-primary-key }}
-      # ccache refreshes the timestamps of reused objects. Trim only the
-      # ARDORA directory, once the entire selected suite has succeeded.
-      - name: Trim inactive ARDORA compiler entries
-        id: trim
+      - name: Prepare ARDORA compiler cache for upload
+        id: retain
         if: >-
           github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') &&
-          steps.probes.outputs.cache-hit != 'true' &&
-          (!contains(steps.probes.outputs.cache-matched-key, '-compact-') || steps.compiler.outputs.misses >= 5)
-        run: ccache --evict-older-than 3600s
-      - uses: actions/cache/save@v5
-        if: steps.trim.outcome == 'success'
+          steps.probes.outputs.cache-hit != 'true'
+        run: |
+          kind=$(ardora/_scripts/ci-retain-probes)
+          echo "Compiler snapshot: $kind"
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+          if [[ "$kind" == compact ]]; then ccache --evict-older-than 3600s; fi
+      - name: Save incremental ARDORA compiler entries
+        uses: actions/cache/save@v5
+        if: steps.retain.outputs.kind == 'incremental'
+        with:
+          path: ${{ runner.temp }}/ardora-incremental
+          key: ${{ steps.incremental.outputs.cache-primary-key }}
+      - name: Save compact ARDORA compiler snapshot
+        uses: actions/cache/save@v5
+        if: steps.retain.outputs.kind == 'compact'
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ${{ steps.probes.outputs.cache-primary-key }}

@@ -7,6 +7,17 @@ import re
 import subprocess
 
 
+def snapshot_group(key):
+    # Each selection keeps its own additions, even when two batches started
+    # from the same compact snapshot. Group across superseded base hashes.
+    if key.startswith("ccache-v1-incremental-"):
+        pattern = r"(ccache-v1-incremental-.+-ccache-v1-.+-ardora-[^-]+)-compact-[0-9a-f]{64}-\d+-\d+"
+    else:
+        pattern = r"(ccache-v1-.+-ardora-[^-]+)-(?:compact-)?[0-9a-f]{64}"
+    match = re.fullmatch(pattern, key)
+    return match[1] if match else None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="delete the listed caches by ID")
@@ -16,10 +27,9 @@ def main():
         "--limit", "1000", "--json", "key,id,createdAt,lastAccessedAt,sizeInBytes"]))
     groups = defaultdict(list)
     for cache in caches:
-        # Keep release, debug, focused and full selections separate.
-        match = re.fullmatch(r"(ccache-v1-.+-ardora-[^-]+)-(?:compact-)?[0-9a-f]{64}", cache["key"])
-        if match:
-            groups[match[1]].append(cache)
+        group = snapshot_group(cache["key"])
+        if group:
+            groups[group].append(cache)
 
     total = 0
     for group in groups.values():

@@ -62,7 +62,11 @@ Ubuntu package lists and downloads include OpenSSL and expire weekly by key. An 
 
 Full verification uses `-Og -D_GLIBCXX_ASSERTIONS=1` for debug OMNeT++ and binds calls to functions defined inside INET at link time with `-Wl,-Bsymbolic-functions` in both modes. This preserves debug checks but can affect stepping and function interposition. Focused and local builds keep their original flags. A cold debug INET build without a compiler archive precompiles its header before starting parallel compilation.
 
-Successful pushes and full main runs save separate ARDORA compiler snapshots. Before saving, the workflow drops entries unused for an hour. It skips replacement of a compact snapshot for fewer than five compiler misses. Run `_scripts/ci-prune-probes` to preview older snapshots eligible for deletion. Only `--apply` deletes them. It retains the newest two and the most recently accessed snapshot in each group.
+Successful pushes and full runs on main save separate ARDORA compiler snapshots for each selection. When a job restores a compact snapshot from a related build, ccache also checks a small incremental archive tied to that snapshot and selection. For example, a change to one probe adds its new object to the incremental archive. The next run can recover that object while using the original snapshot for the rest. The secondary store is a directory on the runner. Its hits appear as `remote_storage_hit` in `ccache.txt`.
+
+Once five compiled objects come from outside the compact snapshot, the job saves a fresh compact snapshot, including recovered objects. It also does this if successive edits grow the incremental archive beyond 16 MiB, roughly the size of a focused release snapshot. Before saving a compact snapshot, the workflow drops entries unused for an hour. A warm replay of a small change skips the upload.
+
+Run `_scripts/ci-prune-probes` to preview older snapshots eligible for deletion. Only `--apply` deletes them. It retains the newest two and the most recently accessed snapshot in each group.
 
 ## Local VDES measurements
 

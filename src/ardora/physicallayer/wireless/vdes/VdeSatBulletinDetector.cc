@@ -35,47 +35,60 @@ std::array<std::optional<size_t>, 2> detectVdeSatBulletins(
 {
     if (!(minimumCorrelation > 0 && minimumCorrelation <= 1))
         throw cRuntimeError("Bulletin correlation limit must be in (0, 1]");
-    constexpr size_t length = 384;
     std::array<std::optional<size_t>, 2> starts;
-    for (size_t code = 0; code < starts.size(); ++code) {
-        const auto reference = vdeSatTrainingSequence(code);
-        // Normalize to reject silence and remove absolute gain. Magnitude
-        // makes the peak independent of a constant residual phase.
-        std::vector<double> scores;
-        if (peaks && chips.size() >= length)
-            scores.resize(chips.size() - length + 1);
-        double best = 0;
-        for (double offset : offsetsPerChip) {
-            if (!std::isfinite(offset) || std::abs(offset) > 0.5)
-                throw cRuntimeError("Invalid trial offset in cycles per chip");
-            std::array<std::complex<double>, length> matched;
+    static const auto ss0 = vdeSatTrainingSequence(0);
+    static const auto ss1 = vdeSatTrainingSequence(1);
+    constexpr size_t length = ss0.size();
+    const double threshold = minimumCorrelation * minimumCorrelation;
+    std::array<double, 2> best{};
+    std::array<std::vector<double>, 2> scores;
+    if (peaks && chips.size() >= length)
+        for (auto& values : scores)
+            values.resize(chips.size() - length + 1);
+
+    // SS0 and SS1 differ only in the sign of each chip. Share the carrier
+    // correction and energy while keeping each sum in its original chip order.
+    for (double offset : offsetsPerChip) {
+        if (!std::isfinite(offset) || std::abs(offset) > 0.5)
+            throw cRuntimeError("Invalid trial offset in cycles per chip");
+        std::array<std::complex<double>, length> carrier;
+        if (offset != 0)
             for (size_t i = 0; i < length; ++i)
-                matched[i] = reference[i] * std::polar(1.0, -2 * M_PI * offset * i);
-            for (size_t start = 0; start + length <= chips.size(); ++start) {
-                std::complex<double> sum{};
-                double energy = 0;
-                for (size_t i = 0; i < length; ++i) {
-                    sum += chips[start + i] * matched[i];
-                    energy += std::norm(chips[start + i]);
-                }
-                if (energy == 0)
-                    continue;
-                const double score = std::norm(sum) / (length * energy);
+                carrier[i] = std::polar(1.0, -2 * M_PI * offset * i);
+        for (size_t start = 0; start + length <= chips.size(); ++start) {
+            std::complex<double> sum0{}, sum1{};
+            double energy = 0;
+            for (size_t i = 0; i < length; ++i) {
+                const auto sample = chips[start + i];
+                const auto corrected = offset == 0 ? sample : sample * carrier[i];
+                sum0 += ss0[i] * corrected;
+                sum1 += ss1[i] * corrected;
+                energy += std::norm(sample);
+            }
+            // Normalize to reject silence and remove absolute gain. Magnitude
+            // makes the peak independent of a constant residual phase.
+            if (energy == 0)
+                continue;
+            const double power[] = {std::norm(sum0), std::norm(sum1)};
+            for (size_t code = 0; code < starts.size(); ++code) {
+                const double score = power[code] / (length * energy);
                 if (peaks)
-                    scores[start] = std::max(scores[start], score);
-                if (score >= minimumCorrelation * minimumCorrelation && score > best) {
-                    best = score;
+                    scores[code][start] = std::max(scores[code][start], score);
+                if (score >= threshold && score > best[code]) {
+                    best[code] = score;
                     starts[code] = start;
                 }
             }
         }
-        if (peaks) {
+    }
+    if (peaks) {
+        for (size_t code = 0; code < starts.size(); ++code) {
+            const auto& values = scores[code];
             auto& matches = (*peaks)[code];
             matches.clear();
-            for (size_t i = 0; i < scores.size(); ++i)
-                if (scores[i] >= minimumCorrelation * minimumCorrelation &&
-                    (i == 0 || scores[i] > scores[i - 1]) &&
-                    (i + 1 == scores.size() || scores[i] >= scores[i + 1]))
+            for (size_t i = 0; i < values.size(); ++i)
+                if (values[i] >= threshold && (i == 0 || values[i] > values[i - 1]) &&
+                    (i + 1 == values.size() || values[i] >= values[i + 1]))
                     matches.push_back(i);
         }
     }

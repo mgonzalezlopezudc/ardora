@@ -33,14 +33,21 @@ sample can carry less data than a slow link available throughout.
 Motion and physical links
 -------------------------
 
-Work through the physical-layer showcases in order, progressing from 3D vehicle
-motion and analytical propagation to imported ray-tracing channels and
-underwater optical links:
+Follow a temperature reading from a submerged sensor to shore. In
+:doc:`coruna/doc/index`, the closest reading takes the longest to arrive.
+In :doc:`coruna/doc/collection`, two stations share a receiver. Compare
+the arrival times of their bursts to see why delaying one station’s
+transmissions doubles the number of readings delivered on this voyage.
+
+The other showcases explore vehicle motion, propagation, imported
+ray-tracing channels and optical links.
 
 .. toctree::
    :maxdepth: 1
 
    ../underwatermobility/doc/index
+   coruna/doc/index
+   coruna/doc/collection
    ../acoustic/doc/index
    reception/doc/index
    ../acousticmodems/doc/index

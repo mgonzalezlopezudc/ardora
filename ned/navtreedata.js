@@ -472,6 +472,10 @@ var NAVTREE =
         [`ScheduledRangingRelay`, `ardora.showcases.scheduledobservation.ScheduledRangingRelay.html`, null],
         [`ScheduledSurfaceHost`, `ardora.showcases.scheduledobservation.ScheduledSurfaceHost.html`, null],
       ] ],
+      [`ardora.showcases.underwater.coruna`, `packages.html#ardora_showcases_underwater_coruna`, [
+        [`CorunaCollection`, `ardora.showcases.underwater.coruna.CorunaCollection.html`, null],
+        [`CorunaTelemetry`, `ardora.showcases.underwater.coruna.CorunaTelemetry.html`, null],
+      ] ],
       [`ardora.showcases.underwatermobility`, `packages.html#ardora_showcases_underwatermobility`, [
         [`SurveyMission`, `ardora.showcases.underwatermobility.SurveyMission.html`, null],
       ] ],
@@ -595,6 +599,8 @@ var NAVTREE =
       [`CooperativeSharedDock`, `ardora.showcases.maritimecooperation.CooperativeSharedDock.html`, null],
       [`CooperativeVehicles`, `ardora.showcases.maritimecooperation.CooperativeVehicles.html`, null],
       [`CorunaArrival`, `ardora.showcases.vdes.coruna.CorunaArrival.html`, null],
+      [`CorunaCollection`, `ardora.showcases.underwater.coruna.CorunaCollection.html`, null],
+      [`CorunaTelemetry`, `ardora.showcases.underwater.coruna.CorunaTelemetry.html`, null],
       [`DtnCollection`, `ardora.showcases.dtncollection.DtnCollection.html`, null],
       [`FeedbackObservatory`, `ardora.showcases.maritimecapstone.delivery.FeedbackObservatory.html`, null],
       [`GeneratedChannelReplay`, `ardora.showcases.acousticmobilereplay.GeneratedChannelReplay.html`, null],
@@ -1192,6 +1198,8 @@ var NAVTREE =
       [`showcases/package.ned`, `showcases-package.ned.html`, null],
       [`showcases/scheduledobservation/package.ned`, `showcases-scheduledobservation-package.ned.html`, null],
       [`showcases/scheduledobservation/ScheduledObservation.ned`, `showcases-scheduledobservation-ScheduledObservation.ned.html`, null],
+      [`showcases/underwater/coruna/CorunaCollection.ned`, `showcases-underwater-coruna-CorunaCollection.ned.html`, null],
+      [`showcases/underwater/coruna/CorunaTelemetry.ned`, `showcases-underwater-coruna-CorunaTelemetry.ned.html`, null],
       [`showcases/underwatermobility/livepropulsion/LivePropulsionSurvey.ned`, `showcases-underwatermobility-livepropulsion-LivePropulsionSurvey.ned.html`, null],
       [`showcases/underwatermobility/package.ned`, `showcases-underwatermobility-package.ned.html`, null],
       [`showcases/underwatermobility/SurveyMission.ned`, `showcases-underwatermobility-SurveyMission.ned.html`, null],

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="385" viewBox="0 0 912 385" role="img" aria-labelledby="title desc">
+  <title id="title">Arrival times at the ship for the 07:53 samples</title>
+  <desc id="desc">The bursts overlap by 750 milliseconds. After holding the EPCO reading for two seconds the ship hears a clear interval of 1.246 seconds between the two bursts.</desc>
+  <defs>
+    <pattern id="overlap" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <rect width="9" height="9" fill="#aa3041"/><rect width="4" height="9" fill="#faaf91"/>
+    </pattern>
+    <style>
+      text { font-family: "DejaVu Sans", sans-serif; font-size: 19px; fill: #102e43 }
+      .label { font-size: 21px; font-weight: bold }
+      .e4 { fill: #087c71 }
+      .ep { fill: #7050a6 }
+      .note { fill: #963042; font-weight: bold }
+      .bracket { fill: none; stroke-width: 2 }
+    </style>
+  </defs>
+  <rect width="912" height="385" fill="#f3f8fa" rx="8"/>
+  <g stroke="#c3d6e0">
+    <path d="M130 58V310 M314 58V310 M498 58V310 M682 58V310 M866 58V310"/>
+  </g>
+  <text x="24" y="34" class="label">Transmit together</text>
+  <text x="24" y="192" class="label">Hold EPCO for two seconds</text>
+  <g text-anchor="end">
+    <text class="e4" x="108" y="85">E4CO</text><text class="ep" x="108" y="129">EPCO</text>
+    <text class="e4" x="108" y="245">E4CO</text><text class="ep" x="108" y="289">EPCO</text>
+  </g>
+  <!-- 184 units per second, measured at the modem. -->
+  <rect class="e4" x="201.58" y="62" width="171.49" height="32" rx="3"/>
+  <rect class="ep" x="235.00" y="106" width="171.49" height="32" rx="3"/>
+  <rect fill="url(#overlap)" x="235.00" y="62" width="138.07" height="76"/>
+  <path class="bracket" d="M373 100H424" stroke="#963042"/>
+  <text x="436" y="93" class="note">750 ms of overlap</text>
+  <text x="436" y="120">Neither frame is decoded</text>
+  <rect class="e4" x="201.58" y="222" width="171.49" height="32" rx="3"/>
+  <rect class="ep" x="602.35" y="266" width="171.49" height="32" rx="3"/>
+  <path class="bracket" d="M373 256V269H602V256" stroke="#345568"/>
+  <text x="488" y="244" text-anchor="middle" font-weight="bold">1.246 s clear</text>
+  <g text-anchor="middle">
+    <text x="130" y="335">0</text><text x="314" y="335">1</text><text x="498" y="335">2</text>
+    <text x="682" y="335">3</text><text x="866" y="335">4</text>
+    <text x="498" y="368">Seconds since sampling</text>
+  </g>
+</svg>

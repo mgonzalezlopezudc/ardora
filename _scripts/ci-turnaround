@@ -42,7 +42,8 @@ def timings(run):
 
         # Measure the combined phase once, regardless of how work overlaps.
         setup = duration("Install framework dependencies", "Identify the source trees",
-                         "Wait for Ubuntu packages", "Restore ARDORA compiler cache")
+                         "Wait for Ubuntu packages", "Restore ARDORA compiler cache",
+                         "Restore incremental ARDORA compiler entries")
         yield mode, dict(start=seconds(run["createdAt"], job["startedAt"]),
                          checkout=duration("Run actions/checkout@"),
                          setup=setup,

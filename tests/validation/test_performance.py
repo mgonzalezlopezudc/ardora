@@ -46,6 +46,10 @@ class PerformanceTest(unittest.TestCase):
         self.assertIn("| debug | hit | 3/4 (75.0%) | — |", report)
         self.assertIn("| release | hit | 3/4 (75.0%) | 3/4 (75.0%) |", report)
 
+    def test_incremental_hits_are_part_of_the_total(self):
+        self.current["debug"]["compiler"]["incremental_hits"] = 2
+        self.assertIn("3/4 (75.0%), including 2 from incremental storage | 3/4 (75.0%)", self.report())
+
     def test_failed_command_cannot_publish_timings(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "timing.json"
@@ -174,13 +178,14 @@ class PerformanceTest(unittest.TestCase):
                 (path / "build.json").write_text("{}")
                 (path / "native.json").write_text(json.dumps(dict(
                     elapsed_seconds=seconds, cpu_seconds=seconds * 2, peak_rss_kib=seconds, inputs=path.name)))
-                (path / "ccache.txt").write_text("direct_cache_hit 2\npreprocessed_cache_hit 1\ncache_miss 1\n")
+                (path / "ccache.txt").write_text(
+                    "direct_cache_hit 2\npreprocessed_cache_hit 1\ncache_miss 1\nremote_storage_hit 1\n")
                 (path / "native-compiler.log").write_text(f"direct_cache_hit\n# build\t{fixture}\t0\t1\n")
                 (path / "durations.jsonl").write_text(json.dumps(dict(fixture=fixture, elapsed_s=seconds, exit=0)))
             (first / "validation.json").write_text("{}")
             run = simulation(first, second, expected=expected)
             self.assertEqual(run["cpu"], "debug-1 / debug-2")
-            self.assertEqual(run["compiler"], dict(hits=6, calls=8))
+            self.assertEqual(run["compiler"], dict(hits=6, calls=8, incremental_hits=2))
             native = run["native"]
             self.assertEqual(native["elapsed_seconds"], 5)
             self.assertEqual(native["cpu_seconds"], 16)

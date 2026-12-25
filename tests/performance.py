@@ -114,7 +114,7 @@ def simulation(folder, *others, expected=None):
     for path in folders:
         for line in (path / "ccache.txt").read_text().splitlines():
             key, value = line.split()
-            if key in ("direct_cache_hit", "preprocessed_cache_hit", "cache_miss"):
+            if key in ("direct_cache_hit", "preprocessed_cache_hit", "cache_miss", "remote_storage_hit"):
                 stats[key] += int(value)
         log = path / "native-compiler.log"
         if log.exists():
@@ -124,6 +124,9 @@ def simulation(folder, *others, expected=None):
             rows.extend(map(json.loads, durations.read_text().splitlines()))
     hits = stats["direct_cache_hit"] + stats["preprocessed_cache_hit"]
     result["compiler"] = dict(hits=hits, calls=hits + stats["cache_miss"])
+    # ccache already includes file-backed storage hits in the totals above.
+    if "remote_storage_hit" in stats:
+        result["compiler"]["incremental_hits"] = stats["remote_storage_hit"]
     # ccache logs one result per line. A direct miss may still hit after preprocessing.
     if lines:
         result["native"]["probe_groups"] = probe_groups(lines)
@@ -300,7 +303,12 @@ def report(current, prior):
     print("|---|---|---:|---:|")
 
     def rate(stats):
-        return f"{stats['hits']}/{stats['calls']} ({100 * stats['hits'] / stats['calls']:.1f}%)" if stats["calls"] else "—"
+        if not stats["calls"]:
+            return "—"
+        hits = f"{stats['hits']}/{stats['calls']} ({100 * stats['hits'] / stats['calls']:.1f}%)"
+        if stats.get("incremental_hits"):
+            hits += f", including {stats['incremental_hits']} from incremental storage"
+        return hits
 
     for mode in ("debug", "release"):
         run, old = current[mode], prior.get(mode, {})

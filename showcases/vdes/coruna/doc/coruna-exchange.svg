@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="912" height="552" viewBox="0 0 912 552" role="img" aria-labelledby="title desc">
+  <title id="title">Six transmissions during the A Coruña arrival</title>
+  <desc id="desc">The ship sends position 20 and then its question. Shore acknowledges it. Later shore sends the answer. The ship broadcasts position 64 before acknowledging the answer. Times at the ends of each arrow mark the start of transmission and receipt in seconds.</desc>
+  <defs>
+    <marker id="teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#007668" d="M0 0 8 4 0 8Z"/></marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#b44914" d="M0 0 8 4 0 8Z"/></marker>
+    <marker id="navy" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#155377" d="M0 0 8 4 0 8Z"/></marker>
+    <style>
+      text { font-family: "DejaVu Sans", sans-serif; font-size: 19px; text-anchor: middle; fill: #112e43 }
+      .name { font-weight: bold; font-size: 22px; fill: white }
+      .note { font-size: 16px; fill: #abcbd8 }
+      .clock text { font-family: "DejaVu Sans Mono", monospace; font-size: 18px }
+      .ais text { fill: #006356 }
+      .data text { fill: #9c3d0c; font-weight: bold }
+      .ack text { fill: #155377 }
+      .ais path { stroke: #007668; marker-end: url(#teal) }
+      .data path { stroke: #b44914; marker-end: url(#amber) }
+      .ack path { stroke: #155377; stroke-dasharray: 8 5; marker-end: url(#navy) }
+      .ais path, .data path, .ack path { stroke-width: 2.8 }
+    </style>
+  </defs>
+  <rect width="912" height="552" rx="14" fill="#f2f7f9"/>
+  <path d="M0 14Q0 0 14 0H898Q912 0 912 14V82H0Z" fill="#0c2639"/>
+  <text class="name" x="146" y="34">Mar de Lúa</text><text class="note" x="146" y="60">224990081</text>
+  <text class="name" x="766" y="34">Shore station</text><text class="note" x="766" y="60">002240001</text>
+  <text class="note" x="456" y="35">Simulation time in seconds</text>
+  <text class="note" x="456" y="59">Transmission start → Receipt</text>
+  <path d="M146 82V532M766 82V532" stroke="#90b1c0" stroke-width="2"/>
+  <g class="ais"><text x="456" y="120">AIS 1 · Position report 20</text><path d="M146 135H764"/></g>
+  <g class="data"><text x="456" y="187">VDE-TER 92 · Berth request · 45 bytes</text><path d="M146 202H764"/></g>
+  <g class="ack"><text x="456" y="254">VDE-TER 13 · Shore acknowledges receipt</text><path d="M766 269H148"/></g>
+  <rect y="292" width="912" height="40" fill="#dfecef"/>
+  <text x="456" y="319" style="font-size:17px">AIS reports continue during the turn</text>
+  <g class="data"><text x="456" y="370">VDE-TER 92 · Berth update · 55 bytes</text><path d="M766 385H148"/></g>
+  <g class="ais"><text x="456" y="437">AIS 3 · Position report 64</text><path d="M146 452H764"/></g>
+  <g class="ack"><text x="456" y="504">VDE-TER 13 · Ship acknowledges receipt</text><path d="M146 519H764"/></g>
+  <g class="clock">
+    <text x="76" y="141">250.293</text><text x="836" y="141">250.318</text>
+    <text x="76" y="208">250.400</text><text x="836" y="208">250.426</text>
+    <text x="76" y="275">251.066</text><text x="836" y="275">251.040</text>
+    <text x="76" y="391">405.146</text><text x="836" y="391">405.120</text>
+    <text x="76" y="458">407.467</text><text x="836" y="458">407.491</text>
+    <text x="76" y="525">408.800</text><text x="836" y="525">408.826</text>
+  </g>
+</svg>

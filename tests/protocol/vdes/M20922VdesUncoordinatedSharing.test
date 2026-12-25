@@ -16,6 +16,9 @@ network = VdeSatBulletinFixture
 ned-path = ../../fixture
 sim-time-limit = 300s
 cmdenv-event-banners = false
+# Keep probe observations and warnings without dumping every radio reception.
+*.probe.cmdenv-log-level = info
+**.cmdenv-log-level = warn
 *.probe.scenario = "uncoordinated"
 # Four policies per seed. The same seeds repeat at each operating point.
 iteration-nesting-order = profile, access, policy

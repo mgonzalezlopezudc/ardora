@@ -16,6 +16,9 @@ network = VdeSatBulletinFixture
 ned-path = ../../fixture
 sim-time-limit = 216s
 cmdenv-event-banners = false
+# Keep probe observations and warnings without dumping every radio reception.
+*.probe.cmdenv-log-level = info
+**.cmdenv-log-level = warn
 seed-set = 0
 *.probe.scenario = "sharedInterference"
 *.probe.variant = ${case=0,1,2}

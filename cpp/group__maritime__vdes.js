@@ -48,6 +48,7 @@ var group__maritime__vdes =
       [ "handleStartOperation", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#a93ed951fb16efa6b88a1ab434a1b864c", null ],
       [ "handleStopOperation", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#ab3c89c0f5b392ab386ef1dfc0e6560d2", null ],
       [ "hasEquipmentCommitment", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#a3afe3ef8327d4b81022c6223d592803b", null ],
+      [ "heardPeer", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#af39b48277cab49efe9091b733b2350c7", null ],
       [ "initialize", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#ad869dbd5aeeb10f7c7f0570550e140ba", null ],
       [ "isCandidateFree", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#a6e8b655b9125efe2aad246435d7a20b3", null ],
       [ "isFatdmaExcluded", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#ac7cf2f80efda93d7f3f673c0e7cb2a76", null ],
@@ -139,6 +140,7 @@ var group__maritime__vdes =
       [ "admit", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html#ae1bba2b6ea553168cd31e6a4c4966fb1", null ],
       [ "admitAis", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html#a09bb540a7bd319abf20ee2c87a8f531c", null ],
       [ "canAccess", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html#afe1b8679678517c1b30b6e56967911ba", null ],
+      [ "canReceiveSharedSatelliteDownlink", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html#a95d4d2f726de9c99a6a448c8f26b6012", null ],
       [ "canUseSharedSatelliteUplink", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html#a689657abb809737aa0dcab501a589b35", null ],
       [ "getAsmCandidateTier", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html#ae59205bf95b7fed128143f9a1b431e7e", null ],
       [ "getTerCandidateTier", "classinet_1_1vdes_1_1VdesTransmissionCoordinator.html#a8e6d66b3fcf30aba62ed98c263b727d6", null ],
@@ -161,7 +163,8 @@ var group__maritime__vdes =
     ] ],
     [ "inet::physicallayer::VdesCoSiteRadio", "classinet_1_1physicallayer_1_1VdesCoSiteRadio.html", [
       [ "endReception", "classinet_1_1physicallayer_1_1VdesCoSiteRadio.html#aed7919b85b7db4fe3858f5e52cc91110", null ],
-      [ "initialize", "classinet_1_1physicallayer_1_1VdesCoSiteRadio.html#a3ff280b9acc08745baa829d52011d3ec", null ]
+      [ "initialize", "classinet_1_1physicallayer_1_1VdesCoSiteRadio.html#a3ff280b9acc08745baa829d52011d3ec", null ],
+      [ "observeTraining", "classinet_1_1physicallayer_1_1VdesCoSiteRadio.html#afa50a8b286183ad407d1d2f8addabe6e", null ]
     ] ],
     [ "inet::physicallayer::VdesPhyMode", "structinet_1_1physicallayer_1_1VdesPhyMode.html", [
       [ "getDuration", "structinet_1_1physicallayer_1_1VdesPhyMode.html#abe2776fe53a5ccd2df30ef8e156aca98", null ],
@@ -173,12 +176,17 @@ var group__maritime__vdes =
       [ "symbols", "structinet_1_1physicallayer_1_1VdesPhyMode.html#a4fa4638e7d47ffb991d951851984992c", null ]
     ] ],
     [ "inet::physicallayer::VdesRadioMedium", "classinet_1_1physicallayer_1_1VdesRadioMedium.html", [
+      [ "findRadioNode", "classinet_1_1physicallayer_1_1VdesRadioMedium.html#a4a93f87f001ea869ccf22eea58edb052", null ],
+      [ "initialize", "classinet_1_1physicallayer_1_1VdesRadioMedium.html#afea02546fdc9d6abd8c4b731d14a6464", null ],
       [ "isInterferingTransmission", "classinet_1_1physicallayer_1_1VdesRadioMedium.html#a140ae3baebcfedae50926c52d09863e3", null ],
       [ "isInterferingTransmission", "classinet_1_1physicallayer_1_1VdesRadioMedium.html#a0cd6603a3820e13e99c0c7912038d1d3", null ],
       [ "isPotentialReceiver", "classinet_1_1physicallayer_1_1VdesRadioMedium.html#a5add7afa33d4d55fe6e84e617871b184", null ],
-      [ "usesSameEquipment", "classinet_1_1physicallayer_1_1VdesRadioMedium.html#a8f94be8dda67f5d6f2332d9e14605280", null ]
+      [ "receiveSignal", "classinet_1_1physicallayer_1_1VdesRadioMedium.html#ad359753a8cb701cc8845e5505aefcc72", null ],
+      [ "usesSameEquipment", "classinet_1_1physicallayer_1_1VdesRadioMedium.html#a8f94be8dda67f5d6f2332d9e14605280", null ],
+      [ "radioNodes", "classinet_1_1physicallayer_1_1VdesRadioMedium.html#ac18cc0ddedf65856d6f58b6f5001f94f", null ]
     ] ],
     [ "inet::physicallayer::VdesReceiver", "classinet_1_1physicallayer_1_1VdesReceiver.html", [
+      [ "computeIsReceptionAttempted", "classinet_1_1physicallayer_1_1VdesReceiver.html#a3c84b6e82327a1e984fab6d960e0291b", null ],
       [ "computeIsReceptionSuccessful", "classinet_1_1physicallayer_1_1VdesReceiver.html#a1d4791def434fcd0d749c1ae41f1e43e", null ],
       [ "computeReceptionResult", "classinet_1_1physicallayer_1_1VdesReceiver.html#afd73dfa9fbe9d7961d53f04395a871a1", null ]
     ] ],
@@ -189,6 +197,7 @@ var group__maritime__vdes =
     [ "inet::vdes::asm_::decodeAsmFatdmaFrame", "group__maritime__vdes.html#gadba2301c3f67c0860325bc0be4177df4", null ],
     [ "inet::vdes::asm_::decodeAsmFrame", "group__maritime__vdes.html#gaa1811dc97e6ffd66fd9b2c874ce9a1ed", null ],
     [ "inet::vdes::asm_::decodeAsmMitdmaFrame", "group__maritime__vdes.html#ga77a26b03afee26b41fb78b3a242b4397", null ],
+    [ "inet::physicallayer::detectVdeSatBulletins", "group__maritime__vdes.html#gaa16c93b112dfd7a75f8374b1e12a5d0c", null ],
     [ "inet::vdes::asm_::encodeAsmDeliveryFrame", "group__maritime__vdes.html#ga8bba2e1ba8f01f0eddf0e5e4bd148853", null ],
     [ "inet::vdes::asm_::encodeAsmFatdmaFrame", "group__maritime__vdes.html#gafb0b7a061c830909baa5fa019e388a29", null ],
     [ "inet::vdes::asm_::encodeAsmFrame", "group__maritime__vdes.html#ga7828cf647c7e1ddc9e710356fb2d4e8b", null ],

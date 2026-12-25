@@ -99,6 +99,7 @@ $(function(){initNavTree('namespaceinet_1_1janus.html','',''); });
 Namespaces</h2></td></tr>
 <tr class="memitem:experiment" id="r_experiment"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1janus_1_1experiment.html">experiment</a></td></tr>
 <tr class="memitem:anonymous_5Fnamespace_7BJanusMac_2Ecc_7D" id="r_anonymous_5Fnamespace_7BJanusMac_2Ecc_7D"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1janus_1_1anonymous__namespace_02JanusMac_8cc_03.html">anonymous_namespace{JanusMac.cc}</a></td></tr>
+<tr class="memitem:anonymous_5Fnamespace_7BJanusCargo_2Ecc_7D" id="r_anonymous_5Fnamespace_7BJanusCargo_2Ecc_7D"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceinet_1_1janus_1_1anonymous__namespace_02JanusCargo_8cc_03.html">anonymous_namespace{JanusCargo.cc}</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
@@ -121,6 +122,10 @@ Functions</h2></td></tr>
 <tr class="memitem:gaf5b4d323b070a2b7b0ffb69d8e74a62e" id="r_gaf5b4d323b070a2b7b0ffb69d8e74a62e"><td class="memItemLeft" align="right" valign="top">Ptr&lt; const JanusHeader &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__janus.html#gaf5b4d323b070a2b7b0ffb69d8e74a62e">decodeJanusHeader</a> (const Packet &amp;packet)</td></tr>
 <tr class="memitem:gaca29aebef8befc1eb8974edbe789be27" id="r_gaca29aebef8befc1eb8974edbe789be27"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structinet_1_1janus_1_1JanusSchedule.html">JanusSchedule</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__janus.html#gaca29aebef8befc1eb8974edbe789be27">decodeJanusSchedule</a> (const JanusHeader &amp;header)</td></tr>
 <tr class="memitem:a5b3589d172d6776c3fb58ae387ebd6a4" id="r_a5b3589d172d6776c3fb58ae387ebd6a4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b3589d172d6776c3fb58ae387ebd6a4">Define_Module</a> (<a class="el" href="classinet_1_1janus_1_1JanusMac.html">JanusMac</a>)</td></tr>
+<tr class="memitem:ab0ed50c1ffbdac6bbd14d63016f8ade7" id="r_ab0ed50c1ffbdac6bbd14d63016f8ade7"><td class="memItemLeft" align="right" valign="top">const Protocol&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0ed50c1ffbdac6bbd14d63016f8ade7">janusToneProtocol</a> (&quot;janusTones&quot;, &quot;JANUS frequency slots&quot;)</td></tr>
+<tr class="memitem:ad8f5ed83bcc83023b3dd6fd2fbac5e2e" id="r_ad8f5ed83bcc83023b3dd6fd2fbac5e2e"><td class="memItemLeft" align="right" valign="top">Ptr&lt; const JanusHeader &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8f5ed83bcc83023b3dd6fd2fbac5e2e">validateJanusChat</a> (const Packet &amp;packet, simtime_t baselineDuration)</td></tr>
+<tr class="memitem:abb6e4c21944fc96d2f559d5b16f57f99" id="r_abb6e4c21944fc96d2f559d5b16f57f99"><td class="memItemLeft" align="right" valign="top">std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb6e4c21944fc96d2f559d5b16f57f99">encodeJanusTones</a> (const std::vector&lt; uint8_t &gt; &amp;frame)</td></tr>
+<tr class="memitem:a8cbeadfa0911c14cf30f49651d9e2b2e" id="r_a8cbeadfa0911c14cf30f49651d9e2b2e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8cbeadfa0911c14cf30f49651d9e2b2e">recoverJanusFrame</a> (const std::vector&lt; uint8_t &gt; &amp;tones)</td></tr>
 <tr class="memitem:a40f8f9fbcd206673dbc9e235fe88456d" id="r_a40f8f9fbcd206673dbc9e235fe88456d"><td class="memItemLeft" align="right" valign="top">W&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40f8f9fbcd206673dbc9e235fe88456d">measureJanusChannelPower</a> (const IRadio &amp;radio, simtime_t start, simtime_t end)</td></tr>
 <tr class="memitem:ga2a2135158d3180a842e932c917b8af11" id="r_ga2a2135158d3180a842e932c917b8af11"><td class="memItemLeft" align="right" valign="top">units::values::W&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__janus.html#ga2a2135158d3180a842e932c917b8af11">measureJanusChannelPower</a> (const physicallayer::IRadio &amp;radio, simtime_t start, simtime_t end)</td></tr>
 <tr class="memitem:ga72c0c379d03ab9c8bb6b742bdf9fbba0" id="r_ga72c0c379d03ab9c8bb6b742bdf9fbba0"><td class="memItemLeft" align="right" valign="top">simtime_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="group__maritime__janus.html#ga72c0c379d03ab9c8bb6b742bdf9fbba0">janusChipDuration</a> (units::values::Hz bandwidth, int chips)</td></tr>
@@ -130,6 +135,7 @@ Variables</h2></td></tr>
 <tr class="memitem:ae41e509d21f2d64b46f54fff31db3c92" id="r_ae41e509d21f2d64b46f54fff31db3c92"><td class="memItemLeft" align="right" valign="top">constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae41e509d21f2d64b46f54fff31db3c92">contentionLimit</a> = 8</td></tr>
 <tr class="memitem:a0ec20a5d258a9d87912b910492786c15" id="r_a0ec20a5d258a9d87912b910492786c15"><td class="memItemLeft" align="right" valign="top">const Protocol&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ec20a5d258a9d87912b910492786c15">janusProtocol</a></td></tr>
 <tr class="memitem:ae550eaa3e9d67e6459f29673acb3fc49" id="r_ae550eaa3e9d67e6459f29673acb3fc49"><td class="memItemLeft" align="right" valign="top">constexpr uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae550eaa3e9d67e6459f29673acb3fc49">singleRepeatEncoding</a> = (0x80ULL | 2) &lt;&lt; 26</td></tr>
+<tr class="memitem:aa92737815c1f14bc93b92477e3501538" id="r_aa92737815c1f14bc93b92477e3501538"><td class="memItemLeft" align="right" valign="top">const Protocol&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa92737815c1f14bc93b92477e3501538">janusToneProtocol</a></td></tr>
 <tr class="memitem:a55c6b23f91dbf811ce117e9073b73baa" id="r_a55c6b23f91dbf811ce117e9073b73baa"><td class="memItemLeft" align="right" valign="top">constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55c6b23f91dbf811ce117e9073b73baa">preambleChips</a> = 32</td></tr>
 <tr class="memitem:a277f3b826b81ba6e4a04f5ca1b72516a" id="r_a277f3b826b81ba6e4a04f5ca1b72516a"><td class="memItemLeft" align="right" valign="top">constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a277f3b826b81ba6e4a04f5ca1b72516a">encodedDataChips</a> = 144</td></tr>
 <tr class="memitem:a3464d5af80f9bd3f35631a11de2fcec5" id="r_a3464d5af80f9bd3f35631a11de2fcec5"><td class="memItemLeft" align="right" valign="top">constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3464d5af80f9bd3f35631a11de2fcec5">baselineChips</a> = <a class="el" href="#a55c6b23f91dbf811ce117e9073b73baa">preambleChips</a> + <a class="el" href="#a277f3b826b81ba6e4a04f5ca1b72516a">encodedDataChips</a></td></tr>
@@ -171,6 +177,24 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="abb6e4c21944fc96d2f559d5b16f57f99" name="abb6e4c21944fc96d2f559d5b16f57f99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb6e4c21944fc96d2f559d5b16f57f99">&#9670;&#160;</a></span>encodeJanusTones()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; uint8_t &gt; inet::janus::encodeJanusTones </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>frame</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Encode the preamble, baseline and independent cargo block as contiguous frequency slots. </p>
+
+</div>
+</div>
 <a id="a2f2842020706a6b7e3bde4c53551f435" name="a2f2842020706a6b7e3bde4c53551f435"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2f2842020706a6b7e3bde4c53551f435">&#9670;&#160;</a></span>janusProtocol()</h2>
 
@@ -186,6 +210,27 @@ Variables</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">&quot;JANUS&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab0ed50c1ffbdac6bbd14d63016f8ade7" name="ab0ed50c1ffbdac6bbd14d63016f8ade7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0ed50c1ffbdac6bbd14d63016f8ade7">&#9670;&#160;</a></span>janusToneProtocol()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const Protocol inet::janus::janusToneProtocol </td>
+          <td>(</td>
+          <td class="paramtype">&quot;janusTones&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">&quot;JANUS frequency slots&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -218,6 +263,24 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a8cbeadfa0911c14cf30f49651d9e2b2e" name="a8cbeadfa0911c14cf30f49651d9e2b2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8cbeadfa0911c14cf30f49651d9e2b2e">&#9670;&#160;</a></span>recoverJanusFrame()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; uint8_t &gt; inet::janus::recoverJanusFrame </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>tones</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Recover the two codewords on a packet declared successful by the acoustic receiver. Reject inconsistent tone pairs or parity. No additional error correction is assumed. </p>
+
+</div>
+</div>
 <a id="a9174ddb111bf7f711cb3b8b17ed1b9e6" name="a9174ddb111bf7f711cb3b8b17ed1b9e6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9174ddb111bf7f711cb3b8b17ed1b9e6">&#9670;&#160;</a></span>Register_Serializer()</h2>
 
@@ -236,6 +299,28 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad8f5ed83bcc83023b3dd6fd2fbac5e2e" name="ad8f5ed83bcc83023b3dd6fd2fbac5e2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad8f5ed83bcc83023b3dd6fd2fbac5e2e">&#9670;&#160;</a></span>validateJanusChat()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">Ptr&lt; const JanusHeader &gt; inet::janus::validateJanusChat </td>
+          <td>(</td>
+          <td class="paramtype">const Packet &amp;</td>          <td class="paramname"><span class="paramname"><em>packet</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">simtime_t</td>          <td class="paramname"><span class="paramname"><em>baselineDuration</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Validate a version 4, unencrypted, 8-bit Generic Text Chat frame (Annex D, 011-02). </p>
 
 </div>
 </div>
@@ -338,6 +423,28 @@ Variables</h2></td></tr>
           <td class="memname">Register_Protocol_Printer &amp; inet::janus::janusProtocol</td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa92737815c1f14bc93b92477e3501538" name="aa92737815c1f14bc93b92477e3501538"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa92737815c1f14bc93b92477e3501538">&#9670;&#160;</a></span>janusToneProtocol</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const Protocol inet::janus::janusToneProtocol</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel extern">extern</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>

@@ -1,12 +1,14 @@
-Connecting a Simulated AIS Receiver to a Chart
-==============================================
+From an AIS burst to a live chart
+=================================
 
-When a vessel icon vanishes from an electronic chart, three very different
-faults produce the same blank screen: the radio may have missed the VHF burst,
-the export bridge may have stopped forwarding sentences, or the chart
-application may have started listening too late. This showcase places an
-observation point on both sides of the boundary between simulation time and
-host wall-clock time so you can isolate each failure mode cleanly.
+A vessel disappears from a chart. Did the receiver lose the
+radio signal or did the chart application miss an update?
+
+A decoded AIS report becomes one or more text sentences for the
+chart plotter. A bridge sends the sentences over UDP. Inspect
+both sides of that conversion in ARDORA. First check the simulated
+receiver, then watch the loopback interface and change when the
+external listener starts. The chart can be empty in either case.
 
 .. figure:: nmea.svg
    :width: 100%

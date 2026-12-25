@@ -76,7 +76,7 @@
 must support JANUS framing, bandwidth-based timing and immediate mode changes.
 The application pushes packets without checking for backpressure.</p>
 <img src="ardora.node.janus.JanusNode-type.png" width="544" height="516" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
 
 StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
 
@@ -110,7 +110,7 @@ Source:
 app: JanusApplication {
     @display(&quot;p=355,85&quot;);
 }" coords="337,105,381,170">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.queueing.queue.PacketQueue.html" title="queue : like IPacketQueue
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html" title="queue : like IPacketQueue
 
 PacketQueue [from inet] ↗: Implements a configurable packet queue, which is suitable for use in MAC protocols, traffic...
 
@@ -175,17 +175,17 @@ radio: &lt;default(&quot;JanusRadio&quot;)&gt; like IRadio {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.node.janus.JanusNode-usage.png" width="711" height="190" usemap="#ardora.node.janus.JanusNode-usage"/>
+<img src="ardora.node.janus.JanusNode-usage.png" width="709" height="190" usemap="#ardora.node.janus.JanusNode-usage"/>
 <map id="ardora.node.janus.JanusNode-usage" name="ardora.node.janus.JanusNode-usage">
-<area shape="rect" id="node1" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="340,81,431,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.queueing.contract.IPacketQueue.html" target="_parent" title="Module Interface IPacketQueue [from inet] ↗" alt="" coords="6,157,115,185"/>
-<area shape="rect" id="node3" href="ardora.applications.janus.JanusApplication.html" target="_parent" title="Simple Module JanusApplication" alt="" coords="140,157,269,185"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.IRadio.html" target="_parent" title="Module Interface IRadio [from inet] ↗" alt="" coords="294,157,366,185"/>
-<area shape="rect" id="node5" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="390,157,496,185"/>
-<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="520,157,598,185"/>
-<area shape="rect" id="node7" href="ardora.linklayer.janus.JanusMac.html" target="_parent" title="Simple Module JanusMac" alt="" coords="623,157,706,185"/>
-<area shape="rect" id="node8" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="242,6,353,33"/>
-<area shape="rect" id="node9" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html" target="_parent" title="Network JanusObservationGateway" alt="" coords="377,6,570,33"/>
+<area shape="rect" id="node1" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="310,81,400,109"/>
+<area shape="rect" id="node2" href="ardora.linklayer.janus.JanusMac.html" target="_parent" title="Simple Module JanusMac" alt="" coords="6,157,89,185"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.contract.IPacketQueue.html" target="_parent" title="Module Interface IPacketQueue [from inet] ↗" alt="" coords="113,157,222,185"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="246,157,352,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.IRadio.html" target="_parent" title="Module Interface IRadio [from inet] ↗" alt="" coords="377,157,449,185"/>
+<area shape="rect" id="node6" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="472,157,550,185"/>
+<area shape="rect" id="node7" href="ardora.applications.janus.JanusApplication.html" target="_parent" title="Simple Module JanusApplication" alt="" coords="575,157,704,185"/>
+<area shape="rect" id="node8" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="212,6,323,33"/>
+<area shape="rect" id="node9" href="ardora.showcases.maritimegatewayjanus.JanusObservationGateway.html" target="_parent" title="Network JanusObservationGateway" alt="" coords="347,6,540,33"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -398,11 +398,27 @@ the shore sink.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.enableChatCargo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Band A, Annex D 011-02 with unencrypted 8-bit text.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.singleRepeatService</td>
       <td>bool</td>
       <td>false</td>
       <td>
 <p>Initial-band, fixed-sensing baseline service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.reservationWakeTones</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>ANEP-87 A v2 &sect;2.1.5 optional three-tone prefix for reservations.</p>
 </td>
    </tr>
    <tr>

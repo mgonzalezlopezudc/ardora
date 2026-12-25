@@ -1,10 +1,14 @@
-Classroom & Self-Study Maritime Labs
-====================================
+Three maritime networking labs
+==============================
 
-Each of these three labs takes about an hour. Start by predicting a
-result in the :doc:`physics explorer <explorer>`. Run the simulation
-in ``Cmdenv``, then use the recorded measurements to explain where your
-prediction held and where it fell short.
+A receiver shows no packets. Would you raise the power, change
+the transmission time or wait for the next satellite pass? Each
+of these hour-long labs tests a different explanation.
+
+Use the :doc:`physics explorer <explorer>` to calculate one expected
+result. Then run the corresponding pair of ARDORA configurations
+in ``Cmdenv``. Check the prediction against the recorded events
+before reading the answer.
 
 .. figure:: labs-scenarios.svg
    :width: 100%
@@ -14,6 +18,9 @@ prediction held and where it fell short.
    In the first panel follow the light beam. In the second, look
    for the places where transmitters can hear one another. In the
    third, find the node that must store a reading between passes.
+
+What to record for each comparison
+----------------------------------
 
 Keep a prediction, a measurement and an explanation for each pair.
 If the receiver delivers nothing, record zero deliveries and leave
@@ -31,8 +38,8 @@ four decimal places in seconds and energy to two decimal places in joules.
 
 ---
 
-Lab 1: Underwater Acoustic & Optical Link Budgets (60 min)
-----------------------------------------------------------
+Lab 1. Can sound and light reach the same receiver?
+---------------------------------------------------
 
 **Would you put a second modem on the sensor?** A short optical
 burst could save energy. But the operator needs readings at shore.
@@ -111,8 +118,8 @@ With zero deliveries the ratio is undefined.
 
 ---
 
-Lab 2: Contention MACs & Mobile 3D Localization (60 min)
---------------------------------------------------------
+Lab 2. Sharing the channel with a moving vehicle
+------------------------------------------------
 
 **What can a node learn by listening?** In the first experiment
 three sensors have data ready at the same instant. Ask which of
@@ -182,8 +189,8 @@ To inspect the 3D scene interactively, optionally run the following command.
 
 .. _lab-3-dtn-custody-multi-satellite-leo-handover-60-min:
 
-Lab 3: DTN Storage & Multi-Satellite LEO Handover (60 min)
-----------------------------------------------------------
+Lab 3. Can the buoy wait for the next satellite?
+------------------------------------------------
 
 **Is another satellite enough to save the reading?** Follow the
 record past the satellite to the ground relay. The satellite must
@@ -257,8 +264,8 @@ generator below samples trajectories and selects visibility windows.
   The generated example delivers one unique record. Visibility alone does
   not determine how many observations are ready to send.
 
-Related Guides
---------------
+Following up a result
+---------------------
 
 - :doc:`Maritime Seabed-to-Shore Tutorial <index>`
 - :doc:`Learning paths, model choices and glossary <learning-map>`

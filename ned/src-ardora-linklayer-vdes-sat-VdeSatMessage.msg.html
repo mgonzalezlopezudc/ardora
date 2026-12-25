@@ -89,6 +89,13 @@
       <td><i>(no description)</i></td>
    </tr>
    <tr>
+      <td><a title="inet::vdes::sat::VdeSatPreconfiguredUplink" href="inet-vdes-sat-VdeSatPreconfiguredUplink.html">VdeSatPreconfiguredUplink</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>M.2092-2 Table 88. The type selects a preconfigured destination.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="inet::vdes::sat::VdeSatSbbChannels" href="inet-vdes-sat-VdeSatSbbChannels.html">VdeSatSbbChannels</a></td>
       <td><i>class</i></td>
       <td><i>(no description)</i></td>
@@ -193,6 +200,15 @@
     </span><span style="color: #00008b; font-weight: bold; ">uint32_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sourceId</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #00008b; font-weight: bold; ">uint32_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">destinationId</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #00008b; font-weight: bold; ">uint8_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">data</span><span style="color: #1a1a1a; font-style: italic; ">;
+}
+
+</span><span style="color: #a9a9a9; font-style: italic; ">// M.2092-2 Table 88. The type selects a preconfigured destination.
+</span><span style="color: #8b0000; font-weight: bold; ">class</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">VdeSatPreconfiguredUplink</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">VdeSatMessage</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #1a1a1a; ">chunkLength</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #1a1a1a; ">B</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">10</span><span style="color: #1a1a1a; font-style: italic; ">);
+    </span><span style="color: #1a1a1a; ">messageType</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">24</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">uint32_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sourceId</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">uint8_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">data</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; font-style: italic; ">];
 }
 
 </span><span style="color: #8b0000; font-weight: bold; ">class</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">VdeSatSbbChannels</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">VdeSatMessage</span><span style="color: #1a1a1a; font-style: italic; ">

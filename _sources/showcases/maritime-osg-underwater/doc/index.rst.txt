@@ -1,12 +1,14 @@
-Ocean survey in OpenSceneGraph
-==============================
+Following an acoustic packet in the 3D ocean survey
+===================================================
 
-The moment an expanding turquoise acoustic wavefront visually reaches the
-surface buoy, has the buoy actually received the autonomous vehicle's report?
-In this 3D showcase, follow a single underwater transmission from a diving AUV
-to a surface buoy in OpenSceneGraph (OSG), then reconcile what you observe on
-screen with the exact timestamps recorded by both radios and the receiving
-application.
+A turquoise wavefront reaches the buoy on screen. How much
+longer before the application can read the survey result?
+
+The leading edge marks the start of reception. The receiver still
+needs the rest of the frame. Follow one transmission from the diving
+autonomous underwater vehicle (AUV) in ARDORA's OpenSceneGraph
+(OSG) view. Compare the animation with the start and end events
+at both radios and the delivery time at the buoy.
 
 .. figure:: media/overview.png
    :width: 100%
@@ -17,22 +19,17 @@ application.
    **Calypso** and the three seabed instruments (**West**, **South**, **East**)
    provide spatial references for motion and depth.
 
-Opening the Survey
+Opening the survey
 ------------------
 
 This showcase requires OMNeT++ built with Qtenv, OpenSceneGraph (OSG) support,
 and an OpenGL compatibility context supporting GLSL 1.20. All geometry and
-shaders are generated procedurally—no external model or texture downloads are
-needed. From the INET root with the OMNeT++ environment active, run:
+shaders are generated procedurally. Follow the :doc:`release build instructions
+</install>` with INET's ``VisualizationOsg`` feature enabled. From the ARDORA
+root in the same shell, open the survey.
 
 .. code-block:: shell
 
-   source setenv
-   opp_featuretool enable -r VisualizationOsg
-   make -j4 MODE=release
-   cd ../ardora
-   source ./setenv
-   make -j4 MODE=release
    cd showcases/maritime-osg-underwater
    ardora --release -u Qtenv -c General -r 0
 
@@ -50,7 +47,7 @@ render smoothly. **General** and **Telemetry** keep a fixed overview, whereas
 camera toward their tracked targets; once the camera settles, the water
 surface naturally occludes objects on its far side.
 
-Following the Dive
+Following the dive
 ------------------
 
 Launch **Dive**. As the camera catches up with **Nereid**, check its nose lamps
@@ -95,7 +92,7 @@ subsea trajectory. Both moving nodes replay BonnMotion traces from
 Both **Dive** and **Sunset** set ``animationSpeed = 12`` so the camera reaches
 its tracked viewpoint quickly; all reported times remain simulation times.
 
-Watching the First Transmission
+Watching the first transmission
 -------------------------------
 
 Run **Telemetry** from t = 0. This configuration slows playback to 0.1
@@ -161,7 +158,7 @@ coral-red on a bit error).
    and **South**) show emerald-green decoded halos, while the more distant
    seabed sensor (**East**) is still completing reception in cyan.
 
-Checking the Result
+Checking the result
 -------------------
 
 From ``showcases/maritime-osg-underwater``, run a full simulation in Cmdenv to
@@ -197,7 +194,7 @@ wavefronts are rendered, see :doc:`the renderer walkthrough
 
 .. _optical-beam-cones-and-dtn-custody-overlays:
 
-Optical Beam Cones and DTN Storage Overlays
+Optical beam cones and DTN storage overlays
 -------------------------------------------
 
 :ned:`MaritimeOsgVisualizer` also supports two opt-in 3D overlays for hybrid

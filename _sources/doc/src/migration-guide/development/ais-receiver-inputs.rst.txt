@@ -1,12 +1,18 @@
-AIS follows receiver connections for tuning and sensing
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Connecting the two AIS listening paths
+======================================
 
-In custom operational stations, connect the A and B listening paths to
-``AisMac.receiveIn[0]`` and ``AisMac.receiveIn[1]`` respectively. The MAC
-uses these paths for regional tuning, carrier sensing and radio mode
-changes. Each path must start at an :ned:`AisTunableRadio` or a subclass.
+Which radio should change channel when the station receives a
+regional assignment? :ned:`AisMac` follows its receiving connections
+for tuning, carrier sensing and radio mode changes. The path depends
+on how the station operates.
 
-For the scripted profile, configure ``radioPortModule`` with a port whose
-``receiveOut[0]`` and ``receiveOut[1]`` lead back to the A and B radios.
-This permits direct test injection at a MAC input. The supplied ports
-already satisfy these requirements.
+* **Operational station.** Trace channel A to ``receiveIn[0]``
+  and channel B to ``receiveIn[1]``. Each connection must start
+  at an :ned:`AisTunableRadio` or a subclass.
+* **Scripted station.** Set ``radioPortModule`` to the port whose
+  ``receiveOut[0]`` and ``receiveOut[1]`` lead back to the A and B
+  radios. This lets a test inject a packet at a MAC input without
+  losing the association with the radio.
+
+Use the supplied ports as a wiring example. They already provide
+these paths.

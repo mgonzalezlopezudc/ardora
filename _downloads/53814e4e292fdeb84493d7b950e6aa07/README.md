@@ -1,11 +1,16 @@
 # Acoustic ALOHA and Slotted FAMA
 
+When two long frames collide, both senders have already spent the energy to
+transmit them. Can a short request avoid that cost? Compare immediate ALOHA
+access with the request and clearance exchange in Slotted FAMA. Start with
+one reporting interval and one range.
+
 The [five-MAC contention comparison](CONTENTION.md) adds CSMA and TDMA
 to the short-range ALOHA, FAMA and tone experiments.
 
 Two stationary underwater sensors send 192 B UDP observations to the same sink on separate destination ports. The sensors are on opposite sides of the sink at the same distance. The two MAC configurations share the geometry, app workload, acoustic propagation, transmit power, queue capacity, bitrate and preamble. Each pair uses the same seed set and second-sender start time.
 
-Run both configurations from this directory after activating the matching INET and OMNeT++ environments:
+Run both configurations from this directory after [activating ARDORA](../../README.md#build-ardora).
 
 ```sh
 result_dir=$(mktemp -d)
@@ -30,7 +35,7 @@ Each configuration runs both 2 s and 8 s offer intervals, at 150 m and 300 m. Th
 
 Values average three per-run measurements. In each ALOHA group the 1.35 s phase yields zero deliveries. Its undefined delay and fairness values are omitted from those two averages. The paired CSV retains each run and reports undefined metrics as `nan`. Airtime sums the three radios' transmit intervals, so simultaneous transmissions contribute to both transmitters. Control bytes include the simulated MAC and PHY headers. Energy integrates the configured electrical radio demand over 240 s. These results describe the synthetic workload and model settings.
 
-The feature `AcousticReservationMacShowcases` provides this comparison. See the [run evidence](../../doc/project/evidence/model/acoustic/reservation-comparison.md).
+See the [run evidence](../../doc/project/evidence/model/acoustic/reservation-comparison.md).
 
 ## Short-range tone access
 
@@ -62,5 +67,4 @@ python3 summarize.py --short-range "$result_dir" > "$result_dir/summary.csv"
 The table averages three runs per row. Delay and fairness omit runs
 where the metric is undefined. The full CSV covers both ranges and
 reports each seed separately. A pulse adds 12 simulated control bytes
-and 5 ms of transmit airtime. Enable `AcousticToneMac` to run the tone
-configuration.
+and 5 ms of transmit airtime. The standalone build includes the tone MAC.

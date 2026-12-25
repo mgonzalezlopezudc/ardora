@@ -1,10 +1,14 @@
 # What a maritime model must preserve
 
-ARDORA supports reproducible studies of communication at sea and its effects
-on missions. A classroom example may use a perfect sensor. A navigation
-study using that example must say which decisions can see perfect position.
+An underwater vehicle reaches every waypoint. Would it still reach
+them if it had to estimate its own position? A classroom example
+can give the controller perfect coordinates. A navigation study
+needs to identify which measurements reach the controller and which
+coordinates only the evaluator sees.
 
-Apply these requirements to the parts of a change that affect them.
+Use the same distinction for every maritime model. Start with the
+decision the experiment measures, then select the requirements
+below that a change could affect.
 
 | Requirement | Acceptance question |
 |---|---|

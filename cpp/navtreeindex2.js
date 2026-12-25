@@ -1,5 +1,11 @@
 var NAVTREEINDEX2 =
 {
+"classBitsChunk.html":[2,0,4],
+"classBitsChunkSerializer.html":[2,0,5],
+"classBonnMotionMobility.html":[2,0,6],
+"classConstantSpeedPropagation.html":[2,0,10],
+"classCooperativePeerApp.html":[2,0,11],
+"classDimensionalMediumAnalogModel.html":[2,0,13],
 "classDockingPeerApp.html":[2,0,14],
 "classFieldsChunkSerializer.html":[2,0,15],
 "classFreeSpacePathLoss.html":[2,0,16],
@@ -31,9 +37,10 @@ var NAVTREEINDEX2 =
 "classSimpleModule.html":[2,0,42],
 "classSocketBase.html":[2,0,43],
 "classTransmissionBase.html":[2,0,44],
-"classTransmitterBase.html":[2,0,45],
-"classUdpBasicApp.html":[2,0,46],
-"classVisualizerBase.html":[2,0,47],
+"classTransmissionSampleModel.html":[2,0,45],
+"classTransmitterBase.html":[2,0,46],
+"classUdpBasicApp.html":[2,0,47],
+"classVisualizerBase.html":[2,0,48],
 "classcListener.html":[2,0,7],
 "classcMessage.html":[2,0,8],
 "classcObject.html":[2,0,9],
@@ -242,12 +249,5 @@ var NAVTREEINDEX2 =
 "classinet_1_1CooperativeAvoidanceApp.html#a964f0a87baaa8b8757022bae4e6d874f":[2,0,0,64,9],
 "classinet_1_1CooperativeAvoidanceApp.html#a9dcef64c08345bdf5e4b4b0142b4ca0a":[1,0,0,71,12],
 "classinet_1_1CooperativeAvoidanceApp.html#a9dcef64c08345bdf5e4b4b0142b4ca0a":[2,0,0,64,12],
-"classinet_1_1CooperativeAvoidanceApp.html#ab367a3a9bbd5251fa410f206ab58b5ee":[1,0,0,71,15],
-"classinet_1_1CooperativeAvoidanceApp.html#ab367a3a9bbd5251fa410f206ab58b5ee":[2,0,0,64,15],
-"classinet_1_1CooperativeAvoidanceApp.html#ac57f5d442652977becad0a961ebf1065":[1,0,0,71,11],
-"classinet_1_1CooperativeAvoidanceApp.html#ac57f5d442652977becad0a961ebf1065":[2,0,0,64,11],
-"classinet_1_1CooperativeAvoidanceApp.html#ad7e14df473395b7c7417db3efd40a6d2":[1,0,0,71,6],
-"classinet_1_1CooperativeAvoidanceApp.html#ad7e14df473395b7c7417db3efd40a6d2":[2,0,0,64,6],
-"classinet_1_1CooperativeAvoidanceApp.html#ae0dc6d140cc958c01529630d46a98ce6":[1,0,0,71,4],
-"classinet_1_1CooperativeAvoidanceApp.html#ae0dc6d140cc958c01529630d46a98ce6":[2,0,0,64,4]
+"classinet_1_1CooperativeAvoidanceApp.html#ab367a3a9bbd5251fa410f206ab58b5ee":[1,0,0,71,15]
 };

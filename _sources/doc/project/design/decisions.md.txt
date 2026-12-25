@@ -1,6 +1,11 @@
 # Design decisions and their limits
 
-## Separate library, shared framework
+Changing the channel model, the receiver or the controller can
+change a survey result. Which part can you replace while keeping
+the rest of the comparison intact? Three design decisions determine
+where ARDORA draws those boundaries.
+
+## Why build a separate library?
 
 ARDORA links a separately built INET. This keeps the upstream framework
 usable without maintaining a private patch series. It also makes the INET

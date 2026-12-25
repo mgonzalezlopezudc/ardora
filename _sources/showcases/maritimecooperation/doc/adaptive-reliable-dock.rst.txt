@@ -1,9 +1,15 @@
 How long should a vehicle charge?
 =================================
 
-Can a shorter charge still leave enough energy to return? Adaptive
-charging saved about one second in the nominal mission. A two-second cap prevented
-completion.
+A vehicle has a berth and enough time to charge. Should it stay
+until the fixed charging interval ends? Every extra second can
+increase its reserve, but it also lengthens the mission.
+
+Compare the charge the controller requests with the time it
+actually receives power. In the nominal ARDORA run an adaptive
+stop saves about a second. A two-second cap leaves too little
+energy to finish. Follow the confirmation messages before
+attributing a shortened charge to the controller.
 
 .. figure:: dock-scenario.svg
    :width: 100%
@@ -11,15 +17,15 @@ completion.
 
    The diagram shows the charging decision on the survey route. Schematic, not to scale.
 
-How it works
-------------
+How the vehicle decides when to leave
+-------------------------------------
 
 The controller compares the estimated mission requirement with available energy. It
 converts the deficit into charging time and limits it by the remaining reservation,
 leaving time to clear the berth. At 8 W, 4.967 s supplies about 39.74 J.
 
-What changed
-------------
+Charge duration and mission completion
+--------------------------------------
 
 .. figure:: adaptive-reliable-dock-comparison.svg
    :width: 100%

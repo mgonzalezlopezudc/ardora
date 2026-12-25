@@ -1,8 +1,14 @@
 An autonomous fleet recovers after lost bids
 ============================================
 
-Three autonomous underwater vehicles (AUVs) must divide three tasks. Can they recover
-if every peer bid is lost in the first round?
+Three autonomous underwater vehicles (AUVs) can each reach
+the survey sites. How many can choose a task when all the bids
+from their neighbours go missing?
+
+Watch two rounds of the same allocation process. At each decision,
+check which rows of the cost table each vehicle actually received.
+The evaluator can see the entire fleet even when a vehicle has
+heard only its own bid.
 
 The vehicles start 2 m apart in a row at 10 m depth. Each computes
 its cost for each task and broadcasts that row of costs. To make

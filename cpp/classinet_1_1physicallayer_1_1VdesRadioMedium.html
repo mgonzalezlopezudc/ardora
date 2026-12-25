@@ -104,19 +104,79 @@ Inheritance diagram for inet::physicallayer::VdesRadioMedium:</div>
 <div class="dynheader">
 Collaboration diagram for inet::physicallayer::VdesRadioMedium:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1physicallayer_1_1VdesRadioMedium__coll__graph.svg" width="163" height="131"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1physicallayer_1_1VdesRadioMedium__coll__graph.svg" width="352" height="174"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:ad359753a8cb701cc8845e5505aefcc72" id="r_ad359753a8cb701cc8845e5505aefcc72"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad359753a8cb701cc8845e5505aefcc72">receiveSignal</a> (cComponent *source, simsignal_t signal, <a class="el" href="classcObject.html">cObject</a> *value, <a class="el" href="classcObject.html">cObject</a> *details) override</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:afea02546fdc9d6abd8c4b731d14a6464" id="r_afea02546fdc9d6abd8c4b731d14a6464"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afea02546fdc9d6abd8c4b731d14a6464">initialize</a> (int stage) override</td></tr>
+<tr class="memitem:a4a93f87f001ea869ccf22eea58edb052" id="r_a4a93f87f001ea869ccf22eea58edb052"><td class="memItemLeft" align="right" valign="top">const cModule *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a93f87f001ea869ccf22eea58edb052">findRadioNode</a> (const IRadio *radio) const</td></tr>
 <tr class="memitem:a8f94be8dda67f5d6f2332d9e14605280" id="r_a8f94be8dda67f5d6f2332d9e14605280"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f94be8dda67f5d6f2332d9e14605280">usesSameEquipment</a> (const IRadio *receiver, const ITransmission *transmission) const</td></tr>
 <tr class="memitem:a5add7afa33d4d55fe6e84e617871b184" id="r_a5add7afa33d4d55fe6e84e617871b184"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5add7afa33d4d55fe6e84e617871b184">isPotentialReceiver</a> (const IRadio *receiver, const ITransmission *transmission) const override</td></tr>
 <tr class="memitem:a140ae3baebcfedae50926c52d09863e3" id="r_a140ae3baebcfedae50926c52d09863e3"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a140ae3baebcfedae50926c52d09863e3">isInterferingTransmission</a> (const ITransmission *transmission, const IListening *listening) const override</td></tr>
 <tr class="memitem:a0cd6603a3820e13e99c0c7912038d1d3" id="r_a0cd6603a3820e13e99c0c7912038d1d3"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0cd6603a3820e13e99c0c7912038d1d3">isInterferingTransmission</a> (const ITransmission *transmission, const IReception *reception) const override</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
+Protected Attributes</h2></td></tr>
+<tr class="memitem:ac18cc0ddedf65856d6f58b6f5001f94f" id="r_ac18cc0ddedf65856d6f58b6f5001f94f"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; const IRadio *, const cModule * &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac18cc0ddedf65856d6f58b6f5001f94f">radioNodes</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Distinguishes transmissions from the same equipment when choosing potential receivers and interferers. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a4a93f87f001ea869ccf22eea58edb052" name="a4a93f87f001ea869ccf22eea58edb052"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a93f87f001ea869ccf22eea58edb052">&#9670;&#160;</a></span>findRadioNode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const cModule * inet::physicallayer::VdesRadioMedium::findRadioNode </td>
+          <td>(</td>
+          <td class="paramtype">const IRadio *</td>          <td class="paramname"><span class="paramname"><em>radio</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afea02546fdc9d6abd8c4b731d14a6464" name="afea02546fdc9d6abd8c4b731d14a6464"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afea02546fdc9d6abd8c4b731d14a6464">&#9670;&#160;</a></span>initialize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::physicallayer::VdesRadioMedium::initialize </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>stage</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a140ae3baebcfedae50926c52d09863e3" name="a140ae3baebcfedae50926c52d09863e3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a140ae3baebcfedae50926c52d09863e3">&#9670;&#160;</a></span>isInterferingTransmission() <span class="overload">[1/2]</span></h2>
 
@@ -204,6 +264,45 @@ Protected Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ad359753a8cb701cc8845e5505aefcc72" name="ad359753a8cb701cc8845e5505aefcc72"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad359753a8cb701cc8845e5505aefcc72">&#9670;&#160;</a></span>receiveSignal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::physicallayer::VdesRadioMedium::receiveSignal </td>
+          <td>(</td>
+          <td class="paramtype">cComponent *</td>          <td class="paramname"><span class="paramname"><em>source</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">simsignal_t</td>          <td class="paramname"><span class="paramname"><em>signal</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classcObject.html">cObject</a> *</td>          <td class="paramname"><span class="paramname"><em>value</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classcObject.html">cObject</a> *</td>          <td class="paramname"><span class="paramname"><em>details</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a8f94be8dda67f5d6f2332d9e14605280" name="a8f94be8dda67f5d6f2332d9e14605280"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8f94be8dda67f5d6f2332d9e14605280">&#9670;&#160;</a></span>usesSameEquipment()</h2>
 
@@ -227,6 +326,29 @@ Protected Member Functions</h2></td></tr>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ac18cc0ddedf65856d6f58b6f5001f94f" name="ac18cc0ddedf65856d6f58b6f5001f94f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac18cc0ddedf65856d6f58b6f5001f94f">&#9670;&#160;</a></span>radioNodes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unordered_map&lt;const IRadio *, const cModule *&gt; inet::physicallayer::VdesRadioMedium::radioNodes</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel protected">protected</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

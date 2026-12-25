@@ -103,6 +103,21 @@
       <td></td>
    </tr>
    <tr class="local">
+      <td>destination</td>
+      <td>uint32_t</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>sequence</td>
+      <td>uint32_t</td>
+      <td></td>
+   </tr>
+   <tr class="local">
+      <td>text</td>
+      <td>string</td>
+      <td></td>
+   </tr>
+   <tr class="local">
       <td>dac</td>
       <td>uint32_t</td>
       <td></td>
@@ -124,6 +139,9 @@
 {
     </span><span style="color: #1a1a1a; ">AisServiceOperation</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">operation</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #1a1a1a; ">AIS_BIND</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #00008b; font-weight: bold; ">uint64_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">requestId</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">uint32_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">destination</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">uint32_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sequence</span><span style="color: #1a1a1a; font-style: italic; ">;
+    </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">text</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #00008b; font-weight: bold; ">uint32_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">dac</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #00008b; font-weight: bold; ">uint32_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">fi</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #00008b; font-weight: bold; ">uint8_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">applicationData</span><span style="color: #1a1a1a; font-style: italic; ">[];

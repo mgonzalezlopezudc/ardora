@@ -1,8 +1,14 @@
 Fleet allocation and leader recovery
 ====================================
 
-Can three vehicles recover after an entire bidding round fails? In the recovery run
-all three wait at 3 s. By 18 s each has independently selected a different task.
+Three vehicles broadcast bids. Each one needs the other two
+bids to reconstruct the fleet's costs. What happens when an
+entire round passes without a usable reply?
+
+Check each vehicle's decision at 3 s and again at 18 s. In the
+recovery run all three wait at the first decision. At the second
+they select three different tasks. Compare the task identifiers
+as well as the number of commitments.
 
 .. figure:: fleet-scenario.svg
    :width: 100%
@@ -10,16 +16,16 @@ all three wait at 3 s. By 18 s each has independently selected a different task.
 
    Three vehicles exchange bids over pairwise acoustic links. Schematic, not to scale.
 
-How it works
-------------
+How the vehicles rebuild the assignment
+---------------------------------------
 
 Each vehicle broadcasts a 29-byte row of costs for three tasks. A vehicle needs a
 complete set of rows for the current round. It maximizes the number of feasible
 assignments and then minimizes the sum of individually rounded millimetre costs. Each vehicle
 acts only on its own assignment.
 
-What changed
-------------
+Commitments after a lost round
+------------------------------
 
 .. figure:: fleet-autonomy-comparison.svg
    :width: 100%

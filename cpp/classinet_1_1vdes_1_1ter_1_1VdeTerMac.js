@@ -1,7 +1,9 @@
 var classinet_1_1vdes_1_1ter_1_1VdeTerMac =
 [
     [ "Board", "structinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1Board.html", "structinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1Board" ],
+    [ "BulletinVerifier", "classinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1BulletinVerifier.html", "classinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1BulletinVerifier" ],
     [ "BoardKey", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#a8b88a5ffcf536d0db74f5ff1063920c3", null ],
+    [ "VdeTerMac", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#af73eb4dbe43a91b88c9fedb30b6258f4", null ],
     [ "~VdeTerMac", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#a6770babefa71c788b1bc8a996ee82226", null ],
     [ "getActiveBoard", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#a96486485224c91e6d5a48d6b99a1baaf", null ],
     [ "getUplinkAssignment", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#a5526af0dcdde53b076200ec433327781", null ],
@@ -22,6 +24,7 @@ var classinet_1_1vdes_1_1ter_1_1VdeTerMac =
     [ "protectsBbsc", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#aa288e79441cdb7607737c59d3cec6ad1", null ],
     [ "protectsReception", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#abcaa24c4ef08072d594b7814f88af13a", null ],
     [ "protectsReply", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#a26397d74e6bb10153c9e4d068f302ea0", null ],
+    [ "protectsSharedSatelliteDownlink", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#ad0a30095a4275be3cce5683c3d394f9b", null ],
     [ "protectsSharedSatelliteUplink", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#a4f8a70b8482fae9bc3b7a8a49fc85e75", null ],
     [ "receiveSignal", "classinet_1_1vdes_1_1ter_1_1VdeTerMac.html#ac200b1e2a5302a6f58b3b2baf53ff87d", null ]
 ];

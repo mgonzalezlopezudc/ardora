@@ -90,7 +90,7 @@ Source:
 radioMedium: AcousticRadioMedium {
     @display(&quot;p=80,60&quot;);
 }" coords="36,80,129,145">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" title="visualizer : like IIntegratedVisualizer
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" title="visualizer : like IIntegratedVisualizer
 
 IIntegratedVisualizer [from inet] ↗: Interface allows configuring different ~IIntegratedVisualizer submodules from INI files.
 
@@ -122,10 +122,10 @@ node[numNodes]: JanusNode;" coords="256,238,377,313">
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.examples.janus.JanusNetwork-usage.png" width="472" height="114" usemap="#ardora.examples.janus.JanusNetwork-usage"/>
 <map id="ardora.examples.janus.JanusNetwork-usage" name="ardora.examples.janus.JanusNetwork-usage">
-<area shape="rect" id="node1" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="185,6,296,33"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="6,81,172,109"/>
-<area shape="rect" id="node3" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="196,81,286,109"/>
-<area shape="rect" id="node4" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" target="_parent" title="Module Interface IIntegratedVisualizer [from inet] ↗" alt="" coords="311,81,467,109"/>
+<area shape="rect" id="node1" href="ardora.examples.janus.JanusNetwork.html" target="_parent" title="Network JanusNetwork" alt="" coords="213,6,325,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" target="_parent" title="Module Interface IIntegratedVisualizer [from inet] ↗" alt="" coords="6,81,162,109"/>
+<area shape="rect" id="node3" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html" target="_parent" title="Compound Module AcousticRadioMedium" alt="" coords="186,81,352,109"/>
+<area shape="rect" id="node4" href="ardora.node.janus.JanusNode.html" target="_parent" title="Compound Module JanusNode" alt="" coords="376,81,466,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -195,7 +195,7 @@ station has its own supply and the receiver radio represents the detector.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
       <td>double</td>
       <td></td>
       <td></td>
@@ -321,11 +321,27 @@ station has its own supply and the receiver radio represents the detector.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="ardora.node.janus.JanusNode" href="ardora.node.janus.JanusNode.html">node</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.enableChatCargo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Band A, Annex D 011-02 with unencrypted 8-bit text.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.node.janus.JanusNode" href="ardora.node.janus.JanusNode.html">node</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.singleRepeatService</td>
       <td>bool</td>
       <td>false</td>
       <td>
 <p>Initial-band, fixed-sensing baseline service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janus.JanusNode" href="ardora.node.janus.JanusNode.html">node</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.reservationWakeTones</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>ANEP-87 A v2 &sect;2.1.5 optional three-tone prefix for reservations.</p>
 </td>
    </tr>
    <tr>

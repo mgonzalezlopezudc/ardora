@@ -1,14 +1,16 @@
-Acoustic ALOHA and CSMA
-=======================
+Why can two periodic senders lose every reading?
+================================================
 
-Two sensors send a reading every five seconds. Together they need
-less than half the channel. How can the buoy miss **all 36 readings**?
+Two sensors use less than half the available airtime. The buoy
+can still miss **all 36 readings**. How can such a lightly loaded
+channel lose every packet?
 
-The clue is in the first two departures. If the sensors keep the same
-period, they keep meeting at the same point in each cycle. We will
-first predict one overlap, then change how the sensors decide when
-to send. Finally we will turn up the load until even a perfect schedule
-would run out of time.
+Follow the first two arrivals, then advance both clocks by five
+seconds. If the sensors repeat the same timing, the next pair
+overlaps in exactly the same way. In ARDORA we can change how a
+sender gets access. Compare immediate transmission (ALOHA) with
+carrier sense multiple access (CSMA), then increase the load until
+even an ideal schedule would run out of time.
 
 .. video:: acousticnetwork-packets.mp4
    :width: 100%

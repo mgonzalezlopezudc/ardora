@@ -11,6 +11,12 @@ var classinet_1_1dtn_1_1BundleStore =
       [ "ROUTING_DELETED", "classinet_1_1dtn_1_1BundleStore.html#a67ac28c5ecfb6f8cdd835de895b3e4b7a542b5de06de8af9ef6924ad610d640bf", null ],
       [ "TRAFFIC_PARED", "classinet_1_1dtn_1_1BundleStore.html#a67ac28c5ecfb6f8cdd835de895b3e4b7a36dc7ae32d103c68927fa619f813659f", null ]
     ] ],
+    [ "Constraint", "classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5", [
+      [ "DISPATCH_PENDING", "classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5ad0c3f8f886e4346e219d8bac79b5075c", null ],
+      [ "FORWARD_PENDING", "classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5ab5e05b66373afbca1527fa14730e8855", null ],
+      [ "REASSEMBLY_PENDING", "classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5a15c2f11a84cab5003858e4b57b5fe1e7", null ],
+      [ "TCP_SEGMENTS_PENDING", "classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5a2cffc8b925527e847ce9f1c075c2a265", null ]
+    ] ],
     [ "BundleStore", "classinet_1_1dtn_1_1BundleStore.html#a4cdc0753f03eecff9a044c2342881e30", null ],
     [ "admit", "classinet_1_1dtn_1_1BundleStore.html#a2bfe5f4980c37db0b487945d4af56400", null ],
     [ "admitFragmentSet", "classinet_1_1dtn_1_1BundleStore.html#a9b00364c6d16fe14c0b713ec738790dd", null ],
@@ -24,6 +30,8 @@ var classinet_1_1dtn_1_1BundleStore =
     [ "getRecordCount", "classinet_1_1dtn_1_1BundleStore.html#a8d77186ed4b2fbf9be7a1cfbbeb8253e", null ],
     [ "getTombstoneCount", "classinet_1_1dtn_1_1BundleStore.html#a3d3d2527addb241852b3b27b0c0ade57", null ],
     [ "hasCapacity", "classinet_1_1dtn_1_1BundleStore.html#a8693e7076bb5e1cdc2086d4a8bde1a46", null ],
+    [ "hasConstraint", "classinet_1_1dtn_1_1BundleStore.html#aa035a8fdbd9a02cce37c03b9f95e3b7c", null ],
     [ "release", "classinet_1_1dtn_1_1BundleStore.html#a14817c4e796c0edf1fa4a307400417ca", null ],
+    [ "setConstraint", "classinet_1_1dtn_1_1BundleStore.html#ab29189908e75858cf5dc5cd184db0ed7", null ],
     [ "BundleProtocolAgent", "classinet_1_1dtn_1_1BundleStore.html#ac0eb876765fb4f8c1e22097ef4924c48", null ]
 ];

@@ -1,12 +1,19 @@
-Maritime Networks
-=================
+Maritime network experiments
+============================
 
 .. image:: ../../images/brand/ARDORA-wordmark-bioluminescence.svg
    :align: center
    :width: 42%
    :alt: ARDORA – Maritime Network Simulator
 
-Choose an exchange you can predict before pressing Play.
+A coast station misses a report, a vehicle misses a turn and
+a buoy misses its chance to send. Which event would you look for
+first in each case?
+
+Each showcase follows a particular exchange. Use the diagram to
+predict what the receiver should know, watch the exchange in the
+replay and compare the measurements in the two runs. Start with
+one of these three paths.
 
 * **A ferry changes course.** :doc:`Plot the track </doc/src/users-guide/chart>`
   and check what the :doc:`coast station <../ais/vesseltracking/doc/index>`
@@ -23,7 +30,7 @@ Choose an exchange you can predict before pressing Play.
    :width: 100%
    :alt: A vessel broadcasts its position to a coast station. An underwater network sends data to a buoy with wired, terrestrial and satellite routes to shore.
 
-   Return to the chart from the opening page. This time pick one
+   Follow a reading from the seabed to the buoy. Now pick one
    route and mark each place where the data could wait. Which of
    those waits would be visible at a receiver on shore?
 

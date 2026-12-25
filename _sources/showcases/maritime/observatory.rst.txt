@@ -1,8 +1,14 @@
 A seabed observatory reports to shore
 =====================================
 
-Where does the underwater link end? Two instruments send temperature records to a
-surface buoy. A shore station receives a new packet for each forwarded record.
+Two instruments send temperature readings through the water.
+At shore each reading arrives over Ethernet. Where did the
+underwater packet go?
+
+The acoustic hop ends at the buoy. An application can hold the
+record there while the surface service is closed. Watch for the
+interval between reception at the buoy and the creation of the
+outgoing datagram.
 
 Follow the pair ``(sourceId, sequence)`` across the buoy. The buoy
 creates a new packet for the Ethernet link, so its packet identifier

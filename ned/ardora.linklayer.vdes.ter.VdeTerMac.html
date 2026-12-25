@@ -84,7 +84,7 @@ Unresolved types are missing from the diagram.</p>
 <img src="ardora.linklayer.vdes.ter.VdeTerMac-inheritance.png" width="125" height="114" usemap="#ardora.linklayer.vdes.ter.VdeTerMac-inheritance"/>
 <map id="ardora.linklayer.vdes.ter.VdeTerMac-inheritance" name="ardora.linklayer.vdes.ter.VdeTerMac-inheritance">
 <area shape="rect" id="node1" href="ardora.linklayer.vdes.ter.VdeTerMac.html" target="_parent" title="Simple Module VdeTerMac" alt="" coords="17,81,109,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
 </map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
@@ -151,7 +151,7 @@ participating stations.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.SimpleModule.html">SimpleModule</a></td>
+      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html">SimpleModule</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Base module for all INET simple modules.</p>
@@ -228,6 +228,15 @@ participating stations.</p>
       <td>1ms</td>
       <td>
 <p>Allowance for propagation and reception timing beyond a scheduled transmission.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>trustedBulletinCertificateFile</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Ship receiver pin. A PEM X.509 certificate requires signed terrestrial bulletins.
+With no pin, only unsigned scenario bulletins (both authentication fields zero) are accepted.</p>
 </td>
    </tr>
    <tr class="local">
@@ -563,6 +572,30 @@ participating stations.</p>
       <th class="description">Description</th>
    </tr>
    <tr class="local">
+      <td>upperDownlinkReserved</td>
+      <td></td>
+      <td></td>
+      <td>
+<p>Upper-band grant interval, including renewals.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinVerification</td>
+      <td>bool</td>
+      <td></td>
+      <td>
+<p>Authenticated bulletin accepted or rejected. Unsigned scenario traffic emits no verdict.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>racCandidateSearchStarted</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>First absolute slot considered in a new random access search.</p>
+</td>
+   </tr>
+   <tr class="local">
       <td>relayOutcome</td>
       <td>long</td>
       <td></td>
@@ -587,7 +620,10 @@ participating stations.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmissionCoordinatorModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the station coordinator that arbitrates shared radio equipment.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioPortModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the service's transmitter and receiver assembly.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">maximumArrivalMargin</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">ms</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Allowance for propagation and reception timing beyond a scheduled transmission.
-</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">protectBbsc</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Protect bulletin board signaling reception during channel access.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #a9a9a9; font-style: italic; ">// Ship receiver pin. A PEM X.509 certificate requires signed terrestrial bulletins.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #a9a9a9; font-style: italic; ">// With no pin, only unsigned scenario bulletins (both authentication fields zero) are accepted.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">trustedBulletinCertificateFile</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">protectBbsc</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Protect bulletin board signaling reception during channel access.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinLeg</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@enum</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;lower&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;upper&quot;</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;lower&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frequency band on which the shore controller advertises the bulletin.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinIntervalFrames</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Number of terrestrial frames between bulletin broadcasts, at least two.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinFrameOffset</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(-</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Frame offset within the broadcast period. Use -1 to leave the phase unconstrained.
@@ -618,6 +654,9 @@ participating stations.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">firstAllocationLane</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// First uplink lane considered by the shore allocator, numbered from one.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reuseFreeDataForRac</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Permit random access in eligible unoccupied data slots.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmitPower</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">) </span><span style="color: #1a1a1a; font-weight: bold; ">@mutable</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">12</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">5</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// RF power requested for outgoing frames.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">upperDownlinkReserved</span><span style="color: #1a1a1a; font-style: italic; ">]; </span><span style="color: #a9a9a9; font-style: italic; ">// Upper-band grant interval, including renewals.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">bulletinVerification</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Authenticated bulletin accepted or rejected. Unsigned scenario traffic emits no verdict.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">racCandidateSearchStarted</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// First absolute slot considered in a new random access search.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">relayOutcome</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// VDE service result code for a relayed segment.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">vdes</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">ter</span><span style="color: #1a1a1a; font-style: italic; ">::</span><span style="color: #1a1a1a; ">VdeTerMac</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/block/tdma_mac&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);

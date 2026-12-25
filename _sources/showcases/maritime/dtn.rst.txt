@@ -1,13 +1,15 @@
-Delay-Tolerant Networking
-=========================
+Delivering a reading between contacts
+=====================================
 
-Suppose a moored buoy holds a fresh sensor reading right now, a passing survey
-vessel will enter radio range five seconds from now, and that vessel will not
-reach shore until twenty-five seconds later. No single instant in time connects
-all three nodes simultaneously, so standard IP routing has no end-to-end path
-to forward along. A **Bundle Protocol (BPv7)** agent bridges temporal
-partitions by storing each application record between contacts and forwarding
-it over a fresh transport hop whenever the next link opens.
+A survey vessel can collect a reading at 5 s and send it to shore
+at 25 s. What keeps the reading alive for the intervening 20 s?
+
+A Bundle Protocol version 7 (BPv7) agent stores the data between
+contacts. Read the diagram from left to right. Find the first
+instant when the relay has a copy, then check whether that copy
+will still be eligible at the second contact. The three experiments
+change the forwarding decision, the connection and the protection
+that travels with the bundle.
 
 .. figure:: ../dtncollection/doc/figures/contact-windows.svg
    :width: 100%

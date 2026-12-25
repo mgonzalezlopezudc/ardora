@@ -1,14 +1,19 @@
 AIS and VDES on a shared radio
 ==============================
 
-Which transmissions continue when satellite data traffic is switched off? Follow
-three vessels sharing the VHF Data Exchange System (VDES) with routine Automatic
-Identification System (AIS) reporting.
+Three vessels report their positions while one receives satellite
+data. Does the transfer displace any position reports?
 
-Each vessel has one transmitter. A long upload can leave gaps
-between bursts for other traffic. Watch for position reports during
-the upload, then disable the data transfers and compare counts.
-Application-specific messages (ASM) remain enabled in both runs.
+The Automatic Identification System (AIS) and the other services
+of the VHF Data Exchange System (VDES) use the same local equipment.
+Compare the traffic with and without VDE data requests. Keep a
+separate count for each ship so that one busy station cannot hide
+another's silence.
+
+A single transmitter can send a position report in a gap between
+bursts. Watch for those reports during the transfer, then disable
+the data requests. Application-specific messages (ASM) remain
+enabled in both runs.
 
 .. figure:: ../vdes/integrated/doc/integrated.svg
    :width: 100%

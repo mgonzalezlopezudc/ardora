@@ -116,6 +116,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a9ec555b04efd198bb664179db13a2ed2" id="r_a9ec555b04efd198bb664179db13a2ed2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ec555b04efd198bb664179db13a2ed2">setCallback</a> (<a class="el" href="classinet_1_1ais_1_1AisSocket_1_1Callback.html">Callback</a> *value)</td></tr>
 <tr class="memitem:a57fdd6729902bb883fae1ca3d3c1125f" id="r_a57fdd6729902bb883fae1ca3d3c1125f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57fdd6729902bb883fae1ca3d3c1125f">bind</a> ()</td></tr>
 <tr class="memitem:ab5c6c23c13a0452558640748ecb55c56" id="r_ab5c6c23c13a0452558640748ecb55c56"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5c6c23c13a0452558640748ecb55c56">broadcast</a> (uint32_t dac, uint32_t fi, const std::vector&lt; uint8_t &gt; &amp;data)</td></tr>
+<tr class="memitem:a731dfa47b832ac592ba9d6b399ff524d" id="r_a731dfa47b832ac592ba9d6b399ff524d"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a731dfa47b832ac592ba9d6b399ff524d">broadcastSafety</a> (const std::string &amp;text)</td></tr>
+<tr class="memitem:a6df6a33d3c00e5a0ff29183c91274ec7" id="r_a6df6a33d3c00e5a0ff29183c91274ec7"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6df6a33d3c00e5a0ff29183c91274ec7">addressedBinary</a> (uint32_t destination, uint32_t sequence, uint32_t dac, uint32_t fi, const std::vector&lt; uint8_t &gt; &amp;data)</td></tr>
+<tr class="memitem:a0c120f770f2a15e78d0554d872533617" id="r_a0c120f770f2a15e78d0554d872533617"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c120f770f2a15e78d0554d872533617">addressedSafety</a> (uint32_t destination, uint32_t sequence, const std::string &amp;text)</td></tr>
 <tr class="memitem:a0d42e59f707c73e49bd6373d3aa38e62" id="r_a0d42e59f707c73e49bd6373d3aa38e62"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d42e59f707c73e49bd6373d3aa38e62">isOpen</a> () const override</td></tr>
 <tr class="memitem:a142258b7ef526312925f421762ef183c" id="r_a142258b7ef526312925f421762ef183c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a142258b7ef526312925f421762ef183c">send</a> (Packet *packet) override</td></tr>
 <tr class="memitem:ab6bfe1b38f635b7dd6805f2c0c9bc272" id="r_ab6bfe1b38f635b7dd6805f2c0c9bc272"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6bfe1b38f635b7dd6805f2c0c9bc272">close</a> () override</td></tr>
@@ -123,8 +126,72 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ace814de26560b508be513fc0a6e0796c" id="r_ace814de26560b508be513fc0a6e0796c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace814de26560b508be513fc0a6e0796c">processMessage</a> (<a class="el" href="classcMessage.html">cMessage</a> *message) override</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Submits binary broadcasts and receives AIS indications for an application. Wait for a successful bind before calling <a class="el" href="#ab5c6c23c13a0452558640748ecb55c56">broadcast()</a>. The returned request ID correlates the local result with the submission. </p>
+<div class="textblock"><p>Submits binary and safety messages by broadcast or addressed service and receives AIS indications for an application. Wait for a successful bind before calling <a class="el" href="#ab5c6c23c13a0452558640748ecb55c56">broadcast()</a>. The returned request ID correlates the local result with the submission. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a6df6a33d3c00e5a0ff29183c91274ec7" name="a6df6a33d3c00e5a0ff29183c91274ec7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6df6a33d3c00e5a0ff29183c91274ec7">&#9670;&#160;</a></span>addressedBinary()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::ais::AisSocket::addressedBinary </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>destination</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>sequence</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>dac</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>fi</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>data</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Submit a Message 6 using a sequence number unique within this destination and message type. </p>
+
+</div>
+</div>
+<a id="a0c120f770f2a15e78d0554d872533617" name="a0c120f770f2a15e78d0554d872533617"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c120f770f2a15e78d0554d872533617">&#9670;&#160;</a></span>addressedSafety()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::ais::AisSocket::addressedSafety </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>destination</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>sequence</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>text</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Submit a Message 12 using six-bit AIS text. </p>
+
+</div>
+</div>
 <a id="a57fdd6729902bb883fae1ca3d3c1125f" name="a57fdd6729902bb883fae1ca3d3c1125f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a57fdd6729902bb883fae1ca3d3c1125f">&#9670;&#160;</a></span>bind()</h2>
 
@@ -167,6 +234,24 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Copy the application bytes with their designated area code and function identifier. Return the ID used by <a class="el" href="classinet_1_1ais_1_1AisSocket_1_1Callback.html#a5491e25053af2adb5d1a7c3cfdb228d1">Callback::broadcastCompleted()</a>. </p>
+
+</div>
+</div>
+<a id="a731dfa47b832ac592ba9d6b399ff524d" name="a731dfa47b832ac592ba9d6b399ff524d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a731dfa47b832ac592ba9d6b399ff524d">&#9670;&#160;</a></span>broadcastSafety()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t inet::ais::AisSocket::broadcastSafety </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Submit Message 14 with six-bit AIS text. Results use broadcastCompleted(). </p>
 
 </div>
 </div>

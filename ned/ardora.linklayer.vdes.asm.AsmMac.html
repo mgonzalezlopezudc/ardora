@@ -84,7 +84,7 @@ Unresolved types are missing from the diagram.</p>
 <img src="ardora.linklayer.vdes.asm.AsmMac-inheritance.png" width="125" height="114" usemap="#ardora.linklayer.vdes.asm.AsmMac-inheritance"/>
 <map id="ardora.linklayer.vdes.asm.AsmMac-inheritance" name="ardora.linklayer.vdes.asm.AsmMac-inheritance">
 <area shape="rect" id="node1" href="ardora.linklayer.vdes.asm.AsmMac.html" target="_parent" title="Simple Module AsmMac" alt="" coords="24,81,101,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
 </map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
@@ -112,7 +112,7 @@ participating stations.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.SimpleModule.html">SimpleModule</a></td>
+      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html">SimpleModule</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Base module for all INET simple modules.</p>
@@ -133,6 +133,22 @@ participating stations.</p>
       <td>""</td>
       <td>
 <p>Determines the text that is written on top of the submodule, supports displaying pars, watches, and module-specific information</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>aisRelayModule</td>
+      <td>string</td>
+      <td>""</td>
+      <td>
+<p>Reporting module whose eligible AIS receptions are repeated. Empty disables repetition.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>preferObservedChannel</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Start addressed access on the only channel heard from the peer in the last minute.</p>
 </td>
    </tr>
    <tr class="local">
@@ -291,6 +307,23 @@ participating stations.</p>
 </td>
    </tr>
 </table>
+<h3 class="subtitle">Signals</h3>
+<table class="signalstable">
+   <tr>
+      <th class="name">Name</th>
+      <th class="type">Type</th>
+      <th class="unit">Unit</th>
+      <th class="description">Description</th>
+   </tr>
+   <tr class="local">
+      <td>encapsulatedVdm</td>
+      <td>string</td>
+      <td></td>
+      <td>
+<p>Immediate AIVDM output, using A/<a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> for the two ASM receive channels.</p>
+</td>
+   </tr>
+</table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
 <span style="color: #a9a9a9; font-style: italic; ">// Schedules application-specific messages on the enabled ASM channels. Shore stations
@@ -300,7 +333,10 @@ participating stations.</p>
 </span><span style="color: #8b0000; font-weight: bold; ">simple</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AsmMac</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">SimpleModule</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sourceId</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Transmitting station identity carried by ASM messages.
+        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">aisRelayModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Reporting module whose eligible AIS receptions are repeated. Empty disables repetition.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">encapsulatedVdm</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Immediate AIVDM output, using A/B for the two ASM receive channels.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">preferObservedChannel</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Start addressed access on the only channel heard from the peer in the last minute.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">sourceId</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Transmitting station identity carried by ASM messages.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">utcEpochSeconds</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Unix seconds at simulation time zero. Use a common value across stations.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioPortModule</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the service's transmitter and receiver assembly.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmissionCoordinatorModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the station coordinator that arbitrates shared radio equipment.

@@ -18,5 +18,6 @@ var structinet_1_1dtn_1_1BundleDecodeResult =
     [ "rawPayloadFlags", "structinet_1_1dtn_1_1BundleDecodeResult.html#a4f9a1971f2294d4825e1d599cf74d6c9", null ],
     [ "rawPrimaryFlags", "structinet_1_1dtn_1_1BundleDecodeResult.html#a55137d89e19a4b839cfd18e2e36b3afb", null ],
     [ "status", "structinet_1_1dtn_1_1BundleDecodeResult.html#ae5bc8016565182123b9df97eef941c3c", null ],
-    [ "statusReport", "structinet_1_1dtn_1_1BundleDecodeResult.html#aad3bcae650f0f4a5b94ebf1408b4c4cb", null ]
+    [ "statusReport", "structinet_1_1dtn_1_1BundleDecodeResult.html#aad3bcae650f0f4a5b94ebf1408b4c4cb", null ],
+    [ "unsupportedBlockReportRequests", "structinet_1_1dtn_1_1BundleDecodeResult.html#a33031c1f09d1c90e85e377d9610026dc", null ]
 ];

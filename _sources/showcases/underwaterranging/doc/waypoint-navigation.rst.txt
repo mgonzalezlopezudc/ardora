@@ -1,9 +1,16 @@
 Deciding when a waypoint is reached
 ===================================
 
-Can an AUV declare success while still outside the survey radius? The naive
-controller did so at seven of twelve arrivals. Allowing for position uncertainty
-eliminated those errors in the nominal runs but delayed completion.
+A survey vehicle estimates that it is 0.6 m from a waypoint.
+The sampling radius is 1.1 m. Is it close enough to declare
+arrival if its position uncertainty is 0.4 m?
+
+Compare two ARDORA controllers on the same route. One uses
+estimated distance alone. The other reserves part of the radius
+for uncertainty. Check the actual position at every declared
+arrival. The first controller was outside the radius seven times
+in twelve arrivals. The second avoided those errors in the
+nominal runs at the cost of a later finish.
 
 .. figure:: route-scenario.svg
    :width: 100%
@@ -11,16 +18,16 @@ eliminated those errors in the nominal runs but delayed completion.
 
    The vehicle compares its estimated distance with a 1.1 m acceptance radius. Schematic, not to scale.
 
-How it works
-------------
+Applying the 1.1 m acceptance rule
+----------------------------------
 
 Every 0.25 s the controller can command a step of up to 1 m. It pauses at high
 uncertainty and resumes as the estimate improves. To accept a waypoint, estimated 3D
 distance plus 1.5 times position uncertainty must fit within 1.1 m. At 0.4 m
 uncertainty that leaves just 0.5 m for estimated distance.
 
-What changed
-------------
+Arrival error and survey duration
+---------------------------------
 
 .. figure:: waypoint-navigation-comparison.svg
    :width: 100%

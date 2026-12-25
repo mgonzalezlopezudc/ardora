@@ -1,12 +1,15 @@
-Vessel Mobility and AIS Position Reports
-========================================
+How does vessel motion become an AIS position report?
+=====================================================
 
-Every AIS position report is a snapshot of a vessel's motion translated from
-simulation coordinates into maritime navigation fields. These two scenarios
-connect INET mobility models to AIS reporting over a shared VHF radio medium
-and a fixed shore station. A WGS84 geographic coordinate system anchored at
-52° N, 4.5° E converts local scene positions in meters into the latitude and
-longitude encoded in each transmitted burst.
+A vessel turns. Which way should the bow point, and in which
+direction should the position marker move? The two answers can
+differ even in one position report.
+
+Follow two mobility examples through ARDORA's AIS reporting
+application to a fixed shore station. A WGS84 geographic coordinate
+system anchored at 52° N, 4.5° E converts local positions in metres
+to latitude and longitude. Compare the motion at the instant of
+reporting with the values decoded at shore.
 
 .. video:: vesselmobility-packets.mp4
    :width: 100%
@@ -117,7 +120,7 @@ Opposing traffic
 ----------------
 
 A Class A vessel steams east at 7 m/s while a Class B SO vessel steams west at
-5 m/s, both driven by `LinearMobility <https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.single.LinearMobility.html>`__ along parallel lanes 380 m apart.
+5 m/s, both driven by `LinearMobility <https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.LinearMobility.html>`__ along parallel lanes 380 m apart.
 They pass each other about 142 seconds into the run.
 
 .. figure:: figures/qtenv-opposing-traffic.png
@@ -136,7 +139,7 @@ As their longitudes move in opposite directions, the Class A vessel reports
 Harbor maneuver
 ---------------
 
-A single Class A vessel uses `BonnMotionMobility <https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.single.BonnMotionMobility.html>`__ to follow the synthetic
+A single Class A vessel uses `BonnMotionMobility <https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.BonnMotionMobility.html>`__ to follow the synthetic
 ``harbor.movements`` trace at 6 m/s between waypoints, specified as
 ``time x y`` triplets in seconds and meters (with positive X pointing east and
 positive Y pointing south).

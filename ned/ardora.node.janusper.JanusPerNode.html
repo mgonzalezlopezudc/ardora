@@ -74,7 +74,7 @@
 
 <p>Half-duplex baseline JANUS node for a dedicated <a title="ardora.physicallayer.wireless.acousticper.AcousticPerMedium" href="ardora.physicallayer.wireless.acousticper.AcousticPerMedium.html">AcousticPerMedium</a>.</p>
 <img src="ardora.node.janusper.JanusPerNode-type.png" width="544" height="516" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
 
 StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
 
@@ -108,7 +108,7 @@ Source:
 app: JanusApplication {
     @display(&quot;p=355,85&quot;);
 }" coords="337,105,381,170">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.queueing.queue.PacketQueue.html" title="queue : like IPacketQueue
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.queueing.queue.PacketQueue.html" title="queue : like IPacketQueue
 
 PacketQueue [from inet] ↗: Implements a configurable packet queue, which is suitable for use in MAC protocols, traffic...
 
@@ -359,11 +359,27 @@ The application pushes packets without checking for backpressure.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.enableChatCargo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Band A, Annex D 011-02 with unencrypted 8-bit text.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.singleRepeatService</td>
       <td>bool</td>
       <td>false</td>
       <td>
 <p>Initial-band, fixed-sensing baseline service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.reservationWakeTones</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>ANEP-87 A v2 &sect;2.1.5 optional three-tone prefix for reservations.</p>
 </td>
    </tr>
    <tr>

@@ -74,7 +74,7 @@
 
 <p>Schedules AIS position reports, reservations and binary broadcasts on two VHF
 channels. The profile selects scripted traffic, Class A, self-organizing or
-carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a>, or a shore station. Use the local reporting module for vessel
+carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a>, or a shore station. Use the local reporting module for vessel
 data and the radio port for channel access.</p>
 <img src="ardora.linklayer.ais.AisMac-type.png" width="92" height="40" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
 <area shape="rect" href="ardora.linklayer.ais.AisMac.html" title="" alt="" coords="0,35,92,75">
@@ -85,7 +85,7 @@ Unresolved types are missing from the diagram.</p>
 <img src="ardora.linklayer.ais.AisMac-inheritance.png" width="125" height="114" usemap="#ardora.linklayer.ais.AisMac-inheritance"/>
 <map id="ardora.linklayer.ais.AisMac-inheritance" name="ardora.linklayer.ais.AisMac-inheritance">
 <area shape="rect" id="node1" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="27,81,99,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
 </map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
@@ -136,7 +136,7 @@ participating stations.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.SimpleModule.html">SimpleModule</a></td>
+      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html">SimpleModule</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Base module for all INET simple modules.</p>
@@ -192,11 +192,19 @@ participating stations.</p>
 </td>
    </tr>
    <tr class="local">
+      <td>randomizeEntryNominalStart</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select the Class A nominal entry start within one reporting interval.</p>
+</td>
+   </tr>
+   <tr class="local">
       <td>directUtc</td>
       <td>bool</td>
       <td>true</td>
       <td>
-<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> profile.</p>
+<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> profile.</p>
 </td>
    </tr>
    <tr class="local">
@@ -204,7 +212,7 @@ participating stations.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> CS.</p>
+<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> CS.</p>
 </td>
    </tr>
    <tr class="local">
@@ -212,7 +220,7 @@ participating stations.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 when eligible.</p>
+<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Message.html">Message</a> 8 when eligible.</p>
 </td>
    </tr>
    <tr class="local">
@@ -319,7 +327,7 @@ participating stations.</p>
       <td>input</td>
       <td>2</td>
       <td>
-<p>Paths from tunable AIS radios A and <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a>, respectively. Scripted stations also accept injected frames.</p>
+<p>Paths from tunable AIS radios A and <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a>, respectively. Scripted stations also accept injected frames.</p>
 </td>
    </tr>
    <tr class="local">
@@ -448,7 +456,7 @@ participating stations.</p>
       <td>long</td>
       <td></td>
       <td>
-<p>Frequency in hertz used as channel <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> in the occupancy measurement.</p>
+<p>Frequency in hertz used as channel <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> in the occupancy measurement.</p>
 </td>
    </tr>
    <tr class="local">
@@ -564,7 +572,7 @@ participating stations.</p>
       <td>Hz</td>
       <td></td>
       <td>
-<p>Frequency in hertz used as channel <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> in the occupancy measurement.</p>
+<p>Frequency in hertz used as channel <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> in the occupancy measurement.</p>
 </td>
    </tr>
    <tr class="local">
@@ -637,6 +645,7 @@ participating stations.</p>
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reportingModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;^.reporting&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the local AIS reporting module.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioPortModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;^.radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Scripted stations resolve listening radios through this port's receiveOut gates.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmissionCoordinatorModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Optional path to the coordinator. Empty selects standalone AIS operation.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">randomizeEntryNominalStart</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Select the Class A nominal entry start within one reporting interval.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">directUtc</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">true</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Derive slot boundaries from UTC except in the carrier-sense Class B profile.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">receiveBinaryBroadcasts</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Enable optional Message 8 delivery for Class B CS.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">preferReservedBroadcastAccess</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Use announced FATDMA or ITDMA capacity for Message 8 when eligible.

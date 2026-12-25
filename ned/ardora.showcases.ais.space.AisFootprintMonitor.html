@@ -74,7 +74,7 @@
 
 <p>Listen on both AIS channels without scheduling any transmissions.</p>
 <img src="ardora.showcases.ais.space.AisFootprintMonitor-type.png" width="504" height="496" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
 
 StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
 
@@ -154,15 +154,15 @@ radio: AisRadioPort {
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
-<img src="ardora.showcases.ais.space.AisFootprintMonitor-usage.png" width="573" height="190" usemap="#ardora.showcases.ais.space.AisFootprintMonitor-usage"/>
+<img src="ardora.showcases.ais.space.AisFootprintMonitor-usage.png" width="572" height="190" usemap="#ardora.showcases.ais.space.AisFootprintMonitor-usage"/>
 <map id="ardora.showcases.ais.space.AisFootprintMonitor-usage" name="ardora.showcases.ais.space.AisFootprintMonitor-usage">
-<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="226,81,375,109"/>
-<area shape="rect" id="node2" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="6,157,110,185"/>
-<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="134,157,240,185"/>
-<area shape="rect" id="node4" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="264,157,336,185"/>
-<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="360,157,438,185"/>
-<area shape="rect" id="node6" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="463,157,567,185"/>
-<area shape="rect" id="node7" href="ardora.showcases.ais.space.AisFootprint.html" target="_parent" title="Network AisFootprint" alt="" coords="251,6,350,33"/>
+<area shape="rect" id="node1" href="ardora.showcases.ais.space.AisFootprintMonitor.html" target="_parent" title="Compound Module AisFootprintMonitor" alt="" coords="208,81,358,109"/>
+<area shape="rect" id="node2" href="ardora.linklayer.ais.AisMac.html" target="_parent" title="Simple Module AisMac" alt="" coords="6,157,78,185"/>
+<area shape="rect" id="node3" href="ardora.applications.ais.AisReporting.html" target="_parent" title="Simple Module AisReporting" alt="" coords="101,157,206,185"/>
+<area shape="rect" id="node4" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="230,157,336,185"/>
+<area shape="rect" id="node5" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.contract.IMobility.html" target="_parent" title="Module Interface IMobility [from inet] ↗" alt="" coords="360,157,438,185"/>
+<area shape="rect" id="node6" href="ardora.physicallayer.wireless.ais.AisRadioPort.html" target="_parent" title="Compound Module AisRadioPort" alt="" coords="463,157,567,185"/>
+<area shape="rect" id="node7" href="ardora.showcases.ais.space.AisFootprint.html" target="_parent" title="Network AisFootprint" alt="" coords="233,6,333,33"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -266,7 +266,7 @@ Unresolved types are missing from the diagram.</p>
       <td>string</td>
       <td>""</td>
       <td>
-<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
+<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
 </td>
    </tr>
    <tr>
@@ -366,11 +366,19 @@ Unresolved types are missing from the diagram.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.randomizeEntryNominalStart</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select the Class A nominal entry start within one reporting interval.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.directUtc</td>
       <td>bool</td>
       <td>true</td>
       <td>
-<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> profile.</p>
+<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> profile.</p>
 </td>
    </tr>
    <tr>
@@ -378,7 +386,7 @@ Unresolved types are missing from the diagram.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> CS.</p>
+<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> CS.</p>
 </td>
    </tr>
    <tr>
@@ -386,7 +394,7 @@ Unresolved types are missing from the diagram.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 when eligible.</p>
+<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Message.html">Message</a> 8 when eligible.</p>
 </td>
    </tr>
    <tr>

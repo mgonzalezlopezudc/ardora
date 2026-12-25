@@ -1,8 +1,14 @@
 Two vehicles, one preferred task
 ================================
 
-What happens when both autonomous underwater vehicles (AUVs) prefer the nearer task?
-Exchanging costs lets them choose distinct targets while minimizing combined travel.
+Two autonomous underwater vehicles (AUVs) both prefer the same
+survey site. One of them must take the longer route. Which choice
+gives the pair the shortest total distance?
+
+There are only two ways to divide two tasks between two vehicles.
+Add the lengths for each assignment. Now consider what happens
+if just one vehicle receives its peer's costs. In ARDORA each
+vehicle has to reach its own decision before the deadline.
 
 .. figure:: pair-scenario.svg
    :width: 100%
@@ -10,16 +16,16 @@ Exchanging costs lets them choose distinct targets while minimizing combined tra
 
    Two vehicles can take straight or swapped routes to two tasks. Schematic, not to scale.
 
-How it works
-------------
+What each vehicle learns from a bid
+-----------------------------------
 
 The vehicles start 2 m apart at 10 m depth. At 1 and 1.4 s they send 21-byte bids
 with both costs. Only bids received before 2 s count. After receiving its peer’s bid, each compares the two assignments
 independently. Equal costs favor assigning task 0 to rank 0. A missing bid makes that
 vehicle wait.
 
-What changed
-------------
+Travel distance and agreement after packet loss
+-----------------------------------------------
 
 .. figure:: task-allocation-comparison.svg
    :width: 100%

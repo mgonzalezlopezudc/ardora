@@ -1,11 +1,14 @@
-JANUS Signaling
-===============
+Following a JANUS exchange
+==========================
 
-A buoy detects the start of an acoustic alert. When can it verify the
-message? In :doc:`doc/propagation`, mark three times on the trace. Find
-the start of transmission, the arrival of the first bit and the arrival
-of the last bit. The last two events are 1.1 s apart. Only then can
-the buoy check the frame for errors.
+A buoy detects an acoustic alert. Can it act yet? In
+:doc:`doc/propagation`, mark the departure, the first arrival and
+the last arrival. The buoy spends 1.1 s receiving the frame before
+it can check it for errors.
+
+Use the same clock to study what changes as the transmitter moves,
+when two vehicles listen at once and how long a decoder should
+stay awake.
 
 JANUS (NATO ANEP-87 Edition A, Version 2) lets underwater devices
 exchange short messages in the 9.44–13.6 kHz band. In

@@ -1,10 +1,17 @@
-Interactive Maritime Physics Explorer
+Interactive maritime physics explorer
 =====================================
 
-Start with a prediction. If you double the distance, will your receiver
-lose 6 dB? Try it for sound and for light. Each panel isolates a few
-effects. Where a panel offers settings for ``omnetpp.ini``, check its
-assumptions before trying them in a simulation.
+Double the range of an acoustic link. Will the receiver lose
+6 dB? A spherical wave spreads over four times the area, giving
+that loss from spreading alone. The result changes if the water
+also absorbs energy or a second wave reaches the receiver.
+
+Use the seven calculators to predict a travel time, a power level
+or a transmission opportunity before running ARDORA. Start with
+the 25 m tutorial link. Change one input and explain the result
+using the diagram or equation in the linked chapter. Where a panel
+offers an INI fragment, check which effects the calculation includes
+before transferring the settings.
 
 .. raw:: html
 
@@ -114,14 +121,14 @@ assumptions before trying them in a simulation.
 
 .. _maritime-explorer-acoustic:
 
-1. Acoustic Link Budget
------------------------
+1. How much sound reaches the hydrophone?
+-----------------------------------------
 
-Set the distance to 25 m for the :doc:`tutorial <index>`. Use the
-arrow keys for small changes. The delay here is **16.7 ms** because
-the calculator follows a wave through water. The tutorial adds the
-time to transmit a complete frame. Now increase the range to 1,000 m.
-At 12 kHz and a spreading factor of 1.5, expect **46.6 dB** of loss.
+A signal travels 25 m at 1,500 m/s in **16.7 ms**. Set the
+distance to 25 m and check the delay. The :doc:`tutorial <index>`
+times a complete frame as well, so the buoy's application has to
+wait longer. Now move the receiver to 1,000 m. At 12 kHz and a
+spreading factor of 1.5 the model predicts **46.6 dB** of loss.
 
 The calculator evaluates absorption at the carrier frequency. It adds
 ambient noise in 10 Hz bins. The entire listening band must fit
@@ -220,8 +227,13 @@ the modem can decode.
 
 .. _maritime-explorer-optical:
 
-2. Underwater Optical Budget
-----------------------------
+2. How clear must the water be for light?
+-----------------------------------------
+
+Here the receiver collects a fraction of a light beam. Doubling
+the range reduces that fraction and also doubles the length of
+water the light has to cross. Isolate the second effect by changing
+water clarity at a fixed distance.
 
 Keep the receiver on the beam axis. At 10 m, increasing the
 extinction coefficient from 0.10 to 0.60 per metre multiplies
@@ -292,8 +304,8 @@ A positive margin assumes the beam still reaches the aperture.
 
 .. _maritime-explorer-dbr:
 
-3. DBR Holding Time & AUV Ranging
----------------------------------
+3. How long can a relay or a moving vehicle wait?
+-------------------------------------------------
 
 Use the :doc:`two-relay experiment </doc/src/users-guide/relay-timing>`
 to check the timer. Set the range to 150 m, the scale to 30 m and
@@ -370,8 +382,8 @@ scale. Actual position error depends on the directions to the anchors.
 
 .. _maritime-explorer-vdesat:
 
-4. LEO VDE-SAT Pass & DTN Contacts
-----------------------------------
+4. Will a reading survive until the next pass?
+----------------------------------------------
 
 Raise the minimum elevation. You exclude the part of the pass
 closest to the horizon, shortening both the longest radio path and
@@ -456,8 +468,8 @@ The receiving application can accept fewer records.
 
 .. _maritime-explorer-mac:
 
-5. MAC Contention & Airtime
----------------------------
+5. How long is a packet exposed to collisions?
+----------------------------------------------
 
 Start with 100 bytes at 10 kbit/s. The bits occupy 80 ms, excluding
 any separate preamble. A signal travelling 150 m takes 100 ms. A
@@ -558,8 +570,8 @@ Five assigned pilots do not imply five simultaneous senders.
 
 .. _maritime-explorer-ocean:
 
-6. Ocean SSP, Current & Doppler
--------------------------------
+6. How do depth and motion change the signal?
+---------------------------------------------
 
 A sound-speed profile (SSP) describes how fast a disturbance
 travels at each depth. A current moves the water itself. Change

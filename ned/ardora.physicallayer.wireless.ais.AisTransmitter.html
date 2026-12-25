@@ -75,7 +75,7 @@
 <p>Derives airtime from the encoded VHF frame length at 9600 bits per second plus the
 ramp-up time. The MAC supplies the frequency band and transmit power for each frame.</p>
 <img src="ardora.physicallayer.wireless.ais.AisTransmitter-type.png" width="204" height="263" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitterAnalogModel.html" title="analogModel : like ITransmitterAnalogModel
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitterAnalogModel.html" title="analogModel : like ITransmitterAnalogModel
 
 ITransmitterAnalogModel [from inet] ↗: The transmitter analog model describes the process which produces the signal analog domain...
 
@@ -97,8 +97,8 @@ Unresolved types are missing from the diagram.</p>
 <img src="ardora.physicallayer.wireless.ais.AisTransmitter-inheritance.png" width="262" height="114" usemap="#ardora.physicallayer.wireless.ais.AisTransmitter-inheritance"/>
 <map id="ardora.physicallayer.wireless.ais.AisTransmitter-inheritance" name="ardora.physicallayer.wireless.ais.AisTransmitter-inheritance">
 <area shape="rect" id="node1" href="ardora.physicallayer.wireless.ais.AisTransmitter.html" target="_parent" title="Compound Module AisTransmitter" alt="" coords="80,81,195,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase.html" target="_parent" title="Compound Module TransmitterBase [from inet] ↗" alt="" coords="6,6,133,33"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter.html" target="_parent" title="Module Interface ITransmitter [from inet] ↗" alt="" coords="157,6,256,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase.html" target="_parent" title="Compound Module TransmitterBase [from inet] ↗" alt="" coords="6,6,133,33"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter.html" target="_parent" title="Module Interface ITransmitter [from inet] ↗" alt="" coords="157,6,256,33"/>
 </map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
@@ -108,7 +108,7 @@ Unresolved types are missing from the diagram.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase.html">TransmitterBase</a></td>
+      <td><a class="externaltype" title="inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase.html">TransmitterBase</a></td>
       <td><i>compound&nbsp;module</i></td>
       <td><i>(no description)</i></td>
    </tr>
@@ -135,6 +135,14 @@ Unresolved types are missing from the diagram.</p>
       <td>"scalar"</td>
       <td>
 <p>Determines the analog domain signal representation of transmissions</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>samplesPerBit</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>Optional normalized complex GMSK samples. Zero keeps scalar-only transmission.</p>
 </td>
    </tr>
    <tr class="local">
@@ -172,7 +180,8 @@ Unresolved types are missing from the diagram.</p>
 </span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">AisTransmitter</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">TransmitterBase</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ITransmitter</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">rampUpBits</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Ramp-up duration in AIS bit periods at 9600 bits per second.
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">samplesPerBit</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Optional normalized complex GMSK samples. Zero keeps scalar-only transmission.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">rampUpBits</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">8</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Ramp-up duration in AIS bit periods at 9600 bits per second.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">AisTransmitter</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/block/rf_tx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
 }

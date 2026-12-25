@@ -1,5 +1,10 @@
 # Engineering requirements for a model change
 
+A gateway receives a reading at 5.9 s. Its two-second age limit
+expires at 6 s because the sensor sampled at 4 s. A timer started
+from arrival would give the same reading until 7.9 s. The parameter
+needs a unit, a time origin and an event that enforces the limit.
+
 ## Define the public contract
 
 Declare physical units, defaults, supported ranges, invalid combinations

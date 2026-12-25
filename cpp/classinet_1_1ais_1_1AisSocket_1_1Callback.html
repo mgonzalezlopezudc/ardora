@@ -108,6 +108,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a70f21eadb79f238bea8269e982434161" id="r_a70f21eadb79f238bea8269e982434161"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70f21eadb79f238bea8269e982434161">socketBound</a> (AisServiceResult result)=0</td></tr>
 <tr class="memitem:a372a5320fcb7ec2497a643a3c3d03d13" id="r_a372a5320fcb7ec2497a643a3c3d03d13"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a372a5320fcb7ec2497a643a3c3d03d13">socketClosed</a> ()=0</td></tr>
 <tr class="memitem:a5491e25053af2adb5d1a7c3cfdb228d1" id="r_a5491e25053af2adb5d1a7c3cfdb228d1"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5491e25053af2adb5d1a7c3cfdb228d1">broadcastCompleted</a> (uint64_t requestId, AisServiceResult result)=0</td></tr>
+<tr class="memitem:a8a2af7391a33d39c3d87d344ad513ca0" id="r_a8a2af7391a33d39c3d87d344ad513ca0"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a2af7391a33d39c3d87d344ad513ca0">addressedCompleted</a> (uint64_t requestId, AisServiceResult result)</td></tr>
+<tr class="memitem:a964dc4078b0a3d41b1e27780ed7b9dfa" id="r_a964dc4078b0a3d41b1e27780ed7b9dfa"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a964dc4078b0a3d41b1e27780ed7b9dfa">addressedReceived</a> (const AisAddressedMessage &amp;message, int frequency)</td></tr>
+<tr class="memitem:aff10954d429ade7508b99fcb015a51f5" id="r_aff10954d429ade7508b99fcb015a51f5"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff10954d429ade7508b99fcb015a51f5">safetyBroadcastReceived</a> (const AisSafetyBroadcast &amp;message, int frequency)</td></tr>
 <tr class="memitem:a91da69831de41a1e32c105ff226f2000" id="r_a91da69831de41a1e32c105ff226f2000"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91da69831de41a1e32c105ff226f2000">broadcastReceived</a> (const AisBinaryBroadcast &amp;message, int frequency)=0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -139,6 +142,66 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a8a2af7391a33d39c3d87d344ad513ca0" name="a8a2af7391a33d39c3d87d344ad513ca0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a2af7391a33d39c3d87d344ad513ca0">&#9670;&#160;</a></span>addressedCompleted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void inet::ais::AisSocket::Callback::addressedCompleted </td>
+          <td>(</td>
+          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>requestId</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">AisServiceResult</td>          <td class="paramname"><span class="paramname"><em>result</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Report the VDL acknowledgement result for an addressed request. </p>
+
+</div>
+</div>
+<a id="a964dc4078b0a3d41b1e27780ed7b9dfa" name="a964dc4078b0a3d41b1e27780ed7b9dfa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a964dc4078b0a3d41b1e27780ed7b9dfa">&#9670;&#160;</a></span>addressedReceived()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void inet::ais::AisSocket::Callback::addressedReceived </td>
+          <td>(</td>
+          <td class="paramtype">const AisAddressedMessage &amp;</td>          <td class="paramname"><span class="paramname"><em>message</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>frequency</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Inspect a borrowed addressed message delivered to this station. </p>
+
+</div>
+</div>
 <a id="a5491e25053af2adb5d1a7c3cfdb228d1" name="a5491e25053af2adb5d1a7c3cfdb228d1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5491e25053af2adb5d1a7c3cfdb228d1">&#9670;&#160;</a></span>broadcastCompleted()</h2>
 
@@ -200,6 +263,36 @@ Public Member Functions</h2></td></tr>
 <p>Inspect the borrowed binary broadcast and its reception frequency in hertz. </p>
 
 <p>Implemented in <a class="el" href="classinet_1_1ais_1_1AisBinaryBroadcastApp.html#ab0669f29fe407f6180f184a4cebc4edd">inet::ais::AisBinaryBroadcastApp</a>.</p>
+
+</div>
+</div>
+<a id="aff10954d429ade7508b99fcb015a51f5" name="aff10954d429ade7508b99fcb015a51f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aff10954d429ade7508b99fcb015a51f5">&#9670;&#160;</a></span>safetyBroadcastReceived()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void inet::ais::AisSocket::Callback::safetyBroadcastReceived </td>
+          <td>(</td>
+          <td class="paramtype">const AisSafetyBroadcast &amp;</td>          <td class="paramname"><span class="paramname"><em>message</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>frequency</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Inspect a borrowed Message 14 and its reception frequency in hertz. </p>
 
 </div>
 </div>

@@ -1,10 +1,14 @@
 Which anchor should answer next?
 ================================
 
-Suppose you have time to request just one more range. The
-:ref:`two-anchor example <ug:underwater:guidance>` suggests calling
-the beacon that can best reveal the vehicle's error. Now repeat
-that decision along a survey. Does it beat taking turns?
+A vehicle knows its depth well but may have drifted east.
+Should it call the closest beacon? A range changes most when
+the vehicle moves along the line to the beacon. An anchor
+directly overhead can reveal little about that eastward error.
+
+Use the :ref:`two-anchor example <ug:underwater:guidance>` to
+predict a choice, then compare the same controller with a
+round-robin schedule over a complete survey in ARDORA.
 
 At 63 requests, choosing by predicted information gain reduced root
 mean square position error (RMSE). At 16 requests the ranking
@@ -18,8 +22,8 @@ reversed. Compare each pair below before choosing a policy.
    the strongest vertical component? The drawing is schematic.
    The uneven layout changes the spacing between anchors.
 
-How it works
-------------
+How a predicted measurement changes uncertainty
+-----------------------------------------------
 
 For each candidate the vehicle predicts how much a range would reduce the sum of
 position variances, accounting for correlations with range bias. It prefers the
@@ -27,8 +31,8 @@ largest reduction but prioritizes anchors overdue for a revisit after 12 s.
 Sparse runs add 2 s between acquisitions. The schematic shows the baseline.
 In the uneven layout, three anchors cluster within 4 m of one another.
 
-What changed
-------------
+Why the request budget matters
+------------------------------
 
 .. figure:: anchor-selection-comparison.svg
    :width: 100%

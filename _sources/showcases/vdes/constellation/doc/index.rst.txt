@@ -1,9 +1,14 @@
-Multi-Satellite LEO Constellation and Pass Handover
-===================================================
+From one satellite pass to the next
+===================================
 
-Two ships acquire the schedules of two successive satellites.
-Does that give them continuous service? Can a reading make it to
-both a satellite and a ground station yet never reach the operator?
+Two ships see two successive low-Earth-orbit (LEO) satellites.
+Does each ship have a usable schedule throughout the handover?
+Even when the answer is yes for a particular transmission, when
+will the operator see the reading?
+
+The satellite schedule governs the first hop. A separate contact
+controls forwarding from the ground station. Follow the same
+sample through both waits before comparing coverage with delivery.
 
 Start with ``ConstellationHandover`` to see when each ship acquires a
 **bulletin**, the satellite's advertised schedule. Then give one ship
@@ -19,7 +24,7 @@ You can change when the ground link opens without moving either satellite.
 vessel request and satellite response on the two passes. The second
 exchange starts 120 s after the first.
 
-Constellation Schedule
+Constellation schedule
 ----------------------
 
 .. figure:: pass-handover.svg
@@ -138,7 +143,7 @@ closes the contact before the record arrives, and the second gives the bundle
 too little lifetime to reach the contact. Both leave the shore count at zero.
 These are configured demonstration schedules, not orbital visibility predictions.
 
-3D Multi-Satellite Visualization
+3D multi-satellite visualization
 --------------------------------
 
 To inspect the constellation passes in live 3D OpenSceneGraph, launch
@@ -164,7 +169,7 @@ the same vessel ``satelliteHandovers`` scalars as **ConstellationHandover**.
 The observation test also checks that the 3D configuration delivers one record;
 these checks do not establish equality of every simulation result.
 
-Generating Custom Keplerian LEO Pass Schedules
+Generating custom Keplerian LEO pass schedules
 ----------------------------------------------
 
 To build custom multi-satellite constellations beyond the two-pass showcase
@@ -182,7 +187,7 @@ coordinates and traffic times; generating a schedule alone does not ensure
 that a record is sent during a usable pass. See ``ORBIT-GENERATOR.md`` in the
 showcase directory for model assumptions, selection policies and limitations.
 
-Related Showcases
+Related showcases
 -----------------
 
 - :doc:`Single-satellite discovery and occultation <../../satellite/doc/index>`

@@ -1,10 +1,14 @@
-Adapting Terrestrial VDE to Channel Quality
-===========================================
+How much time does terrestrial VDE feedback save?
+=================================================
 
-Suppose a ship can triple the number of information bytes it
-sends in one time slot. Will the coast station get the file in
-one third of the time? Will the ship learn that it succeeded
-three times as quickly?
+A new radio format triples the information bytes in one slot.
+Will the coast station receive the file in a third of the time?
+
+A transfer can spend time waiting for a grant before sending
+any data. A faster format can shorten only the part that still
+has to be sent. An acknowledgement needs its own opportunity.
+In ARDORA we can measure all three intervals at the ship and
+coast station.
 
 Follow the same upload twice over terrestrial VHF Data Exchange
 (VDE-TER). First keep the format fixed. Then let the receiver tell

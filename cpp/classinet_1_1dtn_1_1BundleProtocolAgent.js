@@ -2,6 +2,12 @@ var classinet_1_1dtn_1_1BundleProtocolAgent =
 [
     [ "ForwardingRecord", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord" ],
     [ "ScheduledSnapshot", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot" ],
+    [ "TcpProgress", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06e", [
+      [ "STARTED", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06ea17130e6c806885e23770df1519b18eb7", null ],
+      [ "END_SENT", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06ea3869f28d2f7a7ce1dda560de2f9d4406", null ],
+      [ "COMPLETED", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06ea8f7afecbc8fbc4cd0f50a57d1172482e", null ],
+      [ "ABORTED_BEFORE_END", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06ea6f1845ddd8ca1c1e1c6696ab92608a46", null ]
+    ] ],
     [ "~BundleProtocolAgent", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a3f49e6501fff23134ff3ef32d10c6fcf", null ],
     [ "admitCreditOffer", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a6939f39ef48cacacba287e097671d76b", null ],
     [ "admitTcpBundle", "classinet_1_1dtn_1_1BundleProtocolAgent.html#af649d7b0618e691fc142fee7097ae6ca", null ],
@@ -20,6 +26,7 @@ var classinet_1_1dtn_1_1BundleProtocolAgent =
     [ "handleMessageWhenUp", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a75266814f6dcb79bdf2abb33857ecfa8", null ],
     [ "handleStartOperation", "classinet_1_1dtn_1_1BundleProtocolAgent.html#ae183fcc1554dfccc7c4d5f31810e973f", null ],
     [ "handleStopOperation", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a7d334a0b02abb40d7442606b915002db", null ],
+    [ "hasRetentionConstraint", "classinet_1_1dtn_1_1BundleProtocolAgent.html#ac4ccf57554e6ce4c816fa983a3aeb4d1", null ],
     [ "initialize", "classinet_1_1dtn_1_1BundleProtocolAgent.html#aa81c6eb630c730f90cf11cca982c6ceb", null ],
     [ "isConfiguredUdpCla", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a423911eb97e19d0b97fd2cc313bf70ca", null ],
     [ "isScheduledUdpRoutingConfigured", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a5d29143628cf25646f070caa33dbe54f", null ],
@@ -28,6 +35,7 @@ var classinet_1_1dtn_1_1BundleProtocolAgent =
     [ "prepareForwardingData", "classinet_1_1dtn_1_1BundleProtocolAgent.html#af7bc821db1121bcb6d70c0559ea6ba42", null ],
     [ "recordTcpForwarding", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a919ccc629404f7e5da332ac20d1bfbc6", null ],
     [ "recordTcpInterrupted", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a118c855b83b121d3b056daa71de746c3", null ],
+    [ "recordTcpProgress", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a51a40bf0fd24108eb9b9fc334e0048b5", null ],
     [ "recordUdpDisposition", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a88561687fe2dce2e26327268030a9e6a", null ],
     [ "supportsScheduledUdpRouting", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a33bedb4b1909622385f7be983d50bd9f", null ],
     [ "usesCreditTransfers", "classinet_1_1dtn_1_1BundleProtocolAgent.html#afda822549935839fb0435b4c43808ccf", null ]

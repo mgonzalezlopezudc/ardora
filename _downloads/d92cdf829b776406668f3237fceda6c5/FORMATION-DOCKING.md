@@ -1,16 +1,18 @@
 # Cooperative formations and autonomous docking
 
+Two followers receive the same broadcast from a leader. How do they steer to
+different places? At a dock the problem changes. Two vehicles can know the
+location of a berth, yet only one should approach it.
+
+First use the [position beacons](OBSERVATIONS.md) to give each follower a
+separate offset. Then follow the reservation and arrival messages that allow
+a vehicle to charge and depart.
+
 > **Using a downloaded copy?** This file belongs in `showcases/maritimecooperation/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
 > run `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4`.
 > In the printed output directory, open `formation-docking/checker.log` for the
 > measurements from `check_formation_docking.py` on `formation-docking.ini`.
-
-This study extends the [packet-based localization and tracking
-experiments](OBSERVATIONS.md) with two mission behaviors. Formation
-followers maintain distinct offsets from the same moving leader.
-A docking vehicle exchanges reservation and arrival messages with a
-stationary dock, approaches its berth, charges and departs.
 
 ## 1. Formation control
 
@@ -170,7 +172,7 @@ task assignment, navigation, localization and tracking cases passed
 in both modes as well, for 76 verified runs in total. The package
 architecture check passed.
 
-From the repository root with the INET and OMNeT++ environments active:
+From the repository root with the OMNeT++, INET and ARDORA environments active:
 
 ```sh
 for mode in release debug; do

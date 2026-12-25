@@ -1,15 +1,18 @@
 # Energy-aware missions and shared docking stations
 
+A vehicle starts with 30 J. Can it survey a site and still get home? Budget
+the return trip before sending it out. Then repeat the calculation when
+another vehicle already occupies the only charging berth.
+
+The [docking experiment](FORMATION-DOCKING.md) explains how a vehicle
+reserves a berth. Here the vehicle first decides whether to visit the dock,
+and the station keeps a bounded queue of requests.
+
 > **Using a downloaded copy?** This file belongs in `showcases/maritimecooperation/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
 > run `python3 tests/maritime/maritime.py cooperation --mode release --jobs 4`.
 > In the printed output directory, open `energy-shared-dock/checker.log` for the
 > measurements from `check_energy_shared_dock.py` on `energy-shared-dock.ini`.
-
-The [formation and docking experiments](FORMATION-DOCKING.md) established
-a packet-controlled berth and confirmed charging. This study extends the
-vehicle's local decision to a survey return mission, and extends the dock
-to serve several vehicles using one bounded reservation queue.
 
 ## 1. Energy-aware survey mission
 
@@ -223,7 +226,7 @@ with recorded radio state power, and compares the resulting energy
 balance against every battery sample. Charging intervals must
 match confirmed docking service.
 
-From the repository root with the INET and OMNeT++ environments active:
+From the repository root with the OMNeT++, INET and ARDORA environments active:
 
 ```sh
 for mode in release debug; do

@@ -110,6 +110,10 @@ Collaboration diagram for inet::physicallayer::VdesTransmitter:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:af0a08873df051f3bd86afd3e2d28aa8d" id="r_af0a08873df051f3bd86afd3e2d28aa8d"><td class="memItemLeft" align="right" valign="top">virtual const ITransmission *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af0a08873df051f3bd86afd3e2d28aa8d">createTransmission</a> (const IRadio *radio, const Packet *packet, simtime_t startTime) const override</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:aa70299af9fba685666d52e6146c9ceaf" id="r_aa70299af9fba685666d52e6146c9ceaf"><td class="memItemLeft" align="right" valign="top">static W&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa70299af9fba685666d52e6146c9ceaf">link28BandPower</a> (W total, Hz lower, Hz upper)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Uses the selected PHY mode to turn a VDES information block into a timed radio transmission. </p>
@@ -145,6 +149,41 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa70299af9fba685666d52e6146c9ceaf" name="aa70299af9fba685666d52e6146c9ceaf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa70299af9fba685666d52e6146c9ceaf">&#9670;&#160;</a></span>link28BandPower()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">W inet::physicallayer::VdesTransmitter::link28BandPower </td>
+          <td>(</td>
+          <td class="paramtype">W</td>          <td class="paramname"><span class="paramname"><em>total</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Hz</td>          <td class="paramname"><span class="paramname"><em>lower</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Hz</td>          <td class="paramname"><span class="paramname"><em>upper</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Integrate the Link 28 transmit power spectrum between two frequency offsets from the carrier. Assumes white chips and flat path gain when applied to received power. Scalar interference decisions are unchanged. </p>
 
 </div>
 </div>

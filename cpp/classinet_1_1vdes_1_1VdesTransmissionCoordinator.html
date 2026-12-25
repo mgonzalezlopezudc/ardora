@@ -116,6 +116,7 @@ Classes</h2></td></tr>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:afe1b8679678517c1b30b6e56967911ba" id="r_afe1b8679678517c1b30b6e56967911ba"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe1b8679678517c1b30b6e56967911ba">canAccess</a> (<a class="el" href="classinet_1_1physicallayer_1_1IVdesOwnTransmissionState.html#a25ad853a1d7e70a709012dd8a6419338">Service</a> service, simtime_t start, simtime_t end) const</td></tr>
 <tr class="memitem:a689657abb809737aa0dcab501a589b35" id="r_a689657abb809737aa0dcab501a589b35"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a689657abb809737aa0dcab501a589b35">canUseSharedSatelliteUplink</a> (simtime_t start, simtime_t end) const</td></tr>
+<tr class="memitem:a95d4d2f726de9c99a6a448c8f26b6012" id="r_a95d4d2f726de9c99a6a448c8f26b6012"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95d4d2f726de9c99a6a448c8f26b6012">canReceiveSharedSatelliteDownlink</a> (simtime_t start, simtime_t end) const</td></tr>
 <tr class="memitem:a5925d15e48b0940b7142126b127d9ddc" id="r_a5925d15e48b0940b7142126b127d9ddc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5925d15e48b0940b7142126b127d9ddc">hasNearbyAisBase</a> (uint32_t mmsi) const</td></tr>
 <tr class="memitem:ae59205bf95b7fed128143f9a1b431e7e" id="r_ae59205bf95b7fed128143f9a1b431e7e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae59205bf95b7fed128143f9a1b431e7e">getAsmCandidateTier</a> (simtime_t start, simtime_t end, bool otherAsmFree) const</td></tr>
 <tr class="memitem:a8e6d66b3fcf30aba62ed98c263b727d6" id="r_a8e6d66b3fcf30aba62ed98c263b727d6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e6d66b3fcf30aba62ed98c263b727d6">getTerCandidateTier</a> (simtime_t start, simtime_t end) const</td></tr>
@@ -233,6 +234,27 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Test the interval against current equipment constraints without reserving it. Use <a class="el" href="#ae1bba2b6ea553168cd31e6a4c4966fb1">admit()</a> at transmission time. </p>
+
+</div>
+</div>
+<a id="a95d4d2f726de9c99a6a448c8f26b6012" name="a95d4d2f726de9c99a6a448c8f26b6012"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95d4d2f726de9c99a6a448c8f26b6012">&#9670;&#160;</a></span>canReceiveSharedSatelliteDownlink()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::vdes::VdesTransmissionCoordinator::canReceiveSharedSatelliteDownlink </td>
+          <td>(</td>
+          <td class="paramtype">simtime_t</td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">simtime_t</td>          <td class="paramname"><span class="paramname"><em>end</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

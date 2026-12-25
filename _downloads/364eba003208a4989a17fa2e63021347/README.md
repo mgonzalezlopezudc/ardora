@@ -1,5 +1,9 @@
 # Observation forwarding over VDE-TER
 
+The ship has a sensor reading ready for shore. Before sending the data it
+must obtain radio resources. Trace the request, the allocation and the data
+separately so you can account for the wait at the surface.
+
 The `VdeTer` configuration runs the stationary composition from the [example](../../examples/maritimegatewayvde/README.md).
 
 The [coastal observatory comparison](../maritimegateway/SurfaceObservatory.md) uses a common workload and service window across wired UDP and VDE-TER runs.

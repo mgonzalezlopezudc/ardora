@@ -250,13 +250,19 @@ var group__maritime__ais =
     [ "inet::ais::AisSocket", "classinet_1_1ais_1_1AisSocket.html", [
       [ "Callback", "classinet_1_1ais_1_1AisSocket_1_1Callback.html", [
         [ "~Callback", "classinet_1_1ais_1_1AisSocket_1_1Callback.html#af983c29cf6aaefc684c1b96d811d8cbc", null ],
+        [ "addressedCompleted", "classinet_1_1ais_1_1AisSocket_1_1Callback.html#a8a2af7391a33d39c3d87d344ad513ca0", null ],
+        [ "addressedReceived", "classinet_1_1ais_1_1AisSocket_1_1Callback.html#a964dc4078b0a3d41b1e27780ed7b9dfa", null ],
         [ "broadcastCompleted", "classinet_1_1ais_1_1AisSocket_1_1Callback.html#a5491e25053af2adb5d1a7c3cfdb228d1", null ],
         [ "broadcastReceived", "classinet_1_1ais_1_1AisSocket_1_1Callback.html#a91da69831de41a1e32c105ff226f2000", null ],
+        [ "safetyBroadcastReceived", "classinet_1_1ais_1_1AisSocket_1_1Callback.html#aff10954d429ade7508b99fcb015a51f5", null ],
         [ "socketBound", "classinet_1_1ais_1_1AisSocket_1_1Callback.html#a70f21eadb79f238bea8269e982434161", null ],
         [ "socketClosed", "classinet_1_1ais_1_1AisSocket_1_1Callback.html#a372a5320fcb7ec2497a643a3c3d03d13", null ]
       ] ],
+      [ "addressedBinary", "classinet_1_1ais_1_1AisSocket.html#a6df6a33d3c00e5a0ff29183c91274ec7", null ],
+      [ "addressedSafety", "classinet_1_1ais_1_1AisSocket.html#a0c120f770f2a15e78d0554d872533617", null ],
       [ "bind", "classinet_1_1ais_1_1AisSocket.html#a57fdd6729902bb883fae1ca3d3c1125f", null ],
       [ "broadcast", "classinet_1_1ais_1_1AisSocket.html#ab5c6c23c13a0452558640748ecb55c56", null ],
+      [ "broadcastSafety", "classinet_1_1ais_1_1AisSocket.html#a731dfa47b832ac592ba9d6b399ff524d", null ],
       [ "close", "classinet_1_1ais_1_1AisSocket.html#ab6bfe1b38f635b7dd6805f2c0c9bc272", null ],
       [ "destroy", "classinet_1_1ais_1_1AisSocket.html#ab738613c388fbe0069ee6dd83d850efc", null ],
       [ "isOpen", "classinet_1_1ais_1_1AisSocket.html#a0d42e59f707c73e49bd6373d3aa38e62", null ],
@@ -300,6 +306,10 @@ var group__maritime__ais =
       [ "createListening", "classinet_1_1physicallayer_1_1AisReceiver.html#a1c4c36187b72d6dd867a200734c67d63", null ],
       [ "initialize", "classinet_1_1physicallayer_1_1AisReceiver.html#a021e16e951bc49ffc094c95cd4275a6d", null ],
       [ "setFrequency", "classinet_1_1physicallayer_1_1AisReceiver.html#ace45f34dbc3c36998b849d97d430224f", null ]
+    ] ],
+    [ "inet::physicallayer::AisGmskSamples", "classinet_1_1physicallayer_1_1AisGmskSamples.html", [
+      [ "AisGmskSamples", "classinet_1_1physicallayer_1_1AisGmskSamples.html#a3f1dbd8f518ffbe839a869f776edfb82", null ],
+      [ "getEnvelope", "classinet_1_1physicallayer_1_1AisGmskSamples.html#a93655c6b7898afa11a24588d6c634a69", null ]
     ] ],
     [ "inet::physicallayer::AisTransmitter", "classinet_1_1physicallayer_1_1AisTransmitter.html", [
       [ "createTransmission", "classinet_1_1physicallayer_1_1AisTransmitter.html#a91850a3a2e0ffab574e5e3d634f15e0f", null ]

@@ -1,8 +1,13 @@
 # Autonomy and energy
 
-For every decision, identify the information available at that simulation
-time. Keep evaluator access to true state separate from the position,
-energy and peer observations available to a controller.
+Three vehicles announce three commitments. If two chose the same
+site, one task may still have no owner. Record which vehicle chose
+which task and the last message it had received when it decided.
+
+Use the evaluator's view of true state to measure the outcome. For
+each controller, list the position, energy and peer observations
+available at that instant. Apply this check to the bidding and
+charging experiments below.
 
 ## Delayed bids
 

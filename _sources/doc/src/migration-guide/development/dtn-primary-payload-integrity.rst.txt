@@ -1,8 +1,17 @@
-Bundle security providers
-~~~~~~~~~~~~~~~~~~~~~~~~~
+Reporting which bundle blocks a provider protects
+=================================================
 
-Implementations of ``IBundleSecurity`` provide the new query
-``bool protectsPrimary() const``. Return ``false`` to retain the existing
-payload-only integrity or confidentiality behavior. Return ``true`` for
-the primary-and-payload integrity profile and return ``false`` from
-``encryptsPayload()`` in that profile.
+A caller that knows the payload has integrity protection still
+needs to know whether that protection covers the primary block.
+Add ``bool protectsPrimary() const`` to implementations of
+``IBundleSecurity``.
+
+* For the existing payload-only integrity and confidentiality
+  profiles, return ``false``. Keep each profile's existing
+  ``encryptsPayload()`` result.
+* For integrity over the primary block and payload, return ``true``
+  from ``protectsPrimary()`` and ``false`` from ``encryptsPayload()``.
+
+Compare the target blocks in the
+:doc:`waypoint example </showcases/dtncollection/protection/doc/index>`
+when checking your provider.

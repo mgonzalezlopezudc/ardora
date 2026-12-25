@@ -3,11 +3,11 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="How long should a relay wait?" href="relay-timing.html"><link rel="prev" title="Can two sensors hear each other in time?" href="sharing.html">
+<link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="Relay timers in depth-based routing" href="relay-timing.html"><link rel="prev" title="Sharing an underwater acoustic channel" href="sharing.html">
         <link rel="prefetch" href="../../../_static/ARDORA-wordmark-bioluminescence.svg" as="image">
 
     <link rel="shortcut icon" href="../../../_static/ARDORA-emblem.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Underwater motion, access and routing - ARDORA documentation</title>
+        <title>Underwater vehicle motion, access and routing - ARDORA documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
@@ -229,30 +229,34 @@
   
   
 </a><div class="sidebar-scroll"><div class="sidebar-tree">
-  <p class="caption" role="heading"><span class="caption-text">Read the book</span></p>
-<ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="at-sea.html">From the seabed to the chart room</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Build and run on Linux</a></li>
+  <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../install.html">Installation and first run</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Choosing an INET build</a></li>
+<li class="toctree-l1"><a class="reference internal" href="at-sea.html">Communication above and below the waterline</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/index.html">Tutorial</a></li>
-<li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">User guide</a><input aria-label="Toggle navigation of User guide" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="reception.html">Will the receiver hear the packet?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="chart.html">Where did the ship go?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="horizon.html">How far can a coast station hear?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-ais.html">How ships share a channel with AIS</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">When four services share one radio (VDES)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="water-column.html">What does the water do to a signal?</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="ch-maritime.html">Maritime networks</a><input aria-label="Toggle navigation of Maritime networks" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="reception.html">Received power and packet reception</a></li>
+<li class="toctree-l2"><a class="reference internal" href="chart.html">Vessel motion and position reports</a></li>
+<li class="toctree-l2"><a class="reference internal" href="horizon.html">Radio propagation over the sea</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-ais.html">Automatic Identification System (AIS)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-vdes.html">VHF Data Exchange System (VDES)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="water-column.html">Underwater sound propagation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-acoustic.html">Acoustic and optical links</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sharing.html">Can two sensors hear each other in time?</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Underwater motion, access and routing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="relay-timing.html">How long should a relay wait?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-janus.html">Underwater acoustic communication and JANUS</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant bundle delivery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sharing.html">Sharing an underwater acoustic channel</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Underwater vehicle motion, access and routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="relay-timing.html">Relay timers in depth-based routing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-janus.html">JANUS acoustic signalling and channel access</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ch-bundles.html">Delay-tolerant networking and the Bundle Protocol</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ch-observations.html">Marine observations and gateways</a></li>
-<li class="toctree-l2"><a class="reference internal" href="freshness.html">How long is the reading fresh enough?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="freshness.html">Age of information at the shore station</a></li>
 </ul>
 </li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Practise and investigate</span></p>
+<p class="caption" role="heading"><span class="caption-text">Experiments and research</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/explorer.html">Physics explorer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../tutorials/maritime/doc/labs.html">Three labs</a></li>
@@ -266,48 +270,48 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime/observatory.html">A seabed observatory reports to shore</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/visualizer/canvas/maritime/doc/index.html">Canvas visualization</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/ais/index.html">AIS and vessel tracking</a><input aria-label="Toggle navigation of AIS and vessel tracking" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/chart/doc/index.html">From Geographic Fixes to a Maritime Scenario</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesselmobility/doc/index.html">Vessel Mobility and AIS Position Reports</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html">Maritime Propagation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/phy/doc/index.html">AIS Reception and Overlapping Bursts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/chart/doc/index.html">From chart positions to a vessel track</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesselmobility/doc/index.html">How does vessel motion become an AIS position report?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/wireless/maritimepropagation/doc/index.html">Can a second path weaken a maritime radio signal?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/phy/doc/index.html">When does interference disrupt an AIS report?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/space/doc/index.html">Satellite and coastal AIS reception</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/access/doc/index.html">How Ships Reserve Radio Time</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/multislot/doc/index.html">When One AIS Slot Is Too Small</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/control/doc/index.html">Controlling AIS Traffic from Shore</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/trafficdensity/doc/index.html">AIS Traffic Density</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html">AIS Vessel Tracking and Maritime Coverage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/nmea/doc/index.html">Connecting a Simulated AIS Receiver to a Chart</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/cosimulation/doc/index.html">When a Received AIS Report Changes a Vessel’s Course</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/access/doc/index.html">How ships reserve radio time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/multislot/doc/index.html">When one AIS slot is too small</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/control/doc/index.html">Which shore command changes the reporting rate?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/trafficdensity/doc/index.html">How long does each ship disappear in a busy harbour?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/vesseltracking/doc/index.html">How long can shore predict a silent ship’s position?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/nmea/doc/index.html">From an AIS burst to a live chart</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/ais/cosimulation/doc/index.html">When does an AIS report change a vessel’s course?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/vdes/index.html">VHF data exchange</a><input aria-label="Toggle navigation of VHF data exchange" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Offloading Application Data from AIS to ASM</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">From Shore-Controlled VDE to Autonomous Access</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">Adapting Terrestrial VDE to Channel Quality</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/satellite/doc/index.html">Satellite Discovery, Paging and Data Transfer</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html">Multi-Satellite LEO Constellation and Pass Handover</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/sharing/doc/index.html">Sharing Terrestrial and Satellite VDE Resources</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/integrated/doc/index.html">Four Radio Services in One Harbor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/asmoffloading/doc/index.html">Which resource does moving six bytes off AIS free?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/terrestrial/doc/index.html">What happens when the shore bulletin expires?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/adaptation/doc/index.html">How much time does terrestrial VDE feedback save?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/satellite/doc/index.html">How a ship discovers a satellite and receives a page</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/constellation/doc/index.html">From one satellite pass to the next</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/sharing/doc/index.html">Why a terrestrial grant can delay a satellite reply</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/vdes/integrated/doc/index.html">Can four VDES services share one harbour?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/index.html">Underwater physical layers</a><input aria-label="Toggle navigation of Underwater physical layers" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">Underwater Mobility and Bathymetry</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acoustic/doc/index.html">Analytical Acoustic Links</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/reception/doc/index.html">From Signal Quality to Packet Delivery</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmodems/doc/index.html">Fixed Acoustic Modem Timing</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticenergy/doc/index.html">What Does One Acoustic Report Cost?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticchannels/doc/index.html">Imported Acoustic Channel Snapshots</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html">From an Ocean Profile to a Simulated Channel</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Mobile Acoustic Channel Replay</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Optical and Acoustic Transfer on the Same Survey</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwatermobility/doc/index.html">What does a chart leave out of a dive?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acoustic/doc/index.html">How does bandwidth change an acoustic link budget?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/reception/doc/index.html">Does the packet receiver reproduce its error table?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmodems/doc/index.html">Predicting delivery with a fixed-duration modem</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticenergy/doc/index.html">What does one acoustic report cost?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticchannels/doc/index.html">When does a channel snapshot change an arrival?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html">From a BELLHOP ray trace to a packet arrival</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticmobilereplay/doc/index.html">Replaying an acoustic channel between moving vehicles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwateroptical/doc/index.html">Light and sound on the same survey route</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/underwater/networking.html">Underwater networking</a><input aria-label="Toggle navigation of Underwater networking" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticnetwork/doc/index.html">Acoustic ALOHA and CSMA</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html">Scheduling an Underwater Network</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticfama/doc/index.html">Acoustic ALOHA and Slotted FAMA</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html">Underwater Forwarding at a Coastal Observatory</a></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html">When Does a Ranging Fix Change Forwarding?</a><input aria-label="Toggle navigation of When Does a Ranging Fix Change Forwarding?" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticnetwork/doc/index.html">Why can two periodic senders lose every reading?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwater/scheduling/doc/index.html">Can a common clock prevent an underwater collision?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/acousticfama/doc/index.html">When does reserving an acoustic channel help?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/underwaterrouting/doc/index.html">When should a second underwater relay stay silent?</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../../../showcases/underwaterranging/doc/index.html">Why can a better position fix stop forwarding?</a><input aria-label="Toggle navigation of Why can a better position fix stop forwarding?" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/fusion.html">Fusing motion, depth and acoustic ranges</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/adaptive-ranging.html">When should an AUV request another range?</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../showcases/underwaterranging/doc/waypoint-navigation.html">Deciding when a waypoint is reached</a></li>
@@ -327,49 +331,49 @@
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/janus/index.html">JANUS signaling</a><input aria-label="Toggle navigation of JANUS signaling" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/propagation.html">Measuring Acoustic Propagation Delay</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/contention.html">Carrier Sensing and Simultaneous Transmissions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/mobility.html">Tracking Acoustic Delay Along a Moving Sensor’s Route</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/propagation.html">How long does a JANUS signal spend in the water?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/contention.html">When can two listening JANUS senders collide?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/mobility.html">Measuring motion from the spacing of JANUS arrivals</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/scheduling.html">An announced JANUS repeat</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/wake.html">Decoder duty cycling and a private two-byte exchange</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/janus/doc/wake.html">How long must a JANUS decoder stay awake?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/dtn.html">Delay-tolerant networking</a><input aria-label="Toggle navigation of Delay-tolerant networking" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/doc/index.html">Disconnected Bundle Collection</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html">Transferring Bundles Across Intermittent TCP Connections</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/protection/doc/index.html">Protecting Data Across Maritime Relays</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/doc/index.html">Can a vessel carry a bundle between disconnected contacts?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/tcpcl/doc/index.html">How does a bundle cross a short TCP connection?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/dtncollection/protection/doc/index.html">Which parts of a bundle change at a relay?</a></li>
 </ul>
 </li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../../../showcases/maritime/gateways.html">Maritime gateways and integration</a><input aria-label="Toggle navigation of Maritime gateways and integration" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/doc/index.html">Charted Underwater Monitoring</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayimport/doc/index.html">Fixed-Endpoint Acoustic Channel at an Observation Gateway</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayjanus/doc/index.html">JANUS Observations to Shore</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/doc/index.html">Observation Forwarding over VDE-TER</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html">When Every Reading Arrives but Some Arrive Late</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/scheduledobservation/doc/index.html">From an Underwater Sensor to Shore</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/adaptive/doc/index.html">Choosing a Path to Shore</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/doc/index.html">Where does a coastal observatory lose time?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayimport/doc/index.html">Checking an imported channel at the gateway</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayjanus/doc/index.html">When does a JANUS message become an observation?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/doc/index.html">What does a terrestrial VDE confirmation prove?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html">How long does a delivered reading stay useful?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/scheduledobservation/doc/index.html">Where does a reading wait on its way to shore?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../showcases/maritimegatewayvde/adaptive/doc/index.html">Can one observation overtake another?</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html">End-to-end maritime capstone</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritimeswarm/doc/index.html">AUV data-mule swarm, currents and SSP</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-underwater/doc/index.html">Ocean survey in OpenSceneGraph</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-underwater/doc/index.html">Following an acoustic packet in the 3D ocean survey</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../showcases/maritime-osg-vdes/doc/index.html">Three ships at North Light</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../researchers-guide/index.html">Researcher’s guide</a><input aria-label="Toggle navigation of Researcher’s guide" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">Compare access protocols</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Qualify a receiver model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Report a reproducible result</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/comparisons.html">A paired comparison of underwater access protocols</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/validation.html">Checking a packet receiver against independent references</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../researchers-guide/reporting.html">Reporting a reproducible experiment</a></li>
 </ul>
 </li>
 </ul>
-<p class="caption" role="heading"><span class="caption-text">Develop and migrate</span></p>
+<p class="caption" role="heading"><span class="caption-text">Development and migration</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../developers-guide/ch-maritime.html">Developer guide</a><input aria-label="Toggle navigation of Developer guide" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-radio.html">AIS and VDES applications</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-underwater.html">Underwater radios, motion and forwarding</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-visualization.html">Rendering a maritime survey</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-delivery.html">Observation identity, queues and bundle transport</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-radio.html">AIS and VDES station architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-underwater.html">Underwater radio and navigation architecture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-visualization.html">Maritime visualization in 2D and 3D</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../developers-guide/ch-maritime-delivery.html">Observation and bundle delivery architecture</a></li>
 </ul>
 </li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../contributors-guide/index.html">Contributor’s guide</a><input aria-label="Toggle navigation of Contributor’s guide" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
@@ -392,23 +396,22 @@
 <li class="toctree-l2"><a class="reference internal" href="../../project/domain/autonomy-and-energy.html">Autonomy and energy</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../../../COMPATIBILITY.html">Using ARDORA with upstream INET</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../migration-guide/index.html">Migration notes</a><input aria-label="Toggle navigation of Migration notes" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-receiver-inputs.html">AIS follows receiver connections for tuning and sensing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-shore-station.html">Rename the AIS shore station type</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/asm-receiver-inputs.html">ASM identifies listening radios through MAC connections</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/dtn-primary-payload-integrity.html">Bundle security providers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/fixed-acoustic-modem-timing.html">Receivers for fixed acoustic modem timing</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/maritime-observation-queue.html">Update subclasses of MarineObservationGateway</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/maritimedbr-gateway-selection.html">Select the gateway for depth-based observation forwarding</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/vdes-shore-station.html">Rename the VDES shore station type</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/vdes-ter-receiver-inputs.html">Terrestrial VDES data receiver connections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-receiver-inputs.html">Connecting the two AIS listening paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/ais-shore-station.html">Renaming an AIS shore station</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/asm-receiver-inputs.html">Mapping ASM channel occupancy to receiving radios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/dtn-primary-payload-integrity.html">Reporting which bundle blocks a provider protects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/fixed-acoustic-modem-timing.html">Receiving a fixed-duration acoustic packet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/maritime-observation-queue.html">Updating a gateway queue subclass</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/maritimedbr-gateway-selection.html">Choosing a gateway after depth-based forwarding</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/vdes-shore-station.html">Renaming a VDES shore station</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../migration-guide/development/vdes-ter-receiver-inputs.html">Wiring terrestrial VDE data and bulletin receivers</a></li>
 </ul>
 </li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">API reference</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../api.html">Model and C++ references</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">Finding a module and its C++ implementation</a></li>
 </ul>
 
 </div></div>
@@ -563,30 +566,24 @@
           <span>Back to top</span>
         </a>
         <article role="main" id="furo-main-content">
-          <section id="underwater-motion-access-and-routing">
-<span id="ug-cha-underwater"></span><h1>Underwater motion, access and routing<a class="headerlink" href="#underwater-motion-access-and-routing" title="Link to this heading">¶</a></h1>
+          <section id="underwater-vehicle-motion-access-and-routing">
+<span id="ug-cha-underwater"></span><h1>Underwater vehicle motion, access and routing<a class="headerlink" href="#underwater-vehicle-motion-access-and-routing" title="Link to this heading">¶</a></h1>
 <p>A vehicle rises toward the surface while waiting to relay a packet.
 Which depth explains its forwarding decision?</p>
-<p>The acoustic medium uses the vehicle’s position in the <strong>mobility
-model</strong>. The forwarding protocol may have an older estimate. Record the
-true depth, the estimate and the time of the last update. A packet can
-reach the vehicle even when its estimate is too old to use for forwarding.</p>
-<figure class="align-center" id="id1">
-<a class="reference internal image-reference" href="../../../_images/underwater-chapter-scenario.svg"><img alt="Submerged coastal survey cross-section with Z = 0 m sea surface, bathymetric ridge, contending seabed sensors, multi-hop DBR/VBF relay, four ranging anchors around a moving AUV, surface buoy sink, and cooperative AUV fleet with seabed dock." src="../../../_images/underwater-chapter-scenario.svg" style="width: 940px;" />
-</a>
-<figcaption>
-<p><span class="caption-text">Start at the seabed and trace a reading toward the buoy.
-At the moving relay, pause. Which way is up? Where was the
-relay when it measured each distance? Both questions matter
-even when the acoustic link is perfect.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
-<p>Imagine pausing the simulation and reading the vehicle’s coordinates.
-That gives you a reference against which to check its navigation.
-Giving those same coordinates to the vehicle would remove the problem
-you want it to solve. First establish where the vehicle really is.
-Then ask which measurements can reach it over the shared channel,
-how long they remain useful and which decisions depend on them.</p>
+<p>A pressure reading tells the vehicle how deep it was when it took
+the measurement. The sound from a neighbour reaches the vehicle
+where it is now. These two positions can lead to different answers
+about whether the vehicle should relay the packet.</p>
+<p>This chapter develops the geometry and timing behind acoustic
+access, forwarding and position estimation. We will apply them
+to an ARDORA survey, trace a range measurement through a relay
+decision and see how vehicles steer, agree on tasks and share a
+charging berth when messages go missing.</p>
+<p>The <strong>mobility model</strong> supplies the position used by the acoustic
+medium. The vehicle can work with an earlier estimate or have no
+usable estimate at all. Record both positions and the age of the
+estimate. This lets you measure navigation error without giving
+the controller access to the answer.</p>
 <p>You can follow the same vehicle through three decisions.</p>
 <ol class="arabic simple">
 <li><p><a class="reference internal" href="#ug-underwater-depth"><span class="std std-ref">Where is it safe to travel?</span></a> Check the
@@ -599,22 +596,131 @@ locate the vehicle and <a class="reference internal" href="#ug-underwater-guidan
 </ol>
 <section id="keep-every-depth-in-the-same-coordinate-frame">
 <span id="ug-underwater-depth"></span><h2>Keep every depth in the same coordinate frame<a class="headerlink" href="#keep-every-depth-in-the-same-coordinate-frame" title="Link to this heading">¶</a></h2>
-<figure class="align-default" id="id2">
-<a class="reference internal image-reference" href="../../../_images/qtenv-underwatermobility.png"><img alt="Qtenv shows the survey vehicle, sensor and buoy over the bathymetric grid." src="../../../_images/qtenv-underwatermobility.png" style="width: 65%;" />
-</a>
-<figcaption>
-<p><span class="caption-text">The <code class="docutils literal notranslate"><span class="pre">Survey</span></code> scenario in <code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code>. The orange line
-projects the prepared 3D vehicle track onto the horizontal plane. Switch to
-the <code class="docutils literal notranslate"><span class="pre">Vertical</span></code> configuration to watch depth vary while horizontal position
-remains fixed.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
 <p>The survey scenarios use a local Cartesian coordinate frame in which <strong>height
 increases upward</strong>: the sea surface sits at Z = 0 m, so a
 seabed sensor at 30 m depth has Z = -30 m. Even when an AUV at
 Z = -10 m is directly overhead horizontally, the vertical
 separation is still 20 m, which at 1,500 m/s
 adds 20 / 1,500 ≈ 13.33 ms of acoustic transit time.</p>
+</section>
+<section id="propagation-delay-and-channel-access">
+<span id="ug-underwater-access"></span><h2>Propagation delay and channel access<a class="headerlink" href="#propagation-delay-and-channel-access" title="Link to this heading">¶</a></h2>
+<p>Recall the <a class="reference internal" href="sharing.html"><span class="doc">two sensors separated by 300 m</span></a>.
+A station listening 150 ms after its neighbour starts still hears
+silence. The first energy takes 200 ms to reach it. Compare that
+blind interval with the duration of a packet before choosing a
+medium access control (MAC) protocol.</p>
+<p>Carrier sense multiple access (CSMA) can still avoid transmissions
+once the other signal arrives. Reserving the channel first trades extra
+control traffic for fewer long overlaps. Assigning separate time slots
+trades unused capacity when a sender is quiet for predictable access.
+A common clock alone cannot assign slots. Two synchronized senders can
+still choose the same one.</p>
+</section>
+<section id="geometry-of-a-forwarding-decision">
+<h2>Geometry of a forwarding decision<a class="headerlink" href="#geometry-of-a-forwarding-decision" title="Link to this heading">¶</a></h2>
+<p>Why use a relay at all? Two 500 m hops have the same total flight
+time as one straight 1 km path at constant sound speed. But each
+receiver sees less spreading and absorption on its own hop. The relay
+can decode and generate a clean new signal. It also has to receive,
+wait and transmit. If each hop succeeds independently with probability
+0.9 and there is no retry, both succeed with probability 0.9 × 0.9 = 0.81. Compare
+that with the measured success probability of the long hop before
+choosing the route.</p>
+<p>A receiver needs a rule for deciding whether the extra transmission
+helps. <strong>Depth-based routing</strong> (DBR) rewards progress towards the
+surface. <strong>Vector-based forwarding</strong> (VBF) measures distance from
+a line joining the source and destination. Imagine a cylinder
+around that line. A candidate inside the cylinder can participate
+even if another candidate is shallower. In hop-by-hop VBF (HH-VBF)
+the cylinder starts at the most recent forwarder.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../_images/underwater-routing-geometry.svg"><img alt="Three-panel geometric diagram of Depth-Based Routing (DBR), Vector-Based Forwarding (VBF / HH-VBF), and 4-anchor 3D acoustic multilateration." src="../../../_images/underwater-routing-geometry.svg" style="width: 907px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Compare the inputs to each rule. On the left a pressure-derived
+depth could be enough to rank relays. In the middle, two relays
+at the same depth can lie on opposite sides of the pipe boundary.
+On the right, the anchors supply the distances needed to estimate
+a full position.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="position-from-sequential-range-measurements">
+<span id="ug-underwater-ranging"></span><h2>Position from sequential range measurements<a class="headerlink" href="#position-from-sequential-range-measurements" title="Link to this heading">¶</a></h2>
+<p>A vehicle sends a request to an anchor at a known position. Suppose
+the interval from the end of the request to the start of the returning
+reply is 240 ms. The anchor waited 40 ms before replying. With matching
+clocks, that leaves 200 ms for the sound to travel both ways. At
+1,500 m/s, the estimated range is <strong>150 m</strong>. Including the wait would
+give 180 m.</p>
+<p>Why send a reply? Measuring one-way delay would require comparing
+a departure time on one clock with an arrival time on another. An
+unknown offset of 10 ms could look like 15 m of extra water. In a
+round trip the vehicle measures an interval on its own clock and
+the anchor measures its wait on its own clock. Each clock’s fixed
+offset cancels in the subtraction. A clock that runs fast will still
+overstate the duration of its interval.</p>
+<p>For each anchor, correct for clock rates and subtract the turnaround
+time before calculating <span class="math notranslate nohighlight">\(r_i = c\,\Delta t_i / 2\)</span>. Here
+<span class="math notranslate nohighlight">\(\Delta t_i\)</span> is the two-way travel time and <span class="math notranslate nohighlight">\(c\)</span> is the
+sound speed. The static estimator looks for a position
+<span class="math notranslate nohighlight">\(\mathbf{p} = (x, y, z)\)</span> consistent with the measured ranges to
+surveyed anchors <span class="math notranslate nohighlight">\(\mathbf{a}_i\)</span>.</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N \ge 4\]</div>
+</div>
+<p>Why use four noncoplanar anchors? A point and its reflection across
+the plane of three anchors have the same ranges to all three. A fourth
+anchor outside that plane distinguishes the two positions. If the
+vehicle moves between replies, the ranges may describe different
+positions. Test the geometry first, then introduce motion.</p>
+<p>The resulting position estimate is called a <strong>fix</strong>.
+Even four anchors can give a poor fix. Picture all four nearly
+overhead. Moving sideways changes their ranges very little, so a small
+range error can hide a large horizontal error. A small <strong>residual</strong>
+(the mismatch between measured ranges and ranges predicted by the
+estimated position) tells you that the solution fits the measurements.
+It cannot by itself tell you how tightly the geometry constrains it.</p>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><img alt="Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor." src="../../../_images/sequential-ranging-trilateration.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Two-way acoustic ranging with turnaround subtraction (left) and the 3D
+geometry showing how a fourth noncoplanar anchor resolves the mirror-plane
+ambiguity left by three anchors (right).</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="underwater-networks-in-ardora">
+<h2>Underwater networks in ARDORA<a class="headerlink" href="#underwater-networks-in-ardora" title="Link to this heading">¶</a></h2>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="../../../_images/underwater-chapter-scenario.svg"><img alt="Submerged coastal survey cross-section with Z = 0 m sea surface, bathymetric ridge, contending seabed sensors, multi-hop DBR/VBF relay, four ranging anchors around a moving AUV, surface buoy sink, and cooperative AUV fleet with seabed dock." src="../../../_images/underwater-chapter-scenario.svg" style="width: 940px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Start at the seabed and trace a reading toward the buoy.
+At the moving relay, pause. Which way is up? Where was the
+relay when it measured each distance? Both questions matter
+even when the acoustic link is perfect.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>Begin with a known track. The network can then use the same path
+to compare access methods or to measure how far a navigation
+estimate drifts. In the first experiment, the question is how much
+time and energy the vehicle spends at a sampling site.</p>
+<section id="following-a-survey-route">
+<h3>Following a survey route<a class="headerlink" href="#following-a-survey-route" title="Link to this heading">¶</a></h3>
+<figure class="align-default" id="id4">
+<a class="reference internal image-reference" href="../../../_images/qtenv-underwatermobility.png"><img alt="Qtenv shows the survey vehicle, sensor and buoy over the bathymetric grid." src="../../../_images/qtenv-underwatermobility.png" style="width: 65%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The <code class="docutils literal notranslate"><span class="pre">Survey</span></code> scenario in <code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code>. The orange line
+projects the prepared 3D vehicle track onto the horizontal plane. Switch to
+the <code class="docutils literal notranslate"><span class="pre">Vertical</span></code> configuration to watch depth vary while horizontal position
+remains fixed.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p>In <code class="docutils literal notranslate"><span class="pre">examples/underwatermobility</span></code>, check the depth of the seabed along
 each leg of the prepared track. Two safe waypoints can lie on opposite
 sides of a ridge. The canvas shows the terrain but cannot steer the
@@ -622,10 +728,12 @@ vehicle around it.</p>
 <p>Run <code class="docutils literal notranslate"><span class="pre">Drift</span></code> to inspect displacement by currents. For a route that
 includes a pause at a station, open <code class="docutils literal notranslate"><span class="pre">waypoint-mission.ini</span></code> in
 <code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code>.</p>
+</section>
 <section id="let-a-sampling-event-change-vehicle-motion-and-propulsion-energy">
 <h3>Let a sampling event change vehicle motion and propulsion energy<a class="headerlink" href="#let-a-sampling-event-change-vehicle-motion-and-propulsion-energy" title="Link to this heading">¶</a></h3>
-<p>To couple sensing events directly with AUV trajectory and battery draw, run the following matched pair from
-<code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code>:</p>
+<p>Suppose the vehicle can leave as soon as it finishes taking a
+sample. What is one second saved at the station worth? Compare
+these runs from <code class="docutils literal notranslate"><span class="pre">showcases/underwatermobility</span></code>.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span>c<span class="w"> </span><span class="k">in</span><span class="w"> </span>Timeout<span class="w"> </span>EarlyCompletion<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <span class="w">    </span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Cmdenv<span class="w"> </span>-f<span class="w"> </span>livepropulsion.ini<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="nv">$c</span><span class="s2">"</span><span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
 <span class="k">done</span>
@@ -640,20 +748,6 @@ sampling dwell at 1 W. Total propulsion energy therefore comes
 out to <strong>63 J</strong> (<code class="docutils literal notranslate"><span class="pre">Timeout</span></code>) and <strong>62 J</strong> (<code class="docutils literal notranslate"><span class="pre">EarlyCompletion</span></code>)—the exact 1 J
 difference isolates the cost of one extra second of station-keeping.</p>
 </section>
-</section>
-<section id="why-underwater-mac-protocols-differ-from-terrestrial-wi-fi">
-<span id="ug-underwater-access"></span><h2>Why underwater MAC protocols differ from terrestrial Wi-Fi<a class="headerlink" href="#why-underwater-mac-protocols-differ-from-terrestrial-wi-fi" title="Link to this heading">¶</a></h2>
-<p>Recall the <a class="reference internal" href="sharing.html"><span class="doc">two sensors separated by 300 m</span></a>.
-A station listening 150 ms after its neighbour starts still hears
-silence. The first energy takes 200 ms to reach it. Compare that
-blind interval with the duration of a packet before choosing a
-medium access control (MAC) protocol.</p>
-<p>Carrier sense multiple access (CSMA) can still avoid transmissions
-once the other signal arrives. Reserving the channel first trades extra
-control traffic for fewer long overlaps. Assigning separate time slots
-trades unused capacity when a sender is quiet for predictable access.
-A common clock alone cannot assign slots. Two synchronized senders can
-still choose the same one.</p>
 </section>
 <section id="choose-an-underwater-access-method">
 <h2>Choose an underwater access method<a class="headerlink" href="#choose-an-underwater-access-method" title="Link to this heading">¶</a></h2>
@@ -714,14 +808,14 @@ unused before the guard begins. The guard is a minimum allowance.
 The actual silence between transmissions also depends on the
 frame length. The slotted interfaces check the configured maximum
 packet size when they start.</p>
-<figure class="align-default" id="id3">
+<figure class="align-default" id="id5">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-acousticnetwork.png"><img alt="Qtenv canvas of the acousticnetwork showcase showing two sensors, a surface buoy sink, and the acoustic radio medium." class="only-light" src="../../../_images/qtenv-acousticnetwork.png" style="width: 72%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-acousticnetwork-dark.png"><img alt="Qtenv canvas of the acousticnetwork showcase showing two sensors, a surface buoy sink, and the acoustic radio medium." class="only-dark" src="../../../_images/qtenv-acousticnetwork-dark.png" style="width: 72%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">Csma</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/acousticnetwork</span></code> opened in Qtenv. The two sensors
-contend for the same buoy over the shared <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+contend for the same buoy over the shared <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <section id="when-does-a-reservation-help">
@@ -748,13 +842,13 @@ announce their intentions first. In ARDORA’s pilot-based variant
 of T-Lohi, a <strong>pilot</strong> is a short signal in a frequency band assigned
 to one station. Hearing energy in two other bands tells a sender
 that it has company. The tones carry no measurement data.</p>
-<figure class="align-default" id="id4">
+<figure class="align-default" id="id6">
 <a class="reference internal image-reference" href="../../../_images/pilots.svg"><img alt="Three sources use pilots at 10, 10.4 and 10.8 kHz. The relay and buoy have assigned but idle bands at 11.2 and 11.6 kHz." src="../../../_images/pilots.svg" style="width: 635px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Count gaps as well as bands. Five bands of 200 Hz occupy 1 kHz
 in total. With four 200 Hz gaps the outer edges span 1.8 kHz.
-This assignment belongs to the capstone experiment.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+This assignment belongs to the capstone experiment.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>In the <a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">capstone</span></a>,
@@ -776,28 +870,9 @@ by the end of that phase?</p>
 The forwarding logic runs above UDP and uses its own rules to choose
 relays. The IPv4 routing table alone cannot tell you which relay will
 transmit next.</p>
-<p>Why use a relay at all? Two 500 m hops have the same total flight
-time as one straight 1 km path at constant sound speed. But each
-receiver sees less spreading and absorption on its own hop. The relay
-can decode and generate a clean new signal. It also has to receive,
-wait and transmit. If each hop succeeds independently with probability
-0.9 and there is no retry, both succeed with probability 0.81. Compare
-that with the measured success probability of the long hop before
-choosing the route.</p>
 <p>Give each participant a distinct <code class="docutils literal notranslate"><span class="pre">originId</span></code>. At the source, set the
 payload, the maximum number of hops and the age limit. Keep these
 settings fixed when you compare forwarding rules.</p>
-<figure class="align-default" id="id5">
-<a class="reference internal image-reference" href="../../../_images/underwater-routing-geometry.svg"><img alt="Three-panel geometric diagram of Depth-Based Routing (DBR), Vector-Based Forwarding (VBF / HH-VBF), and 4-anchor 3D acoustic multilateration." src="../../../_images/underwater-routing-geometry.svg" style="width: 907px;" />
-</a>
-<figcaption>
-<p><span class="caption-text">Compare the inputs to each rule. On the left a pressure-derived
-depth could be enough to rank relays. In the middle, two relays
-at the same depth can lie on opposite sides of the pipe boundary.
-On the right, the anchors supply the distances needed to estimate
-a full position.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
 <p>In <code class="docutils literal notranslate"><span class="pre">showcases/underwaterrouting</span></code>, compare the dense, sparse and void
 topologies. For each packet a relay hears, ask what information it
 needs before it can forward that packet.</p>
@@ -824,63 +899,21 @@ A gap with no eligible neighbors can still stop delivery.</p></li>
 The <a class="reference internal" href="relay-timing.html"><span class="doc">next chapter</span></a> calculates whether it can still
 win the race and prevent a duplicate. Configure positions in metres.
 Radius and range parameters ending in <code class="docutils literal notranslate"><span class="pre">Mm</span></code> take millimetres.</p>
-<figure class="align-default" id="id6">
+<figure class="align-default" id="id7">
 <a class="only-light reference internal image-reference" href="../../../_images/qtenv-underwaterrouting.png"><img alt="Qtenv canvas of the DbrDense multi-hop underwater routing showcase." class="only-light" src="../../../_images/qtenv-underwaterrouting.png" style="width: 72%;" />
 </a>
 <a class="only-dark reference internal image-reference" href="../../../_images/qtenv-underwaterrouting-dark.png"><img alt="Qtenv canvas of the DbrDense multi-hop underwater routing showcase." class="only-dark" src="../../../_images/qtenv-underwaterrouting-dark.png" style="width: 72%;" />
 </a>
 <figcaption>
 <p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">DbrDense</span></code> in <code class="docutils literal notranslate"><span class="pre">showcases/underwaterrouting</span></code> opened in Qtenv, showing the
-multi-hop seabed-to-surface relay geometry.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+multi-hop seabed-to-surface relay geometry.</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </section>
-<section id="obtain-a-live-3d-position-from-sequential-acoustic-ranging">
-<span id="ug-underwater-ranging"></span><h2>Obtain a live 3D position from sequential acoustic ranging<a class="headerlink" href="#obtain-a-live-3d-position-from-sequential-acoustic-ranging" title="Link to this heading">¶</a></h2>
-<p>A vehicle sends a request to an anchor at a known position. Suppose
-the interval from the end of the request to the start of the returning
-reply is 240 ms. The anchor waited 40 ms before replying. With matching
-clocks, that leaves 200 ms for the sound to travel both ways. At
-1,500 m/s, the estimated range is <strong>150 m</strong>. Including the wait would
-give 180 m.</p>
-<p>Why send a reply? Measuring one-way delay would require comparing
-a departure time on one clock with an arrival time on another. An
-unknown offset of 10 ms could look like 15 m of extra water. In a
-round trip the vehicle measures an interval on its own clock and
-the anchor measures its wait on its own clock. Each clock’s fixed
-offset cancels in the subtraction. A clock that runs fast will still
-overstate the duration of its interval.</p>
-<p>For each anchor, correct for clock rates and subtract the turnaround
-time before calculating <span class="math notranslate nohighlight">\(r_i = c\,\Delta t_i / 2\)</span>. Here
-<span class="math notranslate nohighlight">\(\Delta t_i\)</span> is the two-way travel time and <span class="math notranslate nohighlight">\(c\)</span> is the
-sound speed. The static estimator looks for a position
-<span class="math notranslate nohighlight">\(\mathbf{p} = (x, y, z)\)</span> consistent with the measured ranges to
-surveyed anchors <span class="math notranslate nohighlight">\(\mathbf{a}_i\)</span>.</p>
-<div class="math-wrapper docutils container">
-<div class="math notranslate nohighlight">
-\[\left\|\mathbf{p} - \mathbf{a}_i\right\|_2 = r_i, \qquad i = 1, \dots, N \ge 4\]</div>
-</div>
-<p>Why use four noncoplanar anchors? A point and its reflection across
-the plane of three anchors have the same ranges to all three. A fourth
-anchor outside that plane distinguishes the two positions. If the
-vehicle moves between replies, the ranges may describe different
-positions. Test the geometry first, then introduce motion.</p>
-<p>The resulting position estimate is called a <strong>fix</strong>.
-Even four anchors can give a poor fix. Picture all four nearly
-overhead. Moving sideways changes their ranges very little, so a small
-range error can hide a large horizontal error. A small <strong>residual</strong>
-(the mismatch between measured ranges and ranges predicted by the
-estimated position) tells you that the solution fits the measurements.
-It cannot by itself tell you how tightly the geometry constrains it.</p>
-<figure class="align-center" id="id7">
-<a class="reference internal image-reference" href="../../../_images/sequential-ranging-trilateration.svg"><img alt="Left panel shows a two-way acoustic RTT ladder subtracting 40 ms turnaround from 240 ms to obtain a 150 m range. Right panel illustrates why three coplanar anchors leave a mirror ambiguity resolved by a fourth out-of-plane anchor." src="../../../_images/sequential-ranging-trilateration.svg" style="width: 940px;" />
-</a>
-<figcaption>
-<p><span class="caption-text">Two-way acoustic ranging with turnaround subtraction (left) and the 3D
-geometry showing how a fourth noncoplanar anchor resolves the mirror-plane
-ambiguity left by three anchors (right).</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
-</figcaption>
-</figure>
+<section id="connecting-a-ranging-system-in-ardora">
+<h2>Connecting a ranging system in ARDORA<a class="headerlink" href="#connecting-a-ranging-system-in-ardora" title="Link to this heading">¶</a></h2>
+<p>A relay running VBF needs a position in the same frame as the
+source and sink. You can supply the distances in two ways.</p>
 <ul class="simple">
 <li><p>Replay ranges from XML in <code class="docutils literal notranslate"><span class="pre">examples/syntheticacousticranging</span></code> to
 check the estimated position without waiting for radio replies.</p></li>
@@ -888,9 +921,8 @@ check the estimated position without waiting for radio replies.</p></li>
 anchor fails to reply, the initiator waits for a timeout. Earlier
 measurements keep aging during that wait.</p></li>
 </ul>
-</section>
-<section id="configure-the-exchange">
-<h2>Configure the exchange<a class="headerlink" href="#configure-the-exchange" title="Link to this heading">¶</a></h2>
+<section id="from-the-first-request-to-a-position-fix">
+<h3>From the first request to a position fix<a class="headerlink" href="#from-the-first-request-to-a-position-fix" title="Link to this heading">¶</a></h3>
 <p>Before wiring live estimates into a forwarding protocol, see how the four
 modules connect inside a ranging node: <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a> polls
 each anchor in turn and passes ranges to <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a>,
@@ -945,6 +977,7 @@ Stopping the requester withdraws its measurements. After a restart,
 it needs fresh replies. A new estimate leaves the simulated vehicle
 in place. To let a forwarding protocol use the estimate, connect an
 adapter as shown below.</p>
+</section>
 </section>
 <section id="can-a-worse-depth-estimate-deliver-more-packets">
 <h2>Can a worse depth estimate deliver more packets?<a class="headerlink" href="#can-a-worse-depth-estimate-deliver-more-packets" title="Link to this heading">¶</a></h2>
@@ -1277,9 +1310,9 @@ at about 31.435 J. These runs model packet-controlled permission and
 energy transfer. They do not model mechanical capture. For a lost grant
 with retransmission, compare the
 <a class="reference internal" href="../../../showcases/maritimecooperation/doc/adaptive-reliable-dock.html"><span class="doc">reliable docking controls</span></a>.</p>
-<p>Continue with <a class="reference internal" href="relay-timing.html"><span class="doc">How long should a relay wait?</span></a> to follow two relays competing
-for the same packet. Then <a class="reference internal" href="ch-janus.html"><span class="doc">Underwater acoustic communication and JANUS</span></a> explains how modems can
-share a signalling format, and <a class="reference internal" href="ch-bundles.html"><span class="doc">Delay-tolerant bundle delivery</span></a> takes the reading
+<p>Continue with <a class="reference internal" href="relay-timing.html"><span class="doc">Relay timers in depth-based routing</span></a> to follow two relays competing
+for the same packet. Then <a class="reference internal" href="ch-janus.html"><span class="doc">JANUS acoustic signalling and channel access</span></a> explains how modems can
+share a signalling format, and <a class="reference internal" href="ch-bundles.html"><span class="doc">Delay-tolerant networking and the Bundle Protocol</span></a> takes the reading
 across a gap in connectivity.</p>
 </section>
 </section>
@@ -1294,7 +1327,7 @@ across a gap in connectivity.</p>
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">How long should a relay wait?</div>
+                <div class="title">Relay timers in depth-based routing</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -1305,7 +1338,7 @@ across a gap in connectivity.</p>
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Can two sensors hear each other in time?</div>
+                <div class="title">Sharing an underwater acoustic channel</div>
                 
               </div>
             </a>
@@ -1342,20 +1375,26 @@ across a gap in connectivity.</p>
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Underwater motion, access and routing</a><ul>
-<li><a class="reference internal" href="#keep-every-depth-in-the-same-coordinate-frame">Keep every depth in the same coordinate frame</a><ul>
+<li><a class="reference internal" href="#">Underwater vehicle motion, access and routing</a><ul>
+<li><a class="reference internal" href="#keep-every-depth-in-the-same-coordinate-frame">Keep every depth in the same coordinate frame</a></li>
+<li><a class="reference internal" href="#propagation-delay-and-channel-access">Propagation delay and channel access</a></li>
+<li><a class="reference internal" href="#geometry-of-a-forwarding-decision">Geometry of a forwarding decision</a></li>
+<li><a class="reference internal" href="#position-from-sequential-range-measurements">Position from sequential range measurements</a></li>
+<li><a class="reference internal" href="#underwater-networks-in-ardora">Underwater networks in ARDORA</a><ul>
+<li><a class="reference internal" href="#following-a-survey-route">Following a survey route</a></li>
 <li><a class="reference internal" href="#let-a-sampling-event-change-vehicle-motion-and-propulsion-energy">Let a sampling event change vehicle motion and propulsion energy</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#why-underwater-mac-protocols-differ-from-terrestrial-wi-fi">Why underwater MAC protocols differ from terrestrial Wi-Fi</a></li>
 <li><a class="reference internal" href="#choose-an-underwater-access-method">Choose an underwater access method</a><ul>
 <li><a class="reference internal" href="#when-does-a-reservation-help">When does a reservation help?</a></li>
 <li><a class="reference internal" href="#what-can-a-short-tone-tell-you">What can a short tone tell you?</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#which-relay-should-forward-the-packet">Which relay should forward the packet?</a></li>
-<li><a class="reference internal" href="#obtain-a-live-3d-position-from-sequential-acoustic-ranging">Obtain a live 3D position from sequential acoustic ranging</a></li>
-<li><a class="reference internal" href="#configure-the-exchange">Configure the exchange</a></li>
+<li><a class="reference internal" href="#connecting-a-ranging-system-in-ardora">Connecting a ranging system in ARDORA</a><ul>
+<li><a class="reference internal" href="#from-the-first-request-to-a-position-fix">From the first request to a position fix</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#can-a-worse-depth-estimate-deliver-more-packets">Can a worse depth estimate deliver more packets?</a></li>
 <li><a class="reference internal" href="#what-changes-when-the-relay-moves">What changes when the relay moves?</a></li>
 <li><a class="reference internal" href="#navigate-with-uncertain-position-estimates">Navigate with uncertain position estimates</a></li>

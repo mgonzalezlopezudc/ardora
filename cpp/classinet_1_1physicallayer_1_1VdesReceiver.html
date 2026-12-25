@@ -109,12 +109,52 @@ Collaboration diagram for inet::physicallayer::VdesReceiver:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a3c84b6e82327a1e984fab6d960e0291b" id="r_a3c84b6e82327a1e984fab6d960e0291b"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c84b6e82327a1e984fab6d960e0291b">computeIsReceptionAttempted</a> (const IListening *listening, const IReception *reception, IRadioSignal::SignalPart part, const IInterference *interference) const override</td></tr>
 <tr class="memitem:a1d4791def434fcd0d749c1ae41f1e43e" id="r_a1d4791def434fcd0d749c1ae41f1e43e"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d4791def434fcd0d749c1ae41f1e43e">computeIsReceptionSuccessful</a> (const IListening *listening, const IReception *reception, IRadioSignal::SignalPart part, const IInterference *interference, const ISnir *snir) const override</td></tr>
 <tr class="memitem:afd73dfa9fbe9d7961d53f04395a871a1" id="r_afd73dfa9fbe9d7961d53f04395a871a1"><td class="memItemLeft" align="right" valign="top">virtual const IReceptionResult *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd73dfa9fbe9d7961d53f04395a871a1">computeReceptionResult</a> (const IListening *listening, const IReception *reception, const IInterference *interference, const ISnir *snir, const std::vector&lt; const IReceptionDecision * &gt; *decisions) const override</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Adds a symbol quality test for Link ID 19 when interference is enabled and reports the received signal band to the MAC. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a3c84b6e82327a1e984fab6d960e0291b" name="a3c84b6e82327a1e984fab6d960e0291b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c84b6e82327a1e984fab6d960e0291b">&#9670;&#160;</a></span>computeIsReceptionAttempted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::physicallayer::VdesReceiver::computeIsReceptionAttempted </td>
+          <td>(</td>
+          <td class="paramtype">const IListening *</td>          <td class="paramname"><span class="paramname"><em>listening</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const IReception *</td>          <td class="paramname"><span class="paramname"><em>reception</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">IRadioSignal::SignalPart</td>          <td class="paramname"><span class="paramname"><em>part</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const IInterference *</td>          <td class="paramname"><span class="paramname"><em>interference</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a1d4791def434fcd0d749c1ae41f1e43e" name="a1d4791def434fcd0d749c1ae41f1e43e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1d4791def434fcd0d749c1ae41f1e43e">&#9670;&#160;</a></span>computeIsReceptionSuccessful()</h2>
 

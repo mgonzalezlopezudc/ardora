@@ -1,8 +1,14 @@
 # Who owns an event?
 
-Start at the node’s NED definition. Follow the selected submodule type,
-the gate or signal that carries the event and the code that updates state.
-An INI assignment can select a different implementation of the same role.
+Which module knows whether a reading reached the operator? A ship
+can confirm a transfer even if the last link fails. This chapter
+follows one reading through the station and a second example through
+the channel to show where to measure each event.
+
+Start with the network description (NED). Check the type selected
+by the INI configuration, follow the gate or signal that carries the
+event and find the C++ handler that changes the state. Two networks
+with the same diagram can select different implementations.
 
 ## The library boundary
 

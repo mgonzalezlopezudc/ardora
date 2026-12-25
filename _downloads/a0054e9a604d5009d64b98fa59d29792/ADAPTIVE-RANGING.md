@@ -1,10 +1,9 @@
 # Uncertainty-adaptive acoustic ranging
 
-> **Using a downloaded copy?** This file belongs in `showcases/underwaterranging/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
-> run `python3 tests/maritime/maritime.py navigation --mode release --jobs 4`.
-> In the printed output directory, open `adaptive-fusion/checker.log` for the
-> measurements from `check_adaptive_fusion.py` on `adaptive-fusion.ini`.
+A vehicle has a good fix. Is it worth sending another acoustic request
+immediately? Let the estimator slow the requests while its uncertainty stays
+small and bring them forward as uncertainty grows. Compare the traffic and
+the position error with a fixed schedule.
 
 An autonomous underwater vehicle can reduce acoustic ranging traffic when
 its navigation estimate is sufficiently precise. If the estimate becomes
@@ -16,6 +15,12 @@ The [waypoint navigation study](WAYPOINT-NAVIGATION.md) evaluates this
 adaptive ranging policy during a commanded survey mission.
 The [anchor selection study](ANCHOR-SELECTION.md) combines adaptive timing
 with covariance-based anchor selection and failed-anchor deferral.
+
+> **Using a downloaded copy?** This file belongs in `showcases/underwaterranging/`.
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
+> run `python3 tests/maritime/maritime.py navigation --mode release --jobs 4`.
+> In the printed output directory, open `adaptive-fusion/checker.log` for the
+> measurements from `check_adaptive_fusion.py` on `adaptive-fusion.ini`.
 
 ## Scheduling mechanism
 
@@ -167,7 +172,7 @@ data and field-derived sensor and acoustic error models.
 
 ## Reproduce the study
 
-From the INET root after building both modes:
+From the ARDORA root after building both modes:
 
 ```sh
 python3 tests/maritime/campaign.py /tmp/adaptive-release \

@@ -81,7 +81,8 @@ var namespaceinet_1_1dtn =
       [ "UNSUPPORTED_UNVALIDATED", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a11e541b3fb0b876214f7c85e56b1c627", null ],
       [ "OVERSIZE", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60acd687fdfdb3b2b3e9b70a02033715b4c", null ],
       [ "INVALID_TIME", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a6be3f973e3405e8720ed050a3e52a482", null ],
-      [ "EXPIRED", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a38afd7ae34bd5e3e6fc170d8b09178a3", null ]
+      [ "EXPIRED", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a38afd7ae34bd5e3e6fc170d8b09178a3", null ],
+      [ "DELETE_UNSUPPORTED_BLOCK", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a120ad401549a844842ed2a1f9f17c74f", null ]
     ] ],
     [ "BundleStatusAssertion", "group__maritime__dtn.html#gad2651c19066b5069f021a661e4013c98", [
       [ "RECEPTION", "group__maritime__dtn.html#ggad2651c19066b5069f021a661e4013c98a090237bb91fd0d8cde45ec58edb67b57", null ],
@@ -94,8 +95,10 @@ var namespaceinet_1_1dtn =
       [ "LIFETIME_EXPIRED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a022b0d95e8a1b3050d233d67f1d89231", null ],
       [ "NO_KNOWN_ROUTE", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430acee7a2a5f6dd52871fecfd4e2110fd3b", null ],
       [ "NO_TIMELY_CONTACT", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a890243635b9a2e25c8dc1a37d902cb44", null ],
+      [ "BLOCK_UNINTELLIGIBLE", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a5069365fd64a49ad228ec6b7c5bc3fde", null ],
       [ "HOP_LIMIT_EXCEEDED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a726ef5aeef5b4e94d01a6c446e40333d", null ],
-      [ "TRAFFIC_PARED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a36dc7ae32d103c68927fa619f813659f", null ]
+      [ "TRAFFIC_PARED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a36dc7ae32d103c68927fa619f813659f", null ],
+      [ "BLOCK_UNSUPPORTED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430aad099c3069b9acd66b208a1c5126030f", null ]
     ] ],
     [ "createBundleTcpTls", "group__maritime__dtn.html#gadfcb062185c6400f3f70dacbb134a9a4", null ],
     [ "Define_Module", "namespaceinet_1_1dtn.html#a72bb851ef0bd7b5aa7d1089ef9673bb7", null ],

@@ -107,7 +107,7 @@ receiver[4]: VdesCoSiteRadio {
     vdesService = 2;
     transmitter.typename = &quot;VdesTransmitter&quot;;
     receiver.typename = &quot;VdesReceiver&quot;;
-    receiver.analogModel.de..." alt="receiver[4] : VdesCoSiteRadio
+    receiver.terrestrialDat..." alt="receiver[4] : VdesCoSiteRadio
 
 Checks the station's transmission history for overlap with a received frame.
 
@@ -118,18 +118,18 @@ receiver[4]: VdesCoSiteRadio {
     vdesService = 2;
     transmitter.typename = &quot;VdesTransmitter&quot;;
     receiver.typename = &quot;VdesReceiver&quot;;
-    receiver.analogModel.de..." coords="196,140,268,205">
+    receiver.terrestrialDat..." coords="196,140,268,205">
 </map>
 <h3 class="subtitle">Usage diagram</h3>
 <p>The following diagram shows usage relationships between types.
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage.png" width="389" height="190" usemap="#ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage"/>
 <map id="ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage" name="ardora.physicallayer.wireless.vdes.VdeTerRadioPort-usage">
-<area shape="rect" id="node1" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html" target="_parent" title="Compound Module VdeTerRadioPort" alt="" coords="139,81,267,109"/>
-<area shape="rect" id="node2" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="6,157,112,185"/>
-<area shape="rect" id="node3" href="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio.html" target="_parent" title="Compound Module VdesCoSiteRadio" alt="" coords="137,157,269,185"/>
-<area shape="rect" id="node4" href="ardora.physicallayer.wireless.vdes.VdesRadio.html" target="_parent" title="Compound Module VdesRadio" alt="" coords="294,157,384,185"/>
-<area shape="rect" id="node5" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="155,6,250,33"/>
+<area shape="rect" id="node1" href="ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html" target="_parent" title="Compound Module VdeTerRadioPort" alt="" coords="109,81,238,109"/>
+<area shape="rect" id="node2" href="ardora.physicallayer.wireless.vdes.VdesRadio.html" target="_parent" title="Compound Module VdesRadio" alt="" coords="6,157,96,185"/>
+<area shape="rect" id="node3" href="ned.IdealChannel.html" target="_parent" title="Channel IdealChannel" alt="" coords="120,157,227,185"/>
+<area shape="rect" id="node4" href="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio.html" target="_parent" title="Compound Module VdesCoSiteRadio" alt="" coords="251,157,384,185"/>
+<area shape="rect" id="node5" href="ardora.node.vdes.VdesVessel.html" target="_parent" title="Compound Module VdesVessel" alt="" coords="126,6,221,33"/>
 </map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
@@ -261,6 +261,7 @@ participating stations.</p>
             </span><span style="color: #1a1a1a; ">vdesService</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">transmitter</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;VdesTransmitter&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #8b0000; font-weight: bold; ">typename</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">&quot;VdesReceiver&quot;</span><span style="color: #1a1a1a; font-style: italic; ">;
+            </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">terrestrialData</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> &gt;= </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">analogModel</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">defaultCenterFrequency</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">157</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">200</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">161</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">800</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; "> :
                 </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> == </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">157</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">2375</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">161</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #006400; ">8375</span><span style="color: #1a1a1a; ">MHz</span><span style="color: #1a1a1a; font-style: italic; ">;
             </span><span style="color: #1a1a1a; ">receiver</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">analogModel</span><span style="color: #1a1a1a; font-style: italic; ">.</span><span style="color: #1a1a1a; ">defaultBandwidth</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">index</span><span style="color: #1a1a1a; font-style: italic; "> &gt;= </span><span style="color: #006400; ">2</span><span style="color: #1a1a1a; font-style: italic; "> ? </span><span style="color: #006400; ">100</span><span style="color: #1a1a1a; ">kHz</span><span style="color: #1a1a1a; font-style: italic; "> : </span><span style="color: #006400; ">25</span><span style="color: #1a1a1a; ">kHz</span><span style="color: #1a1a1a; font-style: italic; ">;

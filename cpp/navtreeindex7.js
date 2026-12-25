@@ -1,5 +1,12 @@
 var NAVTREEINDEX7 =
 {
+"classinet_1_1MarineVdeTerGateway.html#a092475c5d837a45e9b229ce228775802":[0,0,6,31,7],
+"classinet_1_1MarineVdeTerGateway.html#a1aa478c853ebaf2ec82344cdb34988d5":[0,0,6,31,0],
+"classinet_1_1MarineVdeTerGateway.html#a23e1222ef76dcf4c960ed2e4d9bc7639":[0,0,6,31,1],
+"classinet_1_1MarineVdeTerGateway.html#a3057dd24afe91f474a1fda0ecbb205b6":[0,0,6,31,2],
+"classinet_1_1MarineVdeTerGateway.html#a7b50106fa85de82e568c17980ffa657a":[0,0,6,31,6],
+"classinet_1_1MarineVdeTerGateway.html#a7fb1de93f6a415d4bfc5024a37d5e781":[0,0,6,31,5],
+"classinet_1_1MarineVdeTerGateway.html#a8514e72bbbb5512a99ab381058d220c9":[0,0,6,31,3],
 "classinet_1_1MarineVdeTerGateway.html#ab61421b554ccf8c31061e4dc523ca4a0":[0,0,6,31,8],
 "classinet_1_1MarineVdeTerGateway.html#adb54c5b972452c1d5c6e226f82476b65":[0,0,6,31,4],
 "classinet_1_1MarineVdeTerReceiver.html":[0,0,6,32],
@@ -242,12 +249,5 @@ var NAVTREEINDEX7 =
 "classinet_1_1UnderwaterNavigationSensor.html#aa585d40ca5a7e6db703c091e3fef1562":[1,0,0,58,0],
 "classinet_1_1UnderwaterNavigationSensor.html#aa585d40ca5a7e6db703c091e3fef1562":[2,0,0,51,0],
 "classinet_1_1UnderwaterNavigationSensor.html#abeef3c4741b5ef13bd98fa62e7d8d592":[1,0,0,58,7],
-"classinet_1_1UnderwaterNavigationSensor.html#abeef3c4741b5ef13bd98fa62e7d8d592":[2,0,0,51,7],
-"classinet_1_1UnderwaterNavigationSensor.html#ae0cd10e6dedfce6c2c14f3ccd83e7534":[1,0,0,58,5],
-"classinet_1_1UnderwaterNavigationSensor.html#ae0cd10e6dedfce6c2c14f3ccd83e7534":[2,0,0,51,5],
-"classinet_1_1UnderwaterObservationIndication.html":[0,0,5,8],
-"classinet_1_1UnderwaterObservationIndication.html#a4a20e930e9028318542f2243e1e85569":[0,0,5,8,4],
-"classinet_1_1UnderwaterObservationIndication.html#a4e80398c0411f934a881d1d116aa553c":[0,0,5,8,6],
-"classinet_1_1UnderwaterObservationIndication.html#a5d8a54221d44512be7bb7b6408b5f194":[0,0,5,8,1],
-"classinet_1_1UnderwaterObservationIndication.html#a8dbe9c640a7f749ef395a7aa6a92180a":[0,0,5,8,2]
+"classinet_1_1UnderwaterNavigationSensor.html#abeef3c4741b5ef13bd98fa62e7d8d592":[2,0,0,51,7]
 };

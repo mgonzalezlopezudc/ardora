@@ -1,5 +1,10 @@
 # Runtime ranging and DBR forwarding
 
+A relay hears four observations and forwards only the second and fourth. To
+understand why, line up the arrival times with the intervals when the relay
+has a position fix. Depth-based routing (DBR) needs an estimate of progress
+towards the surface before it can select the next hop.
+
 For three-dimensional localization with noisy displacement, depth and acoustic
 range measurements, see the [sensor fusion study](FUSION.md).
 The [adaptive ranging study](ADAPTIVE-RANGING.md) uses position uncertainty
@@ -20,8 +25,8 @@ replayed depth, and the live estimate derived from that survey. The four
 5 B observations start at 2.43 s and repeat every 2 s. The origin anchor is
 stopped at 3.471575900 s and restarted at 6.471575900 s.
 
-Enable the `RuntimeRoutingShowcase` feature, build INET and run from this
-directory with a matching mode:
+Build [ARDORA](../../README.md#build-ardora) and run from this directory
+with the same mode for both libraries.
 
 ```sh
 result_dir=$(mktemp -d)

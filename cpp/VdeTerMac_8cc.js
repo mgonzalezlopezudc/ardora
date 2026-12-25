@@ -1,5 +1,6 @@
 var VdeTerMac_8cc =
 [
+    [ "inet::vdes::ter::VdeTerMac::BulletinVerifier", "classinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1BulletinVerifier.html", "classinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1BulletinVerifier" ],
     [ "inet::vdes::ter::anonymous_namespace{VdeTerMac.cc}::appendFragment", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerMac_8cc_03.html#a0586fbf6993fc8cf9d62b9bfe32c4550", null ],
     [ "inet::vdes::ter::Define_Module", "namespaceinet_1_1vdes_1_1ter.html#aceb59df07a02f4d7c17fdd211b42a9ee", null ],
     [ "inet::vdes::ter::anonymous_namespace{VdeTerMac.cc}::nextBbscSlot", "namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerMac_8cc_03.html#a1f514235642f08463fb7814f3d70fb63", null ],

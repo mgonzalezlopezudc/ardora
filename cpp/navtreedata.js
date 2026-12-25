@@ -31,7 +31,7 @@ var NAVTREE =
       [ "Namespace Members", "namespacemembers.html", [
         [ "All", "namespacemembers.html", "namespacemembers_dup" ],
         [ "Functions", "namespacemembers_func.html", "namespacemembers_func" ],
-        [ "Variables", "namespacemembers_vars.html", null ],
+        [ "Variables", "namespacemembers_vars.html", "namespacemembers_vars" ],
         [ "Typedefs", "namespacemembers_type.html", null ],
         [ "Enumerations", "namespacemembers_enum.html", null ]
       ] ]
@@ -59,27 +59,27 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "AcousticAdaptiveTransmitter_8cc.html",
-"JanusTransmitter_8h_source.html",
-"classDockingPeerApp.html",
-"classinet_1_1CooperativeAvoidanceApp.html#ae5cdfc528d8d3ed73f89a417d7824f7a",
-"classinet_1_1CooperativeDockingVehicleApp.html#af9e69ff4b10def2b16ac2ade2752e9c8",
-"classinet_1_1CooperativePositionProbe.html#a767e445e753a5543975e99bf404ce873",
-"classinet_1_1MarineMultiBearerGateway.html#ad65c213025ddbaba058f2b7375f737d9",
-"classinet_1_1MarineVdeTerGateway.html#ab61421b554ccf8c31061e4dc523ca4a0",
-"classinet_1_1UnderwaterObservationIndication.html#ab6b47dc6d7bc4d4e6fd44c643554efdb",
-"classinet_1_1anonymous__namespace_02AcousticFamaFrameCodec_8cc_03_1_1AcousticFamaHeaderSerializer.html",
-"classinet_1_1janus_1_1JanusBackgroundEstimator.html#a58e61c1bbf0349b9d481fa3d8737cffa",
-"classinet_1_1physicallayer_1_1AcousticRateReceiver.html#afbe2e1eb03bd71c634497952e39921a5",
-"classinet_1_1physicallayer_1_1OpticalTrackingMobility.html#af7fba91bd7bce1e605d15338131041ae",
-"classinet_1_1vdes_1_1ter_1_1VdeSocket.html#ad9dfa7753d69cd57ebfa17e60663d034",
-"classinet_1_1visualizer_1_1MaritimeVisualizerBase.html#a09df731a297737bce87f18f574e11a71a890c1137a2d538761616a238a31d8b95",
-"group__maritime__sat.html#gga15c2d7d5eac7eba592914f95f1b4b5f0ae7dc3bb05cbf9cf0aebc54d9d5061195",
-"namespaceinet_1_1anonymous__namespace_02MarineVdeSatObservation_8cc_03.html#abe50b3579a2aabef3b9381a442b6095b",
-"namespaceinet_1_1vdes_1_1asm__.html#a491f6dfc3aa8206734ba87344636380c",
-"namespacemembers.html",
-"structinet_1_1dtn_1_1BundleDecodeResult_1_1AgeBlock.html",
-"structinet_1_1vdes_1_1sat_1_1VdeSatDataSession.html#aa2c42608065ba251dbdd47c6a3399340",
-"structinet_1_1visualizer_1_1MaritimeOsgVisualizer_1_1DtnTransfer.html#a8d889c80f71f98cc67bbb05c05a7731c"
+"JanusProtocolPrinter_8h_source.html",
+"classBitsChunk.html",
+"classinet_1_1CooperativeAvoidanceApp.html#ab367a3a9bbd5251fa410f206ab58b5ee",
+"classinet_1_1CooperativeDockingVehicleApp.html#adbce73a9dc27a2fcdb4e9b5ad59a9b35",
+"classinet_1_1CooperativePositionProbe.html#a1a788c7b69c7ed1de1e9113f66a0f8fc",
+"classinet_1_1MarineMultiBearerGateway.html#aba8d73378399d341e7e6e76555761096a8ad07bb70896abff13c94497c67f93ac",
+"classinet_1_1MarineVdeTerGateway.html#a092475c5d837a45e9b229ce228775802",
+"classinet_1_1UnderwaterNavigationSensor.html#ae0cd10e6dedfce6c2c14f3ccd83e7534",
+"classinet_1_1ais_1_1AisVhfFrame.html#a00589cc608fbcdcd7d93f21e3750c991",
+"classinet_1_1dtn_1_1anonymous__namespace_02BundleTcpTls_8cc_03_1_1OpenSslBundleTcpTls.html",
+"classinet_1_1physicallayer_1_1AcousticPerMedium.html#aba0f5a6b3f95a77462681f0f97e54689",
+"classinet_1_1physicallayer_1_1OpticalTrackingMobility.html#a390dc1208dde13e88ea2242767cb75c9",
+"classinet_1_1vdes_1_1sat_1_1VdeSatMac.html#ac4291e5ffde8dcd5cae2b67811e4b8d5",
+"classinet_1_1visualizer_1_1MaritimeOsgVisualizer.html#ab20a850257c1f4ef20531d6404147ca0",
+"group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a40aa75f8e8cfdf7b660c5620e953229f",
+"namespaceinet_1_1ais_1_1anonymous__namespace_02AisMessageSerializer_8cc_03.html#a5292194fa7e22c1a6e2a27ef3381c915",
+"namespaceinet_1_1physicallayer.html#a3bcd4f344096ad2337728263b2b668b6",
+"namespaceinet_1_1vdes_1_1ter_1_1anonymous__namespace_02VdeTerMac_8cc_03.html#a816c2fc9e2768bb0e4eb21cbf902de76",
+"structinet_1_1RuntimeRangePositionEstimator_1_1Result.html#a44b8867f95c7183cc4a1d713870bad62",
+"structinet_1_1physicallayer_1_1AcousticChannelData_1_1Dataset.html#aa2abe743c2186a688e5642e69526fc50",
+"structinet_1_1vdes_1_1ter_1_1VdeTerReceiveSession_1_1Frame.html#abb555dfe8cacfb6d63a87936dc0be1d1"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

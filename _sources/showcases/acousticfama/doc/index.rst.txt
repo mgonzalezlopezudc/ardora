@@ -1,10 +1,14 @@
-Acoustic ALOHA and Slotted FAMA
-===============================
+When does reserving an acoustic channel help?
+=============================================
 
-A sensor has a long reading to send. Another sensor across the buoy
-has the same idea. Each can hear the buoy, but neither can hear a new
-transmission from the other straight away. Would it help to ask the
-buoy for a turn?
+Two sensors have long readings ready for a buoy. Each can hear the
+buoy, but sound takes time to reach the other sensor. If both send
+at once, how much airtime will a collision waste?
+
+A short request can also collide. Its advantage is the time left
+to try again. This experiment measures what that opportunity costs
+when the channel is quiet and what it buys when several sensors
+compete.
 
 In Slotted Floor Acquisition Multiple Access (Slotted FAMA), the
 sensors risk a short request before committing to a long transmission.
@@ -131,7 +135,7 @@ dominate a freshness-constrained metric. When comparing electrical energy, keep
 the full 240 s observation horizon consistent across profiles because idle
 listening after traffic ceases still draws power.
 
-Inspecting Slotted FAMA Control Messages in Qtenv
+Inspecting Slotted FAMA control messages in Qtenv
 -------------------------------------------------
 
 Launch ``Fama`` in Qtenv and run to ``16 s`` to watch repeated slotted
@@ -154,7 +158,7 @@ overhearing radio as a separate hop row—making it easy to verify whether a
 hidden or distant peer actually heard the CTS that suppresses its next slot
 attempt.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run from
@@ -186,7 +190,7 @@ for Slotted FAMA, while mean delay across runs with deliveries rises from
 overhead and substantial queue-draining latency for markedly higher packet
 delivery over the full 240 s horizon.
 
-Short-Range Tone Access
+Short-range tone access
 -----------------------
 
 A complementary short-range experiment compares ALOHA, Slotted FAMA, and

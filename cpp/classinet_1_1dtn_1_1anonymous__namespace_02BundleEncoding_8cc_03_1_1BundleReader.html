@@ -97,14 +97,14 @@ $(function(){initNavTree('classinet_1_1dtn_1_1anonymous__namespace_02BundleEncod
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ad829a5080e3013d9e1f556e860956c91" id="r_ad829a5080e3013d9e1f556e860956c91"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad829a5080e3013d9e1f556e860956c91">BundleReader</a> (const std::vector&lt; uint8_t &gt; &amp;wire)</td></tr>
-<tr class="memitem:a6412f9d2bcb2a2dc97e31d0a49195767" id="r_a6412f9d2bcb2a2dc97e31d0a49195767"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult.html">BundleDecodeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6412f9d2bcb2a2dc97e31d0a49195767">decode</a> (uint64_t nowMs, bool supportFragments, const <a class="el" href="classinet_1_1dtn_1_1IBundleSecurity.html">IBundleSecurity</a> *security=nullptr, std::vector&lt; uint8_t &gt; *plaintext=nullptr, bool waypoint=false, bool allowWaypointHopCount=false)</td></tr>
+<tr class="memitem:a20a7156be87cb0b670327ac4b9548601" id="r_a20a7156be87cb0b670327ac4b9548601"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20a7156be87cb0b670327ac4b9548601">BundleReader</a> (const std::vector&lt; uint8_t &gt; &amp;wire, std::vector&lt; std::pair&lt; size_t, size_t &gt; &gt; *discard=nullptr)</td></tr>
+<tr class="memitem:a37257df825da9430f938de7d295a3807" id="r_a37257df825da9430f938de7d295a3807"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult.html">BundleDecodeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a37257df825da9430f938de7d295a3807">decode</a> (uint64_t nowMs, bool supportFragments, const <a class="el" href="classinet_1_1dtn_1_1IBundleSecurity.html">IBundleSecurity</a> *security=nullptr, std::vector&lt; uint8_t &gt; *plaintext=nullptr, bool waypoint=false, bool allowWaypointHopCount=false, bool optionalPayloadCrc=false)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Reads fields from the serialized bundle while tracking the current byte position. </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ad829a5080e3013d9e1f556e860956c91" name="ad829a5080e3013d9e1f556e860956c91"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad829a5080e3013d9e1f556e860956c91">&#9670;&#160;</a></span>BundleReader()</h2>
+<a id="a20a7156be87cb0b670327ac4b9548601" name="a20a7156be87cb0b670327ac4b9548601"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a20a7156be87cb0b670327ac4b9548601">&#9670;&#160;</a></span>BundleReader()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -115,8 +115,12 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">inet::dtn::anonymous_namespace{BundleEncoding.cc}::BundleReader::BundleReader </td>
           <td>(</td>
-          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>wire</em></span></td><td>)</td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>wire</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">std::vector&lt; std::pair&lt; size_t, size_t &gt; &gt; *</td>          <td class="paramname"><span class="paramname"><em>discard</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -129,8 +133,8 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a6412f9d2bcb2a2dc97e31d0a49195767" name="a6412f9d2bcb2a2dc97e31d0a49195767"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6412f9d2bcb2a2dc97e31d0a49195767">&#9670;&#160;</a></span>decode()</h2>
+<a id="a37257df825da9430f938de7d295a3807" name="a37257df825da9430f938de7d295a3807"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a37257df825da9430f938de7d295a3807">&#9670;&#160;</a></span>decode()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -166,7 +170,12 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>allowWaypointHopCount</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>allowWaypointHopCount</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>optionalPayloadCrc</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
   </td>

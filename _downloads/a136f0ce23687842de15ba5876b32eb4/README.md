@@ -1,8 +1,13 @@
 # Analytical acoustic comparison
 
-This showcase sends one abstract packet through a direct-path dimensional
-acoustic medium. Run each configuration from this directory after enabling the
-analytical acoustic showcase and its dependencies:
+A direct path crosses one kilometre of water. Does a change in signal
+quality come from a louder sea or from greater loss in part of the band?
+Compare background spectra first. Then hold noise fixed and vary how the
+model integrates received power.
+
+Each configuration sends one abstract packet through a dimensional
+acoustic medium. Run the pairs from this directory after
+[building ARDORA](../../README.md#build-ardora).
 
 ```sh
 ardora -u Cmdenv -c FixedNoise

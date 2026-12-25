@@ -82,7 +82,7 @@ Unresolved types are missing from the diagram.</p>
 <img src="ardora.linklayer.janus.JanusMac-inheritance.png" width="125" height="114" usemap="#ardora.linklayer.janus.JanusMac-inheritance"/>
 <map id="ardora.linklayer.janus.JanusMac-inheritance" name="ardora.linklayer.janus.JanusMac-inheritance">
 <area shape="rect" id="node1" href="ardora.linklayer.janus.JanusMac.html" target="_parent" title="Simple Module JanusMac" alt="" coords="21,81,104,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html" target="_parent" title="Simple Module SimpleModule [from inet] ↗" alt="" coords="6,6,120,33"/>
 </map>
 <h3 class="subtitle">Used in compound modules</h3>
 <table class="typestable">
@@ -116,7 +116,7 @@ The application pushes packets without checking for backpressure.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.SimpleModule.html">SimpleModule</a></td>
+      <td><a class="externaltype" title="inet.common.SimpleModule [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.SimpleModule.html">SimpleModule</a></td>
       <td><i>simple&nbsp;module</i></td>
       <td>
 <p>Base module for all INET simple modules.</p>
@@ -164,11 +164,27 @@ The application pushes packets without checking for backpressure.</p>
 </td>
    </tr>
    <tr class="local">
+      <td>enableChatCargo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Band A, Annex D 011-02 with unencrypted 8-bit text.</p>
+</td>
+   </tr>
+   <tr class="local">
       <td>singleRepeatService</td>
       <td>bool</td>
       <td>false</td>
       <td>
 <p>Initial-band, fixed-sensing baseline service.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>reservationWakeTones</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>ANEP-87 A v2 &sect;2.1.5 optional three-tone prefix for reservations.</p>
 </td>
    </tr>
    <tr class="local">
@@ -348,7 +364,7 @@ The application pushes packets without checking for backpressure.</p>
       <td>inet::Packet</td>
       <td></td>
       <td>
-<p><a class="externaltype" title="inet::Packet [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Packet.html">Packet</a> discarded by the JANUS access procedure.</p>
+<p><a class="externaltype" title="inet::Packet [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Packet.html">Packet</a> discarded by the JANUS access procedure.</p>
 </td>
    </tr>
    <tr class="local">
@@ -448,7 +464,7 @@ The application pushes packets without checking for backpressure.</p>
       <td></td>
       <td></td>
       <td>
-<p><a class="externaltype" title="inet::Packet [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Packet.html">Packet</a> discarded by the JANUS access procedure.</p>
+<p><a class="externaltype" title="inet::Packet [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Packet.html">Packet</a> discarded by the JANUS access procedure.</p>
 </td>
    </tr>
 </table>
@@ -461,7 +477,9 @@ The application pushes packets without checking for backpressure.</p>
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">radioModule</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;^.radio&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the radio used for channel observations.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">backgroundPower</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">W</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; ">pW</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Fixed in-band background estimate for carrier sensing. Match it to the scenario's acoustic noise.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">backgroundEstimationMode</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@enum</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;fixed&quot;</span><span style="color: #1a1a1a; font-style: italic; ">,</span><span style="color: #006400; ">&quot;adaptive&quot;</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;fixed&quot;</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Use configured background power or adapt it from successive channel observations.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">enableChatCargo</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Band A, Annex D 011-02 with unencrypted 8-bit text.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">singleRepeatService</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Initial-band, fixed-sensing baseline service.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">reservationWakeTones</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// ANEP-87 A v2 &sect;2.1.5 optional three-tone prefix for reservations.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">experimentWakeReceiver</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Receive-only decoder duty cycling with a low-power marker detector. The underlying radio listens continuously.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">wakeProbability</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">1</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Detection probability conditional on receiving a valid private wake marker.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">awakeDuration</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; font-weight: bold; ">@unit</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">) = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">7</span><span style="color: #1a1a1a; ">s</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Hold the decoder awake for this long from each detection.

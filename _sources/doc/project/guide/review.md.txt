@@ -1,8 +1,13 @@
 # Review a change or audit a model
 
-Start with the exact base and proposed revisions, INET dependency, optional
-features and local edits. For an audit, also name the supported profile
-and the behaviors excluded from the review.
+A change fixes the final delivery count. Has it also preserved
+the forwarding decision? A relay that sends a second copy can
+produce exactly the same unique count at the sink. Compare the
+relay's transmissions as well as the sink's receipts.
+
+Record the base and proposed revisions, INET dependency, optional
+features and local edits. For an audit, state the supported profile
+and the behaviours the review leaves open.
 
 ## Trace the claim
 

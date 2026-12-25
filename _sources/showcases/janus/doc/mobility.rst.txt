@@ -1,14 +1,15 @@
-Tracking Acoustic Delay Along a Moving Sensor's Route
-=====================================================
+Measuring motion from the spacing of JANUS arrivals
+===================================================
 
-When an underwater vehicle moves away from a surface buoy, the lengthening
-acoustic path stretches the arrival interval between consecutive packets even
-when the transmitter's own reporting cadence never changes. In this showcase, a
-fixed buoy at ``(200, 150, 0) m`` listens to a mobile JANUS sensor following a
-three-dimensional BonnMotion trace. The sensor holds its initial position
-through 4 s, relocates between 4 s and 7 s, and then holds its second position
-for the remainder of the run—allowing the first two packets to sample the link
-cleanly before and after the move.
+A sensor transmits at regular intervals, yet a buoy receives
+two reports farther apart in time. Has the reporting clock
+changed? Subtract the first packet's travel time from the
+second's to find the extra gap due to motion.
+
+In ARDORA the buoy stays at ``(200, 150, 0) m``. A JANUS sensor
+follows a three-dimensional BonnMotion track. It holds position
+through 4 s, moves between 4 and 7 s and stops again. Use the first
+two packets to measure the path before and after the move.
 
 .. figure:: figures/mobility-link.svg
    :width: 100%

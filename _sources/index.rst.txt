@@ -1,65 +1,64 @@
-ARDORA documentation
-====================
+ARDORA Maritime Network Simulator
+=================================
 
-How old is a temperature reading when it reaches shore? The sound from
-the seabed can reach a buoy in milliseconds, yet the reading may wait
-hours for a ship to collect it. Meanwhile a coast station can lose track
-of that same ship even as it continues to broadcast.
+A seabed sensor takes a temperature reading at 1 s. The buoy has it by
+3.384 s. How long before someone ashore can use it? ARDORA connects
+underwater communication, ship and vehicle motion, and maritime radio
+in one OMNeT++ simulation. You can follow the same sample across every
+link, including the time it spends waiting for a ship or satellite.
 
-ARDORA is a maritime network simulator built on OMNeT++ and INET.
-Use it to follow a signal through the water, a report through a shared
-radio channel and a measurement through a network that sometimes has
-no path to shore.
+Follow :doc:`install` to build ARDORA and receive three packets at
+a buoy. The :doc:`user guide <doc/src/users-guide/ch-maritime>`
+explains the physics and protocols behind the experiments, from the
+:doc:`radio horizon <doc/src/users-guide/horizon>` to the
+:doc:`water column <doc/src/users-guide/water-column>`. The
+:doc:`developer guide <doc/src/developers-guide/ch-maritime>`
+follows the events through the code.
 
 .. image:: showcases/maritime/sea.svg
    :alt: A vessel shares radio and satellite links while a seabed sensor sends observations through a relay and a gateway buoy.
 
-Two questions run through this book
-------------------------------------
+Choose a first experiment
+-------------------------
 
-**Where is the ship now?** A coast station has a position report that
-is half a minute old. To interpret it, you need to know how a ship
-moves with the tide, how ships share a channel and what the receiver
-can infer when a report goes missing.
+* **On the coast**, :doc:`predict the course of a ferry
+  <doc/src/users-guide/chart>`. Then follow :doc:`a ship that stops
+  reporting for 90 seconds <showcases/ais/vesseltracking/doc/index>`.
+  Why does the gap on the chart last longer than the silence?
+* **Underwater**, :doc:`move the buoy <doc/src/users-guide/sharing>`
+  until the second packet arrives first. Compare :doc:`four ways of
+  sharing the channel <showcases/underwater/scheduling/doc/index>` with
+  the sensors sending the same readings.
+* **At the gateway**, :doc:`find the missing reading in Step 2
+  <tutorials/maritime/doc/index>`. Then compare :doc:`two paths to shore
+  <doc/src/users-guide/freshness>` that deliver every reading. How much
+  of the watch does the display show a recent sample?
 
-**How fresh is the reading ashore?** A sensor below that ship has a
-different problem. It must get the reading through the water, find
-a relay and sometimes wait for a connection. At the end of the book
-you will compare two services that deliver every reading and decide
-which one keeps the display up to date for longer.
-
-Start with :doc:`doc/src/users-guide/at-sea`. We assume you know the
-basics of digital communication. You can work through the diagrams
-and calculations without installing a simulator. For a quick
-experiment on paper, :doc:`choose an antenna height for a ship
-30 km offshore <doc/src/users-guide/horizon>`. To try one on
-screen, :doc:`move a buoy until the second packet arrives first
-<doc/src/users-guide/sharing>`.
-
-* **For a first run**, :doc:`install ARDORA <install>` and work through
-  the :doc:`tutorial <tutorials/maritime/doc/index>`. Find the missing
-  reading in Step 2 before moving on to energy and storage.
-* **For the full story**, follow the :doc:`user guide <doc/src/users-guide/ch-maritime>`
-  in order. To study just one environment, start with
-  :doc:`doc/src/users-guide/chart` or :doc:`doc/src/users-guide/water-column`.
-  The :doc:`glossary <tutorials/maritime/doc/learning-map>` covers both.
-* **For an experiment of your own**, try a prediction in the
-  :doc:`explorer <tutorials/maritime/doc/explorer>`, find a
-  :doc:`showcase <showcases/maritime/index>` and use the
-  :doc:`researcher’s guide <doc/src/researchers-guide/index>` to judge
-  what the result can establish.
+You can work through the diagrams and the :doc:`interactive calculations
+<tutorials/maritime/doc/explorer>` in a browser. For the experiments you
+will need ARDORA and the :doc:`INET features for your network <COMPATIBILITY>`.
+Use the :doc:`learning map <tutorials/maritime/doc/learning-map>` to
+find a term or the :doc:`showcase index <showcases/maritime/index>`
+to choose a comparison. The :doc:`researcher’s guide
+<doc/src/researchers-guide/index>` shows how to design your own.
 
 .. toctree::
-   :caption: Read the book
+   :caption: Getting started
    :maxdepth: 1
 
+   Installation and first run <install>
+   Choosing an INET build <COMPATIBILITY>
    doc/src/users-guide/at-sea
-   install
    Tutorial <tutorials/maritime/doc/index>
-   User guide <doc/src/users-guide/ch-maritime>
 
 .. toctree::
-   :caption: Practise and investigate
+   :caption: User guide
+   :maxdepth: 2
+
+   doc/src/users-guide/ch-maritime
+
+.. toctree::
+   :caption: Experiments and research
    :maxdepth: 1
 
    Physics explorer <tutorials/maritime/doc/explorer>
@@ -70,12 +69,11 @@ screen, :doc:`move a buoy until the second packet arrives first
    Researcher’s guide <doc/src/researchers-guide/index>
 
 .. toctree::
-   :caption: Develop and migrate
+   :caption: Development and migration
    :maxdepth: 1
 
    Developer guide <doc/src/developers-guide/ch-maritime>
    Contributor’s guide <doc/src/contributors-guide/index>
-   COMPATIBILITY
    Migration notes <doc/src/migration-guide/index>
 
 .. toctree::

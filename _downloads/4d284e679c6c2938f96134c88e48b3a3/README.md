@@ -1,5 +1,10 @@
 # Optical and acoustic sensor transfer on the same survey
 
+Place the surveyor close enough for an optical transmission, then turn it
+away from the receiver. The range hardly changes. The fraction of light that
+enters the aperture can change sharply. Use the same positions and sampling
+times to compare the optical and acoustic paths.
+
 The [hybrid survey](HYBRID.md) adds two-way optical probes, acoustic
 fallback and independent steering of the beam and receiver aperture.
 The [reservation comparison](HYBRID.md#reserving-the-acoustic-channel)
@@ -30,4 +35,7 @@ The analyzer checks that each offer crosses the selected MAC and that the other 
 
 At 4 s the source is laterally offset by 10 m. Its optical beam misses the logger at that position. The acoustic link still delivers the record at 4.172628090 s, outside the declared contact windows. That receipt contributes to survey goodput. Delay includes the configured transmission durations and propagation.
 
-The joint showcase requires the OpticalAcousticComparison feature. It depends on OpticalNetworkingExamples, which includes OpticalNetworking and the existing IPv4, UDP, queueing and mobility features, and on AcousticNetworking. The individual optical and acoustic examples can run with the other bearer and Power NED packages excluded. Electrical energy depends on a configured consumer. This showcase has neither bearer using one.
+The standalone build includes both interfaces. Keep the IPv4, UDP,
+queueing and mobility support in INET. The route selects the interface
+for each run. To measure electrical energy, add a consumer to each
+modem. This comparison instantiates neither consumer.

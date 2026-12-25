@@ -97,6 +97,7 @@ var namespaceinet_1_1vdes_1_1sat =
     [ "Register_Serializer", "namespaceinet_1_1vdes_1_1sat.html#a2e3691d5ca378f83c121a723cc9a9228", null ],
     [ "Register_Serializer", "namespaceinet_1_1vdes_1_1sat.html#a578cd053045096d411ae59abc3daf94e", null ],
     [ "Register_Serializer", "namespaceinet_1_1vdes_1_1sat.html#aefc1e91d158540d8006caaad763ef474", null ],
+    [ "Register_Serializer", "namespaceinet_1_1vdes_1_1sat.html#a90d7eef4ff45e386a062cb5a9244c1ab", null ],
     [ "Register_Serializer", "namespaceinet_1_1vdes_1_1sat.html#a3fdfb269e769b45e95e4df9888a18721", null ],
     [ "Register_Serializer", "namespaceinet_1_1vdes_1_1sat.html#af403f36099ee4ee0a2f0a8dd5985f65e", null ],
     [ "Register_Serializer", "namespaceinet_1_1vdes_1_1sat.html#abee6fe415aa1cf46691da429ad4dbc27", null ],

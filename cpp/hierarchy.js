@@ -85,6 +85,7 @@ var hierarchy =
     ] ],
     [ "inet::ExternalSegmentMobility::BoundaryState", "structinet_1_1ExternalSegmentMobility_1_1BoundaryState.html", null ],
     [ "inet::physicallayer::anonymous_namespace{AcousticChannelData.cc}::BoundedDatasetFiles", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticChannelData_8cc_03_1_1BoundedDatasetFiles.html", null ],
+    [ "inet::vdes::ter::VdeTerMac::BulletinVerifier", "classinet_1_1vdes_1_1ter_1_1VdeTerMac_1_1BulletinVerifier.html", null ],
     [ "inet::dtn::BundleContactRouting", "classinet_1_1dtn_1_1BundleContactRouting.html", null ],
     [ "inet::dtn::BundleDecodeResult", "structinet_1_1dtn_1_1BundleDecodeResult.html", null ],
     [ "inet::dtn::BundleEncoding", "classinet_1_1dtn_1_1BundleEncoding.html", null ],
@@ -156,7 +157,8 @@ var hierarchy =
       [ "inet::SyntheticRangeObservationGroup", "classinet_1_1SyntheticRangeObservationGroup.html", null ],
       [ "inet::ais::AisMac::CandidateSetObservation", "classinet_1_1ais_1_1AisMac_1_1CandidateSetObservation.html", null ],
       [ "inet::dtn::BundleScheduledSubmission", "classinet_1_1dtn_1_1BundleScheduledSubmission.html", null ],
-      [ "inet::vdes::VdesTransmissionCoordinator::Conflict", "structinet_1_1vdes_1_1VdesTransmissionCoordinator_1_1Conflict.html", null ]
+      [ "inet::vdes::VdesTransmissionCoordinator::Conflict", "structinet_1_1vdes_1_1VdesTransmissionCoordinator_1_1Conflict.html", null ],
+      [ "inet::vdes::ter::VdeTerDownlinkWindow", "structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow.html", null ]
     ] ],
     [ "ConstantSpeedPropagation", "classConstantSpeedPropagation.html", [
       [ "inet::physicallayer::OpticalPropagation", "classinet_1_1physicallayer_1_1OpticalPropagation.html", null ]
@@ -467,6 +469,9 @@ var hierarchy =
       [ "inet::physicallayer::FixedAcousticModemTransmission", "classinet_1_1physicallayer_1_1FixedAcousticModemTransmission.html", null ]
     ] ],
     [ "inet::vdes::VdesTransmissionCoordinator::TransmissionInterval", "structinet_1_1vdes_1_1VdesTransmissionCoordinator_1_1TransmissionInterval.html", null ],
+    [ "TransmissionSampleModel", "classTransmissionSampleModel.html", [
+      [ "inet::physicallayer::AisGmskSamples", "classinet_1_1physicallayer_1_1AisGmskSamples.html", null ]
+    ] ],
     [ "TransmitterBase", "classTransmitterBase.html", [
       [ "inet::physicallayer::AisTransmitter", "classinet_1_1physicallayer_1_1AisTransmitter.html", null ],
       [ "inet::physicallayer::FixedAcousticModemTransmitter", "classinet_1_1physicallayer_1_1FixedAcousticModemTransmitter.html", null ],

@@ -1,10 +1,14 @@
 When should an AUV request another range?
 =========================================
 
-Can a vehicle send fewer requests without losing most of the benefit of ranging? In
-40 s the adaptive controller sent 26 requests instead of 63. The root mean square
-position error (RMSE)
-increased from 0.475 to 0.656 m.
+A vehicle can ask an acoustic beacon for a new distance whenever
+its position becomes uncertain. How many calls can it save on a
+40 s survey by waiting until it needs one?
+
+In ARDORA the adaptive controller sends 26 requests compared with
+63 on the more frequent schedule. The root mean square position
+error (RMSE) rises from 0.475 to 0.656 m. Decide which error your
+survey can tolerate before choosing a request interval.
 
 .. figure:: survey-scenario.svg
    :width: 100%
@@ -12,16 +16,16 @@ increased from 0.475 to 0.656 m.
 
    The vehicle ranges to three shallow anchors and a deeper fourth anchor. Schematic, not to scale.
 
-How it works
-------------
+When the controller asks for a range
+------------------------------------
 
 The filter reports uncertainty in metres as the square root of the sum of its three
 position variances. At or below 0.55 m the scheduler adds a 2 s gap. At or above 0.85
 m, or when feedback reaches 0.75 s in age, it returns to back-to-back exchanges. Between thresholds
 it keeps its current mode.
 
-What changed
-------------
+Position error for each request schedule
+----------------------------------------
 
 .. figure:: adaptive-ranging-comparison.svg
    :width: 100%

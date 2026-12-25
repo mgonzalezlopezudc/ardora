@@ -1,8 +1,13 @@
 Underwater navigation and packet forwarding
 ===========================================
 
-Can a more accurate position estimate reduce delivery? A relay uses depth-based
-routing to decide whether it can advance a packet toward the surface.
+A relay learns its depth more accurately and stops forwarding
+packets. Did the improved fix make the route worse?
+
+Depth-based routing compares the relay's estimate with the depth
+in the received packet. A receiver can make the correct comparison
+using an incorrect starting depth. Check both numbers before
+interpreting the delivery count.
 
 The seabed source is 120 m deep but announces a depth of only 34 m.
 The relay is at 90 m. Should it forward? From the true positions it

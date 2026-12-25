@@ -1,16 +1,15 @@
-How Ships Reserve Radio Time
+How ships reserve radio time
 ============================
 
-Imagine two vessels that both have a message ready to transmit, while a third
-vessel has already announced when it intends to speak next. Sensing an idle
-channel right now tells the first two stations almost nothing about what will
-happen a few hundred milliseconds from now. Rather than relying solely on
-listen-before-talk, the Automatic Identification System (AIS) organizes VHF
-time into a shared schedule and lets every station build a local map of future
-slot reservations from the broadcasts it decodes. This showcase follows a
-binary broadcast (Message 8) through three distinct AIS channel-access
-mechanisms to see how stations claim radio time—and how those choices shape
-transmission delay.
+A radio channel is quiet. Two ships have messages ready and a
+third has announced that it will transmit shortly. Which time
+slots can the first two ships safely choose?
+
+In the Automatic Identification System (AIS) each ship builds a
+local schedule from the broadcasts it decodes. A ship that missed
+the announcement sees a different set of opportunities. Follow a
+binary broadcast (Message 8) through three access methods in ARDORA
+and measure the wait from request to transmission.
 
 .. figure:: access.svg
    :width: 100%

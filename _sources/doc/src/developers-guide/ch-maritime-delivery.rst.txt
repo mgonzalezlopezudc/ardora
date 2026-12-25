@@ -1,31 +1,42 @@
-Observation identity, queues and bundle transport
-=================================================
+Observation and bundle delivery architecture
+============================================
 
-Source 42 sends reading 1. The buoy receives an acoustic packet,
-creates a new UDP datagram and later sends the reading in a bundle.
-Which ID should you search for in the shore log?
+Source 42 sends reading 1. By the time the reading reaches shore
+its original OMNeT++ packet may have been destroyed, a gateway may
+have retried it and a bundle agent may have stored a copy. How
+should a callback identify the record it completes?
 
-Follow **source 42, sequence 1** throughout the trace. At each handoff,
-record the new transport identifier alongside that pair. The packet
-ID helps you follow a single packet, while the observation pair lets
-you connect packets that carry the same reading.
+This chapter follows the observation through a header check, a
+queue, a choice of link and a Bundle Protocol transfer. It explains
+what each module can retain and how to correlate asynchronous
+results. For the service policies see :doc:`../users-guide/ch-observations`
+and :doc:`../users-guide/ch-bundles`.
+
+What survives a handoff?
+-------------------------
+
+Track **source 42, sequence 1** throughout the exchange. At each
+boundary record the new request or packet identifier alongside
+that pair. If a link retries the same reading, you should be able
+to find two attempts and still count one sample.
 
 .. figure:: maritime/delivery-pipeline.svg
    :width: 100%
    :align: center
    :alt: Four-column C++ module ownership pipeline from Input and Header Codec through Gateway and Queue, BPv7 Store and CLAs, to Shore Sink and Audit Recorders.
 
-   End-to-end C++ module ownership across an observation's journey. Each
-   stage may wrap the record in a new OMNeT++ packet, while
-   ``(sourceId, sequence)`` and creation time stay invariant.
+   Read across the gateways from left to right. Each can replace
+   the enclosing packet. Follow ``(sourceId, sequence)`` and the
+   creation timestamp through all four stages to locate the
+   matching sink event.
 
-At each handoff ask who owns the packet and who owns the reading.
-A queue may retain the reading after the input packet is gone.
-A delayed callback must therefore identify the queued record without
-relying on a pointer to the old packet.
+An input handler can release a packet while the queue still holds
+the reading. A delayed callback that saved only a packet pointer
+would now have nothing valid to inspect. Start at the boundary
+where the code borrows the packet.
 
-Read the observation without consuming it
------------------------------------------
+Reading an observation header in ARDORA
+---------------------------------------
 
 .. figure:: maritime/header.svg
    :width: 100%
@@ -59,11 +70,13 @@ null. A valid header tells you that the fields and length are
 consistent. The gateway still has to check age and available queue
 space before accepting the record.
 
-Use ``encodeTimestamp()`` and ``decodeTimestamp()`` for exact conversion.
-The header stores whole nanoseconds. At picosecond resolution, 1,001 ps
-falls between two representable timestamps. Rounding down to 1 ns
-would make the reading appear 1 ps older, enough to change an expiry
-decision at the boundary.
+.. admonition:: A one-picosecond difference at expiry
+
+   Use ``encodeTimestamp()`` and ``decodeTimestamp()`` for exact conversion.
+   The header stores whole nanoseconds. At picosecond resolution, 1,001 ps
+   falls between two representable timestamps. Rounding down to 1 ns
+   would make the reading appear 1 ps older, enough to change an expiry
+   decision at the boundary.
 
 For numeric records inspect ``MarineNumericReading`` and
 ``MarineObservationBatch``. Preserve item sequence and generation time when

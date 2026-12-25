@@ -1,13 +1,16 @@
-Four Radio Services in One Harbor
-=================================
+Can four VDES services share one harbour?
+=========================================
 
-In a modern maritime harbor, multiple VHF Data Exchange System (VDES) services
-operate side by side: three ships broadcast routine AIS position reports while a
-satellite delivers a large message to one vessel, a second vessel contacts shore
-over terrestrial VDE, and a third broadcasts harbor conditions via ASM. Does
-activating these additional data services displace routine safety reporting?
-This showcase follows the same harbor twice—under identical clocks and vessel
-profiles—to observe how all four services coexist.
+A ship receives a long satellite transfer while its neighbours
+contact shore and broadcast harbour conditions. Can all three
+ships keep sending their routine AIS position reports?
+
+A pending request can span many slots without occupying the
+transmitter continuously. Use the timeline to locate gaps
+between bursts. Then compare two runs of ``IntegratedVdes``
+with the same clocks, vessel profiles and application-specific
+messages (ASM). Only the VDE application traffic is switched off
+in the control.
 
 .. figure:: integrated.svg
    :width: 100%

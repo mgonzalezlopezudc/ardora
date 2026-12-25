@@ -1,5 +1,10 @@
 # Imported and analytical acoustic channels
 
+The sensor and buoy stay still while the third packet takes longer to
+arrive. Which input changed? Begin with the stationary replay below. Then
+choose a study that changes one part of the path, the receiver or the
+transmitter.
+
 The [refraction experiment](RAYS.md) compares straight and curved
 direct paths through a linear sound-speed profile over 1 km.
 The [reflection comparison](REFLECTION.md) measures the additional delay
@@ -57,10 +62,9 @@ does not extend the received signal.
 
 ## Reproduce the comparison
 
-Run `AnalyticReplay` and `ImportedReplay` from this directory with the
-importer example feature enabled. Each uses repetition 0 and seed set 0.
-With OMNeT++ and the INET debug library available, use these commands
-from the showcase directory.
+Build the [debug libraries](../../README.md#add-a-debug-build) and run
+`AnalyticReplay` and `ImportedReplay` from this directory. Both use
+repetition 0 and seed set 0.
 
 ```sh
 for config in AnalyticReplay ImportedReplay; do

@@ -1,5 +1,28 @@
-AIS and VDES applications
-=========================
+AIS and VDES station architecture
+=================================
+
+A shore application has a 100-byte notice ready. Where should
+you put a breakpoint to find out why a ship receives it nearly
+three quarters of a second later?
+
+This chapter follows a binary broadcast through the Automatic
+Identification System (AIS) application, socket, scheduler and radio.
+You will add a producer, observe a receiver and trace how several
+VHF Data Exchange System (VDES) services share equipment. For the
+access rules see :doc:`../users-guide/ch-ais` and
+:doc:`../users-guide/ch-vdes`.
+
+Why the callback precedes reception
+------------------------------------
+
+A fixed access time division multiple access (FATDMA) allocation
+gives the shore station a transmission opportunity. A request can
+wait in the station until that opportunity. Once the transmitter
+starts, the local service can return a result even if the ship is
+out of range.
+
+Tracing Message 8 in ARDORA
+----------------------------
 
 In ``examples/ais``, run ``BinaryBroadcastFatdma`` with run number 0
 and ``--cmdenv-express-mode=false``. The shore station broadcasts
@@ -13,21 +36,22 @@ Find these events in the log.
 3. At **121.749167 s**, the shore radio finishes transmitting.
 4. At **121.749171 s**, ``ship[0].app`` logs ``Received Message 8``.
 
-Most of the wait came before transmission: 653.3 ms waiting for the shore
-FATDMA slot, 95.8 ms for the radio burst itself, and only 4 µs of RF
-propagation to the ship. Notice that local success (event 2) fires when the
-radio *starts* transmitting—nearly 96 ms before the ship can decode the
-payload. To change the payload, follow the application code below. To change
-that initial wait, inspect the station's slot choices.
+Subtract adjacent timestamps. The first interval, **653.3 ms**,
+belongs to the wait for the slot. The frame occupies the transmitter
+for **95.8 ms**. Only about **4 µs** separate the end of transmission
+from reception at the ship. For the largest part of this delay,
+start in the slot scheduler. For a change to the 100 bytes, start
+in the application.
 
 .. figure:: maritime/radio-architecture.svg
    :width: 100%
    :align: center
    :alt: Top panel maps AIS, ASM, and VDE applications through typed sockets, MACs, the VdesTransmissionCoordinator priority gate, and radio ports. Bottom panel plots the four BinaryBroadcastFatdma events from 121.000 s to 121.749171 s.
 
-   Module boundaries inside an AIS/VDES station (top) and the worked four-event
-   timeline of ``BinaryBroadcastFatdma`` (bottom). Keep local request
-   completion separate from remote application receipt.
+   Find the application and its socket in the upper panel. In
+   the timeline below, the result travels back through the socket
+   at the start of the coloured transmission interval. The ship
+   can decode the message only at the far end of that interval.
 
 Suppose the ship never logs event 4. Events 1 and 2 would still
 look normal. Use event 3 to confirm the burst finished, then trace
@@ -98,6 +122,13 @@ function identifier (1).
    const auto id = socket.broadcast(0, 1, bytes);
    EV_INFO << "Submitted Message 8 request " << id << "\n";
 
+For a Message 14 safety broadcast, call ``socket.broadcastSafety("TEST")``.
+The service accepts one to 161 AIS six-bit characters (ASCII space through
+underscore). Trailing ``@`` characters represent padding. Encoded length
+includes bit stuffing, so two texts of equal length can require different
+numbers of slots. A mobile request exceeding three slots returns
+``AIS_FRAME_TOO_LONG`` through the completion callback.
+
 ``AisSocket::send(Packet *)`` rejects generic packets. Implement the typed
 callbacks declared in ``linklayer/ais/AisSocket.h``. Their lifetimes matter.
 
@@ -106,6 +137,8 @@ callbacks declared in ``linklayer/ais/AisSocket.h``. Their lifetimes matter.
 * ``broadcastReceived(message, frequency)`` receives a borrowed reference.
   Copy fields needed after the callback. The socket owns the incoming
   message during ``processMessage()`` and deletes it on return.
+* ``safetyBroadcastReceived(message, frequency)`` receives a borrowed
+  Message 14. Copy ``message.getText()`` before returning if you need it later.
 * ``close()`` initiates an orderly close from the bound state. A completion
   can still arrive while closing. ``destroy()`` clears the local binding
   immediately. The example cancels its send timer and destroys the
@@ -192,6 +225,22 @@ for noise integrated over the listening band. Changing the bandwidth changes
 the integrated background even with a fixed spectral density. On satellite
 paths check the prescribed :ned:`VdesSatelliteTrajectory` and the visibility and
 range calculation in :ned:`VdeSatellitePathLoss` before changing the decoder.
+
+To trace :doc:`satellite bulletin detection <../users-guide/ch-vdes>`,
+start at ``VdesCoSiteRadio::endReception()``. For an attempted
+satellite reception that survives the local transmission check,
+a positive ``bulletinCorrelation`` enables ``observeTraining()``.
+The detector gets a sum of the overlapping training sequences.
+The radio emits ``bulletinSS0Offset`` and ``bulletinSS1Offset`` in
+chips relative to the attempted reception start. Two arrivals using
+one code can produce two peaks while setting only one bit in
+``bulletinCodes``. Packet decoding proceeds separately.
+
+In ``tests/protocol/vdes/M20922VdeSatTraining.test`` compare cases
+0 and 1. The second transmitter switches from SS1 to SS0. Case 2
+restores SS1 and raises the correlation threshold from 0.45 to 0.9.
+Check the code mask, the peak offsets and the identities of decoded
+bulletins independently.
 
 .. tip:: Key socket and coordinator invariants
 

@@ -1,10 +1,13 @@
 # Mobility and geographic coordinates
 
-Record the coordinate frame, axis directions, reference surface and
-time origin with every track. A positive depth of 150 m corresponds to
-a local height of −150 m when the surface is at zero and the vertical
-axis points up. Converting that height directly to a global Cartesian
-coordinate would put the node in the wrong place.
+A sensor is 150 m below a buoy. If the surface is at zero and the
+vertical axis points up, the sensor has depth 150 m and local
+height −150 m. That height alone cannot locate it on Earth.
+
+Record the frame, axis directions, reference surface and time origin
+with every track. Check the transformation into the simulation frame
+at a known point, then follow motion across waypoints and from the
+hull to the antenna.
 
 ## Preserve motion at the boundaries
 

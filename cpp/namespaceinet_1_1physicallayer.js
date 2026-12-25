@@ -47,6 +47,7 @@ var namespaceinet_1_1physicallayer =
     [ "AcousticToneObserver", "classinet_1_1physicallayer_1_1AcousticToneObserver.html", "classinet_1_1physicallayer_1_1AcousticToneObserver" ],
     [ "AisReceiver", "classinet_1_1physicallayer_1_1AisReceiver.html", "classinet_1_1physicallayer_1_1AisReceiver" ],
     [ "AisScalarMediumAnalogModel", "classinet_1_1physicallayer_1_1AisScalarMediumAnalogModel.html", "classinet_1_1physicallayer_1_1AisScalarMediumAnalogModel" ],
+    [ "AisGmskSamples", "classinet_1_1physicallayer_1_1AisGmskSamples.html", "classinet_1_1physicallayer_1_1AisGmskSamples" ],
     [ "AisTransmitter", "classinet_1_1physicallayer_1_1AisTransmitter.html", "classinet_1_1physicallayer_1_1AisTransmitter" ],
     [ "AisTunableRadio", "classinet_1_1physicallayer_1_1AisTunableRadio.html", "classinet_1_1physicallayer_1_1AisTunableRadio" ],
     [ "LossyTwoRayInterference", "classinet_1_1physicallayer_1_1LossyTwoRayInterference.html", "classinet_1_1physicallayer_1_1LossyTwoRayInterference" ],
@@ -118,6 +119,8 @@ var namespaceinet_1_1physicallayer =
     [ "Define_Module", "namespaceinet_1_1physicallayer.html#adcf6c478c15fb65326f5f3a55fac1c34", null ],
     [ "Define_Module", "namespaceinet_1_1physicallayer.html#a38903ca2ac7561514afa88e47e1d4fc3", null ],
     [ "Define_NED_Function2", "namespaceinet_1_1physicallayer.html#a6920966bd6b1ea1f9e1c6a9989f06cda", null ],
+    [ "detectVdeSatBulletins", "group__maritime__vdes.html#gaa16c93b112dfd7a75f8374b1e12a5d0c", null ],
     [ "getVdesPhyMode", "group__maritime__vdes.html#ga67860f23f68721fe42baa0bb81a94e3a", null ],
-    [ "validateJanusPerProfile", "group__maritime__janus.html#gad87eae08123247e39aab06d329d68bba", null ]
+    [ "validateJanusPerProfile", "group__maritime__janus.html#gad87eae08123247e39aab06d329d68bba", null ],
+    [ "vdeSatTrainingSequence", "namespaceinet_1_1physicallayer.html#a3bcd4f344096ad2337728263b2b668b6", null ]
 ];

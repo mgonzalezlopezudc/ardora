@@ -99,7 +99,7 @@ $(function(){initNavTree('structinet_1_1dtn_1_1BundleProtocolAgent_1_1Forwarding
 <div class="dynheader">
 Collaboration diagram for inet::dtn::BundleProtocolAgent::ForwardingRecord:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord__coll__graph.svg" width="564" height="550"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord__coll__graph.svg" width="608" height="647"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -114,10 +114,26 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a47c7ddc41e741abaea289e4fa3a0df15" id="r_a47c7ddc41e741abaea289e4fa3a0df15"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47c7ddc41e741abaea289e4fa3a0df15">forwardingReported</a> = false</td></tr>
 <tr class="memitem:a7aa907ae9e2bbcab18dd05b343399e9e" id="r_a7aa907ae9e2bbcab18dd05b343399e9e"><td class="memItemLeft" align="right" valign="top">std::optional&lt; simtime_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7aa907ae9e2bbcab18dd05b343399e9e">routingDeletionExpiry</a></td></tr>
 <tr class="memitem:afe09cc7998a63d7f96ccfd364bebc174" id="r_afe09cc7998a63d7f96ccfd364bebc174"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe09cc7998a63d7f96ccfd364bebc174">udpAttempted</a> = false</td></tr>
+<tr class="memitem:a7617cec53a731cd01c261fcc543b00d3" id="r_a7617cec53a731cd01c261fcc543b00d3"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7617cec53a731cd01c261fcc543b00d3">activeTcpTransfers</a> = 0</td></tr>
+<tr class="memitem:a31003c90e423ac30e9807c9d8280eb6a" id="r_a31003c90e423ac30e9807c9d8280eb6a"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31003c90e423ac30e9807c9d8280eb6a">tcpTransfersWithUnsentData</a> = 0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Holds per-bundle forwarding state separately from stored bytes, including admission time, routing credits and pending block updates. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a7617cec53a731cd01c261fcc543b00d3" name="a7617cec53a731cd01c261fcc543b00d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7617cec53a731cd01c261fcc543b00d3">&#9670;&#160;</a></span>activeTcpTransfers</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t inet::dtn::BundleProtocolAgent::ForwardingRecord::activeTcpTransfers = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a1324ebda0a7dbcd52cc131627eae32f5" name="a1324ebda0a7dbcd52cc131627eae32f5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1324ebda0a7dbcd52cc131627eae32f5">&#9670;&#160;</a></span>admissionTime</h2>
 
@@ -238,6 +254,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">std::optional&lt;simtime_t&gt; inet::dtn::BundleProtocolAgent::ForwardingRecord::routingDeletionExpiry</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a31003c90e423ac30e9807c9d8280eb6a" name="a31003c90e423ac30e9807c9d8280eb6a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a31003c90e423ac30e9807c9d8280eb6a">&#9670;&#160;</a></span>tcpTransfersWithUnsentData</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t inet::dtn::BundleProtocolAgent::ForwardingRecord::tcpTransfersWithUnsentData = 0</td>
         </tr>
       </table>
 </div><div class="memdoc">

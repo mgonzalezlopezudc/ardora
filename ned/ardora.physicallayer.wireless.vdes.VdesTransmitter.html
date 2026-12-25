@@ -75,7 +75,7 @@
 <p>Maps the Link ID of a VDES frame to the modeled information block size, bandwidth and
 burst duration. Airtime includes training and ramp symbols.</p>
 <img src="ardora.physicallayer.wireless.vdes.VdesTransmitter-type.png" width="204" height="263" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitterAnalogModel.html" title="analogModel : like ITransmitterAnalogModel
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitterAnalogModel.html" title="analogModel : like ITransmitterAnalogModel
 
 ITransmitterAnalogModel [from inet] ↗: The transmitter analog model describes the process which produces the signal analog domain...
 
@@ -97,8 +97,8 @@ Unresolved types are missing from the diagram.</p>
 <img src="ardora.physicallayer.wireless.vdes.VdesTransmitter-inheritance.png" width="262" height="114" usemap="#ardora.physicallayer.wireless.vdes.VdesTransmitter-inheritance"/>
 <map id="ardora.physicallayer.wireless.vdes.VdesTransmitter-inheritance" name="ardora.physicallayer.wireless.vdes.VdesTransmitter-inheritance">
 <area shape="rect" id="node1" href="ardora.physicallayer.wireless.vdes.VdesTransmitter.html" target="_parent" title="Compound Module VdesTransmitter" alt="" coords="74,81,201,109"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase.html" target="_parent" title="Compound Module TransmitterBase [from inet] ↗" alt="" coords="6,6,133,33"/>
-<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter.html" target="_parent" title="Module Interface ITransmitter [from inet] ↗" alt="" coords="157,6,256,33"/>
+<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase.html" target="_parent" title="Compound Module TransmitterBase [from inet] ↗" alt="" coords="6,6,133,33"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter.html" target="_parent" title="Module Interface ITransmitter [from inet] ↗" alt="" coords="157,6,256,33"/>
 </map>
 <h3 class="subtitle">Extends</h3>
 <table class="typestable">
@@ -108,7 +108,7 @@ Unresolved types are missing from the diagram.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase.html">TransmitterBase</a></td>
+      <td><a class="externaltype" title="inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.base.packetlevel.TransmitterBase.html">TransmitterBase</a></td>
       <td><i>compound&nbsp;module</i></td>
       <td><i>(no description)</i></td>
    </tr>
@@ -135,6 +135,14 @@ Unresolved types are missing from the diagram.</p>
       <td>"scalar"</td>
       <td>
 <p>Determines the analog domain signal representation of transmissions</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>satelliteSpreadingCode</td>
+      <td>int</td>
+      <td>0</td>
+      <td>
+<p>SS0 or SS1 for satellite training sequences.</p>
 </td>
    </tr>
 </table>
@@ -164,7 +172,8 @@ Unresolved types are missing from the diagram.</p>
 </span><span style="color: #8b0000; font-weight: bold; ">module</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">VdesTransmitter</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">TransmitterBase</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">like</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">ITransmitter</span><span style="color: #1a1a1a; font-style: italic; ">
 {
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
-        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">VdesTransmitter</span><span style="color: #1a1a1a; font-style: italic; ">);
+        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">satelliteSpreadingCode</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// SS0 or SS1 for satellite training sequences.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">VdesTransmitter</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@display</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">&quot;i=ardora/block/rf_tx&quot;</span><span style="color: #1a1a1a; font-style: italic; ">);
 }
 </span></pre>

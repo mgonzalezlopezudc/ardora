@@ -1,13 +1,16 @@
 When does a vehicle carry someone else's data?
 ==============================================
 
-A buoy receives three observations from a seabed sensor and three
-from an autonomous underwater vehicle (AUV). Did the vehicle help
-the sensor? Trace the source identifiers. In the first experiment,
-the sensor and the vehicle are **independent sources**. In the
-second, the vehicle accepts the sensor's records and stores them
-until it can pass them on. A vehicle doing this job is sometimes
-called a *data mule*.
+A buoy receives three observations from a sensor and three from
+an autonomous underwater vehicle (AUV). Is the vehicle helping
+the sensor deliver its data?
+
+Start with two independent sources. Then let the vehicle collect
+and store the sensor's records for a later encounter. A vehicle
+performing this service is often called a **data mule**. Follow
+the original source identifier across the contact. Counting the
+packets sent by the vehicle alone cannot tell the two missions
+apart.
 
 .. figure:: swarm-mission.svg
    :width: 100%
@@ -194,7 +197,7 @@ current-drifting AUV data mule, blue-green optical offload cone, expanding
 turquoise acoustic SSP wavefront, amber DTN storage ring, and live HUD
 event ticker.
 
-Related Guides
+Related guides
 --------------
 
 - :doc:`Maritime End-to-End Capstone Showcase </showcases/maritimecapstone/doc/index>`

@@ -1,9 +1,15 @@
-Maritime Propagation
-====================
+Can a second path weaken a maritime radio signal?
+=================================================
 
-Does a second path always increase received power? Compare two stationary
-radios separated by 1 km. The transmitting antenna is 5 m above the
-water and the receiving antenna is 20 m high.
+A ship transmits to shore over a kilometre of sea. The receiver
+gets a direct wave and a second one reflected from the water.
+Should it collect more power than it would in free space?
+
+The two waves add according to their relative phase. Start with
+the transmitting antenna 5 m above the sea and the receiving
+antenna at 20 m. Calculate the difference in path length. Then
+raise the shore antenna in ARDORA and compare the effect of
+reflection at short range with diffraction near the horizon.
 
 .. figure:: figures/paths.svg
    :width: 100%

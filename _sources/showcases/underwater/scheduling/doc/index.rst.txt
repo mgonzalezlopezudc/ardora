@@ -1,10 +1,14 @@
-Scheduling an Underwater Network
-================================
+Can a common clock prevent an underwater collision?
+===================================================
 
-Give two sensors a shared clock. Each has a report ready before the
-first slot opens. Will the clock save the reports? It depends on who
-may use that slot. In one run the clock makes the two signals overlap
-*more* than if the sensors had sent their reports immediately.
+Two synchronized sensors are ready before the first slot opens.
+What happens if both wait for exactly the same boundary? Their
+signals can overlap for longer than if they had sent immediately.
+
+A clock tells a sender when a slot starts. An assignment tells
+it whose turn it is. Compare immediate access, carrier sensing,
+slotted ALOHA and assigned time slots in ARDORA. Then move just
+one source's reporting time by half a second.
 
 .. figure:: scheduling.svg
    :width: 100%

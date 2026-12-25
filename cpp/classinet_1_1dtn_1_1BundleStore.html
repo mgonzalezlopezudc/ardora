@@ -104,6 +104,11 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
+<tr class="memitem:a08ba9ab7a35721cc11c6983b0b9cdba5" id="r_a08ba9ab7a35721cc11c6983b0b9cdba5"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08ba9ab7a35721cc11c6983b0b9cdba5">Constraint</a> : uint8_t { <a class="el" href="#a08ba9ab7a35721cc11c6983b0b9cdba5ad0c3f8f886e4346e219d8bac79b5075c">DISPATCH_PENDING</a> = 1
+, <a class="el" href="#a08ba9ab7a35721cc11c6983b0b9cdba5ab5e05b66373afbca1527fa14730e8855">FORWARD_PENDING</a> = 2
+, <a class="el" href="#a08ba9ab7a35721cc11c6983b0b9cdba5a15c2f11a84cab5003858e4b57b5fe1e7">REASSEMBLY_PENDING</a> = 4
+, <a class="el" href="#a08ba9ab7a35721cc11c6983b0b9cdba5a2cffc8b925527e847ce9f1c075c2a265">TCP_SEGMENTS_PENDING</a> = 8
+ }</td></tr>
 <tr class="memitem:a67ac28c5ecfb6f8cdd835de895b3e4b7" id="r_a67ac28c5ecfb6f8cdd835de895b3e4b7"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67ac28c5ecfb6f8cdd835de895b3e4b7">Admission</a> { <br />
 &#160;&#160;<a class="el" href="#a67ac28c5ecfb6f8cdd835de895b3e4b7aa806f1d2c42338ef5fa6497b66153e79">ACCEPTED</a>
 , <a class="el" href="#a67ac28c5ecfb6f8cdd835de895b3e4b7accc0377a8afbf50e7094f5c23a8af223">INVALID</a>
@@ -125,6 +130,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad599a2bebac523ec0f2646c4aa56cbb0" id="r_ad599a2bebac523ec0f2646c4aa56cbb0"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; uint8_t &gt; *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad599a2bebac523ec0f2646c4aa56cbb0">findWire</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity) const</td></tr>
 <tr class="memitem:a2bfe5f4980c37db0b487945d4af56400" id="r_a2bfe5f4980c37db0b487945d4af56400"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structinet_1_1dtn_1_1BundleStore_1_1AdmissionResult.html">AdmissionResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2bfe5f4980c37db0b487945d4af56400">admit</a> (std::vector&lt; uint8_t &gt; &amp;&amp;wire, uint64_t nowMs, std::optional&lt; uint64_t &gt; expiryCap=std::nullopt, bool supportFragments=false)</td></tr>
 <tr class="memitem:a9b00364c6d16fe14c0b713ec738790dd" id="r_a9b00364c6d16fe14c0b713ec738790dd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a67ac28c5ecfb6f8cdd835de895b3e4b7">Admission</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b00364c6d16fe14c0b713ec738790dd">admitFragmentSet</a> (std::vector&lt; std::vector&lt; uint8_t &gt; &gt; &amp;&amp;wires, uint64_t nowMs, std::vector&lt; <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &gt; &amp;identities, const <a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult.html">BundleDecodeResult</a> *parent=nullptr)</td></tr>
+<tr class="memitem:ab29189908e75858cf5dc5cd184db0ed7" id="r_ab29189908e75858cf5dc5cd184db0ed7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab29189908e75858cf5dc5cd184db0ed7">setConstraint</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity, <a class="el" href="#a08ba9ab7a35721cc11c6983b0b9cdba5">Constraint</a> constraint, bool pending)</td></tr>
+<tr class="memitem:aa035a8fdbd9a02cce37c03b9f95e3b7c" id="r_aa035a8fdbd9a02cce37c03b9f95e3b7c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa035a8fdbd9a02cce37c03b9f95e3b7c">hasConstraint</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity, <a class="el" href="#a08ba9ab7a35721cc11c6983b0b9cdba5">Constraint</a> constraint) const</td></tr>
 <tr class="memitem:a14817c4e796c0edf1fa4a307400417ca" id="r_a14817c4e796c0edf1fa4a307400417ca"><td class="memItemLeft" align="right" valign="top">std::optional&lt; std::vector&lt; uint8_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14817c4e796c0edf1fa4a307400417ca">release</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity, uint64_t nowMs)</td></tr>
 <tr class="memitem:a63c360ac96642801ccbf73f2d072b62a" id="r_a63c360ac96642801ccbf73f2d072b62a"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63c360ac96642801ccbf73f2d072b62a">expire</a> (uint64_t nowMs, std::vector&lt; <a class="el" href="structinet_1_1dtn_1_1BundleStore_1_1ExpiredReportSubject.html">ExpiredReportSubject</a> &gt; *reportSubjects=nullptr)</td></tr>
 <tr class="memitem:ac8d13ed5d9ddd4911c9be20a2899c986" id="r_ac8d13ed5d9ddd4911c9be20a2899c986"><td class="memItemLeft" align="right" valign="top">std::optional&lt; uint64_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac8d13ed5d9ddd4911c9be20a2899c986">getNextExpiry</a> () const</td></tr>
@@ -167,6 +174,35 @@ Friends</h2></td></tr>
 <tr><td class="fieldname"><a id="a67ac28c5ecfb6f8cdd835de895b3e4b7aba7de5bc6888294e5884b024a4c894f1" name="a67ac28c5ecfb6f8cdd835de895b3e4b7aba7de5bc6888294e5884b024a4c894f1"></a>FULL&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a67ac28c5ecfb6f8cdd835de895b3e4b7a542b5de06de8af9ef6924ad610d640bf" name="a67ac28c5ecfb6f8cdd835de895b3e4b7a542b5de06de8af9ef6924ad610d640bf"></a>ROUTING_DELETED&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a67ac28c5ecfb6f8cdd835de895b3e4b7a36dc7ae32d103c68927fa619f813659f" name="a67ac28c5ecfb6f8cdd835de895b3e4b7a36dc7ae32d103c68927fa619f813659f"></a>TRAFFIC_PARED&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
+<a id="a08ba9ab7a35721cc11c6983b0b9cdba5" name="a08ba9ab7a35721cc11c6983b0b9cdba5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08ba9ab7a35721cc11c6983b0b9cdba5">&#9670;&#160;</a></span>Constraint</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a08ba9ab7a35721cc11c6983b0b9cdba5">inet::dtn::BundleStore::Constraint</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>RFC 9171 constraints and a local hold while TCPCL still has unsent segments. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a08ba9ab7a35721cc11c6983b0b9cdba5ad0c3f8f886e4346e219d8bac79b5075c" name="a08ba9ab7a35721cc11c6983b0b9cdba5ad0c3f8f886e4346e219d8bac79b5075c"></a>DISPATCH_PENDING&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a08ba9ab7a35721cc11c6983b0b9cdba5ab5e05b66373afbca1527fa14730e8855" name="a08ba9ab7a35721cc11c6983b0b9cdba5ab5e05b66373afbca1527fa14730e8855"></a>FORWARD_PENDING&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a08ba9ab7a35721cc11c6983b0b9cdba5a15c2f11a84cab5003858e4b57b5fe1e7" name="a08ba9ab7a35721cc11c6983b0b9cdba5a15c2f11a84cab5003858e4b57b5fe1e7"></a>REASSEMBLY_PENDING&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a08ba9ab7a35721cc11c6983b0b9cdba5a2cffc8b925527e847ce9f1c075c2a265" name="a08ba9ab7a35721cc11c6983b0b9cdba5a2cffc8b925527e847ce9f1c075c2a265"></a>TCP_SEGMENTS_PENDING&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 </div>
@@ -488,6 +524,28 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="aa035a8fdbd9a02cce37c03b9f95e3b7c" name="aa035a8fdbd9a02cce37c03b9f95e3b7c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa035a8fdbd9a02cce37c03b9f95e3b7c">&#9670;&#160;</a></span>hasConstraint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::dtn::BundleStore::hasConstraint </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>identity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a08ba9ab7a35721cc11c6983b0b9cdba5">Constraint</a></td>          <td class="paramname"><span class="paramname"><em>constraint</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Whether a client still needs this record for the given operation. </p>
+
+</div>
+</div>
 <a id="a14817c4e796c0edf1fa4a307400417ca" name="a14817c4e796c0edf1fa4a307400417ca"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a14817c4e796c0edf1fa4a307400417ca">&#9670;&#160;</a></span>release()</h2>
 
@@ -506,7 +564,34 @@ Friends</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Transfer the unexpired bytes to the caller while retaining the identity for duplicate checks. </p>
+<p>Transfer unconstrained bytes to the caller while retaining the identity for duplicate checks. </p>
+
+</div>
+</div>
+<a id="ab29189908e75858cf5dc5cd184db0ed7" name="ab29189908e75858cf5dc5cd184db0ed7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab29189908e75858cf5dc5cd184db0ed7">&#9670;&#160;</a></span>setConstraint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::dtn::BundleStore::setConstraint </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>identity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a08ba9ab7a35721cc11c6983b0b9cdba5">Constraint</a></td>          <td class="paramname"><span class="paramname"><em>constraint</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>pending</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Set or clear one constraint on a live record. Return false for a missing or retired record. </p>
 
 </div>
 </div>

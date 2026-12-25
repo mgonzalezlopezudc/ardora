@@ -1,28 +1,21 @@
-Underwater acoustic communication and JANUS
-===========================================
+JANUS acoustic signalling and channel access
+============================================
 
-An underwater vehicle needs to alert a buoy. How long must the channel
-stay clear for one short message, and when can another vehicle transmit?
+An underwater vehicle needs to alert a buoy whose usual modem it
+cannot use. **JANUS** gives the two devices a common signal for
+announcing their presence and exchanging short messages.
 
-**JANUS** gives devices from different manufacturers a common way to
-announce their presence and send alerts. NATO ANEP-87 (Edition A, Version 2)
-defines the JANUS baseline used here. The example uses frequency-hopped
-binary frequency shift keying (FH-BFSK) in Band A, 9.44–13.6 kHz. To predict when the
-buoy can act on an alert, start with the duration of a complete frame.
+How long must another vehicle keep quiet for an eight-byte alert?
+This chapter derives the frame duration from the JANUS baseline in
+NATO ANEP-87 (Edition A, Version 2), explains how a sender reserves
+a later transmission and follows the exchange in ARDORA. You will
+see why the channel can sound quiet while a sender waits.
 
-.. figure:: maritime/janus-scenario.svg
-   :width: 100%
-   :align: center
-   :alt: Two JANUS scenarios side by side: PointToPoint and SingleRepeat across a 150 m path with 0.100 s flight and 1.100 s frame duration, and SimultaneousStart with two outer senders colliding at a central listener.
+How the receiver finds the signal
+---------------------------------
 
-   The two acoustic scenarios used in this chapter: a 150 m point-to-point
-   exchange with an optional 9 s single-repeat reservation (left), and two
-   simultaneous outer transmitters colliding at a central listener (right).
-
-Think of two vehicles meeting for the first time. They may support
-different high-rate modems. A short common signal gives them a way
-to exchange an identifier or announce a later transmission before
-either knows the other's capabilities.
+The Band A example uses frequency-hopped binary frequency shift
+keying (FH-BFSK) between 9.44 and 13.6 kHz.
 
 In binary frequency shift keying a listener distinguishes two tones.
 With hopping, the pair of candidate frequencies changes according
@@ -71,12 +64,42 @@ are application data. A scheduled observation here gets 26 bits, or
 about **24 useful bits per second** during transmission. A long wait
 for access reduces the rate seen by the application further.
 
+Reserving time on the channel
+-----------------------------
+
+ANEP-87 gives the receiver two different instructions. An Annex B
+**reservation** protects an interval starting at the end of the
+baseline. An Annex C **repeat** points to one later frame, measured
+from the start of the baseline. The intervening water can be quiet
+and available for other traffic.
+
+.. admonition:: A repeat nine seconds later
+
+   The first preamble starts at 2.2 s. The baseline ends at 3.3 s.
+   For a nine-second repeat the second preamble starts at **11.2 s**.
+   Counting from the end of the first frame would put it at 12.3 s,
+   a complete frame late. Sound travelling at 1,500 m/s takes
+   100 ms to reach a stationary buoy 150 m away. The buoy hears
+   the two preambles start at **2.3 s** and **11.3 s**.
+
+JANUS modelling in ARDORA
+-------------------------
+
 ARDORA uses packet version 4. In ANEP-87 Edition A Version 2, Table I
 gives the packet layout and §2.1 describes the coding. The baseline
 packet model uses these durations without reconstructing the waveform.
 
-Start with one reception
-------------------------
+.. figure:: maritime/janus-scenario.svg
+   :width: 100%
+   :align: center
+   :alt: Two JANUS scenarios side by side: PointToPoint and SingleRepeat across a 150 m path with 0.100 s flight and 1.100 s frame duration, and SimultaneousStart with two outer senders colliding at a central listener.
+
+   The two acoustic scenarios used in this chapter: a 150 m point-to-point
+   exchange with an optional 9 s single-repeat reservation (left), and two
+   simultaneous outer transmitters colliding at a central listener (right).
+
+Following the first alert
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 From the ARDORA root, open ``PointToPoint`` in Qtenv. Watch the radios
 on ``node[0]`` and ``node[1]``. When can the receiving application use
@@ -172,24 +195,17 @@ at the end of its window.
      - ``true``
      - Power stayed below or at the limit. The window overlaps an announced interval.
 
-By default, :ned:`JanusMac` compares its 100 ms power average against a fixed
-background estimate; make sure that estimate matches the integrated in-band
-background power of your scenario. Alternatively, setting
-``backgroundEstimationMode = "adaptive"`` enables automatic noise-floor
-tracking: the MAC computes its initial baseline from 22 consecutive 100 ms
-windows while access is pending, and updates subsequent eligible windows faster
-during idle periods than during busy ones. Inspect the ``backgroundEstimate``
-vector in the ``AdaptiveBackground`` example (which runs over stable synthetic
-noise) to watch convergence.
+A fixed threshold is useful when you know the integrated background
+power in the listening band. Set that value on :ned:`JanusMac`.
+If the noise floor can change, try ``backgroundEstimationMode = "adaptive"``.
+While access is pending, the MAC gathers 22 consecutive 100 ms
+windows for the initial estimate. Later eligible windows change it
+faster during idle periods than during busy ones. Plot
+``backgroundEstimate`` in ``AdaptiveBackground`` to see how it
+settles under steady synthetic noise.
 
 Single-repeat reservations and emergency preemption
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-ANEP-87 gives the receiver two different instructions. An Annex B
-**reservation** protects an interval starting at the end of the
-baseline. An Annex C **repeat** points to one later frame, measured
-from the start of the baseline. The intervening water can be quiet
-and available for other traffic.
 
 Run ``SingleRepeat`` in ``examples/janus``. The application queues
 a pair with ``announceSingleRepeat``. The sender's

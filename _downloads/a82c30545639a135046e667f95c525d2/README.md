@@ -1,9 +1,13 @@
 # Charted underwater monitoring
 
-[Shore feedback and scheduling](FEEDBACK.md) compares ten cases with
-confirmed freshness, source classes, retries and contact deadlines.
+Two underwater sensors send timestamped records to a surface buoy. The buoy
+forwards them over Ethernet. When an observation is missing ashore, look
+first for its sequence number at the buoy. A collision on the acoustic link
+and a wait for a wired contact leave different traces there.
 
-Two underwater sensors send timestamped records to a surface buoy. The buoy forwards each accepted record over a separate Ethernet link to shore. The vessel provides surface context on the chart.
+The ship on the chart provides context. The first four comparisons change
+the sensors or the buoy. [Shore feedback and scheduling](FEEDBACK.md) then
+adds replies, retries, traffic classes and contact deadlines.
 
 The [coastal observatory comparison](SurfaceObservatory.md) runs the same acoustic workload over independent wired UDP and VDE-TER surface paths.
 
@@ -20,7 +24,7 @@ Run `ardora -u Cmdenv -f survey-collection.ini` here to collect three temperatur
 
 The chart uses the [prepared synthetic bathymetry and track](../../examples/underwatermobility). Its upper-left corner is the origin. East increases rightward and south downward at 1 pixel per metre. The survey sensor starts 20 m below the surface and reaches 30 m depth at the second waypoint. The bathymetry constrains offline track preparation. The acoustic link uses direct-path propagation with a threshold receiver.
 
-Run the four cases from this directory with the INET environment loaded:
+Run the four cases from this directory with the ARDORA environment loaded:
 
 ```sh
 result_dir=$(mktemp -d)

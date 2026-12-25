@@ -90,7 +90,7 @@ Source:
 radioMedium: AcousticRadioMedium {
     @display(&quot;p=80,60&quot;);
 }" coords="36,80,129,145">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" title="visualizer : like IIntegratedVisualizer
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.visualizer.contract.IIntegratedVisualizer.html" title="visualizer : like IIntegratedVisualizer
 
 IIntegratedVisualizer [from inet] ↗: Interface allows configuring different ~IIntegratedVisualizer submodules from INI files.
 
@@ -116,7 +116,7 @@ Half-duplex JANUS node with an unbounded FIFO by default.
 
 Source:
 node[numNodes]: JanusNode;" coords="256,238,377,313">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html" title="energyStorage : SimpleEpEnergyStorage
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html" title="energyStorage : SimpleEpEnergyStorage
 [from inet] ↗
 
 This energy storage model maintains a residual energy capacity by integrating the difference...
@@ -154,9 +154,9 @@ decoder: SignalEpEnergyConsumer {
 Unresolved types are missing from the diagram.</p>
 <img src="ardora.showcases.janus.battery.JanusBattery-usage.png" width="400" height="114" usemap="#ardora.showcases.janus.battery.JanusBattery-usage"/>
 <map id="ardora.showcases.janus.battery.JanusBattery-usage" name="ardora.showcases.janus.battery.JanusBattery-usage">
-<area shape="rect" id="node1" href="ardora.showcases.janus.battery.JanusBattery.html" target="_parent" title="Network JanusBattery" alt="" coords="145,6,249,33"/>
-<area shape="rect" id="node2" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html" target="_parent" title="Simple Module SimpleEpEnergyStorage [from inet] ↗" alt="" coords="6,81,183,109"/>
-<area shape="rect" id="node3" href="ardora.power.consumer.SignalEpEnergyConsumer.html" target="_parent" title="Simple Module SignalEpEnergyConsumer" alt="" coords="207,81,395,109"/>
+<area shape="rect" id="node1" href="ardora.showcases.janus.battery.JanusBattery.html" target="_parent" title="Network JanusBattery" alt="" coords="150,6,255,33"/>
+<area shape="rect" id="node2" href="ardora.power.consumer.SignalEpEnergyConsumer.html" target="_parent" title="Simple Module SignalEpEnergyConsumer" alt="" coords="6,81,194,109"/>
+<area shape="rect" id="node3" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html" target="_parent" title="Simple Module SimpleEpEnergyStorage [from inet] ↗" alt="" coords="218,81,395,109"/>
 </map>
 <h3 class="subtitle">Inheritance diagram</h3>
 <p>The following diagram shows inheritance relationships for this type.
@@ -226,7 +226,7 @@ applications and positions to vary offered load and propagation delay.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
+      <td><a title="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium" href="ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">radioMedium</a>.<a class="externaltype" title="inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.INeighborCache.html">neighborCache</a>.refillPeriod</td>
       <td>double</td>
       <td></td>
       <td></td>
@@ -352,11 +352,27 @@ applications and positions to vary offered load and propagation delay.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="ardora.node.janus.JanusNode" href="ardora.node.janus.JanusNode.html">node</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.enableChatCargo</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Band A, Annex D 011-02 with unencrypted 8-bit text.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.node.janus.JanusNode" href="ardora.node.janus.JanusNode.html">node</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.singleRepeatService</td>
       <td>bool</td>
       <td>false</td>
       <td>
 <p>Initial-band, fixed-sensing baseline service.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="ardora.node.janus.JanusNode" href="ardora.node.janus.JanusNode.html">node</a>.<a title="ardora.linklayer.janus.JanusMac" href="ardora.linklayer.janus.JanusMac.html">mac</a>.reservationWakeTones</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>ANEP-87 A v2 &sect;2.1.5 optional three-tone prefix for reservations.</p>
 </td>
    </tr>
    <tr>
@@ -432,7 +448,7 @@ applications and positions to vary offered load and propagation delay.</p>
 </td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.displayStringTextFormat</td>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.displayStringTextFormat</td>
       <td>string</td>
       <td>"%c (%p)"</td>
       <td>
@@ -440,7 +456,7 @@ applications and positions to vary offered load and propagation delay.</p>
 </td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.nominalCapacity</td>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.nominalCapacity</td>
       <td>double</td>
       <td></td>
       <td>
@@ -448,7 +464,7 @@ applications and positions to vary offered load and propagation delay.</p>
 </td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.initialCapacity</td>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.initialCapacity</td>
       <td>double</td>
       <td>nominalCapacity</td>
       <td>
@@ -456,7 +472,7 @@ applications and positions to vary offered load and propagation delay.</p>
 </td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.printCapacityStep</td>
+      <td><a class="externaltype" title="inet.power.storage.SimpleEpEnergyStorage [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">energyStorage</a>.printCapacityStep</td>
       <td>double</td>
       <td>0.01 * nominalCapacity</td>
       <td>

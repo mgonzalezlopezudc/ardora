@@ -81,6 +81,13 @@
 across announcements. Its one follow-up uses the same ID.</p>
 </td>
    </tr>
+   <tr>
+      <td><a title="inet::janus::JanusWakeToneReq" href="inet-janus-JanusWakeToneReq.html">JanusWakeToneReq</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>Internal request for one four-chip acoustic tone before a reservation.</p>
+</td>
+   </tr>
 </table>
 <h3 class="subtitle">Source code</h3>
 <pre class="src">
@@ -97,6 +104,12 @@ across announcements. Its one follow-up uses the same ID.</p>
     </span><span style="color: #00008b; font-weight: bold; ">uint64_t</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">announcementId</span><span style="color: #1a1a1a; font-style: italic; ">;
     </span><span style="color: #00008b; font-weight: bold; ">bool</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">followUp</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #006400; ">false</span><span style="color: #1a1a1a; font-style: italic; ">;
 }
+
+</span><span style="color: #a9a9a9; font-style: italic; ">// Internal request for one four-chip acoustic tone before a reservation.
+</span><span style="color: #8b0000; font-weight: bold; ">class</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">JanusWakeToneReq</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #8b0000; font-weight: bold; ">extends</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">TagBase</span><span style="color: #1a1a1a; font-style: italic; ">
+{
+    </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">index</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// 0 lower edge, 1 centre, 2 upper edge.
+</span><span style="color: #1a1a1a; font-style: italic; ">}
 </span></pre>
 
 <hr><p class="footer"><a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top"><img src="by-sa.svg"></a> This documentation is released under the <a href="http://creativecommons.org/licenses/by-sa/3.0" target="_top">Creative Commons license</a></p>

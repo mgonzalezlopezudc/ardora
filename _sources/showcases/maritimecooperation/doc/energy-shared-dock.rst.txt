@@ -1,9 +1,15 @@
 Can the vehicle afford to return?
 =================================
 
-A vehicle starts with 30 J. Should it begin the survey immediately? Ignoring the
-return budget drains the battery. Reserving a berth and charging first lets it return
-at 32.855 s.
+A survey vehicle has 30 J. It can start work immediately, but
+will it have enough energy to return? First account for travel,
+waiting and communication. Then include the cost of reaching a
+charging berth.
+
+In the ARDORA comparison the direct route drains the battery.
+The detour allows the vehicle to return at **32.855 s**. Measure
+its reserve again at 40 s. Even a stationary vehicle can continue
+to draw power.
 
 .. figure:: dock-scenario.svg
    :width: 100%
@@ -11,15 +17,15 @@ at 32.855 s.
 
    The diagram shows the single-vehicle mission. Schematic, not to scale.
 
-How it works
-------------
+How much energy can the berth supply?
+-------------------------------------
 
 The controller estimates the energy needed for travel, waiting and radio traffic. It
 checks that it can reach the berth before requesting a reservation. Once the dock
 confirms arrival, the vehicle draws 8 W for 6 s, then departs and releases the berth.
 
-What changed
-------------
+Energy at return and at the end of the run
+------------------------------------------
 
 .. figure:: energy-shared-dock-comparison.svg
    :width: 100%

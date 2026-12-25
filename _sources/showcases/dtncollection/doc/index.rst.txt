@@ -1,18 +1,17 @@
-Disconnected Bundle Collection
-==============================
+Can a vessel carry a bundle between disconnected contacts?
+==========================================================
 
-In a delay-tolerant network (DTN), an end-to-end contemporaneous path between
-source and destination may never exist. Instead, nodes rely on
-*store-carry-forward* operation: each Bundle Protocol (BP) agent buffers
-application data units in persistent storage until a scheduled or opportunistic
-contact opens with the next hop.
+A ship reaches a sensor at 5 s and comes within reach of shore
+at 25 s. At which instant is there a route all the way to shore?
+There need never be one. A **delay-tolerant network** (DTN) uses
+storage on the ship to join the two encounters in time.
 
-In this showcase, a sensor generates a single observation at 1 s. Its UDP
-contact with an intermediate relay opens at 5 s, and the relay holds the
-resulting bundle in storage until its own contact with the shore receiver opens
-at 25 s. Although the underlying wired PPP links remain physically connected
-throughout the run, the contact plan governs exactly when each bundle agent is
-permitted to submit data.
+Follow the observation created at 1 s. The first Bundle Protocol
+agent can send it to the relay over UDP at 5 s. The relay stores
+the bundle until its own contact opens at 25 s. In ARDORA the
+wired point-to-point links stay connected throughout. The contact
+plan controls when each agent can submit data. Change the bundle
+lifetime and check both stores when the second contact opens.
 
 .. figure:: figures/contact-windows.svg
    :align: center
@@ -31,7 +30,7 @@ permitted to submit data.
 relay holds the bundle between contacts even though each link takes less
 than 2 ms to carry it.
 
-Building a Path in Time
+Building a path in time
 -----------------------
 
 Conventional IP routing searches for a path through space at a single instant.
@@ -78,7 +77,7 @@ Consequently, the sink receives the bundle at 25.001752 s—1.752 ms after the
 25 s submission. Accounting only for the single application payload byte would
 miss almost the entire serialization overhead.
 
-What the Bundle Agent Stores
+What the bundle agent stores
 ----------------------------
 
 Rather than requiring both hops to operate concurrently, the source, relay, and
@@ -112,7 +111,7 @@ same deadline. If both the source and the relay retain a copy of the same
 bundle, those two copies can expire independently—meaning two expiry events in
 the logs do not imply two distinct lost application records.
 
-Inspecting a Store-and-Forward Bundle in Qtenv
+Inspecting a store-and-forward bundle in Qtenv
 ----------------------------------------------
 
 Run ``Delivered`` in Qtenv until ``5.002 s``—the instant Contact 1 opens—to
@@ -134,7 +133,7 @@ accounting derived earlier: a 7-byte PPP frame wrapping 20 bytes of IPv4,
 Primary Block with destination EID ``dtn://sink/app``, creation timestamp
 ``1.000 s``, and lifetime, followed by the Payload Block).
 
-Four Ways to Spend the First Contact
+Four ways to spend the first contact
 ------------------------------------
 
 The ``Collection`` experiments hold the workload constant while varying how
@@ -160,7 +159,7 @@ the relay's peak storage and expiry events, and finally verify the sink's count
 of distinct delivered records. Whenever no record has arrived, the age of the
 latest received record is undefined over that interval.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run from ``showcases/dtncollection``:
@@ -181,7 +180,7 @@ second contact opens. The summary script reports expiry counts, store
 occupancy, delivery counts, and the interval with a valid age measurement
 separately.
 
-Can the Source Avoid a Wasted Transmission?
+Can the source avoid a wasted transmission?
 -------------------------------------------
 
 In the ``Collection`` experiments, the first link is always open from 5 to

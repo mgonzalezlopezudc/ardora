@@ -1,5 +1,5 @@
-What does the water do to a signal?
-====================================
+Underwater sound propagation
+============================
 
 Lower a transmitter and a hydrophone from two boats, both to 10 m
 depth. Keep the boats 150 m apart. Send one short pulse. If sound
@@ -7,11 +7,10 @@ travels at 1,500 m/s, you expect a pulse after 100 ms. A second
 peak appears less than a millisecond later. Did the transmitter fire
 twice?
 
-There is another way for sound to reach the hydrophone. The sea
-surface acts as a reflector. To predict what that second path does
-to a message, we need three things from the oceanographer. How fast
-does sound travel along each path? How much weaker is the second
-arrival? What phase change does it bring?
+This chapter uses one surface reflection to explain two observations
+at a hydrophone, a second arrival in time and alternating peaks and
+dips in frequency. We then let sound speed vary with depth and work
+out which of these effects to preserve in an ARDORA channel model.
 
 One pulse, two paths
 --------------------
@@ -141,8 +140,8 @@ cannot be read as dBm. The :doc:`next chapter <ch-acoustic>` follows
 the conversion and replaces the flat noise with a frequency-dependent
 spectrum.
 
-Choose what the simulation should preserve
-------------------------------------------
+Modelling the water column in ARDORA
+------------------------------------
 
 * **When can a reply arrive?** Begin with slant range and a constant
   speed. If depth matters, add travel times along the path through
@@ -157,6 +156,13 @@ Choose what the simulation should preserve
   effective gain and spread of arrival times separately. A packet
   replay cannot tell you whether a particular equalizer could undo
   the interference.
+
+For a controlled comparison, run ``AnalyticFixedReplay`` and
+``GeneratedFixedReplay`` with ``generated.ini`` in
+``showcases/acousticmobilereplay``. Check the path lengths against
+the triangle above before you compare gain. If the first arrival
+agrees but the gain differs, inspect the strength and phase of the
+other arrivals in the channel data.
 
 Keep the two boats in mind when reading :doc:`ch-acoustic`. The
 example there also spans 150 m, this time vertically. It shares the

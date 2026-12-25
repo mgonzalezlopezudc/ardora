@@ -1,4 +1,4 @@
-Will the receiver hear the packet?
+Received power and packet reception
 ===================================
 
 A ship and a buoy are a kilometre apart. The radio on the ship sends
@@ -11,17 +11,18 @@ The radio wave takes about 3.3 microseconds and the sound takes about
 reaches each receiver, what else arrives with it, and how does the
 receiver decide?
 
-Start with the radio. Then take the same questions underwater. The
-experiments below use separate networks, so we can vary one effect at
-a time. You can follow the calculations on paper or open the linked
-experiments to recover the numbers yourself.
+This chapter builds a link budget from the direct and reflected
+paths. You will then compare two bursts with the same worst
+interference level and see why ARDORA's choice of receiver matters.
+The radio and acoustic examples use separate networks.
 
 How can a second path weaken the signal?
 -----------------------------------------
 
 For this calculation move the receiver to a 20 m mast on shore, still
 one kilometre away. The ship's antenna is 5 m above the water.
-One wave reaches the mast directly. Another reflects from the sea. To measure the reflected path, imagine a second transmitter
+One wave reaches the mast directly. Another reflects from the sea.
+To measure the reflected path, imagine a second transmitter
 5 m **below** the surface. The straight line from that image to the
 receiver crosses the surface at the reflection point.
 
@@ -70,8 +71,8 @@ power requirement, but each can interfere with the other. Increasing
 the gain of an ideal amplifier at the receiver boosts both signals by the
 same factor. Their ratio stays the same.
 
-What does a single number leave out?
--------------------------------------
+Interference during a packet
+----------------------------
 
 In the :doc:`AIS reception experiment </showcases/ais/phy/doc/index>`,
 two shore transmitters imitate competing reports. During the overlap,
@@ -100,6 +101,25 @@ a different constraint from one that can recover information from the
 stronger parts. In the :doc:`acoustic experiment </showcases/acoustic/doc/index>`,
 allowing absorption to vary across the band actually improves the
 mean ratio while making the weakest part worse.
+
+Receiver models in ARDORA
+--------------------------
+
+Open ``showcases/ais/phy/omnetpp.ini``. The monitor has two
+choices for each interference pattern.
+
+.. code-block:: ini
+
+   *.monitor.radio.receptionModel = ${mode="threshold","gmsk"}
+
+In ``TrainingOverlap`` the second transmitter starts about 0.417 ms
+after the first. In ``LateOverlap`` it starts 20 ms later. Compare
+the two configurations with the threshold receiver first, then with
+the Gaussian minimum shift keying (GMSK) model. The first comparison
+tests a limit on the ratio. The second estimates packet error
+probability. A single successful reception tells you the outcome of
+one attempt. To compare probabilities use the values in the
+:doc:`receiver experiment </showcases/ais/phy/doc/index>`.
 
 Choose a measurement before changing the model
 ----------------------------------------------

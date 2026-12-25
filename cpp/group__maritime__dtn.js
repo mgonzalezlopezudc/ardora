@@ -26,8 +26,8 @@ var group__maritime__dtn =
       [ "service", "structinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1IpnEndpoint.html#afd758ed6cd92ba7078e9feef4c2e5fd7", null ]
     ] ],
     [ "inet::dtn::anonymous_namespace{BundleEncoding.cc}::BundleReader", "classinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1BundleReader.html", [
-      [ "BundleReader", "classinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1BundleReader.html#ad829a5080e3013d9e1f556e860956c91", null ],
-      [ "decode", "classinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1BundleReader.html#a6412f9d2bcb2a2dc97e31d0a49195767", null ]
+      [ "BundleReader", "classinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1BundleReader.html#a20a7156be87cb0b670327ac4b9548601", null ],
+      [ "decode", "classinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03_1_1BundleReader.html#a37257df825da9430f938de7d295a3807", null ]
     ] ],
     [ "inet::dtn::BundlePrimaryBlock", "structinet_1_1dtn_1_1BundlePrimaryBlock.html", [
       [ "requestsStatusReport", "structinet_1_1dtn_1_1BundlePrimaryBlock.html#a99c371978a2966625bfa9008991254cc", null ],
@@ -46,6 +46,7 @@ var group__maritime__dtn =
     ] ],
     [ "inet::dtn::BundleStatusReport", "structinet_1_1dtn_1_1BundleStatusReport.html", [
       [ "assertion", "structinet_1_1dtn_1_1BundleStatusReport.html#af8d67ffeb8bf9c79979bd46666d311a7", null ],
+      [ "earlierAssertions", "structinet_1_1dtn_1_1BundleStatusReport.html#aab677aceee3917c8c50f49618ed380d7", null ],
       [ "fragmentExtent", "structinet_1_1dtn_1_1BundleStatusReport.html#a425ae118673d9560c1c0821dfe64284e", null ],
       [ "reason", "structinet_1_1dtn_1_1BundleStatusReport.html#acf679b45d24b2b09f4e101dbde4cf438", null ],
       [ "statusTimeMs", "structinet_1_1dtn_1_1BundleStatusReport.html#a7b614b40e1a2bd76282570a0e2ed0dd3", null ],
@@ -91,7 +92,8 @@ var group__maritime__dtn =
       [ "rawPayloadFlags", "structinet_1_1dtn_1_1BundleDecodeResult.html#a4f9a1971f2294d4825e1d599cf74d6c9", null ],
       [ "rawPrimaryFlags", "structinet_1_1dtn_1_1BundleDecodeResult.html#a55137d89e19a4b839cfd18e2e36b3afb", null ],
       [ "status", "structinet_1_1dtn_1_1BundleDecodeResult.html#ae5bc8016565182123b9df97eef941c3c", null ],
-      [ "statusReport", "structinet_1_1dtn_1_1BundleDecodeResult.html#aad3bcae650f0f4a5b94ebf1408b4c4cb", null ]
+      [ "statusReport", "structinet_1_1dtn_1_1BundleDecodeResult.html#aad3bcae650f0f4a5b94ebf1408b4c4cb", null ],
+      [ "unsupportedBlockReportRequests", "structinet_1_1dtn_1_1BundleDecodeResult.html#a33031c1f09d1c90e85e377d9610026dc", null ]
     ] ],
     [ "inet::dtn::BundleEncoding", "classinet_1_1dtn_1_1BundleEncoding.html", null ],
     [ "inet::dtn::BundleErasureCode", "classinet_1_1dtn_1_1BundleErasureCode.html", [
@@ -108,6 +110,7 @@ var group__maritime__dtn =
     ] ],
     [ "inet::dtn::BundleProtocolAgent", "classinet_1_1dtn_1_1BundleProtocolAgent.html", [
       [ "ForwardingRecord", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html", [
+        [ "activeTcpTransfers", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html#a7617cec53a731cd01c261fcc543b00d3", null ],
         [ "admissionTime", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html#a1324ebda0a7dbcd52cc131627eae32f5", null ],
         [ "ageBlock", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html#a731cae1ec42a7f605dda1ec9d1594b1d", null ],
         [ "creditExpiry", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html#a3ae5c91bd20fdd466948a649143ab990", null ],
@@ -117,12 +120,19 @@ var group__maritime__dtn =
         [ "hopCountBlock", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html#acf86b887b9a86d58d4ab8d25302e4589", null ],
         [ "previousNodeRewrite", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html#a09f90b2751b61ecf1a284820249f4e99", null ],
         [ "routingDeletionExpiry", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html#a7aa907ae9e2bbcab18dd05b343399e9e", null ],
+        [ "tcpTransfersWithUnsentData", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html#a31003c90e423ac30e9807c9d8280eb6a", null ],
         [ "udpAttempted", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html#afe09cc7998a63d7f96ccfd364bebc174", null ]
       ] ],
       [ "ScheduledSnapshot", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html", [
         [ "destination", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html#a6f9be1d687226be846a919e47893fa86", null ],
         [ "expiry", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html#a9f8b09cdd5100fad6077cb9b43adacba", null ],
         [ "wireBytes", "structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html#a7a4d12eb979c025b929658704d543729", null ]
+      ] ],
+      [ "TcpProgress", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06e", [
+        [ "STARTED", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06ea17130e6c806885e23770df1519b18eb7", null ],
+        [ "END_SENT", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06ea3869f28d2f7a7ce1dda560de2f9d4406", null ],
+        [ "COMPLETED", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06ea8f7afecbc8fbc4cd0f50a57d1172482e", null ],
+        [ "ABORTED_BEFORE_END", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a065f422b7024a87f652cf507bd00b06ea6f1845ddd8ca1c1e1c6696ab92608a46", null ]
       ] ],
       [ "~BundleProtocolAgent", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a3f49e6501fff23134ff3ef32d10c6fcf", null ],
       [ "admitCreditOffer", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a6939f39ef48cacacba287e097671d76b", null ],
@@ -142,6 +152,7 @@ var group__maritime__dtn =
       [ "handleMessageWhenUp", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a75266814f6dcb79bdf2abb33857ecfa8", null ],
       [ "handleStartOperation", "classinet_1_1dtn_1_1BundleProtocolAgent.html#ae183fcc1554dfccc7c4d5f31810e973f", null ],
       [ "handleStopOperation", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a7d334a0b02abb40d7442606b915002db", null ],
+      [ "hasRetentionConstraint", "classinet_1_1dtn_1_1BundleProtocolAgent.html#ac4ccf57554e6ce4c816fa983a3aeb4d1", null ],
       [ "initialize", "classinet_1_1dtn_1_1BundleProtocolAgent.html#aa81c6eb630c730f90cf11cca982c6ceb", null ],
       [ "isConfiguredUdpCla", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a423911eb97e19d0b97fd2cc313bf70ca", null ],
       [ "isScheduledUdpRoutingConfigured", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a5d29143628cf25646f070caa33dbe54f", null ],
@@ -150,6 +161,7 @@ var group__maritime__dtn =
       [ "prepareForwardingData", "classinet_1_1dtn_1_1BundleProtocolAgent.html#af7bc821db1121bcb6d70c0559ea6ba42", null ],
       [ "recordTcpForwarding", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a919ccc629404f7e5da332ac20d1bfbc6", null ],
       [ "recordTcpInterrupted", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a118c855b83b121d3b056daa71de746c3", null ],
+      [ "recordTcpProgress", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a51a40bf0fd24108eb9b9fc334e0048b5", null ],
       [ "recordUdpDisposition", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a88561687fe2dce2e26327268030a9e6a", null ],
       [ "supportsScheduledUdpRouting", "classinet_1_1dtn_1_1BundleProtocolAgent.html#a33bedb4b1909622385f7be983d50bd9f", null ],
       [ "usesCreditTransfers", "classinet_1_1dtn_1_1BundleProtocolAgent.html#afda822549935839fb0435b4c43808ccf", null ]
@@ -181,6 +193,12 @@ var group__maritime__dtn =
         [ "ROUTING_DELETED", "classinet_1_1dtn_1_1BundleStore.html#a67ac28c5ecfb6f8cdd835de895b3e4b7a542b5de06de8af9ef6924ad610d640bf", null ],
         [ "TRAFFIC_PARED", "classinet_1_1dtn_1_1BundleStore.html#a67ac28c5ecfb6f8cdd835de895b3e4b7a36dc7ae32d103c68927fa619f813659f", null ]
       ] ],
+      [ "Constraint", "classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5", [
+        [ "DISPATCH_PENDING", "classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5ad0c3f8f886e4346e219d8bac79b5075c", null ],
+        [ "FORWARD_PENDING", "classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5ab5e05b66373afbca1527fa14730e8855", null ],
+        [ "REASSEMBLY_PENDING", "classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5a15c2f11a84cab5003858e4b57b5fe1e7", null ],
+        [ "TCP_SEGMENTS_PENDING", "classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5a2cffc8b925527e847ce9f1c075c2a265", null ]
+      ] ],
       [ "BundleStore", "classinet_1_1dtn_1_1BundleStore.html#a4cdc0753f03eecff9a044c2342881e30", null ],
       [ "admit", "classinet_1_1dtn_1_1BundleStore.html#a2bfe5f4980c37db0b487945d4af56400", null ],
       [ "admitFragmentSet", "classinet_1_1dtn_1_1BundleStore.html#a9b00364c6d16fe14c0b713ec738790dd", null ],
@@ -194,7 +212,9 @@ var group__maritime__dtn =
       [ "getRecordCount", "classinet_1_1dtn_1_1BundleStore.html#a8d77186ed4b2fbf9be7a1cfbbeb8253e", null ],
       [ "getTombstoneCount", "classinet_1_1dtn_1_1BundleStore.html#a3d3d2527addb241852b3b27b0c0ade57", null ],
       [ "hasCapacity", "classinet_1_1dtn_1_1BundleStore.html#a8693e7076bb5e1cdc2086d4a8bde1a46", null ],
+      [ "hasConstraint", "classinet_1_1dtn_1_1BundleStore.html#aa035a8fdbd9a02cce37c03b9f95e3b7c", null ],
       [ "release", "classinet_1_1dtn_1_1BundleStore.html#a14817c4e796c0edf1fa4a307400417ca", null ],
+      [ "setConstraint", "classinet_1_1dtn_1_1BundleStore.html#ab29189908e75858cf5dc5cd184db0ed7", null ],
       [ "BundleProtocolAgent", "classinet_1_1dtn_1_1BundleStore.html#ac0eb876765fb4f8c1e22097ef4924c48", null ]
     ] ],
     [ "inet::dtn::BundleScheduledSubmission", "classinet_1_1dtn_1_1BundleScheduledSubmission.html", [
@@ -278,7 +298,8 @@ var group__maritime__dtn =
       [ "inet::dtn::BundleDecodeStatus::UNSUPPORTED_UNVALIDATED", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a11e541b3fb0b876214f7c85e56b1c627", null ],
       [ "inet::dtn::BundleDecodeStatus::OVERSIZE", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60acd687fdfdb3b2b3e9b70a02033715b4c", null ],
       [ "inet::dtn::BundleDecodeStatus::INVALID_TIME", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a6be3f973e3405e8720ed050a3e52a482", null ],
-      [ "inet::dtn::BundleDecodeStatus::EXPIRED", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a38afd7ae34bd5e3e6fc170d8b09178a3", null ]
+      [ "inet::dtn::BundleDecodeStatus::EXPIRED", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a38afd7ae34bd5e3e6fc170d8b09178a3", null ],
+      [ "inet::dtn::BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK", "group__maritime__dtn.html#ggabb59c0e05b99f665960b5f0250dbdc60a120ad401549a844842ed2a1f9f17c74f", null ]
     ] ],
     [ "inet::dtn::BundleStatusAssertion", "group__maritime__dtn.html#gad2651c19066b5069f021a661e4013c98", [
       [ "inet::dtn::BundleStatusAssertion::RECEPTION", "group__maritime__dtn.html#ggad2651c19066b5069f021a661e4013c98a090237bb91fd0d8cde45ec58edb67b57", null ],
@@ -291,8 +312,10 @@ var group__maritime__dtn =
       [ "inet::dtn::BundleStatusReason::LIFETIME_EXPIRED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a022b0d95e8a1b3050d233d67f1d89231", null ],
       [ "inet::dtn::BundleStatusReason::NO_KNOWN_ROUTE", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430acee7a2a5f6dd52871fecfd4e2110fd3b", null ],
       [ "inet::dtn::BundleStatusReason::NO_TIMELY_CONTACT", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a890243635b9a2e25c8dc1a37d902cb44", null ],
+      [ "inet::dtn::BundleStatusReason::BLOCK_UNINTELLIGIBLE", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a5069365fd64a49ad228ec6b7c5bc3fde", null ],
       [ "inet::dtn::BundleStatusReason::HOP_LIMIT_EXCEEDED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a726ef5aeef5b4e94d01a6c446e40333d", null ],
-      [ "inet::dtn::BundleStatusReason::TRAFFIC_PARED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a36dc7ae32d103c68927fa619f813659f", null ]
+      [ "inet::dtn::BundleStatusReason::TRAFFIC_PARED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430a36dc7ae32d103c68927fa619f813659f", null ],
+      [ "inet::dtn::BundleStatusReason::BLOCK_UNSUPPORTED", "group__maritime__dtn.html#gga287b075b19b07f1e9f8fd97b0b4a1430aad099c3069b9acd66b208a1c5126030f", null ]
     ] ],
     [ "inet::dtn::createBundleTcpTls", "group__maritime__dtn.html#gadfcb062185c6400f3f70dacbb134a9a4", null ],
     [ "inet::dtn::bundlecontact::parseSeconds", "group__maritime__dtn.html#gaf2132655804bbea417e2dbf641c74f29", null ],

@@ -1,12 +1,14 @@
-Carrier Sensing and Simultaneous Transmissions
-==============================================
+When can two listening JANUS senders collide?
+=============================================
 
-Listen-before-talk is the cornerstone of NATO JANUS (ANEP-87) medium access,
-yet slow acoustic propagation creates a fundamental vulnerability window in
-which two well-behaved senders can still collide. In this showcase, two senders
-sit 300 m apart at the same depth with a passive listener halfway between them
-(150 m from each). An acoustic signal therefore takes 100 ms to reach the
-listener, but a full 200 ms to reach the competing sender.
+Two JANUS senders listen before transmitting. Both hear quiet
+water. How can they still lose both messages at a buoy?
+
+The buoy sits halfway between two senders 300 m apart. At
+1,500 m/s a signal reaches the buoy in 100 ms and the other
+sender in **200 ms**. Put the second start inside those 200 ms.
+In ARDORA, compare the power each sender has measured with the
+two intervals the buoy actually receives.
 
 .. figure:: figures/contention-link.svg
    :width: 100%

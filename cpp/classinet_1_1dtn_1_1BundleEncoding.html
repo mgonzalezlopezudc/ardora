@@ -118,6 +118,10 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ab1518c29125a88c8c64f70d3dc6ee26a" id="r_ab1518c29125a88c8c64f70d3dc6ee26a"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; std::vector&lt; uint8_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1518c29125a88c8c64f70d3dc6ee26a">advanceForwardingExtensions</a> (const std::vector&lt; uint8_t &gt; &amp;wire, const std::optional&lt; <a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult_1_1AgeBlock.html">BundleDecodeResult::AgeBlock</a> &gt; &amp;age, uint64_t residenceMs, const std::optional&lt; <a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult_1_1HopCountBlock.html">BundleDecodeResult::HopCountBlock</a> &gt; &amp;hop, const std::optional&lt; <a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult_1_1PreviousNodeBlock.html">BundleDecodeResult::PreviousNodeBlock</a> &gt; &amp;previousNode=std::nullopt)</td></tr>
 <tr class="memitem:aaf05b353ea3bb67f9e94e32ccd90d3e3" id="r_aaf05b353ea3bb67f9e94e32ccd90d3e3"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult.html">BundleDecodeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf05b353ea3bb67f9e94e32ccd90d3e3">decode</a> (const std::vector&lt; uint8_t &gt; &amp;wire, uint64_t nowMs, size_t maxBytes=<a class="el" href="#a1825590fc3def6c74f4f36636883bdf3">MAX_BUNDLE_BYTES</a>, bool supportFragments=false)</td></tr>
 <tr class="memdesc:aaf05b353ea3bb67f9e94e32ccd90d3e3"><td class="mdescLeft">&#160;</td><td class="mdescRight">On success the payload offsets refer to wire. The caller retains those bytes unchanged for relaying.  <br /></td></tr>
+<tr class="memitem:a01316c23e5ad62601005c8cfa39d1a03" id="r_a01316c23e5ad62601005c8cfa39d1a03"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult.html">BundleDecodeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01316c23e5ad62601005c8cfa39d1a03">decodeWithOptionalPayloadCrc</a> (const std::vector&lt; uint8_t &gt; &amp;wire, uint64_t nowMs)</td></tr>
+<tr class="memdesc:a01316c23e5ad62601005c8cfa39d1a03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Permit a five-field payload on plain whole data only. The primary CRC is still required.  <br /></td></tr>
+<tr class="memitem:acc9e7090d9dc97c5a65d9852794fdbfe" id="r_acc9e7090d9dc97c5a65d9852794fdbfe"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult.html">BundleDecodeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc9e7090d9dc97c5a65d9852794fdbfe">decodeReceived</a> (std::vector&lt; uint8_t &gt; &amp;wire, uint64_t nowMs, bool supportFragments=false)</td></tr>
+<tr class="memdesc:acc9e7090d9dc97c5a65d9852794fdbfe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate before applying RFC 9171 §5.6 step 4. Returned offsets refer to the resulting wire image.  <br /></td></tr>
 <tr class="memitem:a9f29a82c8e4c8b2cee7d0b382c5de710" id="r_a9f29a82c8e4c8b2cee7d0b382c5de710"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult.html">BundleDecodeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f29a82c8e4c8b2cee7d0b382c5de710">decodeProtectedWaypoint</a> (const std::vector&lt; uint8_t &gt; &amp;wire, uint64_t nowMs)</td></tr>
 <tr class="memdesc:a9f29a82c8e4c8b2cee7d0b382c5de710"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks the bounded BIB and Hop Count shape without verifying either integrity result.  <br /></td></tr>
 <tr class="memitem:a93ddf91e779422acf187eec7fff85bbd" id="r_a93ddf91e779422acf187eec7fff85bbd"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; std::vector&lt; uint8_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93ddf91e779422acf187eec7fff85bbd">openProtected</a> (const std::vector&lt; uint8_t &gt; &amp;wire, uint64_t nowMs, const <a class="el" href="classinet_1_1dtn_1_1IBundleSecurity.html">IBundleSecurity</a> &amp;security)</td></tr>
@@ -306,6 +310,73 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Checks the bounded BIB and Hop Count shape without verifying either integrity result. </p>
+
+</div>
+</div>
+<a id="acc9e7090d9dc97c5a65d9852794fdbfe" name="acc9e7090d9dc97c5a65d9852794fdbfe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acc9e7090d9dc97c5a65d9852794fdbfe">&#9670;&#160;</a></span>decodeReceived()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult.html">BundleDecodeResult</a> inet::dtn::BundleEncoding::decodeReceived </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>wire</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>nowMs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>supportFragments</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Validate before applying RFC 9171 §5.6 step 4. Returned offsets refer to the resulting wire image. </p>
+
+</div>
+</div>
+<a id="a01316c23e5ad62601005c8cfa39d1a03" name="a01316c23e5ad62601005c8cfa39d1a03"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01316c23e5ad62601005c8cfa39d1a03">&#9670;&#160;</a></span>decodeWithOptionalPayloadCrc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structinet_1_1dtn_1_1BundleDecodeResult.html">BundleDecodeResult</a> inet::dtn::BundleEncoding::decodeWithOptionalPayloadCrc </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>wire</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>nowMs</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Permit a five-field payload on plain whole data only. The primary CRC is still required. </p>
 
 </div>
 </div>

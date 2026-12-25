@@ -1,10 +1,14 @@
-Can two sensors hear each other in time?
-==========================================
+Sharing an underwater acoustic channel
+======================================
 
-Two sensors have readings for the same buoy. One starts sending
-while the other listens. Both work perfectly, yet the buoy can
-lose both readings. To see why, put a clock beside each sensor
-and one beside the buoy.
+A sensor listens, hears silence and starts sending. At the buoy
+its packet overlaps another sensor's transmission. How can both
+senders have heard a clear channel?
+
+This chapter follows the sound to three listeners. Move the buoy
+in the timing diagram, calculate the gap two senders need between
+frames and compare a random access rule with an assigned schedule
+in ARDORA.
 
 How long does silence last?
 ----------------------------
@@ -132,12 +136,25 @@ periodic pair would hide the repeated collisions. Before using the
 :ref:`access calculator <maritime-explorer-mac>`, decide whether
 the senders in your experiment actually choose independent times.
 
-What would you change first?
------------------------------
+Testing access rules in ARDORA
+------------------------------
 
-Try the :doc:`four schedules </showcases/underwater/scheduling/doc/index>`
-with the same reports. In that experiment a frame lasts nearly a
-second. Only one of the two sources changes its start time. Predict
-which packets an assigned schedule will save and how long each will
-wait. Then take the same questions to a :doc:`moving vehicle
-<ch-underwater>`, where even the distances can change between slots.
+Open ``showcases/acousticnetwork/schedule.ini``. The experiment
+uses longer frames than the 400 ms bars above. Follow one reading
+from each source through four configurations.
+
+* In ``Immediate``, start with the instant each reading becomes
+  ready and add its frame duration and travel time.
+* In ``Sense``, ask what the sender could hear at that instant.
+  Listening also changes the frame overhead in this experiment.
+* In ``Slots``, round the attempt up to a slot boundary. Two
+  senders can still choose the same boundary.
+* In ``Assigned``, locate each source's own slot. Measure the wait
+  it incurs to avoid another sender.
+
+Run the :doc:`four schedules </showcases/underwater/scheduling/doc/index>`
+and check ``packetReceived:count`` at ``sink.app[0]``. Only one
+source changes its start time between the two runs of each schedule.
+Predict which arrivals move before comparing the counts. Next,
+:doc:`let the vehicles move <ch-underwater>` and the propagation
+delays change from slot to slot.

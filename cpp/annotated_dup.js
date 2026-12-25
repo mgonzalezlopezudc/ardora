@@ -80,6 +80,7 @@ var annotated_dup =
         [ "AcousticToneObserver", "classinet_1_1physicallayer_1_1AcousticToneObserver.html", "classinet_1_1physicallayer_1_1AcousticToneObserver" ],
         [ "AisReceiver", "classinet_1_1physicallayer_1_1AisReceiver.html", "classinet_1_1physicallayer_1_1AisReceiver" ],
         [ "AisScalarMediumAnalogModel", "classinet_1_1physicallayer_1_1AisScalarMediumAnalogModel.html", "classinet_1_1physicallayer_1_1AisScalarMediumAnalogModel" ],
+        [ "AisGmskSamples", "classinet_1_1physicallayer_1_1AisGmskSamples.html", "classinet_1_1physicallayer_1_1AisGmskSamples" ],
         [ "AisTransmitter", "classinet_1_1physicallayer_1_1AisTransmitter.html", "classinet_1_1physicallayer_1_1AisTransmitter" ],
         [ "AisTunableRadio", "classinet_1_1physicallayer_1_1AisTunableRadio.html", "classinet_1_1physicallayer_1_1AisTunableRadio" ],
         [ "LossyTwoRayInterference", "classinet_1_1physicallayer_1_1LossyTwoRayInterference.html", "classinet_1_1physicallayer_1_1LossyTwoRayInterference" ],
@@ -177,6 +178,7 @@ var annotated_dup =
           ] ],
           [ "VdeTrafficApp", "classinet_1_1vdes_1_1ter_1_1VdeTrafficApp.html", "classinet_1_1vdes_1_1ter_1_1VdeTrafficApp" ],
           [ "VdeSocket", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html", "classinet_1_1vdes_1_1ter_1_1VdeSocket" ],
+          [ "VdeTerDownlinkWindow", "structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow.html", "structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow" ],
           [ "VdeTerAssignment", "structinet_1_1vdes_1_1ter_1_1VdeTerAssignment.html", "structinet_1_1vdes_1_1ter_1_1VdeTerAssignment" ],
           [ "VdeTerBulletin", "structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html", "structinet_1_1vdes_1_1ter_1_1VdeTerBulletin" ],
           [ "VdeTerDataFragmentSerializer", "classinet_1_1vdes_1_1ter_1_1VdeTerDataFragmentSerializer.html", "classinet_1_1vdes_1_1ter_1_1VdeTerDataFragmentSerializer" ],
@@ -342,6 +344,7 @@ var annotated_dup =
     [ "SimpleModule", "classSimpleModule.html", null ],
     [ "SocketBase", "classSocketBase.html", null ],
     [ "TransmissionBase", "classTransmissionBase.html", null ],
+    [ "TransmissionSampleModel", "classTransmissionSampleModel.html", null ],
     [ "TransmitterBase", "classTransmitterBase.html", null ],
     [ "UdpBasicApp", "classUdpBasicApp.html", null ],
     [ "VisualizerBase", "classVisualizerBase.html", null ]

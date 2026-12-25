@@ -1,10 +1,9 @@
 # Uncertainty-aware underwater waypoint navigation
 
-> **Using a downloaded copy?** This file belongs in `showcases/underwaterranging/`.
-> Relative links and figures resolve there in the INET checkout. From the INET root,
-> run `python3 tests/maritime/maritime.py navigation --mode release --jobs 4`.
-> In the printed output directory, open `waypoint-navigation/checker.log` for the
-> measurements from `check_waypoint_navigation.py` on `waypoint-navigation.ini`.
+The estimated distance to a waypoint is 0.6 m and the arrival radius is 1.1
+m. Should the vehicle stop? With uncertainty of 0.4 m and a margin of 1.5
+times that uncertainty, the controller tests 0.6 + 1.5 × 0.4 = 1.2 m. The
+estimate alone would pass. The margin keeps this waypoint open.
 
 The vehicle navigates a three-dimensional survey using its own fused
 position estimates. It commands short relative movements, pauses when
@@ -18,6 +17,12 @@ and estimator continue to operate while the vehicle pauses, allowing
 the vehicle to recover its estimate and resume navigation.
 The [anchor selection study](ANCHOR-SELECTION.md) compares two anchor
 selection policies during this closed-loop survey.
+
+> **Using a downloaded copy?** This file belongs in `showcases/underwaterranging/`.
+> Relative links and figures resolve there in the ARDORA checkout. From the ARDORA root,
+> run `python3 tests/maritime/maritime.py navigation --mode release --jobs 4`.
+> In the printed output directory, open `waypoint-navigation/checker.log` for the
+> measurements from `check_waypoint_navigation.py` on `waypoint-navigation.ini`.
 
 ## Closed-loop guidance
 
@@ -212,7 +217,7 @@ All twelve acceptances remain inside tolerance, with mean completion
 
 ## Reproduce the study
 
-From the INET root in the active OMNeT++ environment, with both modes
+From the ARDORA root in the active ARDORA environment, with both modes
 built:
 
 ```sh

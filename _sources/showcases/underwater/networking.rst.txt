@@ -1,13 +1,15 @@
-Underwater Networking
-=====================
+Sharing a channel and choosing a relay
+======================================
 
-In underwater acoustic networks, a hydrophone can listen to completely silent
-water even while an interfering packet is already racing toward it. Place two
-seabed sensors 150 m on opposite sides of a surface buoy (300 m apart). At
-1,500 m/s, each packet spends 100 ms traveling to the buoy—and
-a full **200 ms** crossing the gap between the two sensors. During those first
-200 ms, carrier sensing tells the second sensor nothing about the first
-sensor's transmission.
+Two sensors sit on opposite sides of a buoy, each 150 m away. Sound at
+1,500 m/s takes 100 ms to reach the buoy and **200 ms** to reach
+the other sensor. During the second 100 ms the buoy can already
+hear a packet while the other sensor still hears silence.
+
+How should a sender use those 200 ms? Start with a shared clock,
+then change who can use a slot. The five ARDORA studies follow
+the consequences for access, forwarding and the cost of extra
+transmissions.
 
 .. figure:: scheduling/doc/scheduling.svg
    :width: 100%

@@ -104,7 +104,7 @@ Inheritance diagram for inet::janus::JanusMac:</div>
 <div class="dynheader">
 Collaboration diagram for inet::janus::JanusMac:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1janus_1_1JanusMac__coll__graph.svg" width="620" height="1642"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classinet_1_1janus_1_1JanusMac__coll__graph.svg" width="620" height="1686"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -168,6 +168,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a31139f936719240131bf44ce916260d2" id="r_a31139f936719240131bf44ce916260d2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31139f936719240131bf44ce916260d2">acceptWhileDutyCycling</a> (const Packet &amp;packet, const JanusHeader &amp;header)</td></tr>
 <tr class="memitem:a93454f880fd46473203831567fff1f06" id="r_a93454f880fd46473203831567fff1f06"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93454f880fd46473203831567fff1f06">discardPacket</a> (Packet *packet, PacketDropReason reason)</td></tr>
 <tr class="memitem:a1e8b7b19c5a27907756bad56f801a9f8" id="r_a1e8b7b19c5a27907756bad56f801a9f8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e8b7b19c5a27907756bad56f801a9f8">overlapsOccupancy</a> (simtime_t begin, simtime_t end) const</td></tr>
+<tr class="memitem:a1e283c807b5356ad9b14e6cb1cd27f01" id="r_a1e283c807b5356ad9b14e6cb1cd27f01"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e283c807b5356ad9b14e6cb1cd27f01">needsWakeTones</a> () const</td></tr>
+<tr class="memitem:a16930dfbe3b3d28332bfc5bbc4ebef87" id="r_a16930dfbe3b3d28332bfc5bbc4ebef87"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16930dfbe3b3d28332bfc5bbc4ebef87">sendWakePart</a> ()</td></tr>
 <tr class="memitem:a9930392e797d02d92d6ad8cf5383f613" id="r_a9930392e797d02d92d6ad8cf5383f613"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9930392e797d02d92d6ad8cf5383f613">canTransmit</a> () const</td></tr>
 <tr class="memitem:a45da6d27aaf75412df729a478546cf97" id="r_a45da6d27aaf75412df729a478546cf97"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45da6d27aaf75412df729a478546cf97">removeExpiredOccupancy</a> ()</td></tr>
 <tr class="memitem:ad2a2dc82213185f1a1855c197908c5ec" id="r_ad2a2dc82213185f1a1855c197908c5ec"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2a2dc82213185f1a1855c197908c5ec">recordOccupancy</a> (const Packet &amp;packet, const JanusHeader &amp;header)</td></tr>
@@ -176,6 +178,8 @@ Protected Member Functions</h2></td></tr>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:aad1f66ff47a04b11bd1f77970d33c5f5" id="r_aad1f66ff47a04b11bd1f77970d33c5f5"><td class="memItemLeft" align="right" valign="top">queueing::PassivePacketSourceRef&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad1f66ff47a04b11bd1f77970d33c5f5">provider</a></td></tr>
 <tr class="memitem:af97cbb3db4a2c4762ae829101002b988" id="r_af97cbb3db4a2c4762ae829101002b988"><td class="memItemLeft" align="right" valign="top">physicallayer::IRadio *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af97cbb3db4a2c4762ae829101002b988">radio</a> = nullptr</td></tr>
+<tr class="memitem:adfc5d52b4fae90038fcda5a1fca59be9" id="r_adfc5d52b4fae90038fcda5a1fca59be9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classcMessage.html">cMessage</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adfc5d52b4fae90038fcda5a1fca59be9">wakeTimer</a> = nullptr</td></tr>
+<tr class="memitem:a052aa71e361e89a2790563ded034b7dc" id="r_a052aa71e361e89a2790563ded034b7dc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a052aa71e361e89a2790563ded034b7dc">nextTone</a> = 0</td></tr>
 <tr class="memitem:abb9abdf9ebd5025c65ea7dbabb3c3296" id="r_abb9abdf9ebd5025c65ea7dbabb3c3296"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classcMessage.html">cMessage</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb9abdf9ebd5025c65ea7dbabb3c3296">observationTimer</a> = nullptr</td></tr>
 <tr class="memitem:a081c81fd3e84be6d2d983222cc90b77f" id="r_a081c81fd3e84be6d2d983222cc90b77f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classcMessage.html">cMessage</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a081c81fd3e84be6d2d983222cc90b77f">repeatTimer</a> = nullptr</td></tr>
 <tr class="memitem:a6e50d07e868779d13a64a0611f51e5da" id="r_a6e50d07e868779d13a64a0611f51e5da"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classcMessage.html">cMessage</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e50d07e868779d13a64a0611f51e5da">falseWakeTimer</a> = nullptr</td></tr>
@@ -742,6 +746,31 @@ Static Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a1e283c807b5356ad9b14e6cb1cd27f01" name="a1e283c807b5356ad9b14e6cb1cd27f01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e283c807b5356ad9b14e6cb1cd27f01">&#9670;&#160;</a></span>needsWakeTones()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::janus::JanusMac::needsWakeTones </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aa66d6d1606e0c7b5393c7d7f41bba529" name="aa66d6d1606e0c7b5393c7d7f41bba529"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa66d6d1606e0c7b5393c7d7f41bba529">&#9670;&#160;</a></span>numInitStages()</h2>
 
@@ -914,6 +943,31 @@ Static Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">void inet::janus::JanusMac::removeExpiredOccupancy </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a16930dfbe3b3d28332bfc5bbc4ebef87" name="a16930dfbe3b3d28332bfc5bbc4ebef87"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a16930dfbe3b3d28332bfc5bbc4ebef87">&#9670;&#160;</a></span>sendWakePart()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::janus::JanusMac::sendWakePart </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -1582,6 +1636,28 @@ Static Protected Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a052aa71e361e89a2790563ded034b7dc" name="a052aa71e361e89a2790563ded034b7dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a052aa71e361e89a2790563ded034b7dc">&#9670;&#160;</a></span>nextTone</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int inet::janus::JanusMac::nextTone = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="abb9abdf9ebd5025c65ea7dbabb3c3296" name="abb9abdf9ebd5025c65ea7dbabb3c3296"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abb9abdf9ebd5025c65ea7dbabb3c3296">&#9670;&#160;</a></span>observationTimer</h2>
 
@@ -1901,6 +1977,28 @@ Static Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">simtime_t inet::janus::JanusMac::startupTime</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adfc5d52b4fae90038fcda5a1fca59be9" name="adfc5d52b4fae90038fcda5a1fca59be9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adfc5d52b4fae90038fcda5a1fca59be9">&#9670;&#160;</a></span>wakeTimer</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classcMessage.html">cMessage</a>* inet::janus::JanusMac::wakeTimer = nullptr</td>
         </tr>
       </table>
   </td>

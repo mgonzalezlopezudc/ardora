@@ -76,7 +76,7 @@
 coordinator uses the service identity and isolation policy to determine whether
 reception is impaired.</p>
 <img src="ardora.physicallayer.wireless.vdes.VdesCoSiteRadio-type.png" width="204" height="563" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.antenna.IsotropicAntenna.html" title="antenna : like IAntenna
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.antenna.IsotropicAntenna.html" title="antenna : like IAntenna
 
 IsotropicAntenna [from inet] ↗: This antenna model describes the theoretical point source which radiates the same intensity of...
 
@@ -97,7 +97,7 @@ antenna: &lt;default(&quot;IsotropicAntenna&quot;)&gt; like IAntenna {
     parameters:
         @display(&quot;p=100,100&quot;);
 }" coords="74,120,130,185">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter.html" title="transmitter : like ITransmitter
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter.html" title="transmitter : like ITransmitter
 
 ITransmitter [from inet] ↗: The transmitter model models the physical process which converts packets into electrical signals.
 
@@ -114,7 +114,7 @@ transmitter: &lt;&gt; like ITransmitter {
     parameters:
         @display(&quot;p=100,200&quot;);
 }" coords="64,220,141,285">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.contract.packetlevel.IReceiver.html" title="receiver : like IReceiver
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.contract.packetlevel.IReceiver.html" title="receiver : like IReceiver
 
 IReceiver [from inet] ↗: The receiver model describes the physical process that converts electric signals into packets.
 
@@ -131,7 +131,7 @@ receiver: &lt;&gt; like IReceiver {
     parameters:
         @display(&quot;p=100,300&quot;);
 }" coords="75,320,129,385">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.power.contract.IEnergyConsumer.html" title="energyConsumer : like IEnergyConsumer
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.contract.IEnergyConsumer.html" title="energyConsumer : like IEnergyConsumer
 
 IEnergyConsumer [from inet] ↗: The energy consumer models describe the energy consumption process of devices over time.
 
@@ -210,7 +210,7 @@ to keep radio tuning synchronized with access decisions.</p>
       <td>string</td>
       <td>"radioMedium"</td>
       <td>
-<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.Module.html">Module</a> path of the medium module where this radio communicates</p>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path of the medium module where this radio communicates</p>
 </td>
    </tr>
    <tr class="inherited">
@@ -218,7 +218,7 @@ to keep radio tuning synchronized with access decisions.</p>
       <td>string</td>
       <td>""</td>
       <td>
-<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.Module.html">Module</a> path of the energy source module which provides energy to the radio</p>
+<p><a class="externaltype" title="inet.common.Module [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.Module.html">Module</a> path of the energy source module which provides energy to the radio</p>
 </td>
    </tr>
    <tr class="inherited">
@@ -312,6 +312,14 @@ to keep radio tuning synchronized with access decisions.</p>
       <td></td>
       <td>
 <p>Local service code. AIS uses 0, ASM 1, terrestrial VDE 2 and satellite VDE 3.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinCorrelation</td>
+      <td>double</td>
+      <td>0</td>
+      <td>
+<p>Zero disables training detection. Otherwise use a normalized threshold up to 1.</p>
 </td>
    </tr>
 </table>
@@ -460,6 +468,30 @@ to keep radio tuning synchronized with access decisions.</p>
 </td>
    </tr>
    <tr class="local">
+      <td>bulletinSS0Offset</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>SS0 peak in chips relative to the attempted reception start.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinSS1Offset</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>SS1 peak in chips relative to the attempted reception start.</p>
+</td>
+   </tr>
+   <tr class="local">
+      <td>bulletinCodes</td>
+      <td>long</td>
+      <td></td>
+      <td>
+<p>Bit 0 for SS0 and bit 1 for SS1, independent of payload decoding.</p>
+</td>
+   </tr>
+   <tr class="local">
       <td>coSiteDrop</td>
       <td>long</td>
       <td></td>
@@ -556,6 +588,10 @@ to keep radio tuning synchronized with access decisions.</p>
     </span><span style="color: #8b0000; font-weight: bold; ">parameters</span><span style="color: #1a1a1a; font-style: italic; ">:
         </span><span style="color: #00008b; font-weight: bold; ">string</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">transmissionCoordinatorModule</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Path to the station coordinator that arbitrates shared radio equipment.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">int</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">vdesService</span><span style="color: #1a1a1a; font-style: italic; ">; </span><span style="color: #a9a9a9; font-style: italic; ">// Local service code. AIS uses 0, ASM 1, terrestrial VDE 2 and satellite VDE 3.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #00008b; font-weight: bold; ">double</span><span style="color: #1a1a1a; font-style: italic; "> </span><span style="color: #1a1a1a; ">bulletinCorrelation</span><span style="color: #1a1a1a; font-style: italic; "> = </span><span style="color: #8b0000; font-weight: bold; ">default</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #006400; ">0</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Zero disables training detection. Otherwise use a normalized threshold up to 1.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">bulletinSS0Offset</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// SS0 peak in chips relative to the attempted reception start.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">bulletinSS1Offset</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// SS1 peak in chips relative to the attempted reception start.
+</span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">bulletinCodes</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Bit 0 for SS0 and bit 1 for SS1, independent of payload decoding.
 </span><span style="color: #1a1a1a; font-style: italic; ">        </span><span style="color: #1a1a1a; font-weight: bold; ">@class</span><span style="color: #1a1a1a; font-style: italic; ">(</span><span style="color: #1a1a1a; ">VdesCoSiteRadio</span><span style="color: #1a1a1a; font-style: italic; ">);
         </span><span style="color: #1a1a1a; font-weight: bold; ">@signal</span><span style="color: #1a1a1a; font-style: italic; ">[</span><span style="color: #1a1a1a; ">coSiteDrop</span><span style="color: #1a1a1a; font-style: italic; ">](</span><span style="color: #1a1a1a; ">type</span><span style="color: #1a1a1a; font-style: italic; ">=</span><span style="color: #1a1a1a; ">long</span><span style="color: #1a1a1a; font-style: italic; ">); </span><span style="color: #a9a9a9; font-style: italic; ">// Reception lost to an overlapping local transmission under the isolation policy.
 </span><span style="color: #1a1a1a; font-style: italic; ">}

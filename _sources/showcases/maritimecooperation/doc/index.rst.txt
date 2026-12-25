@@ -1,11 +1,15 @@
 Cooperative underwater vehicles
 ===============================
 
-A vehicle can broadcast a bid without either peer accepting it, or arrive at a
-charging berth without permission to draw power. These seven studies trace
-acoustic packets all the way to onboard decisions inside each autonomous
-underwater vehicle (AUV)—separating what a vehicle knows locally from what
-must survive the acoustic channel.
+Two vehicles prefer the same task. A third has reached the dock
+but has yet to receive permission to charge. What do the vehicles
+need to learn from their neighbours before they act?
+
+These seven ARDORA studies connect acoustic messages to decisions.
+Follow a bid, a position report or a berth confirmation from its
+sender to the controller that needs it. Compare the resulting
+assignment, trajectory or battery balance with the run in which
+the message was delayed or lost.
 
 .. figure:: cooperation-overview.svg
    :width: 100%

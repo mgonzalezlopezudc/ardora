@@ -1,10 +1,15 @@
 # Underwater forwarding at a coastal observatory
 
+Two relays hear the same packet. Will the second transmit after hearing the
+first, or can it cancel its copy? Count relay transmissions alongside unique
+arrivals at the sink. Then remove both relays to see whether the source can
+reach the sink directly.
+
 A seabed sensor sends three five-byte records to the shore-facing sink over a shared acoustic channel. One or two intermediate stations can relay them. The void configuration removes both relays and keeps the source and sink positions fixed.
 
 Flooding schedules the first copy seen by each relay using a seeded jitter stream. DBR uses progress toward the surface to schedule its transmission and can cancel on hearing an eligible echo. VBF uses a fixed pipe from the source to the target and a score based on the configured position estimate. The offered records, geometry and radio setup are matched within each topology. The profiles use their own access timers.
 
-With the INET environment loaded, run these commands from this directory:
+With the ARDORA environment loaded, run these commands from this directory:
 
 ```sh
 result_dir=$(mktemp -d)

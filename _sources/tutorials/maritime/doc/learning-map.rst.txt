@@ -1,11 +1,16 @@
 Learning paths, model choices and glossary
 ==========================================
 
-Choose a track if you are planning a sequence of experiments. If you
-already have a question, go straight to the model table. For example,
-to explain a late reading, first decide whether you need to measure
-the travel time through water or the wait for a connection to shore.
-Those questions call for different models.
+The buoy received a packet promptly, yet the reading was already
+old when it reached shore. Which model should you change? Start
+with the event that would explain the delay. A hydrophone can
+measure an arrival. Only the gateway can tell you how long the
+record waited for a connection.
+
+The four paths below take you from a physical or protocol question
+to a worked experiment. Use the model tables to choose an ARDORA
+configuration, then check the glossary for units and coordinate
+conventions before combining examples.
 
 .. contents:: On this page
    :local:
@@ -139,7 +144,7 @@ a loss of coverage. It cannot tell you whether another ship used the
 same slot. For that you also need the competing transmitter and a
 model of how the receiver handles overlapping signals.
 
-Underwater Channels & Physical Layer
+Underwater propagation and reception
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
@@ -163,8 +168,8 @@ Underwater Channels & Physical Layer
      - Short transfers during a close approach to a dock or sensor.
      - Requires line-of-sight alignment and degrades rapidly in turbid coastal water.
 
-Underwater MAC Protocols
-~~~~~~~~~~~~~~~~~~~~~~~~
+Sharing an acoustic channel
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
    :header-rows: 1
@@ -174,7 +179,7 @@ Underwater MAC Protocols
      - Channel Access Mechanism
      - Best For
      - Watch Out For
-   * - `AckingMac <https://inet.omnetpp.org/docs/4.7/api/types/inet.linklayer.acking.AckingMac.html>`__ (default in :ned:`AcousticInterface`)
+   * - `AckingMac <https://inet.omnetpp.org/docs/4.8/api/types/inet.linklayer.acking.AckingMac.html>`__ (default in :ned:`AcousticInterface`)
      - Unscheduled transmit-immediately (no contention resolution).
      - Point-to-point links, PHY/routing isolation, and tutorials.
      - No collision avoidance when multiple transmitters share a channel.
@@ -199,8 +204,8 @@ Underwater MAC Protocols
      - Moderate-to-heavy traffic with hidden terminals and multi-hop underwater forwarding.
      - Slot length scales with propagation delay; inefficient for tiny payloads.
 
-Underwater Multi-Hop Routing
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Forwarding through underwater relays
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
    :header-rows: 1
@@ -227,8 +232,8 @@ Underwater Multi-Hop Routing
      - 3D node position (ground truth or live estimate).
      - Can include a relay outside the original pipe. A gap may still stop forwarding.
 
-Surface & Shore Backhaul Bearers
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+From the surface to shore
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
    :header-rows: 1
@@ -241,7 +246,7 @@ Surface & Shore Backhaul Bearers
    * - Wired Ethernet / Direct UDP
      - Cable length, line rate and queueing.
      - Cabled observatories and baseline gateway testing.
-     - :ned:`MarineObservationGateway`, `EthernetLink <https://inet.omnetpp.org/docs/4.7/api/types/inet.node.ethernet.EthernetLink.html>`__
+     - :ned:`MarineObservationGateway`, `EthernetLink <https://inet.omnetpp.org/docs/4.8/api/types/inet.node.ethernet.EthernetLink.html>`__
    * - Coastal VDE-TER (VHF)
      - Shore coverage, grant timing and transfer size.
      - Near-shore buoys, vessels, and AIS/ASM offloading.
@@ -438,8 +443,8 @@ Terms used in the experiments
       Very high frequency. Marine VHF radio carries voice and digital
       services such as AIS over the water's surface.
 
-Units & Coordinate Conventions
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Units and coordinate conventions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 - **Simulation time.** With ``simtime-resolution = ns``, one tick is a
   nanosecond. A 25 m flight at 1,500 m/s lasts 16,666,666.67 ticks.

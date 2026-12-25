@@ -1,11 +1,16 @@
-Imported Acoustic Channel Snapshots
-===================================
+When does a channel snapshot change an arrival?
+===============================================
 
-A stationary seabed sensor transmits three packets to a surface buoy positioned
-150 m directly above it. This showcase compares two ways of modeling that
-underwater channel: an analytical control that computes direct-path propagation
-and attenuation on the fly, and an imported replay that drives the link from
-synthetic, time-indexed delay and power-gain snapshots for the same geometry.
+A sensor and buoy stay 150 m apart. Can the third packet take
+longer to cross the water than the first? With a constant sound
+speed of 1,500 m/s, the direct path predicts 100 ms every time.
+
+In ARDORA an imported channel can assign a different travel time
+and power gain to each departure. Send the same three packets
+through the analytical model and a table of synthetic snapshots.
+Use the departure time to select a row, then check the arrival
+at the buoy. The changing table is an experimental input. The
+sensor and buoy stay fixed.
 
 .. video:: acousticchannels-packets.mp4
    :width: 100%
@@ -14,7 +19,7 @@ synthetic, time-indexed delay and power-gain snapshots for the same geometry.
 ``ImportedReplay``, run 0. The third frame takes 120 ms to cross the link,
 up from 100 ms for the first two. All three take 300 ms to transmit.
 
-What Does One Channel Snapshot Represent?
+What does one channel snapshot represent?
 -----------------------------------------
 
 Suppose the sensor emits a short acoustic pulse. Two observables immediately
@@ -54,15 +59,15 @@ after a snapshot transition. A packet already in flight retains the channel
 state selected at its departure, so always match each arrival back to its
 departure timestamp before associating it with a row in the snapshot table.
 
-Replaying the Same Transmission Twice
+Replaying the same transmission twice
 -------------------------------------
 
-When an external acoustic propagation solver has already characterized the link
-between a pair of instruments, repeating that expensive calculation for every
-simulated packet is unnecessary. Instead, INET can replay the precomputed link
-parameters directly, provided each table row unambiguously identifies the
-endpoint pair and validity instant. Running the analytical model in parallel
-gives a transparent baseline whose delay and loss can be verified by hand.
+If you already know the delay and gain along each path, can you
+predict the power and timing that ARDORA will record? Give each
+row of the solver output a pair of endpoints and a time of validity.
+ARDORA can then look up the path for each departure. Use the
+analytical model as a second path whose delay and loss you can
+calculate by hand.
 
 The test network connects a packet source to a transmitting radio and pairs a
 receiving radio with a passive sink. Packets depart at 1, 6, and 11 s. Both
@@ -83,7 +88,7 @@ distance-based delay directly. In the imported run, the table already
 encapsulates the total effective gain; applying a second spreading loss on top
 of the snapshot would double-count propagation through the water.
 
-Recovering Gain from an Observed Packet
+Recovering gain from an observed packet
 ---------------------------------------
 
 For an isolated constant-power frame with linear power gain :math:`G`, the
@@ -114,7 +119,7 @@ introducing node motion. The :doc:`mobile experiment <../../acousticmobilereplay
 extends this workflow with a second consistency check that cross-verifies node
 positions at each departure.
 
-Running the Showcase
+Running the showcase
 --------------------
 
 Run from

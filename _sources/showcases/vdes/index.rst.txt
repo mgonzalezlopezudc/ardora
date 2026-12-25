@@ -1,14 +1,15 @@
-VHF Data Exchange (VDES)
-========================
+VHF Data Exchange System (VDES)
+===============================
 
-The receiver has the data, but the ship is still waiting for an
-acknowledgment. Did the transfer succeed? The answer depends on which
-end of the link you are measuring.
+A satellite sends the last part of a file. The ship decodes
+it, yet the satellite waits for an acknowledgement. Which event
+should stop your transfer clock?
 
-In these VHF Data Exchange System (VDES) examples, trace when the ship
-gains access to the channel and when the receiver gets the message.
-For an acknowledged transfer, also check when the sender learns that
-the data arrived.
+These VHF Data Exchange System (VDES) experiments separate three
+intervals. Time the wait for access, the delivery to the receiver
+and the return of a confirmation when the service requests one.
+Changing the assignment of a single uplink slot can affect the
+last interval even after the ship has the file.
 
 For a 3D introduction, follow the setup instructions for
 :doc:`North Light <../maritime-osg-vdes/doc/index>` in Qtenv to watch AIS, ASM,

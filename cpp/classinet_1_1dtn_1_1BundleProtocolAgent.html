@@ -112,6 +112,14 @@ Classes</h2></td></tr>
 <tr class="memitem:ForwardingRecord" id="r_ForwardingRecord"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html">ForwardingRecord</a></td></tr>
 <tr class="memitem:ScheduledSnapshot" id="r_ScheduledSnapshot"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structinet_1_1dtn_1_1BundleProtocolAgent_1_1ScheduledSnapshot.html">ScheduledSnapshot</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:a065f422b7024a87f652cf507bd00b06e" id="r_a065f422b7024a87f652cf507bd00b06e"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a065f422b7024a87f652cf507bd00b06e">TcpProgress</a> { <a class="el" href="#a065f422b7024a87f652cf507bd00b06ea17130e6c806885e23770df1519b18eb7">STARTED</a>
+, <a class="el" href="#a065f422b7024a87f652cf507bd00b06ea3869f28d2f7a7ce1dda560de2f9d4406">END_SENT</a>
+, <a class="el" href="#a065f422b7024a87f652cf507bd00b06ea8f7afecbc8fbc4cd0f50a57d1172482e">COMPLETED</a>
+, <a class="el" href="#a065f422b7024a87f652cf507bd00b06ea6f1845ddd8ca1c1e1c6696ab92608a46">ABORTED_BEFORE_END</a>
+ }</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a9a89635a75b7cb210462d409e486946d" id="r_a9a89635a75b7cb210462d409e486946d"><td class="memItemLeft" align="right" valign="top">const std::map&lt; <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a>, <a class="el" href="structinet_1_1dtn_1_1BundleProtocolAgent_1_1ForwardingRecord.html">ForwardingRecord</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a89635a75b7cb210462d409e486946d">getForwardingRecords</a> ()</td></tr>
@@ -133,6 +141,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a18e84cd493cf44922d21f6f1e9f56d1d" id="r_a18e84cd493cf44922d21f6f1e9f56d1d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18e84cd493cf44922d21f6f1e9f56d1d">markUdpAttempt</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity)</td></tr>
 <tr class="memitem:a164dc39b5f1751a6f51a34acfda1a798" id="r_a164dc39b5f1751a6f51a34acfda1a798"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a164dc39b5f1751a6f51a34acfda1a798">countUdpAttemptedRecords</a> () const</td></tr>
 <tr class="memitem:a88561687fe2dce2e26327268030a9e6a" id="r_a88561687fe2dce2e26327268030a9e6a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88561687fe2dce2e26327268030a9e6a">recordUdpDisposition</a> (bool submitted)</td></tr>
+<tr class="memitem:ac4ccf57554e6ce4c816fa983a3aeb4d1" id="r_ac4ccf57554e6ce4c816fa983a3aeb4d1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4ccf57554e6ce4c816fa983a3aeb4d1">hasRetentionConstraint</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity, <a class="el" href="classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5">BundleStore::Constraint</a> constraint) const</td></tr>
+<tr class="memitem:a51a40bf0fd24108eb9b9fc334e0048b5" id="r_a51a40bf0fd24108eb9b9fc334e0048b5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51a40bf0fd24108eb9b9fc334e0048b5">recordTcpProgress</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity, <a class="el" href="#a065f422b7024a87f652cf507bd00b06e">TcpProgress</a> progress)</td></tr>
 <tr class="memitem:a919ccc629404f7e5da332ac20d1bfbc6" id="r_a919ccc629404f7e5da332ac20d1bfbc6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a919ccc629404f7e5da332ac20d1bfbc6">recordTcpForwarding</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity)</td></tr>
 <tr class="memitem:a118c855b83b121d3b056daa71de746c3" id="r_a118c855b83b121d3b056daa71de746c3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a118c855b83b121d3b056daa71de746c3">recordTcpInterrupted</a> (const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;identity)</td></tr>
 <tr class="memitem:a3f49e6501fff23134ff3ef32d10c6fcf" id="r_a3f49e6501fff23134ff3ef32d10c6fcf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f49e6501fff23134ff3ef32d10c6fcf">~BundleProtocolAgent</a> () override</td></tr>
@@ -149,7 +159,36 @@ Protected Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Owns local BPv7 admission, retention, reassembly and delivery to registered services. Application acceptance can precede a forwarding opportunity or expiry in storage. </p>
-</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
+<a id="a065f422b7024a87f652cf507bd00b06e" name="a065f422b7024a87f652cf507bd00b06e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a065f422b7024a87f652cf507bd00b06e">&#9670;&#160;</a></span>TcpProgress</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a065f422b7024a87f652cf507bd00b06e">inet::dtn::BundleProtocolAgent::TcpProgress</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a065f422b7024a87f652cf507bd00b06ea17130e6c806885e23770df1519b18eb7" name="a065f422b7024a87f652cf507bd00b06ea17130e6c806885e23770df1519b18eb7"></a>STARTED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a065f422b7024a87f652cf507bd00b06ea3869f28d2f7a7ce1dda560de2f9d4406" name="a065f422b7024a87f652cf507bd00b06ea3869f28d2f7a7ce1dda560de2f9d4406"></a>END_SENT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a065f422b7024a87f652cf507bd00b06ea8f7afecbc8fbc4cd0f50a57d1172482e" name="a065f422b7024a87f652cf507bd00b06ea8f7afecbc8fbc4cd0f50a57d1172482e"></a>COMPLETED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a065f422b7024a87f652cf507bd00b06ea6f1845ddd8ca1c1e1c6696ab92608a46" name="a065f422b7024a87f652cf507bd00b06ea6f1845ddd8ca1c1e1c6696ab92608a46"></a>ABORTED_BEFORE_END&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a3f49e6501fff23134ff3ef32d10c6fcf" name="a3f49e6501fff23134ff3ef32d10c6fcf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3f49e6501fff23134ff3ef32d10c6fcf">&#9670;&#160;</a></span>~BundleProtocolAgent()</h2>
 
@@ -552,6 +591,27 @@ Protected Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ac4ccf57554e6ce4c816fa983a3aeb4d1" name="ac4ccf57554e6ce4c816fa983a3aeb4d1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4ccf57554e6ce4c816fa983a3aeb4d1">&#9670;&#160;</a></span>hasRetentionConstraint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::dtn::BundleProtocolAgent::hasRetentionConstraint </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>identity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classinet_1_1dtn_1_1BundleStore.html#a08ba9ab7a35721cc11c6983b0b9cdba5">BundleStore::Constraint</a></td>          <td class="paramname"><span class="paramname"><em>constraint</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aa81c6eb630c730f90cf11cca982c6ceb" name="aa81c6eb630c730f90cf11cca982c6ceb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa81c6eb630c730f90cf11cca982c6ceb">&#9670;&#160;</a></span>initialize()</h2>
 
@@ -709,6 +769,27 @@ Protected Member Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>identity</em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a51a40bf0fd24108eb9b9fc334e0048b5" name="a51a40bf0fd24108eb9b9fc334e0048b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a51a40bf0fd24108eb9b9fc334e0048b5">&#9670;&#160;</a></span>recordTcpProgress()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void inet::dtn::BundleProtocolAgent::recordTcpProgress </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structinet_1_1dtn_1_1BundleIdentity.html">BundleIdentity</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>identity</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a065f422b7024a87f652cf507bd00b06e">TcpProgress</a></td>          <td class="paramname"><span class="paramname"><em>progress</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

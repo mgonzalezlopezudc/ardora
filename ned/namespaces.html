@@ -111,7 +111,7 @@
       <td><a title="inet::UnderwaterRoutingHeader" href="inet-UnderwaterRoutingHeader.html">UnderwaterRoutingHeader</a></td>
       <td><i>class</i></td>
       <td>
-<p>Observation header carried in one UDP datagram. <a class="externaltype" title="inet.networklayer.flooding.Flooding [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.networklayer.flooding.Flooding.html">Flooding</a> and DBR carry
+<p>Observation header carried in one UDP datagram. <a class="externaltype" title="inet.networklayer.flooding.Flooding [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.flooding.Flooding.html">Flooding</a> and DBR carry
 the previous depth. VBF and HH-VBF carry three Cartesian positions instead.
 Creation time uses the simulation's raw tick resolution.</p>
 </td>
@@ -133,7 +133,22 @@ Creation time uses the simulation's raw tick resolution.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
+      <td><a title="inet::ais::AisAcknowledgedMessage" href="inet-ais-AisAcknowledgedMessage.html">AisAcknowledgedMessage</a></td>
+      <td><i>struct</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="inet::ais::AisAcknowledgement" href="inet-ais-AisAcknowledgement.html">AisAcknowledgement</a></td>
+      <td><i>class</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
       <td><a title="inet::ais::AisAddressedChannelManagement" href="inet-ais-AisAddressedChannelManagement.html">AisAddressedChannelManagement</a></td>
+      <td><i>class</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="inet::ais::AisAddressedMessage" href="inet-ais-AisAddressedMessage.html">AisAddressedMessage</a></td>
       <td><i>class</i></td>
       <td><i>(no description)</i></td>
    </tr>
@@ -149,6 +164,11 @@ Creation time uses the simulation's raw tick resolution.</p>
    </tr>
    <tr>
       <td><a title="inet::ais::AisBaseStationReport" href="inet-ais-AisBaseStationReport.html">AisBaseStationReport</a></td>
+      <td><i>class</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="inet::ais::AisBinaryAddressed" href="inet-ais-AisBinaryAddressed.html">AisBinaryAddressed</a></td>
       <td><i>class</i></td>
       <td><i>(no description)</i></td>
    </tr>
@@ -178,6 +198,11 @@ Creation time uses the simulation's raw tick resolution.</p>
       <td><i>(no description)</i></td>
    </tr>
    <tr>
+      <td><a title="inet::ais::AisInterrogation" href="inet-ais-AisInterrogation.html">AisInterrogation</a></td>
+      <td><i>class</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
       <td><a title="inet::ais::AisMessage" href="inet-ais-AisMessage.html">AisMessage</a></td>
       <td><i>class</i></td>
       <td><i>(no description)</i></td>
@@ -188,8 +213,26 @@ Creation time uses the simulation's raw tick resolution.</p>
       <td><i>(no description)</i></td>
    </tr>
    <tr>
+      <td><a title="inet::ais::AisRelayPayload" href="inet-ais-AisRelayPayload.html">AisRelayPayload</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>Logical bits after the common header of Messages 21, 25 and 26.
+Relays preserve application fields without interpreting their contents.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="inet::ais::AisReservation" href="inet-ais-AisReservation.html">AisReservation</a></td>
       <td><i>struct</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="inet::ais::AisSafetyAddressed" href="inet-ais-AisSafetyAddressed.html">AisSafetyAddressed</a></td>
+      <td><i>class</i></td>
+      <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="inet::ais::AisSafetyBroadcast" href="inet-ais-AisSafetyBroadcast.html">AisSafetyBroadcast</a></td>
+      <td><i>class</i></td>
       <td><i>(no description)</i></td>
    </tr>
    <tr>
@@ -313,6 +356,13 @@ Creation time uses the simulation's raw tick resolution.</p>
       <td>
 <p>Local application request. An announcement ID is nonzero and increases
 across announcements. Its one follow-up uses the same ID.</p>
+</td>
+   </tr>
+   <tr>
+      <td><a title="inet::janus::JanusWakeToneReq" href="inet-janus-JanusWakeToneReq.html">JanusWakeToneReq</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>Internal request for one four-chip acoustic tone before a reservation.</p>
 </td>
    </tr>
 </table>
@@ -478,6 +528,13 @@ across announcements. Its one follow-up uses the same ID.</p>
       <td><a title="inet::vdes::sat::VdeSatPageResponse" href="inet-vdes-sat-VdeSatPageResponse.html">VdeSatPageResponse</a></td>
       <td><i>class</i></td>
       <td><i>(no description)</i></td>
+   </tr>
+   <tr>
+      <td><a title="inet::vdes::sat::VdeSatPreconfiguredUplink" href="inet-vdes-sat-VdeSatPreconfiguredUplink.html">VdeSatPreconfiguredUplink</a></td>
+      <td><i>class</i></td>
+      <td>
+<p>M.2092-2 Table 88. The type selects a preconfigured destination.</p>
+</td>
    </tr>
    <tr>
       <td><a title="inet::vdes::sat::VdeSatResourceRequest" href="inet-vdes-sat-VdeSatResourceRequest.html">VdeSatResourceRequest</a></td>

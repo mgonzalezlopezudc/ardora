@@ -1,18 +1,30 @@
-How long is the reading fresh enough?
-======================================
+Age of information at the shore station
+=======================================
 
 The operator at a coastal observatory wants a salinity reading at
 most ten seconds old. A colleague studying the tide wants the complete
 record at the end of the day. They buy the same instrument. Do they
 need the same service?
 
-Use the first 36 seconds of the :doc:`observatory experiment
-</showcases/maritimegateway/freshness/doc/index>` to decide. The
-instrument sends three samples. They cross the water by sound.
-At 8 s the surface gateway opens for business. One run uses a cable
-from the gateway to shore. The other uses a terrestrial VHF data
-exchange followed by a short wired hop. Both deliver every reading.
-The payload even has the same value each time.
+This chapter compares three measures of service. Count how many
+readings arrive, how many arrive before their deadlines and how
+long the display stays useful. You will reconstruct all three from
+the same ARDORA trace.
+
+How long does a sample remain useful?
+--------------------------------------
+
+Take a measurement at 6 s. With a ten-second age limit the last
+instant at which the operator can use it is **16 s**. Delivery at
+9 s leaves seven seconds on the display. Delivery at 15.706 s leaves
+only 294 ms. Both copies meet the deadline. The difference matters
+if the next measurement takes several seconds to arrive.
+
+In the :doc:`observatory experiment </showcases/maritimegateway/freshness/doc/index>`
+the instrument sends three readings by sound. The buoy starts
+forwarding at 8 s. One path uses a cable. The other uses terrestrial
+VHF data exchange (VDE-TER) followed by a short wired hop. Follow
+the first 36 s on both paths.
 
 Keep a log of one source
 -------------------------
@@ -96,6 +108,22 @@ the deadline analysis. The :doc:`tutorial's DTN sink
 </tutorials/maritime/doc/index>` rejects a record at its expiry time.
 That distinction can change a packet count at a boundary. A single
 instant contributes no duration to the intervals above.
+
+Measuring freshness in ARDORA
+------------------------------
+
+Run ``RecordedObservatoryUdp`` in ``showcases/maritimegateway``
+and ``RecordedObservatoryVdeTer`` in ``showcases/maritimegatewayvde``.
+Both use ``recorded-surface-observatory.ini``. The
+:doc:`recorder commands </showcases/maritimegateway/freshness/doc/index>`
+save the events for each path to a separate CSV file.
+
+Match each receipt to the creation event by source and sequence.
+Use ``observation_freshness.py`` with ``--start 0 --horizon 36 --deadline 10``.
+Check sequence 1 first. Its 294 ms of useful time on radio would
+disappear from a display sampled only at whole seconds strictly
+before its deadline. The arrival timestamps let you integrate the
+whole interval.
 
 Decide what to change
 ---------------------

@@ -146,6 +146,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ga0c127fce45bc305bbd41595509e3ee09" id="r_ga0c127fce45bc305bbd41595509e3ee09"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga0c127fce45bc305bbd41595509e3ee09">inet::vdes::asm_::getAsmDeliveryCapacity</a> (uint8_t linkId, uint8_t messageId)</td></tr>
 <tr class="memitem:ga8bba2e1ba8f01f0eddf0e5e4bd148853" id="r_ga8bba2e1ba8f01f0eddf0e5e4bd148853"><td class="memItemLeft" align="right" valign="top">Ptr&lt; BytesChunk &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8bba2e1ba8f01f0eddf0e5e4bd148853">inet::vdes::asm_::encodeAsmDeliveryFrame</a> (uint8_t linkId, const Ptr&lt; const AsmDeliveryMessage &gt; &amp;message)</td></tr>
 <tr class="memitem:ga955e8b7bb734bf5263ed58d6d893bdd5" id="r_ga955e8b7bb734bf5263ed58d6d893bdd5"><td class="memItemLeft" align="right" valign="top">Ptr&lt; const AsmDeliveryMessage &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga955e8b7bb734bf5263ed58d6d893bdd5">inet::vdes::asm_::decodeAsmDeliveryFrame</a> (const Packet &amp;packet)</td></tr>
+<tr class="memitem:gaa16c93b112dfd7a75f8374b1e12a5d0c" id="r_gaa16c93b112dfd7a75f8374b1e12a5d0c"><td class="memItemLeft" align="right" valign="top">std::array&lt; std::optional&lt; size_t &gt;, 2 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa16c93b112dfd7a75f8374b1e12a5d0c">inet::physicallayer::detectVdeSatBulletins</a> (const std::vector&lt; std::complex&lt; double &gt; &gt; &amp;chips, double minimumCorrelation, const std::vector&lt; double &gt; &amp;offsetsPerChip, std::array&lt; std::vector&lt; size_t &gt;, 2 &gt; *peaks)</td></tr>
 <tr class="memitem:ga67860f23f68721fe42baa0bb81a94e3a" id="r_ga67860f23f68721fe42baa0bb81a94e3a"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structinet_1_1physicallayer_1_1VdesPhyMode.html">VdesPhyMode</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga67860f23f68721fe42baa0bb81a94e3a">inet::physicallayer::getVdesPhyMode</a> (uint8_t linkId)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -221,6 +222,38 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Read the Link ID from the frame before decoding reservation state. </p>
+
+</div>
+</div>
+<a id="gaa16c93b112dfd7a75f8374b1e12a5d0c" name="gaa16c93b112dfd7a75f8374b1e12a5d0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa16c93b112dfd7a75f8374b1e12a5d0c">&#9670;&#160;</a></span>detectVdeSatBulletins()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt; std::optional&lt; size_t &gt;, 2 &gt; inet::physicallayer::detectVdeSatBulletins </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; std::complex&lt; double &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>chips</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>minimumCorrelation</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>offsetsPerChip</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{0}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::array&lt; std::vector&lt; size_t &gt;, 2 &gt; *</td>          <td class="paramname"><span class="paramname"><em>peaks</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Search a chip-synchronous baseband capture for the two bulletin syncwords of M.2092-2 Annex 5 §2.5.2 (Link IDs 25 and 32). Input samples are taken one per chip. Supply trial carrier offsets in cycles per chip, or zero for carrier-corrected input. Each result is the start chip of the strongest match for SS0 or SS1 above the supplied correlation limit. Optional peaks lists every local maximum meeting the threshold per code, taking the strongest carrier trial at each chip. </p>
 
 </div>
 </div>

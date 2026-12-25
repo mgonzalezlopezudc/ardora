@@ -13,6 +13,7 @@ var classinet_1_1vdes_1_1asm___1_1AsmMac =
     [ "handleStartOperation", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#a93ed951fb16efa6b88a1ab434a1b864c", null ],
     [ "handleStopOperation", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#ab3c89c0f5b392ab386ef1dfc0e6560d2", null ],
     [ "hasEquipmentCommitment", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#a3afe3ef8327d4b81022c6223d592803b", null ],
+    [ "heardPeer", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#af39b48277cab49efe9091b733b2350c7", null ],
     [ "initialize", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#ad869dbd5aeeb10f7c7f0570550e140ba", null ],
     [ "isCandidateFree", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#a6e8b655b9125efe2aad246435d7a20b3", null ],
     [ "isFatdmaExcluded", "classinet_1_1vdes_1_1asm___1_1AsmMac.html#ac7cf2f80efda93d7f3f673c0e7cb2a76", null ],

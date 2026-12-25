@@ -1,11 +1,14 @@
 From two instruments to one shore station
 ==========================================
 
-The seabed sensor has a choice. It can flash three readings to a buoy
-using light or send them through the water using sound. The buoy has
-no choice about when it can reach shore. Its first opportunity comes
-at 18 s. If the buoy has all eight readings by then in both runs,
-what does a faster underwater link buy you?
+The buoy can first send to shore at 18 s. Two instruments have
+already delivered all eight readings by then. What can a faster
+underwater link still change?
+
+The seabed sensor sends three of those readings. Compare a flash
+of light with an acoustic transmission for each one. The contact
+can hide a gain in travel time at shore while the change in airtime
+remains visible in the energy drawn underwater.
 
 Start with the sensor's battery. Then check the battery of a passing
 autonomous underwater vehicle (AUV). It uses the same acoustic modem
@@ -362,7 +365,7 @@ includes all eight pairs. In the storm pair, follow the first seabed record at 6
 the vehicle's transmission at 71 s during the acoustic noise pulse.
 
 To reproduce the eight pairs from ``showcases/maritimecapstone/missions``,
-run the following commands with the INET and OMNeT++ environments loaded.
+load the OMNeT++, INET and ARDORA environments as in :doc:`/install`.
 
 .. code-block:: shell
 
@@ -371,9 +374,10 @@ run the following commands with the INET and OMNeT++ environments loaded.
 
 Open ``runs/compare.html`` and load ``runs/missions.json`` to select
 any pair. The source and buoy trajectories are reconstructed from the
-configuration. Packet arrivals and battery levels come from INET results.
+configuration. Packet arrivals and battery levels come from the
+simulation records.
 
-Related Guides
+Related guides
 --------------
 
 - :doc:`Maritime Seabed-to-Shore Tutorial </tutorials/maritime/doc/index>`

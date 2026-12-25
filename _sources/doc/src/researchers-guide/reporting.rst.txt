@@ -1,8 +1,17 @@
-Report a reproducible result
-============================
+Reporting a reproducible experiment
+===================================
 
-Would you recommend changing the fleet's access protocol? Here is
-one way to report the :doc:`paired experiment <comparisons>`.
+A reader deciding whether to change the fleet's access protocol
+needs the size of the gain, its uncertainty and the conditions
+that produced it. This chapter uses the :doc:`paired experiment
+<comparisons>` to write a result, distinguish calibration from
+validation and assemble the files needed to check the claim.
+
+What can the five pairs establish?
+-----------------------------------
+
+One way to report the comparison is to put the decision next to
+the numbers.
 
    With four fixed sensors, listening before sending improved delivery
    by 30 percentage points on average. The five paired gains were 50,
@@ -19,9 +28,10 @@ Give the same care to the evidence behind the receiver model.
    :align: center
    :alt: Top panel lists five evidence tiers from Synthetic to Field-validated. Bottom panel contrasts leaky random packet splits against session-grouped holdouts.
 
-   Qualify each claim according to its evidence tier (top), and hold out entire
-   recording sessions—not random subsets of packets—when validating a fitted
-   channel or modem model (bottom).
+   Locate the evidence for the receiver in the upper panel.
+   In the lower panel, follow packets from the same recording
+   session. A random split can put the same sea conditions on
+   both sides of the comparison.
 
 Separate calibration from validation
 ------------------------------------
@@ -45,26 +55,27 @@ more independent sessions.
   to each sub-claim individually. Record unsupported parameter regions in your
   qualification note even when the simulator accepts them without error.
 
-Package the reproducibility artifact
-------------------------------------
+Reproducing the ARDORA result
+------------------------------
 
-Another investigator should be able to rerun your reduction from raw files
-without guessing hidden state. Preserve four items together:
+Start with the published number and work back to a recorded event.
+For the 50-point gain in the first pair, another investigator should
+find 40 deliveries in one run and 20 in the other, with 40 offered
+in each. Include the following material with the comparison.
 
-1. **Execution provenance:** Exact command line, INET and ARDORA revisions,
-   local patches, both library digests, optional features, Python/SciPy
-   versions, simulation horizon, warm-up, event window, and seed mapping.
-2. **Inputs and conventions:** Conversion scripts, units, coordinate frames,
-   missing-data policy, and usage rights. Use the manifest commands in
-   ``tests/maritime/research.md`` to catch accidental file drift.
-3. **Metric definitions:** Eligibility rule, numerator, denominator, and
-   weighting. Keep per-packet averages separate from equally weighted per-run
-   means. Include zero-delivery runs in delivery fractions while reporting
-   their absent delay samples separately.
-4. **Raw data and verification:** Raw scalar/vector outputs, exclusions, failed
-   commands, and the script that generates every table and plot. Spot-check at
-   least one published table row directly from the raw ``.sca`` or ``.vec``
-   file.
+1. **The commands and builds.** Give the INET and ARDORA revisions,
+   local patches, both library digests, optional features, Python and
+   SciPy versions, simulation horizon, warm-up, event window and seed
+   mapping.
+2. **The inputs.** Include conversion scripts, units, coordinate frames,
+   missing-data rules and usage rights. The manifest commands in
+   ``tests/maritime/research.md`` help detect changed files.
+3. **The calculation.** State which records qualify, what you count and
+   how you weight runs. A run with zero deliveries contributes zero
+   to its delivery fraction. It has no delivery delays to average.
+4. **The evidence.** Keep raw scalar and vector files, failed commands,
+   exclusions and the scripts behind every plot and table. Recompute
+   one row directly from the ``.sca`` or ``.vec`` file.
 
 Design figures that clarify uncertainty
 ---------------------------------------

@@ -1,17 +1,34 @@
-Terrestrial VDES data receiver connections
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Wiring terrestrial VDE data and bulletin receivers
+==================================================
 
-Check custom stations that use the ship or shore role of :ned:`VdeTerMac`.
-The MAC used to control ``receiver[2]`` and ``receiver[3]`` inside the radio
-port. It now follows the paths into ``radioIn[0]`` and ``radioIn[1]`` at
-initialization. An incorrect input order can put the active data radio
-to sleep.
+A ship decodes a bulletin but its active data radio goes to sleep.
+In a custom ship or shore station, check the inputs to :ned:`VdeTerMac`.
+During initialization the MAC follows its first two ``radioIn``
+connections. Older stations used ``receiver[2]`` and ``receiver[3]``
+inside the port.
 
-Connect the lower data radio to input 0 and the upper data radio to
-input 1. Connect the bulletin paths to inputs 2 and 3. If you use
-``radioIn++`` with the standard :ned:`VdeTerRadioPort`, connect its
-``receiveOut`` gates in the order 2, 3, 0, 1. Each data path must start
-at the radio itself.
+For a standard :ned:`VdeTerRadioPort` and an incrementing
+``radioIn++`` gate, use the following order.
 
-The supplied :ned:`VdesVessel` and :ned:`VdesShoreStation` need no changes.
-The fixture role does not resolve data radios.
+.. list-table::
+   :header-rows: 1
+
+   * - MAC input
+     - Port output
+     - Listening path
+   * - 0
+     - ``receiveOut[2]``
+     - Lower data radio
+   * - 1
+     - ``receiveOut[3]``
+     - Upper data radio
+   * - 2
+     - ``receiveOut[0]``
+     - First bulletin path
+   * - 3
+     - ``receiveOut[1]``
+     - Second bulletin path
+
+Trace each data connection back to the radio itself. The supplied
+:ned:`VdesVessel` and :ned:`VdesShoreStation` already have this
+wiring. The fixture role skips data radio lookup.

@@ -76,7 +76,7 @@
 channels. Configure a unique MMSI and coordinate fixed slots across shore stations.
 The tracker and application are optional.</p>
 <img src="ardora.node.ais.AisShoreStation-type.png" width="654" height="516" ismap="yes" usemap="#type-diagram"/><map name="type-diagram">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html" title="status : NodeStatus
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.lifecycle.NodeStatus.html" title="status : NodeStatus
 [from inet] ↗
 
 Keeps track of the status of the network node (up, down, etc.) for other modules, and also displays...
@@ -93,7 +93,7 @@ Source:
 status: NodeStatus {
     @display(&quot;p=100,80;is=s&quot;);
 }" coords="82,108,123,157">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.static.StationaryMobility.html" title="mobility : like IMobility
 
 StationaryMobility [from inet] ↗: Mobility module for stationary nodes.
 
@@ -152,7 +152,7 @@ Source:
 tracker: AisVesselTracker if enableTracker {
     @display(&quot;p=415,85&quot;);
 }" coords="393,105,441,170">
-<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.applications.contract.IApp.html" title="app : like IApp
+<area shape="rect" class="externaltype" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.applications.contract.IApp.html" title="app : like IApp
 
 IApp [from inet] ↗: Generic application interface.
 
@@ -398,7 +398,7 @@ application is the sole client of the MAC service.</p>
       <th class="description">Description</th>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
+      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.displayStringTextFormat</td>
       <td>string</td>
       <td>"{stateStr}"</td>
       <td>
@@ -406,7 +406,7 @@ application is the sole client of the MAC service.</p>
 </td>
    </tr>
    <tr>
-      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
+      <td><a class="externaltype" title="inet.common.lifecycle.NodeStatus [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.common.lifecycle.NodeStatus.html">status</a>.initialStatus</td>
       <td>string</td>
       <td>"UP"</td>
       <td>
@@ -434,7 +434,7 @@ application is the sole client of the MAC service.</p>
       <td>string</td>
       <td>""</td>
       <td>
-<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
+<p><a class="externaltype" title="inet.physicallayer.wireless.common.radio.packetlevel.Radio [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.radio.packetlevel.Radio.html">Radio</a> call sign advertised in static data.</p>
 </td>
    </tr>
    <tr>
@@ -590,11 +590,19 @@ application is the sole client of the MAC service.</p>
 </td>
    </tr>
    <tr>
+      <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.randomizeEntryNominalStart</td>
+      <td>bool</td>
+      <td>false</td>
+      <td>
+<p>Select the Class A nominal entry start within one reporting interval.</p>
+</td>
+   </tr>
+   <tr>
       <td><a title="ardora.linklayer.ais.AisMac" href="ardora.linklayer.ais.AisMac.html">mac</a>.directUtc</td>
       <td>bool</td>
       <td>true</td>
       <td>
-<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> profile.</p>
+<p>Derive slot boundaries from UTC except in the carrier-sense Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> profile.</p>
 </td>
    </tr>
    <tr>
@@ -602,7 +610,7 @@ application is the sole client of the MAC service.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--B.html">B</a> CS.</p>
+<p>Enable optional <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Message.html">Message</a> 8 delivery for Class <a class="externaltype" title="inet::B [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--B.html">B</a> CS.</p>
 </td>
    </tr>
    <tr>
@@ -610,7 +618,7 @@ application is the sole client of the MAC service.</p>
       <td>bool</td>
       <td>false</td>
       <td>
-<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.7/api/types/msg-inet--Message.html">Message</a> 8 when eligible.</p>
+<p>Use announced FATDMA or ITDMA capacity for <a class="externaltype" title="inet::Message [from inet] ↗" href="https://inet.omnetpp.org/docs/4.8/api/types/msg-inet--Message.html">Message</a> 8 when eligible.</p>
 </td>
    </tr>
    <tr>

@@ -1,8 +1,13 @@
 An energy-aware survey mission
 ==============================
 
-A vehicle has 30 J and needs a charging stop to finish its survey. Which message
-actually starts charging?
+A vehicle starts with 30 J. It can reach the survey site, but
+can it also get home? Trace the energy budget through a detour
+to the dock.
+
+A berth reservation, arrival at the dock and permission to draw
+power are three different events. In the replay, locate the first
+rise in stored energy and work back to the message that enabled it.
 
 The vehicle starts at (0, 4, −10) m and must visit (20, 4, −10) m
 and return. A dock at (10, 0, −10) m can supply 8 W for 6 s.

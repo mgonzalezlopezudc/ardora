@@ -1,11 +1,15 @@
 Exploring a survey below the sea surface
 ========================================
 
-Watch Nereid dive beneath the survey vessel Calypso, turn near the southern
-instrument and climb toward the relay buoy. The two moving contacts follow
-the first and second lines of a synthetic BonnMotion trace. The three
-instruments sit at 120 m. The dashed lines connect submerged contacts to
-their surface projections. Solid trails show recent movement.
+Nereid dives beneath the survey vessel Calypso, turns near
+the southern instrument and climbs towards a relay buoy.
+How can you tell a dive from a turn on a flat chart?
+
+The moving contacts follow the first and second lines of a
+synthetic BonnMotion trace. The three instruments sit at 120 m.
+Use the dashed lines to connect each submerged contact to its
+projection at the surface. Solid trails show recent movement.
+Then follow a live packet through the same view in ARDORA.
 
 From a release build with the OMNeT++, INET and ARDORA environments active, run
 

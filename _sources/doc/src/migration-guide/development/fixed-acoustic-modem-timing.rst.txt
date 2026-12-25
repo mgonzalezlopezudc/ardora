@@ -1,18 +1,22 @@
-Receivers for fixed acoustic modem timing
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Receiving a fixed-duration acoustic packet
+==========================================
 
-:ned:`FixedModemTimingTx` now sends the service packet directly in one
-3.9 s interval. Replace any `GenericRadio <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__ used to receive these
-packets with :ned:`FixedAcousticModemRadio`. Import the type from
-``inet.physicallayer.wireless.acousticmodemtiming`` and enable the
-``AcousticModemTiming`` feature.
+The transmitter :ned:`FixedModemTimingTx` sends the service packet
+directly in one 3.9 s interval. If your network receives those packets
+with `GenericRadio <https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__,
+replace that receiver with :ned:`FixedAcousticModemRadio`.
 
-Keep the receiver's antenna mobility binding, receive mode, and
-packet connections. Remove the receiver type override and any
-generic transmitter bitrate, header length, or preamble duration
-settings on the replacement radio. Set its receiver analog model
-to the link centre frequency and a 4 kHz listening bandwidth, and
-carry over the threshold and sensitivity of the previous receiver.
+.. code-block:: text
 
-Continue using `GenericRadio <https://inet.omnetpp.org/docs/4.7/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__ for ordinary generic PHY links.
-Both radio types can share the same acoustic medium.
+   import ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemRadio;
+
+1. Keep the antenna mobility binding, receive mode and packet connections.
+2. Remove the receiver type override and any generic transmitter bit rate,
+   header length or preamble duration settings. The fixed interval already
+   accounts for transmission time.
+3. Tune the receiver analogue model to the link centre frequency and a
+   4 kHz listening bandwidth. Carry over the old threshold and sensitivity.
+
+Keep ``GenericRadio`` on ordinary generic links. The two types can
+share one acoustic medium. The standalone build includes the fixed
+timing model.

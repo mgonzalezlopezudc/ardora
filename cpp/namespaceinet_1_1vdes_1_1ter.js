@@ -84,6 +84,7 @@ var namespaceinet_1_1vdes_1_1ter =
     ] ],
     [ "VdeTrafficApp", "classinet_1_1vdes_1_1ter_1_1VdeTrafficApp.html", "classinet_1_1vdes_1_1ter_1_1VdeTrafficApp" ],
     [ "VdeSocket", "classinet_1_1vdes_1_1ter_1_1VdeSocket.html", "classinet_1_1vdes_1_1ter_1_1VdeSocket" ],
+    [ "VdeTerDownlinkWindow", "structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow.html", "structinet_1_1vdes_1_1ter_1_1VdeTerDownlinkWindow" ],
     [ "VdeTerAssignment", "structinet_1_1vdes_1_1ter_1_1VdeTerAssignment.html", "structinet_1_1vdes_1_1ter_1_1VdeTerAssignment" ],
     [ "VdeTerBulletin", "structinet_1_1vdes_1_1ter_1_1VdeTerBulletin.html", "structinet_1_1vdes_1_1ter_1_1VdeTerBulletin" ],
     [ "VdeTerDataFragmentSerializer", "classinet_1_1vdes_1_1ter_1_1VdeTerDataFragmentSerializer.html", "classinet_1_1vdes_1_1ter_1_1VdeTerDataFragmentSerializer" ],

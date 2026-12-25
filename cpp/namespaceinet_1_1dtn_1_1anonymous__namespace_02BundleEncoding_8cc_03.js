@@ -20,6 +20,7 @@ var namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03 =
     [ "BIB", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#aa6df8a02533a7d6d884f3d74d6a4a43b", null ],
     [ "BREAK", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#a022844a32e5bec92bb1b3ec482c8eabc", null ],
     [ "BYTES", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#a669197a65e96d74a48f412e265928bcb", null ],
+    [ "DELETE_IF_UNPROCESSED", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#a4d3ac0e62ef61fe2e617e37c54b1b86d", null ],
     [ "INDEFINITE_ARRAY", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#ac480f58f5657cf259e093a7f24402b45", null ],
     [ "IS_ADMINISTRATIVE", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#a8cd31b83437b62ebfbe43ebe75c4b9b1", null ],
     [ "IS_FRAGMENT", "namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#a1ebc90a87a4669557a01a0122f0e4e87", null ],

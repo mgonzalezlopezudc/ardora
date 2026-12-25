@@ -101,6 +101,7 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a2df9f82f2b61d887b6f7a9dbb824cdd7" id="r_a2df9f82f2b61d887b6f7a9dbb824cdd7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2df9f82f2b61d887b6f7a9dbb824cdd7">canEncapsulate</a> (unsigned id)</td></tr>
 <tr class="memitem:aeb8bedfae7ce55b5a83c61a6a12c08ac" id="r_aeb8bedfae7ce55b5a83c61a6a12c08ac"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb8bedfae7ce55b5a83c61a6a12c08ac">nextFixedSlot</a> (int64_t earliest, int phase, int step, int span)</td></tr>
 <tr class="memitem:a96b1122e53344e815a7b125263f137af" id="r_a96b1122e53344e815a7b125263f137af"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96b1122e53344e815a7b125263f137af">readScheduleField</a> (const cXMLElement &amp;element, const char *name, int min, int max, int fallback=-1)</td></tr>
 </table><table class="memberdecls">
@@ -109,6 +110,8 @@ Variables</h2></td></tr>
 <tr class="memitem:aed835ae87d655d8648e231f6d4082705" id="r_aed835ae87d655d8648e231f6d4082705"><td class="memItemLeft" align="right" valign="top">const std::array&lt; Hz, 2 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed835ae87d655d8648e231f6d4082705">frequencies</a> {Hz(161950000), Hz(162000000)}</td></tr>
 <tr class="memitem:aec4372def373bfe1cce7d5f1b6241568" id="r_aec4372def373bfe1cce7d5f1b6241568"><td class="memItemLeft" align="right" valign="top">const simsignal_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec4372def373bfe1cce7d5f1b6241568">transmissionEndedSignal</a> = cComponent::registerSignal(&quot;transmissionEnded&quot;)</td></tr>
 <tr class="memitem:ae068d84ffcb7c236cc7f157d0a7ab665" id="r_ae068d84ffcb7c236cc7f157d0a7ab665"><td class="memItemLeft" align="right" valign="top">const simsignal_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae068d84ffcb7c236cc7f157d0a7ab665">baseStationObservedSignal</a> = cComponent::registerSignal(&quot;aisBaseStationObserved&quot;)</td></tr>
+<tr class="memitem:ac0ddaad148663fb33f8aa95f78d7e8b0" id="r_ac0ddaad148663fb33f8aa95f78d7e8b0"><td class="memItemLeft" align="right" valign="top">const simsignal_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac0ddaad148663fb33f8aa95f78d7e8b0">reportReceivedSignal</a> = cComponent::registerSignal(&quot;reportReceived&quot;)</td></tr>
+<tr class="memitem:a0c458897df4001c37917bd2f9e1a5688" id="r_a0c458897df4001c37917bd2f9e1a5688"><td class="memItemLeft" align="right" valign="top">const simsignal_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c458897df4001c37917bd2f9e1a5688">encapsulatedVdmSignal</a> = cComponent::registerSignal(&quot;encapsulatedVdm&quot;)</td></tr>
 <tr class="memitem:a1d278125a8b32295d3822ae1587bf49e" id="r_a1d278125a8b32295d3822ae1587bf49e"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; int, 14 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d278125a8b32295d3822ae1587bf49e">fixedSteps</a> {2250, 30, 45, 50, 75, 90, 125, 150, 225, 250, 375, 450, 750, 1125}</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
@@ -127,6 +130,23 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a2df9f82f2b61d887b6f7a9dbb824cdd7" name="a2df9f82f2b61d887b6f7a9dbb824cdd7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2df9f82f2b61d887b6f7a9dbb824cdd7">&#9670;&#160;</a></span>canEncapsulate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool inet::vdes::asm_::anonymous_namespace{AsmMac.cc}::canEncapsulate </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aeb8bedfae7ce55b5a83c61a6a12c08ac" name="aeb8bedfae7ce55b5a83c61a6a12c08ac"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aeb8bedfae7ce55b5a83c61a6a12c08ac">&#9670;&#160;</a></span>nextFixedSlot()</h2>
 
@@ -209,6 +229,20 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a0c458897df4001c37917bd2f9e1a5688" name="a0c458897df4001c37917bd2f9e1a5688"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c458897df4001c37917bd2f9e1a5688">&#9670;&#160;</a></span>encapsulatedVdmSignal</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const simsignal_t inet::vdes::asm_::anonymous_namespace{AsmMac.cc}::encapsulatedVdmSignal = cComponent::registerSignal(&quot;encapsulatedVdm&quot;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a1d278125a8b32295d3822ae1587bf49e" name="a1d278125a8b32295d3822ae1587bf49e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1d278125a8b32295d3822ae1587bf49e">&#9670;&#160;</a></span>fixedSteps</h2>
 
@@ -239,6 +273,20 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">const std::array&lt;Hz, 2&gt; inet::vdes::asm_::anonymous_namespace{AsmMac.cc}::frequencies {Hz(161950000), Hz(162000000)}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac0ddaad148663fb33f8aa95f78d7e8b0" name="ac0ddaad148663fb33f8aa95f78d7e8b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac0ddaad148663fb33f8aa95f78d7e8b0">&#9670;&#160;</a></span>reportReceivedSignal</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const simsignal_t inet::vdes::asm_::anonymous_namespace{AsmMac.cc}::reportReceivedSignal = cComponent::registerSignal(&quot;reportReceived&quot;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

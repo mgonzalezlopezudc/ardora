@@ -1,8 +1,12 @@
 # Change a reference result
 
-Start with the first differing event. Keep the failing run and its
-original expectation while investigating. A new measured value is a
-candidate until the mechanism explains why it should change.
+A new run shows a different received power. Should the reference
+change? First find out whether the antenna moved, the path loss
+changed or the recorder converted units differently. Keep the
+original expectation and the failing result side by side until an
+independent calculation explains the difference.
+
+## From a changed measurement to a new reference
 
 1. Identify the observable, units, window, inclusion rule and source of
    the old value. Record both revisions, build modes, library digests,

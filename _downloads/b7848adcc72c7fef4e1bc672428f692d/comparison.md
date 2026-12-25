@@ -1,10 +1,12 @@
 # Adaptive bearer comparison
 
-The showcase uses one source, one surface gateway and one common shore sink.
-The comparison follows each observation from generation or source refusal
-through gateway admission, local bearer submission, service outcome and final
-receipt. A gateway request can complete before or after shore reception, so
-service and delivery have separate counts.
+Begin with source 42, sequence 0. Find its generation time, its admission at
+the surface gateway and its arrival at the shore application. If a row is
+missing, look for a refusal or a failed attempt at the preceding stage.
+
+The gateway can learn that its service request completed either before or
+after shore receives the record. Count service outcomes and application
+deliveries separately when comparing the run groups.
 
 ## Run groups
 

@@ -28,28 +28,28 @@ TOL = 2e-9
 def scores(vectors, anchors):
     """Derive scalar-update information gains from the recorded 4x4 range subspace."""
     t, positions = series(vectors, "fusion", "estimateX", "estimateY", "estimateZ")
-    _, covariance = series(vectors, "fusion", "sigmaX", "sigmaY", "sigmaZ",
-                           "covXY", "covXZ", "covYZ", "rangeBiasVariance",
-                           "covXRangeBias", "covYRangeBias", "covZRangeBias")
-    gains = []
-    for position, row in zip(positions, covariance):
-        p = np.diag(np.r_[row[:3]**2, row[6]])
-        for value, (i, j) in zip(row[3:6], ((0, 1), (0, 2), (1, 2))):
-            p[i, j] = p[j, i] = value
-        p[:3, 3] = p[3, :3] = row[7:]
-        assert np.min(np.linalg.eigvalsh(p)) >= -1e-10
-        candidate = []
-        for anchor in anchors:
-            relative = position - anchor
-            distance = np.linalg.norm(relative)
-            if distance <= 1e-9:
-                candidate.append(0.)
-                continue
-            h = np.r_[relative / distance, 1.]
-            cross = p @ h
-            candidate.append(np.dot(cross[:3], cross[:3]) / (h @ cross + .3**2))
-        gains.append(candidate)
-    return t, np.asarray(gains)
+    times, covariance = series(vectors, "fusion", "sigmaX", "sigmaY", "sigmaZ",
+                               "covXY", "covXZ", "covYZ", "rangeBiasVariance",
+                               "covXRangeBias", "covYRangeBias", "covZRangeBias")
+    np.testing.assert_array_equal(t, times)
+    p = np.empty((len(t), 4, 4))
+    p[:, range(3), range(3)] = covariance[:, :3]**2
+    for column, (i, j) in enumerate(((0, 1), (0, 2), (1, 2)), start=3):
+        p[:, i, j] = p[:, j, i] = covariance[:, column]
+    p[:, 3, 3] = covariance[:, 6]
+    p[:, :3, 3] = p[:, 3, :3] = covariance[:, 7:]
+    assert np.all(np.linalg.eigvalsh(p) >= -1e-10)
+
+    # Each feedback sample shares one covariance across all candidate anchors.
+    # At zero range the direction is undefined and the gain is zero.
+    relative = positions[:, None, :] - anchors
+    distance = np.linalg.norm(relative, axis=2)
+    coincident = distance <= 1e-9
+    h = np.ones((*distance.shape, 4))
+    h[:, :, :3] = relative / np.where(coincident, 1., distance)[:, :, None]
+    cross = (p[:, None] @ h[..., None])[..., 0]
+    gains = (cross[:, :, :3]**2).sum(axis=2) / ((h * cross).sum(axis=2) + .3**2)
+    return t, np.where(coincident, 0., gains)
 
 
 def verify_selection(config, vectors, anchors):

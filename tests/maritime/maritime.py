@@ -63,6 +63,15 @@ def run_command(command, cwd, log):
     require(result.returncode == 0, f"exit {result.returncode} — see {log}")
 
 
+def check_batch(files, durations, log):
+    completed = [json.loads(line) for line in durations.read_text().splitlines()]
+    require(sorted(r["fixture"] for r in completed) == files and all(r["exit"] == 0 for r in completed),
+            f"Missing, duplicate or failed fixture in {durations}")
+    # opp_test returns success for a skipped test. Each worker runs one file.
+    summaries = re.findall(r"^PASS: 1 +FAIL: 0 +ERROR: 0 +EXPECTEDFAIL: 0 +SKIPPED: 0$", log.read_text(), re.M)
+    require(len(summaries) == len(files), f"Missing pass or skipped fixture in {log}")
+
+
 class Results:
     """Keep recorded numeric strings for equality checks, including empty vectors."""
 
@@ -369,17 +378,31 @@ class Suite:
         for name, folder, args in checks:
             run_command([sys.executable, *args], ROOT / "showcases" / folder, self.output / f"{name}.log")
 
-    def native(self, select_only):
+    def native(self, select_only, batch=False):
+        failures = []
         for category in ("unit", "module", "protocol"):
             path = self.output / f"{category}.json"
             files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "tests" / category).rglob("*.test"))
             require(files, f"No {category} tests found")
             path.write_text(json.dumps({"selected": files}, indent=2))
             if not select_only:
-                jobs = ["--jobs", str(self.jobs)] if self.jobs > 1 else []
-                run_command(["env", f"MODE={self.mode}", "tests/run-test", *jobs, *files],
-                            ROOT, self.output / f"{category}.log")
+                options = ["--jobs", str(self.jobs)] if batch or self.jobs > 1 else []
+                if batch:
+                    options += ["--keep-going", "--batch-generate", "--reuse-probe-rules", "--limit-ned",
+                                "--durations", str(path.with_suffix(".jsonl"))]
+                try:
+                    run_command(["env", f"MODE={self.mode}", "tests/run-test", *options, *files],
+                                ROOT, self.output / f"{category}.log")
+                    if batch:
+                        check_batch(files, path.with_suffix(".jsonl"), path.with_suffix(".log"))
+                except ValueError as error:
+                    if not batch:
+                        raise
+                    failures.append(str(error))
+                    print(f"{category} failed — {error}", flush=True)
+                    continue
             print(f"{category} {len(files)} files " + ("selected" if select_only else "executed"))
+        require(not failures, "\n".join(failures))
 
     def python(self, live):
         folders = {ROOT / "examples/aisnmea"} if live else {HERE}
@@ -599,6 +622,7 @@ def main():
         return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="+", choices=["all", "select", *SUITES, *STUDIES])
+    parser.add_argument("--batch", action="store_true", help="use CI fixture optimizations and finish all native checks")
     parser.add_argument("--jobs", type=int, default=1, help="parallel native fixtures or simulations per study campaign")
     parser.add_argument("--mode", choices=["debug", "release"],
                         help="defaults to debug for suites including native tests, otherwise release")
@@ -616,6 +640,8 @@ def main():
             or set(args.suites) >= {"native", "select"}):
         parser.error("choose distinct suites, use all alone and select separately from native")
     suites = SUITES if args.suites == ["all"] else args.suites
+    if args.batch and "native" not in suites:
+        parser.error("--batch requires the native suite")
     if args.mode is None:
         args.mode = "debug" if "native" in suites else "release"
     if Path(os.environ.get("ARDORA_ROOT", "")).resolve() != ROOT or not os.environ.get("ARDORA_ROOT"):
@@ -639,7 +665,7 @@ def main():
     suite = Suite(output, args.mode, args.jobs)
     for kind in suites:
         if kind in ("native", "select"):
-            suite.native(kind == "select")
+            suite.native(kind == "select", args.batch)
         elif kind in ("python", "live"):
             suite.python(kind == "live")
         elif kind == "benchmark":

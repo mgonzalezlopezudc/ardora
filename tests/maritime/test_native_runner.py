@@ -1,5 +1,6 @@
 """Exercise the real native runner with small stand-ins for the OMNeT++ tools."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -7,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from maritime import ROOT, Suite
+from maritime import ROOT, Suite, check_batch
 
 
 class NativeRunnerTest(unittest.TestCase):
@@ -15,7 +16,8 @@ class NativeRunnerTest(unittest.TestCase):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.directory = Path(work.name)
-        self.tool("opp_makemake", """cat > Makefile <<'EOF'
+        self.tool("opp_makemake", """echo "$PWD" >> "$INET_ROOT/makes"
+cat > Makefile <<'EOF'
 all:
 \tmkdir -p "$(O)"
 \techo "$(MODE)" > "$(O)/mode"
@@ -25,11 +27,20 @@ EOF
 file=${!#}
 if [[ $1 == gen ]]; then
     work=$3
-    mkdir "$work/case"
-    if [[ $file != plain.test ]]; then touch "$work/case/test.cc"; fi
+    shift 3
+    echo "$*" >> "$INET_ROOT/generations"
+    for input in "$@"; do
+        file=${input##*/}
+        case_dir="$work/${file%.test}"
+        mkdir "$case_dir"
+        if [[ $file != plain.test ]]; then touch "$case_dir/test.cc"; fi
+        if [[ $file == extra.test ]]; then touch "$case_dir/extra.cc"; fi
+        if [[ $file == retry.test && $# -gt 1 ]]; then exit 1; fi
+    done
     exit 0
 fi
 work=$4
+[[ -d "$work/${file%.test}" ]]
 if [[ -d arrivals ]]; then
     # Neither copy may finish before both workers have entered the run phase.
     mkdir "arrivals/$work"
@@ -47,7 +58,7 @@ else
 fi
 echo "$file $work $ARDORA_MODE"
 if [[ $file == fail*.test ]]; then
-    echo "diagnostic for $file" > "$work/case/test.err"
+    echo "diagnostic for $file" > "$work/${file%.test}/test.err"
     exit 1
 fi
 """)
@@ -108,3 +119,108 @@ fi
             self.assertEqual(command[5:], sorted(str(p.relative_to(ROOT)) for p in
                                                 (ROOT / "tests" / category).rglob("*.test")))
             self.assertEqual((cwd, log), (ROOT, self.directory / f"{category}.log"))
+
+    def test_keep_going_reports_failure_after_all_fixtures(self):
+        for jobs in ("1", "2"):
+            result = self.invoke("--jobs", jobs, "--keep-going", "fail.test", "probe.test", "plain.test")
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("diagnostic for fail.test", result.stdout)
+            self.assertIn("--- probe.test (exit 0)", result.stdout)
+            self.assertIn("--- plain.test (exit 0)", result.stdout)
+
+    def test_profile_keeps_failed_and_successful_results_separate(self):
+        profile = self.directory / "profile.jsonl"
+        result = self.invoke("--jobs", "2", "--keep-going", "--profile", str(profile), "plain.test", "fail.test")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        rows = [json.loads(line) for line in profile.read_text().splitlines()]
+        self.assertCountEqual([(row["fixture"], row["exit"]) for row in rows],
+                              [("plain.test", 0), ("fail.test", 1)])
+        for row in rows:
+            self.assertGreaterEqual(row["elapsed_s"], row["generate_s"] + row["build_s"])
+            self.assertNotIn("startup_s", row)
+        self.assertIn("diagnostic for fail.test", result.stdout)
+
+    def test_profile_preserves_simulator_output_and_status(self):
+        (self.directory / "bin").mkdir()
+        self.tool("bin/ardora", 'cat "$1"\nexit "$2"\n')
+        output = self.directory / "output"
+        timing = self.directory / "timing"
+        env = dict(os.environ, ARDORA_ROOT=str(self.directory), ARDORA_TIMING=str(timing))
+        start = b"Running simulation...\n"
+        complete = start + b"Calling finish() at end of Run #0...\n"
+        for data, status in [(complete * 2, 0), (complete + start + b"failure", 7)]:
+            output.write_bytes(data)
+            result = subprocess.run([ROOT / "tests/profile-simulator", output, str(status)], env=env,
+                                    stdout=subprocess.PIPE, timeout=10)
+            self.assertEqual(result.stdout, data)
+            self.assertEqual(result.returncode, status)
+        success, interrupted = map(json.loads, timing.read_text().splitlines())
+        self.assertEqual(success["finished_runs"], 2)
+        self.assertGreaterEqual(success["simulation_s"], 0)
+        self.assertIsNone(interrupted["simulation_s"])
+
+    def test_longest_first_only_reorders_selected_fixtures(self):
+        history = self.directory / "previous.jsonl"
+        history.write_text("".join(json.dumps(dict(fixture=name, elapsed_s=seconds, exit=status)) + "\n"
+                                   for name, seconds, status in [("gone.test", 9, 0), ("plain.test", 3, 0),
+                                                                 ("probe.test", 4, 1)]))
+        result = self.invoke("--jobs", "1", "--longest-first", str(history), "--durations", "current.jsonl",
+                             "probe.test", "plain.test", "new.test", "plain.test")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        rows = [json.loads(line) for line in (self.directory / "current.jsonl").read_text().splitlines()]
+        self.assertEqual([row["fixture"] for row in rows], ["plain.test", "plain.test", "probe.test", "new.test"])
+        self.assertTrue(all(row["elapsed_s"] > 0 and "generate_s" not in row for row in rows))
+        self.assertNotEqual(self.invoke("--jobs", "1", "--durations", "current.jsonl", "new.test").returncode, 0)
+
+    def test_batch_isolates_case_directories_and_reuses_simple_rules(self):
+        before = set((ROOT / "tests").glob(".ardora-test.*"))
+        result = self.invoke("--jobs", "1", "--batch-generate", "--reuse-probe-rules", "--keep-going",
+                             "first.test", "plain.test", "extra.test", "fail.test", "last.test")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("diagnostic for fail.test", result.stdout)
+        self.assertIn("--- last.test (exit 0)", result.stdout)
+        self.assertEqual(len((self.directory / "generations").read_text().splitlines()), 1)
+        makes = (self.directory / "makes").read_text().splitlines()
+        self.assertEqual([Path(path).name for path in makes], [".ardora-test.debug.first", ".ardora-test.debug.extra"])
+        self.assertEqual(set((ROOT / "tests").glob(".ardora-test.*")), before)
+        self.assertFalse(list(self.directory.glob(".ardora-test.*")))
+
+    def test_ambiguous_names_and_failed_generation_use_isolated_extraction(self):
+        for files, attempts in [(("first.test", "first.test"), 2), (("a-b.test", "a_b.test"), 2),
+                                (("retry.test", "plain.test"), 3)]:
+            with self.subTest(files=files):
+                result = self.invoke("--jobs", "2", "--batch-generate", *files)
+                self.assertEqual(result.returncode, 0, result.stdout)
+                log = self.directory / "generations"
+                self.assertEqual(len(log.read_text().splitlines()), attempts)
+                log.unlink()
+
+    def test_batch_suite_continues_across_categories_but_fails_overall(self):
+        with patch("maritime.run_command", side_effect=[ValueError("unit failure"), None, None]) as run, \
+                patch("maritime.check_batch"), \
+                patch("builtins.print"), self.assertRaisesRegex(ValueError, "unit failure"):
+            Suite(self.directory, "debug", jobs=4).native(False, batch=True)
+        self.assertEqual(run.call_count, 3)
+        for call, category in zip(run.call_args_list, ("unit", "module", "protocol")):
+            command = call.args[0]
+            paths = command[command.index("--durations") + 2:]
+            recorded = json.loads((self.directory / f"{category}.json").read_text())
+            self.assertEqual(paths, recorded["selected"])
+            self.assertIn("--keep-going", command)
+            self.assertIn("--limit-ned", command)
+
+    def test_batch_requires_each_success_and_rejects_skips(self):
+        durations = self.directory / "durations.jsonl"
+        log = self.directory / "fixture.log"
+        files = ["a.test", "b.test"]
+        success = "PASS: 1   FAIL: 0   ERROR: 0   EXPECTEDFAIL: 0   SKIPPED: 0\n"
+        log.write_text(success * 2)
+        for actual in [files[:1], ["a.test", "a.test"], files[::-1]]:
+            durations.write_text("".join(json.dumps(dict(fixture=name, exit=0)) + "\n" for name in actual))
+            if actual != files[::-1]:
+                with self.assertRaisesRegex(ValueError, "Missing, duplicate"):
+                    check_batch(files, durations, log)
+        check_batch(files, durations, log)
+        log.write_text(success + success.replace("SKIPPED: 0", "SKIPPED: 1"))
+        with self.assertRaisesRegex(ValueError, "skipped"):
+            check_batch(files, durations, log)

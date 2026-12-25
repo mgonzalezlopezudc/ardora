@@ -6,6 +6,10 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 if [[ ${ARDORA_ROOT:-} != "$root" || -z ${INET_ROOT:-} ]]; then
     source "$root/setenv"
 fi
+if [[ -n ${ARDORA_TIMING:-} && -z ${EPOCHREALTIME:-} ]]; then
+    echo "Profiling requires Bash 5 or later" >&2
+    exit 2
+fi
 if [[ ${1:-} == --jobs* || ${1:-} == -j* ]]; then
     exec python3 "$root/tests/parallel-fixtures.py" "$@"
 fi
@@ -23,16 +27,59 @@ for file in "$@"; do (
         work=$(mktemp -d .ardora-test.XXXXXX)
     fi
     trap 'rm -rf "$work"' EXIT
-    opp_test gen -w "$work" "$file"
+    start=${EPOCHREALTIME:-}
+    if [[ -n ${ARDORA_GENERATED_DIR:-} ]]; then
+        mv "$ARDORA_GENERATED_DIR/${file%.test}" "$work/"
+    else
+        opp_test gen -w "$work" "$file"
+    fi
     args=(-n .)
+    build_start=${EPOCHREALTIME:-}
     if compgen -G "$work/*/*.cc" >/dev/null; then
-        # The generated Makefile otherwise leaves objects under the project's out/.
-        (cd "$work" && opp_makemake --deep --make-so -o probe -I.. -I"$root/src" -I"$INET_ROOT/src" \
-            -DINET_IMPORT -DINET_WITH_VDES -DINET_WITH_ACOUSTICRESERVATIONMAC -lssl -lcrypto &&
-            make MODE="$mode" O=.build)
+        # Keep each probe's ccache records together even with concurrent workers.
+        if [[ -n ${ARDORA_PROBE_STATS:-} ]]; then
+            export CCACHE_STATSLOG="$ARDORA_PROBE_STATS/${BASHPID}.log"
+        fi
+        (
+            cd "$work"
+            # Share only the generated rules. Each fixture supplies its own object
+            # list and builds and links in a private directory.
+            template=
+            if [[ -n ${ARDORA_PROBE_RULES:-} ]]; then
+                shopt -s globstar nullglob
+                # A single generated source in the case directory needs only
+                # an OBJS override. Let opp_makemake discover other layouts.
+                sources=(**/*.cc)
+                special=(**/*.{msg,sm,cpp,cxx} **/makefrag)
+                if (( ${#sources[@]} == 1 && ! ${#special[@]} )) && [[ ${sources[0]} == */* && ${sources[0]} != */*/* ]]; then
+                    template="$ARDORA_PROBE_RULES"
+                fi
+            fi
+            if [[ -n $template && -f $template ]]; then
+                cp "$template" Makefile
+                make MODE="$mode" O=.build "OBJS=.build/${sources[0]%.cc}.o"
+            else
+                opp_makemake --deep --make-so -o probe -I.. -I"$root/src" -I"$INET_ROOT/src" \
+                    -DINET_IMPORT -DINET_WITH_VDES -DINET_WITH_ACOUSTICRESERVATIONMAC -lssl -lcrypto
+                if [[ -n $template ]]; then
+                    # Publish atomically even if this fixture is on another file system.
+                    cp Makefile "$template.$BASHPID"
+                    mv "$template.$BASHPID" "$template"
+                fi
+                make MODE="$mode" O=.build
+            fi
+        )
+        if [[ -n ${ARDORA_PROBE_STATS:-} ]]; then
+            printf '# build\t%s\t%s\t%s\n' "${PWD#"$root/tests/"}/$file" "$build_start" "$EPOCHREALTIME" >> "$CCACHE_STATSLOG"
+        fi
         args+=(-l "$PWD/$work/probe")
     fi
-    if ! ARDORA_MODE="$mode" opp_test run -v -w "$work" -p "$root/bin/ardora" -a "${args[@]}" -- "$file"; then
+    program="$root/bin/ardora"
+    if [[ -n ${ARDORA_TIMING:-} ]]; then
+        printf '%s %s %s\n' "$start" "$build_start" "$EPOCHREALTIME" > "$ARDORA_TIMING"
+        program="$root/tests/profile-simulator"
+    fi
+    if ! ARDORA_MODE="$mode" opp_test run -v -w "$work" -p "$program" -a "${args[@]}" -- "$file"; then
         tail -n 30 "$work"/*/test.err >&2
         exit 1
     fi

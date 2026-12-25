@@ -2,26 +2,100 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
+import json
+import math
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import time
+
+
+def longest_first(files, history):
+    # Old measurements are hints. Only the caller selects files and repetitions.
+    durations = {}
+    for line in history:
+        row = json.loads(line)
+        seconds = row["elapsed_s"]
+        if row["exit"] == 0 and math.isfinite(seconds) and seconds >= 0:
+            durations[row["fixture"]] = seconds
+    return sorted(files, key=lambda path: -durations.get(path, 0))
+
+
+def generate_batch(files, directory):
+    # opp_test maps the basename to an identifier. Keep repetitions and
+    # ambiguous names on the isolated path so they cannot overwrite each other.
+    names = [Path(path).name for path in files]
+    if len(set(names)) != len(names) or not all(re.fullmatch(r"[a-zA-Z0-9_]+\.test", name) for name in names):
+        return False
+    result = subprocess.run(["opp_test", "gen", "-w", directory, *map(os.path.abspath, files)])
+    # Retry individually on errors to retain per-fixture diagnostics and --keep-going.
+    return result.returncode == 0
+
+
+def radio_exclusions(inet):
+    """Keep radio, mobility and energy models plus their common INET interfaces."""
+    unused = ["ardora.examples", "ardora.showcases", "ardora.tutorials", "ardora.validation", "ardora.visualizer"]
+
+    def visit(folder, prefix):
+        for child in sorted(folder.iterdir()):
+            if not child.is_dir():
+                continue
+            package = prefix + child.name
+            if package.endswith(".contract") or package in (
+                    "clock", "common", "mobility", "queueing", "power", "environment",
+                    "linklayer.base", "linklayer.acking", "linklayer.common", "networklayer.common",
+                    "node.base", "physicallayer.wireless", "applications.udpapp"):
+                continue
+            if package in ("applications", "linklayer", "networklayer", "node",
+                           "physicallayer", "protocolelement", "transportlayer"):
+                visit(child, package + ".")
+            else:
+                unused.append("inet." + package)
+
+    visit(inet / "src/inet", "")
+    return ";".join(unused)
 
 
 def main():
     parser = argparse.ArgumentParser(prog="tests/run-test", description=__doc__)
     parser.add_argument("-j", "--jobs", type=int, required=True)
+    parser.add_argument("--keep-going", action="store_true", help="run every fixture even after failures")
+    parser.add_argument("--longest-first", type=Path, help="order selected fixtures by previous JSON lines")
+    parser.add_argument("--batch-generate", action="store_true", help="extract distinct fixtures together before starting workers")
+    parser.add_argument("--reuse-probe-rules", action="store_true", help="reuse make rules for simple probes")
+    parser.add_argument("--limit-ned", action="store_true", help="omit unused network definitions in ARDORA fixtures")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--durations", type=Path, help="record elapsed seconds without wrapping the simulator")
+    output.add_argument("--profile", type=Path, help="write per-fixture JSON lines (Bash 5)")
     parser.add_argument("files", nargs="+", metavar="FILE.test")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     runner = Path(__file__).with_name("run-test")
-    if args.jobs == 1 or len(args.files) == 1:
+    if args.longest_first:
+        with args.longest_first.open() as history:
+            args.files = longest_first(args.files, history)
+    destination = args.profile or args.durations
+    batch = args.batch_generate or args.reuse_probe_rules
+    if not (destination or args.keep_going or batch or args.limit_ned) and (args.jobs == 1 or len(args.files) == 1):
         os.execv(runner, [runner, *args.files])
 
+    if destination and destination.exists():
+        parser.error(f"timing output already exists: {destination}")
+    suites = {Path(path).resolve().parent for path in args.files}
+    # opp_makemake may relativize the include paths. Share rules only for
+    # sibling work directories in the same suite.
+    templates = {suite: f"probe-{i}.mk" for i, suite in enumerate(sorted(suites))}
+    radio = {runner.parent / folder for folder in ("unit", "protocol/ais", "protocol/vdes", "protocol/janus")}
+    if args.limit_ned:
+        base = "inet.examples;inet.showcases;inet.tutorials;inet.tests;inet.validation"
+        reduced = radio_exclusions(Path(os.environ["INET_ROOT"])) if suites & radio else ""
     pending = iter(args.files)
     failed = threading.Event()
     lock = threading.Lock()
@@ -29,24 +103,50 @@ def main():
     def worker():
         while True:
             with lock:
-                if failed.is_set():
+                if failed.is_set() and not args.keep_going:
                     return
                 path = next(pending, None)
                 if path is None:
                     return
             # Keep each fixture's diagnostics together, even for verbose failures.
-            with tempfile.TemporaryFile() as log:
-                result = subprocess.run([runner, path], stdout=log, stderr=subprocess.STDOUT)
+            phases = tempfile.NamedTemporaryFile() if args.profile else nullcontext()
+            with tempfile.TemporaryFile() as log, phases as timing:
+                env = os.environ.copy()
+                suite = Path(path).resolve().parent
+                if timing:
+                    env["ARDORA_TIMING"] = timing.name
+                if args.limit_ned:
+                    exclusions = [env.get("OMNETPP_NED_PACKAGE_EXCLUSIONS"), base, reduced if suite in radio else ""]
+                    env["OMNETPP_NED_PACKAGE_EXCLUSIONS"] = ";".join(filter(None, exclusions))
+                if args.reuse_probe_rules:
+                    env["ARDORA_PROBE_RULES"] = str(Path(directory) / templates[suite])
+                if generated:
+                    env["ARDORA_GENERATED_DIR"] = directory
+                start = time.monotonic()
+                result = subprocess.run([runner, path], stdout=log, stderr=subprocess.STDOUT, env=env)
+                elapsed = time.monotonic() - start
                 if result.returncode:
                     failed.set()
                 with lock:
+                    if profile:
+                        row = dict(fixture=path, elapsed_s=elapsed, exit=result.returncode)
+                        lines = timing.readlines() if timing else []
+                        if lines:
+                            begin, build, end = map(float, lines[0].split())
+                            row.update(generate_s=build - begin, build_s=end - build)
+                        if len(lines) > 1:
+                            row.update(json.loads(lines[1]))
+                        print(json.dumps(row), file=profile, flush=True)
                     print(f"--- {path} (exit {result.returncode})", flush=True)
                     log.seek(0)
                     shutil.copyfileobj(log, sys.stdout.buffer)
                     sys.stdout.flush()
 
     workers = min(args.jobs, len(args.files))
-    with ThreadPoolExecutor(max_workers=workers) as pool:
+    stream = destination.open("x") if destination else nullcontext()
+    scratch = tempfile.TemporaryDirectory(prefix=".ardora-test.", dir=runner.parent) if batch else nullcontext()
+    with stream as profile, scratch as directory, ThreadPoolExecutor(max_workers=workers) as pool:
+        generated = args.batch_generate and generate_batch(args.files, directory)
         futures = [pool.submit(worker) for _ in range(workers)]
         for future in futures:
             future.result()

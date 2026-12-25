@@ -1,16 +1,29 @@
 #!/usr/bin/env bash
 # Install the framework dependencies and OpenSSL in one transaction.
 set -euo pipefail
-snapshot="$RUNNER_TEMP/ardora-apt"
 packages=$(tools/_scripts/github/install-packages.sh list)
-read -r -a dependencies <<< "$packages"
+# Git and TLS roots are already available for checkout. Simulation jobs
+# neither publish documentation nor run debuggers or host networking tools.
+dependencies=()
+for package in $packages; do
+    case $package in
+        git|wget|curl|ca-certificates|doxygen|graphviz|gdb|jq|iputils-ping|psmisc) continue ;;
+    esac
+    dependencies+=("$package")
+done
+dependencies+=(libssl-dev)
+if [[ $1 == --list ]]; then
+    echo "${dependencies[*]}"
+    exit 0
+fi
+snapshot="$RUNNER_TEMP/ardora-apt"
 # Hosted runners are discarded after the job. A crash loses the entire job,
 # so skip dpkg's pre-rename sync and the post-install service restart scan.
 apt=(sudo apt-get)
 if [[ ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
     apt=(sudo env NEEDRESTART_SUSPEND=1 apt-get -o Dpkg::Options::=--force-unsafe-io)
 fi
-install=(install -y --no-install-recommends "${dependencies[@]}" libssl-dev)
+install=(install -y --no-install-recommends "${dependencies[@]}")
 options=(-o "Dir::State::Lists=$snapshot/lists" -o "Dir::Cache::Archives=$snapshot/archives")
 if [[ ${1:-} == hit ]]; then
     if "${apt[@]}" "${options[@]}" --no-download "${install[@]}"; then

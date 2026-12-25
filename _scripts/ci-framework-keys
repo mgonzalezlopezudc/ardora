@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# The weekly package archive lets us start library restores while apt runs.
+# Only the versions installed on this runner authorize using the binaries.
+set -euo pipefail
+
+snapshot="$RUNNER_TEMP/ardora-apt/environment"
+case $1 in
+    --predict)
+        [[ -f $snapshot && -r $snapshot ]] || exit 0
+        environment=$(cat "$snapshot") || exit 0
+        [[ $environment =~ ^[0-9a-f]{64}$ ]] || exit 0
+        ;;
+    --installed)
+        packages=$(ardora/_scripts/ci-packages --list)
+        read -r -a dependencies <<< "$packages"
+        # OMNeT++ embeds absolute paths. Share the package fingerprint across
+        # build modes but keep compiler and link flags in the individual keys.
+        environment=$({
+            echo "$GITHUB_WORKSPACE"
+            clang++ --version &&
+            ld.lld --version &&
+            dpkg-query -W "${dependencies[@]}" libc6-dev libstdc++6
+        } | sha256sum | cut -d ' ' -f 1)
+        if [[ $(cat "$RUNNER_TEMP/apt.source") == miss ]]; then
+            echo "$environment" > "$snapshot"
+        fi
+        ;;
+    *) exit 2 ;;
+esac
+
+base="$PAIR-$ImageVersion-$environment-$(git hash-object --stdin <<< "$OMNET_CFLAGS")"
+echo "omnet=omnet-v2-$base"
+echo "inet=inet-v2-$base-$(git hash-object --stdin <<< "$INET_LDFLAGS")"

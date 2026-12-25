@@ -16,13 +16,24 @@ with the actual radio start within one simulation tick. The report on
 the other channel can move within its own selection interval without
 changing this commitment.
 
-The two static variants change one field at 380 s. The control changes
-the destination to `PORT`. The second variant changes ship type from 70 to
-80. Shore must decode 70 before the change, then 80 in the triggered
-Message 5 and again in the periodic report roughly six minutes later.
-This checks both the change notification and the value read during encoding.
+The static fixture runs five cases. In each, the shore must start receiving
+the updated Message 5 less than 20 s after the field change. The next
+periodic report must start 360 to 365 s after the updated report starts.
 
-Both variants run across the first daily manufacturer report. The
+| Run | Field change | Additional check |
+|---|---|---|
+| 0 | Destination becomes `PORT` at 380 s | Baseline with no scripted reservations |
+| 1 | Ship type changes from 70 to 80 at 380 s | Shore decodes 70 before the change and 80 in both later reports |
+| 2 | Destination becomes `PORT` at 718 s | Update close to the next periodic report |
+| 3 | Same as run 0 | Reservations delay the first manufacturer report |
+| 4 | Same as run 0 | Reservations delay the daily manufacturer report |
+
+Only runs 3 and 4 need the scripted radio. It transmits a Message 20
+reservation on each channel from the shore location. The vessel must decode
+both reservations and wait for each one-minute block to expire before
+sending the affected manufacturer report.
+
+All five cases run across the first daily manufacturer report. The
 shore decodes two Class A Message 24 Part B reports with the vessel MMSI and
 configured 42-bit manufacturer identifier. The first is transmitted within
 12 minutes of startup. The second follows the first by 24 hours plus the

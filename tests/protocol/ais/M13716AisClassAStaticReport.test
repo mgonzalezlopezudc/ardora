@@ -48,7 +48,7 @@ class Observer : public inet::aistest::ObservationProbe
         band->setCenterFrequency(Hz(reservationCount == 0 ? 161975000 : 162025000));
         band->setBandwidth(Hz(25000));
         packet->addTag<SignalPowerReq>()->setPower(W(12.5));
-        sendDirect(packet, getParentModule()->getSubmodule("scriptedRadio")->gate("transmitIn"));
+        sendDirect(packet, getParentModule()->getSubmodule("scriptedRadio")->gate("upperLayerIn"));
         if (++reservationCount == 1)
             scheduleAfter(aisBitTime(256), reservation);
     }
@@ -148,8 +148,7 @@ import inet.common.scenario.ScenarioManager;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import inet.queueing.sink.PassivePacketSink;
+import inet.physicallayer.wireless.common.radio.packetlevel.Radio;
 
 simple Observer
 {
@@ -172,15 +171,20 @@ network AisTestNet
         ship: AisVessel { mmsi = 244001001; profile = "classA"; }
         scenarioManager: ScenarioManager;
         observer: Observer;
-        scriptedRadio: AisRadioPort {
-            mobilityModule = "^.^.^.shore.mobility";
-            radioMediumModule = "^.^.radioMedium";
+        // Only the two blocked-access cases inject Message 20. The scripted
+        // sender never needs to receive the day's ship and shore traffic.
+        scriptedRadio: Radio if observer.block != 0 {
+            parameters:
+                initialRadioMode = "transmitter";
+                radioMediumModule = "^.radioMedium";
+                antenna.mobilityModule = "^.^.shore.mobility";
+                transmitter.typename = "AisTransmitter";
+                receiver.typename = "GenericReceiver";
+                receiver.energyDetection = -110dBm;
+                receiver.analogModel.defaultCenterFrequency = 161.975MHz;
+                receiver.analogModel.defaultBandwidth = 25kHz;
         }
-        sink[2]: PassivePacketSink;
     connections allowunconnected:
-        for i=0..1 {
-            scriptedRadio.receiveOut[i] --> sink[i].in;
-        }
 }
 
 %inifile: omnetpp.ini
@@ -211,3 +215,5 @@ cmdenv-log-finalization = true
 AIS protocol observations passed
 %contains: stdout
 Voyage report
+%contains: stdout
+Run statistics: total 5, successful 5

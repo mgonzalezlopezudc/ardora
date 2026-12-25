@@ -98,3 +98,14 @@ The AIS log comparison covers CsSafetyAck, InterrogationBusyRetry, ClassBCsSensi
 The [idle AIS test](../module/AisBackgroundNoise_1.test) compares power at the pulse boundaries with INET. In a separate timing probe, 100,000 calls to compute noise and find its maximum for the first pulse took 1.126 CPU s with INET and 0.345 CPU s with the AIS shortcut in debug. Release took 0.090 and 0.022 CPU s respectively. These are medians of three batches per implementation with equal accumulated power. The whole CsSafetyAck fixture with reduced logging took 20.45 and 20.44 CPU s in the final debug comparison. The isolated gain had little effect on that run.
 
 The JANUS receiver listens from 9440 to 13600 Hz. Only 416 of the analytical model's 4900 bins contribute to this band. The model still handles partial bins, time-varying levels and receiver position. For satellite links the path loss model checks geometry and propagation speed on every reception. It clears the marker cache on reparenting or deletion, including changes to ancestors.
+
+## Class A daily reports
+
+[M13716AisClassAStaticReport](../protocol/ais/M13716AisClassAStaticReport.test) runs five scenarios for just over 24 simulated hours each. Only the last two need a scripted transmitter to reserve slots on both AIS channels. The original sender also had two receivers. Their sinks discarded every packet and recorded millions of data-rate samples. Using a radio in transmitter mode only for the two reservation cases cut the combined vector files from 551 MB to 38 MB. The ship and shore radios still record their statistics.
+
+| Local CPU time for all five runs | Original sender | Transmitter only |
+|---|---:|---:|
+| Debug | 149.91 s | 105.02 s |
+| Release | 24.57 s | 14.05 s |
+
+Each pair used one pass of `opp_test run` with prebuilt probes and the same libraries, seed and simulation limits. A separate release probe compared 238,699 ship and shore observations in order. The station, direction, times, channel, bandwidth, message identity and re-encoded frame bits matched. Removing the sinks changes event numbers, so the radio-state comparison used simulation times and values.

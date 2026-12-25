@@ -25,7 +25,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
+      # The two jobs install different wheels. Keep the wheels after uv run
+      # and let pushes populate each cache for PRs and full verification.
       - uses: astral-sh/setup-uv@v7
+        with:
+          cache-dependency-glob: |
+            Makefile
+            doc/requirements.txt
+          prune-cache: false
+          save-cache: ${{ github.event_name == 'push' }}
       - run: make check-project check-manual
 
   python:
@@ -34,6 +42,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v7
+        with:
+          cache-dependency-glob: Makefile
+          prune-cache: false
+          save-cache: ${{ github.event_name == 'push' }}
       - name: Test showcase analysis and replay
         run: make check-showcases
       - name: Measure script CPU time and peak memory

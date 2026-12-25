@@ -39,6 +39,8 @@ Build, receiver validation and native timings compare independently on the same 
 
 Inspect `verification-debug` and `verification-release` for receiver evidence, fixture logs, `durations.jsonl` and compiler records. The family tables show median and nearest-rank 90th percentile fixture times. A warm native sample has at least 95% compiler hits. After six matching warm commits, the report compares median native wall time for the last three commits with the preceding three. A rise of 10% prompts review. It also flags two consecutive matching samples at least 20% above the preceding median when three or more older samples exist.
 
+The setup table counts checkout of the two frameworks, package installation and ARDORA compiler cache restoration as one interval. A package fallback means the cached files were incomplete and the runner contacted the mirror. A compiler fallback means the runner restored a snapshot under a related key. The slowdown check compares setup times only when both cache states match.
+
 To include queueing and setup, run `_scripts/ci-turnaround RUN_ID [RUN_ID ...]` with the GitHub CLI. Compare successful first attempts of the same selection and cache state. Setup includes the concurrent compiler restore. The restore column also counts it. Runner seconds sum parallel jobs.
 
 ## Build and cache choices
@@ -48,3 +50,18 @@ Ubuntu package lists and downloads include OpenSSL and expire weekly by key. An 
 Full verification uses `-Og -D_GLIBCXX_ASSERTIONS=1` for debug OMNeT++ and binds calls to functions defined inside INET at link time with `-Wl,-Bsymbolic-functions` in both modes. This preserves debug checks but can affect stepping and function interposition. Focused and local builds keep their original flags. A cold debug INET build without a compiler archive precompiles its header before starting parallel compilation.
 
 Successful pushes and full main runs save separate ARDORA compiler snapshots. Before saving, the workflow drops entries unused for an hour. It skips replacement of a compact snapshot for fewer than five compiler misses. Run `_scripts/ci-prune-probes` to preview older snapshots eligible for deletion. Only `--apply` deletes them. It retains the newest two and the most recently accessed snapshot in each group.
+
+## Local VDES measurements
+
+The following pairs isolate two changes on one Linux host with OMNeT++ 6.5.0 and INET 4.8.0. Each number is user plus system CPU time for one release pass of `opp_test run` with the same compiled probe, reduced NED path and selected runs within each pair. The host was shared. These numbers characterize these fixtures and cannot predict GitHub Actions wall time.
+
+| Change | Fixture | Runs | Before (CPU s) | After (CPU s) |
+|---|---|---:|---:|---:|
+| Retain probe observations and warnings | M20922VdesSharedMode28 | 63 | 25.15 | 12.79 |
+| Same logging change | M20922VdesSharedInterference | 66 | 15.18 | 6.32 |
+| Same logging change | M20922VdesUncoordinatedSharing | 128 | 29.57 | 14.54 |
+| Cache containing nodes with reduced logging on both sides | M20922VdesSharedMode28 | 63 | 12.58 | 9.53 |
+
+For the first three pairs, only the two `cmdenv-log-level` settings changed. Combined standard output fell from 483,837,721 to 404,501 bytes. The last pair used separate builds with and without the node cache. Every fixture check passed. The selected probe lines and the scalar, statistic, field and histogram bin records matched within every pair.
+
+The radio medium keeps the containing node of each radio and clears those entries when a module moves to another parent or is deleted. [VdesRadioNodes_1](../module/VdesRadioNodes_1.test) moves a port between stations and deletes it. A separate [detector test](../unit/VdeSatBulletinDetector_1.test) checks code selection, delay, ties and local peaks when SS0 and SS1 share carrier correction and energy calculations.

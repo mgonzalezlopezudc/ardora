@@ -563,10 +563,11 @@
         <article role="main" id="furo-main-content">
           <section id="renaming-a-vdes-shore-station">
 <h1>Renaming a VDES shore station<a class="headerlink" href="#renaming-a-vdes-shore-station" title="Link to this heading">¶</a></h1>
-<p>An old network can refer to <code class="docutils literal notranslate"><span class="pre">VdesBaseStation</span></code> in an import, a
-submodule declaration, a derived type or an INI string. Use
-<a class="reference external" href="../../../../ned/ardora.node.vdes.VdesShoreStation.html">VdesShoreStation</a> in each place. Keep instance names, gate
-paths and parameter assignments.</p>
+<p>Find the station on land in your VHF Data Exchange System (VDES) network. Its
+type used to be <code class="docutils literal notranslate"><span class="pre">VdesBaseStation</span></code>. Replace that type with
+<a class="reference external" href="../../../../ned/ardora.node.vdes.VdesShoreStation.html">VdesShoreStation</a> in imports, submodule declarations, derived types and
+INI strings. An instance named <code class="docutils literal notranslate"><span class="pre">shore</span></code> can keep its name, gate paths and
+parameter assignments.</p>
 <p>For example, the old import <code class="docutils literal notranslate"><span class="pre">inet.node.vdes.VdesBaseStation</span></code>
 becomes the following declaration.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>import ardora.node.vdes.VdesShoreStation;

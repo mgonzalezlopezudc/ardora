@@ -10,11 +10,11 @@ ports, gateway subclasses and bundle providers.
 How the projects fit together
 ------------------------------
 
-ARDORA supplies the maritime NED types. INET supplies shared types
-such as ``inet.node.inet.StandardHost``. Change the maritime import
-in this example to ``ardora.node.ais.AisShoreStation``. A submodule
-called ``shore`` can keep its instance name, so settings such as
-``*.shore.enableTracker`` still refer to it.
+The station type describes what the module does. The instance name identifies
+this particular station. Change the maritime import to
+``ardora.node.ais.AisShoreStation``. Keep ``shore`` as the instance name so
+settings such as ``*.shore.enableTracker`` still apply. Shared types such as
+``inet.node.inet.StandardHost`` still come from INET.
 
 Check :doc:`/COMPATIBILITY` before compiling. The C++ registrations
 still use the ``inet`` namespace. Load one copy of the maritime
@@ -54,7 +54,6 @@ INET's optional dependencies separately before using a 3D scene.
      - ``showcases/dtncollection``
    * - ``AdaptiveObservationShowcase``
      - ``showcases/maritimegatewayvde/adaptive``
-
 
 Update an existing model
 ------------------------

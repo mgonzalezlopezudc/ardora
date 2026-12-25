@@ -1,10 +1,11 @@
 Connecting the two AIS listening paths
 ======================================
 
-Which radio should change channel when the station receives a
-regional assignment? :ned:`AisMac` follows its receiving connections
-for tuning, carrier sensing and radio mode changes. The path depends
-on how the station operates.
+In the Automatic Identification System (AIS) a ship can listen on two
+channels. A coast station can tell the ship to change channels in a particular
+area. Which radio should the medium access controller tune? :ned:`AisMac`
+follows the receiving connections for tuning, carrier sensing and radio mode
+changes. The path depends on how the station operates.
 
 * **Operational station.** Trace channel A to ``receiveIn[0]``
   and channel B to ``receiveIn[1]``. Each connection must start

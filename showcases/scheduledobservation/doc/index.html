@@ -618,6 +618,12 @@ anchor outage.</span><a class="headerlink" href="#id2" title="Link to this image
 encapsulates it into a DTN bundle while preserving its <em>original</em> subsea
 creation timestamp. Every record still expires 30 s after creation regardless
 of how long it spent underwater.</p>
+<p>At the underwater relay <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a> turns acoustic
+distance measurements into a position. <a class="reference external" href="../../../ned/ardora.applications.ranging.runtime.RuntimeDepthAdapter.html">RuntimeDepthAdapter</a> supplies its
+depth to <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a>. If the estimate is missing, the relay cannot
+establish that it is closer to the surface. Look for a transmission here
+before investigating the schedule at the buoy. An earlier shore contact cannot
+help a reading that never reached the surface.</p>
 </section>
 <section id="the-second-relay-decides-when-to-send">
 <h2>The second relay decides when to send<a class="headerlink" href="#the-second-relay-decides-when-to-send" title="Link to this heading">¶</a></h2>
@@ -664,10 +670,10 @@ relay-shore,dtn://relay/,dtn://shore/,14,15,1000000,0.001
 </pre></div>
 </div>
 <p>The contact plan defines directed transmission opportunities between bundle
-endpoints. Notice two independent decisions: the gateway may hand a record to
-the local bundle agent while the outgoing contact is still closed, whereas the
-convergence layer decides when it is permitted to transmit the serialized
-bundle to the next hop.</p>
+endpoints. Look for two decisions. The gateway can give a record to its local bundle
+agent even while the next link is unavailable. The convergence layer, which
+carries bundles over that link, decides when it may send the bytes to the next
+hop.</p>
 <p>With 0.1 s pacing at both bundle agents, the two bundles leave the gateway at
 11.0 s and 11.1 s, buffer at the relay between windows, and depart again on the
 14 s contact. Only when the shore application registered at <code class="docutils literal notranslate"><span class="pre">dtn://shore/app</span></code>

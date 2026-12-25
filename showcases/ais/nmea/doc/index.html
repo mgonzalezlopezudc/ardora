@@ -589,18 +589,20 @@ arrows stop at the simulated UDP module, before any host chart application
 reads the sentences.</p>
 <section id="follow-the-units-of-data">
 <h2>Follow the units of data<a class="headerlink" href="#follow-the-units-of-data" title="Link to this heading">¶</a></h2>
-<p>When the simulated Automatic Identification System (AIS) receiver decodes a
-radio burst, the recorder encodes the message into NMEA 0183 armored ASCII
-sentences understood by standard maritime chart software: <code class="docutils literal notranslate"><span class="pre">!AIVDM</span></code> for
-reports received from other vessels and <code class="docutils literal notranslate"><span class="pre">!AIVDO</span></code> for own-vessel reports.
-Each sentence packs the binary AIS payload into 6-bit ASCII characters, tags
-the fragment count and index for multi-sentence messages, appends an XOR
-checksum (<code class="docutils literal notranslate"><span class="pre">*HH</span></code>), and terminates with carriage return and line feed
-(<code class="docutils literal notranslate"><span class="pre">\r\n</span></code>).</p>
-<p>In this bridge, every UDP datagram carries a single NMEA sentence, so a long
-binary message spans several consecutive datagrams. Always count complete
-decoded AIS messages—not raw UDP datagrams—when comparing what the chart
-displays against what the radio received.</p>
+<p>In <a class="reference external" href="../../../../ned/ardora.examples.aisnmea.AisNmeaLive.html">AisNmeaLive</a> the ship receives an Automatic Identification System
+(AIS) broadcast from shore. <a class="reference external" href="../../../../ned/ardora.applications.ais.AisNmeaRecorder.html">AisNmeaRecorder</a> converts each decoded
+message to NMEA 0183, a text format that marine instruments use to exchange
+data. An <code class="docutils literal notranslate"><span class="pre">!AIVDM</span></code> sentence describes a received message. The related
+<code class="docutils literal notranslate"><span class="pre">!AIVDO</span></code> format describes an own-vessel report. This recorder listens only
+for received messages.</p>
+<p>A character represents six payload bits. A long message needs several
+sentences. Each gives the total number of fragments, its own fragment number
+and a checksum (<code class="docutils literal notranslate"><span class="pre">*HH</span></code>). A carriage return and line feed (<code class="docutils literal notranslate"><span class="pre">\r\n</span></code>) end the
+sentence.</p>
+<p><a class="reference external" href="../../../../ned/ardora.applications.aisnmealive.AisNmeaUdpApp.html">AisNmeaUdpApp</a> sends each sentence in its own UDP datagram. If a chart
+receives only the first of two fragments, it still lacks a complete message.
+Compare <strong>reassembled messages</strong> with decoded radio reports before counting
+chart updates.</p>
 <p>On Linux, enable INET’s <code class="docutils literal notranslate"><span class="pre">NetworkEmulationSupport</span></code> and build both
 libraries in debug mode. The simulation uses OMNeT++’s real-time
 scheduler and lasts only 0.7 seconds. Start the UDP listener first.
@@ -652,13 +654,13 @@ time:</p>
 <span class="w">    </span>-p<span class="w"> </span>test_nmea_live.py<span class="w"> </span>-k<span class="w"> </span>multipart
 </pre></div>
 </div>
-<p>The multipart test reassembles the 100-byte binary Message 8 from
-<a class="reference internal" href="../../multislot/doc/index.html"><span class="doc">When one AIS slot is too small</span></a> across multiple NMEA fragments and verifies
-every byte—a concrete reminder that VHF slot boundaries on the air and NMEA
-sentence fragments on the wire partition the same payload independently. For a
-visual demonstration, replace the Python listener with an OpenCPN UDP input on
-port 40001, center the chart near 52° N, 4.5° E, and run <code class="docutils literal notranslate"><span class="pre">LoopbackMultipart</span></code>
-(a longer scenario set in a different harbor from the 0.7 s loopback checks).</p>
+<p>The multipart test joins the NMEA fragments of the 100-byte Message 8 from
+<a class="reference internal" href="../../multislot/doc/index.html"><span class="doc">When one AIS slot is too small</span></a>. It checks every reconstructed byte. A radio
+slot and an NMEA sentence divide up the same payload at different places. To
+see the reports on a chart, replace the Python listener with an OpenCPN UDP
+input on port 40001. Centre the chart near 52° N, 4.5° E and run
+<code class="docutils literal notranslate"><span class="pre">LoopbackMultipart</span></code>. This longer example uses a different harbour from the
+0.7 s loopback checks.</p>
 </section>
 </section>
 

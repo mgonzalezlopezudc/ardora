@@ -161,7 +161,6 @@ and flight time follow from the speed of light :math:`c` in m/s.
    \text{FSPL}_{\text{dB}} = 20\log_{10}\!\left(\frac{4\pi d_{\text{slant}} f}{c}\right), \qquad
    \tau = \frac{d_{\text{slant}}}{c}
 
-
 A satellite can be in view while the transmitter is busy or the
 ship is still waiting for a usable bulletin. The geometric window
 is an upper bound on the time available to this transfer.
@@ -292,10 +291,10 @@ stations the same ``utcEpochSeconds`` at or after 1 January 2000.
   so the vessel can keep listening for shore advertisements.
 
 When two coastal service areas overlap, a vessel stays locked to its currently
-selected shore station. If that shore's bulletin expires while the ship is
-still inside the overlap zone, terrestrial data access is suspended until
-either a fresh usable bulletin arrives from that shore or the vessel leaves the
-overlap and selects another shore. When laying out multi-shore coastlines,
+selected shore station. What if the bulletin expires while the ship is still in the overlap?
+Terrestrial data access stops. It resumes when the same shore station sends a
+fresh usable bulletin or when the ship leaves the overlap and selects another
+station. When laying out multi-shore coastlines,
 always assign adjacent shore stations **disjoint bulletin frames, announcement
 slots, and assignable data lanes** so their control traffic never collides.
 
@@ -406,12 +405,15 @@ channels are organized into two pairs:
   coordinator enforces the strict priority ladder **AIS > ASM > VDE-TER >
   VDE-SAT**.
 
-The ``examples/vdes`` directory includes ``VdeSatAccess`` (short messages),
-``VdeSatDataTransfer`` (assigned segmented transfers),
-``TerrestrialSatelliteSharing`` (Pair-C shared-band operation),
-``IntegratedVdes`` (all four services running together alongside a matched
-control with VDE application traffic disabled), and ``VdesScalability`` (fleet
-size sweeps plus a bounded stop/restart case).
+Start in ``examples/vdes`` with ``VdeSatAccess`` for short messages. Use
+``VdeSatDataTransfer`` to follow a longer message split across assigned
+transmissions. In ``TerrestrialSatelliteSharing``, watch what happens when the
+two services share the frequency band on Pair C.
+
+``IntegratedVdes`` runs all four services together. Repeat it with VDE
+application traffic disabled to see what the other services can send on their
+own. Use ``VdesScalability`` to vary the fleet size or to watch a station stop
+and restart during a run.
 
 Multi-satellite LEO constellations and pass handovers
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -1,10 +1,10 @@
 # What a maritime model must preserve
 
-An underwater vehicle reaches every waypoint. Would it still reach
-them if it had to estimate its own position? A classroom example
-can give the controller perfect coordinates. A navigation study
-needs to identify which measurements reach the controller and which
-coordinates only the evaluator sees.
+An underwater vehicle reaches every waypoint, the target positions along its
+route. Would it still reach them if it had to estimate its own position? A
+classroom example can give the controller perfect coordinates. In a navigation
+study, identify the measurements the controller can use and the true positions
+reserved for evaluating its decisions.
 
 Use the same distinction for every maritime model. Start with the
 decision the experiment measures, then select the requirements

@@ -20,7 +20,14 @@ Follow the [build instructions](../../README.md#build-and-run-on-linux) through 
 
 In both runs expect three unique deliveries and 33 delivered application bytes at shore. The wired gateway should have three submissions and an empty final queue. The TER gateway should have three submissions, three successful completions and no queued or outstanding records at the end.
 
-The VDE-TER INI also has two controls. `ObservatoryTerOversize` puts a 195-byte payload through the acoustic link and expects one refusal at TER admission. `ObservatoryTerUnboundShorePort` sends the receiver's final UDP datagrams to port 3001 while the sink listens on port 3000. It expects successful TER completions and zero shore deliveries.
+The VDE-TER file lets you interrupt the delivery at two different points.
+`ObservatoryTerOversize` carries a 195-byte payload across the acoustic link.
+The ship refuses it when the application asks for radio service. Look for one
+refusal.
+
+`ObservatoryTerUnboundShorePort` changes only the last UDP destination to port
+3001. The sink listens on port 3000. The ship completes its radio transfers
+while the shore application gets no readings.
 
 ARDORA builds both gateways together. Both cases use stationary endpoints and synthetic radio configurations. See the [design and run evidence](../../doc/project/evidence/model/acoustic/heterogeneous-gateway-design.md).
 

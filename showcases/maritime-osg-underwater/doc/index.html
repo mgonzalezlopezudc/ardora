@@ -575,6 +575,11 @@ needs the rest of the frame. Follow one transmission from the diving
 autonomous underwater vehicle (AUV) in ARDORA’s OpenSceneGraph
 (OSG) view. Compare the animation with the start and end events
 at both radios and the delivery time at the buoy.</p>
+<p>In <a class="reference external" href="../../../ned/ardora.showcases.maritime.osg.underwater.OceanSurvey.html">OceanSurvey</a> the vehicle’s UDP application passes a reading to
+<a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a>. <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> determines when the burst
+reaches the buoy. <a class="reference external" href="../../../ned/ardora.visualizer.osg.scene.MaritimeOsgVisualizer.html">MaritimeOsgVisualizer</a> draws the transmission, while
+the buoy’s radio decides whether to pass the packet up to UDP. Use the buoy’s
+application count to check what arrived.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/overview.png"><img alt="Calypso and Relay at the surface, Nereid at 43 m and West, South and East at 120 m." src="../../../_images/overview.png" style="width: 100%;" />
 </a>
@@ -603,10 +608,9 @@ artwork is scaled up by a factor of 1.4 for legibility, always read true
 distances from the mobility coordinates rather than visual mesh extents.</p>
 <p>Substitute any of the other configuration names after <code class="docutils literal notranslate"><span class="pre">-c</span></code> to explore
 different viewpoints, using normal <strong>Run</strong> so intermediate animation frames
-render smoothly. <strong>General</strong> and <strong>Telemetry</strong> keep a fixed overview, whereas
-<strong>Dive</strong> and <strong>Sunset</strong> spend the first five simulated seconds flying the
-camera toward their tracked targets; once the camera settles, the water
-surface naturally occludes objects on its far side.</p>
+render smoothly. <strong>General</strong> and <strong>Telemetry</strong> keep a fixed overview. In <strong>Dive</strong> and
+<strong>Sunset</strong> the camera approaches its target during the first five simulated
+seconds. Once it settles, the water surface can hide objects on the far side.</p>
 </section>
 <section id="following-the-dive">
 <h2>Following the dive<a class="headerlink" href="#following-the-dive" title="Link to this heading">¶</a></h2>
@@ -690,22 +694,21 @@ application can consume the datagram only after the final bit finishes
 arriving.</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Even after the leading edge touches Relay at 0.238 s, the application must wait
-an additional 1.180 s for serialization to finish. Adding 8 B of UDP, 20 B of
-IPv4, and 23 B of MAC headers to the 72-byte payload produces a 123-byte frame,
-followed by a 96-bit physical header transmitted at 1000 bit/s after a 0.1 s
-preamble:</p>
+<p>Even after the leading edge touches Relay at 0.238 s, the application must
+wait an additional 1.180 s for serialization to finish. Start with 72 payload
+bytes. UDP adds 8 bytes, IPv4 adds 20 and the MAC adds 23. The resulting
+123-byte frame follows a 96-bit physical header. The radio sends both at 1,000
+bit/s after a 0.1 s preamble.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[T_{\text{tx}} = 0.1 + \frac{123 \times 8 + 96}{1000} = 1.180\text{ s},
 \qquad
 D_{\text{e2e}} = \frac{d}{c} + T_{\text{tx}} \approx 0.138 + 1.180 = 1.318\text{ s}\]</div>
 </div>
-<p>Because the wavefront shells visualize geometric propagation of the leading
-and trailing edges of the transmission, they are complemented by contact
-reception halos and the lower-left acoustic ticker: a pulsing cyan ring marks
-an active reception in progress, turning emerald-green on clean decode (or
-coral-red on a bit error).</p>
+<p>The shells mark where the first and last bits have reached. Look at the ring
+around the receiving node to see what the radio is doing. It pulses cyan
+during reception, turns green after a clean decode and turns coral red after a
+bit error. The lower-left display also lists acoustic events.</p>
 <figure class="align-default" id="id7">
 <a class="reference internal image-reference" href="../../../_images/reception.png"><img alt="Emerald-green reception halos surround Calypso, Relay, West, and South after clean decoding while East still displays a cyan active-reception ring, and the lower-left ticker lists the completed RX events." src="../../../_images/reception.png" style="width: 100%;" />
 </a>

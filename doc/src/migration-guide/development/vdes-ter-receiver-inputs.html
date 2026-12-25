@@ -563,10 +563,12 @@
         <article role="main" id="furo-main-content">
           <section id="wiring-terrestrial-vde-data-and-bulletin-receivers">
 <h1>Wiring terrestrial VDE data and bulletin receivers<a class="headerlink" href="#wiring-terrestrial-vde-data-and-bulletin-receivers" title="Link to this heading">¶</a></h1>
-<p>A ship decodes a bulletin but its active data radio goes to sleep.
-In a custom ship or shore station, check the inputs to <a class="reference external" href="../../../../ned/ardora.linklayer.vdes.ter.VdeTerMac.html">VdeTerMac</a>.
-During initialization the MAC follows its first two <code class="docutils literal notranslate"><span class="pre">radioIn</span></code>
-connections. Older stations used <code class="docutils literal notranslate"><span class="pre">receiver[2]</span></code> and <code class="docutils literal notranslate"><span class="pre">receiver[3]</span></code>
+<p>A ship decodes a bulletin but its active data radio goes to sleep. In
+terrestrial VHF data exchange (VDE-TER), a bulletin announces when a station
+can send data. Separate receivers listen for bulletins and for data.</p>
+<p>Check the inputs to <a class="reference external" href="../../../../ned/ardora.linklayer.vdes.ter.VdeTerMac.html">VdeTerMac</a> in a custom ship or shore station. During
+initialization the MAC follows its first two <code class="docutils literal notranslate"><span class="pre">radioIn</span></code> connections to find
+the data radios. Older stations used <code class="docutils literal notranslate"><span class="pre">receiver[2]</span></code> and <code class="docutils literal notranslate"><span class="pre">receiver[3]</span></code>
 inside the port.</p>
 <p>For a standard <a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.vdes.VdeTerRadioPort.html">VdeTerRadioPort</a> and an incrementing
 <code class="docutils literal notranslate"><span class="pre">radioIn++</span></code> gate, use the following order.</p>
@@ -598,6 +600,15 @@ inside the port.</p>
 </tbody>
 </table>
 </div>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../../_images/data-radio-wiring.svg"><img alt="Outputs 2 and 3 feed the first two MAC inputs. Outputs 0 and 1 feed the remaining bulletin inputs." src="../../../../_images/data-radio-wiring.svg" style="width: 604px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Trace the lower data radio first. It leaves the port on output 2 and reaches
+MAC input 0. Matching the two numbers would take you to a bulletin receiver
+instead.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p>Trace each data connection back to the radio itself. The supplied
 <a class="reference external" href="../../../../ned/ardora.node.vdes.VdesVessel.html">VdesVessel</a> and <a class="reference external" href="../../../../ned/ardora.node.vdes.VdesShoreStation.html">VdesShoreStation</a> already have this
 wiring. The fixture role skips data radio lookup.</p>

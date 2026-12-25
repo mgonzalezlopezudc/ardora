@@ -5,6 +5,11 @@ quality come from a louder sea or from greater loss in part of the band?
 Compare background spectra first. Then hold noise fixed and vary how the
 model integrates received power.
 
+In `AcousticComparison` keep the radios fixed. Compare the noise received from
+`AcousticBackgroundNoise` in the first pair of runs and the loss applied by
+`AcousticPathLoss` in the second. Look for a change in the minimum ratio even
+if the mean improves.
+
 Each configuration sends one abstract packet through a dimensional
 acoustic medium. Run the pairs from this directory after
 [building ARDORA](../../README.md#build-ardora).

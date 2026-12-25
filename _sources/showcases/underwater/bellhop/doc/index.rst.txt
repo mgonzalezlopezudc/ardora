@@ -1,7 +1,7 @@
 From a BELLHOP ray trace to a packet arrival
 ============================================
 
-A hydrophone 150 m from a transmitter hears a direct signal
+An underwater microphone, or hydrophone, 150 m from a transmitter hears a direct signal
 and a surface reflection. Which of the two arrivals should set
 the packet delay? Which should contribute to received power?
 
@@ -10,6 +10,14 @@ to predict both arrivals. BELLHOP traces rays through an ocean
 profile. ARDORA can replay the resulting channel data for many
 packets. Compare that replay with the analytical path before
 changing the profile or rerunning the solver.
+
+BELLHOP runs before the simulation. Its output describes the paths sound can
+take, including reflections. In the replay :ned:`ImportedAcousticRadioMedium`
+reads the converted data for the transmitting and receiving pair. The first
+path sets the arrival time. The effective gain accounts for energy from
+multiple paths. Compare the receiver’s start time with the direct path, then
+check received power separately. A later echo can affect the second comparison
+without changing the first.
 
 .. figure:: bellhop.svg
    :width: 100%
@@ -29,11 +37,10 @@ same frame.
 Predicting the first two arrivals
 ---------------------------------
 
-Start with the fixed-geometry request in ``examples/acousticchannels``. In the
-local coordinate frame, the Z axis points upward from the sea surface:
-both radios sit 10 m below the surface (z = -10 m), separated
-horizontally by d = 150 m, over a flat seabed 1,000 m deep with
-constant sound speed c = 1,500 m/s.
+Start with the fixed-geometry request in ``examples/acousticchannels``. Both
+radios hang 10 m below the surface. The local z axis points up, so each radio
+has z = −10 m. Their horizontal separation is 150 m. The seabed is flat at a
+depth of 1,000 m and sound speed is constant at 1,500 m/s.
 
 .. literalinclude:: ../../../../examples/acousticchannels/data/bellhop/generated-fixed-request.json
    :language: text

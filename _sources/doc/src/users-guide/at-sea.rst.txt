@@ -3,12 +3,13 @@ Communication above and below the waterline
 
 A ship passes above a temperature sensor. The crew can pick up position
 reports from ships several kilometres away. Why can't they hear the
-sensor just 15 metres below the keel on the same radio?
+sensor just 15 metres below the bottom of the ship on the same radio?
 
-This chapter compares sound, light and physical carriage. You will
-use a cross-section of a mooring to predict when the first packet
-reaches a buoy, then see how ARDORA represents that exchange and
-which clock to read when the buoy forwards the packet.
+The instrument can send a sound pulse, flash a light or wait for a vehicle to
+collect the reading. This chapter compares those choices. You will use a side
+view of the instruments to predict when the first packet reaches a buoy. Then
+you will follow that packet in ARDORA and see which clock to read when the
+buoy forwards it.
 
 Why change links at the surface?
 --------------------------------

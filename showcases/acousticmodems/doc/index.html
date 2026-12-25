@@ -624,14 +624,13 @@ probability is the fraction of that interval below <span class="math notranslate
 \[P(\mathrm{delivery}) = \frac{6.896 - 1}{10 - 1} \approx 0.655.\]</div>
 </div>
 <p>Across 64 independent trials, that probability predicts roughly 42 successful
-deliveries. Because each run draws the noise level once and holds it constant,
-sending additional packets inside the same run would merely repeat the same
-channel outcome; independent seeded runs are what let us estimate the delivery
-probability across the noise distribution.</p>
-<p>Interpret the error bars as finite-sample uncertainty (95% Wilson intervals):
-even observing 64 out of 64 successes in a black-box experiment leaves statistical
-room for a small nonzero failure rate, whereas the threshold inequality above
-proves analytically why every <code class="docutils literal notranslate"><span class="pre">Quiet</span></code> trial must succeed.</p>
+deliveries. The noise stays fixed throughout a run. Another packet in that run
+would repeat the same outcome. To sample the distribution of noise powers, use
+independent runs with different seeds.</p>
+<p>The error bars are 95% Wilson intervals. With only 64 observations, even 64
+successes leave room for a small failure probability. In <code class="docutils literal notranslate"><span class="pre">Quiet</span></code> we also
+know the noise limits. The threshold calculation explains why every trial in
+that range must succeed.</p>
 </section>
 <section id="how-the-experiment-isolates-reception">
 <h2>How the experiment isolates reception<a class="headerlink" href="#how-the-experiment-isolates-reception" title="Link to this heading">¶</a></h2>
@@ -667,16 +666,16 @@ opp_scavetool<span class="w"> </span>x<span class="w"> </span>results/*.sca<span
 python3<span class="w"> </span>summarize.py<span class="w"> </span>/tmp/modem-sweep.csv<span class="w"> </span>--plot<span class="w"> </span>/tmp/modem-sweep.png
 </pre></div>
 </div>
-<p>The summary script joins the attempt count, noise draw, and delivery outcome for
-every run. Inspect the <code class="docutils literal notranslate"><span class="pre">Transition</span></code> samples straddling 6.896 pW first: a
-deterministic threshold receiver produces a razor-sharp step between success and
-failure at that boundary, whereas a probabilistic packet-error-rate receiver
-could both succeed and fail at the very same SNIR.</p>
+<p>Sort the <code class="docutils literal notranslate"><span class="pre">Transition</span></code> runs by the noise power drawn for each trial. Find the
+last successful reception below 6.896 pW and the first failure above it. In
+<a class="reference external" href="../../../ned/ardora.showcases.acousticmodems.ModemTimingSweep.html">ModemTimingSweep</a> the source makes one attempt per trial.
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticmodemtiming.FixedAcousticModemReceiver.html">FixedAcousticModemReceiver</a> applies the same threshold every time. The
+fraction delivered over many trials describes how often the noise fell on the
+quiet side of that boundary.</p>
 <p><strong>Try a different population.</strong> Keeping the receiver unchanged, raise the lower
-bound of the transition noise interval from 1 to 5 pW. Only
-(6.896 − 5) / (10 − 5) ≈ 38% of the new interval now falls below
-the threshold, while each attempt still occupies 3.9 s on the channel—a
-prediction you can verify directly with a fresh sweep.</p>
+bound of the transition noise interval from 1 to 5 pW. Only (6.896 − 5) / (10 − 5) ≈ 38% of the new interval falls below the
+threshold. Each attempt still occupies the channel for 3.9 s. Try a fresh
+sweep to check both predictions.</p>
 <p>The radio uses documented aggregate timing while the acoustic link and decoding
 threshold are synthetic. See the <a class="reference download internal" download="" href="../../../_downloads/88e16c9d05c573f0c0d391ac0f8ca106/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> for the full
 link budget, scope, and reproduction commands.</p>

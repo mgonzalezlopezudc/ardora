@@ -25,6 +25,13 @@ The vehicle follows the same track in both runs.
 ``OpticalBearer``, run 0. The logger decodes samples 0 and 2. The middle
 signal reaches the logger outside the beam and the receiver ignores it.
 
+The logger is the receiving node. For each sample in
+:ned:`OpticalAcousticSurvey`, draw a line from the transmitter to the logger.
+:ned:`OpticalPathLoss` accounts for the direction of the optical link and the
+water along it. Check the middle sample first. Did the receiver miss it
+because the path was long, or because the two modems no longer faced one
+another? Then compare the bytes delivered by sound on the same route.
+
 Why the faster link can carry fewer bytes
 -----------------------------------------
 
@@ -114,11 +121,10 @@ cones independently, widen one half-angle first and then both, and recheck
 received power since angular alignment alone does not guarantee sufficient
 optical link margin.
 
-For the acoustic link, the extra 4.14 m of path length adds only about 2.76 ms
-of propagation time at 1,500 m/s—tiny next to the roughly 170 ms end-to-end
-application delay, which is dominated by frame serialization at the configured
-10 kbit/s bitrate. A few meters of lateral motion barely perturbs acoustic
-timing, whereas it completely breaks optical line of sight.
+The extra 4.14 m adds only 2.76 ms of travel at 1,500 m/s. Most of the roughly
+170 ms application delay comes from putting the bits on the acoustic channel
+at 10 kbit/s. A few meters of lateral motion barely perturbs acoustic timing,
+whereas it completely breaks optical line of sight.
 
 Notice that the two optical contact intervals (spanning 62.5% of the 8 s survey)
 are declared *a priori* from geometry before inspecting packet receipts.

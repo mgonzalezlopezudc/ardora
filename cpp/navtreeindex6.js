@@ -1,5 +1,6 @@
 var NAVTREEINDEX6 =
 {
+"classinet_1_1MarineMultiBearerGateway.html#aba8d73378399d341e7e6e76555761096a82b1fbd43ae27918a37b212a4f60a9ad":[0,0,6,25,1,0],
 "classinet_1_1MarineMultiBearerGateway.html#aba8d73378399d341e7e6e76555761096a8ad07bb70896abff13c94497c67f93ac":[0,0,6,25,1,1],
 "classinet_1_1MarineMultiBearerGateway.html#aba8d73378399d341e7e6e76555761096ad5cc6a0064b5c25ba37826aa3fda910c":[0,0,6,25,1,2],
 "classinet_1_1MarineMultiBearerGateway.html#aba8d73378399d341e7e6e76555761096adb9c1c59006d092c430a4f0d919d1e40":[0,0,6,25,1,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX6 =
 "classinet_1_1MarineVdeSatEndpoint.html#af5add39fc424c76824d41c138b86afbf":[0,0,6,27,1],
 "classinet_1_1MarineVdeSatEndpoint.html#afda937c89daf2c3712339c976d9528ae":[0,0,6,27,19],
 "classinet_1_1MarineVdeSatReceiver.html":[0,0,6,29],
-"classinet_1_1MarineVdeSatSender.html":[0,0,6,28],
-"classinet_1_1MarineVdeTerGateway.html":[0,0,6,31]
+"classinet_1_1MarineVdeSatSender.html":[0,0,6,28]
 };

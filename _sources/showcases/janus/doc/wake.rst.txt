@@ -11,6 +11,13 @@ hold from the marker extends to 10.4 s. A four-second hold ends at
 7.4 s. Check the last decoded frame and the battery in both ARDORA
 runs.
 
+JANUS supplies the common acoustic frame format. The experiment gives the
+first frame a special job. At the buoy, :ned:`JanusMac` models a low-power
+detector that can recognise a marker while the decoder sleeps. The underlying
+:ned:`JanusRadio` keeps listening. Check ``experimentWake`` at the MAC first,
+then ``experimentDelivery`` at :ned:`JanusApplication`. A wake event alone
+tells you nothing about whether the last frame fit inside the awake interval.
+
 .. note:: Modeling scope
 
    This showcase uses three ordinary JANUS baseline packets to study decoder

@@ -573,10 +573,10 @@ old when it reached shore. Which model should you change? Start
 with the event that would explain the delay. A hydrophone can
 measure an arrival. Only the gateway can tell you how long the
 record waited for a connection.</p>
-<p>The four paths below take you from a physical or protocol question
-to a worked experiment. Use the model tables to choose an ARDORA
-configuration, then check the glossary for units and coordinate
-conventions before combining examples.</p>
+<p>Choose one of the four questions below and follow it to a worked experiment.
+The model tables help you select an ARDORA configuration. The glossary
+explains what each instrument measures, how to read a chart and which units to
+use when combining examples.</p>
 <nav class="contents local" id="on-this-page">
 <p class="topic-title">On this page</p>
 <ul class="simple">
@@ -917,8 +917,9 @@ estimates its distance to the beacon from the travel time of sound.</p>
 among observations received from this source. An older sample arriving
 late leaves the age unchanged at that instant.</p>
 </dd>
-<dt id="term-ASM">ASM<a class="headerlink" href="#term-ASM" title="Link to this term">¶</a></dt><dd><p>Application-Specific Messages — maritime VHF messaging offloaded onto
-VDES channels to relieve AIS congestion.</p>
+<dt id="term-ASM">ASM<a class="headerlink" href="#term-ASM" title="Link to this term">¶</a></dt><dd><p>Application-specific messages. For example, a ship can use a
+separate VDES channel to broadcast harbour information, leaving
+more AIS slots for position reports.</p>
 </dd>
 <dt id="term-AUV">AUV<a class="headerlink" href="#term-AUV" title="Link to this term">¶</a></dt><dd><p>Autonomous underwater vehicle. It can follow a survey route and
 make decisions onboard while out of contact with the operator.</p>
@@ -933,12 +934,35 @@ directed optical link or a satellite service.</p>
 places the other station due east. A relative bearing measures
 from the bow of the observing vessel.</p>
 </dd>
-<dt id="term-BELLHOP">BELLHOP<a class="headerlink" href="#term-BELLHOP" title="Link to this term">¶</a></dt><dd><p>Gaussian beam acoustic ray-tracing model used offline to generate
-site-specific underwater arrival tables replayed by ARDORA.</p>
+<dt id="term-BELLHOP">BELLHOP<a class="headerlink" href="#term-BELLHOP" title="Link to this term">¶</a></dt><dd><p>An acoustic ray tracer. Run it before the simulation to find
+the paths sound takes through water. ARDORA can replay the
+resulting arrival times and gains.</p>
 </dd>
-<dt id="term-BPv7-BPSec">BPv7 / BPSec<a class="headerlink" href="#term-BPv7-BPSec" title="Link to this term">¶</a></dt><dd><p>Bundle Protocol version 7 (RFC 9171) and Bundle Protocol Security
-(RFC 9172) for delay-tolerant store-and-forward networking and
-integrity/confidentiality blocks.</p>
+<dt id="term-Berth">Berth<a class="headerlink" href="#term-Berth" title="Link to this term">¶</a></dt><dd><p>A place for one vessel or vehicle at a dock. In the charging
+studies a reservation holds the berth. A separate message gives
+the vehicle permission to draw power.</p>
+</dd>
+<dt id="term-Bow">Bow<a class="headerlink" href="#term-Bow" title="Link to this term">¶</a></dt><dd><p>The front of a vessel. Its direction is the heading. A current
+can carry the vessel in a different direction.</p>
+</dd>
+<dt id="term-BPv7-BPSec">BPv7 / BPSec<a class="headerlink" href="#term-BPv7-BPSec" title="Link to this term">¶</a></dt><dd><p>Bundle Protocol version 7 (RFC 9171) defines how stations exchange
+bundles. Bundle Protocol Security (RFC 9172) adds blocks that
+let the receiver check or decrypt selected parts of a bundle.</p>
+</dd>
+<dt id="term-Bulletin-board">Bulletin board<a class="headerlink" href="#term-Bulletin-board" title="Link to this term">¶</a></dt><dd><p>A schedule broadcast by a coast station or satellite. It tells a
+ship when and where it can ask for service. The ship must first
+decode the bulletin and check that its copy is still valid.</p>
+</dd>
+<dt id="term-Bundle">Bundle<a class="headerlink" href="#term-Bundle" title="Link to this term">¶</a></dt><dd><p>A unit of data that a station can store between contacts. A
+relay can receive it from a sensor, carry it for several minutes
+and send it to shore when the next link opens.</p>
+</dd>
+<dt id="term-Buoy">Buoy<a class="headerlink" href="#term-Buoy" title="Link to this term">¶</a></dt><dd><p>A floating station. In the observatory examples its underwater
+modem receives the measurement and a separate link takes the
+reading to shore.</p>
+</dd>
+<dt id="term-Coast-station">Coast station<a class="headerlink" href="#term-Coast-station" title="Link to this term">¶</a></dt><dd><p>A radio station on land that communicates with ships. A shore
+application may be on a different computer, another hop away.</p>
 </dd>
 <dt id="term-Contact">Contact<a class="headerlink" href="#term-Contact" title="Link to this term">¶</a></dt><dd><p>An interval when a sender has an opportunity to transfer data to
 a peer. A visit can end before the queue is empty.</p>
@@ -947,8 +971,9 @@ a peer. A visit can end before the queue is empty.</p>
 true north. A current can carry a ship sideways. See the
 <a class="reference internal" href="../../../doc/src/users-guide/chart.html"><span class="doc">ferry example</span></a>.</p>
 </dd>
-<dt id="term-DBR">DBR<a class="headerlink" href="#term-DBR" title="Link to this term">¶</a></dt><dd><p>Depth-Based Routing — greedy underwater forwarding where shallower nodes
-use shorter holding timers to suppress deeper redundant forwarders.</p>
+<dt id="term-DBR">DBR<a class="headerlink" href="#term-DBR" title="Link to this term">¶</a></dt><dd><p>Depth-based routing. A relay closer to the surface can forward
+the packet. A relay that makes more upward progress waits less
+time, giving other relays a chance to hear it and cancel.</p>
 </dd>
 <dt id="term-Dead-reckoning">Dead reckoning<a class="headerlink" href="#term-Dead-reckoning" title="Link to this term">¶</a></dt><dd><p>Advancing a previous position using estimated motion. Errors in
 speed or direction accumulate until another measurement corrects them.</p>
@@ -962,6 +987,10 @@ kilometres above Earth.</p>
 </dd>
 <dt id="term-Fix">Fix<a class="headerlink" href="#term-Fix" title="Link to this term">¶</a></dt><dd><p>A position estimate for a particular time. Joining successive
 fixes gives a track.</p>
+</dd>
+<dt id="term-Footprint">Footprint<a class="headerlink" href="#term-Footprint" title="Link to this term">¶</a></dt><dd><p>The area on Earth that a satellite can see. Two ships too far
+apart to hear one another can both reach a receiver in orbit
+and interfere there.</p>
 </dd>
 <dt id="term-First-Fresnel-zone">First Fresnel zone<a class="headerlink" href="#term-First-Fresnel-zone" title="Link to this term">¶</a></dt><dd><p>Region around the direct path where a detour via any point
 inside adds less than half a wavelength to the path length.
@@ -997,10 +1026,19 @@ identifier used in AIS and VDES addressing (e.g., <code class="docutils literal 
 <dt id="term-Mooring">Mooring<a class="headerlink" href="#term-Mooring" title="Link to this term">¶</a></dt><dd><p>Equipment that holds a buoy or instrument near a chosen location.
 Currents can still move a tethered instrument.</p>
 </dd>
+<dt id="term-Pass">Pass<a class="headerlink" href="#term-Pass" title="Link to this term">¶</a></dt><dd><p>The time a satellite moves through view of a station. The
+usable part can be shorter if the ship is still waiting for the
+transmission schedule.</p>
+</dd>
 <dt id="term-Radio-horizon">Radio horizon<a class="headerlink" href="#term-Radio-horizon" title="Link to this term">¶</a></dt><dd><p>Greatest separation at which a direct ray can just clear
 Earth’s surface for the chosen antenna heights and atmospheric
 model. Actual reception also depends on power, diffraction,
 noise and other signals.</p>
+</dd>
+<dt id="term-Range">Range<a class="headerlink" href="#term-Range" title="Link to this term">¶</a></dt><dd><p>The distance between two devices. A vehicle can estimate a range
+from a round trip by removing the time the beacon spent waiting
+to reply, then halving the remaining travel time and multiplying
+by sound speed. This assumes equal outward and return times.</p>
 </dd>
 <dt id="term-Slant-range">Slant range<a class="headerlink" href="#term-Slant-range" title="Link to this term">¶</a></dt><dd><p>Straight-line separation in three dimensions. It includes the
 difference in height or depth.</p>

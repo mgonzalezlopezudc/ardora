@@ -585,9 +585,14 @@ attributing a shortened charge to the controller.</p>
 </figure>
 <section id="how-the-vehicle-decides-when-to-leave">
 <h2>How the vehicle decides when to leave<a class="headerlink" href="#how-the-vehicle-decides-when-to-leave" title="Link to this heading">¶</a></h2>
-<p>The controller compares the estimated mission requirement with available energy. It
-converts the deficit into charging time and limits it by the remaining reservation,
-leaving time to clear the berth. At 8 W, 4.967 s supplies about 39.74 J.</p>
+<p>A <strong>berth</strong> is a place at the charging dock, reserved here for a limited time.
+<a class="reference external" href="../../../ned/ardora.applications.underwatercooperation.CooperativeDockApp.html">CooperativeDockApp</a> controls access. On the vehicle,
+<a class="reference external" href="../../../ned/ardora.applications.underwatercooperation.CooperativeDockingVehicleApp.html">CooperativeDockingVehicleApp</a> estimates how many more joules it needs to
+finish the route. Dividing by the charging power gives the time it would like
+to stay. At 8 W, 4.967 s supplies about 39.74 J.</p>
+<p>The vehicle must leave time to clear the berth. If the reservation ends too
+soon, it takes what charge it can. Check whether it got home before treating a
+short stop as a saving.</p>
 </section>
 <section id="charge-duration-and-mission-completion">
 <h2>Charge duration and mission completion<a class="headerlink" href="#charge-duration-and-mission-completion" title="Link to this heading">¶</a></h2>

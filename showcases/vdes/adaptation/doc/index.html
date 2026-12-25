@@ -579,6 +579,12 @@ coast station.</p>
 (VDE-TER). First keep the format fixed. Then let the receiver tell
 the scheduler how good the signal is. Look for the first burst
 that can benefit from that feedback.</p>
+<p><a class="reference external" href="../../../../ned/ardora.applications.vdes.VdeTrafficApp.html">VdeTrafficApp</a> submits one file. <a class="reference external" href="../../../../ned/ardora.linklayer.vdes.ter.VdeTerMac.html">VdeTerMac</a> requests time on the
+channel and divides the file among the granted slots. Feedback from the other
+station can change the format of later bursts. Mark the first change of
+format, the last data arrival and the sender’s confirmation. If the data
+finishes earlier but the next return slot stays fixed, the receiver gains more
+time than the sender does.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../../_images/adaptation.svg"><img alt="For a 16,000-byte upload the confirmation time drops from 20.093 to 10.493 seconds. For a 15,000-byte download it drops from 13.893 to 11.493 seconds." src="../../../../_images/adaptation.svg" style="width: 907px;" />
 </a>
@@ -609,11 +615,11 @@ Real transfers also need protocol fields. Early bursts must
 travel before the receiver has evidence for a recommendation.
 The ship then waits for a new grant. Even a perfect recommendation
 cannot shorten that initial wait.</p>
-<p>To quantify link quality, ARDORA converts the mean received
-signal-to-noise-and-interference ratio (<span class="math notranslate nohighlight">\(\overline{\mathrm{SNIR}}\)</span>) of
-each burst into a symbol-level SINR (in dB) using the active mode’s channel
-bandwidth <span class="math notranslate nohighlight">\(B\)</span> and symbol rate <span class="math notranslate nohighlight">\(R_s\)</span>, and then maps it to an integer
-Channel Quality Indicator (CQI) in the range [0, 255]:</p>
+<p>Start with the mean signal-to-noise-and-interference ratio
+<span class="math notranslate nohighlight">\(\overline{\mathrm{SNIR}}\)</span> for one burst. ARDORA uses the channel
+bandwidth <span class="math notranslate nohighlight">\(B\)</span> and symbol rate <span class="math notranslate nohighlight">\(R_s\)</span> to express that ratio per
+symbol in dB. It then encodes the result as an integer Channel Quality
+Indicator (CQI) between 0 and 255.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\mathrm{SINR}_{\mathrm{sym}} = 10 \log_{10}\!\left(\overline{\mathrm{SNIR}} \cdot \frac{B}{R_s}\right),

@@ -10,6 +10,12 @@ one leg first. Then compare the chart projection, the velocity
 arrows in Qtenv and the three coordinates ARDORA records as the
 vessel moves.
 
+A waypoint is a position the vessel must reach at a given time. In
+:ned:`MaritimeNetwork`, :ned:`VesselTrackMobility` reads those points and
+moves the vessel between them. The map and the velocity arrow both use that
+motion. Compare the arrow with the displacement over one leg. No radio report
+is needed to draw the ship here.
+
 .. figure:: chart.svg
    :width: 100%
    :alt: The cargo ship travels northwest and the tanker southeast for 540 seconds before both stop for 180 seconds.
@@ -90,10 +96,10 @@ flat map plane, ``positionZ`` changes as a ship moves north even at constant
 altitude—and all three coordinates flatten into horizontal lines during the
 180 s dwell.
 
-When preparing an imported real-world fleet rather than synthetic tracks,
-follow ``examples/ais/imported-fleet.md``: clip every vessel to a single
-shared UTC window, retain the fixes bracketing its edges, and inspect the
-preparation manifest for rejected tracks or gaps. Shifting each ship to start
+For recorded tracks, follow ``examples/ais/imported-fleet.md``. Use the same
+UTC time window for every vessel. Keep the position fixes on either side of
+the window so you can interpolate at its edges. Check the preparation manifest
+for rejected tracks and gaps. Shifting each ship to start
 at its own first fix would fabricate close encounters between vessels that
 actually passed hours apart. Continue with :doc:`../../vesselmobility/doc/index`
 to see how vessel motion feeds into transmitted AIS position reports.

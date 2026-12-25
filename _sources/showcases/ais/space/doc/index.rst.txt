@@ -17,6 +17,14 @@ the slots in ``SatelliteDiversity`` and the satellite decodes **all
 12**. Use the blocked path in the figure to distinguish interference
 from loss of visibility.
 
+The **footprint** is the part of Earth visible to a receiver in orbit. In
+:ned:`AisFootprint` each :ned:`AisVessel` broadcasts once per scheduled
+report. The two coast stations and :ned:`AisSatelliteMonitor` listen to those
+same broadcasts through :ned:`AisRadioMedium`. Use
+:ned:`AisMeasurementObserver` to put receptions of the same transmission side
+by side. If only the satellite misses it, inspect which other bursts reached
+that receiver at the same time.
+
 .. figure:: satellite-ais-footprint.svg
    :width: 100%
    :align: center

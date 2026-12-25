@@ -25,10 +25,20 @@ reversed. Compare each pair below before choosing a policy.
 How a predicted measurement changes uncertainty
 -----------------------------------------------
 
-For each candidate the vehicle predicts how much a range would reduce the sum of
-position variances, accounting for correlations with range bias. It prefers the
-largest reduction but prioritizes anchors overdue for a revisit after 12 s.
-Sparse runs add 2 s between acquisitions. The schematic shows the baseline.
+An **anchor** is a beacon whose position the vehicle knows.
+:ned:`UnderwaterPositionFusion` estimates how uncertain the position is in
+each direction. For each candidate, the controller predicts how much a new
+distance measurement would reduce the sum of those variances. It accounts for
+the possibility that the instrument consistently overestimates or
+underestimates distance.
+
+:ned:`SyntheticRangingEndpoint` requests a reply from one anchor at a time.
+The largest predicted reduction normally wins. An anchor that has waited 12 s
+for a revisit takes priority. The sparse schedule adds 2 s between
+measurements. Compare the position errors at the same request budget before
+attributing an improvement to the choice of anchor.
+
+The schematic shows the baseline.
 In the uneven layout, three anchors cluster within 4 m of one another.
 
 Why the request budget matters

@@ -574,11 +574,11 @@ the rest of the comparison intact? Three design decisions determine
 where ARDORA draws those boundaries.</p>
 <section id="why-build-a-separate-library">
 <h2>Why build a separate library?<a class="headerlink" href="#why-build-a-separate-library" title="Link to this heading">¶</a></h2>
-<p>ARDORA links a separately built INET. This keeps the upstream framework
-usable without maintaining a private patch series. It also makes the INET
-revision and enabled features part of the experimental conditions. Test
-the intended build pair when moving the pin. A fork-specific correction
-can disappear even when the new build succeeds.</p>
+<p>ARDORA links against a separate build of INET. You can use the upstream
+framework directly. Record its revision and enabled features with each
+experiment. When changing the supported INET revision, test it with ARDORA. A
+successful build alone will miss a change of behaviour that used to depend on
+a patch in the maritime fork.</p>
 <p>NED uses <code class="docutils literal notranslate"><span class="pre">ardora</span></code> to separate model names. Retaining the existing C++
 namespace preserves registration and source compatibility. Loading the
 old maritime fork alongside ARDORA would register duplicate classes.</p>

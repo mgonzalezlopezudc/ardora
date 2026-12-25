@@ -577,6 +577,12 @@ path to calculate flight time, then check absorption and noise
 before deciding which receiver can decode the packet.</p>
 <p>Try the same route with a narrow optical beam. Even at close range,
 the result now depends on which way the vehicle is facing.</p>
+<p>For sound, start with <a class="reference external" href="../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> and ask how long a pulse
+takes to travel the straight-line distance. For light, start with
+<a class="reference external" href="../../ned/ardora.linklayer.optical.OpticalInterface.html">OpticalInterface</a> and ask whether the receiver lies inside the beam and
+faces the source. When comparing the two, count useful bytes at the
+destination over the <strong>entire route</strong>. A fast link available for only one
+sample can carry less data than a slow link available throughout.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../_images/coastal-observatory.svg"><img alt="A survey vehicle, underwater sensors, a buoy and a coastal station." src="../../_images/coastal-observatory.svg" style="width: 760px;" />
 </a>
@@ -610,11 +616,11 @@ multi-hop relays in <a class="reference internal" href="networking.html"><span c
 </section>
 <section id="reproducing-the-plots">
 <h2>Reproducing the plots<a class="headerlink" href="#reproducing-the-plots" title="Link to this heading">¶</a></h2>
-<p>From the ARDORA root, run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">showcases/underwater/plot_results.py</span> <span class="pre">OUTPUT</span></code>
-(Python 3.10 or newer) to regenerate the depth, mean SNIR, CSMA, and Slotted
-FAMA figures under <code class="docutils literal notranslate"><span class="pre">OUTPUT/showcases</span></code> from the prepared tracks and published
-results. The channel-snapshot and charted-gateway pages provide their own
-commands for plotting fresh simulation outputs.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">showcases/underwater/plot_results.py</span> <span class="pre">OUTPUT</span></code> from the ARDORA
+root with Python 3.10 or later. This reads the prepared tracks and published
+results. Look under <code class="docutils literal notranslate"><span class="pre">OUTPUT/showcases</span></code> for the depth, mean SNIR, CSMA and
+Slotted FAMA figures. The channel-snapshot and charted-gateway pages provide
+their own commands for plotting fresh simulation outputs.</p>
 <p>To regenerate the cross-showcase lesson figures, point the environment
 variables below at the result directories produced by the corresponding pages
 (each input argument is optional; use run 0 after verifying captures with each

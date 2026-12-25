@@ -568,11 +568,13 @@
         <article role="main" id="furo-main-content">
           <section id="delay-tolerant-delivery">
 <h1>Delay-tolerant delivery<a class="headerlink" href="#delay-tolerant-delivery" title="Link to this heading">¶</a></h1>
-<p>A buoy stores a reading for a second before it creates a bundle.
-How much of the original lifetime remains? Keep the source,
-sequence and sampling time with the record. Trace bundle creation,
-storage admission and application delivery separately so that the
-waiting time at the buoy appears in the final age.</p>
+<p>A sensor reading has a deadline. The buoy holds it in a queue before creating
+a <strong>bundle</strong>, a message that can wait for a link to become available. How much
+time can the bundle spend waiting?</p>
+<p>Keep the source, sequence number and sampling time with the reading. Record
+when the buoy creates the bundle, when the store accepts it and when the
+destination application gets the reading. These times show how much of the
+original budget each step used.</p>
 <section id="check-the-time-budgets">
 <h2>Check the time budgets<a class="headerlink" href="#check-the-time-budgets" title="Link to this heading">¶</a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">tests/protocol/maritime/MarineDtnGateway.test</span></code> a record generated at

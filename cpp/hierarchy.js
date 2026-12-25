@@ -137,6 +137,7 @@ var hierarchy =
       [ "inet::physicallayer::AcousticChannelData", "classinet_1_1physicallayer_1_1AcousticChannelData.html", null ],
       [ "inet::physicallayer::AcousticFeedbackSource", "classinet_1_1physicallayer_1_1AcousticFeedbackSource.html", null ],
       [ "inet::physicallayer::AcousticMultipathMeasurement", "classinet_1_1physicallayer_1_1AcousticMultipathMeasurement.html", null ],
+      [ "inet::physicallayer::VdeSatellitePathLoss", "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html", null ],
       [ "inet::power::SignalEpEnergyConsumer", "classinet_1_1power_1_1SignalEpEnergyConsumer.html", null ],
       [ "inet::power::SurveyPropulsionEnergyConsumer", "classinet_1_1power_1_1SurveyPropulsionEnergyConsumer.html", null ],
       [ "inet::vdes::asm_::AsmMac", "classinet_1_1vdes_1_1asm___1_1AsmMac.html", null ],
@@ -363,6 +364,9 @@ var hierarchy =
       [ "inet::ExternalSegmentMobility", "classinet_1_1ExternalSegmentMobility.html", null ],
       [ "inet::OceanCurrentMobility", "classinet_1_1OceanCurrentMobility.html", null ],
       [ "inet::vdes::sat::VdesSatelliteTrajectory", "classinet_1_1vdes_1_1sat_1_1VdesSatelliteTrajectory.html", null ]
+    ] ],
+    [ "MultipliedFunction", "classMultipliedFunction.html", [
+      [ "inet::physicallayer::anonymous_namespace{AcousticBackgroundNoise.cc}::WindowedAcousticSpectrum", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03_1_1WindowedAcousticSpectrum.html", null ]
     ] ],
     [ "inet::physicallayer::AcousticBackgroundNoise::NoiseSource", "structinet_1_1physicallayer_1_1AcousticBackgroundNoise_1_1NoiseSource.html", null ],
     [ "inet::CooperativeObservationApp::Observation", "structinet_1_1CooperativeObservationApp_1_1Observation.html", null ],

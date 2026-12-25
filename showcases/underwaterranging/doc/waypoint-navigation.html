@@ -586,18 +586,31 @@ nominal runs at the cost of a later finish.</p>
 </figure>
 <section id="applying-the-1-1-m-acceptance-rule">
 <h2>Applying the 1.1 m acceptance rule<a class="headerlink" href="#applying-the-1-1-m-acceptance-rule" title="Link to this heading">¶</a></h2>
-<p>Every 0.25 s the controller can command a step of up to 1 m. It pauses at high
-uncertainty and resumes as the estimate improves. To accept a waypoint, estimated 3D
-distance plus 1.5 times position uncertainty must fit within 1.1 m. At 0.4 m
-uncertainty that leaves just 0.5 m for estimated distance.</p>
+<p>A waypoint is a target position on the survey route. Every 0.25 s
+<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.UnderwaterWaypointController.html">UnderwaterWaypointController</a> reads the position and uncertainty from
+<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">UnderwaterPositionFusion</a>. It can ask <a class="reference external" href="../../../ned/ardora.mobility.single.CooperativeWaypointMobility.html">CooperativeWaypointMobility</a>
+to move up to 1 m, pause when uncertainty is high, or declare arrival.</p>
+<p>The guarded controller allows 1.5 times the uncertainty for possible error.
+With 0.4 m uncertainty, that uses 0.6 m of the 1.1 m radius. The vehicle must
+be within <strong>0.5 m</strong> of the target by its own estimate. At 0.6 m the simpler
+controller would declare arrival and the guarded one would wait. Check the
+actual position at each declaration before comparing survey times.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../../../_images/acceptance-margin.svg"><img alt="An estimate 0.6 m from the target lies inside the full 1.1 m radius but outside the guarded 0.5 m limit." src="../../../_images/acceptance-margin.svg" style="width: 604px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Distance increases to the right. With 0.4 m uncertainty, reserving 1.5 times
+that value leaves the green interval for accepting the waypoint.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 </section>
 <section id="arrival-error-and-survey-duration">
 <h2>Arrival error and survey duration<a class="headerlink" href="#arrival-error-and-survey-duration" title="Link to this heading">¶</a></h2>
-<figure class="align-default" id="id2">
+<figure class="align-default" id="id3">
 <a class="reference internal image-reference" href="../../../_images/waypoint-navigation-comparison.svg"><img alt="Mean time to complete four waypoints (s), Naive 16.75, Guarded 27.08, GuardedAdaptive 29.83, GuardedOutage 35.00." src="../../../_images/waypoint-navigation-comparison.svg" style="width: 756px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Three runs per configuration, using seeds 0, 1 and 2. Values are means of the per-run results.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Three runs per configuration, using seeds 0, 1 and 2. Values are means of the per-run results.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>The checker uses true position at acceptance. The guarded outage runs also had zero

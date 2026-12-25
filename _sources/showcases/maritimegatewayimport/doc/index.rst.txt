@@ -11,6 +11,14 @@ Compare the acoustic arrival at the buoy before checking the
 queue and the shore sink. A service window can hide an earlier
 difference between the channels.
 
+In :ned:`ChartedGateway` both sensors feed the same
+:ned:`MarineObservationGateway`. Change only the model between the
+transmitting and receiving radios. :ned:`AcousticRadioMedium` calculates the
+path, while :ned:`ImportedAcousticRadioMedium` looks up a delay and a power
+gain for that pair of nodes. Check those two values at the buoy first. Its
+queue can hide a timing difference by holding both readings until the same
+departure.
+
 .. figure:: figures/fixed-links.svg
    :align: center
    :width: 100%
@@ -56,13 +64,11 @@ sweeping transmit power across the sensitivity boundary at fixed noise.
 Constructing an independent reference
 -------------------------------------
 
-The geometry places ``survey`` at (50, 50, -20) m, ``sensor`` at
-(250, 250, -20) m, and the surface buoy at
-(150, 150, 0) m. Although the two instruments sit on opposite
-bearings, both share identical horizontal offsets
-(:math:`|\Delta x| = |\Delta y| = 100\text{ m}`) and vertical separation
-(:math:`|\Delta z| = 20\text{ m}`), giving a slant range and nominal acoustic
-flight time at c = 1500 m/s of:
+The geometry places ``survey`` at (50, 50, -20) m, ``sensor`` at (250, 250,
+-20) m, and the surface buoy at (150, 150, 0) m. The sensors lie on opposite
+sides of the buoy. Each is offset by 100 m along both horizontal axes and 20 m
+vertically. Both have the same slant range. Use that distance and a sound
+speed of 1,500 m/s to calculate the one-way travel time.
 
 .. math::
 
@@ -148,10 +154,10 @@ Diagnose paired runs layer by layer:
 
 In this fixture, the five repetitions (``-r 0..4``) replay the same prescribed
 channel table to confirm invariance against other seeded random choices; they
-do not represent five independent ocean measurements. For a gain sensitivity
-study, generate a second dataset with a known gain perturbation and matching
-manifest while holding coordinates and departure times fixed, and verify the
-power shift at the buoy before interpreting any change at shore.
+do not represent five independent ocean measurements. To test sensitivity to gain, generate a second dataset and its matching
+manifest. Change the gain by a known amount. Keep the coordinates and
+departure times fixed. Check that the received power at the buoy changes as
+predicted before interpreting the results at shore.
 
 The README documents dataset provenance and validation:
 :download:`README <../README.md>`.

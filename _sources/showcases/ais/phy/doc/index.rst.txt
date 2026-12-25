@@ -16,6 +16,12 @@ Compare the blue training interval and the orange overlap in the
 the same in both runs. What changes is when the interference begins
 and how much of the report it covers.
 
+In :ned:`AisPhyShowcase`, two stations transmit towards :ned:`AisPhyMonitor`.
+Its :ned:`AisReceiver` evaluates the signal where the bursts arrive. Read the
+packet error probability there, then check whether :ned:`AisReporting`
+received a decoded report. A probability describes the chance of failure. A
+single decoded report gives one outcome.
+
 .. figure:: figures/paths-to-monitor.svg
    :width: 700px
    :alt: In TrainingOverlap the wanted burst travels 1,000 m, arriving at 5.003336 ms. The second travels 1,259 m and arrives at 5.420866 ms.
@@ -210,11 +216,10 @@ Separate channels
 -----------------
 
 In ``SeparateChannels``, the wanted source transmits on AIS 2 (162.025 MHz)
-while the second station transmits on AIS 1. Although the two bursts overlap
-in time for about 19.28 ms near 10 s, each monitor receiver is tuned to its
-own frequency, so both threshold and GMSK modes decode both reports within the
-9.99–10.06 s observation window (with the warm-up period excluding earlier
-transmissions from the counts).
+while the second station transmits on AIS 1. Near 10 s the two bursts overlap
+for about 19.28 ms. Each monitor receiver listens on a different frequency.
+Both the threshold and GMSK models decode both reports during the 9.99–10.06 s
+observation window. The warm-up period excludes earlier transmissions.
 
 Inspecting AIS VHF bursts in Qtenv
 ----------------------------------
@@ -271,7 +276,6 @@ probability, and final outcome:
        --cmdenv-express-mode=false --cmdenv-log-level=warn \
        '--*.monitor.radio.receiver[*].receiver.cmdenv-log-level=debug'
 
-In these scenarios, the scalar radio medium models AIS 1 and AIS 2 as
-independent channels, while the GMSK receiver evaluates packet-level decoding
-from the exact power and time-overlap geometry of each burst and its
-interferers.
+Here the radio medium treats AIS 1 and AIS 2 as independent channels. On each
+channel the GMSK receiver uses the powers of the bursts and the times at which
+they overlap to make a packet decision.

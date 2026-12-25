@@ -1,5 +1,4 @@
 var namespaceinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03 =
 [
-    [ "BlockedSatellitePath", "classinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03_1_1BlockedSatellitePath.html", "classinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03_1_1BlockedSatellitePath" ],
-    [ "isSatellite", "namespaceinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03.html#ae9ee0a16a7c02c81979d36b722586872", null ]
+    [ "BlockedSatellitePath", "classinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03_1_1BlockedSatellitePath.html", "classinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03_1_1BlockedSatellitePath" ]
 ];

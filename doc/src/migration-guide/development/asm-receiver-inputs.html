@@ -567,11 +567,10 @@
 Which channel should the MAC mark busy? In older stations the
 receiver’s index inside the port decided the answer. <a class="reference external" href="../../../../ned/ardora.linklayer.vdes.asm.AsmMac.html">AsmMac</a>
 now follows the input connection.</p>
-<p>In a custom port, trace the path from the ASM 1 radio to
-<code class="docutils literal notranslate"><span class="pre">receiveIn[0]</span></code> and from the ASM 2 radio to <code class="docutils literal notranslate"><span class="pre">receiveIn[1]</span></code>.
-Compound gates can carry either path. Leave the transmitter and
-sensitivity settings in place. Compare the result with
-<a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.vdes.AsmRadioPort.html">AsmRadioPort</a>, which already uses this order.</p>
+<p>Start at each radio in a custom port. Follow ASM 1 through any compound gates
+to <code class="docutils literal notranslate"><span class="pre">receiveIn[0]</span></code>. Follow ASM 2 to <code class="docutils literal notranslate"><span class="pre">receiveIn[1]</span></code>. Compare your two paths
+with <a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.vdes.AsmRadioPort.html">AsmRadioPort</a>, which already uses this order. Keep the existing
+transmitter and sensitivity settings.</p>
 </section>
 
         </article>

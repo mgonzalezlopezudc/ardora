@@ -1,10 +1,10 @@
 Observation and bundle delivery architecture
 ============================================
 
-Source 42 sends reading 1. By the time the reading reaches shore
-its original OMNeT++ packet may have been destroyed, a gateway may
-have retried it and a bundle agent may have stored a copy. How
-should a callback identify the record it completes?
+Source 42 sends reading 1. By the time the reading reaches shore, a gateway
+has replaced the packet. A bundle agent may have stored a copy. If the gateway
+tries again, which request does the next callback complete? Which reading
+should the application count?
 
 This chapter follows the observation through a header check, a
 queue, a choice of link and a Bundle Protocol transfer. It explains

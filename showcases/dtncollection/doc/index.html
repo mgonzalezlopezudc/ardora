@@ -592,20 +592,26 @@ relay holds the bundle between contacts even though each link takes less
 than 2 ms to carry it.</p>
 <section id="building-a-path-in-time">
 <h2>Building a path in time<a class="headerlink" href="#building-a-path-in-time" title="Link to this heading">¶</a></h2>
-<p>Conventional IP routing searches for a path through space at a single instant.
-DTN routing must instead construct a <em>causal path through time</em>. Formally, a
-scheduled contact is a directed opportunity
-<span class="math notranslate nohighlight">\(c = (u, v, [t_{\text{start}}, t_{\text{end}}], R)\)</span> from sender <span class="math notranslate nohighlight">\(u\)</span>
-to receiver <span class="math notranslate nohighlight">\(v\)</span> at nominal rate <span class="math notranslate nohighlight">\(R\)</span>. A bundle can traverse a
-subsequent contact only after it has arrived at that contact’s sender:</p>
+<p>Draw two arrows on a time axis. The first takes a reading from the sensor to
+the ship. The ship holds it until the second arrow can take it to shore. We
+call each chance to send a <strong>contact</strong>.</p>
+<p>In <a class="reference external" href="../../../ned/ardora.showcases.dtncollection.DtnCollectionApp.html">DtnCollectionApp</a> the sensor’s endpoint gives its reading to
+<a class="reference external" href="../../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a>. The agent stores a bundle, the unit of data that
+can wait between contacts. <a class="reference external" href="../../../ned/ardora.applications.dtn.BundleUdpCla.html">BundleUdpCla</a> carries that bundle over UDP on
+each leg. At the relay, check the store <strong>after</strong> the first contact closes and
+<strong>before</strong> the second opens.</p>
+<p>Write one contact as <span class="math notranslate nohighlight">\(c = (u, v, [t_{\text{start}}, t_{\text{end}}],
+R)\)</span>. It runs from node <span class="math notranslate nohighlight">\(u\)</span> to node <span class="math notranslate nohighlight">\(v\)</span> at nominal rate <span class="math notranslate nohighlight">\(R\)</span>.
+For the bundle to continue to node <span class="math notranslate nohighlight">\(w\)</span>, it must reach <span class="math notranslate nohighlight">\(v\)</span> before
+the onward opportunity is over.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[t_{\text{arr}}(u \to v) \le t_{\text{end}}(v \to w)\]</div>
 </div>
-<p>Because intermediate storage decouples reception from onward transmission, the
-two links never need to be open simultaneously. Temporal order, however, is
-strictly binding—reversing the order of two otherwise identical contact windows
-breaks the route.</p>
+<p>This is a necessary timing check. There must also be time to send the bytes. A
+bundle that reaches the ship just as the shore contact closes cannot use that
+contact, even though it satisfies the inequality. The two contacts may be
+hours apart if they come in the right order and the bundle remains valid.</p>
 <p>Every bundle also carries an immutable creation timestamp <span class="math notranslate nohighlight">\(t_{\text{create}}\)</span>
 and lifetime <span class="math notranslate nohighlight">\(L\)</span>, which fix a single network-wide expiration deadline:</p>
 <div class="math-wrapper docutils container">
@@ -617,9 +623,9 @@ L = 15 s, the last valid tick everywhere in the network is 16 s;
 at 16.001 s the bundle’s age first exceeds its lifetime. When the relay
 receives its copy at 5 s, roughly 11 s of validity remain, so a second contact
 opening at 25 s arrives too late regardless of how fast the physical link is.</p>
-<p><strong>Account for the last millisecond.</strong> While the contact scheduler tracks a
-59-byte encoded bundle, the wire also carries 28 bytes of UDP and IPv4 headers
-plus 7 bytes of PPP framing—94 bytes in total. At a link rate of
+<p><strong>Account for the last millisecond.</strong> The contact scheduler counts the 59-byte
+encoded bundle. Add 28 bytes for UDP and IPv4 headers and 7 bytes for PPP
+framing. The link carries 94 bytes in all. At a link rate of
 R = 1 Mbit/s with <span class="math notranslate nohighlight">\(t_{\text{prop}} = 1\text{ ms}\)</span> of
 propagation delay, the hop latency is:</p>
 <div class="math-wrapper docutils container">
@@ -684,11 +690,11 @@ watch the convergence layer hand the serialized bundle across the first hop:</p>
 bundle in storage until Contact 2 opens at <code class="docutils literal notranslate"><span class="pre">25.000</span> <span class="pre">s</span></code>.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Expanding the <code class="docutils literal notranslate"><span class="pre">bundle</span></code> packet in Qtenv’s inspector exposes the layered wire
-accounting derived earlier: a 7-byte PPP frame wrapping 20 bytes of IPv4,
-8 bytes of UDP, and the 59-byte CBOR-encoded BPv7 bundle (containing the
-Primary Block with destination EID <code class="docutils literal notranslate"><span class="pre">dtn://sink/app</span></code>, creation timestamp
-<code class="docutils literal notranslate"><span class="pre">1.000</span> <span class="pre">s</span></code>, and lifetime, followed by the Payload Block).</p>
+<p>Expand <code class="docutils literal notranslate"><span class="pre">bundle</span></code> in Qtenv. Start at the outside and count 7 bytes for PPP, 20
+for IPv4 and 8 for UDP. The remaining 59 bytes form the CBOR-encoded BPv7
+bundle. In its primary block find the destination endpoint identifier
+(<code class="docutils literal notranslate"><span class="pre">dtn://sink/app</span></code>), creation time (<code class="docutils literal notranslate"><span class="pre">1.000</span> <span class="pre">s</span></code>) and lifetime. The payload
+block follows.</p>
 </section>
 <section id="four-ways-to-spend-the-first-contact">
 <h2>Four ways to spend the first contact<a class="headerlink" href="#four-ways-to-spend-the-first-contact" title="Link to this heading">¶</a></h2>
@@ -708,12 +714,11 @@ still cannot predict whether a future contact will occur before expiration.</p><
 next hop’s future transmission window against <span class="math notranslate nohighlight">\(t_{\text{exp}}\)</span> before
 spending the first contact.</p></li>
 </ul>
-<p>To compare these policies cleanly, read the metrics in causal order: first
-inspect the source’s submitted bytes (two policies can both deliver zero
-records while consuming very different amounts of contact capacity), next check
-the relay’s peak storage and expiry events, and finally verify the sink’s count
-of distinct delivered records. Whenever no record has arrived, the age of the
-latest received record is undefined over that interval.</p>
+<p>Start with the bytes submitted by the source. Two policies that deliver
+nothing may use very different amounts of the first contact. Then check peak
+storage and expiry at the relay. Finish with the distinct readings delivered
+at the sink. Whenever no record has arrived, the age of the latest received
+record is undefined over that interval.</p>
 </section>
 <section id="running-the-showcase">
 <h2>Running the showcase<a class="headerlink" href="#running-the-showcase" title="Link to this heading">¶</a></h2>

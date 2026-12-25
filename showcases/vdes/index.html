@@ -588,6 +588,12 @@ needs a fresh schedule from the next satellite. A ground relay may
 still have to store the data before it can reach shore.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<p>For one request from <a class="reference external" href="../../ned/ardora.applications.vdes.VdeTrafficApp.html">VdeTrafficApp</a>, find the sending station, request
+number and receiving station. <a class="reference external" href="../../ned/ardora.linklayer.vdes.ter.VdeTerMac.html">VdeTerMac</a> schedules the coastal service
+and <a class="reference external" href="../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> handles the satellite service. Stop the receiver’s clock
+when its application gets the data. Stop the sender’s clock when it learns the
+outcome. The gap between those events is where you can look for a delayed
+reply.</p>
 <section id="where-to-start">
 <h2>Where to start<a class="headerlink" href="#where-to-start" title="Link to this heading">¶</a></h2>
 <ul class="simple">

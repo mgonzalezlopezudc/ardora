@@ -31,8 +31,12 @@ third leaves for shore as soon as the acoustic frame finishes arriving.
 Three quantities to keep separate
 ---------------------------------
 
-Evaluating real-time telemetry requires separating three metrics that answer
-fundamentally different questions:
+:ned:`MarineObservationSource` timestamps each reading. In the UDP run
+:ned:`MarineObservationGateway` may keep it at the buoy. At shore
+:ned:`MarineObservationSink` records its arrival. For one reading, mark those
+two endpoints on a time axis. Then follow the display until a newer reading
+arrives. The length of that second interval matters even if every packet
+arrived on time.
 
 * **Delivery delay** belongs to an individual observation :math:`i`:
   :math:`D_i = t_{\text{arr},i}^{(1)} - t_{\text{gen},i}`, measured from
@@ -171,6 +175,14 @@ With Matplotlib installed, regenerate the age plot from the captured CSV files:
 .. code-block:: sh
 
    python3 showcases/maritimegateway/freshness/plot.py "$result_dir" age.svg
+
+.. figure:: receipts-by-port.svg
+   :width: 100%
+   :alt: Both runs complete three radio requests. Only the run with a listening UDP port delivers three readings to shore.
+
+   Follow the two branches in ``RecordedObservatoryVdeTer`` and
+   ``RecordedUnboundShorePort``, run 0. Changing the port on the last hop affects
+   only the lower branch.
 
 **Diagnose a failed last hop.** Run ``RecordedUnboundShorePort`` from the
 VDE-TER recorder file with the same analyzer flags. The UDP bridge forwards to

@@ -62,6 +62,13 @@ encapsulates it into a DTN bundle while preserving its *original* subsea
 creation timestamp. Every record still expires 30 s after creation regardless
 of how long it spent underwater.
 
+At the underwater relay :ned:`RuntimeRangePositionEstimator` turns acoustic
+distance measurements into a position. :ned:`RuntimeDepthAdapter` supplies its
+depth to :ned:`UnderwaterDbr`. If the estimate is missing, the relay cannot
+establish that it is closer to the surface. Look for a transmission here
+before investigating the schedule at the buoy. An earlier shore contact cannot
+help a reading that never reached the surface.
+
 The second relay decides when to send
 -------------------------------------
 
@@ -109,10 +116,10 @@ Reading the contact plan before the capture
    :language: text
 
 The contact plan defines directed transmission opportunities between bundle
-endpoints. Notice two independent decisions: the gateway may hand a record to
-the local bundle agent while the outgoing contact is still closed, whereas the
-convergence layer decides when it is permitted to transmit the serialized
-bundle to the next hop.
+endpoints. Look for two decisions. The gateway can give a record to its local bundle
+agent even while the next link is unavailable. The convergence layer, which
+carries bundles over that link, decides when it may send the bytes to the next
+hop.
 
 With 0.1 s pacing at both bundle agents, the two bundles leave the gateway at
 11.0 s and 11.1 s, buffer at the relay between windows, and depart again on the

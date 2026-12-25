@@ -580,9 +580,8 @@ the order of the receipts at shore.</p>
 <a class="reference internal image-reference" href="../../../../_images/choices.svg"><img alt="Optical and acoustic links lead to one gateway. Wired UDP, terrestrial VDE and satellite VDE lead from it to a common shore sink." src="../../../../_images/choices.svg" style="width: 900px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">The subsea source selects an uplink interface at generation time, and the
-surface gateway later makes an independent backhaul decision for each queued
-observation using different local state and a shorter remaining deadline.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+<p><span class="caption-text">Read from left to right. Both underwater links feed the same queue.
+At the surface, follow one of three routes to the shore receiver.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/adaptive-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code>, run 0. Sample 0 takes the satellite path. Samples 1–3
@@ -590,11 +589,16 @@ reach shore first via terrestrial VDE. The animation selects transmissions
 on both routes.</p>
 <section id="two-decisions-on-different-clocks">
 <h2>Two decisions on different clocks<a class="headerlink" href="#two-decisions-on-different-clocks" title="Link to this heading">¶</a></h2>
-<p>Adaptive multi-bearer forwarding decomposes into two coupled local scheduling
-problems. At generation time, the underwater sensor chooses between its optical
-and acoustic interfaces. Later, the surface gateway sees only the observations
-that actually survived the subsea hop—and makes its backhaul choice with less
-time remaining before expiration.</p>
+<p><a class="reference external" href="../../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> chooses light or sound when it takes the
+sample. Only readings that reach the surface can enter the queue at
+<a class="reference external" href="../../../../ned/ardora.applications.maritimevde.MarineSatMultiBearerGateway.html">MarineSatMultiBearerGateway</a>. When the gateway makes its choice, part
+of the delivery budget has already gone.</p>
+<p>Find both decisions in the CSV file from <a class="reference external" href="../../../../ned/ardora.applications.maritimevderecording.MarineBearerRecorder.html">MarineBearerRecorder</a>.
+Read the <code class="docutils literal notranslate"><span class="pre">bearer</span></code> column to see which link carried the reading.
+The <code class="docutils literal notranslate"><span class="pre">sent</span></code> row shows the sensor’s choice. The <code class="docutils literal notranslate"><span class="pre">handoff</span></code> row shows
+the gateway’s choice. Match the same source and sequence number to
+a <code class="docutils literal notranslate"><span class="pre">receipt</span></code> at <a class="reference external" href="../../../../ned/ardora.applications.maritimevde.MarineDeadlineObservationSink.html">MarineDeadlineObservationSink</a>. Which reading
+arrived first?</p>
 <figure class="align-center" id="id2">
 <a class="only-light reference internal image-reference" href="../../../../_images/qtenv-adaptive1.png"><img alt="Qtenv view of the AdaptiveObservation network showing acousticMedium, radioMedium, opticalMedium, geographicCoordinateSystem, recorder, configurator, groundBridge, terBridge, and shore." class="only-light" src="../../../../_images/qtenv-adaptive1.png" style="width: 82%;" />
 </a>
@@ -607,11 +611,11 @@ coexisting wireless media (<code class="docutils literal notranslate"><span clas
 link to <code class="docutils literal notranslate"><span class="pre">shore</span></code>.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Always separate <strong>bearer eligibility</strong> from <strong>bearer preference</strong>. A closed
-service window or an already-busy channel removes a bearer from contention, and
-any eligible bearer must also satisfy the estimated deadline feasibility check.
-Only among the remaining eligible bearers does a utility score rank the
-options—a high score never preempts a busy resource.</p>
+<p>A <em>bearer</em> is a service that can carry the packet. How can the
+gateway choose a slower service when a faster one is available?
+First it rules out services that are closed, busy or too slow to
+meet the estimated deadline. Then it ranks the services that remain.
+A high score cannot displace an earlier transmission.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">*.source.app[0].acousticEstimatedDelay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">4s</span>
 <span class="na">*.source.app[0].acousticAttemptEnergy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2J</span>
 <span class="na">*.source.app[0].acousticDeliveryProbability</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.95</span>
@@ -629,34 +633,35 @@ options—a high score never preempts a busy resource.</p>
 <span class="na">*.gateway.app[0].satDeliveryProbability</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0.9</span>
 </pre></div>
 </div>
-<p>Each adaptive policy scores an eligible bearer <span class="math notranslate nohighlight">\(b\)</span> from its configured
-delivery probability <span class="math notranslate nohighlight">\(p_b\)</span>, estimated delay <span class="math notranslate nohighlight">\(D_b\)</span>, and attempt
-energy cost <span class="math notranslate nohighlight">\(E_b\)</span>:</p>
+<p>The network designer supplies three estimates for each bearer
+<span class="math notranslate nohighlight">\(b\)</span>. These are the probability of delivery <span class="math notranslate nohighlight">\(p_b\)</span>, the delay
+<span class="math notranslate nohighlight">\(D_b\)</span> and the energy per attempt <span class="math notranslate nohighlight">\(E_b\)</span>. One policy favours
+delivery per second of delay. Another favours delivery per joule.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[U_{\text{delay}}(b) = \frac{p_b}{D_b}, \qquad
 U_{\text{energy}}(b) = \frac{p_b}{E_b}\]</div>
 </div>
-<p>For instance, the subsea source estimates p = 0.95 for a 4 s acoustic
-attempt and p = 0.10 for a 1 s optical attempt. Under delay-weighted
-utility, acoustic wins (0.95 / 4 = 0.2375 s⁻¹ vs.
-0.10 / 1 = 0.10 s⁻¹). Under energy-weighted utility, optical
-wins decisively (0.475 J⁻¹ vs. 2 J⁻¹),
-reversing the preferred interface whenever both links are ready and feasible.
-Keep in mind that these probabilities are <em>configured inputs</em> rather than
-quantities calibrated from just four observations.</p>
-<p>At shore, track three distinct identifiers: <em>(source ID, sequence number)</em>
-identifies the measurement, a <em>request ID</em> binds a specific radio submission to
-its completion callback, and a <em>shore receipt</em> marks delivery to the final
-application. Because an earlier observation can remain in flight over a slow
-bearer while newer observations overtake it on a faster bearer, matching
-completions to submissions by row order would silently scramble their histories.</p>
-<p>To diagnose an adaptive run cleanly, inspect the single-path controls first,
-tracing ingress, submission, radio completion (if any), and shore receipt in
-order. Comparing the adaptive run against those controls separates root causes
-immediately: a shifted ingress time points upstream, a different backhaul at
-equal ingress time points to the gateway’s utility choice, and a long gap after
-submission reflects the chosen bearer’s own schedule.</p>
+<p>Consider the sensor. An acoustic attempt takes an estimated 4 s and
+costs 2 J. Its assumed delivery probability is 0.95. An optical
+attempt takes 1 s and costs 0.05 J, with a probability of just 0.10.</p>
+<ul class="simple">
+<li><p>Divide by time and sound wins. The two scores are 0.95 / 4 = 0.2375
+and 0.10 / 1 = 0.10 per second.</p></li>
+<li><p>Divide by energy and light wins. The scores are 0.95 / 2 = 0.475
+and 0.10 / 0.05 = 2 per joule.</p></li>
+</ul>
+<p>Both calculations use the inputs above. Four readings cannot tell us
+whether those estimates are realistic for a particular stretch of water.</p>
+<p>To see where the paths diverge, start with a run that allows just one
+route. Compare the <code class="docutils literal notranslate"><span class="pre">admission</span></code> times at the gateway. If a reading
+arrives later, look at its underwater journey. If it arrives at the
+same time but leaves on another link, inspect the gateway’s ranking.
+A long wait after <code class="docutils literal notranslate"><span class="pre">handoff</span></code> calls for a look at the service schedule.</p>
+<p>For VDE, match each <code class="docutils literal notranslate"><span class="pre">handoff</span></code> to its <code class="docutils literal notranslate"><span class="pre">completion</span></code> using both the
+bearer and the request number. The two radio services can each issue
+request 1. Sorting the rows by time alone can pair a request with the
+wrong acknowledgment.</p>
 </section>
 <section id="starting-with-one-path-open">
 <h2>Starting with one path open<a class="headerlink" href="#starting-with-one-path-open" title="Link to this heading">¶</a></h2>
@@ -697,16 +702,15 @@ actually confirms delivery to the shore application.</p>
 </tbody>
 </table>
 </div>
-<p>Only the <strong>shore receipt</strong> measures end-to-end delivery. Over satellite VDE,
-the shore application receives the record nearly 5 s <em>before</em> the local
-completion acknowledgment returns to the gateway; over wired UDP, there is no
-return acknowledgment at all. All four observations entered the gateway queue,
-including the one that ultimately expired in <code class="docutils literal notranslate"><span class="pre">ShoreClosed</span></code>.</p>
+<p>Check the <strong>shore receipt</strong> column first. Over satellite VDE the
+reading reaches shore nearly 5 s before the gateway learns of success.
+Wired UDP has no return acknowledgment. In <code class="docutils literal notranslate"><span class="pre">ShoreClosed</span></code> the reading
+reaches the gateway, waits in the queue and expires there.</p>
 </section>
 <section id="letting-both-nodes-choose">
 <h2>Letting both nodes choose<a class="headerlink" href="#letting-both-nodes-choose" title="Link to this heading">¶</a></h2>
-<p>All four policies process the same four observations generated at 63, 66, 69,
-and 72 s:</p>
+<p>Now the sensor takes four readings, at 63, 66, 69 and 72 s.
+Repeat the same traffic with each policy.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">Legacy</span></code> follows a static priority order.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Earliest</span></code> treats every eligible bearer as certain (<span class="math notranslate nohighlight">\(p_b = 1\)</span>) and
@@ -714,15 +718,13 @@ picks the smallest estimated delay <span class="math notranslate nohighlight">\(
 <li><p><code class="docutils literal notranslate"><span class="pre">WeightedDelay</span></code> maximizes <span class="math notranslate nohighlight">\(U_{\text{delay}} = p_b / D_b\)</span>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code> maximizes <span class="math notranslate nohighlight">\(U_{\text{energy}} = p_b / E_b\)</span>.</p></li>
 </ul>
-<p><strong>Predict the gateway’s choice at 64 s.</strong> All three backhauls are ready and
-feasible. Ranking by <span class="math notranslate nohighlight">\(U_{\text{energy}} = p_b / E_b\)</span> gives wired UDP
-0.10 / 1 = 0.10 J⁻¹, terrestrial VDE
-0.95 / 3 ≈ 0.317 J⁻¹, and satellite VDE
-0.90 / 0.5 = 1.8 J⁻¹—so satellite wins. Ranking instead by
-<span class="math notranslate nohighlight">\(U_{\text{delay}} = p_b / D_b\)</span> with estimated delays of 1, 5, and 12 s
-gives 0.10, 0.19, and 0.075 s⁻¹—so
-terrestrial VDE wins. These utility scores rank local options strictly <em>before</em>
-actual delivery is observed.</p>
+<p><strong>Predict the gateway’s choice at 64 s.</strong> All three links to shore
+can carry the reading. With <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code>, wired UDP scores
+0.10 / 1 = 0.10 per joule. Terrestrial VDE scores 0.95 / 3 ≈ 0.317.
+Satellite VDE scores 0.90 / 0.5 = 1.8 and wins.</p>
+<p>Would the gateway make the same choice with <code class="docutils literal notranslate"><span class="pre">WeightedDelay</span></code>?
+The estimated delays are 1, 5 and 12 s. The scores become 0.10,
+0.19 and 0.075 per second. Terrestrial VDE now wins.</p>
 <figure class="align-default" id="id3">
 <a class="ardora-svg-light-surface reference internal image-reference" href="../../../../_images/order.svg"><img alt="In WeightedEnergy, sequences 1, 2 and 3 arrive over terrestrial VDE before sequence 0 arrives via satellite at 96.421 s." class="ardora-svg-light-surface" src="../../../../_images/order.svg" style="width: 900px;" />
 </a>
@@ -732,12 +734,11 @@ receipts, and the square marks completion of the satellite request. At this
 time scale, the short terrestrial delays are barely visible.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Because sequence 0 occupies the satellite bearer while it is in flight,
-sequences 1–3 find satellite busy and fall back to terrestrial VDE—overtaking
-sequence 0 at shore. Sequence 0 finally arrives <strong>33.421 s</strong> after generation
-despite its 12 s local delay estimate. Tightening the evaluation deadline from
-50 s to 30 s therefore changes the timely delivery count on the exact same
-trace.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">WeightedEnergy</span></code>, sequence 0 keeps the satellite service busy.
+Sequences 1–3 take terrestrial VDE and overtake it. Sequence 0
+finally arrives <strong>33.421 s</strong> after generation, well beyond its
+12 s estimate. Count the timely receipts twice on this same trace,
+first with a 30 s limit and then with a 50 s limit.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -771,34 +772,34 @@ trace.</p>
 </tbody>
 </table>
 </div>
-<p>Both deadline thresholds measure age since generation and exclude the boundary
-value itself. Remember that attempt costs are configured planning inputs—these
-runs do not simulate physical battery drain or crown a universally optimal
-policy.</p>
+<p>Measure age from generation. A reading exactly at the limit is late.
+These runs use configured estimates of energy per attempt. To compare
+battery life you would also need a model of actual energy use.</p>
 </section>
 <section id="when-does-the-preferred-path-flip">
 <h2>When does the preferred path flip?<a class="headerlink" href="#when-does-the-preferred-path-flip" title="Link to this heading">¶</a></h2>
-<p>A clean sensitivity test finds the indifference boundary where two bearers tie.
-Holding energy costs fixed and letting <span class="math notranslate nohighlight">\(p\)</span> denote the satellite success
-probability, satellite and terrestrial VDE achieve equal energy utility when:</p>
+<p>How low could the estimated satellite delivery probability <span class="math notranslate nohighlight">\(p\)</span>
+fall before the gateway prefers terrestrial VDE? Keep both energy
+costs fixed and equate the two scores.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\frac{p}{0.5} = \frac{0.95}{3} \implies p \approx 0.158\]</div>
 </div>
-<p>Above p ≈ 0.158, satellite wins every pairwise comparison when
-both bearers are eligible; below it, terrestrial VDE wins. In dynamic
-deployments where link quality estimates fluctuate near such a boundary,
-operators commonly add a switching <strong>hysteresis</strong> margin δ &gt; 0—requiring
-<span class="math notranslate nohighlight">\(U_{\text{new}} &gt; U_{\text{cur}} + \delta\)</span> before changing bearers—to
-prevent rapid ping-ponging across links. Even with identical radios, revising
-the configured cost parameters shifts this boundary immediately.</p>
-<p>Finally, examine the shore display through the lens of Age of Information,
-<span class="math notranslate nohighlight">\(\Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)\)</span>. When sequence 0
-arrives via satellite at 96.421 s, sequences 1–3 have already been displayed;
-the late arrival enriches the historical archive but cannot reduce
-<span class="math notranslate nohighlight">\(\Delta(t)\)</span>. One trace thus answers three separate questions: which
-bearer won the local utility score, which records met their deadlines, and
-which arrivals actually refreshed the operator’s display.</p>
+<p>When both services are eligible, satellite wins above this threshold.
+Terrestrial VDE wins below it. An estimate that moves back and forth
+across the threshold could cause frequent switching. One possible
+extension is <em>hysteresis</em>. Keep the current service until a new
+one beats its score by a margin <span class="math notranslate nohighlight">\(\delta\)</span>, that is,
+<span class="math notranslate nohighlight">\(U_{\text{new}} &gt; U_{\text{cur}} + \delta\)</span>.</p>
+<p>Finally, how old is the latest reading on the shore display? This is
+the <em>age of information</em>. Subtract the generation time of the newest
+reading received so far from the current time,
+<span class="math notranslate nohighlight">\(\Delta(t) = t - t_{\text{gen}}^{\text{latest}}(t)\)</span>.</p>
+<p>At 96.421 s, sequence 0 reaches shore. Sequence 3, sampled at 72 s,
+has already arrived. The display is still 96.421 − 72 = <strong>24.421 s</strong>
+out of date. Sequence 0 meets the 50 s deadline and fills a gap in
+the archive, yet it tells the operator nothing new about present
+conditions.</p>
 </section>
 <section id="inspecting-multi-bearer-messages-in-qtenv">
 <h2>Inspecting multi-bearer messages in Qtenv<a class="headerlink" href="#inspecting-multi-bearer-messages-in-qtenv" title="Link to this heading">¶</a></h2>

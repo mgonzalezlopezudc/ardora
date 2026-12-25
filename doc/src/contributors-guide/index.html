@@ -578,11 +578,14 @@ Use the <a class="reference internal" href="../developers-guide/ch-maritime.html
 for the NED and C++ paths.</p>
 <section id="what-would-expose-a-faulty-test">
 <h2>What would expose a faulty test?<a class="headerlink" href="#what-would-expose-a-faulty-test" title="Link to this heading">¶</a></h2>
-<p>Hold the sender, workload and radio settings fixed. First use the
-port where the shore application listens. Then send to an unused
-port. Both transfers can succeed at the ship. Only the first
-run should pass a test for end-to-end delivery. If both pass,
-find out which counter the test reads.</p>
+<p>Keep the sender, readings and radio settings fixed. First use the port where
+the shore application listens. Then send to an unused port. In both runs the
+ship records three radio successes. At shore the application count falls from
+three to zero.</p>
+<p>A test for end-to-end delivery should distinguish those runs. If it passes
+both, check whether it reads the ship’s completion counter. The <a class="reference internal" href="../../../showcases/maritimegateway/freshness/doc/index.html"><span class="doc">two
+branches of the exchange</span></a>
+explain why that counter stays the same.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../_images/contribution-workflow.svg"><img alt="Five-stage workflow: state the claim and falsifier, locate the owner in NED and C++, derive tests from the spec, run project and protocol checks, and record documentation and evidence." src="../../../_images/contribution-workflow.svg" style="width: 940px;" />
 </a>

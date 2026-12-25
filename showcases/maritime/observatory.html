@@ -575,9 +575,11 @@ underwater packet go?</p>
 record there while the surface service is closed. Watch for the
 interval between reception at the buoy and the creation of the
 outgoing datagram.</p>
-<p>Follow the pair <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> across the buoy. The buoy
-creates a new packet for the Ethernet link, so its packet identifier
-can change. The original sampling time travels with the record.</p>
+<p><a class="reference external" href="../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> gives each reading a source identifier,
+sequence number and sampling time. <a class="reference external" href="../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> queues the
+reading and later creates a new packet. Look up the original pair <code class="docutils literal notranslate"><span class="pre">(sourceId,</span>
+<span class="pre">sequence)</span></code> at <a class="reference external" href="../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a>. A packet identifier can change at
+the buoy. The sampling time should stay the same.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../_images/qtenv-maritimegateway1.png"><img alt="A moving survey vehicle and fixed instrument share an acoustic path to a buoy connected to shore by Ethernet." src="../../_images/qtenv-maritimegateway1.png" style="width: 100%;" />
 </a>

@@ -11,6 +11,13 @@ probability of failure. In ARDORA, count the attempts that
 actually reached the table, then compare the observed number
 of losses with the range expected for each of three profiles.
 
+In :ned:`AcousticPerValidation`, :ned:`AcousticPerReceiver` consults the table
+for packets that reach its error decision. Start with the middle case. A
+failure probability of 0.5 predicts about 5,000 failures in 10,000 attempts.
+Check **how many decisions the receiver made** before interpreting the
+observed 5,011 failures. A packet that never reaches the receiver cannot test
+that probability.
+
 .. figure:: reception.svg
    :width: 100%
    :alt: Out of 10,000 attempts the three tables give 1,022, 5,011 and 8,994 failures.
@@ -38,17 +45,23 @@ failure probability given an active reception attempt:
 
    \mathrm{PER}(\mathrm{SNIR}) = P(\text{decoding error} \mid \text{reception attempt}).
 
-Mixing up the denominator skews validation immediately. If 100 packets arrive,
-only 80 trigger reception attempts, and 8 of those fail decoding, the measured
-conditional PER is 8 / 80 = 0.10, whereas the end-to-end loss visible at
-the application layer would be 28 / 100 = 0.28 even if no other drops
-occurred.
+Suppose 100 packets
+arrive and the receiver attempts to decode 80. If eight attempts fail, the
+measured PER is 8 / 80 = 0.10. Only 72 packets survive. With no further drops,
+the application therefore sees a loss of 28 / 100 = 0.28.
+
+.. figure:: attempt-counts.svg
+   :width: 100%
+   :alt: Out of 100 arrivals, 20 are excluded before decoding and eight attempts fail. The other 72 reach the application.
+
+   In this example only the 80 packets in the middle box can test the error
+   model. Count the other 20 when measuring total loss.
 
 In general, an empirical PER table maps observed SNIR values to decoding-error
-probabilities. The validation tables used here intentionally assign the same
-constant probability across both ends of the SNIR range so that decision and
-random-sampling logic are isolated cleanly: raising transmit power inside the
-table's domain cannot lower the error probability in this control.
+probabilities. The validation tables give the same failure probability at both
+ends of the SNIR range. Raising the power within that range leaves the
+probability unchanged. This lets you check the receiver’s decisions and random
+sampling independently of a changing error curve.
 
 .. literalinclude:: ../../../../tests/validation/acoustic/per01.csv
    :language: text
@@ -69,10 +82,10 @@ the entire reception window.
    done
    grep 'receiver.receiver "PER ' results/per/*.sca
 
-Check the module path carefully when extracting scalars: the transmitting node
-also exports receiver statistics (with zero attempts), and the passive sink
-consumes valid packets without tracking physical-layer bit errors, so its drop
-counter cannot substitute for radio-level PER counts.
+Read the receiver statistics on the listening node. The transmitter also
+exports receiver counters, but its attempt count is zero. The passive sink
+sees only valid packets and cannot count the bit errors that prevented
+delivery.
 
 How close is close enough?
 --------------------------
@@ -111,12 +124,11 @@ with debug libraries built, run
 
    tests/run-test tests/protocol/janus/JanusPerReception.test
 
-Open ``tests/protocol/janus/JanusPerReception.test`` to trace how physical-layer
-PER outcomes propagate up into protocol behavior: case 0 delivers the frame to
-the application without a random draw, case 1 records a decoding error with no
-delivery and one reply, and case 2 performs one random draw and delivers the
-frame. The test tracks replies separately because decoding a JANUS reservation
-alters whether a station subsequently transmits. Notice also that the JANUS
-profile specifies a 64-bit frame and minimum-SNIR aggregation—reusing the 40-bit
-validation table without checking its metadata would silently invalidate the
-experiment.
+In ``tests/protocol/janus/JanusPerReception.test`` compare the receiver’s
+decision with the application result. Case 0 delivers without a random draw.
+Case 1 records a decoding error, one reply and no delivery. Case 2 makes one
+random draw and delivers the frame. The test tracks replies separately because
+decoding a JANUS reservation alters whether a station subsequently transmits.
+Notice also that the JANUS profile specifies a 64-bit frame and minimum-SNIR
+aggregation—reusing the 40-bit validation table without checking its metadata
+would silently invalidate the experiment.

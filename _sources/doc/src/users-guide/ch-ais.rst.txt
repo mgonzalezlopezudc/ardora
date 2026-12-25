@@ -325,17 +325,17 @@ four AIS six-bit characters. The request ID links the call to
 ``broadcastCompleted``. A successful result confirms local transmission.
 A receiving application gets the text through ``safetyBroadcastReceived``.
 
-* By default, mobile stations use **RATDMA** (supporting up to three contiguous
-  slots).
-* Setting the MAC parameter ``preferReservedBroadcastAccess = true`` (which
-  defaults to ``false``) allows a mobile station to announce an **ITDMA**
-  burst inside a suitable scheduled position report, or allows a shore station
-  to transmit inside a previously advertised **FATDMA** block (supporting up
-  to five contiguous slots).
-* Class B carrier-sense vessels do not deliver binary broadcasts to upper
-  layers by default, but can opt into single-slot application delivery by
-  setting ``mac.receiveBinaryBroadcasts = true``. Single-slot safety broadcasts
-  reach bound applications independently of this setting.
+* A mobile station normally uses **RATDMA**. It chooses up to three
+  consecutive slots. The MAC setting ``preferReservedBroadcastAccess``
+  defaults to ``false``.
+* Set ``preferReservedBroadcastAccess = true`` to use a reservation.
+  A mobile station can announce a later **ITDMA** burst in a suitable
+  position report. A shore station can use a **FATDMA** block it has
+  already advertised, with up to five consecutive slots.
+* On a Class B carrier-sense vessel, set ``mac.receiveBinaryBroadcasts = true``
+  to deliver single-slot binary broadcasts to applications. This is off
+  by default. A bound application can receive single-slot safety broadcasts
+  with either setting.
 
 To attach a binary broadcast producer to an existing station, set
 ``hasApp = true``, choose :ned:`AisBinaryBroadcastApp` for ``app.typename``, and
@@ -481,24 +481,21 @@ receiver log.
 You can replay a recorded voyage as input, export the reports a station
 decodes, or compare the two to find gaps in coverage.
 
-* **Track import:** Use the track preparation utilities in
-  ``examples/mobility/maritime/scripts`` together with the imported-fleet
-  generator in ``examples/ais`` to replay timestamped ship trajectories. The
-  capture importer accepts validated single-sentence position reports from a
-  timestamped NMEA file. Keep the generated track bundle intact alongside the
-  simulation and consult its scenario manifest to select the proper analysis
-  window.
-* **NMEA 0183 export:** Run ``ardora --debug -u Cmdenv -c NmeaHarbor`` in
-  ``examples/ais`` to write ``shore.nmea``. The recorder formats decoded
-  incoming reports as ``!AIVDM`` sentences and the station's own MAC
-  submissions as ``!AIVDO`` sentences, automatically omitting unverified bands
-  and channels outside AIS 1 and AIS 2. For live UDP output on Linux, see the
-  loopback example below.
-* **Dataset export and validation:** The analysis exporter in
-  ``showcases/ais/analysis`` writes receiver-local observation tables to
-  separate CSV files. Reference payload test vectors, external receiver
-  comparisons, and offline calibration replays live under
-  ``tests/protocol/ais``.
+* **Import a track.** Use the tools in ``examples/mobility/maritime/scripts``
+  and the fleet generator in ``examples/ais`` to replay a voyage. The capture
+  importer accepts validated position reports that fit in a single sentence
+  of a timestamped NMEA file. Keep the track files together and check the
+  scenario manifest for the time window to analyse.
+* **Export NMEA 0183 sentences.** In ``examples/ais`` run
+  ``ardora --debug -u Cmdenv -c NmeaHarbor`` to write ``shore.nmea``.
+  The recorder writes decoded incoming reports as ``!AIVDM`` sentences.
+  It uses ``!AIVDO`` for messages the station itself submits to the MAC.
+  It omits unverified bands and channels outside AIS 1 and AIS 2.
+  For live UDP output on Linux, see the loopback example below.
+* **Compare receivers.** The exporter in ``showcases/ais/analysis`` writes
+  each receiver's observations to separate CSV files. For reference
+  payloads, comparisons with external receivers and offline calibration
+  replays, see ``tests/protocol/ais``.
 
 Connect a live chart or closed-loop controller
 ----------------------------------------------

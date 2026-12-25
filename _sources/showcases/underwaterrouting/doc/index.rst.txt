@@ -35,6 +35,13 @@ look at what B heard and when it decided to wait.
 ``DbrDense``, run 0. Follow two selected observations through relay A. The
 gap between arrows includes the relay’s forwarding delay.
 
+Each :ned:`MeasuredUnderwaterForwarder` can hear a broadcast from the source
+and another copy from a neighbouring relay. Set ``algorithm = "dbr"`` on
+:ned:`UnderwaterForwarder` to make this decision from the depth in each
+copy. Follow one sequence number at both relays.
+At the sink separate the first arrival from later copies. Extra copies consume
+airtime even when the count of distinct readings stays at three.
+
 Which relay should spend airtime?
 ---------------------------------
 

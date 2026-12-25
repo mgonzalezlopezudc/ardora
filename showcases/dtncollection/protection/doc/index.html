@@ -590,15 +590,16 @@ forwards the bundle without holding a verification key.</span><a class="headerli
 transmissions.</p>
 <section id="deciding-what-travels-through-storage">
 <h2>Deciding what travels through storage<a class="headerlink" href="#deciding-what-travels-through-storage" title="Link to this heading">¶</a></h2>
-<p>Transport-layer security (such as TLS) protects bytes only between two adjacent
-peers for the lifetime of a single connection. On a two-leg DTN journey, the
-relay terminates the first transport session, buffers the bundle in storage,
-and later opens an independent session to shore. Nothing in the second
-transport session can prove that the relay—or an attacker with access to its
-storage—left the original source’s data intact.</p>
-<p>Bundle Protocol Security (BPSec) solves this by binding cryptographic
-protection directly to individual blocks inside the bundle so that security
-context travels with the data across storage intervals and multiple hops:</p>
+<p>A sensor sends one reading to a ship. Later the ship opens a separate
+connection to shore. A check on the second connection alone can tell shore
+what the ship sent. How can shore check what the sensor originally wrote?</p>
+<p>In this experiment <a class="reference external" href="../../../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> forwards the reading and updates
+a separate counter for the number of hops. <a class="reference external" href="../../../../ned/ardora.applications.dtn.security.BundleSecurity.html">BundleSecurity</a> applies
+Bundle Protocol Security (BPSec) to selected blocks. The check on the reading
+travels with the bundle while it waits on the ship. Compare the verification
+result at shore with the <strong>encoded byte count</strong> at the relay. The reading can
+pass its check even when the counter makes the bundle too large for the next
+contact.</p>
 <ul class="simple">
 <li><p>A <strong>Block Integrity Block (BIB)</strong> carries cryptographic verification results
 (such as an HMAC) over selected target blocks. Here, the primary block
@@ -679,10 +680,9 @@ python3<span class="w"> </span>doc/project/evidence/model/dtn/verify_tcpcl_tls.p
 </pre></div>
 </div>
 <p>Neither check alters the UDP waypoint experiment above, but comparing them
-clarifies the architectural boundary. Sketch two adjacent TLS 1.3 connections
-separated by a storage interval at a maritime relay: using only its own TLS
-session with the relay, what can the shore station cryptographically prove
-about the original sensor? Only that the <em>relay</em> authenticated the second leg—not
+clarifies the architectural boundary. Sketch one TLS 1.3 connection from the sensor to a relay. The relay stores the
+bundle, then opens a second connection to shore. What can shore prove about
+the original sensor from its own TLS session with the relay? Only that the <em>relay</em> authenticated the second leg—not
 that the payload survived storage unmodified. End-to-end provenance requires
 BPSec.</p>
 </section>

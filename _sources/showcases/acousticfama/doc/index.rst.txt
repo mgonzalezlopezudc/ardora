@@ -93,12 +93,16 @@ competitor indirectly through the sink's CTS reply.
    between ``sensorA`` and ``sensorB`` makes both sensor-to-sink paths equal
    while doubling the inter-sensor distance that separates the two contenders.
 
-Each sensor's UDP application targets a distinct port on the sink so that
-per-source delivery can be inspected separately, ensuring a high aggregate
-delivery ratio does not mask starvation of one sensor. Every observation carries
-192 application bytes; adding UDP and IPv4 headers yields 220 bytes, matching
-the configured MAC payload limit exactly so that fragmentation never alters the
-number of contention attempts per observation.
+Each sensor sends to its own UDP port at the buoy. A 192-byte reading plus the
+UDP and IPv4 headers fills the 220-byte MAC payload exactly. Each reading fits
+in one frame.
+
+With :ned:`AcousticInterface` the sender can start with the data. With
+:ned:`AcousticFamaInterface`, :ned:`AcousticFamaMac` first asks the buoy for
+permission. The sink at each port counts the readings that survive the
+exchange. Compare the two counts before adding them. If one sensor wins most
+of the reservations, the combined delivery rate hides how little the buoy
+learns from the other.
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini
@@ -121,12 +125,12 @@ application bytes. Here, a retry limit of three and a queue capacity of eight
 packets bound the backlog a sensor can accumulate while new observations arrive
 during an ongoing negotiation.
 
-Traffic generation stops at 21 s, yet the simulation runs until 240 s. That long
-drain horizon explains how mean end-to-end delay can exceed the entire 21 s
-generation window: a late packet waits behind earlier queued frames, completes
-its reservation handshake, and only then crosses the acoustic link—where the
-final one-way flight itself accounts for just 0.1 s (at 150 m) or 0.2 s (at
-300 m).
+Traffic generation stops at 21 s, yet the simulation runs until 240 s. A
+reading can arrive more than 21 s after it was generated. It waits behind
+earlier readings and then the sender has to reserve the channel. The last
+flight through water takes just 0.1 s at 150 m or 0.2 s at 300 m. Even the
+mean delay can therefore exceed the entire period in which the sensors
+produced readings.
 
 For time-critical telemetry, supplement raw delivery ratio with a timeliness
 metric such as the fraction of distinct observations delivered within one offer
@@ -152,11 +156,10 @@ RTS/CTS reservation handshakes across both sensors in the packet log:
    (RTS) and ``sink`` grants (CTS) overheard by the competing peer to reserve
    subsequent data slots.
 
-Notice how Qtenv's bottom packet log labels both control frames as
-``FAMA control`` (protocol ``Acoustic Slotted FAMA``) and shows every
-overhearing radio as a separate hop row—making it easy to verify whether a
-hidden or distant peer actually heard the CTS that suppresses its next slot
-attempt.
+In Qtenv’s packet log both the request and the reply appear as ``FAMA
+control`` under ``Acoustic Slotted FAMA``. Each radio that overhears a frame
+has its own row. Look for the CTS at the other sensor. If it missed the reply,
+it cannot use that reply to decide to wait.
 
 Running the showcase
 --------------------

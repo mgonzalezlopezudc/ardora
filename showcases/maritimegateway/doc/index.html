@@ -588,6 +588,13 @@ route.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/maritimegateway-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">DirectPathUdp</span></code>, run 0. Follow two rounds of reports from the survey
 vehicle and the fixed sensor. The buoy sends each report on to shore over
 Ethernet.</p>
+<p><a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> numbers the readings at each instrument.
+<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> receives them at the buoy, queues them and
+sends new datagrams to <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSink.html">MarineObservationSink</a> at shore. Pick one source
+and sequence number. Compare its sampling time, its arrival and departure at
+the buoy, and its receipt at shore. A long stay at the buoy points to the
+surface service. A reading missing on arrival there calls for a look
+underwater.</p>
 <section id="keeping-a-ledger-at-the-buoy">
 <h2>Keeping a ledger at the buoy<a class="headerlink" href="#keeping-a-ledger-at-the-buoy" title="Link to this heading">¶</a></h2>
 <p>The surface buoy bridges two links with very different service schedules. An

@@ -162,12 +162,14 @@ tolerance. The position-estimate-only controller declares seven of twelve
 waypoints outside tolerance. The guarded controller completes about
 10.3 s later on average.
 
-**B. Acoustic interruption.** During the outage from 12 to 24 s, the
-guarded vehicle pauses when uncertainty exceeds 0.85 m and resumes
-when the recovered estimate falls to 0.55 m or below. All twelve
-guarded outage acceptances are within tolerance. The adaptive ranging
-variant accepts all twelve within tolerance and sends an average
-of 40.3 requests before completion, compared with 53.3 for fixed ranging.
+**B. Acoustic interruption.** During the outage from 12 to 24 s, the guarded
+vehicle stops moving when uncertainty exceeds 0.85 m. It resumes when
+uncertainty falls to 0.55 m or less.
+
+With either request schedule all twelve declared arrivals were inside the
+allowed radius. Compare how often the vehicle asked for a measurement before
+finishing. The adaptive schedule averaged 40.3 requests and the fixed schedule
+averaged 53.3.
 
 **C. Arrival margin.** With adaptive ranging, one accepted waypoint is
 1.247 m from the true vehicle position. The 2.0 multiplier reduces

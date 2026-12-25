@@ -575,10 +575,12 @@ of the VHF Data Exchange System (VDES) use the same local equipment.
 Compare the traffic with and without VDE data requests. Keep a
 separate count for each ship so that one busy station cannot hide
 another’s silence.</p>
-<p>A single transmitter can send a position report in a gap between
-bursts. Watch for those reports during the transfer, then disable
-the data requests. Application-specific messages (ASM) remain
-enabled in both runs.</p>
+<p>Inside each <a class="reference external" href="../../ned/ardora.node.vdes.VdesVessel.html">VdesVessel</a>, <a class="reference external" href="../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> schedules position reports while
+<a class="reference external" href="../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> handles satellite traffic. <a class="reference external" href="../../ned/ardora.linklayer.vdes.VdesTransmissionCoordinator.html">VdesTransmissionCoordinator</a>
+decides which local transmissions may proceed. Watch for position reports in
+the gaps between data bursts. Disable the VHF data exchange (VDE) requests and
+repeat the count. Application-specific messages (ASM) remain enabled in both
+runs.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../_images/integrated.svg"><img alt="Four service requests share a time axis. Requests from ship 2 finish while the downlink to ship 1 is pending." src="../../_images/integrated.svg" style="width: 907px;" />
 </a>

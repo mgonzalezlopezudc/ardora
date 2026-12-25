@@ -584,10 +584,14 @@ vehicle has to reach its own decision before the deadline.</p>
 </figure>
 <section id="what-each-vehicle-learns-from-a-bid">
 <h2>What each vehicle learns from a bid<a class="headerlink" href="#what-each-vehicle-learns-from-a-bid" title="Link to this heading">¶</a></h2>
-<p>The vehicles start 2 m apart at 10 m depth. At 1 and 1.4 s they send 21-byte bids
-with both costs. Only bids received before 2 s count. After receiving its peer’s bid, each compares the two assignments
-independently. Equal costs favor assigning task 0 to rank 0. A missing bid makes that
-vehicle wait.</p>
+<p>The vehicles start 2 m apart at a depth of 10 m. Each
+<a class="reference external" href="../../../ned/ardora.applications.underwatercooperation.CooperativeTaskApp.html">CooperativeTaskApp</a> computes the distance to both tasks and sends the
+pair as a 21-byte bid. One sends at 1 s and the other at 1.4 s. Only bids that
+arrive before 2 s count.</p>
+<p>With both bids, a vehicle can add the distances for each possible pairing. The
+shorter total wins. A tie gives task 0 to vehicle 0 in the ranking. Each
+vehicle gives <a class="reference external" href="../../../ned/ardora.mobility.single.CooperativeWaypointMobility.html">CooperativeWaypointMobility</a> its own destination. A
+vehicle that missed the other bid waits, even if its peer is already moving.</p>
 </section>
 <section id="travel-distance-and-agreement-after-packet-loss">
 <h2>Travel distance and agreement after packet loss<a class="headerlink" href="#travel-distance-and-agreement-after-packet-loss" title="Link to this heading">¶</a></h2>

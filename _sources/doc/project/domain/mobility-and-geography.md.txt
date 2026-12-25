@@ -4,10 +4,11 @@ A sensor is 150 m below a buoy. If the surface is at zero and the
 vertical axis points up, the sensor has depth 150 m and local
 height −150 m. That height alone cannot locate it on Earth.
 
-Record the frame, axis directions, reference surface and time origin
-with every track. Check the transformation into the simulation frame
-at a known point, then follow motion across waypoints and from the
-hull to the antenna.
+For every track, record where the coordinates start, which way the axes point,
+what counts as sea level and when the clock starts. Convert one known position
+into simulation coordinates. Then follow the vessel through a turn. Compare
+the motion of the reference point on the hull with the motion of the antenna,
+which can be several metres away.
 
 ## Preserve motion at the boundaries
 

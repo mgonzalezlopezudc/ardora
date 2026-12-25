@@ -583,6 +583,13 @@ You can change when the ground link opens without moving either satellite.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/constellation-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">ConstellationHandover</span></code>, run 0. Compare the bulletin, access control,
 vessel request and satellite response on the two passes. The second
 exchange starts 120 s after the first.</p>
+<p>A <strong>pass</strong> is the interval in which a moving satellite can serve a ship. In
+the delivery runs <a class="reference external" href="../../../../ned/ardora.applications.maritimevde.MarineSatMultiBearerGateway.html">MarineSatMultiBearerGateway</a> submits the reading for a
+satellite pass. <a class="reference external" href="../../../../ned/ardora.applications.maritimevde.MarineVdeSatReceiver.html">MarineVdeSatReceiver</a> accepts it on the satellite side.
+After the ground connection, <a class="reference external" href="../../../../ned/ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> can leave it
+in the care of <a class="reference external" href="../../../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a>. Compare the time the reading
+reaches the ground with its application receipt at shore. An entire second
+wait can occur on land.</p>
 <section id="constellation-schedule">
 <h2>Constellation schedule<a class="headerlink" href="#constellation-schedule" title="Link to this heading">¶</a></h2>
 <figure class="align-center" id="id1">

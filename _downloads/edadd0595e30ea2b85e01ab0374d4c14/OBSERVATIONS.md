@@ -84,10 +84,11 @@ reports that are already stale when they arrive.
 
 ![Measured localization geometry, following separation and estimate lifetime](doc/observations.png)
 
-*Figure 1. (A) Surveyed anchor arrangement and estimated fix, with all
-coordinates in metres. (B) Measured separation over 20 s, including the
-7–13 s noise blackout (shaded). (C) Estimate validity transitions in
-the localization and tracking blackout experiments.*
+*Figure 1. When can the vehicle still estimate a position?* In A compare the
+estimated position with the known beacon positions, all in metres. In B follow
+the gap between the tracker and target over 20 s. Noise interrupts
+communication from 7 to 13 s. Check C to see when the position and tracking
+estimates became unusable and when each recovered.
 
 ### Localization results
 

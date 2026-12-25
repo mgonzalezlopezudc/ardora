@@ -568,10 +568,10 @@
         <article role="main" id="furo-main-content">
           <section id="observation-and-bundle-delivery-architecture">
 <h1>Observation and bundle delivery architecture<a class="headerlink" href="#observation-and-bundle-delivery-architecture" title="Link to this heading">¶</a></h1>
-<p>Source 42 sends reading 1. By the time the reading reaches shore
-its original OMNeT++ packet may have been destroyed, a gateway may
-have retried it and a bundle agent may have stored a copy. How
-should a callback identify the record it completes?</p>
+<p>Source 42 sends reading 1. By the time the reading reaches shore, a gateway
+has replaced the packet. A bundle agent may have stored a copy. If the gateway
+tries again, which request does the next callback complete? Which reading
+should the application count?</p>
 <p>This chapter follows the observation through a header check, a
 queue, a choice of link and a Bundle Protocol transfer. It explains
 what each module can retain and how to correlate asynchronous

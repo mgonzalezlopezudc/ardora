@@ -578,6 +578,11 @@ ARDORA. The gap between those events is the outage on the chart.</p>
 tracker has its own clock. Each time it decodes a position report,
 it keeps the fix and starts counting how long it has been since
 that update. Follow the three rows from left to right.</p>
+<p>A <strong>fix</strong> is a measured position. At <a class="reference external" href="../../../../ned/ardora.node.ais.AisShoreStation.html">AisShoreStation</a>,
+<a class="reference external" href="../../../../ned/ardora.applications.ais.AisReporting.html">AisReporting</a> passes decoded reports to <a class="reference external" href="../../../../ned/ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a>. The
+tracker can keep the last fix on display after it has stopped projecting the
+ship’s motion. Read the two rows of the timeline separately. A stationary
+marker may simply be an old fix.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../../_images/outage.svg"><img alt="The ship is offline from 150 to 240 seconds. The prediction disappears at the 161 second sample and the fix at 166. Both return at 301 seconds." src="../../../../_images/outage.svg" style="width: 720px;" />
 </a>
@@ -757,10 +762,10 @@ ground-truth navigation CSV files). The maritime variant uses horizontal
 polarization so that short initial intra-cluster links stay within the
 supported P.526 admittance domain.</p></li>
 </ul>
-<p>Each output CSV stores raw simulation ticks, physical carrier frequency in Hz,
-and desired signal power in W; delivery coordinates and motion retain native
-AIS integer encodings, tracker coordinates are in degrees, missing entries are
-left empty, and completed runs end with a trailing <code class="docutils literal notranslate"><span class="pre">COMPLETE</span></code> record.</p>
+<p>Check the units before comparing the CSV files. Times are simulation ticks,
+frequency is in hertz and desired signal power is in watts. Delivered
+coordinates and motion use AIS integer codes. Tracker coordinates are in
+degrees. Missing values are blank. A complete run ends with <code class="docutils literal notranslate"><span class="pre">COMPLETE</span></code>.</p>
 <p>Download the simulation configuration:
 <a class="reference download internal" download="" href="../../../../_downloads/fbc2bf3f398c7e3451faeb7759304566/omnetpp.ini"><code class="xref download docutils literal notranslate"><span class="pre">omnetpp.ini</span></code></a></p>
 </section>

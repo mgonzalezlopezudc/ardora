@@ -15,6 +15,13 @@ the exchange is visible in the scheduling of bursts than in the
 motion of a wavefront. Use the lights to locate the transmitters
 and the event log to time individual receptions.
 
+A berth plan tells a ship where to moor. In :ned:`VdesRoadstead` the shore
+station addresses it to Meridian. :ned:`VdeTerMac` handles the terrestrial
+transfer and :ned:`VdesOsgVisualizer` shows where the radio signals travel.
+Look for the plan’s identifier in the receiving application on Meridian.
+Compare that one receipt with the three application deliveries of Vega’s
+broadcast.
+
 .. figure:: media/roadstead.png
    :width: 100%
    :alt: At sunset three ships cross a coastal harbor. Cyan, gold and violet radio paths connect the ships and the lighthouse.
@@ -51,11 +58,11 @@ application-layer guarantee:
   tracking the moving vessel. The transmission counter increments once per
   frame, regardless of how many stations receive it.
 * A **directed arc** with a midpoint arrowhead appears when a receiver
-  completes a frame, with a highlight gliding toward that station. For
-  VDE-TER, data fragments arch higher and brighter than control frames
-  (bulletins, grants, and acknowledgments), addressed unicast deliveries shine
-  at full brightness while overheard unicast receptions are dimmed, and frames
-  corrupted by bit errors are highlighted in coral-red.
+  completes a frame. Follow the moving highlight to that station.
+  VDE-TER data arcs are higher and brighter than the arcs for bulletins,
+  grants and acknowledgments. The intended receiver lights up at full
+  brightness. Radios that overhear the burst appear dimmer. Coral red
+  marks a bit error.
 * A **live packet ticker** above the lower-left service counters logs the most
   recent timestamped transmissions and addressed receptions (or ``[ERR]``
   events). Visual markers persist for four simulated seconds and stay anchored
@@ -136,10 +143,10 @@ ends of the link.
 
 Finally, open **Duplex** and run to 89 s. At 82 s, North Light submitted a
 7,400-byte berth plan addressed specifically to Meridian (station 244001002).
-The bright, high violet data arc and arrowhead connect North Light directly to
-Meridian (logged in the lower-left ticker), while fainter violet arcs show
-Aurora and Vega physically overhearing the same bursts without delivering the
-berth plan to their application layers.
+Follow the high, bright violet arc from North Light to Meridian. The
+lower-left display names the receiver. Fainter arcs reach Aurora and Vega
+because their radios hear the same bursts. Neither application gets the berth
+plan.
 
 .. figure:: media/downlink.png
    :width: 100%
@@ -161,10 +168,10 @@ From ``showcases/maritime-osg-vdes``, run the automated invariance check:
 The script executes **Reference** without the 3D observer and then all five
 views with Cmdenv's simulated GUI refresh active, confirming that transmission
 starts, requests, local completions, and application deliveries match in exact
-order and timestamp. For run 0 with seed set 1, expect 37 AIS, 1 ASM, and 93
-VDE-TER transmissions, together with five application deliveries (the three ASM
-copies plus the two VDE-TER segments); AIS reports are tallied separately by
-each station's ``reporting`` module.
+order and timestamp. In run 0 with seed set 1, count 37 AIS, one ASM and 93
+VDE-TER transmissions. At the applications look for **five deliveries**. One
+ASM broadcast accounts for three copies, and two VDE-TER segments account for
+the rest. Each station’s ``reporting`` module counts AIS reports separately.
 
 The lighthouse, ships, harbor buildings, turbines, and wakes are generated
 procedurally and enlarged by a factor of 1.7 for readability, while radio

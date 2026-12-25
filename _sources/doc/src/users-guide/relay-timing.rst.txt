@@ -74,12 +74,13 @@ has **180.55 ms** in hand.
    Follow the sound from A to B, then allow time for the complete
    frame. The dashed marker shows what B would have done in silence.
 
-The relays are 40 m apart horizontally and 30 m apart vertically.
-Their 50 m path takes 33.33 ms. Add 50 ms of frame time and A needs
-a lead of **83.33 ms** to get a complete copy to B. The remaining
-97.21 ms is spare time. B recognizes the same source and sequence
-number coming from a shallower relay and cancels. The buoy receives
-the reading at 1.556295 s.
+The relays are 40 m apart horizontally and 30 m vertically. Sound takes 33.33
+ms to cross that 50 m path. B also needs the full 50 ms frame before it can
+identify a copy. A must therefore start at least **83.33 ms** ahead of B.
+
+Here B has another 97.21 ms to spare. It recognises the source and sequence
+number, sees that A is shallower and cancels its own transmission. The buoy
+receives the reading at 1.556295 s.
 
 Two ways a shorter timer can cost more
 ---------------------------------------

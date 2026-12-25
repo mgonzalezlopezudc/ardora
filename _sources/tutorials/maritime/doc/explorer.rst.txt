@@ -479,14 +479,17 @@ Move the receiver in the :doc:`two-sensor timeline
 </doc/src/users-guide/sharing>`. Find a case in which transmitters
 take turns yet the receiver hears both signals at once.
 
-For unslotted ALOHA, another equal-length burst can overlap yours
-if it starts up to one frame time before or after yours at the
-receiver. With independent Poisson starts and an average of :math:`G`
-starts per frame time, the probability of at least one such start
-is :math:`1-e^{-2G}`. The panel uses aggregate load across all nodes.
-This is an overlap estimate. Periodic traffic, synchronized starts
-and reception of a stronger overlapping frame can change the outcome.
-The next two calculations answer different questions.
+Suppose your burst lasts one second at the receiver. Another one-second burst
+starting half a second earlier overlaps the first half of yours. A burst
+starting half a second later overlaps the second half. The full interval in
+which a competing start can cause overlap spans two frame times.
+
+For unslotted ALOHA the panel adds the load from all nodes. With independent
+Poisson starts and an average of :math:`G` starts per frame time, the
+probability of at least one competing start is :math:`1-e^{-2G}`. Periodic or
+synchronised starts change that calculation. The receiver may still decode a
+stronger burst during an overlap. The next two calculations answer different
+questions.
 
 * **Slotted FAMA.** How much room must one control frame have?
   Add its 250 ms budget to the one-way travel time and the guard.

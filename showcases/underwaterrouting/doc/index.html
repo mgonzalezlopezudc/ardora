@@ -593,6 +593,12 @@ transmissions.</span><a class="headerlink" href="#id1" title="Link to this image
 look at what B heard and when it decided to wait.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/underwaterrouting-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">DbrDense</span></code>, run 0. Follow two selected observations through relay A. The
 gap between arrows includes the relay’s forwarding delay.</p>
+<p>Each <a class="reference external" href="../../../ned/ardora.showcases.underwaterrouting.MeasuredUnderwaterForwarder.html">MeasuredUnderwaterForwarder</a> can hear a broadcast from the source
+and another copy from a neighbouring relay. Set <code class="docutils literal notranslate"><span class="pre">algorithm</span> <span class="pre">=</span> <span class="pre">&quot;dbr&quot;</span></code> on
+<a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a> to make this decision from the depth in each
+copy. Follow one sequence number at both relays.
+At the sink separate the first arrival from later copies. Extra copies consume
+airtime even when the count of distinct readings stays at three.</p>
 <section id="which-relay-should-spend-airtime">
 <h2>Which relay should spend airtime?<a class="headerlink" href="#which-relay-should-spend-airtime" title="Link to this heading">¶</a></h2>
 <p><strong>Flooding</strong> lets each relay repeat a reading once. The source and

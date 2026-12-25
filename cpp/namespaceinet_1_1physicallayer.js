@@ -1,5 +1,6 @@
 var namespaceinet_1_1physicallayer =
 [
+    [ "anonymous_namespace{AcousticBackgroundNoise.cc}", "namespaceinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03.html", "namespaceinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03" ],
     [ "anonymous_namespace{AcousticMultipath.cc}", "namespaceinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03.html", "namespaceinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03" ],
     [ "anonymous_namespace{AcousticPathLoss.cc}", "namespaceinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03.html", "namespaceinet_1_1physicallayer_1_1anonymous__namespace_02AcousticPathLoss_8cc_03" ],
     [ "anonymous_namespace{AcousticSspPropagation.cc}", "namespaceinet_1_1physicallayer_1_1anonymous__namespace_02AcousticSspPropagation_8cc_03.html", [

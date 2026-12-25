@@ -584,9 +584,15 @@ the first experiment with the energy balance in the second.</p>
 </figure>
 <section id="defining-a-place-in-the-formation">
 <h2>Defining a place in the formation<a class="headerlink" href="#defining-a-place-in-the-formation" title="Link to this heading">¶</a></h2>
-<p>Two followers aim for offsets of 4 m behind and 3 m to either side of the leader.
-Each updates its desired position from acoustic reports. Slot error measures the
-distance to the intended position relative to the actual leader.</p>
+<p>Two followers aim for positions 4 m behind the leader and 3 m to either side.
+Each <a class="reference external" href="../../../ned/ardora.applications.underwatercooperation.CooperativeObservationApp.html">CooperativeObservationApp</a> uses reports from the leader to update a
+target for <a class="reference external" href="../../../ned/ardora.mobility.single.CooperativeWaypointMobility.html">CooperativeWaypointMobility</a>. Here a <em>slot</em> means a place in
+the formation. Measure the follower’s distance from where it belongs relative
+to the <strong>actual</strong> leader.</p>
+<p>A dock poses a different problem. <a class="reference external" href="../../../ned/ardora.applications.underwatercooperation.CooperativeDockApp.html">CooperativeDockApp</a> controls a berth,
+a place for one vehicle. <a class="reference external" href="../../../ned/ardora.applications.underwatercooperation.CooperativeDockingVehicleApp.html">CooperativeDockingVehicleApp</a> needs a message
+confirming permission to charge. Even an exact prediction of the dock’s
+position cannot supply that permission.</p>
 </section>
 <section id="predicting-motion-and-waiting-for-permission">
 <h2>Predicting motion and waiting for permission<a class="headerlink" href="#predicting-motion-and-waiting-for-permission" title="Link to this heading">¶</a></h2>

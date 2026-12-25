@@ -584,18 +584,32 @@ as well as the number of commitments.</p>
 </figure>
 <section id="how-the-vehicles-rebuild-the-assignment">
 <h2>How the vehicles rebuild the assignment<a class="headerlink" href="#how-the-vehicles-rebuild-the-assignment" title="Link to this heading">¶</a></h2>
-<p>Each vehicle broadcasts a 29-byte row of costs for three tasks. A vehicle needs a
-complete set of rows for the current round. It maximizes the number of feasible
-assignments and then minimizes the sum of individually rounded millimetre costs. Each vehicle
-acts only on its own assignment.</p>
+<p>Each <a class="reference external" href="../../../ned/ardora.applications.underwatercooperation.CooperativeFleetTaskApp.html">CooperativeFleetTaskApp</a> sends a 29-byte bid listing the cost of
+reaching each of three tasks. One broadcast can fill a row in two neighbours’
+tables. All three vehicles need all three rows for everyone to decide. That
+takes six successful receptions for three transmissions.</p>
+<p>Each vehicle with a complete table first finds the assignments that cover the
+most feasible tasks. It rounds each travel distance to millimetres and chooses
+the assignment with the smallest total. It then tells
+<a class="reference external" href="../../../ned/ardora.mobility.single.CooperativeWaypointMobility.html">CooperativeWaypointMobility</a> only where <strong>its own vehicle</strong> should go.
+An incomplete table leaves that vehicle waiting.</p>
+<figure class="align-default" id="id2">
+<a class="reference internal image-reference" href="../../../_images/bids-at-three-seconds.svg"><img alt="At 3 s only vehicle 0 has all three bids. Both other vehicles lack bid 0." src="../../../_images/bids-at-three-seconds.svg" style="width: 604px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Read across one vehicle’s row in <code class="docutils literal notranslate"><span class="pre">FleetTaskAsymmetricLoss</span></code>, run 0. Noise
+spoils the first broadcast. Vehicle 0 already knows its own costs and can
+still use the other two broadcasts.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 </section>
 <section id="commitments-after-a-lost-round">
 <h2>Commitments after a lost round<a class="headerlink" href="#commitments-after-a-lost-round" title="Link to this heading">¶</a></h2>
-<figure class="align-default" id="id2">
+<figure class="align-default" id="id3">
 <a class="reference internal image-reference" href="../../../_images/fleet-autonomy-comparison.svg"><img alt="Vehicles committed at 3 s, FleetTaskNominal 3, FleetTaskAsymmetricLoss 1, FleetTaskCollision 0, FleetTaskRecovery 0." src="../../../_images/fleet-autonomy-comparison.svg" style="width: 756px;" />
 </a>
 <figcaption>
-<p><span class="caption-text">One deterministic scenario per configuration. Each bar shows run 0.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+<p><span class="caption-text">One deterministic scenario per configuration. Each bar shows run 0.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Under asymmetric loss one vehicle can decide while the other two wait. In the

@@ -576,6 +576,11 @@ second’s to find the extra gap due to motion.</p>
 follows a three-dimensional BonnMotion track. It holds position
 through 4 s, moves between 4 and 7 s and stops again. Use the first
 two packets to measure the path before and after the move.</p>
+<p><a class="reference external" href="../../../ned/ardora.mobility.single.MarineTraceMobility.html">MarineTraceMobility</a> supplies the moving node’s position.
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> uses the distance to the buoy to determine the
+travel time of each acoustic burst. Pair each <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.janus.JanusRadio.html">JanusRadio</a> transmission
+with its own arrival. If the <strong>departure</strong> spacing stays fixed while the
+<strong>arrival</strong> spacing grows, the second signal spent longer in the water.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/mobility-link.svg"><img alt="Sensor positions 150 and 300 m from the buoy form a triangle with 180 m horizontal and 240 m vertical offsets at the second send." src="../../../_images/mobility-link.svg" style="width: 760px;" />
 </a>
@@ -600,12 +605,10 @@ and subtracting consecutive arrivals gives</p>
 </div>
 <p>Here, the first two arrivals are separated by 5.1 s against a 5 s transmit
 period, revealing <span class="math notranslate nohighlight">\(\tau_2 - \tau_1 = 0.1\text{ s}\)</span> of additional flight
-time. At c = 1,500 m/s, that extra 100 ms corresponds to
-Δd = 150 m of added slant range. Checking the 3D
-coordinates confirms why full 3D geometry matters: the sensor’s depth increases
-by only 90 m (from 150 m to 240 m), so a depth-only calculation misses the
-180 m horizontal displacement that brings the slant range to
-<span class="math notranslate nohighlight">\(\sqrt{180^2 + 240^2} = 300\text{ m}\)</span>.</p>
+time. At c = 1,500 m/s, that extra 100 ms corresponds to Δd = 150 m of added
+slant range. The sensor descends from 150 to 240 m and moves 180 m
+horizontally. Using depth alone misses that second change. The straight-line
+distance to the buoy becomes <span class="math notranslate nohighlight">\(\sqrt{180^2 + 240^2} = 300\text{ m}\)</span>.</p>
 <p>Notice the geometric limit of single-buoy timing: infinitely many 3D paths
 connect two spheres of radii 150 m and 300 m around the buoy. Even a
 noise-free pair of arrival timestamps cannot distinguish which horizontal
@@ -630,10 +633,9 @@ change between timestamps defines linear motion across that interval.</p>
 </div>
 <p>The identical coordinates at 0 s and 4 s hold the sensor stationary for the
 first packet, and the transit finishes at 7 s—just ahead of the second
-departure at 7.2 s. This structure packs two clean stationary range
-measurements into a single simulation run; the rapid displacement over three
-seconds is a synthetic timing test designed to make the delay shift
-unmistakable rather than a realistic vehicle speed profile.</p>
+departure at 7.2 s. One run gives you two measurements with the sender at rest at different
+distances. The move between them takes just three seconds to make the change
+in delay easy to spot. This speed is artificial.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config MobileNodes]</span>
 <span class="na">*.node[1].display-string</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"i=ardora/detailed/buoy"</span>
 <span class="na">*.node[0].mobility.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"MarineTraceMobility"</span>

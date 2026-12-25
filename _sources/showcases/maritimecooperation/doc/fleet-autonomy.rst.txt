@@ -19,10 +19,24 @@ as well as the number of commitments.
 How the vehicles rebuild the assignment
 ---------------------------------------
 
-Each vehicle broadcasts a 29-byte row of costs for three tasks. A vehicle needs a
-complete set of rows for the current round. It maximizes the number of feasible
-assignments and then minimizes the sum of individually rounded millimetre costs. Each vehicle
-acts only on its own assignment.
+Each :ned:`CooperativeFleetTaskApp` sends a 29-byte bid listing the cost of
+reaching each of three tasks. One broadcast can fill a row in two neighbours’
+tables. All three vehicles need all three rows for everyone to decide. That
+takes six successful receptions for three transmissions.
+
+Each vehicle with a complete table first finds the assignments that cover the
+most feasible tasks. It rounds each travel distance to millimetres and chooses
+the assignment with the smallest total. It then tells
+:ned:`CooperativeWaypointMobility` only where **its own vehicle** should go.
+An incomplete table leaves that vehicle waiting.
+
+.. figure:: bids-at-three-seconds.svg
+   :width: 100%
+   :alt: At 3 s only vehicle 0 has all three bids. Both other vehicles lack bid 0.
+
+   Read across one vehicle’s row in ``FleetTaskAsymmetricLoss``, run 0. Noise
+   spoils the first broadcast. Vehicle 0 already knows its own costs and can
+   still use the other two broadcasts.
 
 Commitments after a lost round
 ------------------------------

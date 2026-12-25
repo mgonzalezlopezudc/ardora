@@ -575,6 +575,11 @@ in the waypoint file turn that distance into a speed.</p>
 one leg first. Then compare the chart projection, the velocity
 arrows in Qtenv and the three coordinates ARDORA records as the
 vessel moves.</p>
+<p>A waypoint is a position the vessel must reach at a given time. In
+<a class="reference external" href="../../../../ned/ardora.examples.mobility.maritime.MaritimeNetwork.html">MaritimeNetwork</a>, <a class="reference external" href="../../../../ned/ardora.mobility.single.VesselTrackMobility.html">VesselTrackMobility</a> reads those points and
+moves the vessel between them. The map and the velocity arrow both use that
+motion. Compare the arrow with the displacement over one leg. No radio report
+is needed to draw the ship here.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../../_images/chart.svg"><img alt="The cargo ship travels northwest and the tanker southeast for 540 seconds before both stop for 180 seconds." src="../../../../_images/chart.svg" style="width: 907px;" />
 </a>
@@ -649,10 +654,10 @@ either vessel. Because the simulator tracks positions in ECEF rather than a
 flat map plane, <code class="docutils literal notranslate"><span class="pre">positionZ</span></code> changes as a ship moves north even at constant
 altitude—and all three coordinates flatten into horizontal lines during the
 180 s dwell.</p>
-<p>When preparing an imported real-world fleet rather than synthetic tracks,
-follow <code class="docutils literal notranslate"><span class="pre">examples/ais/imported-fleet.md</span></code>: clip every vessel to a single
-shared UTC window, retain the fixes bracketing its edges, and inspect the
-preparation manifest for rejected tracks or gaps. Shifting each ship to start
+<p>For recorded tracks, follow <code class="docutils literal notranslate"><span class="pre">examples/ais/imported-fleet.md</span></code>. Use the same
+UTC time window for every vessel. Keep the position fixes on either side of
+the window so you can interpolate at its edges. Check the preparation manifest
+for rejected tracks and gaps. Shifting each ship to start
 at its own first fix would fabricate close encounters between vessels that
 actually passed hours apart. Continue with <a class="reference internal" href="../../vesselmobility/doc/index.html"><span class="doc">How does vessel motion become an AIS position report?</span></a>
 to see how vessel motion feeds into transmitted AIS position reports.</p>

@@ -7,11 +7,11 @@ where ARDORA draws those boundaries.
 
 ## Why build a separate library?
 
-ARDORA links a separately built INET. This keeps the upstream framework
-usable without maintaining a private patch series. It also makes the INET
-revision and enabled features part of the experimental conditions. Test
-the intended build pair when moving the pin. A fork-specific correction
-can disappear even when the new build succeeds.
+ARDORA links against a separate build of INET. You can use the upstream
+framework directly. Record its revision and enabled features with each
+experiment. When changing the supported INET revision, test it with ARDORA. A
+successful build alone will miss a change of behaviour that used to depend on
+a patch in the maritime fork.
 
 NED uses `ardora` to separate model names. Retaining the existing C++
 namespace preserves registration and source compatibility. Loading the

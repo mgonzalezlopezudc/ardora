@@ -854,10 +854,10 @@ channels. This is the <strong>autonomous upper-leg map</strong>.</p></li>
 so the vessel can keep listening for shore advertisements.</p></li>
 </ul>
 <p>When two coastal service areas overlap, a vessel stays locked to its currently
-selected shore station. If that shore’s bulletin expires while the ship is
-still inside the overlap zone, terrestrial data access is suspended until
-either a fresh usable bulletin arrives from that shore or the vessel leaves the
-overlap and selects another shore. When laying out multi-shore coastlines,
+selected shore station. What if the bulletin expires while the ship is still in the overlap?
+Terrestrial data access stops. It resumes when the same shore station sends a
+fresh usable bulletin or when the ship leaves the overlap and selects another
+station. When laying out multi-shore coastlines,
 always assign adjacent shore stations <strong>disjoint bulletin frames, announcement
 slots, and assignable data lanes</strong> so their control traffic never collides.</p>
 <p>Applications interact with VDE-TER through <code class="docutils literal notranslate"><span class="pre">VdeSocket</span></code>:</p>
@@ -960,12 +960,14 @@ grants. Pair A remains the discovery channel, and the ship’s equipment
 coordinator enforces the strict priority ladder <strong>AIS &gt; ASM &gt; VDE-TER &gt;
 VDE-SAT</strong>.</p></li>
 </ul>
-<p>The <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code> directory includes <code class="docutils literal notranslate"><span class="pre">VdeSatAccess</span></code> (short messages),
-<code class="docutils literal notranslate"><span class="pre">VdeSatDataTransfer</span></code> (assigned segmented transfers),
-<code class="docutils literal notranslate"><span class="pre">TerrestrialSatelliteSharing</span></code> (Pair-C shared-band operation),
-<code class="docutils literal notranslate"><span class="pre">IntegratedVdes</span></code> (all four services running together alongside a matched
-control with VDE application traffic disabled), and <code class="docutils literal notranslate"><span class="pre">VdesScalability</span></code> (fleet
-size sweeps plus a bounded stop/restart case).</p>
+<p>Start in <code class="docutils literal notranslate"><span class="pre">examples/vdes</span></code> with <code class="docutils literal notranslate"><span class="pre">VdeSatAccess</span></code> for short messages. Use
+<code class="docutils literal notranslate"><span class="pre">VdeSatDataTransfer</span></code> to follow a longer message split across assigned
+transmissions. In <code class="docutils literal notranslate"><span class="pre">TerrestrialSatelliteSharing</span></code>, watch what happens when the
+two services share the frequency band on Pair C.</p>
+<p><code class="docutils literal notranslate"><span class="pre">IntegratedVdes</span></code> runs all four services together. Repeat it with VDE
+application traffic disabled to see what the other services can send on their
+own. Use <code class="docutils literal notranslate"><span class="pre">VdesScalability</span></code> to vary the fleet size or to watch a station stop
+and restart during a run.</p>
 <section id="multi-satellite-leo-constellations-and-pass-handovers">
 <h3>Multi-satellite LEO constellations and pass handovers<a class="headerlink" href="#multi-satellite-leo-constellations-and-pass-handovers" title="Link to this heading">¶</a></h3>
 <p>Imagine taking a photograph of the sky at 150 s in the

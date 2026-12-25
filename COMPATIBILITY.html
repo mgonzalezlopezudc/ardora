@@ -634,11 +634,11 @@ check which library the release launcher will load.</p>
 <span class="w">    </span>ldd<span class="w"> </span>src/libARDORA.so<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>libINET
 </pre></div>
 </div>
-<p>Expect a path under <code class="docutils literal notranslate"><span class="pre">$INET_ROOT/src</span></code>. For debug, inspect <code class="docutils literal notranslate"><span class="pre">src/libARDORA_dbg.so</span></code>.
-When switching between built INET trees, clean the affected ARDORA mode
-before rebuilding it, for example with <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">clean</span> <span class="pre">MODE=release</span></code> followed
-by <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">-j4</span> <span class="pre">MODE=release</span></code>. If you change the compiler, OMNeT++ installation
-or INET features, rebuild INET first.</p>
+<p>The INET library path should start with <code class="docutils literal notranslate"><span class="pre">$INET_ROOT/src</span></code>. For a debug build,
+check <code class="docutils literal notranslate"><span class="pre">src/libARDORA_dbg.so</span></code> instead.</p>
+<p>If you switch to another INET build, clean and rebuild ARDORA in the mode you
+use. For release mode, run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">clean</span> <span class="pre">MODE=release</span></code> followed by <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">-j4</span> <span class="pre">MODE=release</span></code>. Rebuild INET first if you changed the compiler, OMNeT++
+installation or INET features.</p>
 </section>
 <section id="choose-inet-features">
 <h2>Choose INET features<a class="headerlink" href="#choose-inet-features" title="Link to this heading">¶</a></h2>

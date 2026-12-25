@@ -1,10 +1,13 @@
 # Delay-tolerant delivery
 
-A buoy stores a reading for a second before it creates a bundle.
-How much of the original lifetime remains? Keep the source,
-sequence and sampling time with the record. Trace bundle creation,
-storage admission and application delivery separately so that the
-waiting time at the buoy appears in the final age.
+A sensor reading has a deadline. The buoy holds it in a queue before creating
+a **bundle**, a message that can wait for a link to become available. How much
+time can the bundle spend waiting?
+
+Keep the source, sequence number and sampling time with the reading. Record
+when the buoy creates the bundle, when the store accepts it and when the
+destination application gets the reading. These times show how much of the
+original budget each step used.
 
 ## Check the time budgets
 

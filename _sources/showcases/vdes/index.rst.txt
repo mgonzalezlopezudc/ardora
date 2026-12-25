@@ -24,6 +24,13 @@ and terrestrial VDE operate concurrently across the same coastal fleet.
    needs a fresh schedule from the next satellite. A ground relay may
    still have to store the data before it can reach shore.
 
+For one request from :ned:`VdeTrafficApp`, find the sending station, request
+number and receiving station. :ned:`VdeTerMac` schedules the coastal service
+and :ned:`VdeSatMac` handles the satellite service. Stop the receiver’s clock
+when its application gets the data. Stop the sender’s clock when it learns the
+outcome. The gap between those events is where you can look for a delayed
+reply.
+
 Where to start
 --------------
 

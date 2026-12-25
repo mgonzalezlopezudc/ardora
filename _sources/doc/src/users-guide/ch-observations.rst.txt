@@ -368,15 +368,16 @@ fields you need while the signal is being delivered.
 Forward through an underwater relay and store between contacts
 --------------------------------------------------------------
 
-To feed depth-based underwater routing directly into a surface gateway, place :ned:`MarineDbrObservationForwarder` at the
-seabed source. Inside the buoy, wire the DBR sink's ``observationOut`` gate
-directly to ``observationIn`` on :ned:`MarineDbrObservationAdapter`, point
-``gatewayModule`` to the local observation gateway (with a bound IPv4 address),
-and match the DBR sink's ``maxAge`` to the gateway's ``maxRecordAge``. The
-adapter preserves the original creation timestamp so the gateway applies its
-standard queue admission and expiry rules. In ``showcases/scheduledobservation``,
-compare ``DbrLive``, ``NoRelay``, and ``NoFix`` across the same four source
-observations.
+With depth-based routing (DBR), a seabed instrument sends a reading towards
+the surface via shallower relays. Place :ned:`MarineDbrObservationForwarder`
+at the source. Inside the buoy connect the DBR sink’s ``observationOut`` gate
+to ``observationIn`` on :ned:`MarineDbrObservationAdapter`.
+
+Point ``gatewayModule`` at the local observation gateway and bind its IPv4
+address. Match the sink’s ``maxAge`` to the gateway’s ``maxRecordAge``. The
+adapter keeps the original sampling time, so waiting underwater uses part of
+the time the gateway has left. Compare ``DbrLive``, ``NoRelay`` and ``NoFix``
+in ``showcases/scheduledobservation``. All three offer the same four readings.
 
 If the link to shore opens only occasionally, use
 :ned:`MarineDtnMultiBearerGateway` with :ned:`MarineDtnObservationSink`.

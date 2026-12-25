@@ -563,11 +563,11 @@
         <article role="main" id="furo-main-content">
           <section id="updating-a-gateway-queue-subclass">
 <h1>Updating a gateway queue subclass<a class="headerlink" href="#updating-a-gateway-queue-subclass" title="Link to this heading">¶</a></h1>
-<p>A subclass removes a reading from the queue. How many bytes are
-available for the next arrival? <a class="reference external" href="../../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a>
-now updates the private queue and its byte count together. Rebuild
-C++ subclasses and replace access to the former protected members.
-Existing NED configurations can stay as they are.</p>
+<p>A gateway queue has two limits. It can run out of places for records or out of
+bytes. Removing one reading frees a place and the bytes in that reading.
+<a class="reference external" href="../../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> now keeps those counts together in a private
+queue. Rebuild C++ subclasses and replace access to the former protected
+members. Existing NED configurations can stay as they are.</p>
 <ul class="simple">
 <li><p>Read records through <code class="docutils literal notranslate"><span class="pre">getQueuedRecords()</span></code> and their combined serialized
 size through <code class="docutils literal notranslate"><span class="pre">getQueuedBytes()</span></code>. The capacity parameters remain

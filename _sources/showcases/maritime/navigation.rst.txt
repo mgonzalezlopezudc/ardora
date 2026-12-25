@@ -16,6 +16,13 @@ header it would take it 56 m deeper. Four fixed acoustic beacons help
 the relay estimate its own position. They cannot correct the source's
 claim.
 
+:ned:`RuntimeRangePositionEstimator` uses distances to the beacons to locate
+the relay. :ned:`RuntimeDepthAdapter` supplies its estimated depth to
+:ned:`UnderwaterDbr`, the depth-based routing module. Check the sign of the
+depth difference at that decision, then look for a transmission by the relay.
+A copy received directly from the source at the sink would tell you nothing
+about that decision.
+
 .. figure:: /doc/src/users-guide/maritime/dbr-depth-bias-scenario.svg
    :width: 100%
    :align: center

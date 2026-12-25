@@ -15,6 +15,13 @@ Follow the same upload twice over terrestrial VHF Data Exchange
 the scheduler how good the signal is. Look for the first burst
 that can benefit from that feedback.
 
+:ned:`VdeTrafficApp` submits one file. :ned:`VdeTerMac` requests time on the
+channel and divides the file among the granted slots. Feedback from the other
+station can change the format of later bursts. Mark the first change of
+format, the last data arrival and the sender’s confirmation. If the data
+finishes earlier but the next return slot stays fixed, the receiver gains more
+time than the sender does.
+
 .. figure:: adaptation.svg
    :width: 100%
    :alt: For a 16,000-byte upload the confirmation time drops from 20.093 to 10.493 seconds. For a 15,000-byte download it drops from 13.893 to 11.493 seconds.
@@ -53,11 +60,11 @@ travel before the receiver has evidence for a recommendation.
 The ship then waits for a new grant. Even a perfect recommendation
 cannot shorten that initial wait.
 
-To quantify link quality, ARDORA converts the mean received
-signal-to-noise-and-interference ratio (:math:`\overline{\mathrm{SNIR}}`) of
-each burst into a symbol-level SINR (in dB) using the active mode's channel
-bandwidth :math:`B` and symbol rate :math:`R_s`, and then maps it to an integer
-Channel Quality Indicator (CQI) in the range [0, 255]:
+Start with the mean signal-to-noise-and-interference ratio
+:math:`\overline{\mathrm{SNIR}}` for one burst. ARDORA uses the channel
+bandwidth :math:`B` and symbol rate :math:`R_s` to express that ratio per
+symbol in dB. It then encodes the result as an integer Channel Quality
+Indicator (CQI) between 0 and 255.
 
 .. math::
 

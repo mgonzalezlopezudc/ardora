@@ -586,10 +586,17 @@ intervals between replies as well as the final error.</p>
 </figure>
 <section id="how-the-filter-combines-the-observations">
 <h2>How the filter combines the observations<a class="headerlink" href="#how-the-filter-combines-the-observations" title="Link to this heading">¶</a></h2>
-<p>Three anchors sit 5 m below the surface and one sits at 35 m. The vehicle measures
-round-trip travel time to one anchor at a time. A seven-state extended Kalman filter
-predicts position from displacement, estimates three velocity biases and a common
-range bias, then corrects the prediction using depth and individual ranges.</p>
+<p>Three acoustic beacons with known positions sit 5 m below the surface and a
+fourth sits at 35 m. <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a> times a round trip to one
+beacon at a time. Each reply gives one distance. Many points share that
+distance, so a single reply cannot locate the vehicle.</p>
+<p><a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.UnderwaterNavigationSensor.html">UnderwaterNavigationSensor</a> supplies displacement and depth.
+<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">UnderwaterPositionFusion</a> uses an extended Kalman filter to predict the
+next position from displacement, then correct it using depth and the ranges
+that have arrived. Its seven estimates are three position coordinates, a
+persistent speed error along each axis and one bias shared by all ranges.
+Compare the position error just before a gap in replies with the error when
+replies resume.</p>
 </section>
 <section id="drift-along-the-same-survey-track">
 <h2>Drift along the same survey track<a class="headerlink" href="#drift-along-the-same-survey-track" title="Link to this heading">¶</a></h2>

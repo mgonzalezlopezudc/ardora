@@ -5,6 +5,11 @@ first, or can it cancel its copy? Count relay transmissions alongside unique
 arrivals at the sink. Then remove both relays to see whether the source can
 reach the sink directly.
 
+At each `MeasuredUnderwaterForwarder` check which copy arrived first and
+whether another copy cancelled the pending transmission. Then group the sink
+receipts by sequence. Two arrivals of one reading improve neither the count of
+distinct readings nor the time of its first arrival.
+
 A seabed sensor sends three five-byte records to the shore-facing sink over a shared acoustic channel. One or two intermediate stations can relay them. The void configuration removes both relays and keeps the source and sink positions fixed.
 
 Flooding schedules the first copy seen by each relay using a seeded jitter stream. DBR uses progress toward the surface to schedule its transmission and can cancel on hearing an eligible echo. VBF uses a fixed pipe from the source to the target and a score based on the configured position estimate. The offered records, geometry and radio setup are matched within each topology. The profiles use their own access timers.

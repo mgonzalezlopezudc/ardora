@@ -563,10 +563,11 @@
         <article role="main" id="furo-main-content">
           <section id="connecting-the-two-ais-listening-paths">
 <h1>Connecting the two AIS listening paths<a class="headerlink" href="#connecting-the-two-ais-listening-paths" title="Link to this heading">¶</a></h1>
-<p>Which radio should change channel when the station receives a
-regional assignment? <a class="reference external" href="../../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> follows its receiving connections
-for tuning, carrier sensing and radio mode changes. The path depends
-on how the station operates.</p>
+<p>In the Automatic Identification System (AIS) a ship can listen on two
+channels. A coast station can tell the ship to change channels in a particular
+area. Which radio should the medium access controller tune? <a class="reference external" href="../../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a>
+follows the receiving connections for tuning, carrier sensing and radio mode
+changes. The path depends on how the station operates.</p>
 <ul class="simple">
 <li><p><strong>Operational station.</strong> Trace channel A to <code class="docutils literal notranslate"><span class="pre">receiveIn[0]</span></code>
 and channel B to <code class="docutils literal notranslate"><span class="pre">receiveIn[1]</span></code>. Each connection must start

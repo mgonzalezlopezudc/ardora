@@ -442,17 +442,19 @@ modules—making sure to bind *every* endpoint, including silent receivers. In
 100, and 120 ms respectively; always check which time snapshot was selected
 before tuning transmit power.
 
-**Moving endpoints and BELLHOP ray tracing.** Compare ``Analytical`` with ``Imported``
-in ``showcases/acousticmobilereplay``. For a solver-generated comparison, run
-``GeneratedMovingReplay`` from ``generated.ini`` with its matching trajectory
-files. Remember that a held channel snapshot remains constant between table
-timestamps even while nodes keep moving—shorten the snapshot interval to verify
-that temporal quantization does not skew your results. The :doc:`BELLHOP
-showcase </showcases/underwater/bellhop/doc/index>` supplies a prepared
-two-endpoint ray-tracing dataset and an optional regeneration script; the first
-arrival determines packet transit time, while recorded delay spread summarizes
-multipath dispersion (replay does not synthesize time-domain modem waveforms
-from individual eigenrays).
+**Moving endpoints.** Compare ``Analytical`` with ``Imported`` in
+``showcases/acousticmobilereplay``. A channel snapshot gives the delay and
+gain at one instant. The replay holds them constant until the next snapshot,
+even as the nodes move. Shorten the gap between snapshots and check whether
+your result changes.
+
+**Ray tracing.** BELLHOP calculates the paths sound can follow through water.
+Run ``GeneratedMovingReplay`` from ``generated.ini`` with the matching
+trajectories. The :doc:`BELLHOP showcase
+</showcases/underwater/bellhop/doc/index>` supplies data for two endpoints and
+an optional script to regenerate them. The earliest arrival sets the packet
+delay. The delay spread describes how widely the echoes are separated in time.
+ARDORA uses this summary without synthesising a modem waveform for each ray.
 
 Choose a reception model
 ------------------------

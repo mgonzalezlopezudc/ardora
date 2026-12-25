@@ -576,6 +576,13 @@ Then replay a synthetic table for the same endpoints in ARDORA.
 Compare the acoustic arrival at the buoy before checking the
 queue and the shore sink. A service window can hide an earlier
 difference between the channels.</p>
+<p>In <a class="reference external" href="../../../ned/ardora.showcases.maritimegateway.ChartedGateway.html">ChartedGateway</a> both sensors feed the same
+<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a>. Change only the model between the
+transmitting and receiving radios. <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> calculates the
+path, while <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium.html">ImportedAcousticRadioMedium</a> looks up a delay and a power
+gain for that pair of nodes. Check those two values at the buoy first. Its
+queue can hide a timing difference by holding both readings until the same
+departure.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../_images/fixed-links.svg"><img alt="The two imported sensor-to-buoy links have equal delay and gain." src="../../../_images/fixed-links.svg" style="width: 760px;" />
 </a>
@@ -612,13 +619,11 @@ sweeping transmit power across the sensitivity boundary at fixed noise.</p>
 </section>
 <section id="constructing-an-independent-reference">
 <h2>Constructing an independent reference<a class="headerlink" href="#constructing-an-independent-reference" title="Link to this heading">¶</a></h2>
-<p>The geometry places <code class="docutils literal notranslate"><span class="pre">survey</span></code> at (50, 50, -20) m, <code class="docutils literal notranslate"><span class="pre">sensor</span></code> at
-(250, 250, -20) m, and the surface buoy at
-(150, 150, 0) m. Although the two instruments sit on opposite
-bearings, both share identical horizontal offsets
-(<span class="math notranslate nohighlight">\(|\Delta x| = |\Delta y| = 100\text{ m}\)</span>) and vertical separation
-(<span class="math notranslate nohighlight">\(|\Delta z| = 20\text{ m}\)</span>), giving a slant range and nominal acoustic
-flight time at c = 1500 m/s of:</p>
+<p>The geometry places <code class="docutils literal notranslate"><span class="pre">survey</span></code> at (50, 50, -20) m, <code class="docutils literal notranslate"><span class="pre">sensor</span></code> at (250, 250,
+-20) m, and the surface buoy at (150, 150, 0) m. The sensors lie on opposite
+sides of the buoy. Each is offset by 100 m along both horizontal axes and 20 m
+vertically. Both have the same slant range. Use that distance and a sound
+speed of 1,500 m/s to calculate the one-way travel time.</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[d = \sqrt{100^2 + 100^2 + 20^2} \approx 142.829\text{ m},
@@ -704,10 +709,10 @@ medium.</p></li>
 </ol>
 <p>In this fixture, the five repetitions (<code class="docutils literal notranslate"><span class="pre">-r</span> <span class="pre">0..4</span></code>) replay the same prescribed
 channel table to confirm invariance against other seeded random choices; they
-do not represent five independent ocean measurements. For a gain sensitivity
-study, generate a second dataset with a known gain perturbation and matching
-manifest while holding coordinates and departure times fixed, and verify the
-power shift at the buoy before interpreting any change at shore.</p>
+do not represent five independent ocean measurements. To test sensitivity to gain, generate a second dataset and its matching
+manifest. Change the gain by a known amount. Keep the coordinates and
+departure times fixed. Check that the received power at the buoy changes as
+predicted before interpreting the results at shore.</p>
 <p>The README documents dataset provenance and validation:
 <a class="reference download internal" download="" href="../../../_downloads/89711722f374fce44b11df490eaf267b/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a>.</p>
 </section>

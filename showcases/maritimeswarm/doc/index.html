@@ -586,6 +586,12 @@ links. The moving vehicle has only sound. Both must wait for the
 same connection to shore. Distances in this drawing are schematic.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<p>Inspect the application on the vehicle named <code class="docutils literal notranslate"><span class="pre">dataMule</span></code>. With
+<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> it reports its own measurements. With
+<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> it can carry a sensor’s readings until it can
+reach the buoy. Trace a record by the <strong>original sensor’s identifier</strong> through
+the vehicle and on to <a class="reference external" href="../../../ned/ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a>. Counting packets sent
+by the vehicle would mix these two jobs.</p>
 <section id="two-sources-and-one-contact">
 <h2>Two sources and one contact<a class="headerlink" href="#two-sources-and-one-contact" title="Link to this heading">¶</a></h2>
 <p>The sensor and the buoy’s receiving equipment are 10 m apart at
@@ -668,9 +674,10 @@ on each leg. The vehicle must make positive progress in both directions.
 It charges at constant power until full at its depot before its next trip.
 An unassigned job has a null mule. The plan excludes radio energy, service
 time and communication failures. It does not change during the simulation.</p>
-<p>For example, at 1 m/s with a 2 W propulsion load and 1 W hotel load, a
-2 m one-way job consumes 12 J on its round trip; a 3 W charger replaces
-that energy in 4 s when the initial battery was full.</p>
+<p>Suppose a vehicle travels 2 m out and 2 m back at 1 m/s. Propulsion draws 2 W
+and onboard equipment draws another 1 W, called the <em>hotel load</em>. The four
+seconds of travel cost 12 J. A 3 W charger replaces that energy in 4 s if the
+vehicle started with a full battery.</p>
 </section>
 <section id="two-auvs-carry-records-home">
 <h2>Two AUVs carry records home<a class="headerlink" href="#two-auvs-carry-records-home" title="Link to this heading">¶</a></h2>
@@ -741,10 +748,10 @@ lower-left color legend):</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>DataMule3d<span class="w"> </span>-r<span class="w"> </span><span class="m">0</span>
 </pre></div>
 </div>
-<div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/swarm-3d.mp4" type="video/mp4"></video></div><p>Live Qtenv 3D OpenSceneGraph recording of <code class="docutils literal notranslate"><span class="pre">DataMule3d</span></code> showing the
-current-drifting AUV data mule, blue-green optical offload cone, expanding
-turquoise acoustic SSP wavefront, amber DTN storage ring, and live HUD
-event ticker.</p>
+<div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/swarm-3d.mp4" type="video/mp4"></video></div><p>In the Qtenv 3D view of <code class="docutils literal notranslate"><span class="pre">DataMule3d</span></code>, follow the vehicle as it drifts with
+the current. The blue-green cone shows where it can aim the optical link. The
+turquoise wavefront shows sound spreading through the water. Compare the amber
+storage ring with the events listed on screen.</p>
 </section>
 <section id="related-guides">
 <h2>Related guides<a class="headerlink" href="#related-guides" title="Link to this heading">¶</a></h2>

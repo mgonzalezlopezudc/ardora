@@ -103,14 +103,17 @@ this one geometry.
 Plan a larger study
 -------------------
 
-Choose the number of independent pairs in advance or use the runner's
-precision option. For example, ``--sizes 4 8 --minimum-pairs 20 --pairs 200
---precision 0.3`` requests an interval half-width of 30 percentage points
-at two sensor counts. The sequential calculation accounts for repeated
-looks and both groups. Check ``precision_reached`` for each group.
-The cap can be reached before the target. For a fixed-size interval,
-avoid repeatedly testing whether the result has crossed a decision
-threshold.
+For a fixed sample, choose the number of independent pairs in advance.
+Checking after every run and stopping as soon as the result crosses your
+target can give a misleading interval.
+
+To stop at a chosen precision, use the runner’s sequential calculation. For
+example, ``--sizes 4 8 --minimum-pairs 20 --pairs 200 --precision 0.3``
+studies fleets of four and eight sensors. It starts checking after 20 pairs
+and aims for an interval extending at most 30 percentage points either side of
+the estimate. It accounts for repeated checks and both fleet sizes. Look at
+``precision_reached`` for each size. The run can reach 200 pairs before it
+meets the target.
 
 Next, verify that the physical-layer equations and stochastic receivers match
 independent references in :doc:`validation`.

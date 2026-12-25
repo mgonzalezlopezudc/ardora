@@ -588,6 +588,13 @@ The bars include waits between radio bursts.</span><a class="headerlink" href="#
 </figure>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/integrated-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">IntegratedVdes</span></code>, run 0. Watch the satellite and terrestrial exchanges,
 then pick out the AIS and ASM broadcasts from ship 2.</p>
+<p>Inside <a class="reference external" href="../../../../ned/ardora.node.vdes.VdesVessel.html">VdesVessel</a>, <a class="reference external" href="../../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> schedules position reports,
+<a class="reference external" href="../../../../ned/ardora.linklayer.vdes.asm.AsmMac.html">AsmMac</a> handles short application-specific messages, and
+<a class="reference external" href="../../../../ned/ardora.linklayer.vdes.ter.VdeTerMac.html">VdeTerMac</a> and <a class="reference external" href="../../../../ned/ardora.linklayer.vdes.sat.VdeSatMac.html">VdeSatMac</a> carry the two data services.
+<a class="reference external" href="../../../../ned/ardora.linklayer.vdes.VdesTransmissionCoordinator.html">VdesTransmissionCoordinator</a> arbitrates access to the ship’s
+transmitter. Compare actual burst start times <strong>on the same vessel</strong>. Two
+different vessels can be on the air at the same time without competing for the
+same equipment.</p>
 <section id="separate-four-jobs">
 <h2>Separate four jobs<a class="headerlink" href="#separate-four-jobs" title="Link to this heading">¶</a></h2>
 <p>ITU-R M.2092 integrates four complementary maritime radio services into a single
@@ -602,11 +609,9 @@ between vessels and coast stations (or peer-to-peer).</p></li>
 <li><p><strong>VDE-SAT</strong> (50–100 kHz) extends data exchange beyond coastal range through a
 separate satellite access procedure.</p></li>
 </ul>
-<p>Because a single ship shares onboard radio hardware across these services, its
-equipment coordinator arbitrates simultaneous transmission requests using the
-priority hierarchy AIS &gt; ASM &gt; VDE-TER &gt; VDE-SAT,
-ensuring that routine safety reports retain precedence over lower-priority data
-transfers.</p>
+<p>When simultaneous requests compete for one ship’s transmitter, the coordinator
+gives AIS first priority. ASM follows, then VDE-TER and finally VDE-SAT. A
+routine position report can therefore take precedence over a file transfer.</p>
 <p>It is equally important to distinguish overlapping <em>application lifetimes</em> from
 overlapping <em>radio signals</em>. A long-running transfer spends most of its duration
 waiting for scheduled grants, paging responses, or acknowledgments rather than
@@ -616,10 +621,10 @@ a common receiver.</p>
 </section>
 <section id="keep-a-background-workload">
 <h2>Keep a background workload<a class="headerlink" href="#keep-a-background-workload" title="Link to this heading">¶</a></h2>
-<p>Open <code class="docutils literal notranslate"><span class="pre">examples/vdes/omnetpp.ini</span></code>. The <code class="docutils literal notranslate"><span class="pre">data</span></code> iteration variable switches the
-three extra VDE transfers on or off together, while every ship retains its
-Class A AIS reporting profile and ship 2 submits the same ASM broadcast at 153 s
-in both runs.</p>
+<p>Open <code class="docutils literal notranslate"><span class="pre">examples/vdes/omnetpp.ini</span></code>. The <code class="docutils literal notranslate"><span class="pre">data</span></code> variable turns the three
+extra VDE transfers on or off together. Both runs keep the same Class A
+position reports on every ship. Ship 2 requests the same ASM broadcast at 153
+s.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config IntegratedVdes]</span>
 <span class="na">extends</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">TerrestrialSatelliteSharing</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Joint AIS, ASM, VDE-TER and VDE-SAT workload with optional data traffic"</span>
@@ -654,23 +659,22 @@ uplink to the satellite; the satellite receives it at 91.527 s and ship 0
 completes locally at 96.192 s. Shortly afterward, at 100 s, the satellite
 initiates an 1,800-byte downlink to ship 1, which is delivered at 182.992 s and
 confirmed at 191.261 s.</p>
-<p>While that satellite downlink is still in flight, terrestrial and ASM exchanges
-run concurrently: ship 0 submits 13 bytes over VDE-TER at 150 s (received at
-shore around 150.733 s), and ship 2 submits its ASM broadcast at 153 s (completing
-locally at 153.479 s). When reading the trace, always match each request ID with
-its full module path, since independent senders each number their own requests
-starting at 1.</p>
-<p>Comparing the two runs confirms that routine AIS reporting is undisturbed: each
-vessel transmits 18 AIS reports in both runs, and the shore reception counter
-remains steady at 39. Interestingly, ship 2’s ASM request finishes slightly
-later in the control run (at 154.013 s) due to slot timing; a single schedule
-pair cannot establish a general benefit from higher traffic, and raw transmission
-counts alone do not characterize reception quality.</p>
+<p>While the satellite transfer is still in progress, ship 0 submits 13 bytes
+over VDE-TER at 150 s. Shore receives them around 150.733 s. Ship 2 requests
+its ASM broadcast at 153 s and records local completion at 153.479 s. When
+reading the trace, always match each request ID with its full module path,
+since independent senders each number their own requests starting at 1.</p>
+<p>Comparing the two runs confirms that routine AIS reporting is undisturbed:
+each vessel transmits 18 AIS reports in both runs, and the shore reception
+counter remains steady at 39. Ship 2 actually finishes its ASM request
+slightly later in the control run, at 154.013 s. A different slot can account
+for that shift. One pair of schedules cannot tell us whether adding traffic
+generally helps. Check receptions separately from transmission counts.</p>
 <p>To isolate a single cross-service scheduling conflict in detail, continue with
-<a class="reference internal" href="../../sharing/doc/index.html"><span class="doc">Why a terrestrial grant can delay a satellite reply</span></a>. To explore fleet-size scaling instead, inspect
-<code class="docutils literal notranslate"><span class="pre">VdesScalability</span></code> in <code class="docutils literal notranslate"><span class="pre">examples/vdes/omnetpp.ini</span></code>, which pairs fleets of 10,
-100, and 1,000 vessels with and without a coast-station shutdown at 75 s and
-restart at 87 s—comparing runs at the same fleet size first.</p>
+<a class="reference internal" href="../../sharing/doc/index.html"><span class="doc">Why a terrestrial grant can delay a satellite reply</span></a>. To study fleet size, open <code class="docutils literal notranslate"><span class="pre">VdesScalability</span></code> in
+<code class="docutils literal notranslate"><span class="pre">examples/vdes/omnetpp.ini</span></code>. It uses fleets of 10, 100 and 1,000 vessels.
+For each size, compare two runs. In one, the coast station stays on. In the
+other, it shuts down at 75 s and restarts at 87 s.</p>
 </section>
 </section>
 

@@ -1,0 +1,4 @@
+var classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03_1_1WindowedAcousticSpectrum =
+[
+    [ "partition", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03_1_1WindowedAcousticSpectrum.html#a8a1343f66f395b0180b019da62cbedfd", null ]
+];

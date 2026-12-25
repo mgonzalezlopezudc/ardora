@@ -608,9 +608,10 @@ the exact boundary and the expected rejection. Use the
 <a class="reference internal" href="../domain/gateways.html"><span class="std std-doc">gateway matrix</span></a> as a worked example. Test a
 contrasting input that should change the verdict and retain its observed
 failure with the evidence.</p>
-<p>Use <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">check-project</span></code> for repository checks, <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">check-models</span></code> with
-the upstream checkout for static model checks and <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">check-manual</span></code> for
-the headless manual check. Build the actual API pages with <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code>.</p>
+<p>Run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">check-project</span></code> to check the repository. With the upstream INET
+checkout available, <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">check-models</span></code> also checks the model definitions. Use
+<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">check-manual</span></code> to check the manual without a display and <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">docs</span></code> to
+build the manual and the API pages.</p>
 </section>
 </section>
 

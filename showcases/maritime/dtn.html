@@ -576,6 +576,11 @@ instant when the relay has a copy, then check whether that copy
 will still be eligible at the second contact. The three experiments
 change the forwarding decision, the connection and the protection
 that travels with the bundle.</p>
+<p>At the sensor <a class="reference external" href="../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> wraps the reading in a bundle, a
+record that can be stored and forwarded. At the ship another agent holds it
+until a link opens. Find the creation time on the first leg and add the
+lifetime. If the bundle expires while waiting, changing the speed of the
+second link cannot bring it back.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../_images/contact-windows.svg"><img alt="Two disjoint contacts connected by storage at a relay." src="../../_images/contact-windows.svg" style="width: 900px;" />
 </a>

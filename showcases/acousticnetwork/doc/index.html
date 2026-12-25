@@ -619,10 +619,13 @@ three nodes at the same height and separates the sensors from
 the buoy along the x axis.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p><strong>ALOHA</strong> sends as soon as the interface is free. <strong>Carrier sense
-multiple access (CSMA)</strong> first listens and can defer when it detects
-another transmission. Both carry the same 72-byte reading. Their
-framing differs slightly too.</p>
+<p>Follow one 72-byte reading from each UDP source. With <strong>ALOHA</strong>,
+<a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a> sends as soon as the interface is free. With
+<strong>CSMA</strong>, <a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticCsmaInterface.html">AcousticCsmaInterface</a> listens first and may defer. The two
+interfaces also add slightly different headers.</p>
+<p>Use the radio start times to see whether listening changed the gap between the
+senders. Then count packets at the buoy’s UDP sink. A later start helps only
+if the receiver can now separate the two arrivals.</p>
 <div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="k">[Config Aloha]</span>
 <span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Compare unslotted acoustic ALOHA at three offered traffic rates"</span>
 <span class="na">**.wlan[*].typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"AcousticInterface"</span>

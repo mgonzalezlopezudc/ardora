@@ -13,10 +13,10 @@ in ARDORA.
 How long does silence last?
 ----------------------------
 
-A radio wave crosses 300 m in about a microsecond. Sound takes
-200 ms in water. To decide whether that difference matters for medium
-access control (MAC), compare the time for one sender to hear the other
-with the time each spends transmitting.
+Two sensors are 300 m apart. A radio wave would cover that distance in air in
+about a microsecond. Sound takes 200 ms in water. How much of a frame can the
+second sensor send before it even hears the first? That interval matters when
+choosing a medium access control (MAC) protocol.
 
 .. math::
 

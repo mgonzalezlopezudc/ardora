@@ -177,13 +177,14 @@ acoustic measurements correct horizontal drift. The combined estimator
 reduces whole-route RMSE by 92% relative to dead reckoning and 62% relative
 to acoustic ranges with depth.
 
-**B. Acoustic interruption.** During the 12 s interval without anchors,
-the filter relies on displacement and depth. Its root covariance trace
-(the square root of the sum of the three position variances) increases from
-about 0.465 m immediately before interruption to 1.117 m just before
-recovery, averaged across seeds. By the end it falls to 0.329 m.
-The plotted twice-root-trace quantity illustrates uncertainty growth;
-it has no assumed confidence-interval coverage.
+**B. Acoustic interruption.** During the 12 s without anchor replies, the
+filter uses displacement and depth. To express uncertainty in metres, add the
+three position variances and take the square root. Averaged across seeds, this
+measure grows from about 0.465 m before the interruption to 1.117 m just
+before replies resume. It falls to 0.329 m by the end.
+
+The plot shows twice this measure to make changes easy to see. It assigns no
+probability that the true position lies inside that distance.
 
 **C. Outlier resistance.** The gate rejects an average of five acoustic
 observations during the injected-offset case. At 12–24 s the gated

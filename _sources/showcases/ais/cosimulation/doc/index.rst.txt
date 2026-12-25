@@ -35,11 +35,16 @@ the next control boundary. Ship 0’s next report reaches shore at 61.678 s.
 What the controller can observe
 -------------------------------
 
-Open ``examples/aiscosimulation/AisClosedLoop.ned`` to see the six roles in
-the scene: two controlled vessels, a shore station, an independent AIS traffic
-source, an observation recorder, and a co-simulation coordinator. The traffic
-source travels east at 5 m/s starting 1,200 m north of the origin, while the
-two controlled vessels start 100 m apart and travel east at 1 m/s.
+In :ned:`AisClosedLoop`, an independent vessel starts 1,200 m north of the
+origin and travels east at 5 m/s. Two vessels under external control start 100
+m apart and travel east at 1 m/s. The coast station and recorder let us check
+what happened.
+
+:ned:`MaritimeCoSimulationCoordinator` passes observations to the external
+controller. :ned:`ExternalSegmentMobility` follows the motion the controller
+returns until the next exchange. To explain a turn, find the triggering report
+on the **turning vessel**, then the next command. A copy at shore tells you
+what shore knew.
 
 At each synchronization boundary, every controlled ship reports its current
 kinematic state and the AIS messages decoded by its own receiver to the
@@ -82,10 +87,8 @@ You can predict both final positions before opening any logs. Vessel v1
 travels east for 61 s at 1 m/s (x = 61 m), then heads south
 for 150 − 61 = 89 s at 2 m/s, adding 178 m to
 its local :math:`y` coordinate. Meanwhile, v2 travels 150 m east along
-y = 100 m. Although the two paths cross on the map, v2 passes
-x = 61 m at 61 s while v1 does not reach
-y = 100 m until 111 s—a reminder that intersecting 2D tracks
-alone never prove simultaneous occupancy.
+y = 100 m. The two paths cross on the map. But v2 passes x = 61 m at 61 s, and v1 reaches
+y = 100 m at 111 s. The vessels pass the crossing 50 s apart.
 
 Record and replay the experiment
 --------------------------------

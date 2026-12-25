@@ -593,6 +593,12 @@ becomes the receiver of a new peer transfer.</span><a class="headerlink" href="#
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/terrestrial-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">TerrestrialCoverage</span></code>, run 0. First the shore station grants an upload.
 After the bulletin expires, ship 0 grants a peer transfer and acknowledges
 the data.</p>
+<p><a class="reference external" href="../../../../ned/ardora.node.vdes.VdesShoreStation.html">VdesShoreStation</a> broadcasts the bulletin. On each ship <a class="reference external" href="../../../../ned/ardora.linklayer.vdes.ter.VdeTerMac.html">VdeTerMac</a>
+tracks the validity of the last bulletin it decoded. When <a class="reference external" href="../../../../ned/ardora.applications.vdes.VdeTrafficApp.html">VdeTrafficApp</a>
+submits a request, check that local timer first. Compare the destination and
+the first control burst before looking at transfer time. A ship that still has
+a schedule from shore and one whose copy has expired can follow different
+procedures at the same location.</p>
 <section id="a-bulletin-is-a-time-limited-map">
 <h2>A bulletin is a time-limited map<a class="headerlink" href="#a-bulletin-is-a-time-limited-map" title="Link to this heading">¶</a></h2>
 <p>When multiple vessels share a coast station, a common bulletin board tells each
@@ -613,10 +619,10 @@ deadline would require a sustained average application goodput of</p>
 instantaneous bit rate during an individual burst cannot by itself guarantee
 completion before the map expires.</p>
 <p>Once the shore bulletin expires, vessels switch to the autonomous map to
-coordinate direct peer exchanges. When tracing the simulation, track both the
-destination address and the timestamp: the 1,400-byte segment submitted at 72 s
-has a new sender (ship 1) and a new recipient (ship 0), so its successful
-delivery is completely independent of the earlier interrupted shore upload.</p>
+coordinate direct peer exchanges. At 72 s ship 1 submits a 1,400-byte segment
+to ship 0. Check the sender and destination alongside the time. This exchange
+is between ships, so its successful delivery tells you nothing about the
+earlier interrupted upload to shore.</p>
 </section>
 <section id="from-application-segment-to-radio-bursts">
 <h2>From application segment to radio bursts<a class="headerlink" href="#from-application-segment-to-radio-bursts" title="Link to this heading">¶</a></h2>
@@ -653,22 +659,20 @@ application transfer.</p>
 <h2>Why use two different segment sizes?<a class="headerlink" href="#why-use-two-different-segment-sizes" title="Link to this heading">¶</a></h2>
 <p>A small upload would finish comfortably before the bulletin expires; choosing
 60,000 bytes intentionally keeps ship 0’s shore-controlled request active
-across the 60 s boundary. Inspecting RF traffic between 35 and 60 s confirms
-that shore grants and uplink bursts do take place, yet checking the shore
-application log confirms that no complete 60,000-byte segment is delivered
-before the request is interrupted at expiry.</p>
+across the 60 s boundary. Between 35 and 60 s the radio log shows grants from
+shore and bursts from the ship. The shore application still has no complete
+60,000-byte segment when the bulletin expires and the request stops.</p>
 <p>For the autonomous transfer, start a fresh stopwatch at 72 s. Without a valid
 shore bulletin, ship 1 and ship 0 coordinate directly on the autonomous upper
-leg using peer announcements, grants, and data bursts. At 1,400 bytes, the
-segment completes cleanly: ship 0 delivers the payload at 77.893 s, and ship 1
-receives confirmation at 79.173 s—a gap of about 1.28 s during which the
-receiver already holds the data while the sender awaits final acknowledgment.</p>
-<p><strong>Change one thing at a time.</strong> To explore the effect of bulletin lifetime,
-keep the 60,000-byte segment fixed and extend the bulletin lifetime so the map
-remains valid past 60 s; because doing so also alters the access state at 72 s,
-evaluate the first transfer in isolation. Conversely, to study offered load,
-restore the one-minute lifetime and reduce only the upload size, comparing how
-many bursts are needed to finish before expiry.</p>
+leg using peer announcements, grants, and data bursts. Ship 0 delivers the
+1,400-byte payload at 77.893 s. Ship 1 receives confirmation at 79.173 s. For
+about 1.28 s the receiver already has the data while the sender is still
+waiting for news.</p>
+<p><strong>Change one thing at a time.</strong> Keep the 60,000-byte segment and extend the
+bulletin’s lifetime past 60 s. Study the first transfer on its own. The change
+can also affect the procedure the other ship uses at 72 s. Conversely, to
+study offered load, restore the one-minute lifetime and reduce only the upload
+size, comparing how many bursts are needed to finish before expiry.</p>
 </section>
 <section id="run-the-showcase">
 <h2>Run the showcase<a class="headerlink" href="#run-the-showcase" title="Link to this heading">¶</a></h2>

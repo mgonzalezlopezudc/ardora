@@ -16,11 +16,13 @@ channel and slot. Record suppression during local transmission separately
 from a decoding error. After stop or restart, check that an old grant
 cannot authorize new traffic.
 
-For the integrated AIS and VDES demonstration, keep both ships' position
-workloads fixed. Count departures per ship as well as successful VDE
-requests. The observed 18 reports per ship survive the change from three
-successful requests to zero. This demonstrates coexistence for those
-traffic patterns. It leaves capacity at higher load open.
+In the integrated VHF Data Exchange System (VDES) demonstration, ships
+broadcast their positions through the Automatic Identification System (AIS).
+Keep the position traffic fixed on all three vessels. Compare the number of
+broadcasts per ship with the number of successful VHF data exchange (VDE)
+requests. Here each ship still sends 18 reports when the successful request
+count changes from three to zero. Repeat at a higher load before drawing
+conclusions about spare capacity.
 
 ## Time and visibility
 

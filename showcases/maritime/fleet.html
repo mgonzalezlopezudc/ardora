@@ -575,11 +575,12 @@ from their neighbours go missing?</p>
 check which rows of the cost table each vehicle actually received.
 The evaluator can see the entire fleet even when a vehicle has
 heard only its own bid.</p>
-<p>The vehicles start 2 m apart in a row at 10 m depth. Each computes
-its cost for each task and broadcasts that row of costs. To make
-the same assignment independently, each vehicle needs its own row
-and both peers’ rows. A single broadcast can reach one peer and miss
-the other. Count commitments after each round.</p>
+<p>A <strong>bid</strong> is the cost of reaching a task. On each vehicle
+<a class="reference external" href="../../ned/ardora.applications.underwatercooperation.CooperativeFleetTaskApp.html">CooperativeFleetTaskApp</a> computes a row of costs, one per task. The
+vehicles start 2 m apart at a depth of 10 m. They exchange rows over
+<a class="reference external" href="../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a>. One neighbour can hear a bid that the other misses.
+Check for a complete table at each vehicle before counting how many commit to
+a task.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../_images/fleet-scenario.svg"><img alt="One vehicle broadcasts its bid over the acoustic channel to two peers." src="../../_images/fleet-scenario.svg" style="width: 756px;" />
 </a>

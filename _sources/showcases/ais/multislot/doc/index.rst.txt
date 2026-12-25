@@ -11,6 +11,11 @@ framing cost. In ARDORA, follow the application request to the
 radio and compare its reservation with the actual burst length
 and the time of reception aboard the ship.
 
+In :ned:`AisHarbor`, :ned:`AisBinaryBroadcastApp` supplies one message.
+:ned:`AisMac` must find neighbouring slots on one channel before
+:ned:`AisRadioPort` can send the burst. At the receiving ship look for one
+decoded message. A four-slot reservation still carries just one copy.
+
 .. figure:: multislot.svg
    :width: 100%
    :alt: A 40-byte message spans two slots and a 100-byte message spans four. Four isolated slots cannot carry the longer burst.
@@ -37,7 +42,7 @@ single 26.667 ms slot, that rate yields exactly
 
    N_{\text{slot}} = 9{,}600\;\text{bit/s} \times \frac{60\;\text{s}}{2{,}250} = 256\;\text{bit periods}.
 
-Before adding source MMSI, application identifiers, HDLC flags, CRC, training
+Before adding the sender’s Maritime Mobile Service Identity (MMSI), application identifiers, HDLC flags, CRC, training
 sequence, or guard time, a 40-byte payload already requires 320 bits and a
 100-byte payload requires 800 bits. Dividing by 256 and rounding up gives a
 lower bound of
@@ -47,10 +52,10 @@ lower bound of
    \left\lceil \frac{320}{256} \right\rceil = 2\;\text{slots} \qquad \text{and} \qquad
    \left\lceil \frac{800}{256} \right\rceil = 4\;\text{slots},
 
-respectively. Those lower bounds match the two bursts measured below, though
-payload length alone never fixes exact airtime: HDLC bit-stuffing inserts an
-extra zero after every five consecutive ones, so a different bit pattern can
-push a borderline message into an additional slot.
+respectively. Both measured bursts fit the lower bounds in this example. The
+exact bit pattern also matters. HDLC inserts a zero after five consecutive
+ones. This *bit stuffing* can push a message close to a slot boundary into the
+next slot.
 
 Crucially, a multi-slot Message 8 is transmitted as one continuous radio burst
 and decoded as a single unit—unlike four separate single-slot messages that
@@ -116,14 +121,12 @@ application format.
      - 4627.859167
      - Shore
 
-Subtracting the start time from the radio end time shows that each 40-byte
-burst occupies about 45.83 ms of air time inside its 53.33 ms two-slot
-allocation, while the 100-byte burst occupies about 95.83 ms inside its
-106.67 ms four-slot allocation. Receive timestamps in the log add a few
-microseconds of propagation delay; the same radio durations are also tabulated
-in ``examples/ais/README.md``.
+Subtract the radio start time from its end time. Each 40-byte message takes
+about 45.83 ms of its two reserved slots (53.33 ms). The 100-byte message
+takes about 95.83 ms of its four slots (106.67 ms). Receive timestamps in the
+log add a few microseconds of propagation delay; the same radio durations are
+also tabulated in ``examples/ais/README.md``.
 
-Return to :doc:`../../access/doc/index` and compare the RATDMA and ITDMA
-40-byte cases side by side: nearly identical on-air burst durations can hide
-dramatically different waiting times before the MAC gains access to the
-channel.
+Return to :doc:`../../access/doc/index` and compare the two 40-byte cases,
+RATDMA and ITDMA. The bursts last almost the same time. How long does each
+sender wait for a chance to transmit?

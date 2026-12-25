@@ -58,10 +58,10 @@ more independent sessions.
 Reproducing the ARDORA result
 ------------------------------
 
-Start with the published number and work back to a recorded event.
-For the 50-point gain in the first pair, another investigator should
-find 40 deliveries in one run and 20 in the other, with 40 offered
-in each. Include the following material with the comparison.
+Can someone reproduce the first pair’s 50-point gain? Both runs offered 40
+packets. One delivered 40 and the other 20. The difference is 20 packets out
+of 40, or 50 percentage points. Include enough information to recover both
+counts and the common denominator.
 
 1. **The commands and builds.** Give the INET and ARDORA revisions,
    local patches, both library digests, optional features, Python and

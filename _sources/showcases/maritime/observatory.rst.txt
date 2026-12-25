@@ -10,9 +10,11 @@ record there while the surface service is closed. Watch for the
 interval between reception at the buoy and the creation of the
 outgoing datagram.
 
-Follow the pair ``(sourceId, sequence)`` across the buoy. The buoy
-creates a new packet for the Ethernet link, so its packet identifier
-can change. The original sampling time travels with the record.
+:ned:`MarineObservationSource` gives each reading a source identifier,
+sequence number and sampling time. :ned:`MarineObservationGateway` queues the
+reading and later creates a new packet. Look up the original pair ``(sourceId,
+sequence)`` at :ned:`MarineObservationSink`. A packet identifier can change at
+the buoy. The sampling time should stay the same.
 
 .. figure:: ../maritimegateway/doc/media/qtenv-maritimegateway.png
    :width: 100%

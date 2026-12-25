@@ -585,10 +585,14 @@ resume goes missing.</p>
 </figure>
 <section id="from-a-position-report-to-a-stop">
 <h2>From a position report to a stop<a class="headerlink" href="#from-a-position-report-to-a-stop" title="Link to this heading">¶</a></h2>
-<p>At the same depth, one vehicle heads east and the other north at 1 m/s. Each sends a
-56-byte position and velocity report once a second. The yielding vehicle projects
-closest approach over 8 s. If separation would fall below 2 m and stopping is safe,
-it holds for at least 6 s.</p>
+<p>One vehicle heads east and the other north, both at the same depth and at 1
+m/s. Each <a class="reference external" href="../../../ned/ardora.applications.underwatercooperation.CooperativeAvoidanceApp.html">CooperativeAvoidanceApp</a> sends a 56-byte position and velocity
+report once a second over the acoustic link.</p>
+<p>The vehicle that should yield uses a recent report to predict the smallest
+separation over the next 8 s. If it expects a gap below 2 m and can stop
+safely, it asks <a class="reference external" href="../../../ned/ardora.mobility.single.CooperativeWaypointMobility.html">CooperativeWaypointMobility</a> to hold for at least 6 s.
+Compare the minimum separation first, then the extra time the stop costs. The
+smallest sampled gap can miss a closer pass between samples.</p>
 </section>
 <section id="closest-approach-and-arrival-time">
 <h2>Closest approach and arrival time<a class="headerlink" href="#closest-approach-and-arrival-time" title="Link to this heading">¶</a></h2>

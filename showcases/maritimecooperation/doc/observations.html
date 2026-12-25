@@ -586,10 +586,14 @@ remains useful when reports go missing.</p>
 </figure>
 <section id="from-a-beacon-timestamp-to-a-position-fix">
 <h2>From a beacon timestamp to a position fix<a class="headerlink" href="#from-a-beacon-timestamp-to-a-position-fix" title="Link to this heading">¶</a></h2>
-<p>First, a stationary receiver uses synchronized clocks and four beacon positions. It
-subtracts the 176 ms transmission duration of a 32-byte report before multiplying
-propagation time by 1500 m/s. Localization produced 14 fixes, the first at 1.894 s.
-Coplanar anchors produced none.</p>
+<p>A beacon is a transmitter at a known position. Here the beacon and receiver
+clocks agree. <a class="reference external" href="../../../ned/ardora.applications.underwatercooperation.CooperativeObservationApp.html">CooperativeObservationApp</a> can therefore subtract the time
+a report left the beacon from the time the complete report arrived.</p>
+<p>The 32-byte report itself takes 176 ms to transmit. Subtract that time
+<strong>before</strong> multiplying by 1,500 m/s. Otherwise every inferred distance would
+be 264 m too long. Four beacons give enough information in this geometry for
+14 position estimates, the first at 1.894 s. With all four beacons in one
+plane the estimator produced none.</p>
 </section>
 <section id="tracking-a-moving-target-through-a-gap">
 <h2>Tracking a moving target through a gap<a class="headerlink" href="#tracking-a-moving-target-through-a-gap" title="Link to this heading">¶</a></h2>

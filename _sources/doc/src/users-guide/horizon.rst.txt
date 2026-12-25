@@ -103,11 +103,11 @@ small term in :math:`\lambda^2` gives the midpoint radius
 
    r_1 \approx \sqrt{\lambda D/4}.
 
-At 162 MHz, :math:`\lambda` is about 1.85 m. At the midpoint of
-a 30 km path that radius is about **118 m**. Even with the antenna
-on the hill, the straight ray is only about 53 m above a flat sea
-at the midpoint, before allowing for curvature. The sea cuts into
-the zone.
+At 162 MHz the wavelength is about 1.85 m. Halfway along this 30 km path, the
+first Fresnel zone extends about **118 m** below the straight ray. Even with
+the antenna on the hill, that ray is only about 53 m above a flat sea at the
+midpoint. The sea therefore cuts into the zone even before we account for
+Earth’s curvature.
 
 **Diffraction** lets wave energy reach into a geometric shadow.
 The smooth-Earth calculation also considers clearance while a

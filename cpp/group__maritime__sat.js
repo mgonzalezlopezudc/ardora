@@ -127,7 +127,11 @@ var group__maritime__sat =
       [ "printToStream", "classinet_1_1physicallayer_1_1anonymous__namespace_02VdeSatellitePathLoss_8cc_03_1_1BlockedSatellitePath.html#ad1eee3d7aeae6c4af53dc0c9fd4f539a", null ]
     ] ],
     [ "inet::physicallayer::VdeSatellitePathLoss", "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html", [
-      [ "computeReceptionPathLoss", "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#a931dc837712be5a66c7c0d68578cbec7", null ]
+      [ "computeReceptionPathLoss", "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#a931dc837712be5a66c7c0d68578cbec7", null ],
+      [ "initialize", "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#a2e3eae73d1d9ab2017c34a88c192490d", null ],
+      [ "isSatellite", "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#a070ba7cd3909a1bb4bd2d6663d9cbac8", null ],
+      [ "receiveSignal", "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#adc031bcaf62767bd0d6d2074fd3c499b", null ],
+      [ "satelliteRadios", "classinet_1_1physicallayer_1_1VdeSatellitePathLoss.html#ab70fede95bb1498f140d504b47885641", null ]
     ] ],
     [ "inet::vdes::sat::VdeSatSlotFunction", "group__maritime__sat.html#ga15c2d7d5eac7eba592914f95f1b4b5f0", [
       [ "inet::vdes::sat::VdeSatSlotFunction::BBSC", "group__maritime__sat.html#gga15c2d7d5eac7eba592914f95f1b4b5f0ad9e943a831f5ce04f52d6f2624e65eff", null ],

@@ -577,6 +577,11 @@ Identification System (AIS) broadcast to the shore tracker. Then
 add ships to change the interference at the receiver. The chart
 and controller experiments show how the same gap affects software
 that uses the reports.</p>
+<p>On the ship, <a class="reference external" href="../../ned/ardora.applications.ais.AisReporting.html">AisReporting</a> reads the current motion and <a class="reference external" href="../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a>
+chooses when to transmit. At shore, <a class="reference external" href="../../ned/ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a> can use only the
+reports that the station decodes. Start with the vessel’s position at the time
+of the last report. Compare it with the tracker’s prediction and the vessel’s
+actual position at the end of the gap.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../_images/harbor.svg"><img alt="A vessel follows a waypoint route through the harbor." src="../../_images/harbor.svg" style="width: 900px;" />
 </a>

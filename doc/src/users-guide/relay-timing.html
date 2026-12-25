@@ -633,12 +633,12 @@ Follow the sound from A to B, then allow time for the complete
 frame. The dashed marker shows what B would have done in silence.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>The relays are 40 m apart horizontally and 30 m apart vertically.
-Their 50 m path takes 33.33 ms. Add 50 ms of frame time and A needs
-a lead of <strong>83.33 ms</strong> to get a complete copy to B. The remaining
-97.21 ms is spare time. B recognizes the same source and sequence
-number coming from a shallower relay and cancels. The buoy receives
-the reading at 1.556295 s.</p>
+<p>The relays are 40 m apart horizontally and 30 m vertically. Sound takes 33.33
+ms to cross that 50 m path. B also needs the full 50 ms frame before it can
+identify a copy. A must therefore start at least <strong>83.33 ms</strong> ahead of B.</p>
+<p>Here B has another 97.21 ms to spare. It recognises the source and sequence
+number, sees that A is shallower and cancels its own transmission. The buoy
+receives the reading at 1.556295 s.</p>
 </section>
 <section id="two-ways-a-shorter-timer-can-cost-more">
 <h2>Two ways a shorter timer can cost more<a class="headerlink" href="#two-ways-a-shorter-timer-can-cost-more" title="Link to this heading">¶</a></h2>

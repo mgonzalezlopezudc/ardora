@@ -584,6 +584,15 @@ gives the shore station a transmission opportunity. A request can
 wait in the station until that opportunity. Once the transmitter
 starts, the local service can return a result even if the ship is
 out of range.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../_images/ais-request-clock.svg"><img alt="The request waits 653 ms at shore before the local success result. The ship gets the report about 96 ms later." src="../../../_images/ais-request-clock.svg" style="width: 604px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">A 100-byte Message 8 in <code class="docutils literal notranslate"><span class="pre">BinaryBroadcastFatdma</span></code>, run 0. The transmission
+starts when the local result is reported. The few microseconds of propagation
+are too short to see at this scale.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 </section>
 <section id="tracing-message-8-in-ardora">
 <h2>Tracing Message 8 in ARDORA<a class="headerlink" href="#tracing-message-8-in-ardora" title="Link to this heading">¶</a></h2>
@@ -605,14 +614,14 @@ for <strong>95.8 ms</strong>. Only about <strong>4 µs</strong> separate the end
 from reception at the ship. For the largest part of this delay,
 start in the slot scheduler. For a change to the 100 bytes, start
 in the application.</p>
-<figure class="align-center" id="id1">
+<figure class="align-center" id="id2">
 <a class="reference internal image-reference" href="../../../_images/radio-architecture.svg"><img alt="Top panel maps AIS, ASM, and VDE applications through typed sockets, MACs, the VdesTransmissionCoordinator priority gate, and radio ports. Bottom panel plots the four BinaryBroadcastFatdma events from 121.000 s to 121.749171 s." src="../../../_images/radio-architecture.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Find the application and its socket in the upper panel. In
 the timeline below, the result travels back through the socket
 at the start of the coloured transmission interval. The ship
-can decode the message only at the far end of that interval.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+can decode the message only at the far end of that interval.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>Suppose the ship never logs event 4. Events 1 and 2 would still
@@ -621,12 +630,14 @@ the receiving radio before changing the sending application.</p>
 </section>
 <section id="how-the-station-builds-and-schedules-reports">
 <h2>How the station builds and schedules reports<a class="headerlink" href="#how-the-station-builds-and-schedules-reports" title="Link to this heading">¶</a></h2>
-<p>Open <code class="docutils literal notranslate"><span class="pre">node/ais/AisVessel.ned</span></code> and locate the mobility, reporting, MAC and
-radio port submodules. <code class="docutils literal notranslate"><span class="pre">AisReporting::getMotion()</span></code> reads navigation state.
-<code class="docutils literal notranslate"><span class="pre">makeReport()</span></code> constructs an AIS message using the report type and
-communication state supplied by the MAC. The station can use a separate
-antenna mobility provider for propagation. Substituting antenna motion for
-navigation motion would silently change the reported position.</p>
+<p>Open <code class="docutils literal notranslate"><span class="pre">node/ais/AisVessel.ned</span></code> and find the mobility, reporting, MAC and
+radio port submodules. <code class="docutils literal notranslate"><span class="pre">AisReporting::getMotion()</span></code> reads the vessel’s
+navigation state. The MAC supplies the report type and communication state.
+<code class="docutils literal notranslate"><span class="pre">makeReport()</span></code> combines these inputs into an AIS message.</p>
+<p>Where is the ship’s antenna? It may be several metres from the point used to
+report the ship’s position. The radio can use a separate mobility module for
+the antenna. Keep the navigation input to the report unchanged when moving the
+antenna to study propagation.</p>
 <p><a class="reference external" href="../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> plans reports and maintains a local <code class="docutils literal notranslate"><span class="pre">AisSlotMap</span></code>. The receiving
 station has its own map populated from what it can hear. To test a scheduling change, place two
 ships within range of the coast station but outside each other’s range.

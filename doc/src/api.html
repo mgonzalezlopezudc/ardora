@@ -585,11 +585,11 @@ ARDORA’s source tree. They retain the <code class="docutils literal notranslat
 </ul>
 <section id="trace-a-vessel-report">
 <h2>Trace a vessel report<a class="headerlink" href="#trace-a-vessel-report" title="Link to this heading">¶</a></h2>
-<p>Open <a class="reference external" href="../../ned/ardora.node.ais.AisVessel.html">AisVessel</a> and select <strong>tracker</strong> in the module diagram.
-On the <a class="reference external" href="../../ned/ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a> page find <code class="docutils literal notranslate"><span class="pre">staleAfter</span></code>,
-<code class="docutils literal notranslate"><span class="pre">predictionHorizon</span></code> and <code class="docutils literal notranslate"><span class="pre">expireAfter</span></code>. The
-<a class="reference internal" href="users-guide/chart.html"><span class="doc">ferry example</span></a> sets them to 15, 20 and
-25 seconds respectively.</p>
+<p>Open <a class="reference external" href="../../ned/ardora.node.ais.AisShoreStation.html">AisShoreStation</a> and select <strong>tracker</strong> in the module diagram. On
+the <a class="reference external" href="../../ned/ardora.applications.ais.AisVesselTracker.html">AisVesselTracker</a> page find <code class="docutils literal notranslate"><span class="pre">staleAfter</span></code>, <code class="docutils literal notranslate"><span class="pre">predictionHorizon</span></code>
+and <code class="docutils literal notranslate"><span class="pre">expireAfter</span></code>. The <a class="reference internal" href="users-guide/chart.html"><span class="doc">ferry example</span></a> sets them to
+15, 20 and 25 seconds respectively. The same tracker is available on
+<a class="reference external" href="../../ned/ardora.node.ais.AisVessel.html">AisVessel</a>.</p>
 <p>Now open the <a class="reference external" href="../../cpp/classinet_1_1ais_1_1AisVesselTracker.html">C++ tracker reference</a>.
 The inheritance diagram shows <code class="docutils literal notranslate"><span class="pre">ApplicationBase</span></code> and <code class="docutils literal notranslate"><span class="pre">cListener</span></code>.
 The collaboration diagram shows where the observations live.

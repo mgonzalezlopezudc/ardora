@@ -215,10 +215,11 @@ var searchData=
   ['movingmobilitybase_212',['MovingMobilityBase',['../classMovingMobilityBase.html',1,'']]],
   ['mtu_213',['mtu',['../classinet_1_1AcousticFamaMac.html#a9b31c024636cd39de95183908b823cc3',1,'inet::AcousticFamaMac']]],
   ['multipatharrival_214',['MultipathArrival',['../classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival.html',1,'inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}::MultipathArrival'],['../classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival.html#a2e6f7f0bf653f9aabfbb720d1fbaab88',1,'inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}::MultipathArrival::MultipathArrival()']]],
-  ['munk_215',['MUNK',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a2000c8293d3abe98f288687abad02ba4aad47592f7243a2755a0ce77e68298b7e',1,'inet::physicallayer::AcousticSspPropagation']]],
-  ['munkaxisdepth_216',['munkAxisDepth',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a45d865ab17e6f85a29c3471f0fb43b7a',1,'inet::physicallayer::AcousticSspPropagation']]],
-  ['munkaxisspeed_217',['munkAxisSpeed',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a9d85b97b5c4d3a2b270ce58dc9d2edf4',1,'inet::physicallayer::AcousticSspPropagation']]],
-  ['munkepsilon_218',['munkEpsilon',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a18afd897fb99001f65805e7f61291751',1,'inet::physicallayer::AcousticSspPropagation']]],
-  ['munkscaledepth_219',['munkScaleDepth',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a8e470ec61cfa4dafef29d5b72453edf7',1,'inet::physicallayer::AcousticSspPropagation']]],
-  ['must_5fnot_5ffragment_220',['MUST_NOT_FRAGMENT',['../namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#a865bda470262ac3ceb9ef29856e79f6e',1,'inet::dtn::anonymous_namespace{BundleEncoding.cc}']]]
+  ['multipliedfunction_215',['MultipliedFunction',['../classMultipliedFunction.html',1,'']]],
+  ['munk_216',['MUNK',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a2000c8293d3abe98f288687abad02ba4aad47592f7243a2755a0ce77e68298b7e',1,'inet::physicallayer::AcousticSspPropagation']]],
+  ['munkaxisdepth_217',['munkAxisDepth',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a45d865ab17e6f85a29c3471f0fb43b7a',1,'inet::physicallayer::AcousticSspPropagation']]],
+  ['munkaxisspeed_218',['munkAxisSpeed',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a9d85b97b5c4d3a2b270ce58dc9d2edf4',1,'inet::physicallayer::AcousticSspPropagation']]],
+  ['munkepsilon_219',['munkEpsilon',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a18afd897fb99001f65805e7f61291751',1,'inet::physicallayer::AcousticSspPropagation']]],
+  ['munkscaledepth_220',['munkScaleDepth',['../classinet_1_1physicallayer_1_1AcousticSspPropagation.html#a8e470ec61cfa4dafef29d5b72453edf7',1,'inet::physicallayer::AcousticSspPropagation']]],
+  ['must_5fnot_5ffragment_221',['MUST_NOT_FRAGMENT',['../namespaceinet_1_1dtn_1_1anonymous__namespace_02BundleEncoding_8cc_03.html#a865bda470262ac3ceb9ef29856e79f6e',1,'inet::dtn::anonymous_namespace{BundleEncoding.cc}']]]
 ];

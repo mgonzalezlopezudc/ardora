@@ -580,32 +580,30 @@ reporting with the values decoded at shore.</p>
 during the turn. The animation skips the intervening reports.</p>
 <section id="three-directions-on-a-chart">
 <h2>Three directions on a chart<a class="headerlink" href="#three-directions-on-a-chart" title="Link to this heading">¶</a></h2>
-<p>Navigation relies on three angles that answer different geometric questions:
-a vessel’s <strong>heading</strong> is where its bow points, its <strong>course over ground
-(COG)</strong> is the direction of its velocity vector, and the <strong>bearing to shore</strong>
-points from the vessel toward the coastal station. A ship cruising past a
-headland can hold a constant heading and course while its bearing to shore
-sweeps continuously.</p>
+<p>Imagine standing on deck. The direction the bow points is the <strong>heading</strong>. The
+direction the ship travels relative to Earth is its <strong>course over ground
+(COG)</strong>. The direction you would look to see the coast station is the
+<strong>bearing to shore</strong>. A ship cruising past a headland can hold a constant
+heading and course while its bearing to shore sweeps continuously.</p>
 <p>Along a straight leg at constant speed, predicting the next position is simply
 velocity times elapsed time resolved along the course: heading east (course
 090°) at 5 m/s advances the vessel roughly 50 m east every 10 s. On a
 northbound leg, check the sign of the canvas’s vertical axis before
 interpreting whether screen <span class="math notranslate nohighlight">\(y\)</span> increases or decreases.</p>
 <p>Even with flawless radio reception, a maneuver breaks straight-line
-extrapolation. Always check two differences separately: first compare the
-mobility state at <em>report generation</em> against the decoded report (to verify
-encoding), and then compare that report against the vessel’s live state at a
-later <em>display time</em> (which includes motion during the reporting interval).
-When reports are spaced far apart, a smooth turn can look like an abrupt
-corner on a shore display.</p>
+extrapolation. First compare the decoded report with the motion at <em>report
+generation</em>. A mismatch here points to the reporting or encoding step. Then
+compare that same report with the vessel’s position at <em>display time</em>. This
+second difference includes the distance travelled since the sample. When
+reports are spaced far apart, a smooth turn can look like an abrupt corner on
+a shore display.</p>
 </section>
 <section id="from-a-mobility-update-to-an-ais-report">
 <h2>From a mobility update to an AIS report<a class="headerlink" href="#from-a-mobility-update-to-an-ais-report" title="Link to this heading">¶</a></h2>
-<p>Open <code class="docutils literal notranslate"><span class="pre">AisVesselMobilityShowcase.ned</span></code> to trace a single vessel’s data path.
-The mobility module continuously updates position, velocity, and orientation;
-the AIS reporting module samples that state whenever a report is due; the MAC
-schedules the VHF burst; and the shore station updates its picture only after
-its radio decodes the transmission.</p>
+<p>In <a class="reference external" href="../../../../ned/ardora.showcases.ais.vesselmobility.AisVesselMobilityShowcase.html">AisVesselMobilityShowcase</a> the motion model supplies position,
+velocity and orientation to <a class="reference external" href="../../../../ned/ardora.applications.ais.AisReporting.html">AisReporting</a>. When <a class="reference external" href="../../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> schedules
+a report, the ship broadcasts a sample of that motion. <a class="reference external" href="../../../../ned/ardora.node.ais.AisShoreStation.html">AisShoreStation</a>
+can update its picture only when its radio decodes the burst.</p>
 <p>Because Qtenv’s visualizer reads simulator truth directly, it displays a
 moving vessel during the initial 60-second listening period before shore has
 heard a single burst—and its continuous trail reveals turns that fall between
@@ -669,10 +667,10 @@ ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"
 </pre></div>
 </div>
 <p>Qtenv renders maritime vessel icons, trails, velocity arrows, and orientation
-indicators. Hover over any vessel to compare its live position and motion
-against the most recent report decoded by the shore station; the tooltip
-displays the report’s age in simulation seconds or notes that no report has
-arrived yet (vessels listen for the first 60 seconds before transmitting).
+indicators. Hover over a vessel during the first 60 s. The tooltip can show
+live motion even while the ship is still listening and shore has no report.
+After the first broadcast, compare the live position with the last position
+decoded at shore. The tooltip gives the report’s age in simulation seconds.
 Replace <code class="docutils literal notranslate"><span class="pre">Qtenv</span></code> with <code class="docutils literal notranslate"><span class="pre">Cmdenv</span></code> for headless runs and check the
 <code class="docutils literal notranslate"><span class="pre">reportsReceived:count</span></code> scalar at <code class="docutils literal notranslate"><span class="pre">shore.reporting</span></code>.</p>
 </section>
@@ -699,10 +697,10 @@ delivered to the shore station.</span><a class="headerlink" href="#id1" title="L
 </section>
 <section id="harbor-maneuver">
 <h2>Harbor maneuver<a class="headerlink" href="#harbor-maneuver" title="Link to this heading">¶</a></h2>
-<p>A single Class A vessel uses <a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.BonnMotionMobility.html">BonnMotionMobility</a> to follow the synthetic
-<code class="docutils literal notranslate"><span class="pre">harbor.movements</span></code> trace at 6 m/s between waypoints, specified as
-<code class="docutils literal notranslate"><span class="pre">time</span> <span class="pre">x</span> <span class="pre">y</span></code> triplets in seconds and meters (with positive X pointing east and
-positive Y pointing south).</p>
+<p>One Class A vessel follows the synthetic <code class="docutils literal notranslate"><span class="pre">harbor.movements</span></code> track at 6 m/s.
+<a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.mobility.single.BonnMotionMobility.html">BonnMotionMobility</a>
+reads each waypoint as <code class="docutils literal notranslate"><span class="pre">time</span> <span class="pre">x</span> <span class="pre">y</span></code>. Time is in seconds and distances are in
+meters. Positive X points east and positive Y points south.</p>
 <figure class="align-default" id="id2">
 <a class="reference internal image-reference" href="../../../../_images/harbor.svg"><img alt="Three 600 m legs run east, north and east. A one-minute stop separates the northbound leg from the last eastbound leg." src="../../../../_images/harbor.svg" style="width: 900px;" />
 </a>

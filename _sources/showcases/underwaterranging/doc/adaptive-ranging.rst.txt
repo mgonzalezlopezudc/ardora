@@ -19,10 +19,17 @@ survey can tolerate before choosing a request interval.
 When the controller asks for a range
 ------------------------------------
 
-The filter reports uncertainty in metres as the square root of the sum of its three
-position variances. At or below 0.55 m the scheduler adds a 2 s gap. At or above 0.85
-m, or when feedback reaches 0.75 s in age, it returns to back-to-back exchanges. Between thresholds
-it keeps its current mode.
+The autonomous underwater vehicle (AUV) measures a **range**, the distance to
+a beacon, by timing an acoustic exchange. :ned:`SyntheticRangingEndpoint`
+schedules the next exchange using the uncertainty reported by
+:ned:`UnderwaterPositionFusion`. The filter adds the three position variances
+and takes the square root to get a distance in metres.
+
+At 0.55 m or below, the vehicle adds a 2 s pause. At 0.85 m or above, it
+resumes back-to-back exchanges. Between these limits it keeps its current
+setting. If the estimate is already 0.75 s old, it resumes frequent requests
+even when the last estimate looked precise. Compare the number of requests
+with the actual error over the whole route.
 
 Position error for each request schedule
 ----------------------------------------

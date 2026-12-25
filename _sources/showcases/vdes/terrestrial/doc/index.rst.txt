@@ -33,6 +33,13 @@ comparison of transfer speeds.
 After the bulletin expires, ship 0 grants a peer transfer and acknowledges
 the data.
 
+:ned:`VdesShoreStation` broadcasts the bulletin. On each ship :ned:`VdeTerMac`
+tracks the validity of the last bulletin it decoded. When :ned:`VdeTrafficApp`
+submits a request, check that local timer first. Compare the destination and
+the first control burst before looking at transfer time. A ship that still has
+a schedule from shore and one whose copy has expired can follow different
+procedures at the same location.
+
 A bulletin is a time-limited map
 --------------------------------
 
@@ -57,10 +64,10 @@ instantaneous bit rate during an individual burst cannot by itself guarantee
 completion before the map expires.
 
 Once the shore bulletin expires, vessels switch to the autonomous map to
-coordinate direct peer exchanges. When tracing the simulation, track both the
-destination address and the timestamp: the 1,400-byte segment submitted at 72 s
-has a new sender (ship 1) and a new recipient (ship 0), so its successful
-delivery is completely independent of the earlier interrupted shore upload.
+coordinate direct peer exchanges. At 72 s ship 1 submits a 1,400-byte segment
+to ship 0. Check the sender and destination alongside the time. This exchange
+is between ships, so its successful delivery tells you nothing about the
+earlier interrupted upload to shore.
 
 From application segment to radio bursts
 ----------------------------------------
@@ -88,24 +95,22 @@ Why use two different segment sizes?
 
 A small upload would finish comfortably before the bulletin expires; choosing
 60,000 bytes intentionally keeps ship 0's shore-controlled request active
-across the 60 s boundary. Inspecting RF traffic between 35 and 60 s confirms
-that shore grants and uplink bursts do take place, yet checking the shore
-application log confirms that no complete 60,000-byte segment is delivered
-before the request is interrupted at expiry.
+across the 60 s boundary. Between 35 and 60 s the radio log shows grants from
+shore and bursts from the ship. The shore application still has no complete
+60,000-byte segment when the bulletin expires and the request stops.
 
 For the autonomous transfer, start a fresh stopwatch at 72 s. Without a valid
 shore bulletin, ship 1 and ship 0 coordinate directly on the autonomous upper
-leg using peer announcements, grants, and data bursts. At 1,400 bytes, the
-segment completes cleanly: ship 0 delivers the payload at 77.893 s, and ship 1
-receives confirmation at 79.173 s—a gap of about 1.28 s during which the
-receiver already holds the data while the sender awaits final acknowledgment.
+leg using peer announcements, grants, and data bursts. Ship 0 delivers the
+1,400-byte payload at 77.893 s. Ship 1 receives confirmation at 79.173 s. For
+about 1.28 s the receiver already has the data while the sender is still
+waiting for news.
 
-**Change one thing at a time.** To explore the effect of bulletin lifetime,
-keep the 60,000-byte segment fixed and extend the bulletin lifetime so the map
-remains valid past 60 s; because doing so also alters the access state at 72 s,
-evaluate the first transfer in isolation. Conversely, to study offered load,
-restore the one-minute lifetime and reduce only the upload size, comparing how
-many bursts are needed to finish before expiry.
+**Change one thing at a time.** Keep the 60,000-byte segment and extend the
+bulletin’s lifetime past 60 s. Study the first transfer on its own. The change
+can also affect the procedure the other ship uses at 72 s. Conversely, to
+study offered load, restore the one-minute lifetime and reduce only the upload
+size, comparing how many bursts are needed to finish before expiry.
 
 Run the showcase
 ----------------

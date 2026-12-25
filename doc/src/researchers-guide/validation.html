@@ -640,6 +640,14 @@ raw results together.</p>
 radio also exposes them. Require <strong>10,000 attempts</strong> and <strong>zero
 out-of-table queries</strong>. A signal rejected before the attempt
 increments neither attempts nor PER failures.</p>
+<figure class="align-default" id="id3">
+<a class="reference internal image-reference" href="../../../_images/sampling-bounds.svg"><img alt="The observed 1,022 failures and expected 1,000 lie inside the test bounds of 913 to 1,089 failures." src="../../../_images/sampling-bounds.svg" style="width: 604px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Read the first row as a test of the failure count in a new run. The bounds
+apply to this number of attempts and this configured probability.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 <p>The two-sided binomial bounds divide a family-wise significance
 level of 0.01 across three profiles. In the first row the observed
 1,022 lies between 913 and 1,089. Another seed can give a different
@@ -649,9 +657,9 @@ bounds.</p>
 </section>
 <section id="check-analytical-link-budgets">
 <h3>2. Check analytical link budgets<a class="headerlink" href="#check-analytical-link-budgets" title="Link to this heading">¶</a></h3>
-<div class="table-wrapper docutils container" id="id3">
-<table class="docutils align-default" id="id3">
-<caption><span class="caption-text">Desired signal power, run 0, seed set 0</span><a class="headerlink" href="#id3" title="Link to this table">¶</a></caption>
+<div class="table-wrapper docutils container" id="id4">
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Desired signal power, run 0, seed set 0</span><a class="headerlink" href="#id4" title="Link to this table">¶</a></caption>
 <thead>
 <tr class="row-odd"><th class="head"><p>Configuration</p></th>
 <th class="head"><p>Reference (dBm)</p></th>
@@ -693,19 +701,21 @@ for any systematic change in the remainder.</p>
 python3<span class="w"> </span>tests/maritime/research.py<span class="w"> </span>sensitivity<span class="w"> </span><span class="s2">"</span><span class="nv">$work</span><span class="s2">/grid"</span>
 </pre></div>
 </div>
-<figure class="align-center" id="id4">
+<figure class="align-center" id="id5">
 <a class="reference internal image-reference" href="../../../_images/validation-grid.svg"><img alt="Twelve-cell sensitivity matrix across three ranges, two sound speeds, and two thresholds, alongside a bar chart showing constant 188.8 ms frame overhead plus slant-range travel time." src="../../../_images/validation-grid.svg" style="width: 940px;" />
 </a>
 <figcaption>
 <p><span class="caption-text">Left: delivery counts and mean delays across all 12 cells (two 3,000 m cells
 at −80 dBm fall below sensitivity and leave delay undefined). Right:
 subtracting slant-range travel time leaves a fixed overhead constant to
-within 10 ns across all six full-delivery controls.</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+within 10 ns across all six full-delivery controls.</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>The 12 cells cross horizontal ranges of <strong>20, 1,000, and 3,000 m</strong>, sound
-speeds of <strong>1,450 and 1,550 m/s</strong>, and sensitivity thresholds of <strong>−130 and
-−80 dBm</strong> with a 15 m vertical depth offset.</p>
+<p>Keep the receiver 15 m above or below the transmitter. Choose a horizontal
+separation of 20, 1,000 or 3,000 m. At each separation, try both sound speeds
+(1,450 and 1,550 m/s) and both sensitivity settings (−130 and −80 dBm). That
+gives 3 × 2 × 2 = 12 cases. Use the sloping distance between the endpoints for
+the travel time.</p>
 <ul class="simple">
 <li><p><strong>Cutoff check:</strong> At 3,000 m, the −80 dBm threshold drops all three datagrams
 at both sound speeds, while −130 dBm delivers all three at every range and

@@ -1,9 +1,9 @@
 Vessel motion and position reports
 ==================================
 
-A ferry leaves a berth and heads due north. Half a minute later
-the coast station plots it 90 m east of the line you drew from the
-berth. Is the receiver wrong?
+A ferry casts off from its berth, the place where it was tied up. The bow
+points due north. Half a minute later the coast station plots the ferry 90 m
+east of a line drawn north from the berth. Is the receiver wrong?
 
 A navigator can explain the displacement with two velocities. Add
 them to predict the ferry's course, turn two chart positions into a

@@ -375,11 +375,14 @@ source and sink. You can supply the distances in two ways.
 From the first request to a position fix
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Before wiring live estimates into a forwarding protocol, see how the four
-modules connect inside a ranging node: :ned:`SyntheticRangingEndpoint` polls
-each anchor in turn and passes ranges to :ned:`RuntimeRangePositionEstimator`,
-which validates age and fit residual before publishing through an adapter to
-:ned:`UnderwaterDbr` or :ned:`UnderwaterForwarder`.
+Follow a distance measurement through a ranging node.
+:ned:`SyntheticRangingEndpoint` asks each anchor for a reply in turn.
+:ned:`RuntimeRangePositionEstimator` checks the age of the measurements and
+how closely the estimated position fits the distances.
+
+An adapter passes the result to :ned:`UnderwaterDbr` or
+:ned:`UnderwaterForwarder`. If a relay stays silent, check whether the
+estimator published a usable position before inspecting the forwarding rule.
 
 Start with one anchor. In the first row of ``anchorList``, ``2,a,1``
 tells the requester to call responder 2, label its range ``a`` and use

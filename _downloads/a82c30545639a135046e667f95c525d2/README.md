@@ -5,6 +5,11 @@ forwards them over Ethernet. When an observation is missing ashore, look
 first for its sequence number at the buoy. A collision on the acoustic link
 and a wait for a wired contact leave different traces there.
 
+At `MarineObservationGateway` compare receipt and submission times for one
+source and sequence. A long interval there points to the queue. If there is no
+corresponding receipt, inspect the underwater radio before changing the
+surface service.
+
 The ship on the chart provides context. The first four comparisons change
 the sensors or the buoy. [Shore feedback and scheduling](FEEDBACK.md) then
 adds replies, retries, traffic classes and contact deadlines.

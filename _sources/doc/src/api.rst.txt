@@ -20,11 +20,11 @@ sides.
 Trace a vessel report
 ----------------------
 
-Open :ned:`AisVessel` and select **tracker** in the module diagram.
-On the :ned:`AisVesselTracker` page find ``staleAfter``,
-``predictionHorizon`` and ``expireAfter``. The
-:doc:`ferry example <users-guide/chart>` sets them to 15, 20 and
-25 seconds respectively.
+Open :ned:`AisShoreStation` and select **tracker** in the module diagram. On
+the :ned:`AisVesselTracker` page find ``staleAfter``, ``predictionHorizon``
+and ``expireAfter``. The :doc:`ferry example <users-guide/chart>` sets them to
+15, 20 and 25 seconds respectively. The same tracker is available on
+:ned:`AisVessel`.
 
 Now open the `C++ tracker reference <../../cpp/classinet_1_1ais_1_1AisVesselTracker.html>`_.
 The inheritance diagram shows ``ApplicationBase`` and ``cListener``.

@@ -62,11 +62,13 @@ LD_LIBRARY_PATH="$INET_ROOT/src${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
     ldd src/libARDORA.so | grep libINET
 ```
 
-Expect a path under `$INET_ROOT/src`. For debug, inspect `src/libARDORA_dbg.so`.
-When switching between built INET trees, clean the affected ARDORA mode
-before rebuilding it, for example with `make clean MODE=release` followed
-by `make -j4 MODE=release`. If you change the compiler, OMNeT++ installation
-or INET features, rebuild INET first.
+The INET library path should start with `$INET_ROOT/src`. For a debug build,
+check `src/libARDORA_dbg.so` instead.
+
+If you switch to another INET build, clean and rebuild ARDORA in the mode you
+use. For release mode, run `make clean MODE=release` followed by `make -j4
+MODE=release`. Rebuild INET first if you changed the compiler, OMNeT++
+installation or INET features.
 
 ## Choose INET features
 

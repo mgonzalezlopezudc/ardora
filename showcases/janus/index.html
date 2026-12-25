@@ -583,6 +583,12 @@ reservation for a repeat transmission 9 seconds later.</p>
 <a class="reference external" href="../../ned/ardora.node.janus.JanusNode.html">JanusNode</a> stack operating on the original JANUS band with 64-bit
 (8-byte) baseline packets. Run the configurations from <code class="docutils literal notranslate"><span class="pre">showcases/janus</span></code> with
 the OMNeT++, INET and ARDORA environments loaded:</p>
+<p>Follow one packet through the node. <a class="reference external" href="../../ned/ardora.applications.janus.JanusApplication.html">JanusApplication</a> puts a message in
+a queue. <a class="reference external" href="../../ned/ardora.linklayer.janus.JanusMac.html">JanusMac</a> listens for competing signals before
+<a class="reference external" href="../../ned/ardora.physicallayer.wireless.janus.JanusRadio.html">JanusRadio</a> sends the frame. The receiving node has to decode it before
+its application can count it. A delay before transmission calls for a look at
+the sender’s measurements. A missing delivery after transmission calls for a
+look at the receiver’s signal.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../_images/janus-frame-flow.svg"><img alt="The 64-bit header includes 34 application bits. Sensing, modulation, a scheduled repeat and forwarding ashore use different parts of the system." src="../../_images/janus-frame-flow.svg" style="width: 907px;" />
 </a>

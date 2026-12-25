@@ -24,6 +24,14 @@ You can change when the ground link opens without moving either satellite.
 vessel request and satellite response on the two passes. The second
 exchange starts 120 s after the first.
 
+A **pass** is the interval in which a moving satellite can serve a ship. In
+the delivery runs :ned:`MarineSatMultiBearerGateway` submits the reading for a
+satellite pass. :ned:`MarineVdeSatReceiver` accepts it on the satellite side.
+After the ground connection, :ned:`MarineDtnMultiBearerGateway` can leave it
+in the care of :ned:`BundleProtocolAgent`. Compare the time the reading
+reaches the ground with its application receipt at shore. An entire second
+wait can occur on land.
+
 Constellation schedule
 ----------------------
 

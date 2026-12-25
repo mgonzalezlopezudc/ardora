@@ -923,11 +923,13 @@ measurements keep aging during that wait.</p></li>
 </ul>
 <section id="from-the-first-request-to-a-position-fix">
 <h3>From the first request to a position fix<a class="headerlink" href="#from-the-first-request-to-a-position-fix" title="Link to this heading">¶</a></h3>
-<p>Before wiring live estimates into a forwarding protocol, see how the four
-modules connect inside a ranging node: <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a> polls
-each anchor in turn and passes ranges to <a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a>,
-which validates age and fit residual before publishing through an adapter to
-<a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a> or <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a>.</p>
+<p>Follow a distance measurement through a ranging node.
+<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a> asks each anchor for a reply in turn.
+<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a> checks the age of the measurements and
+how closely the estimated position fits the distances.</p>
+<p>An adapter passes the result to <a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a> or
+<a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterForwarder.html">UnderwaterForwarder</a>. If a relay stays silent, check whether the
+estimator published a usable position before inspecting the forwarding rule.</p>
 <p>Start with one anchor. In the first row of <code class="docutils literal notranslate"><span class="pre">anchorList</span></code>, <code class="docutils literal notranslate"><span class="pre">2,a,1</span></code>
 tells the requester to call responder 2, label its range <code class="docutils literal notranslate"><span class="pre">a</span></code> and use
 a clock rate of 1. The estimator will use that label to look up the

@@ -862,17 +862,17 @@ four AIS six-bit characters. The request ID links the call to
 <code class="docutils literal notranslate"><span class="pre">broadcastCompleted</span></code>. A successful result confirms local transmission.
 A receiving application gets the text through <code class="docutils literal notranslate"><span class="pre">safetyBroadcastReceived</span></code>.</p>
 <ul class="simple">
-<li><p>By default, mobile stations use <strong>RATDMA</strong> (supporting up to three contiguous
-slots).</p></li>
-<li><p>Setting the MAC parameter <code class="docutils literal notranslate"><span class="pre">preferReservedBroadcastAccess</span> <span class="pre">=</span> <span class="pre">true</span></code> (which
-defaults to <code class="docutils literal notranslate"><span class="pre">false</span></code>) allows a mobile station to announce an <strong>ITDMA</strong>
-burst inside a suitable scheduled position report, or allows a shore station
-to transmit inside a previously advertised <strong>FATDMA</strong> block (supporting up
-to five contiguous slots).</p></li>
-<li><p>Class B carrier-sense vessels do not deliver binary broadcasts to upper
-layers by default, but can opt into single-slot application delivery by
-setting <code class="docutils literal notranslate"><span class="pre">mac.receiveBinaryBroadcasts</span> <span class="pre">=</span> <span class="pre">true</span></code>. Single-slot safety broadcasts
-reach bound applications independently of this setting.</p></li>
+<li><p>A mobile station normally uses <strong>RATDMA</strong>. It chooses up to three
+consecutive slots. The MAC setting <code class="docutils literal notranslate"><span class="pre">preferReservedBroadcastAccess</span></code>
+defaults to <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">preferReservedBroadcastAccess</span> <span class="pre">=</span> <span class="pre">true</span></code> to use a reservation.
+A mobile station can announce a later <strong>ITDMA</strong> burst in a suitable
+position report. A shore station can use a <strong>FATDMA</strong> block it has
+already advertised, with up to five consecutive slots.</p></li>
+<li><p>On a Class B carrier-sense vessel, set <code class="docutils literal notranslate"><span class="pre">mac.receiveBinaryBroadcasts</span> <span class="pre">=</span> <span class="pre">true</span></code>
+to deliver single-slot binary broadcasts to applications. This is off
+by default. A bound application can receive single-slot safety broadcasts
+with either setting.</p></li>
 </ul>
 <p>To attach a binary broadcast producer to an existing station, set
 <code class="docutils literal notranslate"><span class="pre">hasApp</span> <span class="pre">=</span> <span class="pre">true</span></code>, choose <a class="reference external" href="../../../ned/ardora.applications.ais.AisBinaryBroadcastApp.html">AisBinaryBroadcastApp</a> for <code class="docutils literal notranslate"><span class="pre">app.typename</span></code>, and
@@ -1007,24 +1007,21 @@ receiver log.</p>
 <p>You can replay a recorded voyage as input, export the reports a station
 decodes, or compare the two to find gaps in coverage.</p>
 <ul class="simple">
-<li><p><strong>Track import:</strong> Use the track preparation utilities in
-<code class="docutils literal notranslate"><span class="pre">examples/mobility/maritime/scripts</span></code> together with the imported-fleet
-generator in <code class="docutils literal notranslate"><span class="pre">examples/ais</span></code> to replay timestamped ship trajectories. The
-capture importer accepts validated single-sentence position reports from a
-timestamped NMEA file. Keep the generated track bundle intact alongside the
-simulation and consult its scenario manifest to select the proper analysis
-window.</p></li>
-<li><p><strong>NMEA 0183 export:</strong> Run <code class="docutils literal notranslate"><span class="pre">ardora</span> <span class="pre">--debug</span> <span class="pre">-u</span> <span class="pre">Cmdenv</span> <span class="pre">-c</span> <span class="pre">NmeaHarbor</span></code> in
-<code class="docutils literal notranslate"><span class="pre">examples/ais</span></code> to write <code class="docutils literal notranslate"><span class="pre">shore.nmea</span></code>. The recorder formats decoded
-incoming reports as <code class="docutils literal notranslate"><span class="pre">!AIVDM</span></code> sentences and the station’s own MAC
-submissions as <code class="docutils literal notranslate"><span class="pre">!AIVDO</span></code> sentences, automatically omitting unverified bands
-and channels outside AIS 1 and AIS 2. For live UDP output on Linux, see the
-loopback example below.</p></li>
-<li><p><strong>Dataset export and validation:</strong> The analysis exporter in
-<code class="docutils literal notranslate"><span class="pre">showcases/ais/analysis</span></code> writes receiver-local observation tables to
-separate CSV files. Reference payload test vectors, external receiver
-comparisons, and offline calibration replays live under
-<code class="docutils literal notranslate"><span class="pre">tests/protocol/ais</span></code>.</p></li>
+<li><p><strong>Import a track.</strong> Use the tools in <code class="docutils literal notranslate"><span class="pre">examples/mobility/maritime/scripts</span></code>
+and the fleet generator in <code class="docutils literal notranslate"><span class="pre">examples/ais</span></code> to replay a voyage. The capture
+importer accepts validated position reports that fit in a single sentence
+of a timestamped NMEA file. Keep the track files together and check the
+scenario manifest for the time window to analyse.</p></li>
+<li><p><strong>Export NMEA 0183 sentences.</strong> In <code class="docutils literal notranslate"><span class="pre">examples/ais</span></code> run
+<code class="docutils literal notranslate"><span class="pre">ardora</span> <span class="pre">--debug</span> <span class="pre">-u</span> <span class="pre">Cmdenv</span> <span class="pre">-c</span> <span class="pre">NmeaHarbor</span></code> to write <code class="docutils literal notranslate"><span class="pre">shore.nmea</span></code>.
+The recorder writes decoded incoming reports as <code class="docutils literal notranslate"><span class="pre">!AIVDM</span></code> sentences.
+It uses <code class="docutils literal notranslate"><span class="pre">!AIVDO</span></code> for messages the station itself submits to the MAC.
+It omits unverified bands and channels outside AIS 1 and AIS 2.
+For live UDP output on Linux, see the loopback example below.</p></li>
+<li><p><strong>Compare receivers.</strong> The exporter in <code class="docutils literal notranslate"><span class="pre">showcases/ais/analysis</span></code> writes
+each receiver’s observations to separate CSV files. For reference
+payloads, comparisons with external receivers and offline calibration
+replays, see <code class="docutils literal notranslate"><span class="pre">tests/protocol/ais</span></code>.</p></li>
 </ul>
 </section>
 <section id="connect-a-live-chart-or-closed-loop-controller">

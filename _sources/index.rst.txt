@@ -1,11 +1,14 @@
 ARDORA Maritime Network Simulator
 =================================
 
-A seabed sensor takes a temperature reading at 1 s. The buoy has it by
-3.384 s. How long before someone ashore can use it? ARDORA connects
-underwater communication, ship and vehicle motion, and maritime radio
-in one OMNeT++ simulation. You can follow the same sample across every
-link, including the time it spends waiting for a ship or satellite.
+An instrument on the seabed takes a temperature reading at 1 s. Sound carries
+it to a buoy, a floating station at the surface. The buoy has the reading by
+3.384 s. How long before someone ashore can use it?
+
+ARDORA brings underwater communication, vessel motion and marine radio into
+one OMNeT++ simulation. Follow one reading from the instrument to the
+operator. You can measure both the time spent sending it and the time spent
+waiting for a ship or satellite to come within reach.
 
 Follow :doc:`install` to build ARDORA and receive three packets at
 a buoy. The :doc:`user guide <doc/src/users-guide/ch-maritime>`

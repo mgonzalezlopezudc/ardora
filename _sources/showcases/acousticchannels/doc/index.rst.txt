@@ -22,12 +22,11 @@ up from 100 ms for the first two. All three take 300 ms to transmit.
 What does one channel snapshot represent?
 -----------------------------------------
 
-Suppose the sensor emits a short acoustic pulse. Two observables immediately
-characterize the channel: the arrival time of the first detectable wavefront
-tells us the propagation delay, while the fraction of transmitted power reaching
-the receiver tells us the path gain (or equivalently, the transmission loss).
-Because these are independent link attributes, a channel replay file can vary
-either one over time even when both endpoints remain completely stationary.
+Suppose the sensor emits a short acoustic pulse. How long does the
+first detectable wave take to arrive? What fraction of the transmitted
+power reaches the buoy? The answers give the propagation delay and
+the path gain. A replay file can change either value between packets
+even if the sensor and buoy never move.
 
 Along a straight 150 m path at a sound speed of c = 1,500 m/s,
 the direct propagation delay is
@@ -36,10 +35,10 @@ the direct propagation delay is
 
    \tau = \frac{d}{c} = \frac{150\text{ m}}{1{,}500\text{ m/s}} = 0.100\text{ s}.
 
-If a snapshot instead prescribes a delay of 120 ms, that travel time corresponds
-to an *equivalent path length* of :math:`d_{\mathrm{eq}} = c\tau = 180\text{ m}`
-at the same sound speed—representing a longer refracted or reflected acoustic
-trajectory rather than a 30 m displacement of the sensor on the map.
+A 120 ms delay at the same speed corresponds to an *equivalent path length* of
+:math:`d_{\mathrm{eq}} = c\tau = 180\text{ m}`. The endpoints are still 150 m
+apart. A path bent by refraction or reflected at the surface can be longer
+than the straight path.
 
 Transmission loss is reported as a positive decibel quantity,
 :math:`L_{\mathrm{dB}} = -10\log_{10}(G)`, where :math:`G` is the linear power
@@ -80,13 +79,26 @@ to invert the recorded minimum SNIR directly into an observed power gain.
    :language: ini
    :lines: 6-16
 
-``ImportedReplay`` inherits the endpoint layout from the time-indexed base
-configuration and points the medium to the synthetic snapshot dataset. The
-analytical control runs the exact same network over :ned:`AcousticRadioMedium`,
-computing geometric spreading, frequency-dependent Thorp absorption, and
-distance-based delay directly. In the imported run, the table already
-encapsulates the total effective gain; applying a second spreading loss on top
-of the snapshot would double-count propagation through the water.
+In ``AnalyticReplay``, :ned:`AcousticRadioMedium` calculates the travel time
+from the distance and sound speed. Spreading and absorption determine the
+received power.
+
+In ``ImportedReplay``, :ned:`ImportedAcousticRadioMedium` uses the same
+radios. :ned:`AcousticChannelData` looks up the path from sensor to buoy at
+the instant of transmission. The table gives both the delay and the fraction
+of transmitted power that arrives. Applying spreading loss again would count
+it twice.
+
+Watch the packet sent at 11 s. Its first bit reaches the receiver at **11.120
+s** in the replay and **11.100 s** in the calculation. The sink gets the
+packet only after the remaining bits have arrived.
+
+.. figure:: third-arrival.svg
+   :width: 100%
+   :alt: The same 300 ms burst begins at 11 s. Reception runs from 11.100 to 11.400 s or from 11.120 to 11.420 s.
+
+   Read left to right on the same clock. The extra 20 ms shifts both ends of the
+   received frame. Its duration stays at 300 ms.
 
 Recovering gain from an observed packet
 ---------------------------------------
@@ -146,10 +158,10 @@ Results
    delay markers coincide even though the power losses differ.
 
 All six packets arrive cleanly at the sink. In the analytical run, propagation
-delay stays fixed at 100 ms throughout. In the imported run, the snapshot update
-at 10 s takes effect before the third departure at 11 s, shifting the delay from
-100 ms to 120 ms and raising the transmission loss from 40.458 dB to
-43.468 dB—matching the prescribed table to the last digit.
+delay stays fixed at 100 ms throughout. The imported table changes at 10 s.
+The packet sent at 11 s therefore takes 120 ms instead of 100 ms. Its
+transmission loss rises from 40.458 to 43.468 dB. Both values agree with the
+table to the precision shown.
 
 The :download:`README <../README.md>` documents the calculation and links to the
 source data.

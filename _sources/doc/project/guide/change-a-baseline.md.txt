@@ -1,10 +1,9 @@
 # Change a reference result
 
-A new run shows a different received power. Should the reference
-change? First find out whether the antenna moved, the path loss
-changed or the recorder converted units differently. Keep the
-original expectation and the failing result side by side until an
-independent calculation explains the difference.
+The same ship now receives less power from shore. Should you change the
+expected result? Check whether the antenna moved, the path loss changed or the
+recorder converted units differently. Keep the old value and the failing
+result side by side until an independent calculation explains the difference.
 
 ## From a changed measurement to a new reference
 

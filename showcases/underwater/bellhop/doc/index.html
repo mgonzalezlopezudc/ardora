@@ -568,7 +568,7 @@
         <article role="main" id="furo-main-content">
           <section id="from-a-bellhop-ray-trace-to-a-packet-arrival">
 <h1>From a BELLHOP ray trace to a packet arrival<a class="headerlink" href="#from-a-bellhop-ray-trace-to-a-packet-arrival" title="Link to this heading">¶</a></h1>
-<p>A hydrophone 150 m from a transmitter hears a direct signal
+<p>An underwater microphone, or hydrophone, 150 m from a transmitter hears a direct signal
 and a surface reflection. Which of the two arrivals should set
 the packet delay? Which should contribute to received power?</p>
 <p>Use the geometry from <a class="reference internal" href="../../../../doc/src/users-guide/water-column.html"><span class="doc">Underwater sound propagation</span></a>
@@ -576,6 +576,13 @@ to predict both arrivals. BELLHOP traces rays through an ocean
 profile. ARDORA can replay the resulting channel data for many
 packets. Compare that replay with the analytical path before
 changing the profile or rerunning the solver.</p>
+<p>BELLHOP runs before the simulation. Its output describes the paths sound can
+take, including reflections. In the replay <a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium.html">ImportedAcousticRadioMedium</a>
+reads the converted data for the transmitting and receiving pair. The first
+path sets the arrival time. The effective gain accounts for energy from
+multiple paths. Compare the receiver’s start time with the direct path, then
+check received power separately. A later echo can affect the second comparison
+without changing the first.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../../_images/bellhop.svg"><img alt="Two endpoints 150 m apart at depth 10 m. The direct path is 150 m and the reflected path is about 151.33 m." src="../../../../_images/bellhop.svg" style="width: 756px;" />
 </a>
@@ -589,11 +596,10 @@ through the generated channel. The direct and reflected paths carry the
 same frame.</p>
 <section id="predicting-the-first-two-arrivals">
 <h2>Predicting the first two arrivals<a class="headerlink" href="#predicting-the-first-two-arrivals" title="Link to this heading">¶</a></h2>
-<p>Start with the fixed-geometry request in <code class="docutils literal notranslate"><span class="pre">examples/acousticchannels</span></code>. In the
-local coordinate frame, the Z axis points upward from the sea surface:
-both radios sit 10 m below the surface (z = -10 m), separated
-horizontally by d = 150 m, over a flat seabed 1,000 m deep with
-constant sound speed c = 1,500 m/s.</p>
+<p>Start with the fixed-geometry request in <code class="docutils literal notranslate"><span class="pre">examples/acousticchannels</span></code>. Both
+radios hang 10 m below the surface. The local z axis points up, so each radio
+has z = −10 m. Their horizontal separation is 150 m. The seabed is flat at a
+depth of 1,000 m and sound speed is constant at 1,500 m/s.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>  "endpoints": [
     {"id": "a", "position_m": [0, 0, -10]},
     {"id": "b", "position_m": [150, 0, -10]}

@@ -103,13 +103,15 @@ bid before sending its own.
 
 ## Model scope
 
-The [waypoint mobility](../../src/ardora/mobility/single/CooperativeWaypointMobility.cc)
-integrates straight legs at up to 2 m/s, stops at their endpoint,
-and handles a new command by freezing the current position before
-recalculating a leg. It uses no acceleration, drag, current or battery
-model. Fixed scheduling and travel costs make the assignment
-deterministic. A larger fleet needs an explicit protocol for
-membership, partial assignment, task completion and conflict resolution.
+The [waypoint mobility
+model](../../src/ardora/mobility/single/CooperativeWaypointMobility.cc) moves
+a vehicle in a straight line at up to 2 m/s and stops it at the destination. A
+new command starts another straight leg at its current position. This example
+omits acceleration, drag, currents and battery use.
+
+Fixed times and travel costs make the assignment repeatable. A larger fleet
+also needs rules for joining the group, assigning only some tasks, announcing
+completion and resolving conflicting assignments.
 
 The [checker](check_cooperation.py) compares task selections,
 actual bid departure times, accepted rounds and an independent

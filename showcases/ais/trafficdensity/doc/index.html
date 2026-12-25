@@ -589,6 +589,12 @@ interval the same across runs.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../../_images/trafficdensity-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">LowLoadFingerprint</span></code>, run 0. Three ships transmit at the same instant on
 161.975 MHz. Compare the arrival offsets at the shore receiver in this
 excerpt from the fleet recorder.</p>
+<p>In <a class="reference external" href="../../../../ned/ardora.showcases.ais.trafficdensity.AisTrafficDensity.html">AisTrafficDensity</a> each ship’s <a class="reference external" href="../../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> chooses slots from the
+announcements it has heard. When two ships choose the same slot, their bursts
+can overlap at <a class="reference external" href="../../../../ned/ardora.node.ais.AisShoreStation.html">AisShoreStation</a>. For runs with
+<a class="reference external" href="../../../../ned/ardora.applications.ais.measurement.AisMeasurementObserver.html">AisMeasurementObserver</a> enabled, group the decoded positions by vessel
+identity and sort them by reception time. Find the longest wait for a new
+position <strong>on each track</strong> before comparing fleet averages.</p>
 <section id="what-makes-a-channel-busy">
 <h2>What makes a channel busy?<a class="headerlink" href="#what-makes-a-channel-busy" title="Link to this heading">¶</a></h2>
 <p>Measure time at a single receiver on a single frequency. Suppose two 20 ms
@@ -740,11 +746,11 @@ python3<span class="w"> </span>analyze-traffic-density.py<span class="w"> </span
 python3<span class="w"> </span>analyze-traffic-density.py<span class="w"> </span>results/CompareSeparatedHighLoad-0.csv<span class="w"> </span>--first-class-a-vessels<span class="w"> </span><span class="m">100</span><span class="w"> </span>--overlap
 </pre></div>
 </div>
-<p>Inspect the shore rows for the common 100 vessels. Here, the overlap count
-uses cached RF arrival intervals on the same physical frequency—including
-overlaps with weak distant bursts—so it captures pure arrival timing, while
-delivery <em>among overlapping reports</em> reveals how spatial separation restores
-capture and reception.</p>
+<p>Inspect the shore rows for the common 100 vessels. The overlap count uses the stored arrival times of bursts on the same
+frequency. Even a weak signal from a distant vessel counts if it arrives
+during another burst. Next, check how many <em>overlapping reports</em> are
+delivered. A receiver close to one sender may still decode its stronger
+signal.</p>
 <p>In the five recorded pairs, moving the added group 30 km away lifted
 mean delivery for the common 100 vessels from 9.3% to 50.4%, and boosted
 delivery among their overlapping reports from 1.3% to 46.3%.</p>

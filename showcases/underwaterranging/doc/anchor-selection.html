@@ -589,10 +589,18 @@ The uneven layout changes the spacing between anchors.</span><a class="headerlin
 </figure>
 <section id="how-a-predicted-measurement-changes-uncertainty">
 <h2>How a predicted measurement changes uncertainty<a class="headerlink" href="#how-a-predicted-measurement-changes-uncertainty" title="Link to this heading">¶</a></h2>
-<p>For each candidate the vehicle predicts how much a range would reduce the sum of
-position variances, accounting for correlations with range bias. It prefers the
-largest reduction but prioritizes anchors overdue for a revisit after 12 s.
-Sparse runs add 2 s between acquisitions. The schematic shows the baseline.
+<p>An <strong>anchor</strong> is a beacon whose position the vehicle knows.
+<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.UnderwaterPositionFusion.html">UnderwaterPositionFusion</a> estimates how uncertain the position is in
+each direction. For each candidate, the controller predicts how much a new
+distance measurement would reduce the sum of those variances. It accounts for
+the possibility that the instrument consistently overestimates or
+underestimates distance.</p>
+<p><a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.SyntheticRangingEndpoint.html">SyntheticRangingEndpoint</a> requests a reply from one anchor at a time.
+The largest predicted reduction normally wins. An anchor that has waited 12 s
+for a revisit takes priority. The sparse schedule adds 2 s between
+measurements. Compare the position errors at the same request budget before
+attributing an improvement to the choice of anchor.</p>
+<p>The schematic shows the baseline.
 In the uneven layout, three anchors cluster within 4 m of one another.</p>
 </section>
 <section id="why-the-request-budget-matters">

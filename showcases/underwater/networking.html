@@ -576,6 +576,12 @@ hear a packet while the other sensor still hears silence.</p>
 then change who can use a slot. The five ARDORA studies follow
 the consequences for access, forwarding and the cost of extra
 transmissions.</p>
+<p>Two decisions determine how many times the channel carries a reading.
+<a class="reference external" href="../../ned/ardora.linklayer.acousticfama.AcousticFamaMac.html">AcousticFamaMac</a> can ask the buoy for permission before sending a long
+frame. At a relay <a class="reference external" href="../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a> can cancel a planned transmission if it
+hears another copy making sufficient progress towards the surface. Count the
+control frames and forwarded copies separately, then count each original
+reading once at the destination.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../_images/scheduling.svg"><img alt="Two senders wait for a common slot or transmit in separate assigned slots." src="../../_images/scheduling.svg" style="width: 756px;" />
 </a>
@@ -597,12 +603,14 @@ separate them.</span><a class="headerlink" href="#id1" title="Link to this image
 </div>
 <section id="how-these-five-studies-fit-together">
 <h2>How these five studies fit together<a class="headerlink" href="#how-these-five-studies-fit-together" title="Link to this heading">¶</a></h2>
-<p>The first three showcases examine <strong>medium access</strong>—who gets to speak on the
-shared acoustic channel and at what latency and energy cost (CSMA, Slotted
-ALOHA, Static TDMA, Slotted FAMA, and out-of-band tone access). The final two
-examine <strong>multi-hop forwarding and localization</strong>—deciding which relays should
-advance a packet upward and showing why even a perfectly scheduled Depth-Based
-Routing (DBR) relay stalls if its live acoustic depth fix expires.</p>
+<p>The first three studies ask who can use the acoustic channel. Compare
+listening first (CSMA), starting at a slot boundary (Slotted ALOHA), assigning
+slots (Static TDMA), reserving them (Slotted FAMA) and sending a tone on
+another channel. Measure both the delay and the energy each choice costs. The
+final two examine <strong>multi-hop forwarding and localization</strong>—deciding which
+relays should advance a packet upward and showing why even a perfectly
+scheduled Depth-Based Routing (DBR) relay stalls if its live acoustic depth
+fix expires.</p>
 <p>Once packets reliably reach the surface buoy, continue to
 <a class="reference internal" href="../maritime/gateways.html"><span class="doc">How gateways carry a reading to shore</span></a> to carry them across the air–water boundary to
 shore.</p>

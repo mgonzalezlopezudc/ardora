@@ -585,6 +585,12 @@ without turning. At 4 s the dashed orange line points to the logger.</span><a cl
 </figure>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/underwateroptical-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">OpticalBearer</span></code>, run 0. The logger decodes samples 0 and 2. The middle
 signal reaches the logger outside the beam and the receiver ignores it.</p>
+<p>The logger is the receiving node. For each sample in
+<a class="reference external" href="../../../ned/ardora.showcases.underwateroptical.OpticalAcousticSurvey.html">OpticalAcousticSurvey</a>, draw a line from the transmitter to the logger.
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.optical.OpticalPathLoss.html">OpticalPathLoss</a> accounts for the direction of the optical link and the
+water along it. Check the middle sample first. Did the receiver miss it
+because the path was long, or because the two modems no longer faced one
+another? Then compare the bytes delivered by sound on the same route.</p>
 <section id="why-the-faster-link-can-carry-fewer-bytes">
 <h2>Why the faster link can carry fewer bytes<a class="headerlink" href="#why-the-faster-link-can-carry-fewer-bytes" title="Link to this heading">¶</a></h2>
 <p>An underwater optical transmitter illuminates a narrow cone of half-angle
@@ -673,11 +679,10 @@ toward the logger would still leave the receiver looking away. To test the two
 cones independently, widen one half-angle first and then both, and recheck
 received power since angular alignment alone does not guarantee sufficient
 optical link margin.</p>
-<p>For the acoustic link, the extra 4.14 m of path length adds only about 2.76 ms
-of propagation time at 1,500 m/s—tiny next to the roughly 170 ms end-to-end
-application delay, which is dominated by frame serialization at the configured
-10 kbit/s bitrate. A few meters of lateral motion barely perturbs acoustic
-timing, whereas it completely breaks optical line of sight.</p>
+<p>The extra 4.14 m adds only 2.76 ms of travel at 1,500 m/s. Most of the roughly
+170 ms application delay comes from putting the bits on the acoustic channel
+at 10 kbit/s. A few meters of lateral motion barely perturbs acoustic timing,
+whereas it completely breaks optical line of sight.</p>
 <p>Notice that the two optical contact intervals (spanning 62.5% of the 8 s survey)
 are declared <em>a priori</em> from geometry before inspecting packet receipts.
 Defining contact windows retroactively from successful deliveries would hide the

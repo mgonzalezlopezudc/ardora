@@ -26,6 +26,9 @@ var annotated_dup =
         [ "IAisTransmissionCoordinator", "classinet_1_1ais_1_1IAisTransmissionCoordinator.html", "classinet_1_1ais_1_1IAisTransmissionCoordinator" ]
       ] ],
       [ "physicallayer", "namespaceinet_1_1physicallayer.html", [
+        [ "anonymous_namespace{AcousticBackgroundNoise.cc}", "namespaceinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03.html", [
+          [ "WindowedAcousticSpectrum", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03_1_1WindowedAcousticSpectrum.html", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03_1_1WindowedAcousticSpectrum" ]
+        ] ],
         [ "anonymous_namespace{AcousticMultipath.cc}", "namespaceinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03.html", [
           [ "Ray", "structinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1Ray.html", "structinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1Ray" ],
           [ "MultipathArrival", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival.html", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival" ]
@@ -332,6 +335,7 @@ var annotated_dup =
     [ "MobilityBase", "classMobilityBase.html", null ],
     [ "Module", "classModule.html", null ],
     [ "MovingMobilityBase", "classMovingMobilityBase.html", null ],
+    [ "MultipliedFunction", "classMultipliedFunction.html", null ],
     [ "OperationalBase", "classOperationalBase.html", null ],
     [ "PathLossBase", "classPathLossBase.html", null ],
     [ "PropagationBase", "classPropagationBase.html", null ],

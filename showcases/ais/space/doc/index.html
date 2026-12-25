@@ -581,6 +581,13 @@ equal power.</p>
 the slots in <code class="docutils literal notranslate"><span class="pre">SatelliteDiversity</span></code> and the satellite decodes <strong>all
 12</strong>. Use the blocked path in the figure to distinguish interference
 from loss of visibility.</p>
+<p>The <strong>footprint</strong> is the part of Earth visible to a receiver in orbit. In
+<a class="reference external" href="../../../../ned/ardora.showcases.ais.space.AisFootprint.html">AisFootprint</a> each <a class="reference external" href="../../../../ned/ardora.node.ais.AisVessel.html">AisVessel</a> broadcasts once per scheduled
+report. The two coast stations and <a class="reference external" href="../../../../ned/ardora.showcases.ais.space.AisSatelliteMonitor.html">AisSatelliteMonitor</a> listen to those
+same broadcasts through <a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.ais.AisRadioMedium.html">AisRadioMedium</a>. Use
+<a class="reference external" href="../../../../ned/ardora.applications.ais.measurement.AisMeasurementObserver.html">AisMeasurementObserver</a> to put receptions of the same transmission side
+by side. If only the satellite misses it, inspect which other bursts reached
+that receiver at the same time.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../../_images/satellite-ais-footprint.svg"><img alt="Two ships separated by 222 km each sit 1.1 km from a coast station and 610 km below a LEO satellite. Equal MAC seeds cause 0 satellite decodes in SatelliteOverlap, while separate seeds decode all 12 in SatelliteDiversity, and Earth occultation blocks all 12 in SatelliteOcculted." src="../../../../_images/satellite-ais-footprint.svg" style="width: 940px;" />
 </a>

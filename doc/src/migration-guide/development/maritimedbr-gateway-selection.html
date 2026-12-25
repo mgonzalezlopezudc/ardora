@@ -563,9 +563,9 @@
         <article role="main" id="furo-main-content">
           <section id="choosing-a-gateway-after-depth-based-forwarding">
 <h1>Choosing a gateway after depth-based forwarding<a class="headerlink" href="#choosing-a-gateway-after-depth-based-forwarding" title="Link to this heading">¶</a></h1>
-<p>A depth-based routing (DBR) relay can deliver a reading to the buoy
-while shore is out of contact. Should the buoy send a datagram now
-or put the reading into bundle storage?</p>
+<p>A depth-based routing (DBR) relay passes a reading to a shallower neighbour
+until it reaches the buoy. The shore link may still be closed. Should the buoy
+send a datagram immediately or store a bundle for the next chance to send?</p>
 <ul class="simple">
 <li><p>For a UDP-only buoy use <a class="reference external" href="../../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a>.</p></li>
 <li><p>For a later contact follow <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code> in

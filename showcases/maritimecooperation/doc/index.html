@@ -576,6 +576,12 @@ Follow a bid, a position report or a berth confirmation from its
 sender to the controller that needs it. Compare the resulting
 assignment, trajectory or battery balance with the run in which
 the message was delayed or lost.</p>
+<p>In each mission, separate what a vehicle hears from how it moves. An
+application such as <a class="reference external" href="../../../ned/ardora.applications.underwatercooperation.CooperativeTaskApp.html">CooperativeTaskApp</a> can use a bid only after the
+acoustic interface delivers it. <a class="reference external" href="../../../ned/ardora.mobility.single.CooperativeWaypointMobility.html">CooperativeWaypointMobility</a> follows the
+resulting decision. If a vehicle stays put, look first for the report or
+permission it needed. The map alone cannot tell you whether it had enough
+information to leave.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../_images/cooperation-overview.svg"><img alt="Three pillar cards grouping the seven cooperative AUV studies into Bids and Leader Recovery, Avoidance and Formation, and Energy and Shared Dock, with ARDORA AUV, sensor, and underwater dock icons." src="../../../_images/cooperation-overview.svg" style="width: 907px;" />
 </a>

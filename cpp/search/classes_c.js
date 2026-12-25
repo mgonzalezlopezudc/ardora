@@ -44,5 +44,6 @@ var searchData=
   ['mobilitybase_41',['MobilityBase',['../classMobilityBase.html',1,'']]],
   ['module_42',['Module',['../classModule.html',1,'']]],
   ['movingmobilitybase_43',['MovingMobilityBase',['../classMovingMobilityBase.html',1,'']]],
-  ['multipatharrival_44',['MultipathArrival',['../classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival.html',1,'inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}']]]
+  ['multipatharrival_44',['MultipathArrival',['../classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticMultipath_8cc_03_1_1MultipathArrival.html',1,'inet::physicallayer::anonymous_namespace{AcousticMultipath.cc}']]],
+  ['multipliedfunction_45',['MultipliedFunction',['../classMultipliedFunction.html',1,'']]]
 ];

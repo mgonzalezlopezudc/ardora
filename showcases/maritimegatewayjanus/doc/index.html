@@ -576,6 +576,12 @@ validates a JANUS baseline packet. It timestamps the new record,
 passes it to the local gateway over UDP loopback and sends it
 over Ethernet. Follow both clocks, starting one at the sensor
 and one at the buoy.</p>
+<p>Follow one acoustic frame through <a class="reference external" href="../../../ned/ardora.node.maritimejanus.MarineJanusReceiver.html">MarineJanusReceiver</a>. After decoding,
+<a class="reference external" href="../../../ned/ardora.applications.maritimejanus.MarineJanusEventMapper.html">MarineJanusEventMapper</a> creates a record with source 77.
+<a class="reference external" href="../../../ned/ardora.applications.maritimejanus.MarineJanusUdpForwarder.html">MarineJanusUdpForwarder</a> passes that record on over UDP. The first
+sequence number is zero. Find it at shore and subtract the <strong>buoy’s</strong>
+timestamp. To measure the full journey, start instead at the underwater
+sender’s original event.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../../_images/janus-path.svg"><img alt="The buoy timestamps a JANUS receipt and queues it for Ethernet delivery." src="../../../_images/janus-path.svg" style="width: 760px;" />
 </a>
@@ -655,13 +661,12 @@ capture of the underwater acoustic frame does not contain them.</p>
 <span class="na">*.buoy.app[1].destPort</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2000</span>
 </pre></div>
 </div>
-<p>Read the socket addresses in pairs to keep the two UDP hops straight:
-<a class="reference external" href="../../../ned/ardora.applications.maritimejanus.MarineJanusUdpForwarder.html">MarineJanusUdpForwarder</a> sends from loopback port 1000 to port 2000;
-<a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> listens on port 2000 and transmits out its
-Ethernet interface at 10.2.0.1; and the shore sink listens at 10.2.0.2 on port
-3000. Seeing two UDP transfers for the same sequence number is therefore normal
-and expected—count only the final shore receiver when tallying delivered
-reports.</p>
+<p>The first UDP hop stays inside the buoy. <a class="reference external" href="../../../ned/ardora.applications.maritimejanus.MarineJanusUdpForwarder.html">MarineJanusUdpForwarder</a> sends
+from loopback port 1000 to <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationGateway.html">MarineObservationGateway</a> on port 2000. For
+the second hop the gateway uses its Ethernet address 10.2.0.1. The sink
+listens at 10.2.0.2 on port 3000. Seeing two UDP transfers for the same
+sequence number is therefore normal and expected—count only the final shore
+receiver when tallying delivered reports.</p>
 </section>
 <section id="predicting-the-queue-trace">
 <h2>Predicting the queue trace<a class="headerlink" href="#predicting-the-queue-trace" title="Link to this heading">¶</a></h2>
@@ -722,9 +727,9 @@ resulting UDP <code class="docutils literal notranslate"><span class="pre">obser
 (<code class="docutils literal notranslate"><span class="pre">10.2.0.2:3000</span></code>).</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
-<p>Pause Qtenv just after 3.4 s and inspect the buoy: the acoustic frame has
-completed, the forwarder has sent its local UDP datagram, and the gateway
-already buffers the observation while the shore sink still shows zero receipts.
+<p>Pause Qtenv just after 3.4 s. At the buoy, reception of the acoustic frame has
+ended and the forwarder has sent its local UDP datagram. The gateway already
+holds the observation. The shore sink still shows zero receipts.
 Advance past 4 s and watch the gateway’s submission count and the sink’s unique
 receipt count increment together.</p>
 <p>Repeat the same three checkpoints for the second observation. Offered subsea at

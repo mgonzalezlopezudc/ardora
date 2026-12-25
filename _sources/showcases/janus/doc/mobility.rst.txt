@@ -11,6 +11,12 @@ follows a three-dimensional BonnMotion track. It holds position
 through 4 s, moves between 4 and 7 s and stops again. Use the first
 two packets to measure the path before and after the move.
 
+:ned:`MarineTraceMobility` supplies the moving node’s position.
+:ned:`AcousticRadioMedium` uses the distance to the buoy to determine the
+travel time of each acoustic burst. Pair each :ned:`JanusRadio` transmission
+with its own arrival. If the **departure** spacing stays fixed while the
+**arrival** spacing grows, the second signal spent longer in the water.
+
 .. figure:: figures/mobility-link.svg
    :width: 100%
    :alt: Sensor positions 150 and 300 m from the buoy form a triangle with 180 m horizontal and 240 m vertical offsets at the second send.
@@ -41,12 +47,10 @@ and subtracting consecutive arrivals gives
 
 Here, the first two arrivals are separated by 5.1 s against a 5 s transmit
 period, revealing :math:`\tau_2 - \tau_1 = 0.1\text{ s}` of additional flight
-time. At c = 1,500 m/s, that extra 100 ms corresponds to
-Δd = 150 m of added slant range. Checking the 3D
-coordinates confirms why full 3D geometry matters: the sensor's depth increases
-by only 90 m (from 150 m to 240 m), so a depth-only calculation misses the
-180 m horizontal displacement that brings the slant range to
-:math:`\sqrt{180^2 + 240^2} = 300\text{ m}`.
+time. At c = 1,500 m/s, that extra 100 ms corresponds to Δd = 150 m of added
+slant range. The sensor descends from 150 to 240 m and moves 180 m
+horizontally. Using depth alone misses that second change. The straight-line
+distance to the buoy becomes :math:`\sqrt{180^2 + 240^2} = 300\text{ m}`.
 
 Notice the geometric limit of single-buoy timing: infinitely many 3D paths
 connect two spheres of radii 150 m and 300 m around the buoy. Even a
@@ -75,10 +79,9 @@ change between timestamps defines linear motion across that interval.
 
 The identical coordinates at 0 s and 4 s hold the sensor stationary for the
 first packet, and the transit finishes at 7 s—just ahead of the second
-departure at 7.2 s. This structure packs two clean stationary range
-measurements into a single simulation run; the rapid displacement over three
-seconds is a synthetic timing test designed to make the delay shift
-unmistakable rather than a realistic vehicle speed profile.
+departure at 7.2 s. One run gives you two measurements with the sender at rest at different
+distances. The move between them takes just three seconds to make the change
+in delay easy to spot. This speed is artificial.
 
 .. literalinclude:: ../../../examples/janus/omnetpp.ini
    :language: ini

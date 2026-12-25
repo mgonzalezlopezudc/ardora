@@ -60,10 +60,14 @@ start at the same instant, as in the video.
    three nodes at the same height and separates the sensors from
    the buoy along the x axis.
 
-**ALOHA** sends as soon as the interface is free. **Carrier sense
-multiple access (CSMA)** first listens and can defer when it detects
-another transmission. Both carry the same 72-byte reading. Their
-framing differs slightly too.
+Follow one 72-byte reading from each UDP source. With **ALOHA**,
+:ned:`AcousticInterface` sends as soon as the interface is free. With
+**CSMA**, :ned:`AcousticCsmaInterface` listens first and may defer. The two
+interfaces also add slightly different headers.
+
+Use the radio start times to see whether listening changed the gap between the
+senders. Then count packets at the buoy’s UDP sink. A later start helps only
+if the receiver can now separate the two arrivals.
 
 .. literalinclude:: ../omnetpp.ini
    :language: ini

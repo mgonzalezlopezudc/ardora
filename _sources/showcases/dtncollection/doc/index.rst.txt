@@ -33,21 +33,29 @@ than 2 ms to carry it.
 Building a path in time
 -----------------------
 
-Conventional IP routing searches for a path through space at a single instant.
-DTN routing must instead construct a *causal path through time*. Formally, a
-scheduled contact is a directed opportunity
-:math:`c = (u, v, [t_{\text{start}}, t_{\text{end}}], R)` from sender :math:`u`
-to receiver :math:`v` at nominal rate :math:`R`. A bundle can traverse a
-subsequent contact only after it has arrived at that contact's sender:
+Draw two arrows on a time axis. The first takes a reading from the sensor to
+the ship. The ship holds it until the second arrow can take it to shore. We
+call each chance to send a **contact**.
+
+In :ned:`DtnCollectionApp` the sensor’s endpoint gives its reading to
+:ned:`BundleProtocolAgent`. The agent stores a bundle, the unit of data that
+can wait between contacts. :ned:`BundleUdpCla` carries that bundle over UDP on
+each leg. At the relay, check the store **after** the first contact closes and
+**before** the second opens.
+
+Write one contact as :math:`c = (u, v, [t_{\text{start}}, t_{\text{end}}],
+R)`. It runs from node :math:`u` to node :math:`v` at nominal rate :math:`R`.
+For the bundle to continue to node :math:`w`, it must reach :math:`v` before
+the onward opportunity is over.
 
 .. math::
 
    t_{\text{arr}}(u \to v) \le t_{\text{end}}(v \to w)
 
-Because intermediate storage decouples reception from onward transmission, the
-two links never need to be open simultaneously. Temporal order, however, is
-strictly binding—reversing the order of two otherwise identical contact windows
-breaks the route.
+This is a necessary timing check. There must also be time to send the bytes. A
+bundle that reaches the ship just as the shore contact closes cannot use that
+contact, even though it satisfies the inequality. The two contacts may be
+hours apart if they come in the right order and the bundle remains valid.
 
 Every bundle also carries an immutable creation timestamp :math:`t_{\text{create}}`
 and lifetime :math:`L`, which fix a single network-wide expiration deadline:
@@ -62,9 +70,9 @@ at 16.001 s the bundle's age first exceeds its lifetime. When the relay
 receives its copy at 5 s, roughly 11 s of validity remain, so a second contact
 opening at 25 s arrives too late regardless of how fast the physical link is.
 
-**Account for the last millisecond.** While the contact scheduler tracks a
-59-byte encoded bundle, the wire also carries 28 bytes of UDP and IPv4 headers
-plus 7 bytes of PPP framing—94 bytes in total. At a link rate of
+**Account for the last millisecond.** The contact scheduler counts the 59-byte
+encoded bundle. Add 28 bytes for UDP and IPv4 headers and 7 bytes for PPP
+framing. The link carries 94 bytes in all. At a link rate of
 R = 1 Mbit/s with :math:`t_{\text{prop}} = 1\text{ ms}` of
 propagation delay, the hop latency is:
 
@@ -127,11 +135,11 @@ watch the convergence layer hand the serialized bundle across the first hop:
    ``relay`` (``10.0.0.2:9020``) over UDP/IPv4/PPP; ``relay`` now holds the
    bundle in storage until Contact 2 opens at ``25.000 s``.
 
-Expanding the ``bundle`` packet in Qtenv's inspector exposes the layered wire
-accounting derived earlier: a 7-byte PPP frame wrapping 20 bytes of IPv4,
-8 bytes of UDP, and the 59-byte CBOR-encoded BPv7 bundle (containing the
-Primary Block with destination EID ``dtn://sink/app``, creation timestamp
-``1.000 s``, and lifetime, followed by the Payload Block).
+Expand ``bundle`` in Qtenv. Start at the outside and count 7 bytes for PPP, 20
+for IPv4 and 8 for UDP. The remaining 59 bytes form the CBOR-encoded BPv7
+bundle. In its primary block find the destination endpoint identifier
+(``dtn://sink/app``), creation time (``1.000 s``) and lifetime. The payload
+block follows.
 
 Four ways to spend the first contact
 ------------------------------------
@@ -152,12 +160,11 @@ first contact opens:
   next hop's future transmission window against :math:`t_{\text{exp}}` before
   spending the first contact.
 
-To compare these policies cleanly, read the metrics in causal order: first
-inspect the source's submitted bytes (two policies can both deliver zero
-records while consuming very different amounts of contact capacity), next check
-the relay's peak storage and expiry events, and finally verify the sink's count
-of distinct delivered records. Whenever no record has arrived, the age of the
-latest received record is undefined over that interval.
+Start with the bytes submitted by the source. Two policies that deliver
+nothing may use very different amounts of the first contact. Then check peak
+storage and expiry at the relay. Finish with the distinct readings delivered
+at the sink. Whenever no record has arrived, the age of the latest received
+record is undefined over that interval.
 
 Running the showcase
 --------------------

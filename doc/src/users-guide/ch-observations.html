@@ -933,15 +933,15 @@ fields you need while the signal is being delivered.</p>
 </section>
 <section id="forward-through-an-underwater-relay-and-store-between-contacts">
 <h2>Forward through an underwater relay and store between contacts<a class="headerlink" href="#forward-through-an-underwater-relay-and-store-between-contacts" title="Link to this heading">¶</a></h2>
-<p>To feed depth-based underwater routing directly into a surface gateway, place <a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationForwarder.html">MarineDbrObservationForwarder</a> at the
-seabed source. Inside the buoy, wire the DBR sink’s <code class="docutils literal notranslate"><span class="pre">observationOut</span></code> gate
-directly to <code class="docutils literal notranslate"><span class="pre">observationIn</span></code> on <a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationAdapter.html">MarineDbrObservationAdapter</a>, point
-<code class="docutils literal notranslate"><span class="pre">gatewayModule</span></code> to the local observation gateway (with a bound IPv4 address),
-and match the DBR sink’s <code class="docutils literal notranslate"><span class="pre">maxAge</span></code> to the gateway’s <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>. The
-adapter preserves the original creation timestamp so the gateway applies its
-standard queue admission and expiry rules. In <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code>,
-compare <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>, <code class="docutils literal notranslate"><span class="pre">NoRelay</span></code>, and <code class="docutils literal notranslate"><span class="pre">NoFix</span></code> across the same four source
-observations.</p>
+<p>With depth-based routing (DBR), a seabed instrument sends a reading towards
+the surface via shallower relays. Place <a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationForwarder.html">MarineDbrObservationForwarder</a>
+at the source. Inside the buoy connect the DBR sink’s <code class="docutils literal notranslate"><span class="pre">observationOut</span></code> gate
+to <code class="docutils literal notranslate"><span class="pre">observationIn</span></code> on <a class="reference external" href="../../../ned/ardora.applications.maritimedbr.MarineDbrObservationAdapter.html">MarineDbrObservationAdapter</a>.</p>
+<p>Point <code class="docutils literal notranslate"><span class="pre">gatewayModule</span></code> at the local observation gateway and bind its IPv4
+address. Match the sink’s <code class="docutils literal notranslate"><span class="pre">maxAge</span></code> to the gateway’s <code class="docutils literal notranslate"><span class="pre">maxRecordAge</span></code>. The
+adapter keeps the original sampling time, so waiting underwater uses part of
+the time the gateway has left. Compare <code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>, <code class="docutils literal notranslate"><span class="pre">NoRelay</span></code> and <code class="docutils literal notranslate"><span class="pre">NoFix</span></code>
+in <code class="docutils literal notranslate"><span class="pre">showcases/scheduledobservation</span></code>. All three offer the same four readings.</p>
 <p>If the link to shore opens only occasionally, use
 <a class="reference external" href="../../../ned/ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> with <a class="reference external" href="../../../ned/ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a>.
 The gateway supports legacy preferences and adaptive ranking. For

@@ -35,11 +35,13 @@ The trace was generated from waypoints (50, 50), (70, 50) and (70, 60) in the ex
 
 ## Live propulsion accounting
 
-Compare the two configurations in `livepropulsion.ini`.
-Both runs approach the sampling waypoint in 10 s. `Timeout` waits the
-full 3 s dwell, then takes a 5 s departure leg and parks at 18 s.
-`EarlyCompletion` sends a local sample-completion event after 2 s of
-sampling, takes the alternate 5 s leg, and parks at 17 s.
+In `livepropulsion.ini` both vehicles reach the sampling site after 10 s.
+Follow the clock from there. `Timeout` waits the full 3 s at the site, travels
+for another 5 s and parks at 18 s.
+
+In `EarlyCompletion` the vehicle gets a local signal after 2 s that sampling
+is complete. It follows an alternative route that also takes 5 s and parks at
+17 s. Compare the energy spent during the extra second of waiting.
 
 The mission phase drives a 4 W moving load and a 1 W sampling load.
 The electrical storage reports 63 J used after timeout and 62 J after

@@ -580,11 +580,12 @@ an observation point that survives a change of protocol. For network
 configuration start with <a class="reference internal" href="../users-guide/ch-maritime.html"><span class="doc">Maritime networks</span></a>.</p>
 <section id="who-can-report-success">
 <h2>Who can report success?<a class="headerlink" href="#who-can-report-success" title="Link to this heading">¶</a></h2>
-<p>In the <a class="reference internal" href="ch-maritime-radio.html"><span class="doc">AIS Message 8 example</span></a>, the
-application supplies the bytes, the medium access control (MAC)
-layer schedules the frame and the radio starts the transmission.
-The application receives its local result at that start event.
-The receiving ship still has to collect the entire frame.</p>
+<p>In the <a class="reference internal" href="ch-maritime-radio.html"><span class="doc">AIS Message 8 example</span></a>, a coast station
+broadcasts a binary notice to ships using the Automatic Identification System
+(AIS). The application supplies the bytes. The medium access control (MAC)
+layer schedules a burst. When the radio starts the burst, the application gets
+its local result. A ship still has to receive the remaining bits before it can
+read the notice.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/owners.svg"><img alt="The application passes a request to the MAC. The radio sends a frame to a peer. A local callback and a peer delivery are separate events." src="../../../_images/owners.svg" style="width: 907px;" />
 </a>

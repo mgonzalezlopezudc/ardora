@@ -571,10 +571,10 @@
 <p>The buoy can first send to shore at 18 s. Two instruments have
 already delivered all eight readings by then. What can a faster
 underwater link still change?</p>
-<p>The seabed sensor sends three of those readings. Compare a flash
-of light with an acoustic transmission for each one. The contact
-can hide a gain in travel time at shore while the change in airtime
-remains visible in the energy drawn underwater.</p>
+<p>The seabed sensor sends four readings. In one run all four travel by sound. In
+the other, the first three travel by light. The buoy has to wait until 18 s in
+both runs. Will the shorter underwater transmissions still save battery
+energy?</p>
 <p>Start with the sensor’s battery. Then check the battery of a passing
 autonomous underwater vehicle (AUV). It uses the same acoustic modem
 in both runs. Predict whether its energy use will change.</p>
@@ -591,6 +591,12 @@ the window opens after the run ends, so all four travel by sound.</p></li>
 travels at 1.5 m/s along a survey line at a depth of 18 m. It sends
 all four readings by sound.</p></li>
 </ul>
+<p>The two <a class="reference external" href="../../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> applications number their readings
+independently. At the buoy <a class="reference external" href="../../../ned/ardora.applications.maritimedtnvde.MarineDtnMultiBearerGateway.html">MarineDtnMultiBearerGateway</a> submits them to
+<a class="reference external" href="../../../ned/ardora.applications.dtn.BundleProtocolAgent.html">BundleProtocolAgent</a> for storage. When the contact opens,
+<a class="reference external" href="../../../ned/ardora.applications.dtn.BundleUdpCla.html">BundleUdpCla</a> carries the bundles to shore. Check that
+<a class="reference external" href="../../../ned/ardora.applications.maritimedtn.MarineDtnObservationSink.html">MarineDtnObservationSink</a> received four readings from <strong>each</strong> source
+before comparing energy costs.</p>
 <p>The buoy stores each reading in a bundle. Its contact with shore lasts
 from 18 s up to 28 s. At one submission every 0.5 s, the eighth can
 leave at <strong>21.5 s</strong>. Count seven gaps between eight starts. The last
@@ -814,10 +820,10 @@ position.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/maritimecapstone-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">MobileLocalizedVbf</span></code>, run 0. Follow the three observations through the
 moving relay. The first hop gets longer and the second gets shorter.
 Ranging exchanges are omitted.</p>
-<div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/capstone-3d.mp4" type="video/mp4"></video></div><p>Live Qtenv 3D OpenSceneGraph recording of <code class="docutils literal notranslate"><span class="pre">MobileLocalized3d</span></code> showing all
-four non-coplanar ranging anchors, the moving relay AUV with live violet
-ranging fix overlays, expanding turquoise HH-VBF acoustic wavefronts, and
-the surface buoy sink.</p>
+<div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/capstone-3d.mp4" type="video/mp4"></video></div><p>In the Qtenv 3D view of <code class="docutils literal notranslate"><span class="pre">MobileLocalized3d</span></code>, find the four anchors at
+different positions and depths. Violet marks show where the moving relay
+estimates it is. Follow the turquoise acoustic wavefronts as HH-VBF forwards
+the packet toward the buoy.</p>
 </section>
 </section>
 <section id="what-if-three-sensors-speak-at-once">

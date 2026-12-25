@@ -10,11 +10,12 @@ check which rows of the cost table each vehicle actually received.
 The evaluator can see the entire fleet even when a vehicle has
 heard only its own bid.
 
-The vehicles start 2 m apart in a row at 10 m depth. Each computes
-its cost for each task and broadcasts that row of costs. To make
-the same assignment independently, each vehicle needs its own row
-and both peers' rows. A single broadcast can reach one peer and miss
-the other. Count commitments after each round.
+A **bid** is the cost of reaching a task. On each vehicle
+:ned:`CooperativeFleetTaskApp` computes a row of costs, one per task. The
+vehicles start 2 m apart at a depth of 10 m. They exchange rows over
+:ned:`AcousticInterface`. One neighbour can hear a bid that the other misses.
+Check for a complete table at each vehicle before counting how many commit to
+a task.
 
 .. figure:: ../maritimecooperation/doc/fleet-scenario.svg
    :width: 100%

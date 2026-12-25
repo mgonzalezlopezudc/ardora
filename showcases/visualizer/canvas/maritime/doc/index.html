@@ -576,6 +576,12 @@ synthetic BonnMotion trace. The three instruments sit at 120 m.
 Use the dashed lines to connect each submerged contact to its
 projection at the surface. Solid trails show recent movement.
 Then follow a live packet through the same view in ARDORA.</p>
+<p>In <a class="reference external" href="../../../../../ned/ardora.showcases.visualizer.canvas.maritime.MaritimeSurvey.html">MaritimeSurvey</a>, <a class="reference external" href="../../../../../ned/ardora.mobility.single.MarineTraceMobility.html">MarineTraceMobility</a> supplies the moving
+positions. <a class="reference external" href="../../../../../ned/ardora.visualizer.canvas.scene.MaritimeCanvasVisualizer.html">MaritimeCanvasVisualizer</a> draws their trails and their
+projections onto the sea surface. Rotate the view while the simulation is
+paused. The apparent gap between icons can change, but the recorded
+coordinates and distances cannot. In the live examples, check a packet’s
+destination in the event log before inferring delivery from an animated line.</p>
 <p>From a release build with the OMNeT++, INET and ARDORA environments active, run</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>showcases/visualizer/canvas/maritime
 ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>General

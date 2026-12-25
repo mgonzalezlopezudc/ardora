@@ -563,10 +563,10 @@
         <article role="main" id="furo-main-content">
           <section id="reporting-which-bundle-blocks-a-provider-protects">
 <h1>Reporting which bundle blocks a provider protects<a class="headerlink" href="#reporting-which-bundle-blocks-a-provider-protects" title="Link to this heading">¶</a></h1>
-<p>A caller that knows the payload has integrity protection still
-needs to know whether that protection covers the primary block.
-Add <code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">protectsPrimary()</span> <span class="pre">const</span></code> to implementations of
-<code class="docutils literal notranslate"><span class="pre">IBundleSecurity</span></code>.</p>
+<p>A bundle’s payload holds the reading. Its primary block identifies the bundle
+and sets its lifetime. A provider can protect the reading without covering
+that second block. Add <code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">protectsPrimary()</span> <span class="pre">const</span></code> to implementations of
+<code class="docutils literal notranslate"><span class="pre">IBundleSecurity</span></code> so callers can tell which guarantee they have.</p>
 <ul class="simple">
 <li><p>For the existing payload-only integrity and confidentiality
 profiles, return <code class="docutils literal notranslate"><span class="pre">false</span></code>. Keep each profile’s existing

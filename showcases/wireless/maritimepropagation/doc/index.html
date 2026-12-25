@@ -589,6 +589,12 @@ linear power, so half the length means half the power.</span><a class="headerlin
 gets about 32% of the free-space power, a decrease of 4.96 dB. The
 amount of cancellation depends on geometry and frequency. Try changing
 the receiver height in both runs and compare again.</p>
+<p>In <a class="reference external" href="../../../../ned/ardora.showcases.wireless.maritimepropagation.MaritimePropagation.html">MaritimePropagation</a> a packet source drives one
+<a class="reference external" href="../../../../ned/ardora.showcases.wireless.maritimepropagation.MaritimeLinkRadio.html">MaritimeLinkRadio</a>. The radio medium applies the selected path loss
+model between the two antennas. Keep the antenna heights and transmitted power
+fixed and read the <strong>received power</strong> at the second radio. If both packets
+decode, a packet count will hide how close either came to the receiver’s
+limit.</p>
 <section id="compute-the-extra-path-length">
 <h2>Compute the extra path length<a class="headerlink" href="#compute-the-extra-path-length" title="Link to this heading">¶</a></h2>
 <p>Mirror the transmitting antenna across a flat sea surface. A straight

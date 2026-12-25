@@ -94,13 +94,15 @@ To isolate the cost of disturbing training alone, you would need two
 equal-duration bursts of interference at different positions. These
 runs tell you why the minimum alone is insufficient.
 
-Underwater, try the same reasoning across **frequency**. At the high
-end of an acoustic band the water may absorb much more energy than at
-the low end. A modem that needs every part of the band to work faces
-a different constraint from one that can recover information from the
-stronger parts. In the :doc:`acoustic experiment </showcases/acoustic/doc/index>`,
-allowing absorption to vary across the band actually improves the
-mean ratio while making the weakest part worse.
+Now compare two parts of an underwater signal’s **frequency band**. Water can
+absorb far more energy at the upper edge than at the lower edge. A modem that
+needs the whole band can struggle even when the average signal quality
+improves.
+
+Look at both measurements in the :doc:`acoustic experiment
+</showcases/acoustic/doc/index>`. Allowing absorption to vary with frequency
+raises the mean signal quality while making the weakest part of the band
+worse.
 
 Receiver models in ARDORA
 --------------------------

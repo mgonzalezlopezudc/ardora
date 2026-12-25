@@ -580,6 +580,12 @@ would advance the packet 30 m toward the surface. From the packet
 header it would take it 56 m deeper. Four fixed acoustic beacons help
 the relay estimate its own position. They cannot correct the source’s
 claim.</p>
+<p><a class="reference external" href="../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a> uses distances to the beacons to locate
+the relay. <a class="reference external" href="../../ned/ardora.applications.ranging.runtime.RuntimeDepthAdapter.html">RuntimeDepthAdapter</a> supplies its estimated depth to
+<a class="reference external" href="../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a>, the depth-based routing module. Check the sign of the
+depth difference at that decision, then look for a transmission by the relay.
+A copy received directly from the source at the sink would tell you nothing
+about that decision.</p>
 <figure class="align-center" id="id1">
 <a class="reference internal image-reference" href="../../_images/dbr-depth-bias-scenario.svg"><img alt="Depth-bias scenario comparing DbrIdeal, DbrReplayBias, and DbrLive alongside the four-module live-depth pipeline." src="../../_images/dbr-depth-bias-scenario.svg" style="width: 940px;" />
 </a>

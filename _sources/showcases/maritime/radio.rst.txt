@@ -10,10 +10,12 @@ Compare the traffic with and without VDE data requests. Keep a
 separate count for each ship so that one busy station cannot hide
 another's silence.
 
-A single transmitter can send a position report in a gap between
-bursts. Watch for those reports during the transfer, then disable
-the data requests. Application-specific messages (ASM) remain
-enabled in both runs.
+Inside each :ned:`VdesVessel`, :ned:`AisMac` schedules position reports while
+:ned:`VdeSatMac` handles satellite traffic. :ned:`VdesTransmissionCoordinator`
+decides which local transmissions may proceed. Watch for position reports in
+the gaps between data bursts. Disable the VHF data exchange (VDE) requests and
+repeat the count. Application-specific messages (ASM) remain enabled in both
+runs.
 
 .. figure:: ../vdes/integrated/doc/integrated.svg
    :width: 100%

@@ -5,6 +5,11 @@ understand why, line up the arrival times with the intervals when the relay
 has a position fix. Depth-based routing (DBR) needs an estimate of progress
 towards the surface before it can select the next hop.
 
+The fixed transmitters are called anchors because their positions are known.
+`RuntimeRangePositionEstimator` uses the distances to them to locate the
+relay. `RuntimeDepthAdapter` passes its depth estimate to `UnderwaterDbr`.
+Compare the times when the estimate was usable with the four packet arrivals.
+
 For three-dimensional localization with noisy displacement, depth and acoustic
 range measurements, see the [sensor fusion study](FUSION.md).
 The [adaptive ranging study](ADAPTIVE-RANGING.md) uses position uncertainty

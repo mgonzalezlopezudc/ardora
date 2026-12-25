@@ -59,12 +59,13 @@ starting from an empty queue. Age of information uses the shared freshness
 calculator over the same interval and remains undefined until the first
 receipt. The report includes the fraction of time with a defined age.
 
-Every accepted handoff incurs one common evaluation charge, including a
-failed or undelivered attempt. Use 2 J for acoustic, 0.5 J for optical, 0.1 J
-for UDP, 1 J for TER and 3 J for SAT. With zero delivered application bytes the
-ratio is undefined. These fixed evaluation costs describe a synthetic
-comparison under the same charging rule for every policy. Measuring
-electrical consumption requires energy consumers and a separate experiment.
+For this comparison charge every accepted handoff, even if delivery later
+fails. An underwater attempt costs 2 J by sound or 0.5 J by light. The surface
+costs are 0.1 J for UDP, 1 J for terrestrial radio and 3 J for satellite
+radio. If no useful bytes arrive, the cost per delivered byte is undefined.
+
+These are assumed costs applied equally to each policy. To measure electrical
+consumption you need a separate run with energy consumers.
 
 ## Reproduce the comparison
 

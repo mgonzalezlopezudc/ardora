@@ -581,22 +581,21 @@ sensor and buoy stay fixed.</p>
 up from 100 ms for the first two. All three take 300 ms to transmit.</p>
 <section id="what-does-one-channel-snapshot-represent">
 <h2>What does one channel snapshot represent?<a class="headerlink" href="#what-does-one-channel-snapshot-represent" title="Link to this heading">¶</a></h2>
-<p>Suppose the sensor emits a short acoustic pulse. Two observables immediately
-characterize the channel: the arrival time of the first detectable wavefront
-tells us the propagation delay, while the fraction of transmitted power reaching
-the receiver tells us the path gain (or equivalently, the transmission loss).
-Because these are independent link attributes, a channel replay file can vary
-either one over time even when both endpoints remain completely stationary.</p>
+<p>Suppose the sensor emits a short acoustic pulse. How long does the
+first detectable wave take to arrive? What fraction of the transmitted
+power reaches the buoy? The answers give the propagation delay and
+the path gain. A replay file can change either value between packets
+even if the sensor and buoy never move.</p>
 <p>Along a straight 150 m path at a sound speed of c = 1,500 m/s,
 the direct propagation delay is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\tau = \frac{d}{c} = \frac{150\text{ m}}{1{,}500\text{ m/s}} = 0.100\text{ s}.\]</div>
 </div>
-<p>If a snapshot instead prescribes a delay of 120 ms, that travel time corresponds
-to an <em>equivalent path length</em> of <span class="math notranslate nohighlight">\(d_{\mathrm{eq}} = c\tau = 180\text{ m}\)</span>
-at the same sound speed—representing a longer refracted or reflected acoustic
-trajectory rather than a 30 m displacement of the sensor on the map.</p>
+<p>A 120 ms delay at the same speed corresponds to an <em>equivalent path length</em> of
+<span class="math notranslate nohighlight">\(d_{\mathrm{eq}} = c\tau = 180\text{ m}\)</span>. The endpoints are still 150 m
+apart. A path bent by refraction or reflected at the surface can be longer
+than the straight path.</p>
 <p>Transmission loss is reported as a positive decibel quantity,
 <span class="math notranslate nohighlight">\(L_{\mathrm{dB}} = -10\log_{10}(G)\)</span>, where <span class="math notranslate nohighlight">\(G\)</span> is the linear power
 gain. When the loss changes by <span class="math notranslate nohighlight">\(\Delta L_{\mathrm{dB}}\)</span>, the received
@@ -640,13 +639,25 @@ to invert the recorded minimum SNIR directly into an observed power gain.</p>
 <span class="na">*.radioMedium.typename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"AcousticRadioMedium"</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">ImportedReplay</span></code> inherits the endpoint layout from the time-indexed base
-configuration and points the medium to the synthetic snapshot dataset. The
-analytical control runs the exact same network over <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>,
-computing geometric spreading, frequency-dependent Thorp absorption, and
-distance-based delay directly. In the imported run, the table already
-encapsulates the total effective gain; applying a second spreading loss on top
-of the snapshot would double-count propagation through the water.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">AnalyticReplay</span></code>, <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> calculates the travel time
+from the distance and sound speed. Spreading and absorption determine the
+received power.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">ImportedReplay</span></code>, <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium.html">ImportedAcousticRadioMedium</a> uses the same
+radios. <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.AcousticChannelData.html">AcousticChannelData</a> looks up the path from sensor to buoy at
+the instant of transmission. The table gives both the delay and the fraction
+of transmitted power that arrives. Applying spreading loss again would count
+it twice.</p>
+<p>Watch the packet sent at 11 s. Its first bit reaches the receiver at <strong>11.120
+s</strong> in the replay and <strong>11.100 s</strong> in the calculation. The sink gets the
+packet only after the remaining bits have arrived.</p>
+<figure class="align-default" id="id1">
+<a class="reference internal image-reference" href="../../../_images/third-arrival.svg"><img alt="The same 300 ms burst begins at 11 s. Reception runs from 11.100 to 11.400 s or from 11.120 to 11.420 s." src="../../../_images/third-arrival.svg" style="width: 604px;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Read left to right on the same clock. The extra 20 ms shifts both ends of the
+received frame. Its duration stays at 300 ms.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
 </section>
 <section id="recovering-gain-from-an-observed-packet">
 <h2>Recovering gain from an observed packet<a class="headerlink" href="#recovering-gain-from-an-observed-packet" title="Link to this heading">¶</a></h2>
@@ -690,19 +701,19 @@ python<span class="w"> </span>plot_comparison.py<span class="w"> </span><span cl
 </section>
 <section id="results">
 <h2>Results<a class="headerlink" href="#results" title="Link to this heading">¶</a></h2>
-<figure class="align-center" id="id1">
+<figure class="align-center" id="id2">
 <a class="reference internal image-reference" href="../../../_images/comparison.png"><img alt="Imported delay and loss increase at the third departure." src="../../../_images/comparison.png" style="width: 100%;" />
 </a>
 <figcaption>
 <p><span class="caption-text">The dashed line marks the snapshot change. At 1 s and 6 s, the two
-delay markers coincide even though the power losses differ.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+delay markers coincide even though the power losses differ.</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 <p>All six packets arrive cleanly at the sink. In the analytical run, propagation
-delay stays fixed at 100 ms throughout. In the imported run, the snapshot update
-at 10 s takes effect before the third departure at 11 s, shifting the delay from
-100 ms to 120 ms and raising the transmission loss from 40.458 dB to
-43.468 dB—matching the prescribed table to the last digit.</p>
+delay stays fixed at 100 ms throughout. The imported table changes at 10 s.
+The packet sent at 11 s therefore takes 120 ms instead of 100 ms. Its
+transmission loss rises from 40.458 to 43.468 dB. Both values agree with the
+table to the precision shown.</p>
 <p>The <a class="reference download internal" download="" href="../../../_downloads/b2f077a3ea2a865309092b553784ec8a/README.md"><code class="xref download docutils literal notranslate"><span class="pre">README</span></code></a> documents the calculation and links to the
 source data.</p>
 </section>

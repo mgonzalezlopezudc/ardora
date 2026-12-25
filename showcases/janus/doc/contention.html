@@ -575,6 +575,12 @@ water. How can they still lose both messages at a buoy?</p>
 sender in <strong>200 ms</strong>. Put the second start inside those 200 ms.
 In ARDORA, compare the power each sender has measured with the
 two intervals the buoy actually receives.</p>
+<p>JANUS is a common acoustic signalling format for underwater devices. At each
+sender, <a class="reference external" href="../../../ned/ardora.linklayer.janus.JanusMac.html">JanusMac</a> uses the power observed by its local radio to decide
+when to send. <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> delays each burst on its way to the
+other two nodes. Look for an idle decision at both senders followed by
+overlapping arrivals at the buoy. A quiet measurement describes only the water
+at that sender at that instant.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/contention-link.svg"><img alt="Each transmitter is 150 m from the listener and 300 m from the other transmitter." src="../../../_images/contention-link.svg" style="width: 760px;" />
 </a>
@@ -638,25 +644,22 @@ that floor by 3 dB (roughly a factor of two) is declared energy-busy. Note that
 because the detector integrates power over the full 100 ms window, a brief
 high-power burst and a weaker signal spanning the entire window can yield the
 same window average.</p>
-<p>Keep the two 3 dB thresholds conceptually distinct: at the <em>sender</em>, a 3 dB
-margin above the background estimate decides whether the channel is busy; at
-the <em>listener</em>, a 3 dB SNIR margin above interference plus noise decides
-whether a packet can be decoded. The same numerical threshold answers two
+<p>Both thresholds are 3 dB but they answer different questions. At the sender,
+is the measured power 3 dB above the estimated background? At the listener, is
+the desired signal strong enough compared with the interference plus noise to
+clear the 3 dB decoding threshold? The same numerical threshold answers two
 different physical questions at two different nodes.</p>
 </section>
 <section id="read-a-busy-window-backward">
 <h2>Read a busy window backward<a class="headerlink" href="#read-a-busy-window-backward" title="Link to this heading">¶</a></h2>
 <p>In the staggered run, node 0 begins transmitting at 2.2 s and its wavefront
 arrives at node 1 at 2.4 s. The interval from 2.4 to 2.5 s is therefore the
-first complete 100 ms observation window containing that signal. Because the
-MAC records each window’s decision at its <em>end</em> timestamp, the sample-hold
-trace rises at 2.5 s—mistaking that 2.5 s marker for the wavefront’s arrival
-instant would overestimate the inter-sender range by a full 150 m.</p>
-<p>Once node 0 finishes and the channel clears, watch the transition from waiting
-for idle into random contention: the first idle window allows the access state
-machine to proceed, but transmission does not start instantaneously, explaining
-the gap between the last busy sample and sender 1’s departure diamond in the
-plot below.</p>
+first complete 100 ms observation window containing that signal. The MAC records its decision at the <em>end</em> of each window. That is why the
+trace steps up at 2.5 s. Treating this marker as the instant the wave arrived
+would put the two senders 150 m too far apart.</p>
+<p>After node 0 finishes, find the first idle window at node 1. It lets node 1
+start competing for the channel. The random wait that follows explains the gap
+between the last busy sample and the diamond marking its departure.</p>
 <p>To observe how JANUS handles an unknown noise floor, run
 <code class="docutils literal notranslate"><span class="pre">ardora</span> <span class="pre">-u</span> <span class="pre">Cmdenv</span> <span class="pre">-c</span> <span class="pre">AdaptiveBackground</span> <span class="pre">-r</span> <span class="pre">0</span></code> from <code class="docutils literal notranslate"><span class="pre">showcases/janus</span></code>. In that
 two-node control with an idle initial observation, <code class="docutils literal notranslate"><span class="pre">backgroundEstimate:vector</span></code>
@@ -670,11 +673,11 @@ sender start offset is the sole variable.</p>
 ardora<span class="w"> </span>--release<span class="w"> </span>-u<span class="w"> </span>Qtenv<span class="w"> </span>-c<span class="w"> </span>SimultaneousStart
 </pre></div>
 </div>
-<p>In <code class="docutils literal notranslate"><span class="pre">Contention</span></code>, <code class="docutils literal notranslate"><span class="pre">node[0]</span></code> queues its first packet at 0 s and transmits at
-2.2 s. <code class="docutils literal notranslate"><span class="pre">node[1]</span></code> queues its first packet at 0.5 s, so its 2.2 s initial
-observation would finish at 2.7 s—after node 0’s signal has already arrived at
-2.4 s. Its MAC records busy windows ending at 2.5 through 3.5 s, measures an
-idle window ending at 3.6 s, enters contention, and transmits cleanly at 4.7 s.</p>
+<p>In <code class="docutils literal notranslate"><span class="pre">Contention</span></code>, <code class="docutils literal notranslate"><span class="pre">node[0]</span></code> queues a packet at 0 s and sends at 2.2 s. The
+burst reaches <code class="docutils literal notranslate"><span class="pre">node[1]</span></code> at 2.4 s. That node started listening at 0.5 s. Its
+2.2 s observation lasts until 2.7 s, long enough to hear the other sender. Its
+MAC records busy windows ending at 2.5 through 3.5 s, measures an idle window
+ending at 3.6 s, enters contention, and transmits cleanly at 4.7 s.</p>
 <p>In <code class="docutils literal notranslate"><span class="pre">SimultaneousStart</span></code>, both senders finish their 2.2 s observation at the
 exact same instant and transmit within each other’s 200 ms blind window. Both
 signals arrive at <code class="docutils literal notranslate"><span class="pre">node[2]</span></code> at 2.3 s; attempting the first arrival yields a

@@ -576,6 +576,10 @@ Calculate a lower bound from the payload bits, then add the
 framing cost. In ARDORA, follow the application request to the
 radio and compare its reservation with the actual burst length
 and the time of reception aboard the ship.</p>
+<p>In <a class="reference external" href="../../../../ned/ardora.examples.ais.AisHarbor.html">AisHarbor</a>, <a class="reference external" href="../../../../ned/ardora.applications.ais.AisBinaryBroadcastApp.html">AisBinaryBroadcastApp</a> supplies one message.
+<a class="reference external" href="../../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> must find neighbouring slots on one channel before
+<a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.ais.AisRadioPort.html">AisRadioPort</a> can send the burst. At the receiving ship look for one
+decoded message. A four-slot reservation still carries just one copy.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../../_images/multislot.svg"><img alt="A 40-byte message spans two slots and a 100-byte message spans four. Four isolated slots cannot carry the longer burst." src="../../../../_images/multislot.svg" style="width: 907px;" />
 </a>
@@ -596,7 +600,7 @@ single 26.667 ms slot, that rate yields exactly</p>
 <div class="math notranslate nohighlight">
 \[N_{\text{slot}} = 9{,}600\;\text{bit/s} \times \frac{60\;\text{s}}{2{,}250} = 256\;\text{bit periods}.\]</div>
 </div>
-<p>Before adding source MMSI, application identifiers, HDLC flags, CRC, training
+<p>Before adding the sender’s Maritime Mobile Service Identity (MMSI), application identifiers, HDLC flags, CRC, training
 sequence, or guard time, a 40-byte payload already requires 320 bits and a
 100-byte payload requires 800 bits. Dividing by 256 and rounding up gives a
 lower bound of</p>
@@ -605,10 +609,10 @@ lower bound of</p>
 \[\left\lceil \frac{320}{256} \right\rceil = 2\;\text{slots} \qquad \text{and} \qquad
 \left\lceil \frac{800}{256} \right\rceil = 4\;\text{slots},\]</div>
 </div>
-<p>respectively. Those lower bounds match the two bursts measured below, though
-payload length alone never fixes exact airtime: HDLC bit-stuffing inserts an
-extra zero after every five consecutive ones, so a different bit pattern can
-push a borderline message into an additional slot.</p>
+<p>respectively. Both measured bursts fit the lower bounds in this example. The
+exact bit pattern also matters. HDLC inserts a zero after five consecutive
+ones. This <em>bit stuffing</em> can push a message close to a slot boundary into the
+next slot.</p>
 <p>Crucially, a multi-slot Message 8 is transmitted as one continuous radio burst
 and decoded as a single unit—unlike four separate single-slot messages that
 could each succeed or fail independently. In the alternating schedule at the
@@ -676,16 +680,14 @@ application format.</p>
 </tbody>
 </table>
 </div>
-<p>Subtracting the start time from the radio end time shows that each 40-byte
-burst occupies about 45.83 ms of air time inside its 53.33 ms two-slot
-allocation, while the 100-byte burst occupies about 95.83 ms inside its
-106.67 ms four-slot allocation. Receive timestamps in the log add a few
-microseconds of propagation delay; the same radio durations are also tabulated
-in <code class="docutils literal notranslate"><span class="pre">examples/ais/README.md</span></code>.</p>
-<p>Return to <a class="reference internal" href="../../access/doc/index.html"><span class="doc">How ships reserve radio time</span></a> and compare the RATDMA and ITDMA
-40-byte cases side by side: nearly identical on-air burst durations can hide
-dramatically different waiting times before the MAC gains access to the
-channel.</p>
+<p>Subtract the radio start time from its end time. Each 40-byte message takes
+about 45.83 ms of its two reserved slots (53.33 ms). The 100-byte message
+takes about 95.83 ms of its four slots (106.67 ms). Receive timestamps in the
+log add a few microseconds of propagation delay; the same radio durations are
+also tabulated in <code class="docutils literal notranslate"><span class="pre">examples/ais/README.md</span></code>.</p>
+<p>Return to <a class="reference internal" href="../../access/doc/index.html"><span class="doc">How ships reserve radio time</span></a> and compare the two 40-byte cases,
+RATDMA and ITDMA. The bursts last almost the same time. How long does each
+sender wait for a chance to transmit?</p>
 </section>
 </section>
 

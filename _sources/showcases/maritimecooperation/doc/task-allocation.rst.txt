@@ -19,10 +19,15 @@ vehicle has to reach its own decision before the deadline.
 What each vehicle learns from a bid
 -----------------------------------
 
-The vehicles start 2 m apart at 10 m depth. At 1 and 1.4 s they send 21-byte bids
-with both costs. Only bids received before 2 s count. After receiving its peer’s bid, each compares the two assignments
-independently. Equal costs favor assigning task 0 to rank 0. A missing bid makes that
-vehicle wait.
+The vehicles start 2 m apart at a depth of 10 m. Each
+:ned:`CooperativeTaskApp` computes the distance to both tasks and sends the
+pair as a 21-byte bid. One sends at 1 s and the other at 1.4 s. Only bids that
+arrive before 2 s count.
+
+With both bids, a vehicle can add the distances for each possible pairing. The
+shorter total wins. A tie gives task 0 to vehicle 0 in the ranking. Each
+vehicle gives :ned:`CooperativeWaypointMobility` its own destination. A
+vehicle that missed the other bid waits, even if its peer is already moving.
 
 Travel distance and agreement after packet loss
 -----------------------------------------------

@@ -591,6 +591,12 @@ Compare readings 0 and 1 before looking at the sink.</span><a class="headerlink"
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/underwaterranging-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">DbrLive</span></code>, run 0. Watch the first two anchor exchanges, then compare
 samples 0 and 1. Only the second of these reaches the sink through the
 relay.</p>
+<p>Trace a single decision through <a class="reference external" href="../../../ned/ardora.showcases.underwaterranging.RuntimeRouting.html">RuntimeRouting</a>.
+<a class="reference external" href="../../../ned/ardora.applications.ranging.exchange.RuntimeRangePositionEstimator.html">RuntimeRangePositionEstimator</a> turns timed acoustic replies into a
+position. <a class="reference external" href="../../../ned/ardora.applications.ranging.runtime.RuntimeDepthAdapter.html">RuntimeDepthAdapter</a> supplies its depth to
+<a class="reference external" href="../../../ned/ardora.applications.underwaterrouting.UnderwaterDbr.html">UnderwaterDbr</a>. Read the depth in the incoming packet next to that
+estimate. The relay cannot use the sensor’s position on the simulation map to
+correct what the sensor wrote.</p>
 <section id="navigation-studies">
 <h2>Navigation studies<a class="headerlink" href="#navigation-studies" title="Link to this heading">¶</a></h2>
 <p>Explore how a moving vehicle uses individual ranges, schedules the next

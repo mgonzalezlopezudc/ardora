@@ -589,11 +589,16 @@ receiving instead of listening.</span><a class="headerlink" href="#id1" title="L
 892 ms. Count how often the buoy must receive the framing overhead.</p>
 <section id="where-the-watts-go">
 <h2>Where the watts go<a class="headerlink" href="#where-the-watts-go" title="Link to this heading">¶</a></h2>
-<p>Two distinct notions of power appear in the simulation model. <em>Acoustic signal
-power</em> enters the physical propagation calculation and determines how much
-energy survives spreading and absorption to reach the hydrophone. <em>Electrical
-power</em> is drawn from the node’s battery to keep the modem awake, decode incoming
-frames, and drive the transducer during transmission.</p>
+<p>The transmitting modem uses electricity to produce sound. The receiving modem
+uses electricity even in silence. Which power should you measure?</p>
+<p><em>Acoustic power</em> tells you how strong the sound is. <a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a>
+accounts for the energy lost on the way to the buoy’s hydrophone, the
+underwater microphone.</p>
+<p><em>Electrical power</em> tells you how fast the battery runs down. In
+<a class="reference external" href="../../../ned/ardora.examples.acousticenergy.AcousticEnergy.html">AcousticEnergy</a>, INET’s <code class="docutils literal notranslate"><span class="pre">StateBasedEpEnergyConsumer</span></code> follows the radio
+as it switches between listening, receiving and transmitting. Compare the
+areas under the sensor’s power curves over the same five seconds. Check
+delivery at the buoy separately.</p>
 <p>Here the transmitter radiates 1 µW into the acoustic channel while its
 electrical energy consumer draws 1 W during transmission. Treat these as
 independent synthetic parameters: adjusting the acoustic link budget alone does
@@ -624,12 +629,11 @@ sensor runs <a class="reference external" href="https://inet.omnetpp.org/docs/4.
 <a class="reference external" href="../../../ned/ardora.linklayer.acoustic.AcousticInterface.html">AcousticInterface</a>. <a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.networklayer.arp.ipv4.GlobalArp.html">GlobalArp</a> resolves addresses statically so that the
 first observation leaves immediately without an extra control exchange. Both
 nodes remain stationary and all application traffic flows toward the buoy.</p>
-<p>Tracing the 72-byte payload down the stack reveals the true on-air footprint:
-UDP and IPv4 add 28 bytes, the MAC header adds 23 bytes, and the physical layer
-adds 12 bytes—a fixed 63-byte framing overhead per packet. A single report
-therefore places 72 + 63 = 135 bytes on the link. At a bitrate of
-R = 1,000 bit/s with a preamble duration of
-<span class="math notranslate nohighlight">\(T_{\mathrm{preamble}} = 0.100\text{ s}\)</span>, the frame’s on-air duration is</p>
+<p>UDP and IPv4 add 28 bytes to the 72-byte payload. The MAC adds 23 more and the
+physical layer adds another 12. Each packet therefore carries 63 extra bytes.
+A single report therefore places 72 + 63 = 135 bytes on the link. At a bitrate
+of R = 1,000 bit/s with a preamble duration of <span class="math notranslate nohighlight">\(T_{\mathrm{preamble}} =
+0.100\text{ s}\)</span>, the frame’s on-air duration is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[T_{\mathrm{frame}} = T_{\mathrm{preamble}} + \frac{8 L_{\mathrm{total}}}{R}
@@ -683,14 +687,14 @@ opp_scavetool<span class="w"> </span>query<span class="w"> </span>-l<span class=
 <p>With Matplotlib installed, run <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">plot.py</span> <span class="pre">results</span> <span class="pre">budget.svg</span></code> to verify
 delivery counts and energy totals against the state durations and regenerate the
 figure.</p>
-<p>When inspecting scalars, select the two <code class="docutils literal notranslate"><span class="pre">energyStorage</span></code> modules and the buoy’s
-application. <a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html">StateBasedEpEnergyConsumer</a> adjusts power draw whenever the
-radio changes state, while <a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">SimpleEpEnergyStorage</a> integrates the cumulative
-demand. Note that the recorded time average, <span class="math notranslate nohighlight">\(\bar{P} = E / T\)</span>, weights
-each power level by its exact duration; multiplying it by 5 s properly accounts
-for the idle tail after the final packet, whereas taking an unweighted average
-of vector samples would bias the result toward intervals with frequent state
-transitions.</p>
+<p>When inspecting scalars, select the two <code class="docutils literal notranslate"><span class="pre">energyStorage</span></code> modules and the
+buoy’s application. <a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html">StateBasedEpEnergyConsumer</a>
+adjusts power draw whenever the radio changes state, while
+<a class="reference external" href="https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html">SimpleEpEnergyStorage</a>
+integrates the cumulative demand. Multiply the time average <span class="math notranslate nohighlight">\(\bar{P} = E
+/ T\)</span> by 5 s to recover the energy. This includes the time spent listening
+after the last packet. Simply averaging the samples gives too much weight to
+periods when the radio changes state often.</p>
 </section>
 <section id="comparing-the-results">
 <h2>Comparing the results<a class="headerlink" href="#comparing-the-results" title="Link to this heading">¶</a></h2>

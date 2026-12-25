@@ -1,10 +1,10 @@
 Reporting which bundle blocks a provider protects
 =================================================
 
-A caller that knows the payload has integrity protection still
-needs to know whether that protection covers the primary block.
-Add ``bool protectsPrimary() const`` to implementations of
-``IBundleSecurity``.
+A bundle’s payload holds the reading. Its primary block identifies the bundle
+and sets its lifetime. A provider can protect the reading without covering
+that second block. Add ``bool protectsPrimary() const`` to implementations of
+``IBundleSecurity`` so callers can tell which guarantee they have.
 
 * For the existing payload-only integrity and confidentiality
   profiles, return ``false``. Keep each profile's existing

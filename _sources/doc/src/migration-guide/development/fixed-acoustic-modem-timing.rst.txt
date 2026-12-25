@@ -1,8 +1,9 @@
 Receiving a fixed-duration acoustic packet
 ==========================================
 
-The transmitter :ned:`FixedModemTimingTx` sends the service packet
-directly in one 3.9 s interval. If your network receives those packets
+A 32-byte report occupies this acoustic modem for 3.9 s.
+:ned:`FixedModemTimingTx` sends the packet in a single interval.
+The receiver must use the same timing. If your network receives those packets
 with `GenericRadio <https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__,
 replace that receiver with :ned:`FixedAcousticModemRadio`.
 

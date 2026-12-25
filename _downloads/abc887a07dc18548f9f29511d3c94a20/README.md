@@ -4,6 +4,11 @@ A quiet channel on average can still lose every reading if two sources
 repeat the same overlap. Follow one pair of departures for a full reporting
 cycle. Then compare schedules and listening costs at the same offered load.
 
+Compare when the two `UdpBasicApp` sources create their readings with when the
+radios start transmitting. `AcousticCsmaInterface` can postpone a start if it
+hears the other sensor. Check whether that shift actually separates the
+arrivals at the sink.
+
 Two collocated sensors send 72-byte UDP payloads to a receiver 150 m away.
 The acoustic bitrate is 1 kbps and the direct-path propagation speed is
 1500 m/s. Both profiles use the same host geometry, transmit power, noise,

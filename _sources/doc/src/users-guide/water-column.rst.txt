@@ -1,11 +1,11 @@
 Underwater sound propagation
 ============================
 
-Lower a transmitter and a hydrophone from two boats, both to 10 m
-depth. Keep the boats 150 m apart. Send one short pulse. If sound
-travels at 1,500 m/s, you expect a pulse after 100 ms. A second
-peak appears less than a millisecond later. Did the transmitter fire
-twice?
+Lower a transmitter from one boat and an underwater microphone, called a
+hydrophone, from another. Both devices are 10 m below the surface. The boats
+are 150 m apart. Send one short pulse. At 1,500 m/s it should arrive after 100
+ms. A second peak appears less than a millisecond later. Did the transmitter
+fire twice?
 
 This chapter uses one surface reflection to explain two observations
 at a hydrophone, a second arrival in time and alternating peaks and

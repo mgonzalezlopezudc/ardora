@@ -599,10 +599,10 @@ equal time slots, yielding a slot duration of</p>
 </div>
 <p>In routine operation, vessels maintain periodic position reports using
 Self-Organized TDMA (SOTDMA), where each transmission reserves its own
-repeating future slot. For aperiodic or shore-managed traffic, AIS adds three
-complementary access schemes: Random Access TDMA (RATDMA) for unscheduled
-bursts, Fixed Access TDMA (FATDMA) for repeating shore-station blocks, and
-Incremental TDMA (ITDMA) for pre-announcing a one-off future slot.</p>
+repeating future slot. For an unscheduled burst a station can choose an
+available slot by Random Access TDMA (RATDMA). A shore station can reserve
+repeating blocks by Fixed Access TDMA (FATDMA). With Incremental TDMA (ITDMA),
+a station announces a future slot in an earlier transmission.</p>
 <p>Whenever a receiver decodes an announcement, it marks the corresponding future
 slots busy in its local frame map. Because range limits or interference can
 cause a station to miss an announcement, two ships can hold slightly different
@@ -634,6 +634,11 @@ predicting a separation of</p>
 </div>
 <p>Adding this interval to the carrier report at 4627.066667 s places the
 announced binary broadcast at 4627.813333 s.</p>
+<p>In <a class="reference external" href="../../../../ned/ardora.examples.ais.AisHarbor.html">AisHarbor</a>, <a class="reference external" href="../../../../ned/ardora.applications.ais.AisBinaryBroadcastApp.html">AisBinaryBroadcastApp</a> supplies the data and the
+request time. <a class="reference external" href="../../../../ned/ardora.linklayer.ais.AisMac.html">AisMac</a> checks its own slot map and asks
+<a class="reference external" href="../../../../ned/ardora.physicallayer.wireless.ais.AisRadioPort.html">AisRadioPort</a> to transmit. Measure from the request to the <strong>first</strong>
+transmitted bit. The time from that bit to the end of the burst tells you how
+long the channel was occupied, a different cost.</p>
 </section>
 <section id="test-the-prediction">
 <h2>Test the prediction<a class="headerlink" href="#test-the-prediction" title="Link to this heading">¶</a></h2>
@@ -649,11 +654,11 @@ across stations.</p>
 <span class="k">done</span>
 </pre></div>
 </div>
-<p>Read the <code class="docutils literal notranslate"><span class="pre">Submitted</span></code>, <code class="docutils literal notranslate"><span class="pre">result</span> <span class="pre">0</span></code>, and <code class="docutils literal notranslate"><span class="pre">Received</span></code> lines in sequence.
-<code class="docutils literal notranslate"><span class="pre">result</span> <span class="pre">0</span></code> marks the local handoff from the MAC to the radio: in the FATDMA
-case this occurs at 121.653333 s, and the vessel decodes the broadcast around
-121.749171 s. Measuring only between handoff and reception would hide the
-initial access wait starting at 121 s.</p>
+<p>Find <code class="docutils literal notranslate"><span class="pre">Submitted</span></code>, <code class="docutils literal notranslate"><span class="pre">result</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">Received</span></code> in that order. In the FATDMA
+case the MAC gives the frame to the radio at 121.653333 s. That is when the
+sender logs <code class="docutils literal notranslate"><span class="pre">result</span> <span class="pre">0</span></code>. The vessel decodes the broadcast around 121.749171
+s. Measuring only between handoff and reception would hide the initial access
+wait starting at 121 s.</p>
 </section>
 <section id="change-a-single-choice">
 <h2>Change a single choice<a class="headerlink" href="#change-a-single-choice" title="Link to this heading">¶</a></h2>

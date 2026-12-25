@@ -576,6 +576,12 @@ announcement finishes at 6.7 s and the data at 10.0 s. A seven-second
 hold from the marker extends to 10.4 s. A four-second hold ends at
 7.4 s. Check the last decoded frame and the battery in both ARDORA
 runs.</p>
+<p>JANUS supplies the common acoustic frame format. The experiment gives the
+first frame a special job. At the buoy, <a class="reference external" href="../../../ned/ardora.linklayer.janus.JanusMac.html">JanusMac</a> models a low-power
+detector that can recognise a marker while the decoder sleeps. The underlying
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.janus.JanusRadio.html">JanusRadio</a> keeps listening. Check <code class="docutils literal notranslate"><span class="pre">experimentWake</span></code> at the MAC first,
+then <code class="docutils literal notranslate"><span class="pre">experimentDelivery</span></code> at <a class="reference external" href="../../../ned/ardora.applications.janus.JanusApplication.html">JanusApplication</a>. A wake event alone
+tells you nothing about whether the last frame fit inside the awake interval.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Modeling scope</p>

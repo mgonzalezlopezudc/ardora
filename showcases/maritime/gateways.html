@@ -571,12 +571,15 @@
 <p>The buoy has decoded a message. Does the age of the observation
 start at the seabed or here at the surface? Follow the first
 timestamp assigned to the record.</p>
-<p>An acoustic UDP packet can already contain an observation. In the
-JANUS example a validated message causes the buoy to create one.
-Once the observation exists, track <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> and the
-original creation time <span class="math notranslate nohighlight">\(t_{\text{gen}}\)</span> as it travels over
-Ethernet, terrestrial or satellite VDE, or waits in a bundle for
-a later contact.</p>
+<p>In the UDP example <a class="reference external" href="../../ned/ardora.applications.maritime.MarineObservationSource.html">MarineObservationSource</a> timestamps a measurement
+underwater. In the JANUS example the underwater signal is an acoustic message.
+<a class="reference external" href="../../ned/ardora.applications.maritimejanus.MarineJanusEventMapper.html">MarineJanusEventMapper</a> turns its reception into a new observation at
+the buoy. The two clocks therefore start at different places.</p>
+<p>Follow <code class="docutils literal notranslate"><span class="pre">(sourceId,</span> <span class="pre">sequence)</span></code> and the original creation time
+<span class="math notranslate nohighlight">\(t_{\text{gen}}\)</span>. A <strong>bearer</strong> is the service that carries the
+observation on its next leg. It might be Ethernet or a terrestrial or
+satellite VHF data exchange (VDE) link. The observation can also wait in a
+bundle for a later opportunity.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../_images/route.svg"><img alt="Two acoustic hops feed a surface gateway and two scheduled links." src="../../_images/route.svg" style="width: 900px;" />
 </a>
@@ -612,12 +615,10 @@ varying the underwater channel, gateway buffering, and surface bearer:</p>
 </div>
 <p>These final two studies address complementary architectural questions. Use
 <strong>scheduled delivery</strong> (<a class="reference internal" href="../scheduledobservation/doc/index.html"><span class="doc">Where does a reading wait on its way to shore?</span></a>) when future
-contact windows are known in advance and storage bridges the gaps between them.
-Use the <strong>adaptive multi-bearer gateway</strong>
-(<a class="reference internal" href="../maritimegatewayvde/adaptive/doc/index.html"><span class="doc">Can one observation overtake another?</span></a>) when UDP, VDE-TER, and
-VDE-SAT compete for the same queued observations—and see how out-of-order
-deliveries emerge when configured delay estimates diverge from live service
-latencies.</p>
+contact windows are known in advance and storage bridges the gaps between
+them. In the <a class="reference internal" href="../maritimegatewayvde/adaptive/doc/index.html"><span class="doc">adaptive gateway experiment</span></a>, UDP, VDE-TER and VDE-SAT compete
+to carry the same readings. Compare the predicted delays with the actual
+travel times to explain why a newer reading can overtake an older one.</p>
 </section>
 </section>
 

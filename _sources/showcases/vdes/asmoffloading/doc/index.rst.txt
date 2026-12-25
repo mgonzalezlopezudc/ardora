@@ -30,6 +30,13 @@ at shore for each format.
 ``AsmOffloading``, run 1. Three of the twelve ships send the harbor message
 on ASM. Each broadcast occupies one slot.
 
+In one run :ned:`AisBinaryBroadcastApp` gives the six bytes to :ned:`AisMac`,
+which also schedules the ship’s position reports. In the other
+:ned:`AsmTrafficApp` gives them to :ned:`AsmMac` on a separate channel. Count
+the slots freed on the Automatic Identification System (AIS) channels, then
+check delivery at the coast. Moving a message still costs time on the ship’s
+transmitter.
+
 Which resource does offloading free?
 ------------------------------------
 
@@ -41,14 +48,14 @@ traffic onto the dedicated 16 kHz ASM channels removes that source of air-interf
 overlap from the AIS slot pool.
 
 Offloading, however, separates only one of two contention domains. Across the
-fleet, different vessels can still select overlapping transmission opportunities
-that collide at the shore receiver. Within a single vessel, multiple VDES
-services also share the same onboard radio equipment, where the equipment
-coordinator arbitrates conflicts according to the ITU-R M.2092 service priority
-order (AIS > ASM > VDE-TER > VDE-SAT).
-Dedicated ASM frequencies alleviate air-interface contention with AIS, while
-local scheduling still governs equipment access—so inspect the equipment
-coordinator before concluding that a missing burst was lost in the channel.
+fleet, different vessels can still select overlapping transmission
+opportunities that collide at the shore receiver. All four services can still
+compete for the same ship’s transmitter. The coordinator applies the ITU-R
+M.2092 service priority order. AIS takes priority over ASM, which takes
+priority over VDE-TER and then VDE-SAT. Dedicated ASM frequencies alleviate
+air-interface contention with AIS, while local scheduling still governs
+equipment access—so inspect the equipment coordinator before concluding that a
+missing burst was lost in the channel.
 
 To compare the two services fairly, measure delivered application payload as the
 common unit. Twelve distinct senders offering six bytes each establish a ceiling
@@ -83,12 +90,13 @@ competition while preserving the exact sender order.
 Do the first and last vessels finish in that order?
 ---------------------------------------------------
 
-A submission timestamp records only when the application hands a payload to its
-service layer; the MAC must still locate an eligible transmission opportunity.
-As a result, a vessel that submits later can be decoded first at shore. In
-run 0, the first decoded AIS Message 8 arrives from MMSI 244001004 at about
-132.2043 s, whereas in run 1 the first decoded ASM Message 2 arrives from
-MMSI 244001006 at about 132.1858 s.
+A submission timestamp records only when the application hands a payload to
+its service layer; the MAC must still locate an eligible transmission
+opportunity. As a result, a vessel that submits later can be decoded first at
+shore. Use the Maritime Mobile Service Identity (MMSI) to identify the first
+sender. In run 0 the first decoded AIS Message 8 comes from 244001004 at about
+132.2043 s. In run 1 station 244001006 sends the first decoded ASM Message 2,
+which arrives at about 132.1858 s.
 
 When reconstructing the cumulative delivery curve from the shore application
 log, retain only the first receipt per Maritime Mobile Service Identity (MMSI)

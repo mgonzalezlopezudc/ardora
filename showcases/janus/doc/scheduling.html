@@ -580,6 +580,11 @@ Apply it to the start of the first frame.</p>
 The sound takes 0.1 s to travel 150 m. A repeat is due nine seconds
 after the first transmission starts. When will the buoy hear its
 first bit? When can the application read the message?</p>
+<p>A JANUS announcement is itself an acoustic packet. <a class="reference external" href="../../../ned/ardora.applications.janus.JanusApplication.html">JanusApplication</a>
+prepares the announcement and the follow-up. <a class="reference external" href="../../../ned/ardora.linklayer.janus.JanusMac.html">JanusMac</a> still has to
+listen before each transmission. Compare the <strong>announced</strong> start with the
+actual radio start, then check when the buoy delivers the second frame. Only
+the last event confirms that the repeat arrived intact.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../../../_images/repeat.svg"><img alt="The second regular departure is at 7.2 seconds. The repeat follows sensing from 9 to 11.2 seconds and arrives at the buoy from 11.3 to 12.4 seconds." src="../../../_images/repeat.svg" style="width: 900px;" />
 </a>

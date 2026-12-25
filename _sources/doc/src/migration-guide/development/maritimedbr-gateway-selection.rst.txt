@@ -1,9 +1,9 @@
 Choosing a gateway after depth-based forwarding
 ===============================================
 
-A depth-based routing (DBR) relay can deliver a reading to the buoy
-while shore is out of contact. Should the buoy send a datagram now
-or put the reading into bundle storage?
+A depth-based routing (DBR) relay passes a reading to a shallower neighbour
+until it reaches the buoy. The shore link may still be closed. Should the buoy
+send a datagram immediately or store a bundle for the next chance to send?
 
 * For a UDP-only buoy use :ned:`MarineObservationGateway`.
 * For a later contact follow ``DbrLive`` in

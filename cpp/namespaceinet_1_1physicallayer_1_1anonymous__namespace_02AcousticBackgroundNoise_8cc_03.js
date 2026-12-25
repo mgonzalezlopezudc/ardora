@@ -1,0 +1,4 @@
+var namespaceinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03 =
+[
+    [ "WindowedAcousticSpectrum", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03_1_1WindowedAcousticSpectrum.html", "classinet_1_1physicallayer_1_1anonymous__namespace_02AcousticBackgroundNoise_8cc_03_1_1WindowedAcousticSpectrum" ]
+];

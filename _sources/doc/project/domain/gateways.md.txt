@@ -22,10 +22,10 @@ Vary one constraint at a time so a different limit cannot hide the result.
 | `serviceInterval` | Keep two records eligible and check submission spacing. Include a delayed first completion. |
 | `availability` | Check both ends of a service window and inspect unreleased records at the stop time. |
 
-Record the configuration, stimulus and expected counters. Change to a
-different parameter class and verify that the old expectation fails when
-the new value should change the event. These are review cases. Link the
-executed subset when claiming coverage.
+Write down the configuration, input and expected counters. Then change one
+value that should change the outcome. For example, reduce the queue’s byte
+limit by one byte when the reading just fits. Check that the old prediction
+now fails. When reporting coverage, link to the cases you ran.
 
 ## Check both ends
 

@@ -575,11 +575,11 @@ standalone ARDORA scenario. It also covers changes to custom radio
 ports, gateway subclasses and bundle providers.</p>
 <section id="how-the-projects-fit-together">
 <h2>How the projects fit together<a class="headerlink" href="#how-the-projects-fit-together" title="Link to this heading">¶</a></h2>
-<p>ARDORA supplies the maritime NED types. INET supplies shared types
-such as <code class="docutils literal notranslate"><span class="pre">inet.node.inet.StandardHost</span></code>. Change the maritime import
-in this example to <code class="docutils literal notranslate"><span class="pre">ardora.node.ais.AisShoreStation</span></code>. A submodule
-called <code class="docutils literal notranslate"><span class="pre">shore</span></code> can keep its instance name, so settings such as
-<code class="docutils literal notranslate"><span class="pre">*.shore.enableTracker</span></code> still refer to it.</p>
+<p>The station type describes what the module does. The instance name identifies
+this particular station. Change the maritime import to
+<code class="docutils literal notranslate"><span class="pre">ardora.node.ais.AisShoreStation</span></code>. Keep <code class="docutils literal notranslate"><span class="pre">shore</span></code> as the instance name so
+settings such as <code class="docutils literal notranslate"><span class="pre">*.shore.enableTracker</span></code> still apply. Shared types such as
+<code class="docutils literal notranslate"><span class="pre">inet.node.inet.StandardHost</span></code> still come from INET.</p>
 <p>Check <a class="reference internal" href="../../../COMPATIBILITY.html"><span class="doc">Using ARDORA with upstream INET</span></a> before compiling. The C++ registrations
 still use the <code class="docutils literal notranslate"><span class="pre">inet</span></code> namespace. Load one copy of the maritime
 classes and select optional framework features in upstream INET.</p>

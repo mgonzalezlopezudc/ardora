@@ -711,15 +711,19 @@ the transmission start time, end time, start position in scene coordinates,
 and propagation speed into a <code class="docutils literal notranslate"><span class="pre">Wave</span></code>. This snapshot keeps the center fixed as
 the transmitter moves and avoids keeping a pointer to a transmission after the
 callback.</p>
-<p>On each refresh, <code class="docutils literal notranslate"><span class="pre">updateWaves()</span></code> computes both the leading radius
-(from <code class="docutils literal notranslate"><span class="pre">start</span></code>) and trailing radius (from <code class="docutils literal notranslate"><span class="pre">end</span></code>). Each shell uses a GLSL
-1.20 Fresnel shader that computes <code class="docutils literal notranslate"><span class="pre">worldZ</span> <span class="pre">=</span> <span class="pre">waveCenterZ</span> <span class="pre">+</span> <span class="pre">waveRadius</span> <span class="pre">*</span> <span class="pre">gl_Vertex.z</span></code>,
-discards fragments above <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">0</span></code>, and boosts alpha near the waterline to
-form a crisp surface intersection rim. Once the trailing radius exceeds the
-volume diagonal (or if speed is nonpositive), both shells are detached and the
-wave is erased. Separately, <code class="docutils literal notranslate"><span class="pre">updateReceptions()</span></code> draws per-contact reception
-halos anchored via <code class="docutils literal notranslate"><span class="pre">contactPosition()</span></code> (reading only from <code class="docutils literal notranslate"><span class="pre">tracks</span></code> so
-mobility is never polled) and updates the lower-left acoustic ticker HUD.</p>
+<p>On each refresh <code class="docutils literal notranslate"><span class="pre">updateWaves()</span></code> draws two expanding shells. The leading
+radius measures how far the first bit has travelled since <code class="docutils literal notranslate"><span class="pre">start</span></code>. The
+trailing radius measures how far the last bit has travelled since <code class="docutils literal notranslate"><span class="pre">end</span></code>.</p>
+<p>The GLSL 1.20 Fresnel shader computes each fragment’s height as <code class="docutils literal notranslate"><span class="pre">worldZ</span> <span class="pre">=</span>
+<span class="pre">waveCenterZ</span> <span class="pre">+</span> <span class="pre">waveRadius</span> <span class="pre">*</span> <span class="pre">gl_Vertex.z</span></code>. It discards fragments above <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span>
+<span class="pre">0</span></code> and increases opacity near the waterline. The bright rim marks where the
+shell cuts the sea surface. When the trailing radius exceeds the volume
+diagonal, the visualizer removes both shells. It also removes them if the
+speed is zero or negative.</p>
+<p><code class="docutils literal notranslate"><span class="pre">updateReceptions()</span></code> draws a halo around each receiving contact and updates
+the acoustic status display at the lower left. <code class="docutils literal notranslate"><span class="pre">contactPosition()</span></code> reads the
+stored <code class="docutils literal notranslate"><span class="pre">tracks</span></code> so a redraw never asks the mobility model for a new
+position.</p>
 </section>
 <section id="trace-a-vdes-frame-through-the-harbor">
 <h2>Trace a VDES frame through the harbor<a class="headerlink" href="#trace-a-vdes-frame-through-the-harbor" title="Link to this heading">¶</a></h2>

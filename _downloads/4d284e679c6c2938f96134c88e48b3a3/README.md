@@ -5,6 +5,10 @@ away from the receiver. The range hardly changes. The fraction of light that
 enters the aperture can change sharply. Use the same positions and sampling
 times to compare the optical and acoustic paths.
 
+`OpticalInterface` and `AcousticInterface` follow the same motion in
+`OpticalAcousticSurvey`. Compare receipt at the logger at 1, 4 and 7 s. A
+packet sent during the turn tests alignment as well as distance.
+
 The [hybrid survey](HYBRID.md) adds two-way optical probes, acoustic
 fallback and independent steering of the beam and receiver aperture.
 The [reservation comparison](HYBRID.md#reserving-the-acoustic-channel)

@@ -49,18 +49,16 @@ receives the uplink, it returns a radio-layer acknowledgment to the vessel. The
 vessel learns that the radio transfer succeeded only when that return message
 arrives.
 
-From the base station onward, the event graph splits into two independent
-branches using separate resources:
+Follow the two messages that leave the base station. The acknowledgment
+returns by radio to the vessel, where :ned:`MarineVdeTerGateway` learns the
+outcome of its request. At the same station :ned:`MarineVdeTerReceiver` passes
+the reading towards :ned:`MarineVdeUdpEgress`. That bridge sends a new UDP
+datagram to :ned:`MarineObservationSink`.
 
-1. **Return branch:** the base station sends the VDE-TER acknowledgment back
-   over the VHF channel to the ship.
-2. **Forward branch:** the base station hands the decoded observation to a
-   bridge that sends a UDP datagram to the shore sink.
-
-Because these branches decouple, delaying the radio acknowledgment leaves shore
-receipt unchanged, whereas dropping the forwarded UDP datagram leaves the ship
-reporting a successful VDE-TER completion even though the shore application
-received nothing.
+A delayed acknowledgment keeps the vessel waiting while the reading can
+already be at shore. Conversely, if the bridge sends to a port with no
+listener, the vessel can record a success even though the application gets
+nothing.
 
 **Test the ordering on paper.** Give the outbound UDP leg 10 ms of delay and
 the radio acknowledgment a 1 s wait for channel service—which endpoint knows
@@ -131,10 +129,10 @@ gateway and shore sink counters side by side.
 Results
 -------
 
-Each 24 s run submits one VDE-TER request, records one successful TER
-completion at the ship, and observes one distinct receipt at shore, with base
-station handoffs and final UDP receipts accounted separately from VHF
-completion.
+Each 24 s run gives one ship request, one successful completion and one
+distinct reading at shore. Check the handoff at the base station and the
+receipt of the UDP packet separately. Neither counter comes from the radio
+confirmation.
 
 Inspecting VDE-TER and AIS packets in Qtenv
 -------------------------------------------
@@ -164,10 +162,10 @@ cyclic redundancy check (CRC), and enforce an end-to-end age limit. Counting
 individual radio segments as completed observations would artificially double
 application throughput.
 
-Run all three bulk cases from this directory: ``BulkTer`` enforces a 45 s age
-limit at shore, ``BulkTerShoreExpiry`` tightens it to 12 s, and
-``BulkTerUnboundShorePort`` sends the bridged UDP datagrams to port 3001 while
-the shore application listens on port 3000:
+Run all three bulk cases from this directory. ``BulkTer`` allows 45 s at
+shore. ``BulkTerShoreExpiry`` cuts that to 12 s. ``BulkTerUnboundShorePort``
+sends the bridged datagrams to port 3001 while the application listens on port
+3000.
 
 .. code-block:: sh
 
@@ -200,10 +198,10 @@ the shore application listens on port 3000:
      - 0
 
 Looking solely at completed objects, the last two rows appear identical.
-Inspecting ``expiredObjects`` on ``shore.app[0]`` breaks the tie: under the
-short age limit, segments reach the application and create partial reassembly
-state that subsequently expires; with the unbound port, zero segments enter the
-socket, so the application has nothing to expire. Together, these controls
+Check ``expiredObjects`` on ``shore.app[0]``. With a short age limit, the
+application receives some segments and starts to reassemble the object. Time
+runs out before it finishes. With an unbound port, no segment reaches the
+application, so there is nothing to expire. Together, these controls
 localize failures cleanly to opposite sides of the receiving socket.
 
 For a scenario where every observation arrives intact yet some miss their

@@ -583,6 +583,11 @@ identities and departure time before comparing the two predictions.</p>
 the moving endpoints. The arrows give the propagation delay in both runs.</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
+<p>In the analytical run, <a class="reference external" href="../../../ned/ardora.mobility.single.MarineTraceMobility.html">MarineTraceMobility</a> supplies the positions and
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acoustic.AcousticRadioMedium.html">AcousticRadioMedium</a> calculates the path. In the replay,
+<a class="reference external" href="../../../ned/ardora.physicallayer.wireless.acousticimport.ImportedAcousticRadioMedium.html">ImportedAcousticRadioMedium</a> reads the path from the same data set as
+the motion. Compare <strong>delay and received power separately</strong>. Two paths can
+take the same time and still deliver different amounts of energy.</p>
 <div  class="sphinx-contrib-video-container align-center"><video controls="True" preload="auto" width="100%"><source src="../../../_images/acousticmobilereplay-packets.mp4" type="video/mp4"></video></div><p><code class="docutils literal notranslate"><span class="pre">Imported</span></code>, run 0. Each of the three acoustic reports takes 100 ms to
 reach the logger even as the surveyor moves.</p>
 <section id="does-motion-always-imply-a-changing-delay">
@@ -656,9 +661,10 @@ arrives at 1.110 s—the earliest instant at which the logger holds the complete
 packet. Keeping this distinction in mind prevents off-by-frame-duration
 discrepancies when comparing physical-layer propagation traces against
 application-layer delivery logs.</p>
-<p>With a transmitted power of <span class="math notranslate nohighlight">\(P_{\mathrm{tx}} = 1\,\mu\text{W}\)</span>, a
-background noise floor of N = 1 pW, and an imported power gain of
-G = 0.000040, the received signal power is 40 pW and the linear SNIR is</p>
+<p>The transmitter sends <span class="math notranslate nohighlight">\(P_{\mathrm{tx}} = 1\,\mu\text{W}\)</span>. Multiply by
+the imported power gain G = 0.000040 to obtain 40 pW at the receiver. With a
+noise floor of 1 pW and no interference, the linear
+signal-to-noise-and-interference ratio (SNIR) is</p>
 <div class="math-wrapper docutils container">
 <div class="math notranslate nohighlight">
 \[\mathrm{SNIR} = \frac{G\,P_{\mathrm{tx}}}{N}

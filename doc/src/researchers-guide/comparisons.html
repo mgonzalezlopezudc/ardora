@@ -660,14 +660,16 @@ incomplete pairs separately.</p>
 </section>
 <section id="plan-a-larger-study">
 <h2>Plan a larger study<a class="headerlink" href="#plan-a-larger-study" title="Link to this heading">¶</a></h2>
-<p>Choose the number of independent pairs in advance or use the runner’s
-precision option. For example, <code class="docutils literal notranslate"><span class="pre">--sizes</span> <span class="pre">4</span> <span class="pre">8</span> <span class="pre">--minimum-pairs</span> <span class="pre">20</span> <span class="pre">--pairs</span> <span class="pre">200</span>
-<span class="pre">--precision</span> <span class="pre">0.3</span></code> requests an interval half-width of 30 percentage points
-at two sensor counts. The sequential calculation accounts for repeated
-looks and both groups. Check <code class="docutils literal notranslate"><span class="pre">precision_reached</span></code> for each group.
-The cap can be reached before the target. For a fixed-size interval,
-avoid repeatedly testing whether the result has crossed a decision
-threshold.</p>
+<p>For a fixed sample, choose the number of independent pairs in advance.
+Checking after every run and stopping as soon as the result crosses your
+target can give a misleading interval.</p>
+<p>To stop at a chosen precision, use the runner’s sequential calculation. For
+example, <code class="docutils literal notranslate"><span class="pre">--sizes</span> <span class="pre">4</span> <span class="pre">8</span> <span class="pre">--minimum-pairs</span> <span class="pre">20</span> <span class="pre">--pairs</span> <span class="pre">200</span> <span class="pre">--precision</span> <span class="pre">0.3</span></code>
+studies fleets of four and eight sensors. It starts checking after 20 pairs
+and aims for an interval extending at most 30 percentage points either side of
+the estimate. It accounts for repeated checks and both fleet sizes. Look at
+<code class="docutils literal notranslate"><span class="pre">precision_reached</span></code> for each size. The run can reach 200 pairs before it
+meets the target.</p>
 <p>Next, verify that the physical-layer equations and stochastic receivers match
 independent references in <a class="reference internal" href="validation.html"><span class="doc">Checking a packet receiver against independent references</span></a>.</p>
 </section>

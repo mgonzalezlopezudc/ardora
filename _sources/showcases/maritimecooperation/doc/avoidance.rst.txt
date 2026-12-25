@@ -20,10 +20,15 @@ resume goes missing.
 From a position report to a stop
 --------------------------------
 
-At the same depth, one vehicle heads east and the other north at 1 m/s. Each sends a
-56-byte position and velocity report once a second. The yielding vehicle projects
-closest approach over 8 s. If separation would fall below 2 m and stopping is safe,
-it holds for at least 6 s.
+One vehicle heads east and the other north, both at the same depth and at 1
+m/s. Each :ned:`CooperativeAvoidanceApp` sends a 56-byte position and velocity
+report once a second over the acoustic link.
+
+The vehicle that should yield uses a recent report to predict the smallest
+separation over the next 8 s. If it expects a gap below 2 m and can stop
+safely, it asks :ned:`CooperativeWaypointMobility` to hold for at least 6 s.
+Compare the minimum separation first, then the extra time the stop costs. The
+smallest sampled gap can miss a closer pass between samples.
 
 Closest approach and arrival time
 ---------------------------------

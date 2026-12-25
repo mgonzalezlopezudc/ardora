@@ -21,6 +21,14 @@ wait in the station until that opportunity. Once the transmitter
 starts, the local service can return a result even if the ship is
 out of range.
 
+.. figure:: maritime/ais-request-clock.svg
+   :width: 100%
+   :alt: The request waits 653 ms at shore before the local success result. The ship gets the report about 96 ms later.
+
+   A 100-byte Message 8 in ``BinaryBroadcastFatdma``, run 0. The transmission
+   starts when the local result is reported. The few microseconds of propagation
+   are too short to see at this scale.
+
 Tracing Message 8 in ARDORA
 ----------------------------
 
@@ -60,12 +68,15 @@ the receiving radio before changing the sending application.
 How the station builds and schedules reports
 --------------------------------------------
 
-Open ``node/ais/AisVessel.ned`` and locate the mobility, reporting, MAC and
-radio port submodules. ``AisReporting::getMotion()`` reads navigation state.
-``makeReport()`` constructs an AIS message using the report type and
-communication state supplied by the MAC. The station can use a separate
-antenna mobility provider for propagation. Substituting antenna motion for
-navigation motion would silently change the reported position.
+Open ``node/ais/AisVessel.ned`` and find the mobility, reporting, MAC and
+radio port submodules. ``AisReporting::getMotion()`` reads the vessel’s
+navigation state. The MAC supplies the report type and communication state.
+``makeReport()`` combines these inputs into an AIS message.
+
+Where is the ship’s antenna? It may be several metres from the point used to
+report the ship’s position. The radio can use a separate mobility module for
+the antenna. Keep the navigation input to the report unchanged when moving the
+antenna to study propagation.
 
 :ned:`AisMac` plans reports and maintains a local ``AisSlotMap``. The receiving
 station has its own map populated from what it can hear. To test a scheduling change, place two

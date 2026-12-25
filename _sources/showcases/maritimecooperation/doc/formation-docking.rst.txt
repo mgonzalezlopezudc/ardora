@@ -19,9 +19,16 @@ the first experiment with the energy balance in the second.
 Defining a place in the formation
 ---------------------------------
 
-Two followers aim for offsets of 4 m behind and 3 m to either side of the leader.
-Each updates its desired position from acoustic reports. Slot error measures the
-distance to the intended position relative to the actual leader.
+Two followers aim for positions 4 m behind the leader and 3 m to either side.
+Each :ned:`CooperativeObservationApp` uses reports from the leader to update a
+target for :ned:`CooperativeWaypointMobility`. Here a *slot* means a place in
+the formation. Measure the follower’s distance from where it belongs relative
+to the **actual** leader.
+
+A dock poses a different problem. :ned:`CooperativeDockApp` controls a berth,
+a place for one vehicle. :ned:`CooperativeDockingVehicleApp` needs a message
+confirming permission to charge. Even an exact prediction of the dock’s
+position cannot supply that permission.
 
 Predicting motion and waiting for permission
 --------------------------------------------

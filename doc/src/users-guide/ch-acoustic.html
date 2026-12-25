@@ -967,17 +967,17 @@ modules—making sure to bind <em>every</em> endpoint, including silent receiver
 <code class="docutils literal notranslate"><span class="pre">TimeIndexedChannel</span></code>, departures at 1, 6, and 11 s experience delays of 100,
 100, and 120 ms respectively; always check which time snapshot was selected
 before tuning transmit power.</p>
-<p><strong>Moving endpoints and BELLHOP ray tracing.</strong> Compare <code class="docutils literal notranslate"><span class="pre">Analytical</span></code> with <code class="docutils literal notranslate"><span class="pre">Imported</span></code>
-in <code class="docutils literal notranslate"><span class="pre">showcases/acousticmobilereplay</span></code>. For a solver-generated comparison, run
-<code class="docutils literal notranslate"><span class="pre">GeneratedMovingReplay</span></code> from <code class="docutils literal notranslate"><span class="pre">generated.ini</span></code> with its matching trajectory
-files. Remember that a held channel snapshot remains constant between table
-timestamps even while nodes keep moving—shorten the snapshot interval to verify
-that temporal quantization does not skew your results. The <a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html"><span class="doc">BELLHOP
-showcase</span></a> supplies a prepared
-two-endpoint ray-tracing dataset and an optional regeneration script; the first
-arrival determines packet transit time, while recorded delay spread summarizes
-multipath dispersion (replay does not synthesize time-domain modem waveforms
-from individual eigenrays).</p>
+<p><strong>Moving endpoints.</strong> Compare <code class="docutils literal notranslate"><span class="pre">Analytical</span></code> with <code class="docutils literal notranslate"><span class="pre">Imported</span></code> in
+<code class="docutils literal notranslate"><span class="pre">showcases/acousticmobilereplay</span></code>. A channel snapshot gives the delay and
+gain at one instant. The replay holds them constant until the next snapshot,
+even as the nodes move. Shorten the gap between snapshots and check whether
+your result changes.</p>
+<p><strong>Ray tracing.</strong> BELLHOP calculates the paths sound can follow through water.
+Run <code class="docutils literal notranslate"><span class="pre">GeneratedMovingReplay</span></code> from <code class="docutils literal notranslate"><span class="pre">generated.ini</span></code> with the matching
+trajectories. The <a class="reference internal" href="../../../showcases/underwater/bellhop/doc/index.html"><span class="doc">BELLHOP showcase</span></a> supplies data for two endpoints and
+an optional script to regenerate them. The earliest arrival sets the packet
+delay. The delay spread describes how widely the echoes are separated in time.
+ARDORA uses this summary without synthesising a modem waveform for each ray.</p>
 </section>
 <section id="choose-a-reception-model">
 <h2>Choose a reception model<a class="headerlink" href="#choose-a-reception-model" title="Link to this heading">¶</a></h2>

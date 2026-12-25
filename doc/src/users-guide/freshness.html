@@ -702,11 +702,10 @@ arrival and approaches <span class="math notranslate nohighlight">\(D+P\)</span>
 3 s delivery delay you could sample every 7 s and just meet a 10 s
 age target after the first arrival. Lose one update and the peak
 approaches 17 s. A regular schedule with no spare time is fragile.</p>
-<p>Return to the <a class="reference internal" href="chart.html"><span class="doc">ferry</span></a>. A missed report also makes that
-track older, but a straight course and an abrupt turn give very
-different prediction errors at the same age. Choose the quantity
-the operator needs. For a chart it may be metres of position error.
-For a sensor it may be seconds without a usable reading.</p>
+<p>Return to the <a class="reference internal" href="chart.html"><span class="doc">ferry</span></a>. Two reports may both be 30 s old. A
+straight-line prediction can still fit the ferry that kept its course and miss
+the one that turned. A navigator may therefore need the error in metres. For a
+salinity display, count the seconds without a usable reading.</p>
 <p>For a final experiment, try the <a class="reference internal" href="../../../showcases/maritimecapstone/doc/index.html"><span class="doc">two-source capstone</span></a>. Before comparing total
 deliveries, separate the fixed sensor’s records from the vehicle’s.
 Would a faster optical transfer help both senders? Look at the

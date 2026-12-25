@@ -5,11 +5,16 @@ JANUS transmission. On the way to shore it travels as a UDP payload. The
 mapper at the buoy gives the observation an identity you can follow through
 the queue.
 
-The `JanusObservation` configuration has one submerged JANUS sensor at a
-depth of 150 m, a stationary receiver collocated with the buoy's IP host, and
-a shore sink reachable across Ethernet. The buoy maps one validated JANUS
-baseline event into a local observation record, submits it to the observation
-gateway over UDP loopback, and forwards it to shore from the gateway's FIFO.
+In `JanusObservation` a sensor 150 m below the surface sends a short JANUS
+acoustic message. The receiver sits at the buoy alongside its IP host. When
+the receiver validates the frame, `MarineJanusEventMapper` creates a reading
+and timestamps it. `MarineJanusUdpForwarder` sends the reading over the host’s
+UDP loopback interface.
+
+`MarineObservationGateway` takes readings from its queue in arrival order and
+forwards them over Ethernet. At shore, compare the age of the reading with the
+elapsed time since the sensor started. The time underwater precedes the buoy’s
+timestamp.
 
 The mapper assigns source ID 77 and sequences 0 and 1. The record timestamps
 are the JANUS receipt times at the buoy, 3.4 s and 9.4 s. The first observation

@@ -5,12 +5,16 @@ The buoy has decoded a message. Does the age of the observation
 start at the seabed or here at the surface? Follow the first
 timestamp assigned to the record.
 
-An acoustic UDP packet can already contain an observation. In the
-JANUS example a validated message causes the buoy to create one.
-Once the observation exists, track ``(sourceId, sequence)`` and the
-original creation time :math:`t_{\text{gen}}` as it travels over
-Ethernet, terrestrial or satellite VDE, or waits in a bundle for
-a later contact.
+In the UDP example :ned:`MarineObservationSource` timestamps a measurement
+underwater. In the JANUS example the underwater signal is an acoustic message.
+:ned:`MarineJanusEventMapper` turns its reception into a new observation at
+the buoy. The two clocks therefore start at different places.
+
+Follow ``(sourceId, sequence)`` and the original creation time
+:math:`t_{\text{gen}}`. A **bearer** is the service that carries the
+observation on its next leg. It might be Ethernet or a terrestrial or
+satellite VHF data exchange (VDE) link. The observation can also wait in a
+bundle for a later opportunity.
 
 .. figure:: ../scheduledobservation/doc/figures/route.svg
    :width: 100%
@@ -49,9 +53,8 @@ Next, introduce intermittent contacts and competing multi-bearer links:
 
 These final two studies address complementary architectural questions. Use
 **scheduled delivery** (:doc:`../scheduledobservation/doc/index`) when future
-contact windows are known in advance and storage bridges the gaps between them.
-Use the **adaptive multi-bearer gateway**
-(:doc:`../maritimegatewayvde/adaptive/doc/index`) when UDP, VDE-TER, and
-VDE-SAT compete for the same queued observations—and see how out-of-order
-deliveries emerge when configured delay estimates diverge from live service
-latencies.
+contact windows are known in advance and storage bridges the gaps between
+them. In the :doc:`adaptive gateway experiment
+<../maritimegatewayvde/adaptive/doc/index>`, UDP, VDE-TER and VDE-SAT compete
+to carry the same readings. Compare the predicted delays with the actual
+travel times to explain why a newer reading can overtake an older one.

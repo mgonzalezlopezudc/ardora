@@ -5,6 +5,10 @@ contain **six** links? Each pair has a direction. The row for
 a transmission from A to B need not describe the return from B
 to A.
 
+For a transmission from sensor to buoy, find the row with the sensor as
+sender. `ImportedAcousticRadioMedium` uses the delay and gain in that
+direction. Reversing the row would silently change which link you are testing.
+
 Start with the [synthetic direct-path dataset](data/synthetic-direct-path/manifest.json).
 Its six ordered links use illustrative values in the normalized v1
 [channel format](../../doc/project/evidence/model/acoustic/channel-dataset-v1.md).

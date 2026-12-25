@@ -5,6 +5,10 @@ transmit them. Can a short request avoid that cost? Compare immediate ALOHA
 access with the request and clearance exchange in Slotted FAMA. Start with
 one reporting interval and one range.
 
+`AcousticFamaMac` sends a short request before releasing a long unicast frame.
+Look for the buoy’s reply at the **other sensor**. If it hears the grant it
+can wait, even when it missed the request.
+
 The [five-MAC contention comparison](CONTENTION.md) adds CSMA and TDMA
 to the short-range ALOHA, FAMA and tone experiments.
 

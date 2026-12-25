@@ -4,6 +4,11 @@ A ship has a one-minute pass starting at 60 s and another starting at 180 s.
 What changes on board between the passes? What must happen after each radio
 transmission for the reading to reach shore?
 
+In the handover example, watch `VdeSatMac` on the ship. A zero satellite
+identifier means the ship has no active schedule. In the delivery example,
+also inspect `BundleProtocolAgent` on the ground. A valid satellite schedule
+can still leave the reading waiting for its final link.
+
 The first satellite, `sat[0]` with identifier 1, serves the interval [60,
 120 s). The second, `sat[1]` with identifier 2, serves [180, 240 s). Follow
 the switch in the optional 3D sky view. In the observation experiment,

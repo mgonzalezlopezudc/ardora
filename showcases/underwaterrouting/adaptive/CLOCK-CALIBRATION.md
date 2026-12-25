@@ -5,6 +5,11 @@ that wait and can make the anchor appear too close. Repeat the request with
 a longer wait. If the range stays fixed, subtracting the round trips cancels
 the travel time and exposes the clock-rate difference.
 
+`SyntheticRangingEndpoint` controls the two waits at the responder. Compare
+the change in waiting time reported by that clock with the change in elapsed
+time at the requester. Movement between the two exchanges would also change
+the elapsed time.
+
 The initiator can estimate each anchor's clock rate during a live ranging
 round. It sends two private ranging requests to the same anchor, specifying
 different turnaround intervals. The responder reports the elapsed interval

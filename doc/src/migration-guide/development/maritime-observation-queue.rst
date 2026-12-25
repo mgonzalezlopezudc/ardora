@@ -1,11 +1,11 @@
 Updating a gateway queue subclass
 =================================
 
-A subclass removes a reading from the queue. How many bytes are
-available for the next arrival? :ned:`MarineObservationGateway`
-now updates the private queue and its byte count together. Rebuild
-C++ subclasses and replace access to the former protected members.
-Existing NED configurations can stay as they are.
+A gateway queue has two limits. It can run out of places for records or out of
+bytes. Removing one reading frees a place and the bytes in that reading.
+:ned:`MarineObservationGateway` now keeps those counts together in a private
+queue. Rebuild C++ subclasses and replace access to the former protected
+members. Existing NED configurations can stay as they are.
 
 * Read records through ``getQueuedRecords()`` and their combined serialized
   size through ``getQueuedBytes()``. The capacity parameters remain

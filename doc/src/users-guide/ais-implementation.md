@@ -19,11 +19,16 @@ retains the original inspector views and measurements.
 
 ## Architecture
 
-A simulation places one or more `AisVessel` nodes and, optionally, an
-`AisShoreStation` on a shared `AisRadioMedium`. Each node has a unique MMSI,
-mobility, a reporting module, a MAC, and a radio port. In the shipped scenarios,
-a WGS84 coordinate system anchored at 52° N, 4.5° E converts positions from
-scene meters to latitude and longitude.
+Place one or more `AisVessel` nodes and an optional `AisShoreStation` on a
+shared `AisRadioMedium`. Give each station a distinct Maritime Mobile Service
+Identity (MMSI). That number travels in reports so that a receiver can
+associate successive positions with the same ship.
+
+The mobility model supplies positions in metres. In the harbour example the
+WGS84 coordinate system uses 52° N, 4.5° E as its reference and converts those
+positions to latitude and longitude. The reporting module encodes the
+coordinates. The medium access controller (MAC) chooses a slot and the radio
+port sends the report.
 
 | Component | Responsibility |
 | --- | --- |

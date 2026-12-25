@@ -1,10 +1,11 @@
 Renaming an AIS shore station
 =============================
 
-An old network can refer to ``AisBaseStation`` in an import, a
-submodule declaration, a derived type or an INI string. Use
-:ned:`AisShoreStation` in each place. Keep instance names, gate
-paths and parameter assignments.
+Find the station on land in your Automatic Identification System (AIS)
+network. Its type used to be ``AisBaseStation``. Replace that type with
+:ned:`AisShoreStation` in imports, submodule declarations, derived types and
+INI strings. An instance named ``shore`` can keep its name, gate paths and
+parameter assignments.
 
 For example, the old import ``inet.node.ais.AisBaseStation``
 becomes the following declaration.

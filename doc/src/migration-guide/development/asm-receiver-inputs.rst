@@ -6,8 +6,7 @@ Which channel should the MAC mark busy? In older stations the
 receiver's index inside the port decided the answer. :ned:`AsmMac`
 now follows the input connection.
 
-In a custom port, trace the path from the ASM 1 radio to
-``receiveIn[0]`` and from the ASM 2 radio to ``receiveIn[1]``.
-Compound gates can carry either path. Leave the transmitter and
-sensitivity settings in place. Compare the result with
-:ned:`AsmRadioPort`, which already uses this order.
+Start at each radio in a custom port. Follow ASM 1 through any compound gates
+to ``receiveIn[0]``. Follow ASM 2 to ``receiveIn[1]``. Compare your two paths
+with :ned:`AsmRadioPort`, which already uses this order. Keep the existing
+transmitter and sensitivity settings.

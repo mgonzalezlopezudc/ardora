@@ -5,6 +5,11 @@ exchange or calculate a schedule offline. Which one supports your claim? Use
 the final column to find where the calculation ends and where a model acts
 on its output.
 
+For example, a **data mule** is a vehicle that stores someone else’s reading
+and carries it to another station. A planner can predict when the vehicle will
+reach the buoy. A packet experiment can also tell you whether the buoy
+received the reading during that visit.
+
 [Mission results](index.html) · [Interactive comparison](compare.html) · [Reproduction steps](README.md) · [Model evidence](maturity.html)
 
 Follow M07 as an example. A planner assigns the first trips and

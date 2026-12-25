@@ -20,6 +20,13 @@ These showcases share the same :ned:`AcousticRadioMedium` and half-duplex
 (8-byte) baseline packets. Run the configurations from ``showcases/janus`` with
 the OMNeT++, INET and ARDORA environments loaded:
 
+Follow one packet through the node. :ned:`JanusApplication` puts a message in
+a queue. :ned:`JanusMac` listens for competing signals before
+:ned:`JanusRadio` sends the frame. The receiving node has to decode it before
+its application can count it. A delay before transmission calls for a look at
+the sender’s measurements. A missing delivery after transmission calls for a
+look at the receiver’s signal.
+
 .. figure:: janus-frame-flow.svg
    :width: 100%
    :align: center

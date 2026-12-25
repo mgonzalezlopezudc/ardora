@@ -12,6 +12,12 @@ add ships to change the interference at the receiver. The chart
 and controller experiments show how the same gap affects software
 that uses the reports.
 
+On the ship, :ned:`AisReporting` reads the current motion and :ned:`AisMac`
+chooses when to transmit. At shore, :ned:`AisVesselTracker` can use only the
+reports that the station decodes. Start with the vessel’s position at the time
+of the last report. Compare it with the tracker’s prediction and the vessel’s
+actual position at the end of the gap.
+
 .. figure:: vesselmobility/doc/figures/harbor.svg
    :width: 100%
    :alt: A vessel follows a waypoint route through the harbor.

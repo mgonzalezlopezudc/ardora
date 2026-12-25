@@ -8,10 +8,10 @@ Maritime networks
    :width: 128px
    :alt: ARDORA
 
-How much of a seabed sensor's delivery delay can you save by replacing
-the radio at the buoy with a cable? To answer that question we need to
-know which packets cross the water, how long each occupies the modem
-and what the buoy does before it forwards a reading.
+A buoy collects a reading by sound and sends it to shore by radio. How much
+time would a cable from the buoy to shore save? Follow the packet through the
+water first. Even an instantaneous surface link would leave that part of the
+delay unchanged.
 
 This chapter introduces the two networks you will meet throughout the
 guide. First we will calculate the delay of a packet and the age of

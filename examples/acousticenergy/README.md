@@ -1,14 +1,17 @@
 # Acoustic modem electrical energy
 
-How much charge does a single report cost at each end of a
+How much energy does a single report cost at each end of a
 150 m link? Begin with a modem that listens for five seconds.
 At 0.1 W it draws 0.5 J. During transmission the sensor draws
 1 W, so each second of transmission adds 0.9 J to that baseline.
 
-Two stationary hosts exchange one UDP datagram. The radio supplies
-its operating state to `StateBasedEpEnergyConsumer`.
-`SimpleEpEnergyStorage` integrates the corresponding electrical
-power. Use the [ARDORA build](../../README.md#build-and-run-on-linux)
+Two stationary hosts exchange one UDP datagram. On each host
+`AcousticInterface` reports changes of radio state to
+`StateBasedEpEnergyConsumer`. `SimpleEpEnergyStorage` accounts for the time
+spent drawing power in each state. Compare the energy remaining at the sensor
+and at the buoy after five seconds.
+
+Follow the [ARDORA build instructions](../../README.md#build-and-run-on-linux)
 and run from this directory.
 
     ardora -u Cmdenv -f omnetpp.ini

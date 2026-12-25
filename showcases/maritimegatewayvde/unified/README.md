@@ -5,6 +5,11 @@ it, and how will the gateway know it arrived? First trace one record through
 each of the four services. Then compare [receipts from shore](RECEIPTS.md)
 and [a second copy on another path](MULTIPATH.md).
 
+A **bearer** is a service that can carry the next copy.
+`MarineUnifiedMultiBearerGateway` can submit a reading to a radio, send a
+datagram or ask a bundle agent to store it. Compare the time the service
+accepts the reading with the first application receipt at shore.
+
 The surface gateway can send each observation over UDP, terrestrial VDE,
 allocated satellite VDE or a scheduled BPv7 link. It has one paced queue.
 Each decision compares the services available for the **same record**.

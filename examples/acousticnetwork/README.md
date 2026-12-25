@@ -30,10 +30,12 @@ The relay uses static routes configured for this geometry.
 The verification script runs both profiles on all three networks and checks
 the relay packet name, its two transmissions and its TTL on delivery.
 
-The `SlottedAloha` and `StaticTdma` runs choose separate ideal-clock
-interfaces. Both use a 77-byte IPv4 MTU, 2 s slots and a 0.5 s guard. A
-49-byte UDP payload occupies the full IPv4 MTU and takes 0.996 s of radio
-airtime including the MAC header, PHY header and preamble.
+Compare `SlottedAloha` with `StaticTdma`. Both interfaces use ideal clocks, 2
+s slots and a 0.5 s guard. A 49-byte UDP payload plus 28 bytes of UDP and IPv4
+headers exactly fills the 77-byte IP limit. The MAC and physical headers and
+the preamble bring the transmission to 0.996 s. Check when each radio starts.
+A slot can be long enough for the packet even when two senders choose the same
+slot.
 
 ```sh
 ardora -u Cmdenv -f omnetpp.ini -c SlottedAloha

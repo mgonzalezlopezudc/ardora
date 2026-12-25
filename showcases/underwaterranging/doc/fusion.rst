@@ -21,10 +21,18 @@ intervals between replies as well as the final error.
 How the filter combines the observations
 ----------------------------------------
 
-Three anchors sit 5 m below the surface and one sits at 35 m. The vehicle measures
-round-trip travel time to one anchor at a time. A seven-state extended Kalman filter
-predicts position from displacement, estimates three velocity biases and a common
-range bias, then corrects the prediction using depth and individual ranges.
+Three acoustic beacons with known positions sit 5 m below the surface and a
+fourth sits at 35 m. :ned:`SyntheticRangingEndpoint` times a round trip to one
+beacon at a time. Each reply gives one distance. Many points share that
+distance, so a single reply cannot locate the vehicle.
+
+:ned:`UnderwaterNavigationSensor` supplies displacement and depth.
+:ned:`UnderwaterPositionFusion` uses an extended Kalman filter to predict the
+next position from displacement, then correct it using depth and the ranges
+that have arrived. Its seven estimates are three position coordinates, a
+persistent speed error along each axis and one bias shared by all ranges.
+Compare the position error just before a gap in replies with the error when
+replies resume.
 
 Drift along the same survey track
 ---------------------------------

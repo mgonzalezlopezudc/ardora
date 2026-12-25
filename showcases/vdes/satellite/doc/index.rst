@@ -33,6 +33,13 @@ delivery and failure behavior.
 Compare the wait for access with the spacing of the data bursts.
 Intermediate fragments are omitted.
 
+:ned:`VdesSatelliteTrajectory` supplies the satellite’s position.
+:ned:`VdesSatelliteRadioMedium` determines which signals reach the radio on
+:ned:`VdesVessel`. Before looking for the data, check what the ship’s
+:ned:`VdeSatMac` could decode. A missing bulletin can prevent the ship from
+asking for a link. A missed page means it never heard that a message was
+waiting for it.
+
 Why a blocked path produces two different failures
 --------------------------------------------------
 
@@ -88,10 +95,9 @@ Read the application logs in both directions
 At the start of the visible pass, the satellite broadcasts its bulletin in
 fragments so listening ships can acquire the access schedule. On the uplink,
 follow the sequence from ship 0's resource request to the satellite's grant and
-the first data burst. The satellite reassembles the 1,500-byte segment and
-delivers it to its application at 94.954 s, while ship 0 receives its
-successful completion notification at about 101.192 s—the roughly 6.24 s gap
-captures the remaining acknowledgment phase of the exchange.
+the first data burst. At 94.954 s the satellite has reassembled the 1,500-byte segment and delivered
+it to its application. Ship 0 learns of the success at about 101.192 s. The
+remaining acknowledgment takes roughly 6.24 s.
 
 On the downlink, a separate satellite application submits 2,200 bytes for
 ship 1 at 106 s. The satellite pages ship 1, waits for a response confirming
@@ -125,12 +131,12 @@ Results
 -------
 
 In the visible run, the satellite begins transmitting its first six bulletin
-fragments at 59.998 s. Ship 0 sends a resource request at 76.800 s, the
-satellite issues a grant at 81.598 s, and the first Link ID 21 uplink fragment
-starts at 94.400 s, delivering the complete 1,500-byte segment at the satellite
-by 94.954 s. For the downlink, paging starts at 122.398 s, ship 1 responds at
-136.800 s, and four Link ID 25 bursts deliver all 2,200 bytes by 207.192 s,
-with the final acknowledgment confirming the transfer at 215.461 s.
+fragments at 59.998 s. Ship 0 requests resources at 76.800 s and the satellite
+issues a grant at 81.598 s. The first uplink fragment on Link ID 21 starts at
+94.400 s. By 94.954 s the satellite has the entire 1,500-byte segment. For the
+downlink, paging starts at 122.398 s, ship 1 responds at 136.800 s, and four
+Link ID 25 bursts deliver all 2,200 bytes by 207.192 s, with the final
+acknowledgment confirming the transfer at 215.461 s.
 
 In the blocked run, ship 0 holds no usable bulletin when its application
 submits the uplink at 64 s and immediately reports no access. On the downlink,

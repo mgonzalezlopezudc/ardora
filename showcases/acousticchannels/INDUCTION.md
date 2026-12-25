@@ -73,12 +73,15 @@ raising frequency assumes unchanged drive and load resistances.
 
 ## Verification
 
-The [checker](check_induction.py) uses the independent voltage calculation
-to predict which frames reach sensitivity. For each delivered frame it
-multiplies the recorded minimum signal-to-noise-and-interference ratio by
-the background power and checks the result to relative tolerance $10^{-9}$.
-It also checks packet sizes and completion times. Doubling either
-resistance halved the power at 2 m to 381.7 pW.
+`InductionPathLoss` determines the gain between the coils. Use the independent
+voltage calculation in the [checker](check_induction.py) to predict which
+frames reach the receiver’s sensitivity. For delivered frames, multiply the
+recorded minimum signal-to-noise-and-interference ratio by the background
+power to recover received power.
+
+The checker compares that power with the prediction to relative tolerance
+$10^{-9}$. It also checks packet sizes and completion times. At 2 m, doubling
+either resistance halved the power to 381.7 pW.
 
 All ten configurations passed in both release and debug builds using
 focused recompilation and relinking. Five additional release runs

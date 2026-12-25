@@ -192,11 +192,11 @@ To inspect the 3D scene interactively, optionally run the following command.
 Lab 3. Can the buoy wait for the next satellite?
 ------------------------------------------------
 
-**Is another satellite enough to save the reading?** Follow the
-record past the satellite to the ground relay. The satellite must
-come into view, the relay must have an opportunity to transmit and
-the sample must still be useful when it reaches shore. Mark these
-three events separately on a timeline.
+**Is another satellite enough to save the reading?** Mark the pass when a
+satellite comes into view. Then find the first time the ground relay can
+forward the reading. Compare the actual arrival at shore with the reading’s
+deadline. An earlier pass can leave the reading waiting for exactly the same
+ground connection.
 
 **Preparation (10 min)**
 

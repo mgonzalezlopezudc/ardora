@@ -294,8 +294,9 @@ def maturity(output):
     # fabricated numeric maturity score to heterogeneous models.
     parts = ["<!doctype html><meta charset=utf-8><title>Maritime model evidence</title>",
              "<style>body{font:16px/1.6 system-ui;color:#12364f;background:#eef5f8;margin:2rem}main{max-width:1000px;margin:auto}article{background:white;border:1px solid #c8dce7;border-radius:8px;padding:1rem;margin:1rem 0}h2{font-size:1.15rem;color:#006d66}small{color:#46677e}</style>",
-             "<main><h1>Maritime model evidence</h1><p>Search the current evidence inventory by technology or validation scope.</p>",
-             "<p>Standards-derived claims cite the implemented protocol subset. Analytical models are deterministic approximations. Synthetic cases use controlled inputs. Waveform-calibrated receiver profiles use signal simulations. Field-validated claims require independent measurements.</p>",
+             "<main><h1>Maritime model evidence</h1><p>What does each experiment establish? Search for a technology such as AIS or a measurement such as depth. Read the smaller text beneath each result for the limits of the comparison at the time of the study.</p>",
+             "<p>A standards check covers the protocol rules listed for that model. Analytical checks compare an output with a calculation. Synthetic cases use controlled inputs.</p>",
+             "<p>For example, a receiver profile calibrated with simulated waveforms can predict the effect of a weaker signal in the model. To test that prediction at sea, you need independent field measurements.</p>",
              f'<p><a href="{html.escape(os.path.relpath(source, output.resolve().parent), quote=True)}">Model maturity inventory and evidence</a></p>',
              "<input id=q type=search placeholder='Technology or evidence' oninput=\"for(const a of document.querySelectorAll('article'))a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())\">"]
     for area, evidence, scope in rows[1:]:

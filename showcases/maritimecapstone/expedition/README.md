@@ -50,14 +50,15 @@ with the echo tail. [Sampled optical tracking](../../underwateroptical/DYNAMIC-T
 at 45°/s kept all three survey offers optical, while a 10°/s actuator
 needed acoustic fallback at the turn.
 
-The [three-bearer survey](../../underwateroptical/THREE-BEARER.md)
-used optical at 10 m, induction at 2 m and acoustic at 14.14 m.
-At 2 m, induction reduced elapsed time from 189.53 to 22.68 ms
-relative to the case where both preferred probes failed.
-[Transmitted acoustic feedback](../../acousticchannels/FEEDBACK.md)
-also reproduced the ideal modem's five-of-six delivery result
-with actual return packets. A 25 nW return transmitter added
-39.6 nJ, bringing total radiated energy to 140.85 nJ.
+In the [three-bearer survey](../../underwateroptical/THREE-BEARER.md) the
+vehicle chose light at 10 m, magnetic induction at 2 m and sound at 14.14 m.
+At 2 m compare the 22.68 ms elapsed time with the 189.53 ms wait when both
+preferred probes failed.
+
+[Transmitted acoustic feedback](../../acousticchannels/FEEDBACK.md) delivered
+five of six readings, matching the ideal feedback run. The 25 nW transmitter
+spent another 39.6 nJ sending replies through the water. Total radiated energy
+reached 140.85 nJ.
 
 In the [distributed AUV task allocation](../../maritimecooperation/TASKS.md)
 study, two vehicles exchange bids over UDP and independently agree

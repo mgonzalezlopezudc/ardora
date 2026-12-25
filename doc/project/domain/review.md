@@ -5,9 +5,10 @@ constant. Could a changed timer explain both observations? Hold
 geometry and workload fixed and restore the old timer. Check
 cancellations at the relay as well as copies at the destination.
 
-Choose a similar control from the table for each part of a study
-that could change the conclusion. Name the observation that should
-change and the one that should stay fixed.
+For each change that might explain the result, run a comparison in which only
+that change is reversed. Write down what should change and what should stay
+the same before you run it. The table gives one example for each part of the
+network.
 
 | Area | Question | Discriminating control |
 |---|---|---|

@@ -8,10 +8,14 @@ recorded fixes have different times.
 
 ## From reports to waypoint files
 
-The research track converter selects observations bracketing a common UTC
-window. It writes one GNSS waypoint file per MMSI and a manifest containing
-the signed offset of the first observation and SHA-256 digests of the source
-and waypoint files. Keep those files unchanged after scenario generation.
+The converter selects observations on either side of the common UTC time
+window. It identifies each vessel by its Maritime Mobile Service Identity
+(MMSI) and writes a separate file of satellite navigation (GNSS) waypoints for
+each vessel.
+
+Check the manifest for the first observation’s signed offset from the
+reference time. It also lists SHA-256 digests of the source and waypoint
+files. Keep those files unchanged after generating the scenario.
 
 The scenario generator verifies the manifest and waypoint files before writing
 an INI and a measurement-window manifest. A profile CSV may select classA,

@@ -3,6 +3,12 @@
 Generate a salinity reading in each of two passes. Both satellites receive
 their records. Does that guarantee two arrivals at shore?
 
+`MarineVdeSatReceiver` accepts the reading on the satellite. The ground
+station forwards it to `MarineDtnMultiBearerGateway` for storage by
+`BundleProtocolAgent`. Compare the count at `MarineDtnObservationSink` with
+the two satellite receipts. A missing second ground contact changes only the
+onward delivery.
+
 With both ground contacts open, shore receives two distinct records. Remove
 only the second contact. The two satellite transfers still succeed, but just
 the first record reaches shore by the end of the 240 s run.

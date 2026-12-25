@@ -40,10 +40,10 @@ equal time slots, yielding a slot duration of
 
 In routine operation, vessels maintain periodic position reports using
 Self-Organized TDMA (SOTDMA), where each transmission reserves its own
-repeating future slot. For aperiodic or shore-managed traffic, AIS adds three
-complementary access schemes: Random Access TDMA (RATDMA) for unscheduled
-bursts, Fixed Access TDMA (FATDMA) for repeating shore-station blocks, and
-Incremental TDMA (ITDMA) for pre-announcing a one-off future slot.
+repeating future slot. For an unscheduled burst a station can choose an
+available slot by Random Access TDMA (RATDMA). A shore station can reserve
+repeating blocks by Fixed Access TDMA (FATDMA). With Incremental TDMA (ITDMA),
+a station announces a future slot in an earlier transmission.
 
 Whenever a receiver decodes an announcement, it marks the corresponding future
 slots busy in its local frame map. Because range limits or interference can
@@ -80,6 +80,12 @@ predicting a separation of
 Adding this interval to the carrier report at 4627.066667 s places the
 announced binary broadcast at 4627.813333 s.
 
+In :ned:`AisHarbor`, :ned:`AisBinaryBroadcastApp` supplies the data and the
+request time. :ned:`AisMac` checks its own slot map and asks
+:ned:`AisRadioPort` to transmit. Measure from the request to the **first**
+transmitted bit. The time from that bit to the end of the burst tells you how
+long the channel was occupied, a different cost.
+
 Test the prediction
 -------------------
 
@@ -97,11 +103,11 @@ across stations.
        grep 'Message 8' "$c.log"
    done
 
-Read the ``Submitted``, ``result 0``, and ``Received`` lines in sequence.
-``result 0`` marks the local handoff from the MAC to the radio: in the FATDMA
-case this occurs at 121.653333 s, and the vessel decodes the broadcast around
-121.749171 s. Measuring only between handoff and reception would hide the
-initial access wait starting at 121 s.
+Find ``Submitted``, ``result 0`` and ``Received`` in that order. In the FATDMA
+case the MAC gives the frame to the radio at 121.653333 s. That is when the
+sender logs ``result 0``. The vessel decodes the broadcast around 121.749171
+s. Measuring only between handoff and reception would hide the initial access
+wait starting at 121 s.
 
 Change a single choice
 ----------------------

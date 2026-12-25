@@ -69,15 +69,14 @@ probability is the fraction of that interval below :math:`N_{\max}`:
    P(\mathrm{delivery}) = \frac{6.896 - 1}{10 - 1} \approx 0.655.
 
 Across 64 independent trials, that probability predicts roughly 42 successful
-deliveries. Because each run draws the noise level once and holds it constant,
-sending additional packets inside the same run would merely repeat the same
-channel outcome; independent seeded runs are what let us estimate the delivery
-probability across the noise distribution.
+deliveries. The noise stays fixed throughout a run. Another packet in that run
+would repeat the same outcome. To sample the distribution of noise powers, use
+independent runs with different seeds.
 
-Interpret the error bars as finite-sample uncertainty (95% Wilson intervals):
-even observing 64 out of 64 successes in a black-box experiment leaves statistical
-room for a small nonzero failure rate, whereas the threshold inequality above
-proves analytically why every ``Quiet`` trial must succeed.
+The error bars are 95% Wilson intervals. With only 64 observations, even 64
+successes leave room for a small failure probability. In ``Quiet`` we also
+know the noise limits. The threshold calculation explains why every trial in
+that range must succeed.
 
 How the experiment isolates reception
 -------------------------------------
@@ -119,17 +118,17 @@ repetitions:
        -o /tmp/modem-sweep.csv
    python3 summarize.py /tmp/modem-sweep.csv --plot /tmp/modem-sweep.png
 
-The summary script joins the attempt count, noise draw, and delivery outcome for
-every run. Inspect the ``Transition`` samples straddling 6.896 pW first: a
-deterministic threshold receiver produces a razor-sharp step between success and
-failure at that boundary, whereas a probabilistic packet-error-rate receiver
-could both succeed and fail at the very same SNIR.
+Sort the ``Transition`` runs by the noise power drawn for each trial. Find the
+last successful reception below 6.896 pW and the first failure above it. In
+:ned:`ModemTimingSweep` the source makes one attempt per trial.
+:ned:`FixedAcousticModemReceiver` applies the same threshold every time. The
+fraction delivered over many trials describes how often the noise fell on the
+quiet side of that boundary.
 
 **Try a different population.** Keeping the receiver unchanged, raise the lower
-bound of the transition noise interval from 1 to 5 pW. Only
-(6.896 − 5) / (10 − 5) ≈ 38% of the new interval now falls below
-the threshold, while each attempt still occupies 3.9 s on the channel—a
-prediction you can verify directly with a fresh sweep.
+bound of the transition noise interval from 1 to 5 pW. Only (6.896 − 5) / (10 − 5) ≈ 38% of the new interval falls below the
+threshold. Each attempt still occupies the channel for 3.9 s. Try a fresh
+sweep to check both predictions.
 
 The radio uses documented aggregate timing while the acoustic link and decoding
 threshold are synthetic. See the :download:`README <../README.md>` for the full

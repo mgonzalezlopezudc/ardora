@@ -1,8 +1,9 @@
 # Underwater communication
 
-The first sender is 300 m from the buoy. A second sender 75 m away
-starts 100 ms later. At 1,500 m/s their leading edges reach the
-buoy at 200 and 150 ms respectively. The second packet arrives first.
+Two sensors send to a buoy. The sensor 300 m away sends first. The sensor just
+75 m away waits 100 ms. At 1,500 m/s the longer path takes 200 ms. The shorter
+one takes 50 ms, so the second burst reaches the buoy at 150 ms, **50 ms
+before the first**.
 
 Use reception intervals to decide whether frames overlap. Check
 the order with both centre-frequency and frequency-resolved

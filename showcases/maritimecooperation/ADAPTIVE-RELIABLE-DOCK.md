@@ -140,15 +140,16 @@ occupies the berth.
 
 ![Adaptive charging, packet recovery and shared-berth measurements](doc/adaptive-reliable-dock.png)
 
-*Figure 1. (A) Integrated battery energy for the three matched
-30 J start cases, with completion or refusal marked. (B) Measured
-charging and survey intervals through each scenario's horizon.
-(C) Completed surveys and vehicles with positive stored energy
-at 80 s. (D) Berth release times under matched packet losses.
-(E) A lost release acknowledgment and idempotent response replay.
-(F) Shared berth reservation and nonempty-queue intervals, with
-distinct markers for terminal acknowledgments received by the two
-affected vehicles.*
+*Figure 1. Charging time and permission to use the dock.* Start with the three
+vehicles that begin with 30 J in A. Locate completion or refusal. Use B to
+separate charging time from survey time. At 80 s compare the number that
+finished with the number still holding energy in C.
+
+In D compare the times when the berth became free under the same packet
+losses. In E the reply to a release message goes missing. The dock repeats the
+reply without releasing the berth a second time. In F follow the reservation
+and the waiting queue together. The two markers identify when each affected
+vehicle received its final acknowledgment.
 
 ### Single-vehicle adaptive charging
 
@@ -305,12 +306,12 @@ interval continues locally while the station controller is down.
 
 ## 4. Verification and reproduction
 
-The independent checker reconstructs each vehicle's trajectories
-from the state transitions and waypoint geometry, checks the
-packet kind and exact propagation timing, correlates responses
-with request and lease timing, verifies retry budgets and
-station state changes, and integrates actual power to compare the
-recorded battery capacity with the expected energy balance.
+The independent checker reconstructs each vehicle's path from the waypoints
+and state changes. It checks which packets arrived and their exact travel
+times. For each reply it checks the request time, the lease interval, the
+number of retries allowed and the station's state changes. Finally, it
+integrates power over time and compares the resulting energy balance with the
+recorded battery capacity.
 The three coarse-resolution cases run with a separate INI file,
 since OMNeT++ sets time resolution globally in the General
 section of the configuration.

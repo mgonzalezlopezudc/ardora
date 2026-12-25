@@ -29,19 +29,22 @@ reads the sentences.
 Follow the units of data
 ------------------------
 
-When the simulated Automatic Identification System (AIS) receiver decodes a
-radio burst, the recorder encodes the message into NMEA 0183 armored ASCII
-sentences understood by standard maritime chart software: ``!AIVDM`` for
-reports received from other vessels and ``!AIVDO`` for own-vessel reports.
-Each sentence packs the binary AIS payload into 6-bit ASCII characters, tags
-the fragment count and index for multi-sentence messages, appends an XOR
-checksum (``*HH``), and terminates with carriage return and line feed
-(``\r\n``).
+In :ned:`AisNmeaLive` the ship receives an Automatic Identification System
+(AIS) broadcast from shore. :ned:`AisNmeaRecorder` converts each decoded
+message to NMEA 0183, a text format that marine instruments use to exchange
+data. An ``!AIVDM`` sentence describes a received message. The related
+``!AIVDO`` format describes an own-vessel report. This recorder listens only
+for received messages.
 
-In this bridge, every UDP datagram carries a single NMEA sentence, so a long
-binary message spans several consecutive datagrams. Always count complete
-decoded AIS messages—not raw UDP datagrams—when comparing what the chart
-displays against what the radio received.
+A character represents six payload bits. A long message needs several
+sentences. Each gives the total number of fragments, its own fragment number
+and a checksum (``*HH``). A carriage return and line feed (``\r\n``) end the
+sentence.
+
+:ned:`AisNmeaUdpApp` sends each sentence in its own UDP datagram. If a chart
+receives only the first of two fragments, it still lacks a complete message.
+Compare **reassembled messages** with decoded radio reports before counting
+chart updates.
 
 On Linux, enable INET's ``NetworkEmulationSupport`` and build both
 libraries in debug mode. The simulation uses OMNeT++'s real-time
@@ -102,10 +105,10 @@ time:
    AIS_NMEA_MULTIPART=1 python3 -m unittest discover -s examples/aisnmea \
        -p test_nmea_live.py -k multipart
 
-The multipart test reassembles the 100-byte binary Message 8 from
-:doc:`../../multislot/doc/index` across multiple NMEA fragments and verifies
-every byte—a concrete reminder that VHF slot boundaries on the air and NMEA
-sentence fragments on the wire partition the same payload independently. For a
-visual demonstration, replace the Python listener with an OpenCPN UDP input on
-port 40001, center the chart near 52° N, 4.5° E, and run ``LoopbackMultipart``
-(a longer scenario set in a different harbor from the 0.7 s loopback checks).
+The multipart test joins the NMEA fragments of the 100-byte Message 8 from
+:doc:`../../multislot/doc/index`. It checks every reconstructed byte. A radio
+slot and an NMEA sentence divide up the same payload at different places. To
+see the reports on a chart, replace the Python listener with an OpenCPN UDP
+input on port 40001. Centre the chart near 52° N, 4.5° E and run
+``LoopbackMultipart``. This longer example uses a different harbour from the
+0.7 s loopback checks.

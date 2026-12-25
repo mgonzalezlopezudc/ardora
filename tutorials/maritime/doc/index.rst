@@ -564,9 +564,9 @@ whether the application got the reading.
      - Live 3D OSG overlays
      - The selected measurements agree with Step 4
 
-To check the five baselines and selected variations, open a separate shell in
-the ARDORA root with the OMNeT++, INET and ARDORA environments loaded.
-This check includes the 3D configuration.
+The automated check runs all five baselines, including the 3D configuration,
+and selected variations. Open another shell at the ARDORA root. Load OMNeT++,
+INET and ARDORA there before running the check.
 
 .. code-block:: shell
 

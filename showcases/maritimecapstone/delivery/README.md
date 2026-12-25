@@ -72,7 +72,7 @@ contact yields no confirmations. These three configurations pass in both
 build modes. The separate `MarineDeliveryFeedback.test` injects a duplicate,
 the wrong source ID and an expired observation at an endpoint.
 
-The separate `MarineDeliveryFeedbackOrder.test` delivers a bundle and
-returns its report over UDP. Its listener calls the agent's forwarding
-query from inside the delivery callback and checks that the original
-payload is intact and the forwarding record has already been removed.
+`MarineDeliveryFeedbackOrder.test` delivers a bundle and returns a report over
+UDP. During the delivery callback the listener asks the agent whether it can
+still forward the bundle. The test checks that the forwarding entry has
+already gone and the original payload is still intact.

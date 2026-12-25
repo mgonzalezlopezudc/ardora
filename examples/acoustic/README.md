@@ -5,6 +5,10 @@ the whole listening band has the same margin? First match a
 one-kilometre reference calculation. Then change the noise spectrum
 and examine a wider band.
 
+`AcousticRadioMedium` carries the packet between the radios. Read the received
+power, then the noise integrated across the same band. A single value at the
+centre frequency can hide a weak band edge.
+
 Each ARDORA run sends a single abstract packet between stationary
 generic radios. The dimensional acoustic medium keeps power as a
 function of time and frequency. The reference powers are synthetic.

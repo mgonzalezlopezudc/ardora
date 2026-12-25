@@ -46,7 +46,14 @@ The guard experiment gives the ranging endpoint 10 s between completion of one e
 | RangingOverlap | 9 s | 5 | 1/3 | 15.524310 ms overlap |
 | RangingGuarded | 10 s | 6 | 3/3 | 1.984475690 s clear |
 
-In the 9 s case a relay transmission lasts until 48.512500000 s and the co-located ranging transmitter starts at 48.496975690 s. The check uses actual transmission-state intervals, translates each to each intended receiver using the configured positions and sound speed, and compares half-open arrival intervals there. For example, a 60 m path introduces 40 ms of propagation at 1500 m/s. Comparing departure times alone could miss a collision at the destination.
+In the 9 s case the ranging transmitter starts at 48.496975690 s. The relay at
+the same site keeps transmitting until 48.512500000 s. The transmissions
+overlap for about 15.5 ms at that site.
+
+The checker moves each recorded transmission interval forward by the travel
+time to its intended receiver. A 60 m path adds 40 ms at 1,500 m/s. Compare
+the resulting arrival intervals, including the start and excluding the end.
+Two bursts that just touch at a boundary do not overlap.
 
 The guarded configuration requires at least 100 ms of separation, a synthetic engineering margin. It also checks that all 12 ranging and 6 data arrivals match receiving-state intervals on the intended radios. A receiving-state interval alone does not establish a successful decode. The three delivered observations give a separate application-level check. The dense case can end during an ongoing exchange. Do not treat the number of unmatched intervals in that run as a loss count.
 

@@ -16,7 +16,14 @@ distinguish the track from the projected motion.
 
 Use the outline to follow a vessel through a turn. A cargo ship carries a rectangular grid of containers, a tanker has two circular tanks and a passenger ship has a long windowed cabin. The pointed end faces right before rotation. Only the vessel symbol turns. Zoom changes the chart scale while each symbol keeps its screen size.
 
-The icon artwork lives under `images/ardora/` in three selectable physical node styles—`detailed/` (Detailed 3D, Qtenv default, built from `masters/*.png` with PNG-backed SVGs in `svg/*.svg`), `vector/` (Vector 3D, from `svg/vector/*.svg`), and `flat/` (Flat outlined, from `svg/flat/*.svg`)—plus `block/` (dark-tile internal modules, from `svg/block/*.svg`). Run `python3 images/ardora/export_icons.py` from the ARDORA root to regenerate all five OMNeT++ PNG size variants.
+Choose the vessel style under `images/ardora/`. Qtenv starts with Detailed 3D
+(`detailed/`). It uses `masters/*.png` and the PNG images embedded in
+`svg/*.svg`. Vector 3D (`vector/`) uses `svg/vector/*.svg`. Flat outlined
+(`flat/`) uses `svg/flat/*.svg`.
+
+Internal modules use the dark tiles in `block/`, drawn from `svg/block/*.svg`.
+From the ARDORA root run `python3 images/ardora/export_icons.py` to regenerate
+all five PNG sizes for OMNeT++.
 
 ## Synthetic traffic
 

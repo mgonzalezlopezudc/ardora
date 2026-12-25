@@ -10,6 +10,12 @@ autonomous underwater vehicle (AUV) in ARDORA's OpenSceneGraph
 (OSG) view. Compare the animation with the start and end events
 at both radios and the delivery time at the buoy.
 
+In :ned:`OceanSurvey` the vehicle’s UDP application passes a reading to
+:ned:`AcousticInterface`. :ned:`AcousticRadioMedium` determines when the burst
+reaches the buoy. :ned:`MaritimeOsgVisualizer` draws the transmission, while
+the buoy’s radio decides whether to pass the packet up to UDP. Use the buoy’s
+application count to check what arrived.
+
 .. figure:: media/overview.png
    :width: 100%
    :alt: Calypso and Relay at the surface, Nereid at 43 m and West, South and East at 120 m.
@@ -42,10 +48,9 @@ distances from the mobility coordinates rather than visual mesh extents.
 
 Substitute any of the other configuration names after ``-c`` to explore
 different viewpoints, using normal **Run** so intermediate animation frames
-render smoothly. **General** and **Telemetry** keep a fixed overview, whereas
-**Dive** and **Sunset** spend the first five simulated seconds flying the
-camera toward their tracked targets; once the camera settles, the water
-surface naturally occludes objects on its far side.
+render smoothly. **General** and **Telemetry** keep a fixed overview. In **Dive** and
+**Sunset** the camera approaches its target during the first five simulated
+seconds. Once it settles, the water surface can hide objects on the far side.
 
 Following the dive
 ------------------
@@ -131,11 +136,11 @@ lifetime indicates spatial extent rather than channel occupancy.
    application can consume the datagram only after the final bit finishes
    arriving.
 
-Even after the leading edge touches Relay at 0.238 s, the application must wait
-an additional 1.180 s for serialization to finish. Adding 8 B of UDP, 20 B of
-IPv4, and 23 B of MAC headers to the 72-byte payload produces a 123-byte frame,
-followed by a 96-bit physical header transmitted at 1000 bit/s after a 0.1 s
-preamble:
+Even after the leading edge touches Relay at 0.238 s, the application must
+wait an additional 1.180 s for serialization to finish. Start with 72 payload
+bytes. UDP adds 8 bytes, IPv4 adds 20 and the MAC adds 23. The resulting
+123-byte frame follows a 96-bit physical header. The radio sends both at 1,000
+bit/s after a 0.1 s preamble.
 
 .. math::
 
@@ -143,11 +148,10 @@ preamble:
    \qquad
    D_{\text{e2e}} = \frac{d}{c} + T_{\text{tx}} \approx 0.138 + 1.180 = 1.318\text{ s}
 
-Because the wavefront shells visualize geometric propagation of the leading
-and trailing edges of the transmission, they are complemented by contact
-reception halos and the lower-left acoustic ticker: a pulsing cyan ring marks
-an active reception in progress, turning emerald-green on clean decode (or
-coral-red on a bit error).
+The shells mark where the first and last bits have reached. Look at the ring
+around the receiving node to see what the radio is doing. It pulses cyan
+during reception, turns green after a clean decode and turns coral red after a
+bit error. The lower-left display also lists acoustic events.
 
 .. figure:: media/reception.png
    :width: 100%

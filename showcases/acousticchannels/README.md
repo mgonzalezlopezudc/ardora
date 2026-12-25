@@ -74,9 +74,12 @@ done
 python plot_comparison.py results doc
 ```
 
-The Python script uses the OMNeT++ result API and Matplotlib. It joins
-three transmission starts to three reception starts in each run, in order,
-and converts received linear SNIR to power loss using a 1 µW transmitter,
-1 pW flat in-band noise and no overlapping transmissions. The
-[source data for the figure](doc/comparison.csv) give the recorded delay
-and derived loss for every observation.
+The Python script uses the OMNeT++ result API and Matplotlib. It pairs the
+first transmission start with the first reception start, then repeats the
+calculation for the other two packets. Their time differences give the three
+travel times.
+
+With no overlap, multiply the linear SNIR by the 1 pW in-band noise power to
+recover received power. Compare that with the 1 µW transmitter to find the
+loss. The [figure data](doc/comparison.csv) give the recorded delay and
+derived loss for every observation.

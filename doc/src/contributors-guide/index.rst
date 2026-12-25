@@ -14,11 +14,15 @@ for the NED and C++ paths.
 What would expose a faulty test?
 --------------------------------
 
-Hold the sender, workload and radio settings fixed. First use the
-port where the shore application listens. Then send to an unused
-port. Both transfers can succeed at the ship. Only the first
-run should pass a test for end-to-end delivery. If both pass,
-find out which counter the test reads.
+Keep the sender, readings and radio settings fixed. First use the port where
+the shore application listens. Then send to an unused port. In both runs the
+ship records three radio successes. At shore the application count falls from
+three to zero.
+
+A test for end-to-end delivery should distinguish those runs. If it passes
+both, check whether it reads the ship’s completion counter. The :doc:`two
+branches of the exchange </showcases/maritimegateway/freshness/doc/index>`
+explain why that counter stays the same.
 
 .. figure:: contribution-workflow.svg
    :width: 100%

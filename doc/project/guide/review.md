@@ -1,9 +1,8 @@
 # Review a change or audit a model
 
-A change fixes the final delivery count. Has it also preserved
-the forwarding decision? A relay that sends a second copy can
-produce exactly the same unique count at the sink. Compare the
-relay's transmissions as well as the sink's receipts.
+The sink now receives all three readings. Did the relay send three packets or
+six? If the sink discards duplicates, both runs give the same delivery count.
+Compare the relay’s transmissions as well as the sink’s receipts.
 
 Record the base and proposed revisions, INET dependency, optional
 features and local edits. For an audit, state the supported profile

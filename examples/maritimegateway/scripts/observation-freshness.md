@@ -5,6 +5,10 @@ limit it meets its deadline but stays useful for only 294 ms.
 Count deadlines by observation and fresh time by the union of
 usable intervals. The recorder supplies the events for both.
 
+`MarineObservationRecorder` observes creation at the instrument and receipt at
+shore. Match the first arrival to its sample by source and sequence number. A
+retry can add a receipt without making the displayed reading any newer.
+
 ## Capturing the two clocks
 
 Add a `MarineObservationRecorder` submodule to the scenario network. Set

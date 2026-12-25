@@ -5,6 +5,10 @@ error probability? You also need to know which transmissions could have been
 heard and which of those attempts failed. Start with the denominator and the
 frame definition.
 
+Consider a recording with ten valid packets. If the transmitter sent ten, all
+arrived. If it sent twenty, half went missing. An error estimate needs a
+record of the attempts as well as the successful decodes.
+
 The existing inventory cannot support an empirical packet error rate (PER)
 table for the 64-bit JANUS baseline. A qualification run can reject a study
 before anyone opens the decode outcomes. It never fits a table, rewrites a

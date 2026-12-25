@@ -5,6 +5,11 @@ What can it forward when it restarts? Compare the records in storage before
 the outage with the first transmissions after recovery, keeping the incoming
 traffic fixed.
 
+At the ground station, `BundleProtocolAgent` takes responsibility for a stored
+reading. Look for that same source and sequence after restart. A packet
+arriving from the satellite after restart would be a new input and would not
+demonstrate recovery from storage.
+
 **The ground relay recovered all six observations after either shutdown
 or crash.** The same shutdown with volatile storage discarded all six.
 Both cases use the same acoustic, optical and satellite workload. Only the

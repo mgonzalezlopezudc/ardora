@@ -141,11 +141,11 @@ requests over the complete run than the fixed fast policy, with
 0.175 m higher RMSE. The earlier threshold retains the same mean request
 count and reduces RMSE to 0.847 m in this scenario.
 
-**C. Scheduling decisions.** In the 0.85 m threshold case with seed 0,
-the vehicle switches to fast acquisition at 17.5 s, then returns to
-relaxed acquisition at 26.25 s after the anchors restart at 24 s.
-In the earlier-threshold control, it switches during a waiting interval
-at 16.5 s, advancing the scheduled request.
+**C. Scheduling decisions.** Follow seed 0 with the 0.85 m threshold. The
+vehicle starts making frequent requests at 17.5 s. The beacons restart at 24
+s. By 26.25 s the vehicle is confident enough to space its requests farther
+apart. With the earlier threshold the vehicle changes mode during a pause at
+16.5 s and brings the next request forward.
 
 **D. Request/error trade-off.** Adaptive ranging yields an intermediate
 request count and mean error across all three conditions. Threshold

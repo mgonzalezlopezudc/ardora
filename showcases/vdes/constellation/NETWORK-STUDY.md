@@ -28,14 +28,16 @@ python3 network_study.py network-study.json --output /tmp/maritime-network.json
 python3 -m unittest -v test_network_study
 ```
 
-The output includes each queue admission, selected route, transfer and
-receipt, as well as expiry and queue overflow. The sample has no randomness.
-The expected delivery times are
-1 s for AIS, 2 s for ASM, 5 s for each Wi-Fi and cellular message, and
-7 s for the observation sent by satellite. The latter uses four links.
-Closing the satellite-to-ground window leaves that message at satellite 1
-at the end. Adding 200 dB terrain loss to the VHF path prevents the two
-coastal packets from arriving before their deadlines.
+The example is deterministic. Follow one message from queue admission through
+route selection and transfer to receipt. Also check for expiry and queue
+overflow. Expect the AIS position report at 1 s and the application-specific message
+(ASM) at 2 s. The Wi-Fi and cellular messages should both arrive at 5 s. Look
+for the satellite observation at 7 s.
+
+The satellite observation takes four links. Close the satellite-to-ground
+window and the reading stays at satellite 1 until the run ends. Separately,
+add 200 dB of terrain loss to the VHF path. Both coastal messages then miss
+their deadlines.
 
 Each satellite follows the circular spherical-Earth trajectory used by
 `generate_leo_pass.py`. Every second the model evaluates contact windows,

@@ -6,6 +6,11 @@ have a bias? Generate the same geometry twice, first with exact
 ranges and then with a seeded error. Compare the files before
 replaying the measurements in ARDORA.
 
+An anchor is a beacon at a known position. Here `SyntheticRangeReplay`
+supplies the distances directly. Compare the estimated position with the
+reference point. This isolates the geometry from the time and packet losses of
+an acoustic exchange.
+
 The generator writes precomputed observations from one static laboratory fixture. A replay consumer receives typed distances, validity flags, reference IDs and integer simulation timestamps grouped by tick. The fixed truth position is private to the generator.
 
 ```sh

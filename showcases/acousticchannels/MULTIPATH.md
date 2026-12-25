@@ -67,15 +67,16 @@ the permissive generic receiver. Minimum power over the extended
 reception can be lower than direct power even while overlapping
 parts are stronger.
 
-The receiver applies its whole-packet SNIR decision to the power sum
-over the entire arrival, including the tail. It assumes ideal
-incoherent combination and treats all copies of that packet as
-signal. Actual underwater modem equalization, phase cancellation,
-symbol errors from delayed copies and multiple bounces require
-additional models. The current model requires isotropic antennas,
-constant sound speed, fixed endpoint poses sampled at departure, no
-Doppler or obstacle correction, and delay spread shorter than frame
-duration. It rejects total ray gain above one.
+`AcousticMultipathRadioMedium` combines the powers arriving along different
+paths. The receiver treats every copy of the same packet as useful signal. It
+makes one decision over the entire arrival, including the last echo. Adding
+powers this way ignores cancellation between waves. Modem equalisation, symbol
+errors from delayed copies and multiple reflections require additional models.
+
+Use isotropic antennas and constant sound speed. The model samples both
+positions and orientations at departure and holds them fixed. It assumes no
+Doppler or obstacle correction and a delay spread shorter than the frame. It
+rejects a sum of ray gains greater than one.
 
 ## Echo-tail interference
 

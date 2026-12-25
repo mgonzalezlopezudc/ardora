@@ -69,7 +69,15 @@ The comparison requires the matching build and input metadata, verifies complete
 
 The visualization checks compare named scalar values, histogram means, and every recorded vector's ordered time and value samples at CSV-R precision 17. The pairs are Step4/Step5, MobileLocalizedVbf/MobileLocalized3d, ConstellationHandover/Constellation3d and ConstellationObservation/ConstellationObservation3d. The network prefix is removed before comparison. These checks cover measured trajectories in Cmdenv. They cannot establish rendering correctness in Qtenv or equality of unrecorded events.
 
-The tutorial uses its published rounding precision for mean delay and battery energy. For the optical exercise, an on-axis receiver with 0.01 m² aperture at 10 m in a 20° half-angle beam from a 1 W emitter reaches 10 µW at an extinction coefficient of about 0.3273 m⁻¹. The suite tries 0.32 and 0.34 m⁻¹. The second setting loses the two optical observations and retains the acoustic one.
+Compare mean delay and battery energy at the precision shown in the tutorial.
+In the optical exercise a 1 W emitter illuminates a cone with a 20°
+half-angle. The receiver faces the emitter 10 m away on the beam axis. Its
+aperture covers 0.01 m².
+
+An extinction coefficient of about 0.3273 m⁻¹ brings received power down to
+the 10 µW threshold. The suite tries 0.32 and 0.34 m⁻¹. At the higher setting
+the receiver loses both optical observations and still receives the acoustic
+one.
 
 ## Run native fixtures
 

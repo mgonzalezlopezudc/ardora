@@ -5,6 +5,12 @@ estimate has expired. Even a forwarded reading may have to wait for two
 contacts. Trace the four sequence numbers to distinguish the gap in ranging
 from the wait for transport.
 
+`RuntimeRangePositionEstimator` supplies a position from timed replies.
+`UnderwaterDbr` needs its depth to decide whether to forward. At the buoy
+`MarineDbrObservationAdapter` passes the surviving records to
+`MarineDtnMultiBearerGateway`. Compare the gaps between readings at that point
+with their spacing at shore.
+
 This showcase composes a live ranging estimator, a depth-based acoustic
 relay and two scheduled UDP bundle contacts. The source offers four
 observations containing `water` at 2.43, 4.43, 6.43 and 8.43 s. Their

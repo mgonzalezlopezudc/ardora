@@ -4,12 +4,14 @@ How much does the predicted arrival pattern change when the acoustic channel
 comes from a propagation study? Fix both ends of each path first. A moving
 source would change the geometry as well as the channel model.
 
-This optional comparison reuses the [charted gateway](../maritimegateway/README.md)
-with fixed underwater sensors and a buoy. `PairedDirect` extends the core
-`DirectPathUdp` case and disables dragging of stationary nodes;
-`ImportedChannel` extends it with the imported medium. Thus traffic, record
-IDs, endpoint positions, receiver settings and seeds match. Neither case
-uses the moving-track configuration.
+Use the [charted gateway](../maritimegateway/README.md) with two fixed
+underwater sensors and a buoy. `PairedDirect` starts from `DirectPathUdp` and
+prevents you from moving the fixed nodes with the mouse. `ImportedChannel`
+keeps that layout and selects `ImportedAcousticRadioMedium`.
+
+Match the record identifiers, traffic, positions, receiver settings and seeds.
+Both configurations keep the nodes still, so a change in delay must come from
+somewhere other than motion.
 
 The dataset is **synthetic**, not measured or calibrated. All six directed
 links use power gain 0.0003 at both 9440 and 13600 Hz, linearly interpolated

@@ -71,16 +71,22 @@ footer p { margin-top: .75em; color: #d3e6ee; font-size: .9em }
         Read the simulated times beside each burst.</figcaption>
       </figure>
       <div>
-        <p>Three ships share the VHF Data Exchange System (VDES). Watch ship 2 send
-        an Automatic Identification System (AIS) position report and an application-specific
-        message. What survives if the other three data requests are disabled?</p>
+        <p>Each ship shares one radio between several services of the
+        VHF Data Exchange System (VDES). On ship 2,
+        watch for a position report from the Automatic Identification System
+        (AIS) and a short application-specific message. Does either disappear
+        when you turn off the three data transfers?</p>
+
         <details>
           <summary>Compare with run 1</summary>
           <p>Successful VHF data exchange requests drop from <strong>3 to 0</strong>.
           Each ship still transmits <strong>18 AIS reports</strong>. Ship 2 also sends
           its application-specific message in both runs.</p>
-          <p>Counting transmissions cannot tell us how many reports reached shore.
-          All three extra requests change together.</p>
+          <p>On each ship, <code>AisMac</code> schedules position reports.
+          <code>VdesTransmissionCoordinator</code> decides which service
+          can transmit. Count departures at the ship. To measure delivery,
+          you would also need the receiver log at shore. All three data
+          requests change together in this comparison.</p>
         </details>
       </div>
     </div>
@@ -95,16 +101,19 @@ footer p { margin-top: .75em; color: #d3e6ee; font-size: .9em }
         Two paths from one sender show a single broadcast to two peers.</figcaption>
       </figure>
       <div>
-        <p>Each vehicle needs the other two cost estimates to select a task.
-        Acoustic noise disrupts the first round. Count accepted bids before
-        the decisions at 3 and 18 seconds.</p>
+        <p>Each vehicle broadcasts its estimated cost for each task.
+        This is its bid. Noise disrupts the first round. How many other
+        bids does each vehicle hear before it decides at 3 s? Count again
+        at 18 s.</p>
         <details>
           <summary>Compare with an undisturbed channel</summary>
           <p>In <code>FleetTaskNominal</code> all three commit in both rounds.
           With noise, <strong>none commits at 3 s</strong>. Six peer bids reach
           their destinations in the next round and <strong>all three commit at 18 s</strong>.</p>
-          <p>The vehicles decide independently. Choosing a task is only the first step
-          toward reaching its location.</p>
+          <p>Each <code>CooperativeFleetTaskApp</code> knows its own costs.
+          It waits for the other two bids through its <code>AcousticInterface</code>.
+          A commitment tells you which task it chose. To check whether the
+          vehicle reached the site, follow its position.</p>
         </details>
       </div>
     </div>
@@ -125,10 +134,13 @@ footer p { margin-top: .75em; color: #d3e6ee; font-size: .9em }
         <details>
           <summary>Compare with skipping the dock</summary>
           <p><code>EnergyMissionUnaware</code> depletes the battery on the way home.
-          Charging starts on confirmation at 6.855 s. Six seconds at 8 W add
+          In <code>EnergyMission</code>, the vehicle reserves a place at the dock.
+          The grant arrives at 0.919 s. <code>CooperativeDockingVehicleApp</code>
+          waits for <code>CooperativeDockApp</code> to confirm arrival at
+          6.855 s before charging. Six seconds at 8 W add
           <strong>48 J</strong>.</p>
           <p>The vehicle returns at <strong>32.855 s</strong>. After further idle
-          consumption, it has 16.624 J at 40 s. Docking abstracts mechanical capture.</p>
+          consumption, it has 16.624 J at 40 s. The model omits the mechanics of attaching to the dock.</p>
         </details>
       </div>
     </div>

@@ -11,6 +11,13 @@ The detour allows the vehicle to return at **32.855 s**. Measure
 its reserve again at 40 s. Even a stationary vehicle can continue
 to draw power.
 
+A berth gives one vehicle access to the charger. :ned:`CooperativeDockApp`
+decides whose turn it is. :ned:`CooperativeDockingVehicleApp` must still
+request the berth, travel there and obtain permission to charge. Follow one
+vehicle through those messages and compare its energy on **return** with the
+energy at the end of the run. A vehicle that has stopped moving can still
+drain its battery.
+
 .. figure:: dock-scenario.svg
    :width: 100%
    :alt: The vehicle reserves a berth before heading to the survey point.

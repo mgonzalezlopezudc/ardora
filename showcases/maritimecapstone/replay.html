@@ -3,7 +3,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Ocean Observatory · INET</title>
+<title>Smart Ocean Observatory · ARDORA</title>
 <style>
   :root { --ink:#103550; --muted:#4b6b82; --line:#c8dce7; --blue:#145b91; --green:#007669; --amber:#995707 }
   * { box-sizing:border-box }
@@ -65,7 +65,7 @@
 </svg>
 <main>
   <header>
-    <div><p class="eyebrow">INET · Maritime replay</p><h1>Smart Ocean Observatory</h1></div>
+    <div><p class="eyebrow">ARDORA · Maritime replay</p><h1>Smart Ocean Observatory</h1></div>
     <input id="file" type="file" accept=".json,application/json" hidden>
     <button class="primary" id="open">Open run JSON</button>
   </header>
@@ -86,10 +86,10 @@
       <button id="end" disabled>End</button>
     </div>
     <div class="scroll"><svg id="timeline" viewBox="0 0 920 114" aria-label="Satellite, ground contact and selected record timeline"></svg></div>
-    <p class="note">Satellite ID follows the vessel's active bulletin. Green intervals show scheduled BPv7 contacts. The packet row marks recorded events in blue, shore receipts in green and the selected record's deadline in red.</p>
+    <p class="note">The satellite number identifies the schedule the vessel is using. Green intervals show when the ground relay can send stored bundles. Select one reading. On its row, follow the blue events to the green shore receipt and compare that time with the red deadline.</p>
     <div id="connectivity" hidden>
       <div class="scroll"><svg id="routes" viewBox="0 0 920 90" aria-label="Availability of optical, satellite, coastal and scheduled ground links"></svg></div>
-      <p class="note">Highlighted links show time left in configured submission windows. Receiver conditions, grants, queueing and actual packet delivery are separate outcomes. The AUV uses its acoustic link.</p>
+      <p class="note">A highlighted link can still accept a request. The sender may then have to wait for permission to transmit. Check the receipt at the far end. The autonomous underwater vehicle (AUV) sends by sound throughout.</p>
     </div>
   </article>
   <div class="grid">
@@ -128,8 +128,8 @@
       </div>
       <button class="primary">Download ocean.ini</button>
     </form>
-    <p>Save the file next to <code>observatory.ini</code> in <code>showcases/maritimecapstone</code>. From that directory with the INET environment active, run</p>
-    <pre>inet --release -u Cmdenv -f ocean.ini -c CustomOcean -r 0 --result-dir=results
+    <p>Save the file next to <code>observatory.ini</code> in <code>showcases/maritimecapstone</code>. Load OMNeT++, INET and ARDORA, then run these commands from that directory.</p>
+    <pre>ardora --release -u Cmdenv -f ocean.ini -c CustomOcean -r 0 --result-dir=results
 python3 observatory.py results --config CustomOcean</pre>
     <p>Open <code>results/CustomOcean.json</code> above to inspect the new run.</p>
     <p class="note">These overrides apply to a new run. They leave the open trace and the original NED network unchanged.</p>

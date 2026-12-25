@@ -4,13 +4,60 @@ How does a moving noise source change the power at a stationary hydrophone?
 First check a sample at a known position and time. Then turn the same
 samples into a replay so that the radio sees the variation during a packet.
 
-Run `python3 prepare.py example.json /tmp/environment-replay` from this directory. The output directory must not exist. `manifest.json`, tracks and `links.csv` form a version-2 acoustic replay dataset validated by the existing mobile dataset validator. Copy the contents of `optical-availability.txt` into `MarineObservationSource.opticalAvailability`. Empty output means no availability; the source currently requires at least one interval, so do not configure the dual-bearer mode in that case. `noise.csv` lists independent received noise powers summed in watts; it is a diagnostic input for a separately configured noise model, not consumed by acoustic replay.
+From this directory run `python3 prepare.py example.json
+/tmp/environment-replay`. Choose an output directory that does not exist yet.
+The mobile dataset validator checks the resulting version 2 acoustic data in
+`manifest.json`, the tracks and `links.csv`.
 
-All inputs and the example are synthetic, not measurements or calibrated modem performance. Coordinates are scene-local metres, z positive upwards, with a flat surface at zero and flat bottom at negative bottom depth. Sampled endpoint tracks are linearly interpolated by the mobility model, while channel snapshots and optical readiness are held from each sample until the next sample. The final sample ends the validity interval. This approximation cannot detect events between samples. Keep packet duration and snapshot age within the generated manifest bounds.
+For light, copy the intervals from `optical-availability.txt` into
+`MarineObservationSource.opticalAvailability`. An empty file means there is no
+opportunity to send by light. Leave the dual-bearer mode off in that case
+because it requires at least one interval.
 
-Heading and pitch, including deterministic jitter offsets, define the transmitter axis and receiver outward normal in degrees. Extinction is a user-provided per-metre coefficient representing turbidity and other losses; occlusion is a sampled Boolean. The optical calculation follows the existing geometric far-field approximation and sensitivity threshold. It predicts availability, not actual delivery, interference or packet reception. Ensure the source, radios and optical PHY use matching positions, orientations and parameters.
+`noise.csv` lists the sum of independent noise powers at the receiver in
+watts. Use it to check a separate noise model. The acoustic replay does not
+read it.
 
-The acoustic approximation integrates sound speed and projected current along straight direct, surface-image and bottom-image paths, uses specified power reflection coefficients, inverse-square spreading and exponential absorption, then sums path powers incoherently and records first delay and RMS delay spread. Temperature and salinity are recorded inputs; sound speed is supplied explicitly and is not derived from them. The same attenuation is used at every frequency. This model does not trace refraction, phase, bottom slope or waveforms. Use the existing BELLHOP preparation workflow for refracted arrivals and compare under matching inputs. Noise powers are assumed independent and already referred to the receiver bandwidth; no spectral conversion or propagation is performed.
+The example uses synthetic inputs. Coordinates are local to the scene and
+measured in metres. The surface is at zero, positive z points up and the
+flat bottom lies at the negative of the specified depth.
+
+Between samples, the mobility model interpolates positions along a straight
+line. The channel and the optical link keep their last sampled values. For
+example, an obstruction that appears and disappears between samples can go
+undetected. The final sample ends the validity interval. Keep the packet
+duration and snapshot age within the limits in the manifest.
+
+Heading and pitch in degrees set the transmitter axis and the outward
+direction of the receiver. Both include the configured jitter offsets.
+The extinction coefficient describes loss per metre due to turbidity and
+other effects. A separate flag says whether an obstacle blocks the beam.
+
+The optical model uses far-field geometry and a receiver sensitivity
+threshold to predict when the link is available. Packet delivery also
+depends on interference and reception. Check that the source, radios and
+physical layer use the same positions, orientations and link parameters.
+
+The approximation follows three straight paths. One joins the transmitter and
+receiver directly. The others use mirror images to represent reflections at
+the surface and bottom. Along each path the model accounts for sound speed and
+the component of the current in the direction of travel.
+
+The model applies inverse-square spreading, exponential absorption and the
+specified power reflection coefficients. It adds the three powers without
+tracking phase. The output gives the first arrival delay and the root mean
+square (RMS) delay spread, a measure of how far apart the arrivals are in
+time.
+
+Supply sound speed explicitly. Temperature and salinity are recorded
+separately. Attenuation is the same at every frequency. This model omits
+refraction, phase, bottom slope and waveforms. For refracted paths use
+the BELLHOP preparation workflow and match the inputs before comparing
+arrivals.
+
+Supply independent noise powers for the receiver bandwidth. The preparation
+step adds them directly, so apply any propagation and bandwidth corrections
+beforehand.
 
 An individual sample can supply an `ocean` object containing `layers`,
 `reflectionPower` and `absorptionPerM`. It replaces these values for that

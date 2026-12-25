@@ -11,6 +11,13 @@ Use the dashed lines to connect each submerged contact to its
 projection at the surface. Solid trails show recent movement.
 Then follow a live packet through the same view in ARDORA.
 
+In :ned:`MaritimeSurvey`, :ned:`MarineTraceMobility` supplies the moving
+positions. :ned:`MaritimeCanvasVisualizer` draws their trails and their
+projections onto the sea surface. Rotate the view while the simulation is
+paused. The apparent gap between icons can change, but the recorded
+coordinates and distances cannot. In the live examples, check a packet’s
+destination in the event log before inferring delivery from an animated line.
+
 From a release build with the OMNeT++, INET and ARDORA environments active, run
 
 .. code-block:: shell

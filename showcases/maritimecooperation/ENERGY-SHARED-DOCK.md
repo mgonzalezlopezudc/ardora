@@ -114,11 +114,12 @@ vehicle position and integrated power.
 
 ![Measured battery trajectories, survey progress, queue waits and fleet outcomes](doc/energy-shared-dock.png)
 
-*Figure 1. (A) Electrical storage under five mission decisions.
-(B) Distance from the survey home, including the halted uncontrolled
-vehicle. (C) Per-vehicle wait to the shared berth under two policies.
-(D) Vehicles that charged and completed surveys in the integrated
-cases. Numbers above the completed-survey bars identify the vehicles.*
+*Figure 1. Can the vehicles still get home?* Compare the energy left under
+five policies in A with the distance from home in B. The vehicle that stopped
+away from home still contributes to the plot. C shows how long each vehicle
+waited for a berth under two policies. In D compare how many vehicles charged
+with how many finished. The numbers above the completion bars identify the
+vehicles.
 
 ### Single-vehicle mission results
 

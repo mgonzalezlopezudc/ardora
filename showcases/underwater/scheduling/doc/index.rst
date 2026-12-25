@@ -10,6 +10,13 @@ it whose turn it is. Compare immediate access, carrier sensing,
 slotted ALOHA and assigned time slots in ARDORA. Then move just
 one source's reporting time by half a second.
 
+In :ned:`SharedChannel` the two applications together generate the same four
+reports in each run. :ned:`AcousticSlottedAlohaInterface` lets either sender
+use the next slot. :ned:`AcousticTdmaInterface` gives each sender its own
+slot. Line up the arrival intervals at the buoy, then count deliveries.
+Compare the reported mean delays only after checking how many reports survived
+to contribute to each mean.
+
 .. figure:: scheduling.svg
    :width: 100%
    :alt: Slotted ALOHA starts both first reports at 2 s. TDMA separates them into starts at 2 and 4 s.

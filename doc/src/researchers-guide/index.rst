@@ -6,10 +6,11 @@ In an ARDORA experiment with four sensors, carrier sensing improved
 delivery by **30 percentage points** on average. Is that enough
 evidence to change the fleet?
 
-This guide takes the comparison from its first paired runs to a
-result another researcher can reproduce. We will estimate the
-uncertainty in the gain, check the receiver against independent
-references and state which conclusions apply to this experiment.
+Each pair uses the same four sensors and the same times at which readings
+become ready. Only the access rule changes. We will measure the gain for each
+pair, estimate the uncertainty across pairs and check the receiver against
+independent references. Then we will write a result another researcher can
+reproduce.
 
 Why the starting times matter
 ------------------------------

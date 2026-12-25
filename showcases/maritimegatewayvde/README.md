@@ -8,9 +8,11 @@ The `VdeTer` configuration runs the stationary composition from the [example](..
 
 The [coastal observatory comparison](../maritimegateway/SurfaceObservatory.md) uses a common workload and service window across wired UDP and VDE-TER runs.
 
-The underwater sensor sends an observation via acoustic UDP. The ship
-submits a Message 92 on a RAC resource, the base station sends Message 13
-on ASC, and the shore UDP sink receives the record from the base station.
+The underwater sensor sends a UDP observation by sound. The ship requests
+radio service and sends the reading in Message 92 on a random access resource
+(RAC). The base station replies with Message 13 on ASC. Follow that reply back
+to the ship. Separately, follow the reading from the base station over UDP to
+the shore sink. Only the sink can confirm application receipt.
 
 | Module | Scalar | Meaning |
 |---|---|---|

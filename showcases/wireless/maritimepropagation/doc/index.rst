@@ -24,6 +24,13 @@ gets about 32% of the free-space power, a decrease of 4.96 dB. The
 amount of cancellation depends on geometry and frequency. Try changing
 the receiver height in both runs and compare again.
 
+In :ned:`MaritimePropagation` a packet source drives one
+:ned:`MaritimeLinkRadio`. The radio medium applies the selected path loss
+model between the two antennas. Keep the antenna heights and transmitted power
+fixed and read the **received power** at the second radio. If both packets
+decode, a packet count will hide how close either came to the receiver’s
+limit.
+
 Compute the extra path length
 -----------------------------
 

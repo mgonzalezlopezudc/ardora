@@ -11,6 +11,12 @@ finish in four pieces. Limit the whole transfer to 58 bytes and
 those same pieces cannot rescue it. Then shorten the contact and
 compare segmentation with sending fragments in separate bundles.
 
+In the session test, :ned:`BundleProtocolAgent` hands one encoded bundle to
+:ned:`BundleTcpCla`. The receiving adapter collects the pieces and offers the
+complete bundle to its own agent. Follow three counts in order. How many
+segments crossed the link? How many bundles did the agent accept? How many
+original readings reached the application?
+
 .. figure:: tcpcl.svg
    :width: 100%
    :alt: One 59-byte bundle can cross a session in a single segment or in four segments of 19, 19, 19 and 2 bytes. A separate example fragments five application bytes into three bundles.

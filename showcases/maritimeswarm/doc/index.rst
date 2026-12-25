@@ -21,6 +21,13 @@ apart.
    links. The moving vehicle has only sound. Both must wait for the
    same connection to shore. Distances in this drawing are schematic.
 
+Inspect the application on the vehicle named ``dataMule``. With
+:ned:`MarineObservationSource` it reports its own measurements. With
+:ned:`MarineObservationGateway` it can carry a sensor’s readings until it can
+reach the buoy. Trace a record by the **original sensor’s identifier** through
+the vehicle and on to :ned:`MarineDtnObservationSink`. Counting packets sent
+by the vehicle would mix these two jobs.
+
 Two sources and one contact
 ----------------------------
 
@@ -117,9 +124,10 @@ It charges at constant power until full at its depot before its next trip.
 An unassigned job has a null mule. The plan excludes radio energy, service
 time and communication failures. It does not change during the simulation.
 
-For example, at 1 m/s with a 2 W propulsion load and 1 W hotel load, a
-2 m one-way job consumes 12 J on its round trip; a 3 W charger replaces
-that energy in 4 s when the initial battery was full.
+Suppose a vehicle travels 2 m out and 2 m back at 1 m/s. Propulsion draws 2 W
+and onboard equipment draws another 1 W, called the *hotel load*. The four
+seconds of travel cost 12 J. A 3 W charger replaces that energy in 4 s if the
+vehicle started with a full battery.
 
 Two AUVs carry records home
 ----------------------------
@@ -192,10 +200,10 @@ lower-left color legend):
    :width: 100%
    :align: center
 
-Live Qtenv 3D OpenSceneGraph recording of ``DataMule3d`` showing the
-current-drifting AUV data mule, blue-green optical offload cone, expanding
-turquoise acoustic SSP wavefront, amber DTN storage ring, and live HUD
-event ticker.
+In the Qtenv 3D view of ``DataMule3d``, follow the vehicle as it drifts with
+the current. The blue-green cone shows where it can aim the optical link. The
+turquoise wavefront shows sound spreading through the water. Compare the amber
+storage ring with the events listed on screen.
 
 Related guides
 --------------

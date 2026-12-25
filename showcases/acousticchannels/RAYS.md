@@ -5,6 +5,10 @@ Each metre takes less time where sound travels faster. Compare the travel
 times along both paths before interpreting the difference in arrival
 timestamps.
 
+`AcousticSspPropagation` uses a sound speed profile, a list or function giving
+speed at each depth. Compare the first arrival in `StraightGradient` with
+`UpwardRay`. Keep the profile fixed so only the path changes.
+
 At 1 km separation and 200 m depth, a direct refracted ray arrived
 **128.464 µs earlier** than the straight path in the same water.
 Both configurations used a surface speed of 1500 m/s and a gradient

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="270" viewBox="0 0 760 270" role="img" aria-labelledby="title">
+  <title id="title">Where the missing 28 packets went</title>
+  <rect width="760" height="270" rx="14" fill="#f7fafc"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="17">
+    <rect x="20" y="20" width="208" height="55" rx="5" fill="#225f9a"/>
+    <text x="124.0" y="53.5" text-anchor="middle" font-size="17" fill="white" font-weight="bold">100 arrivals</text>
+    <rect x="285" y="20" width="208" height="55" rx="5" fill="#225f9a"/>
+    <text x="389.0" y="53.5" text-anchor="middle" font-size="17" fill="white" font-weight="bold">80 attempts</text>
+    <rect x="530" y="20" width="208" height="55" rx="5" fill="#007267"/>
+    <text x="634.0" y="53.5" text-anchor="middle" font-size="17" fill="white" font-weight="bold">72 deliveries</text>
+    <path d="M229 48 L279 48" stroke="#466278" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#466278" transform="translate(279 48) rotate(0.00)"/>
+    <path d="M496 48 L526 48" stroke="#466278" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#466278" transform="translate(526 48) rotate(0.00)"/>
+    <path d="M124 76 L124 118" stroke="#aa481d" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#aa481d" transform="translate(124 118) rotate(90.00)"/>
+    <path d="M389 76 L389 118" stroke="#aa481d" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#aa481d" transform="translate(389 118) rotate(90.00)"/>
+    <rect x="20" y="122" width="208" height="74" rx="7" fill="#ffead7"/>
+    <text x="124.0" y="151" text-anchor="middle" font-size="17" fill="#163653" font-weight="bold">20 excluded</text>
+    <text x="124.0" y="177" text-anchor="middle" font-size="17" fill="#163653">No attempt</text>
+    <rect x="285" y="122" width="208" height="74" rx="7" fill="#ffead7"/>
+    <text x="389.0" y="151" text-anchor="middle" font-size="17" fill="#163653" font-weight="bold">8 errors</text>
+    <text x="389.0" y="177" text-anchor="middle" font-size="17" fill="#163653">Decode failed</text>
+    <text x="637" y="135" text-anchor="middle" font-size="17" fill="#163653" font-weight="bold">Packet error rate</text>
+    <text x="637" y="167" text-anchor="middle" font-size="20" fill="#007267" font-weight="bold">8 / 80 = 10%</text>
+    <rect x="20" y="214" width="717" height="40" rx="7" fill="#edf3f7"/>
+    <text x="380" y="241" text-anchor="middle" font-size="17" fill="#163653" font-weight="bold">Application loss     (20 + 8) / 100 = 28%</text>
+  </g>
+</svg>

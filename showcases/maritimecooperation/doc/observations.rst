@@ -21,10 +21,15 @@ remains useful when reports go missing.
 From a beacon timestamp to a position fix
 -----------------------------------------
 
-First, a stationary receiver uses synchronized clocks and four beacon positions. It
-subtracts the 176 ms transmission duration of a 32-byte report before multiplying
-propagation time by 1500 m/s. Localization produced 14 fixes, the first at 1.894 s.
-Coplanar anchors produced none.
+A beacon is a transmitter at a known position. Here the beacon and receiver
+clocks agree. :ned:`CooperativeObservationApp` can therefore subtract the time
+a report left the beacon from the time the complete report arrived.
+
+The 32-byte report itself takes 176 ms to transmit. Subtract that time
+**before** multiplying by 1,500 m/s. Otherwise every inferred distance would
+be 264 m too long. Four beacons give enough information in this geometry for
+14 position estimates, the first at 1.894 s. With all four beacons in one
+plane the estimator produced none.
 
 Tracking a moving target through a gap
 --------------------------------------

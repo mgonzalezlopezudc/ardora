@@ -15,14 +15,17 @@ ranging exchanges per anchor to estimate a responder clock-rate mismatch.
 It includes matched controls for an incorrect configured rate and a
 drifting responder oscillator.
 
-This experiment reuses the runtime ranging and DBR topology in
-[`underwaterranging`](../../underwaterranging/README.md). That topology stops
-one anchor and later restarts it, producing intermittent fixes. `Baseline`
-and `Hold` differ only in whether the relay retains up to eight observations
-while it has no fix. `ClockBias` and `ClockBiasHold` repeat that comparison
-with each responder clock rate assumed to be 1.01 by the initiator while the
-configured clocks retain their nominal rates. The 1% mismatch is a synthetic
-sensitivity choice, not a measured deployment value.
+This experiment reuses the ranging and depth-based routing (DBR) network in
+[underwaterranging](../../underwaterranging/README.md). One fixed beacon stops
+and then restarts. During that gap the relay can lose its position estimate.
+Compare `Baseline` with `Hold` to see what happens if the relay keeps up to
+eight readings while waiting for a usable position.
+
+`ClockBias` and `ClockBiasHold` repeat the comparison with a clock mismatch.
+The device requesting a distance assumes that every responder clock runs at
+1.01 times the nominal rate. All responder clocks actually run at the nominal
+rate. The 1% mismatch tests sensitivity to an assumed error. It comes from the
+experiment design.
 
 Run all four configurations with the same ARDORA build and seed. The underlying
 recorder writes ranging, estimate, and packet events to CSV. Results depend on

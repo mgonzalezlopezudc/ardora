@@ -132,10 +132,12 @@ setting of 10⁻²⁰ W, so a later retry alone would not repair the return link
 
 ### Waiting for a possible grant to expire
 
-The optional FAMA parameter `waitForGrantExpiry` uses the full
-reservation window as the origin of the next backoff when CTS is
-missing. The sender still treats the CTS as missing at its original
-deadline. It can drop an exhausted or expired exchange immediately.
+In Floor Acquisition Multiple Access (FAMA), a sender asks for permission and
+waits for a clear-to-send (CTS) reply. If no reply arrives, the sender still
+detects the failure at the original deadline. With `waitForGrantExpiry`
+enabled, the next backoff starts when the full reservation would have ended.
+An expired request or one with no retries left can still be dropped
+immediately.
 
 ```mermaid
 flowchart LR

@@ -20,9 +20,15 @@ attributing a shortened charge to the controller.
 How the vehicle decides when to leave
 -------------------------------------
 
-The controller compares the estimated mission requirement with available energy. It
-converts the deficit into charging time and limits it by the remaining reservation,
-leaving time to clear the berth. At 8 W, 4.967 s supplies about 39.74 J.
+A **berth** is a place at the charging dock, reserved here for a limited time.
+:ned:`CooperativeDockApp` controls access. On the vehicle,
+:ned:`CooperativeDockingVehicleApp` estimates how many more joules it needs to
+finish the route. Dividing by the charging power gives the time it would like
+to stay. At 8 W, 4.967 s supplies about 39.74 J.
+
+The vehicle must leave time to clear the berth. If the reservation ends too
+soon, it takes what charge it can. Check whether it got home before treating a
+short stop as a saving.
 
 Charge duration and mission completion
 --------------------------------------

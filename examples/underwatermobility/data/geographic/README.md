@@ -5,6 +5,10 @@ Trace the cropped pixels to the source below, then check their
 position and depth convention before comparing them with a
 vehicle track. This fixture tests data preparation.
 
+A bathymetric grid assigns a seabed depth or elevation to each cell. Before
+comparing it with a vehicle track, check the sign convention and the location
+of the cell centre. A point on a map alone gives no vertical clearance.
+
 ## Source and attribution
 
 Source: GEBCO Compilation Group (2025), GEBCO 2025 Grid,

@@ -29,11 +29,18 @@ baseline at each end to find the extra cost of sending and receiving.
 Where the watts go
 ------------------
 
-Two distinct notions of power appear in the simulation model. *Acoustic signal
-power* enters the physical propagation calculation and determines how much
-energy survives spreading and absorption to reach the hydrophone. *Electrical
-power* is drawn from the node's battery to keep the modem awake, decode incoming
-frames, and drive the transducer during transmission.
+The transmitting modem uses electricity to produce sound. The receiving modem
+uses electricity even in silence. Which power should you measure?
+
+*Acoustic power* tells you how strong the sound is. :ned:`AcousticRadioMedium`
+accounts for the energy lost on the way to the buoy’s hydrophone, the
+underwater microphone.
+
+*Electrical power* tells you how fast the battery runs down. In
+:ned:`AcousticEnergy`, INET’s ``StateBasedEpEnergyConsumer`` follows the radio
+as it switches between listening, receiving and transmitting. Compare the
+areas under the sensor’s power curves over the same five seconds. Check
+delivery at the buoy separately.
 
 Here the transmitter radiates 1 µW into the acoustic channel while its
 electrical energy consumer draws 1 W during transmission. Treat these as
@@ -69,12 +76,11 @@ sensor runs `UdpBasicApp <https://inet.omnetpp.org/docs/4.8/api/types/inet.appli
 first observation leaves immediately without an extra control exchange. Both
 nodes remain stationary and all application traffic flows toward the buoy.
 
-Tracing the 72-byte payload down the stack reveals the true on-air footprint:
-UDP and IPv4 add 28 bytes, the MAC header adds 23 bytes, and the physical layer
-adds 12 bytes—a fixed 63-byte framing overhead per packet. A single report
-therefore places 72 + 63 = 135 bytes on the link. At a bitrate of
-R = 1,000 bit/s with a preamble duration of
-:math:`T_{\mathrm{preamble}} = 0.100\text{ s}`, the frame's on-air duration is
+UDP and IPv4 add 28 bytes to the 72-byte payload. The MAC adds 23 more and the
+physical layer adds another 12. Each packet therefore carries 63 extra bytes.
+A single report therefore places 72 + 63 = 135 bytes on the link. At a bitrate
+of R = 1,000 bit/s with a preamble duration of :math:`T_{\mathrm{preamble}} =
+0.100\text{ s}`, the frame's on-air duration is
 
 .. math::
 
@@ -117,14 +123,16 @@ With Matplotlib installed, run ``python3 plot.py results budget.svg`` to verify
 delivery counts and energy totals against the state durations and regenerate the
 figure.
 
-When inspecting scalars, select the two ``energyStorage`` modules and the buoy's
-application. `StateBasedEpEnergyConsumer <https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html>`__ adjusts power draw whenever the
-radio changes state, while `SimpleEpEnergyStorage <https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html>`__ integrates the cumulative
-demand. Note that the recorded time average, :math:`\bar{P} = E / T`, weights
-each power level by its exact duration; multiplying it by 5 s properly accounts
-for the idle tail after the final packet, whereas taking an unweighted average
-of vector samples would bias the result toward intervals with frequent state
-transitions.
+When inspecting scalars, select the two ``energyStorage`` modules and the
+buoy's application. `StateBasedEpEnergyConsumer
+<https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.common.energyconsumer.StateBasedEpEnergyConsumer.html>`__
+adjusts power draw whenever the radio changes state, while
+`SimpleEpEnergyStorage
+<https://inet.omnetpp.org/docs/4.8/api/types/inet.power.storage.SimpleEpEnergyStorage.html>`__
+integrates the cumulative demand. Multiply the time average :math:`\bar{P} = E
+/ T` by 5 s to recover the energy. This includes the time spent listening
+after the last packet. Simply averaging the samples gives too much weight to
+periods when the radio changes state often.
 
 Comparing the results
 ---------------------

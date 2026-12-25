@@ -23,7 +23,12 @@ ardora -u Cmdenv -c Analytical omnetpp.ini
 python3 check_replay.py results
 ```
 
-The verifier joins transmission and reception logs by packet name, checks the UDP sink count, and compares the recorded per-frame minimum SNIR with the independent gain and noise budget. The imported profile uses a gain of 0.00004. The analytical reference applies the configured spreading and Thorp absorption to 150 m at 11.52 kHz. Both use a 1 µW transmitter and 1 pW in-band noise.
+Match each departure and arrival by packet name. Then check the UDP sink
+count. Both runs use a 1 µW transmitter and 1 pW of in-band noise. The
+imported profile gives a gain of 0.00004. The analytical model instead
+computes spreading and Thorp absorption over 150 m at 11.52 kHz. The verifier
+compares the minimum SNIR for each frame with the value expected from its gain
+and noise budget.
 
 | Model | UDP records delivered | Propagation delay | Independent power gain | Minimum and mean SNIR, linear | Offered departures above threshold |
 |---|---:|---:|---:|---:|---:|

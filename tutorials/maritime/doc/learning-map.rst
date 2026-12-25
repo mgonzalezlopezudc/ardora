@@ -7,10 +7,10 @@ with the event that would explain the delay. A hydrophone can
 measure an arrival. Only the gateway can tell you how long the
 record waited for a connection.
 
-The four paths below take you from a physical or protocol question
-to a worked experiment. Use the model tables to choose an ARDORA
-configuration, then check the glossary for units and coordinate
-conventions before combining examples.
+Choose one of the four questions below and follow it to a worked experiment.
+The model tables help you select an ARDORA configuration. The glossary
+explains what each instrument measures, how to read a chart and which units to
+use when combining examples.
 
 .. contents:: On this page
    :local:
@@ -284,8 +284,9 @@ Terms used in the experiments
       late leaves the age unchanged at that instant.
 
    ASM
-      Application-Specific Messages — maritime VHF messaging offloaded onto
-      VDES channels to relieve AIS congestion.
+      Application-specific messages. For example, a ship can use a
+      separate VDES channel to broadcast harbour information, leaving
+      more AIS slots for position reports.
 
    AUV
       Autonomous underwater vehicle. It can follow a survey route and
@@ -305,13 +306,42 @@ Terms used in the experiments
       from the bow of the observing vessel.
 
    BELLHOP
-      Gaussian beam acoustic ray-tracing model used offline to generate
-      site-specific underwater arrival tables replayed by ARDORA.
+      An acoustic ray tracer. Run it before the simulation to find
+      the paths sound takes through water. ARDORA can replay the
+      resulting arrival times and gains.
+
+   Berth
+      A place for one vessel or vehicle at a dock. In the charging
+      studies a reservation holds the berth. A separate message gives
+      the vehicle permission to draw power.
+
+   Bow
+      The front of a vessel. Its direction is the heading. A current
+      can carry the vessel in a different direction.
 
    BPv7 / BPSec
-      Bundle Protocol version 7 (RFC 9171) and Bundle Protocol Security
-      (RFC 9172) for delay-tolerant store-and-forward networking and
-      integrity/confidentiality blocks.
+      Bundle Protocol version 7 (RFC 9171) defines how stations exchange
+      bundles. Bundle Protocol Security (RFC 9172) adds blocks that
+      let the receiver check or decrypt selected parts of a bundle.
+
+   Bulletin board
+      A schedule broadcast by a coast station or satellite. It tells a
+      ship when and where it can ask for service. The ship must first
+      decode the bulletin and check that its copy is still valid.
+
+   Bundle
+      A unit of data that a station can store between contacts. A
+      relay can receive it from a sensor, carry it for several minutes
+      and send it to shore when the next link opens.
+
+   Buoy
+      A floating station. In the observatory examples its underwater
+      modem receives the measurement and a separate link takes the
+      reading to shore.
+
+   Coast station
+      A radio station on land that communicates with ships. A shore
+      application may be on a different computer, another hop away.
 
    Contact
       An interval when a sender has an opportunity to transfer data to
@@ -323,8 +353,9 @@ Terms used in the experiments
       :doc:`ferry example </doc/src/users-guide/chart>`.
 
    DBR
-      Depth-Based Routing — greedy underwater forwarding where shallower nodes
-      use shorter holding timers to suppress deeper redundant forwarders.
+      Depth-based routing. A relay closer to the surface can forward
+      the packet. A relay that makes more upward progress waits less
+      time, giving other relays a chance to hear it and cancel.
 
    Dead reckoning
       Advancing a previous position using estimated motion. Errors in
@@ -343,6 +374,11 @@ Terms used in the experiments
    Fix
       A position estimate for a particular time. Joining successive
       fixes gives a track.
+
+   Footprint
+      The area on Earth that a satellite can see. Two ships too far
+      apart to hear one another can both reach a receiver in orbit
+      and interfere there.
 
    First Fresnel zone
       Region around the direct path where a detour via any point
@@ -388,11 +424,22 @@ Terms used in the experiments
       Equipment that holds a buoy or instrument near a chosen location.
       Currents can still move a tethered instrument.
 
+   Pass
+      The time a satellite moves through view of a station. The
+      usable part can be shorter if the ship is still waiting for the
+      transmission schedule.
+
    Radio horizon
       Greatest separation at which a direct ray can just clear
       Earth's surface for the chosen antenna heights and atmospheric
       model. Actual reception also depends on power, diffraction,
       noise and other signals.
+
+   Range
+      The distance between two devices. A vehicle can estimate a range
+      from a round trip by removing the time the beacon spent waiting
+      to reply, then halving the remaining travel time and multiplying
+      by sound speed. This assumes equal outward and return times.
 
    Slant range
       Straight-line separation in three dimensions. It includes the

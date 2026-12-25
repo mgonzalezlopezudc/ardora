@@ -5,6 +5,11 @@ nearer task. Can a single exchange of bids send them to different sites? The
 studies below add crossing traffic, shared measurements, a formation leader
 and a charging station. Each tests a separate decision.
 
+For a first trace, follow one `CooperativeTaskApp` bid over
+`AcousticInterface`. A receiver that learns both costs can choose a site and
+give `CooperativeWaypointMobility` a destination. Compare the assignment at
+each vehicle before using the travelled distance to judge the result.
+
 The AUVs communicate over a native shared acoustic link using
 21-byte task bids, 56-byte pose reports, 32-byte position beacons or 65-byte docking messages. Their controllers
 command continuous, bounded-speed waypoint motion. The experiments

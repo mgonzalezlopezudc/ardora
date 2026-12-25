@@ -5,6 +5,10 @@ also clear the seabed? Check the numerical depths along the route.
 A depth of 30 m in the grid corresponds to a trajectory height
 of −30 m when the surface is at zero.
 
+Depth increases downwards. In a scene with sea level at z = 0 m, a vehicle at
+z = −12 m above a bottom at z = −20 m has 8 m of clearance. Check this
+difference along each leg, including between waypoints.
+
 ## Reading the terrain grid
 
 The [showcase](../../showcases/underwatermobility/README.md) uses this

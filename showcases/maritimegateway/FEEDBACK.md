@@ -4,6 +4,11 @@ A buoy sends a record once and receives no reply. Did the record get lost,
 or did the reply fail to come back? Look at the sequence numbers ashore
 before counting retransmissions at the buoy.
 
+`MarineFeedbackGateway` keeps track of which readings still need confirmation.
+Look for the first receipt of each sequence at shore and then for its reply at
+the buoy. A duplicate with the same sequence tells you that the original
+reading had already made it across.
+
 Shore accepted **eight distinct observations** in each run. With replies the
 buoy sent eight records. Without replies it sent sixteen, even though the
 forward Ethernet link worked throughout.

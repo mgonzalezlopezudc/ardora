@@ -42,13 +42,15 @@ sequenceDiagram
     S->>R: Next frame
 ```
 
-The private 21-byte payload carries a 32-bit simulation transmission
-ID, a 64-bit measurement time in simulation ticks, a 64-bit linear
-SNIR value, and one decoded flag. It uses actual payload bytes.
-The 96-bit generic PHY header gives 264 transmitted bits per report.
-The return channel propagates over 100 m at 1,500 m/s and uses
-1 kbps by default. Its 25 kHz carrier and separate medium isolate
-the forward and reverse noise schedules.
+`AcousticFeedbackSource` sends a 21-byte report with the transmission
+identifier (32 bits), measurement time in ticks (64 bits), linear SNIR (64
+bits) and a flag indicating whether decoding succeeded. These bytes travel in
+the return packet.
+
+Add the 96-bit physical header to get 264 bits on the channel. At the default
+1 kbit/s the report occupies 264 ms. Sound then needs about 66.7 ms to cross
+100 m at 1,500 m/s. A separate medium at 25 kHz lets you change the return
+noise without changing the forward noise.
 
 The source rejects corrupted reports and reports from any other
 return radio. A report can authorize an upgrade only if its attempt

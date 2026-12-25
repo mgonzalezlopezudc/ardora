@@ -13,6 +13,13 @@ before deciding which receiver can decode the packet.
 Try the same route with a narrow optical beam. Even at close range,
 the result now depends on which way the vehicle is facing.
 
+For sound, start with :ned:`AcousticRadioMedium` and ask how long a pulse
+takes to travel the straight-line distance. For light, start with
+:ned:`OpticalInterface` and ask whether the receiver lies inside the beam and
+faces the source. When comparing the two, count useful bytes at the
+destination over the **entire route**. A fast link available for only one
+sample can carry less data than a slow link available throughout.
+
 .. figure:: figures/coastal-observatory.svg
    :align: center
    :width: 100%
@@ -49,11 +56,11 @@ multi-hop relays in :doc:`networking`.
 Reproducing the plots
 ---------------------
 
-From the ARDORA root, run ``python3 showcases/underwater/plot_results.py OUTPUT``
-(Python 3.10 or newer) to regenerate the depth, mean SNIR, CSMA, and Slotted
-FAMA figures under ``OUTPUT/showcases`` from the prepared tracks and published
-results. The channel-snapshot and charted-gateway pages provide their own
-commands for plotting fresh simulation outputs.
+Run ``python3 showcases/underwater/plot_results.py OUTPUT`` from the ARDORA
+root with Python 3.10 or later. This reads the prepared tracks and published
+results. Look under ``OUTPUT/showcases`` for the depth, mean SNIR, CSMA and
+Slotted FAMA figures. The channel-snapshot and charted-gateway pages provide
+their own commands for plotting fresh simulation outputs.
 
 To regenerate the cross-showcase lesson figures, point the environment
 variables below at the result directories produced by the corresponding pages

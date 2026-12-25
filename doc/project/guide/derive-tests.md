@@ -1,9 +1,9 @@
 # Derive tests from a claim
 
-Two JANUS packets leave at exactly the expected times. Did the
-sender honour a repeat or replace it with an emergency? This guide
-uses a scheduled exchange and a receiver bandwidth limit to show
-how to make a test distinguish two plausible outcomes.
+An underwater transmitter announces a repeat in a JANUS acoustic message. A
+second packet leaves at exactly the promised time. Did it carry the repeated
+measurement or an emergency? This guide shows how to turn that question into a
+test at the receiving device.
 
 Derive the expected observation from the standard, a parameter
 contract or an independent calculation before inspecting the code

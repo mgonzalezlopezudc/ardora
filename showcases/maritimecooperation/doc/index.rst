@@ -11,6 +11,13 @@ sender to the controller that needs it. Compare the resulting
 assignment, trajectory or battery balance with the run in which
 the message was delayed or lost.
 
+In each mission, separate what a vehicle hears from how it moves. An
+application such as :ned:`CooperativeTaskApp` can use a bid only after the
+acoustic interface delivers it. :ned:`CooperativeWaypointMobility` follows the
+resulting decision. If a vehicle stays put, look first for the report or
+permission it needed. The map alone cannot tell you whether it had enough
+information to leave.
+
 .. figure:: cooperation-overview.svg
    :width: 100%
    :align: center

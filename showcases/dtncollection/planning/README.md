@@ -4,6 +4,10 @@ Which observations should leave first when the next contact might end early?
 Use the recorded bytes and deadlines to compare candidate schedules offline.
 Then check which decisions would require new behaviour in the simulator.
 
+A **contact** is a limited chance to send to another node. The planner uses
+saved records as input. Check what fits before the contact closes and what
+remains in storage. The calculation does not transmit a packet in ARDORA.
+
 Import the serialized observations from an observatory capture into
 SQLite. The study closes the database and reopens it before replaying
 contacts. It checks every reconstructed byte against the capture.

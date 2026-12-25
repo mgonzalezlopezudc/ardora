@@ -60,18 +60,22 @@ UT1 and omits polar motion. The ground station is on a spherical Earth; it does
 not use the showcase's WGS84 ellipsoid. TLE age and propagation error are not
 assessed.
 
-Visibility is sampled at `--sample-step-s`; the start and end of a sampled
-pass are the first and last visible samples. Short or unsampled passes can be
-missed, and visibility between samples is not established. Only full
-simulation minutes contained in sampled passes can be selected. For each
-minute the policy picks one satellite; ties favor the lower satellite index.
-`elevation` uses the midpoint elevation, `remaining` the sampled time to pass
-end, `capacity` that remaining time multiplied by the per-satellite assumed
-`--rates-bps`, and `delay` the smallest assumed `--delays-s`. These values are
-inputs, not link measurements. Adjacent selected minutes are combined into a
-bulletin with a distinct version per satellite. A bulletin becomes eligible for
-advertisement at its start, so actual reception and usable airtime depend on
-the MAC's broadcast opportunities and are not guaranteed by this schedule.
+The generator tests visibility every `--sample-step-s` seconds. The first and
+last visible samples bound the estimated pass. A short pass can fall entirely
+between samples. The generator cannot establish continuous visibility between
+two samples.
+
+Only full simulation minutes inside those bounds qualify. For each minute the
+policy selects one satellite. A tie goes to the lower index. `elevation`
+compares angles above the horizon at the midpoint. `remaining` compares the
+time to the last visible sample. `capacity` multiplies that time by the
+assumed rate in `--rates-bps`. `delay` selects the smallest assumed
+`--delays-s`. The rates and delays are inputs to the policy.
+
+The generator combines adjacent selections into a bulletin with a distinct
+version per satellite. A bulletin becomes eligible for broadcast at its start
+time. Check when the MAC actually sends it and when the ship receives it
+before counting usable airtime.
 
 The default ground-to-shore contacts are the union of selected satellite
 windows, solely as a scenario assumption. This Ethernet link is independent of

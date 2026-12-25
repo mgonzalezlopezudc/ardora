@@ -27,6 +27,14 @@ in the control.
 ``IntegratedVdes``, run 0. Watch the satellite and terrestrial exchanges,
 then pick out the AIS and ASM broadcasts from ship 2.
 
+Inside :ned:`VdesVessel`, :ned:`AisMac` schedules position reports,
+:ned:`AsmMac` handles short application-specific messages, and
+:ned:`VdeTerMac` and :ned:`VdeSatMac` carry the two data services.
+:ned:`VdesTransmissionCoordinator` arbitrates access to the ship’s
+transmitter. Compare actual burst start times **on the same vessel**. Two
+different vessels can be on the air at the same time without competing for the
+same equipment.
+
 Separate four jobs
 ------------------
 
@@ -42,11 +50,9 @@ architecture:
 * **VDE-SAT** (50–100 kHz) extends data exchange beyond coastal range through a
   separate satellite access procedure.
 
-Because a single ship shares onboard radio hardware across these services, its
-equipment coordinator arbitrates simultaneous transmission requests using the
-priority hierarchy AIS > ASM > VDE-TER > VDE-SAT,
-ensuring that routine safety reports retain precedence over lower-priority data
-transfers.
+When simultaneous requests compete for one ship’s transmitter, the coordinator
+gives AIS first priority. ASM follows, then VDE-TER and finally VDE-SAT. A
+routine position report can therefore take precedence over a file transfer.
 
 It is equally important to distinguish overlapping *application lifetimes* from
 overlapping *radio signals*. A long-running transfer spends most of its duration
@@ -58,10 +64,10 @@ a common receiver.
 Keep a background workload
 --------------------------
 
-Open ``examples/vdes/omnetpp.ini``. The ``data`` iteration variable switches the
-three extra VDE transfers on or off together, while every ship retains its
-Class A AIS reporting profile and ship 2 submits the same ASM broadcast at 153 s
-in both runs.
+Open ``examples/vdes/omnetpp.ini``. The ``data`` variable turns the three
+extra VDE transfers on or off together. Both runs keep the same Class A
+position reports on every ship. Ship 2 requests the same ASM broadcast at 153
+s.
 
 .. literalinclude:: ../../../../examples/vdes/omnetpp.ini
    :language: ini
@@ -90,22 +96,21 @@ completes locally at 96.192 s. Shortly afterward, at 100 s, the satellite
 initiates an 1,800-byte downlink to ship 1, which is delivered at 182.992 s and
 confirmed at 191.261 s.
 
-While that satellite downlink is still in flight, terrestrial and ASM exchanges
-run concurrently: ship 0 submits 13 bytes over VDE-TER at 150 s (received at
-shore around 150.733 s), and ship 2 submits its ASM broadcast at 153 s (completing
-locally at 153.479 s). When reading the trace, always match each request ID with
-its full module path, since independent senders each number their own requests
-starting at 1.
+While the satellite transfer is still in progress, ship 0 submits 13 bytes
+over VDE-TER at 150 s. Shore receives them around 150.733 s. Ship 2 requests
+its ASM broadcast at 153 s and records local completion at 153.479 s. When
+reading the trace, always match each request ID with its full module path,
+since independent senders each number their own requests starting at 1.
 
-Comparing the two runs confirms that routine AIS reporting is undisturbed: each
-vessel transmits 18 AIS reports in both runs, and the shore reception counter
-remains steady at 39. Interestingly, ship 2's ASM request finishes slightly
-later in the control run (at 154.013 s) due to slot timing; a single schedule
-pair cannot establish a general benefit from higher traffic, and raw transmission
-counts alone do not characterize reception quality.
+Comparing the two runs confirms that routine AIS reporting is undisturbed:
+each vessel transmits 18 AIS reports in both runs, and the shore reception
+counter remains steady at 39. Ship 2 actually finishes its ASM request
+slightly later in the control run, at 154.013 s. A different slot can account
+for that shift. One pair of schedules cannot tell us whether adding traffic
+generally helps. Check receptions separately from transmission counts.
 
 To isolate a single cross-service scheduling conflict in detail, continue with
-:doc:`../../sharing/doc/index`. To explore fleet-size scaling instead, inspect
-``VdesScalability`` in ``examples/vdes/omnetpp.ini``, which pairs fleets of 10,
-100, and 1,000 vessels with and without a coast-station shutdown at 75 s and
-restart at 87 s—comparing runs at the same fleet size first.
+:doc:`../../sharing/doc/index`. To study fleet size, open ``VdesScalability`` in
+``examples/vdes/omnetpp.ini``. It uses fleets of 10, 100 and 1,000 vessels.
+For each size, compare two runs. In one, the coast station stays on. In the
+other, it shuts down at 75 s and restarts at 87 s.

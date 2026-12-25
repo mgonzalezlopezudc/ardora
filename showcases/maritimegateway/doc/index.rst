@@ -28,6 +28,14 @@ changes.
 vehicle and the fixed sensor. The buoy sends each report on to shore over
 Ethernet.
 
+:ned:`MarineObservationSource` numbers the readings at each instrument.
+:ned:`MarineObservationGateway` receives them at the buoy, queues them and
+sends new datagrams to :ned:`MarineObservationSink` at shore. Pick one source
+and sequence number. Compare its sampling time, its arrival and departure at
+the buoy, and its receipt at shore. A long stay at the buoy points to the
+surface service. A reading missing on arrival there calls for a look
+underwater.
+
 Keeping a ledger at the buoy
 ----------------------------
 

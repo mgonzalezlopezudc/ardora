@@ -7,10 +7,10 @@ tolerance of a lost bundle with the extra space required in the relay.
 [Concurrent observations](BATCH.md) compares interleaving and priority
 ordering when several records compete for the same contact.
 
-**The receiver reconstructed the 17-byte observation from every pair of
-symbols.** The third symbol increased peak serialized storage at the
-relay from 142 to 213 bytes. The extra 71 bytes buy tolerance of one
-missing bundle. They do not help if only one bundle gets through.
+**Any two of the three symbols recovered the 17-byte reading.** Sending the
+third symbol raised peak storage at the relay from 142 to 213 bytes. The extra
+71 bytes let the receiver lose any one bundle. With just one bundle at the
+receiver, the reading is still incomplete.
 
 The [collection example](erasure.ini) sends three independent BPv7
 bundles over wired PPP links. This is an application coding experiment.

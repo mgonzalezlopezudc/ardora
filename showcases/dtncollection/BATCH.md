@@ -42,14 +42,16 @@ hop. No packets are randomly lost in these comparisons.
 | BatchStore | 10 | 9 | 3 | 36 | 422 |
 | BatchData | 10 | 6 | 3 | 36 | 422 |
 
-With just two unexpected slots, interleaving leaves two incomplete
-records. Sending the highest priority pair first preserves temperature.
-The producer uses `symbolBudget` to reserve a pair per record in priority
-order, then spends remaining slots on a third symbol in the same order.
-BatchOne predicts one slot and sends nothing. BatchStore limits the
-producer to six bundles. The first six interleaved symbols carry parity
-and left halves, so the receiver reconstructs all three right halves
-even though storage refuses the last three submissions.
+Suppose the contact closes after only two slots. Interleaving pieces from
+different records leaves both incomplete. Sending the highest priority pair
+first preserves the temperature reading. The producer uses `symbolBudget` to
+reserve pairs in priority order, then uses spare slots for a third symbol in
+the same order.
+
+`BatchOne` predicts only one slot and sends nothing. In `BatchStore` the store
+accepts six bundles and refuses the last three. The first six carry parity and
+the left halves of three readings. The receiver can recover all three right
+halves.
 
 ## Scope and reproduction
 

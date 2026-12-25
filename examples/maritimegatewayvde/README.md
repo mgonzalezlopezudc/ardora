@@ -10,11 +10,15 @@ The radio confirmation returns to the ship independently of the
 last UDP datagram. Compare the sink's unique receipts with the
 ship's request results.
 
-The TER application owns the only observation forwarding queue. It submits
-at most one request at a time and uses the observation creation time to set
-the service deadline. The maximum observation payload is 194 bytes. The
-23-byte observation header fills the rest of the 217-byte VDE application
-budget. The VDE receipt and the final UDP sink have separate counters.
+`MarineVdeTerGateway` on the ship owns the only observation queue. It submits
+one request at a time and uses the original sampling time to set the deadline.
+The 23-byte observation header leaves 194 bytes of the 217-byte application
+budget for the payload.
+
+At the base station `MarineVdeTerReceiver` hands the reading to
+`MarineVdeUdpEgress`. Check that handoff before looking for the reading at
+`MarineObservationSink`. A failed UDP delivery can leave a perfectly good
+radio receipt.
 
 Run the `AcousticToVdeTer` network with the supplied INI. The single-record
 configuration produces one submission, one acknowledged completion and one

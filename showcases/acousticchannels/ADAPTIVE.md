@@ -5,6 +5,11 @@ react to the last reception, but what happens to the first report after the
 change? Follow the six departures in order and add up the radiated energy as
 well as the decodes.
 
+`AcousticRateReceiver` evaluates a packet using its current mode.
+`AcousticAdaptiveTransmitter` can use the resulting feedback only for a later
+transmission. Find the first packet after the noise rises and compare its mode
+with the one that follows.
+
 **The adaptive modem decoded five of six packets while using 43.75% less
 radiated energy than fixed robust mode.** The robust setting decoded all
 six. The choice depends on whether the first observation during a noise

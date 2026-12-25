@@ -42,16 +42,23 @@ receiver-local reports, then supplies one velocity and grid heading per
 vessel. Grid heading is clockwise from the scene's north axis. Body heading and
 velocity can differ.
 
-The reference wire uses ASCII lines with tab-separated fields and LF endings.
-`HELLO` carries version, time scale, step length, step count, anchor and
-initial state count. `STATE` carries vessel identity, MMSI, position, velocity
-and grid heading. `READY` acknowledges the initial state. `STEP` and
-`FINISH` carry the boundary index, raw tick and counts of following states and
-reports. A `REPORT` carries receiver identity, delivery and arrival ticks,
-physical frequency and logical AIS bits. A `MOTION` response contains one
-`MOVE` per controlled identity. `FINISHED` acknowledges the final tick.
-The [implementation plan](../../plan/done/ais-external-research-interfaces.md#c14--add-bounded-fixed-step-maritime-controller-exchange)
-defines field limits and numeric grammar.
+The two processes exchange ASCII lines. Tabs separate the fields and a line
+feed ends each line. Follow one exchange in order.
+
+`HELLO` gives the version, time scale, step length, step count, geographic
+reference point and number of initial states. Each `STATE` gives a vessel
+identifier, its Maritime Mobile Service Identity (MMSI), position, velocity
+and heading relative to the grid. `READY` acknowledges that starting state.
+
+`STEP` gives the step number, the time in simulation ticks and the numbers of
+states and reports to follow. A `REPORT` identifies the receiver and gives the
+delivery and arrival ticks, physical frequency and logical AIS bits. In reply,
+`MOTION` contains one `MOVE` per controlled vessel.
+
+`FINISH` has the same timing and count fields as `STEP`. `FINISHED`
+acknowledges the last tick. The [implementation
+plan](../../plan/done/ais-external-research-interfaces.md#c14--add-bounded-fixed-step-maritime-controller-exchange)
+defines field limits and the format of numbers.
 
 Recording and replay use the `ClosedLoopOperational` fixture. Replay checks the
 launched build and fixture hashes. Keep the same installed OMNeT++ libraries,

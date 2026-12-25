@@ -65,13 +65,14 @@ cancel the active deadline. The offer interval must allow all the probes.
 | HybridInductionBoundary | Optical, acoustic, acoustic | 3/3 |
 | HybridInductionTick | Optical, induction, acoustic | 3/3 |
 
-The induction probe echo at 2 m takes exactly 11.360014 ms after
-its departure, including propagation. At an equal deadline it
-cannot authorize induction transmission. Adding one nanosecond
-admits the same reply. A late optical echo also cannot authorize
-the current induction probe. In HybridInductionStop the pending
-second observation is canceled and the late echo reaches a
-closed UDP socket, causing an ICMP port-unreachable frame.
+At 2 m the reply to the induction probe takes exactly 11.360014 ms, including
+travel time. A reply at the deadline is too late. Extending the deadline by
+one nanosecond lets the sender use the same reply. A late reply to an optical
+probe cannot authorise an induction transmission.
+
+In `HybridInductionStop` the second observation is cancelled before the echo
+arrives. Its UDP socket has already closed, so the late reply triggers an ICMP
+port-unreachable message.
 
 At the second offer the induction choice reduces delay from
 189.53 ms with both probes failing to 22.68 ms. These measurements

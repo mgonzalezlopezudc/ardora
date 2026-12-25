@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="268" viewBox="0 0 760 268" role="img" aria-labelledby="title">
+  <title id="title">The local request result comes before the receiving application</title>
+  <rect width="760" height="268" rx="14" fill="#f7fafc"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="17">
+    <text x="24" y="33" text-anchor="start" font-size="17" fill="#163653" font-weight="bold">Shore application</text>
+    <text x="733" y="33" text-anchor="end" font-size="17" fill="#163653" font-weight="bold">Ship application</text>
+    <rect x="49" y="106" width="570" height="50" rx="5" fill="#225f9a"/>
+    <text x="334.0" y="137.0" text-anchor="middle" font-size="17" fill="white" font-weight="bold">Wait for the reserved slot</text>
+    <rect x="619" y="106" width="85" height="50" rx="5" fill="#007267"/>
+    <text x="661.5" y="137.0" text-anchor="middle" font-size="17" fill="white" font-weight="bold">Send</text>
+    <path d="M49 86 L49 176" stroke="#466278" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="M619 86 L619 176" stroke="#466278" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="M704 86 L704 176" stroke="#466278" stroke-width="2" stroke-dasharray="5 5"/>
+    <text x="48" y="72" text-anchor="start" font-size="17" fill="#163653" font-weight="bold">121.000 s</text>
+    <text x="619" y="72" text-anchor="middle" font-size="17" fill="#007267" font-weight="bold">121.653333 s</text>
+    <text x="48" y="202" text-anchor="start" font-size="17" fill="#225f9a" font-weight="bold">Request 1</text>
+    <text x="590" y="202" text-anchor="end" font-size="17" fill="#007267" font-weight="bold">Local result</text>
+    <path d="M596 198 L619 160" stroke="#007267" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#007267" transform="translate(619 160) rotate(-58.82)"/>
+    <text x="737" y="246" text-anchor="end" font-size="17" fill="#163653" font-weight="bold">Ship decodes at 121.749171 s</text>
+    <path d="M709 219 L708 162" stroke="#466278" stroke-width="2.5"/>
+    <path d="M0 0 L-12 -6 L-12 6 Z" fill="#466278" transform="translate(708 162) rotate(-91.01)"/>
+  </g>
+</svg>

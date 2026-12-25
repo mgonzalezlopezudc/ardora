@@ -5,10 +5,10 @@ The buoy can first send to shore at 18 s. Two instruments have
 already delivered all eight readings by then. What can a faster
 underwater link still change?
 
-The seabed sensor sends three of those readings. Compare a flash
-of light with an acoustic transmission for each one. The contact
-can hide a gain in travel time at shore while the change in airtime
-remains visible in the energy drawn underwater.
+The seabed sensor sends four readings. In one run all four travel by sound. In
+the other, the first three travel by light. The buoy has to wait until 18 s in
+both runs. Will the shorter underwater transmissions still save battery
+energy?
 
 Start with the sensor's battery. Then check the battery of a passing
 autonomous underwater vehicle (AUV). It uses the same acoustic modem
@@ -27,6 +27,13 @@ sampling times of the two sources.
 * The vehicle (source 202) samples at **2.5, 7, 11.5 and 16 s** as it
   travels at 1.5 m/s along a survey line at a depth of 18 m. It sends
   all four readings by sound.
+
+The two :ned:`MarineObservationSource` applications number their readings
+independently. At the buoy :ned:`MarineDtnMultiBearerGateway` submits them to
+:ned:`BundleProtocolAgent` for storage. When the contact opens,
+:ned:`BundleUdpCla` carries the bundles to shore. Check that
+:ned:`MarineDtnObservationSink` received four readings from **each** source
+before comparing energy costs.
 
 The buoy stores each reading in a bundle. Its contact with shore lasts
 from 18 s up to 28 s. At one submission every 0.5 s, the eighth can
@@ -254,10 +261,10 @@ Ranging exchanges are omitted.
    :width: 100%
    :align: center
 
-Live Qtenv 3D OpenSceneGraph recording of ``MobileLocalized3d`` showing all
-four non-coplanar ranging anchors, the moving relay AUV with live violet
-ranging fix overlays, expanding turquoise HH-VBF acoustic wavefronts, and
-the surface buoy sink.
+In the Qtenv 3D view of ``MobileLocalized3d``, find the four anchors at
+different positions and depths. Violet marks show where the moving relay
+estimates it is. Follow the turquoise acoustic wavefronts as HH-VBF forwards
+the packet toward the buoy.
 
 What if three sensors speak at once?
 -------------------------------------

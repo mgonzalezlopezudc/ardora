@@ -6,6 +6,10 @@ rates](https://acomms.whoi.edu/micro-modem/installation-testing-troubleshooting/
 give **3.9 s** for the FSK Rate 0 packet and **5 s** for the signal
 including cycle initiation (CI).
 
+In the [packet experiment](../../showcases/acousticmodems/doc/index.rst),
+`FixedModemTimingTx` uses the 3.9 s interval. Check when the last bit reaches
+`FixedAcousticModemRadio` before comparing the number of decoded packets.
+
 The offline descriptor uses the packet interval alone, 32 service
 bytes and 4 kHz of bandwidth. Check that the selected simulation
 clock can represent that interval exactly.

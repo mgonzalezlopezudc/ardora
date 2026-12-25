@@ -139,14 +139,16 @@ and re-election under those assumptions.
 
 ![Measured task assignments, travel distance and election recovery](doc/fleet-autonomy.png)
 
-*Figure 1. (A) Distinct assigned tasks per decision round. (B) Sum of
-remaining geometric travel distance for the selected tasks; a cross
-indicates that no task was assigned. (C) Local leader selection at
-each deadline, with a cross for no accepted majority and a dash for
-no decision emitted. (D) Measured X coordinates from 50 ms mobility
-probes; vertical lines mark the leader crash and restart. (E)
-Instantaneous RMS of the planar relative-slot error over all three
-physical pairs, including inactive vehicles.*
+*Figure 1. From a decision to a change in formation.* Read A and B together. A
+counts distinct tasks assigned in each round. B sums the distance still to
+travel to those tasks. A cross in B means that nobody received a task.
+
+C shows which leader each vehicle chose at the deadline. A cross means no
+candidate gained the required majority. A dash means the vehicle issued no
+decision. D plots the measured x coordinates every 50 ms, with vertical lines
+at the leader’s crash and restart. E gives the root mean square error in the
+horizontal spacing of all three pairs at each instant, including inactive
+vehicles.
 
 ### Fleet allocation results
 

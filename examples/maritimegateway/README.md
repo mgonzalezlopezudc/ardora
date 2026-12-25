@@ -6,6 +6,10 @@ above it. Both networks use the same source, gateway and sink.
 The acoustic and surface subnets are separate, so the buoy creates
 a new datagram for the last hop.
 
+`MarineObservationSource` gives each sample a sequence number.
+`MarineObservationGateway` creates a new packet for the second leg. Find the
+same number at `MarineObservationSink` to compare delays over the two routes.
+
 After [building ARDORA](../../README.md#build-and-run-on-linux),
 run both configurations here. Look for the record at 3.384 s
 at the buoy before comparing the two receipt times ashore.

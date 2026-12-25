@@ -10,10 +10,10 @@ A coast station misses a report, a vehicle misses a turn and
 a buoy misses its chance to send. Which event would you look for
 first in each case?
 
-Each showcase follows a particular exchange. Use the diagram to
-predict what the receiver should know, watch the exchange in the
-replay and compare the measurements in the two runs. Start with
-one of these three paths.
+Start with one of the three exchanges below. In each replay, pause just before
+the receiver must act. What has it actually heard? The map shows all the
+nodes, including ones whose messages never arrived. Use the receiving module’s
+log or delivery count to test your prediction.
 
 * **A ferry changes course.** :doc:`Plot the track </doc/src/users-guide/chart>`
   and check what the :doc:`coast station <../ais/vesseltracking/doc/index>`

@@ -1,10 +1,14 @@
 # Maritime AIS examples
 
-Three ships listen for a minute before sending their first position
-reports. Will they make the same choice about a quiet slot? A
-Class A station, a self-organizing Class B station and a carrier-sense
-Class B station share the harbour. Each ship listens on two channels
-and has one transmitter.
+The Automatic Identification System (AIS) lets ships broadcast their identity
+and position. Here three ships listen for one minute before sending their
+first reports. Which one will transmit first?
+
+The station class selects the access rules in `AisMac`. One vessel uses Class
+A. The two Class B vessels use different methods. The self-organising (SO)
+station plans future slots. The carrier-sense (CS) station listens for
+activity before sending. Each vessel has one transmitter and can listen on two
+channels.
 
 Follow the [Linux build](../../README.md#build-and-run-on-linux) and
 run `ardora --release -u Cmdenv -c MixedFleet -r 0` in this directory.
@@ -13,12 +17,15 @@ the [vessel mobility showcase](../../showcases/ais/vesselmobility/doc/index.rst)
 
 ## Controlling a ship from shore
 
-`ShoreControl` sends a Message 16 position-rate assignment followed by a regional Message 22. The command payloads in the configuration are logical AIS bytes. The base station adds the link framing when it transmits.
+In `ShoreControl`, the base station first tells a ship how often to report
+its position (Message 16). Then it sends channel instructions for a
+geographic area (Message 22). The configuration gives the contents of
+the AIS messages. The base station adds the link framing when it transmits.
 
 `BinaryBroadcast` sends single-slot Message 8 broadcasts from a Class A
 vessel at 132 s, a Class B SO vessel at 137 s and a shore station at 146 s.
-An application on the fourth vessel prints the source MMSI, frequency and
-payload bytes. The Class B CS vessel has no application. Use seed set 1 and
+An application on the fourth vessel prints the sender's nine-digit
+Maritime Mobile Service Identity (MMSI), frequency and payload bytes. The Class B CS vessel has no application. Use seed set 1 and
 run for the configured 155 simulated seconds.
 
 ```sh
@@ -29,14 +36,19 @@ ardora --debug -u Cmdenv -c BinaryBroadcast --cmdenv-express-mode=false \
 Result code 0 means the local MAC submitted the message to the radio.
 The receive lines show over-the-air delivery separately.
 
-`BinaryBroadcastRatdma` submits 40 application bytes from a Class A vessel
-using RATDMA. `BinaryBroadcastFatdma` submits 100 application bytes from
-shore using an extra Message 20 reservation on AIS 1. Its reservation is
-five slots long and recurs every 25 slots. The FATDMA configuration enables
-`preferReservedBroadcastAccess` on the shore MAC. `BinaryBroadcastItdma`
-uses the same option on a moving Class B SO vessel. It submits 40 bytes near
-a scheduled position report after the vessel has completed network entry.
-This seeded scenario runs for 4,632 simulated seconds.
+Compare three ways to find time on the channel. The **slot** is the
+unit of time a station can reserve.
+
+* `BinaryBroadcastRatdma` uses random access (RATDMA). A Class A vessel
+  chooses from the free slots it knows about to send 40 application bytes.
+* `BinaryBroadcastFatdma` uses a fixed reservation (FATDMA). Shore
+  announces five consecutive slots on AIS 1 in an extra Message 20.
+  The reservation repeats every 25 slots. The shore MAC uses
+  `preferReservedBroadcastAccess` to send 100 bytes in reserved slots.
+* `BinaryBroadcastItdma` uses incremental access (ITDMA). A moving
+  Class B SO vessel announces a later transmission in a position report.
+  It uses the same MAC option and submits 40 bytes after joining the
+  network. This seeded scenario runs for 4,632 simulated seconds.
 
 ```sh
 for config in BinaryBroadcastRatdma BinaryBroadcastFatdma BinaryBroadcastItdma; do

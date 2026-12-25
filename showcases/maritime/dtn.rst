@@ -11,6 +11,12 @@ will still be eligible at the second contact. The three experiments
 change the forwarding decision, the connection and the protection
 that travels with the bundle.
 
+At the sensor :ned:`BundleProtocolAgent` wraps the reading in a bundle, a
+record that can be stored and forwarded. At the ship another agent holds it
+until a link opens. Find the creation time on the first leg and add the
+lifetime. If the bundle expires while waiting, changing the speed of the
+second link cannot bring it back.
+
 .. figure:: ../dtncollection/doc/figures/contact-windows.svg
    :width: 100%
    :alt: Two disjoint contacts connected by storage at a relay.

@@ -1,30 +1,24 @@
 Why a terrestrial grant can delay a satellite reply
 ===================================================
 
-A ship has already received a satellite segment. Why would a
-coast station's next grant delay confirmation to the satellite?
+Ship 1 receives a message from a satellite. It can acknowledge
+the message eight seconds later, but stays silent. The reason is a radio
+message addressed to **ship 0**. Why should ship 1 obey it?
 
-Terrestrial and satellite VHF Data Exchange (VDE-TER and VDE-SAT,
-ITU-R M.2092) can share paired uplink and downlink channels.
-The reply needs its own uplink opportunity. A terrestrial allocation
-known to the vessel can take priority there even after a clear
-satellite downlink.
+A coast station can reserve part of a radio channel for a ship's
+upload. It broadcasts this permission, called a *grant*, so that
+other ships know when to keep clear. Ship 1 hears the grant before
+its turn to use the same channel for a satellite reply.
 
-In this showcase, a coast station advertises a terrestrial channel map while a
-satellite pages ship 1 and delivers an 1,800-byte segment. The two runs of
-``SharedChannels`` share the exact same traffic and satellite track: run 0
-carries satellite data and acknowledgments on dedicated **pair A** (50 kHz,
-Link ID 25), whereas run 1 moves those bursts onto wider, terrestrial-shared
-**pair C** (100 kHz, Link ID 28) while keeping paging and grants on pair A.
+In the VHF Data Exchange System (VDES), the terrestrial service
+(VDE-TER) and satellite service (VDE-SAT) can share a pair of
+channels under ITU-R M.2092. Ships send on one and listen on the
+other. In this example the satellite reply and the upload to shore
+both need the channel that ships use to send.
 
-``SharedChannelsWithAllocation`` keeps pair C active and replaces ship 0's
-short terrestrial request with a 300-byte controlled upload. The shore
-station's grant activates terrestrial lane 5 from 129.6 to 136.8 s, overlapping
-ship 1's first pair-C acknowledgment opportunity at 136.133 s on the shared
-uplink band. Because ship 1 has decoded the terrestrial grant, it defers that
-conflicting reply and transmits its acknowledgment only after the next
-satellite grant—even though the 1,800-byte downlink was already delivered once
-at 127.992 s.
+Follow two events in ARDORA. First, find when ship 1 receives the
+1,800 bytes. Then check when the satellite learns of that delivery.
+Compare the same exchange with and without the reservation.
 
 .. figure:: exchange.svg
    :width: 100%
@@ -41,52 +35,60 @@ at 127.992 s.
 the reply at 136.133 s. Ship 1 waits for the next satellite grant and
 replies at 155.333 s.
 
+Follow **ship 1**, even when the grant names ship 0. Ship 1’s :ned:`VdeTerMac`
+hears the allocation. Its :ned:`VdeSatMac` has data to acknowledge on the
+shared uplink. Match the time, channel and direction of the grant to the
+proposed reply. Check when the satellite hears the acknowledgment as well as
+when ship 1 received the data.
+
 Read a grant in three dimensions
 --------------------------------
 
-Every VDES resource assignment defines a region in three dimensions: **when**
-it is active in time, **where** it sits in frequency, and **in which direction**
-(uplink or downlink) the burst travels. Visualized on a time-frequency grid, a
-terrestrial allocation forms a reserved rectangle. Overlapping in time alone
-does not create a conflict if the frequency bands are disjoint; a conflict
-arises only when a candidate satellite reply lands inside the same shared
-uplink band during the reserved window.
+Compare the time, the frequency band and the direction of the two
+transmissions. A ship sends on the *uplink* and receives on the
+*downlink*. A terrestrial upload and a satellite reply both use the
+uplink. They can still occur at the same time if they use separate
+frequency bands.
 
-Testing the first pair-C acknowledgment opportunity at 136.133 s makes the
-overlap concrete: it arrives 136.8 − 136.133 = 0.667 s before
-the terrestrial allocation ends. Because ship 1 decoded the shore grant, its
-MAC keeps the transmitter silent rather than colliding with the terrestrial
-uplink. Whenever a reply seems delayed, check for a suppressed transmission at
-the ship before attributing the delay to radio loss.
+On pair C the reply would use the same band as the upload. The first
+chance to reply comes at 136.133 s, just 136.8 − 136.133 = 0.667 s
+before the reservation ends. Ship 1 knows about the grant, so it
+stays silent.
 
-Notice also that the downlink payload had already been delivered to ship 1's
-application at 127.992 s. Waiting for a later acknowledgment opportunity extends
-how long the *sender* remains uncertain, without altering the *receiver's*
-first delivery time. Tracking acknowledgments and distinct delivered bytes
-separately keeps these two metrics clear when comparing channel pairs.
+Ship 1's application already has the data at 127.992 s. Only the
+satellite has to wait to learn of that success. Compare the time
+when the ship receives the last byte with the time when the
+satellite receives confirmation.
+
+.. figure:: reply-opportunity.svg
+   :width: 100%
+   :alt: Ship 1 receives data at 127.992 s but its reply at 136.133 s would fall inside the terrestrial grant. It replies at 155.333 s.
+
+   Read the clock at ship 1 in ``SharedChannelsWithAllocation``, run 1. The grant
+   for ship 0 occupies lane 5 from 129.6 to 136.8 s. The next satellite
+   opportunity comes well after that grant ends.
 
 Separating channel sharing from a larger data block
 ---------------------------------------------------
 
-A dual-service VDES terminal reconciles two independent scheduling authorities:
-a coast station assigning terrestrial resources and a satellite offering return
-opportunities. To prevent harmful interference on shared frequencies, the ship
-must combine both schedules before keying the transmitter.
-
-The showcase isolates two distinct effects across three experiments:
+A coast station schedules terrestrial uploads. A satellite schedules
+replies to its own transmissions. The ship must consult both schedules.
+Keep the traffic and satellite track fixed between runs 0 and 1
+of ``SharedChannels``. Compare their block sizes first. Then change
+ship 0's upload to see the effect of the grant.
 
 1. ``SharedChannels`` run 0 (sharing disabled) sends the 1,800-byte downlink
-   over **pair A** using **Link ID 25** (50 kHz, 597 information bytes per
+   over dedicated **pair A** using **Link ID 25** (50 kHz, 597 information bytes per
    90-slot burst), requiring 4 fragments.
 2. ``SharedChannels`` run 1 (sharing enabled) moves the data and acknowledgment
    to **pair C** using **Link ID 28** (100 kHz, 2,640 information bytes per
-   90-slot burst) while retaining control messages on pair A. Because Link ID 28
+   90-slot burst). Pages and grants stay on pair A. Because Link ID 28
    carries a much larger information block, the entire 1,800-byte segment fits
    into a single fragment.
 3. ``SharedChannelsWithAllocation`` run 1 keeps pair C and Link ID 28 fixed and
-   introduces an allocated terrestrial upload, giving the shore station a reason
-   to reserve the overlapping uplink lane. Comparing experiment 3 against
-   experiment 2 isolates the pure effect of the terrestrial reservation.
+   replaces ship 0's short request with a 300-byte upload. The coast station
+   broadcasts a grant reserving lane 5 from 129.6 to 136.8 s. Compare ship 1's
+   reply with the reply in the preceding run.
 
 .. literalinclude:: ../../omnetpp.ini
    :language: ini
@@ -95,27 +97,27 @@ The showcase isolates two distinct effects across three experiments:
 Read the addresses before interpreting the conflict
 ---------------------------------------------------
 
-Pay close attention to station identities: ship 0 requests the terrestrial
-upload, whereas ship 1 receives the satellite downlink. The reserved
-terrestrial lane belongs to a *different* vessel from the one scheduled to
-acknowledge the satellite. A conflict check that inspected only ship 1's own
-transmit queue would miss the overlap entirely; compliance depends on ship 1
-decoding the shore station's broadcast grant and avoiding the reserved uplink
-opportunity.
+Ship 0 requests the terrestrial upload. Ship 1 receives the satellite
+downlink. Looking only at ship 1's transmit queue would miss the conflict.
+Look for the grant that ship 1 overheard when the coast station answered
+ship 0.
 
-Taking the satellite's 100 s submission as the time origin, pair C delivers the
-segment at 127.992 s (27.992 s elapsed). Without an overlapping terrestrial
-grant, confirmation arrives at 136.261 s—8.269 s after delivery. With the
-overlapping grant, ship 1 skips 136.133 s and replies at the next opportunity,
-155.333 s; the difference 155.333 − 136.133 = 19.200 s matches
-the exact extra latency visible in the confirmation bars.
+The satellite submits the segment at 100 s. On pair C, ship 1
+receives it at 127.992 s, a delay of 27.992 s. Without the
+overlapping grant, confirmation reaches the satellite at 136.261 s.
+That adds 8.269 s after delivery.
 
-**Test a competing explanation.** If ship 1 had actually transmitted at
-136.133 s and lost the burst to interference at the satellite, the RF trace
-would show a transmission start at ship 1 followed by a failed reception. The
-complete absence of an RF start at 136.133 s in the timeline below proves local
-deferral—and explains why sender confirmation takes longer without any second
-application delivery.
+With the grant, ship 1 skips the opportunity at 136.133 s and
+replies at 155.333 s. Subtract the two times to predict how much
+longer the satellite waits for confirmation. Look for an extra
+**19.200 s** in the bars below.
+
+**Could interference explain the missing reply?** If ship 1 had transmitted at
+136.133 s, the radio trace would show a transmission starting at the ship. A
+collision that destroyed the burst would then show up as a failed reception at
+the satellite. The timeline below shows no such transmission at
+136.133 s. Ship 1 deferred its reply. The satellite waits longer for
+confirmation, and the application receives the data just once.
 
 Run the showcase
 ----------------

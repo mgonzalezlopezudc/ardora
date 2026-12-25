@@ -5,6 +5,11 @@ can the remaining vehicles finish before they need to charge? Recalculate
 the round trip, including the effect of the current, then repeat when the
 failed vehicle returns.
 
+Read the trip list as a plan. The vehicle has to get to the sensor, take the
+reading on board and come back within reach of the buoy. Check which of these
+events appear in the packet trace before treating a revised assignment as a
+completed trip.
+
 The mission control companion can reconsider independent collection trips when
 a vehicle fails or is repaired. It uses the same deterministic round-trip,
 current and charging calculations as [mission_planner.py](mission_planner.py).

@@ -5,6 +5,11 @@ a buoy. The flight takes 100 ms, yet the first delivery occurs
 at 3.4 s. The sender listens for 2.2 s and the frame occupies
 the channel for 1.1 s.
 
+JANUS is a common acoustic signalling format. `JanusApplication` queues the
+message and `JanusMac` listens before releasing it to `JanusRadio`. At the
+buoy measure the delay between the start of reception and delivery. The
+receiver needs the entire frame.
+
 Run `ardora --release -u Cmdenv -c PointToPoint -r 0` from this
 directory after [building ARDORA](../../README.md#build-and-run-on-linux).
 Locate those three intervals. The remaining examples keep the

@@ -27,13 +27,15 @@ interfaces use independent radio media and frequency bands because the two
 MACs have different frame formats. The thresholds and radio settings are
 experiment inputs. The result is a controlled test of the decision path.
 
-The controller reads simulation signals directly from both endpoints. It
-models instantaneous feedback without an over-the-air feedback packet. It
-counts arrivals in the epoch in which they occur, so traffic crossing an
-epoch boundary can give a misleading ratio. Every successful secondary
-epoch makes the next decision return to the unavailable primary. That
-oscillation illustrates why this simple policy needs a hold-down interval
-or a periodic probe before being used as a control strategy.
+The controller sees simulation signals from both endpoints immediately. No
+return packet crosses the water. It counts arrivals in the interval when they
+occur. A reading sent just before a boundary and delivered just after it can
+therefore lower one interval’s delivery ratio and raise the next.
+
+After each successful interval on the secondary service, the controller
+returns to the unavailable primary service. Count those switches as well as
+deliveries. To avoid switching back so soon, the controller could wait longer
+or probe the primary service periodically.
 
 Build INET and ARDORA in both modes. Run from this directory in the same shell.
 

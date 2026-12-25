@@ -20,6 +20,14 @@ one direction accumulates to 6 m in a minute. A range measurement
 from a fixed beacon can help correct that drift, but the vehicle
 moves while it waits for the reply.
 
+.. figure:: navigation-inputs.svg
+   :width: 100%
+   :alt: The controller acts on a filtered position. Only the evaluator compares that estimate with the vehicle’s actual position.
+
+   The first exercise measures position error on a fixed route. The next lets the
+   controller steer from the estimate. The evaluator can see the true position in
+   both exercises.
+
 .. admonition:: A survey in four comparisons
 
    #. Keep the route fixed and add depth and ranges from four
@@ -127,10 +135,14 @@ waypoints, ending at the starting point. Both policies use fused estimates.
    position enters the 1.10 m circle, even when true position lies outside;
    ``Guarded`` adds a 1.5·u uncertainty margin and pauses for tighter fixes.
 
-**Predict** which policy finishes first and which makes fewer false
-arrivals. ``Naive`` accepts an estimated distance of at most 1.10 m.
-``Guarded`` adds an uncertainty margin and can pause motion. Check the
-true distance at each acceptance, including the last one.
+Before running, try an estimated distance of 0.6 m with 0.4 m uncertainty.
+``Naive`` accepts because 0.6 m is inside the 1.10 m radius. ``Guarded`` adds
+1.5 × 0.4 m and gets 1.2 m, so it waits. See the :doc:`arrival limits
+</showcases/underwaterranging/doc/waypoint-navigation>` side by side.
+
+**Predict** which policy will finish first and which will make fewer false
+arrivals. Check the actual distance at every declared arrival, including the
+last one.
 
 .. code-block:: bash
 

@@ -1,10 +1,10 @@
 # Contribute a change
 
-A JANUS sender has promised to repeat a measurement. An emergency
-reaches the head of the queue just as the appointment falls due.
-Which packet should leave? In the [sender test](derive-tests.md)
-the emergency cancels the repeat and uses that same instant. A test
-that checks only departure time would accept either packet.
+Two underwater devices use JANUS, a common acoustic signalling format. The
+sender announces that it will repeat a measurement. An emergency message
+reaches the front of the queue just as the repeat is due. Which packet should
+leave? In the [sender test](derive-tests.md) the emergency replaces the
+repeat. A test that checks only departure time would accept either packet.
 
 Start a contribution by naming a decision like this one. Write down
 the observation that would expose an error, then choose the module,

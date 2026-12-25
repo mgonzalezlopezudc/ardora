@@ -6,6 +6,11 @@ decisions separately. The relay selector weighs progress, link quality
 and energy. The access controller uses recent delivery outcomes to
 decide when to reserve the channel.
 
+Start with one decision in the saved event sequence. Compare the depth and
+error bound of each candidate with the progress it offers. Then inspect how
+the assumed link probabilities affect the choice. These inputs stand in for
+observations that a simulated radio would have to collect.
+
 The accompanying [Python study](network_study.py) explores a controller that
 uses delivery outcomes to switch access modes during a single run. It also
 selects a relay using depth, link probability, remaining energy and a bound

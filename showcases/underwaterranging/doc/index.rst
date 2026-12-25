@@ -31,6 +31,13 @@ is, where it thinks it is and whether it has any estimate at all.
 samples 0 and 1. Only the second of these reaches the sink through the
 relay.
 
+Trace a single decision through :ned:`RuntimeRouting`.
+:ned:`RuntimeRangePositionEstimator` turns timed acoustic replies into a
+position. :ned:`RuntimeDepthAdapter` supplies its depth to
+:ned:`UnderwaterDbr`. Read the depth in the incoming packet next to that
+estimate. The relay cannot use the sensor’s position on the simulation map to
+correct what the sensor wrote.
+
 Navigation studies
 ------------------
 

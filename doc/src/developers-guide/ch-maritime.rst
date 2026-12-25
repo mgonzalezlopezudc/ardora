@@ -21,11 +21,12 @@ configuration start with :doc:`../users-guide/ch-maritime`.
 Who can report success?
 -----------------------
 
-In the :doc:`AIS Message 8 example <ch-maritime-radio>`, the
-application supplies the bytes, the medium access control (MAC)
-layer schedules the frame and the radio starts the transmission.
-The application receives its local result at that start event.
-The receiving ship still has to collect the entire frame.
+In the :doc:`AIS Message 8 example <ch-maritime-radio>`, a coast station
+broadcasts a binary notice to ships using the Automatic Identification System
+(AIS). The application supplies the bytes. The medium access control (MAC)
+layer schedules a burst. When the radio starts the burst, the application gets
+its local result. A ship still has to receive the remaining bits before it can
+read the notice.
 
 .. figure:: maritime/owners.svg
    :width: 100%

@@ -10,6 +10,13 @@ sender in **200 ms**. Put the second start inside those 200 ms.
 In ARDORA, compare the power each sender has measured with the
 two intervals the buoy actually receives.
 
+JANUS is a common acoustic signalling format for underwater devices. At each
+sender, :ned:`JanusMac` uses the power observed by its local radio to decide
+when to send. :ned:`AcousticRadioMedium` delays each burst on its way to the
+other two nodes. Look for an idle decision at both senders followed by
+overlapping arrivals at the buoy. A quiet measurement describes only the water
+at that sender at that instant.
+
 .. figure:: figures/contention-link.svg
    :width: 100%
    :alt: Each transmitter is 150 m from the listener and 300 m from the other transmitter.
@@ -77,10 +84,10 @@ because the detector integrates power over the full 100 ms window, a brief
 high-power burst and a weaker signal spanning the entire window can yield the
 same window average.
 
-Keep the two 3 dB thresholds conceptually distinct: at the *sender*, a 3 dB
-margin above the background estimate decides whether the channel is busy; at
-the *listener*, a 3 dB SNIR margin above interference plus noise decides
-whether a packet can be decoded. The same numerical threshold answers two
+Both thresholds are 3 dB but they answer different questions. At the sender,
+is the measured power 3 dB above the estimated background? At the listener, is
+the desired signal strong enough compared with the interference plus noise to
+clear the 3 dB decoding threshold? The same numerical threshold answers two
 different physical questions at two different nodes.
 
 Read a busy window backward
@@ -88,16 +95,13 @@ Read a busy window backward
 
 In the staggered run, node 0 begins transmitting at 2.2 s and its wavefront
 arrives at node 1 at 2.4 s. The interval from 2.4 to 2.5 s is therefore the
-first complete 100 ms observation window containing that signal. Because the
-MAC records each window's decision at its *end* timestamp, the sample-hold
-trace rises at 2.5 s—mistaking that 2.5 s marker for the wavefront's arrival
-instant would overestimate the inter-sender range by a full 150 m.
+first complete 100 ms observation window containing that signal. The MAC records its decision at the *end* of each window. That is why the
+trace steps up at 2.5 s. Treating this marker as the instant the wave arrived
+would put the two senders 150 m too far apart.
 
-Once node 0 finishes and the channel clears, watch the transition from waiting
-for idle into random contention: the first idle window allows the access state
-machine to proceed, but transmission does not start instantaneously, explaining
-the gap between the last busy sample and sender 1's departure diamond in the
-plot below.
+After node 0 finishes, find the first idle window at node 1. It lets node 1
+start competing for the channel. The random wait that follows explains the gap
+between the last busy sample and the diamond marking its departure.
 
 To observe how JANUS handles an unknown noise floor, run
 ``ardora -u Cmdenv -c AdaptiveBackground -r 0`` from ``showcases/janus``. In that
@@ -114,11 +118,11 @@ Compare the start times
    ardora --release -u Qtenv -c Contention
    ardora --release -u Qtenv -c SimultaneousStart
 
-In ``Contention``, ``node[0]`` queues its first packet at 0 s and transmits at
-2.2 s. ``node[1]`` queues its first packet at 0.5 s, so its 2.2 s initial
-observation would finish at 2.7 s—after node 0's signal has already arrived at
-2.4 s. Its MAC records busy windows ending at 2.5 through 3.5 s, measures an
-idle window ending at 3.6 s, enters contention, and transmits cleanly at 4.7 s.
+In ``Contention``, ``node[0]`` queues a packet at 0 s and sends at 2.2 s. The
+burst reaches ``node[1]`` at 2.4 s. That node started listening at 0.5 s. Its
+2.2 s observation lasts until 2.7 s, long enough to hear the other sender. Its
+MAC records busy windows ending at 2.5 through 3.5 s, measures an idle window
+ending at 3.6 s, enters contention, and transmits cleanly at 4.7 s.
 
 In ``SimultaneousStart``, both senders finish their 2.2 s observation at the
 exact same instant and transmit within each other's 200 ms blind window. Both

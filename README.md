@@ -4,12 +4,14 @@
 
 **[Read the ARDORA documentation](https://mgonzalezlopezudc.github.io/ardora/)**
 
-A sensor sends three readings to a buoy. How many reach shore before
-they expire? With ARDORA you can time the acoustic transmission, see
-which reading the buoy forwards and follow it over a coastal radio
-link or a satellite pass. The [first run](#build-and-run-on-linux)
-takes you as far as the buoy. The [tutorial](tutorials/maritime/doc/index.rst)
-adds the shore station and a queue where readings can expire.
+A sensor on the seabed sends three readings to a buoy, a floating station at
+the surface. How many reach shore while they are still useful?
+
+In the [first run](#build-and-run-on-linux) you can time the sound travelling
+from the instrument to the buoy. The
+[tutorial](tutorials/maritime/doc/index.rst) adds a queue at the buoy and a
+link to shore. Watch a reading expire while it waits. Then explore how a
+coastal radio or a passing satellite changes the wait.
 
 ARDORA builds as a separate OMNeT++ library against the
 [INET Framework](https://github.com/inet-framework/inet).

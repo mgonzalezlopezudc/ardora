@@ -1,7 +1,8 @@
 <!doctype html><meta charset=utf-8><title>Maritime model evidence</title>
 <style>body{font:16px/1.6 system-ui;color:#12364f;background:#eef5f8;margin:2rem}main{max-width:1000px;margin:auto}article{background:white;border:1px solid #c8dce7;border-radius:8px;padding:1rem;margin:1rem 0}h2{font-size:1.15rem;color:#006d66}small{color:#46677e}</style>
-<main><h1>Maritime model evidence</h1><p>Search the current evidence inventory by technology or validation scope.</p>
-<p>Standards-derived claims cite the implemented protocol subset. Analytical models are deterministic approximations. Synthetic cases use controlled inputs. Waveform-calibrated receiver profiles use signal simulations. Field-validated claims require independent measurements.</p>
+<main><h1>Maritime model evidence</h1><p>What does each experiment establish? Search for a technology such as AIS or a measurement such as depth. Read the smaller text beneath each result for the limits of the comparison at the time of the study.</p>
+<p>A standards check covers the protocol rules listed for that model. Analytical checks compare an output with a calculation. Synthetic cases use controlled inputs.</p>
+<p>For example, a receiver profile calibrated with simulated waveforms can predict the effect of a weaker signal in the model. To test that prediction at sea, you need independent field measurements.</p>
 <p><a href="../../../plan/pending/maritime-inventory.md">Model maturity inventory and evidence</a></p>
 <input id=q type=search placeholder='Technology or evidence' oninput="for(const a of document.querySelectorAll('article'))a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())">
 <article><h2>AIS</h2><p>Reporting, slot reservations and tracking, receiver observations, multi-receiver checks</p><small>Standards-derived terrestrial behavior and waveform-calibrated GMSK profile. Satellite footprints and traffic overlap use synthetic geometry.</small></article>
@@ -19,4 +20,14 @@
 <article><h2>Timing and power</h2><p>Two-exchange calibration, JANUS battery, timed noise</p><small>Native controls with stationary ranging, illustrative power levels and a prescribed noise schedule.</small></article>
 <article><h2>Fleet and vehicle studies</h2><p>Constellation and backhaul, cooperation, persistent observations</p><small>Analytical slot and event models. Initial plans can generate native tracks. The SQLite study replays captured bytes separately.</small></article>
 <article><h2>Mission comparisons</h2><p>Eight paired missions, independent checks</p><small>Paired packet simulations at seed zero. A separate direct-path simulator checks the stationary acoustic workload. No deployment calibration.</small></article>
+<article><h2>Sensor fusion</h2><p>fusion.ini, study, checker</p><small>12 configurations, 36 runs. Synthetic sensor noise and timing; checker accepts a campaign missing all RangeDepth cases and overwrites duplicate keys.</small></article>
+<article><h2>Adaptive ranging</h2><p>adaptive-fusion.ini, study, checker</p><small>12 configurations, 36 runs. Required configuration and repetition set checked after indexing; duplicate input rows can overwrite prior results.</small></article>
+<article><h2>Waypoint guidance</h2><p>waypoint-navigation.ini, study, checker</p><small>12 configurations, 36 runs. Synthetic waypoint acceptance and recovery; set check after indexing can hide duplicates.</small></article>
+<article><h2>Anchor selection</h2><p>anchor-selection.ini, study, checker</p><small>21 configurations, 63 runs. Synthetic geometry and outages; set check after indexing can hide duplicates; vehicle-vector comparison omits anchor modules and event numbers.</small></article>
+<article><h2>Cooperative tasks and avoidance</h2><p>omnetpp.ini, tasks, navigation, checker</p><small>15 configurations, 15 runs. Exact configuration-list check; ideal local position and controlled peer reports.</small></article>
+<article><h2>Cooperative localization and tracking</h2><p>observations.ini, study, checker</p><small>9 configurations, 9 runs. Exact configuration-list check; simulated observations and independently reconstructed trajectories.</small></article>
+<article><h2>Formation and docking</h2><p>formation-docking.ini, study, checker</p><small>14 configurations, 14 runs. Exact configuration-list check; inferred commands, sampled trajectories and docking energy.</small></article>
+<article><h2>Energy and shared dock</h2><p>energy-shared-dock.ini, study, checker</p><small>14 configurations, 14 runs. Duplicate rejection and complete configuration set; illustrative energy parameters.</small></article>
+<article><h2>Fleet autonomy</h2><p>fleet-tasks.ini, fleet-formation.ini, study, checker</p><small>16 configurations, 16 runs. Each group can pass separately; integrated coverage must require both.</small></article>
+<article><h2>Adaptive charging and reliable docking</h2><p>adaptive-reliable-dock.ini, adaptive-rounding.ini, study, checker</p><small>26 configurations, 26 runs. Duplicate rejection; require --complete for both groups. Rounding cases use millisecond resolution.</small></article>
 </main>

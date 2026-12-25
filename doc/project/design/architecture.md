@@ -5,10 +5,11 @@ can confirm a transfer even if the last link fails. This chapter
 follows one reading through the station and a second example through
 the channel to show where to measure each event.
 
-Start with the network description (NED). Check the type selected
-by the INI configuration, follow the gate or signal that carries the
-event and find the C++ handler that changes the state. Two networks
-with the same diagram can select different implementations.
+Open the network description (NED) to find the station and its connections.
+Then read the INI file to see which implementation the run selected. Follow
+the event through a gate or signal to the C++ handler that changes the
+station’s state. The same network diagram can describe both runs even when
+their handlers differ.
 
 ## The library boundary
 

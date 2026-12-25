@@ -19,11 +19,11 @@ and [closed-loop waypoint navigation](WAYPOINT-NAVIGATION.md).
 
 ## Geometry and uncertainty
 
-The information obtained from a range depends on both the anchor
-location and the current position covariance. For example, when
-horizontal uncertainty is largest along the X axis, a nearby anchor
-whose line of sight is primarily along Y might contribute less information
-than a more distant anchor whose line of sight is along X.
+Which way could the vehicle have drifted? Suppose most of its position
+uncertainty lies along the x axis. A small motion along x hardly changes the
+distance to a beacon directly along y. The same motion changes the distance to
+a beacon along x by its full amount. Even a more distant beacon in that
+direction can tell the vehicle more.
 
 ```mermaid
 flowchart LR

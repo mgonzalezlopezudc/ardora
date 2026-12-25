@@ -21,10 +21,23 @@ nominal runs at the cost of a later finish.
 Applying the 1.1 m acceptance rule
 ----------------------------------
 
-Every 0.25 s the controller can command a step of up to 1 m. It pauses at high
-uncertainty and resumes as the estimate improves. To accept a waypoint, estimated 3D
-distance plus 1.5 times position uncertainty must fit within 1.1 m. At 0.4 m
-uncertainty that leaves just 0.5 m for estimated distance.
+A waypoint is a target position on the survey route. Every 0.25 s
+:ned:`UnderwaterWaypointController` reads the position and uncertainty from
+:ned:`UnderwaterPositionFusion`. It can ask :ned:`CooperativeWaypointMobility`
+to move up to 1 m, pause when uncertainty is high, or declare arrival.
+
+The guarded controller allows 1.5 times the uncertainty for possible error.
+With 0.4 m uncertainty, that uses 0.6 m of the 1.1 m radius. The vehicle must
+be within **0.5 m** of the target by its own estimate. At 0.6 m the simpler
+controller would declare arrival and the guarded one would wait. Check the
+actual position at each declaration before comparing survey times.
+
+.. figure:: acceptance-margin.svg
+   :width: 100%
+   :alt: An estimate 0.6 m from the target lies inside the full 1.1 m radius but outside the guarded 0.5 m limit.
+
+   Distance increases to the right. With 0.4 m uncertainty, reserving 1.5 times
+   that value leaves the green interval for accepting the waypoint.
 
 Arrival error and survey duration
 ---------------------------------

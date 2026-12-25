@@ -34,12 +34,15 @@ source is a location in the medium, with no network interface.
 *.radioMedium.backgroundNoise.scaleSchedule = "0 1 6.2 3 6.3 1"
 ```
 
-Each group of five values specifies x, y, z and a positive half-power
-radius in metres, followed by the excess power at the center relative
-to ambient. For range r, radius R and excess E, the source adds
-**E / (1 + (r/R)²)** times ambient. The radius halves the excess
-component alone. At 100 m below the east receiver, the same source
-therefore gives 1 + 4/2 = 3 times ambient.
+Give `AcousticBackgroundNoise` five values per noise source. The first three
+locate it at x, y and z. The fourth is a positive radius R in metres. The
+fifth is the extra noise E at the centre, expressed as a multiple of ambient
+power.
+
+At distance r the source adds **E / (1 + (r/R)²)** times ambient. At one
+radius the extra noise halves. The background stays the same. For the source
+100 m below the east receiver, the total is therefore 1 + 4/2 = 3 times
+ambient.
 
 The model sums the contributions at the start position of each
 listening interval. The existing time schedule multiplies the combined

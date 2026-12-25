@@ -5,6 +5,11 @@ receiver wait for a surface or bottom reflection? First compare one path at
 a time. Even a perfect reflector leaves the extra spreading and absorption
 along the detour.
 
+Imagine reflecting the source across the water surface. Draw a straight line
+from that image to the receiver. Its intersection with the surface gives the
+reflection point for this flat boundary. Divide the total path length by sound
+speed and check the receiver’s first event.
+
 The [simultaneous multipath experiment](MULTIPATH.md) uses overlapping
 direct and reflected ray powers to examine extended receive windows.
 

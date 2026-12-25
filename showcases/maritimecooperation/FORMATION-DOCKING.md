@@ -101,12 +101,12 @@ times, state vectors, sampled kinematics and the battery energy trace.
 
 ![Measured formations, docking route and battery histories](doc/formation-docking.png)
 
-*Figure 1. Panels A–C show the measured vehicle tracks for the three
-formations, with circles at start, squares at the end and crosses at
-the final desired follower slots. Panel D shows the RMS slot error
-across the two followers, with the noise blackout shaded. Panel E
-shows the docking path. Panel F shows the energy stored in the
-vehicle's INET battery.*
+*Figure 1. Following a leader and visiting a dock.* In A–C trace a follower
+from its starting circle to its final square. The cross shows where it should
+have finished. D combines the two followers’ position errors into a root mean
+square distance. Compare that distance before and during the shaded period
+when noise blocks communication. E shows the route to the dock. F shows the
+energy stored in the vehicle’s INET battery.
 
 ### Formation results
 

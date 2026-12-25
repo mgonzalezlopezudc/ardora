@@ -9,18 +9,19 @@ section{background:#0d3045;border-radius:12px;padding:15px;margin:12px 0}
 canvas{width:100%;display:block}button,select{padding:.5em;border:0;border-radius:6px;color:#052636;background:#76e3ca;font:inherit;max-width:100%}
 input{width:50%;vertical-align:middle}pre{height:13em;overflow:auto}td,th{padding:.25em .7em;text-align:left}table{width:100%;font-size:90%}
 </style>
-<small>INET MARITIME &nbsp; / &nbsp; SYNTHETIC EXPERIMENTS</small>
+<small>ARDORA &nbsp; / &nbsp; SYNTHETIC EXPERIMENTS</small>
 <h1>Maritime expeditions</h1>
+<p>Choose a mission and follow the same second in both panels. The control sends by sound. The adaptive policy can change routes, use feedback and return to the dock. Select a record below to see where it waited.</p>
 <label>Mission <select id="mission"></select></label>
 <section><button id="play">Play</button> <input aria-label="Simulation time" type="range" min="0" max="149" value="70" id="clock"> <output id="time"></output></section>
 <div class="grid" id="panels"></div>
 <div class="grid"><section><h2>Sound paths and ray density</h2>
 <canvas id="rays" width="600" height="240"></canvas>
-<small>Reference water column · 1 km across, 200 m deep. Scrub to extend rays. Dark cells received fewer ray samples.</small></section>
+<small>Move the time slider to trace sound paths through a 1 km section of water, 200 m deep. Darker cells contain fewer points along the simulated rays.</small></section>
 <section><h2>Record journey · adaptive</h2><label>Record <select id="record"></select></label><pre id="events"></pre></section></div>
 <section><h2>Share delivered by 150 seconds</h2>
 <p id="note"></p><table><thead><tr><th>Mission</th><th>Acoustic</th><th>Adaptive</th></tr></thead><tbody id="summary"></tbody></table>
-<small>Each column combines several policy choices. The two profiles can generate different numbers of observations. Spread describes the selected synthetic seeds.</small></section>
+<small>The study models each route as a single path. Compare the number of readings offered as well as the fraction delivered. Several policies change together, so a difference alone cannot tell you which change helped.</small></section>
 <script>
 const data=/*DATA*/;
 const el=id=>document.getElementById(id);

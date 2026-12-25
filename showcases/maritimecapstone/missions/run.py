@@ -181,7 +181,7 @@ def export(runs, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="directory for the native simulation outputs")
-    parser.add_argument("--run", action="store_true", help="create the directory and run INET first")
+    parser.add_argument("--run", action="store_true", help="create the directory and run ARDORA first")
     parser.add_argument("--mode", choices=("release", "debug"), default="release")
     parser.add_argument("--report", type=Path, help="also generate an illustrated report in this directory")
     parser.add_argument("--pdf", action="store_true", help="include the PDF report using WeasyPrint")

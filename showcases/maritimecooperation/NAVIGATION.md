@@ -6,10 +6,10 @@ from the crossing on a different axis. Their separation is only √(0.2² +
 0.2²) ≈ 0.283 m. Follow the first report that gives one of them time to
 yield.
 
-With two crossing vehicles, the measured minimum separation
-increased from **0.283 m to 4.201 m** when the yielding AUV received
-and acted on the first usable position and velocity report.
-The maneuver delayed its arrival from 10.9 s to 16.9 s.
+When the yielding vehicle acted on its first usable report of the other
+vehicle’s position and velocity, the smallest measured gap grew from **0.283 m
+to 4.201 m**. The manoeuvre cost six seconds. The vehicle reached its
+destination at 16.9 s instead of 10.9 s.
 
 ![Crossing paths, yield location and measured separation histories](doc/avoidance.png)
 

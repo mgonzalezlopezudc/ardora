@@ -5,10 +5,11 @@ both ships? The controller receives a separate set of observations
 for each vessel. It can act on a report only for a vessel that
 decoded it.
 
-In `ClosedLoop`, the second vessel's sensitivity threshold
-excludes the report. At the next step the reference peer changes
-the first vessel's motion. Follow the receiver identity across
-the boundary in the diagram.
+In `ClosedLoop` the second ship’s radio rejects the signal as too weak.
+`MaritimeCoSimulationCoordinator` can therefore pass an Automatic
+Identification System (AIS) report to the controller for the first ship only.
+At the next step the controller changes that ship’s motion. Follow the
+receiver identity through the diagram.
 
 ```mermaid
 sequenceDiagram

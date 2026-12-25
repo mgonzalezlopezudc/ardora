@@ -73,7 +73,14 @@ The following pairs isolate two changes on one Linux host with OMNeT++ 6.5.0 and
 
 For the first three pairs, only the two `cmdenv-log-level` settings changed. Combined standard output fell from 483,837,721 to 404,501 bytes. The last pair used separate builds with and without the node cache. Every fixture check passed. The selected probe lines and the scalar, statistic, field and histogram bin records matched within every pair.
 
-The radio medium keeps the containing node of each radio and clears those entries when a module moves to another parent or is deleted. [VdesRadioNodes_1](../module/VdesRadioNodes_1.test) moves a port between stations and deletes it. A separate [detector test](../unit/VdeSatBulletinDetector_1.test) checks code selection, delay, ties and local peaks when SS0 and SS1 share carrier correction and energy calculations.
+The radio medium remembers which node each radio belongs to. When a module
+changes parent or disappears, the medium must discard that entry.
+[VdesRadioNodes_1](../module/VdesRadioNodes_1.test) moves a port between
+stations and deletes it.
+
+A separate [detector test](../unit/VdeSatBulletinDetector_1.test) checks code
+selection, delay, ties and local peaks. The two candidate sequences, SS0 and
+SS1, share the calculations for carrier correction and energy.
 
 ## Follow-up measurements
 

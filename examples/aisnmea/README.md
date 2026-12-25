@@ -6,6 +6,11 @@ the same sentences to a file and to a UDP socket. Compare the
 two outputs to separate reception in simulation time from delivery
 to the live listener.
 
+`AisNmeaRecorder` turns a decoded Automatic Identification System (AIS)
+message into one or more lines of NMEA 0183 text. Marine instruments use this
+format to exchange reports. `AisNmeaUdpApp` sends one line per datagram.
+Reassemble all the lines of a long message before counting it on the chart.
+
 ## Listening on the loopback interface
 
 Follow the [Linux build instructions](../../README.md#build-and-run-on-linux)

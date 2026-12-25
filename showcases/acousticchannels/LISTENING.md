@@ -12,10 +12,12 @@ An always-listening receiver on the direct link used 574 mJ.
 
 ![Recorded power during the first packet on the direct and bottom routes](doc/listening.png)
 
-*Figure 1. Receiver power in green, packet arrival interval in blue.*
-In A, the radio switches for 50 ms, waits 1 ms and receives for 300 ms.
-In B, it goes to sleep with 83.333 ms of the packet still outstanding.
-In C, both commands move later by 133.333 ms, preserving the window length.
+*Figure 1. Follow the receiver power in green and the arriving packet in
+blue.* In A the radio takes 50 ms to switch on and waits 1 ms before the 300
+ms reception. In B it sleeps 83.333 ms too early. In C,
+`AcousticListenSchedule` moves both commands 133.333 ms later. The receiver
+stays on for the same length of time. Check whether the blue interval now
+fits.
 
 ## From geometry to a command
 

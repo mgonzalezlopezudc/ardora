@@ -4,6 +4,10 @@ Set a timer for 10 µs when the gateway sends a UDP observation. **Shore
 receives the record after 7.01 µs. The reply returns after 13.06 µs.** Which
 event should stop the timer?
 
+`MarineReceiptSender` creates a reply when the destination sees a reading.
+Trace the return packet separately. If the reply reaches the gateway after its
+timer expires, a second copy may already be on the way.
+
 With ideal feedback the gateway learns of delivery immediately and meets the
 budget. With a transmitted reply it times out. Both runs deliver the
 observation on time. Only the return message misses the deadline.

@@ -6,6 +6,11 @@ How did the first seabed observation become the last to reach shore?
 The buoy sent that record towards a satellite. While it waited for an
 allocation, five later records travelled over the coastal link.
 
+The key comparison is between two waits. First find when the vessel gets
+permission to transmit. Then find the first chance for the ground relay to
+send the same reading to shore. Moving the second opportunity earlier helps
+only if the relay already has the reading.
+
 All six reached shore. The first reading from the seabed sensor took
 until simulation time **111 s** to appear. Opening an earlier ground
 contact cut the wait by 30 s. The diagram below shows which of the

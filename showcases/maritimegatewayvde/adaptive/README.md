@@ -5,6 +5,11 @@ can change how it reaches the surface. The gateway can change how it reaches
 shore. Keep the observation identity fixed and follow both decisions for a
 single reading.
 
+`MarineObservationSource` first selects an underwater link. Later
+`MarineSatMultiBearerGateway` selects the onward service. Use
+`MarineBearerRecorder` to find both choices and
+`MarineDeadlineObservationSink` to check which readings arrived in time.
+
 This showcase sends synthetic observations through an underwater optical or acoustic interface, one surface gateway and a common shore observation sink. The gateway can use wired IPv4 UDP, acknowledged terrestrial VDES or an allocated VDES satellite uplink.
 
 The source and gateway make separate decisions. Each works with its own configured probabilities, estimated delays and incremental attempt costs. An application contact window controls submission eligibility. TER and SAT still perform their own access and acknowledgment. The common shore sink records actual deliveries.

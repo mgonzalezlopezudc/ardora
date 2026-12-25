@@ -5,9 +5,11 @@ A vehicle starts with 30 J. It can reach the survey site, but
 can it also get home? Trace the energy budget through a detour
 to the dock.
 
-A berth reservation, arrival at the dock and permission to draw
-power are three different events. In the replay, locate the first
-rise in stored energy and work back to the message that enabled it.
+A **berth** is a place for one vehicle at the charging dock.
+:ned:`CooperativeDockingVehicleApp` requests it from
+:ned:`CooperativeDockApp`. The vehicle then has to reach the dock and receive
+permission to draw power. Find the first rise in stored energy and work back
+to the message that enabled it.
 
 The vehicle starts at (0, 4, −10) m and must visit (20, 4, −10) m
 and return. A dock at (10, 0, −10) m can supply 8 W for 6 s.

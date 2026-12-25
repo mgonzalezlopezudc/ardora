@@ -4,6 +4,11 @@ Watch the line of sight as the surveyor rounds the turn. Even if both
 antennas point correctly at the start, the bearing can change faster than a
 tracker can rotate.
 
+`OpticalTrackingMobility` changes where the optical equipment points. Compare
+the line to the other modem with each end’s actual pointing direction. When
+one end turns too slowly, the other end can be perfectly aligned and the
+receiver can still miss the report.
+
 At **45°/s** the tracker kept all three observations on the optical link. At
 **10°/s** it fell 25° behind at the turn. The acoustic link carried that
 observation. Counting deliveries alone gives the same answer for both runs.

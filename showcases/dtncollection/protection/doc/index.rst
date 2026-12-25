@@ -30,16 +30,17 @@ transmissions.
 Deciding what travels through storage
 -------------------------------------
 
-Transport-layer security (such as TLS) protects bytes only between two adjacent
-peers for the lifetime of a single connection. On a two-leg DTN journey, the
-relay terminates the first transport session, buffers the bundle in storage,
-and later opens an independent session to shore. Nothing in the second
-transport session can prove that the relay—or an attacker with access to its
-storage—left the original source's data intact.
+A sensor sends one reading to a ship. Later the ship opens a separate
+connection to shore. A check on the second connection alone can tell shore
+what the ship sent. How can shore check what the sensor originally wrote?
 
-Bundle Protocol Security (BPSec) solves this by binding cryptographic
-protection directly to individual blocks inside the bundle so that security
-context travels with the data across storage intervals and multiple hops:
+In this experiment :ned:`BundleProtocolAgent` forwards the reading and updates
+a separate counter for the number of hops. :ned:`BundleSecurity` applies
+Bundle Protocol Security (BPSec) to selected blocks. The check on the reading
+travels with the bundle while it waits on the ship. Compare the verification
+result at shore with the **encoded byte count** at the relay. The reading can
+pass its check even when the counter makes the bundle too large for the next
+contact.
 
 * A **Block Integrity Block (BIB)** carries cryptographic verification results
   (such as an HMAC) over selected target blocks. Here, the primary block
@@ -127,9 +128,8 @@ TLS 1.3 between adjacent TCPCL peers:
    python3 doc/project/evidence/model/dtn/verify_tcpcl_tls.py --mode release
 
 Neither check alters the UDP waypoint experiment above, but comparing them
-clarifies the architectural boundary. Sketch two adjacent TLS 1.3 connections
-separated by a storage interval at a maritime relay: using only its own TLS
-session with the relay, what can the shore station cryptographically prove
-about the original sensor? Only that the *relay* authenticated the second leg—not
+clarifies the architectural boundary. Sketch one TLS 1.3 connection from the sensor to a relay. The relay stores the
+bundle, then opens a second connection to shore. What can shore prove about
+the original sensor from its own TLS session with the relay? Only that the *relay* authenticated the second leg—not
 that the payload survived storage unmodified. End-to-end provenance requires
 BPSec.

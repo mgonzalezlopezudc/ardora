@@ -1,10 +1,13 @@
 Wiring terrestrial VDE data and bulletin receivers
 ==================================================
 
-A ship decodes a bulletin but its active data radio goes to sleep.
-In a custom ship or shore station, check the inputs to :ned:`VdeTerMac`.
-During initialization the MAC follows its first two ``radioIn``
-connections. Older stations used ``receiver[2]`` and ``receiver[3]``
+A ship decodes a bulletin but its active data radio goes to sleep. In
+terrestrial VHF data exchange (VDE-TER), a bulletin announces when a station
+can send data. Separate receivers listen for bulletins and for data.
+
+Check the inputs to :ned:`VdeTerMac` in a custom ship or shore station. During
+initialization the MAC follows its first two ``radioIn`` connections to find
+the data radios. Older stations used ``receiver[2]`` and ``receiver[3]``
 inside the port.
 
 For a standard :ned:`VdeTerRadioPort` and an incrementing
@@ -28,6 +31,14 @@ For a standard :ned:`VdeTerRadioPort` and an incrementing
    * - 3
      - ``receiveOut[1]``
      - Second bulletin path
+
+.. figure:: data-radio-wiring.svg
+   :width: 100%
+   :alt: Outputs 2 and 3 feed the first two MAC inputs. Outputs 0 and 1 feed the remaining bulletin inputs.
+
+   Trace the lower data radio first. It leaves the port on output 2 and reaches
+   MAC input 0. Matching the two numbers would take you to a bulletin receiver
+   instead.
 
 Trace each data connection back to the radio itself. The supplied
 :ned:`VdesVessel` and :ned:`VdesShoreStation` already have this

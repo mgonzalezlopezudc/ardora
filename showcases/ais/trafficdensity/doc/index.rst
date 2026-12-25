@@ -31,6 +31,13 @@ interval the same across runs.
 161.975 MHz. Compare the arrival offsets at the shore receiver in this
 excerpt from the fleet recorder.
 
+In :ned:`AisTrafficDensity` each ship’s :ned:`AisMac` chooses slots from the
+announcements it has heard. When two ships choose the same slot, their bursts
+can overlap at :ned:`AisShoreStation`. For runs with
+:ned:`AisMeasurementObserver` enabled, group the decoded positions by vessel
+identity and sort them by reception time. Find the longest wait for a new
+position **on each track** before comparing fleet averages.
+
 What makes a channel busy?
 --------------------------
 
@@ -189,11 +196,11 @@ identical to ``CompareHighLoad``:
    python3 analyze-traffic-density.py results/CompareHighLoad-0.csv --first-class-a-vessels 100 --overlap
    python3 analyze-traffic-density.py results/CompareSeparatedHighLoad-0.csv --first-class-a-vessels 100 --overlap
 
-Inspect the shore rows for the common 100 vessels. Here, the overlap count
-uses cached RF arrival intervals on the same physical frequency—including
-overlaps with weak distant bursts—so it captures pure arrival timing, while
-delivery *among overlapping reports* reveals how spatial separation restores
-capture and reception.
+Inspect the shore rows for the common 100 vessels. The overlap count uses the stored arrival times of bursts on the same
+frequency. Even a weak signal from a distant vessel counts if it arrives
+during another burst. Next, check how many *overlapping reports* are
+delivered. A receiver close to one sender may still decode its stronger
+signal.
 
 In the five recorded pairs, moving the added group 30 km away lifted
 mean delivery for the common 100 vessels from 9.3% to 50.4%, and boosted

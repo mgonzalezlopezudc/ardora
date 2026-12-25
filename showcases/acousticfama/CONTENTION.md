@@ -5,6 +5,10 @@ or wait for assigned slots? Compare the same 192-byte observations at each
 offered load. Count the control traffic needed to deliver them as well as
 the reports that reach the logger.
 
+A logger is the receiver that collects the readings. Compare the two UDP ports
+on that node. Then inspect the acoustic interface at each sensor. A control
+message can reserve time for one sender while the other waits.
+
 Two sensors transmit 192-byte observations to a shared logger.
 At the higher offered load and across six matched cases, static TDMA
 delivered every observation, local carrier sensing delivered 93.3%,

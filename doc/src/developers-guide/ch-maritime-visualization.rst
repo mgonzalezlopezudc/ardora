@@ -153,15 +153,21 @@ and propagation speed into a ``Wave``. This snapshot keeps the center fixed as
 the transmitter moves and avoids keeping a pointer to a transmission after the
 callback.
 
-On each refresh, ``updateWaves()`` computes both the leading radius
-(from ``start``) and trailing radius (from ``end``). Each shell uses a GLSL
-1.20 Fresnel shader that computes ``worldZ = waveCenterZ + waveRadius * gl_Vertex.z``,
-discards fragments above ``z = 0``, and boosts alpha near the waterline to
-form a crisp surface intersection rim. Once the trailing radius exceeds the
-volume diagonal (or if speed is nonpositive), both shells are detached and the
-wave is erased. Separately, ``updateReceptions()`` draws per-contact reception
-halos anchored via ``contactPosition()`` (reading only from ``tracks`` so
-mobility is never polled) and updates the lower-left acoustic ticker HUD.
+On each refresh ``updateWaves()`` draws two expanding shells. The leading
+radius measures how far the first bit has travelled since ``start``. The
+trailing radius measures how far the last bit has travelled since ``end``.
+
+The GLSL 1.20 Fresnel shader computes each fragment’s height as ``worldZ =
+waveCenterZ + waveRadius * gl_Vertex.z``. It discards fragments above ``z =
+0`` and increases opacity near the waterline. The bright rim marks where the
+shell cuts the sea surface. When the trailing radius exceeds the volume
+diagonal, the visualizer removes both shells. It also removes them if the
+speed is zero or negative.
+
+``updateReceptions()`` draws a halo around each receiving contact and updates
+the acoustic status display at the lower left. ``contactPosition()`` reads the
+stored ``tracks`` so a redraw never asks the mobility model for a new
+position.
 
 Trace a VDES frame through the harbor
 -------------------------------------

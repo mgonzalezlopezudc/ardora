@@ -5,11 +5,10 @@ An underwater vehicle needs to alert a buoy whose usual modem it
 cannot use. **JANUS** gives the two devices a common signal for
 announcing their presence and exchanging short messages.
 
-How long must another vehicle keep quiet for an eight-byte alert?
-This chapter derives the frame duration from the JANUS baseline in
-NATO ANEP-87 (Edition A, Version 2), explains how a sender reserves
-a later transmission and follows the exchange in ARDORA. You will
-see why the channel can sound quiet while a sender waits.
+We will use the JANUS baseline format in NATO ANEP-87 (Edition A, Version 2)
+to calculate the frame duration. Then we will compare two ways to announce a
+later transmission and follow the exchange in ARDORA. You will see why the
+channel can sound quiet while a sender waits.
 
 How the receiver finds the signal
 ---------------------------------
@@ -81,6 +80,14 @@ and available for other traffic.
    a complete frame late. Sound travelling at 1,500 m/s takes
    100 ms to reach a stationary buoy 150 m away. The buoy hears
    the two preambles start at **2.3 s** and **11.3 s**.
+
+.. figure:: maritime/repeat-reference.svg
+   :width: 100%
+   :alt: A frame from 2.2 to 3.3 s announces a repeat starting at 11.2 s, nine seconds after the first start.
+
+   Use the sender’s clock. The 1.1 s frame is part of the nine-second interval.
+   The announcement leaves 7.9 s between frames. The buoy sees the same spacing
+   when both travel times are equal.
 
 JANUS modelling in ARDORA
 -------------------------

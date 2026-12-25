@@ -32,10 +32,14 @@ the fit and leave predictive accuracy open.
 
 ## Check the scale independently
 
-In the acoustic reference example, 160 dB source level at 1 m minus 60 dB
-loss gives 100 dB received level. A flat noise spectral level of 50 dB
-relative to 1 µPa²/Hz over 1,000 Hz gives 50 + 10 log₁₀(1,000) = 80 dB
-relative to 1 µPa². The signal-to-noise ratio is 20 dB.
+Suppose a source produces a level of 160 dB at 1 m and the path loss is 60 dB.
+The receiver sees 100 dB. For both sound levels the reference pressure is 1
+µPa.
+
+The noise level is 50 dB relative to 1 µPa²/Hz across the band. The receiver
+admits 1,000 Hz of that noise. Integrating across this flat band adds 10
+log₁₀(1,000) = 30 dB. Subtract the resulting 80 dB noise level from the 100 dB
+signal level to get a signal-to-noise ratio of 20 dB.
 
 Multiplying both equivalent powers by ten preserves that ratio. Check
 absolute power too, because a receiver threshold can still change its

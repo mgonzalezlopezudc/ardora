@@ -1,15 +1,18 @@
 Which shore command changes the reporting rate?
 ===============================================
 
-A Class A ship sends 42 position reports in eight minutes. After
-two shore commands it sends 69. Which instruction accounts for
-the extra 27 reports?
+A ship sends 42 position reports in eight minutes. After two commands from
+shore it sends 69. Which instruction accounts for the extra 27 reports?
 
-A station can change when a vessel reports or how it uses the
-channels. Run each command separately and then together. Read the
-medium access control (MAC) counter aboard the ship. A shore
-receiver cannot distinguish a report the ship skipped from one
-the receiver missed.
+In the Automatic Identification System (AIS) a station’s **class** determines
+the rules it uses to report. Follow ship 0, the Class A station. Run each
+command separately and then together.
+
+:ned:`AisShoreStation` sends the commands over the air. When the ship decodes
+one, its medium access controller, :ned:`AisMac`, can change the schedule or
+the radio settings. Count transmissions **aboard ship 0**. At shore a missing
+report could mean either that the vessel skipped a transmission or that the
+receiver missed it.
 
 .. figure:: control.svg
    :width: 100%
@@ -33,7 +36,8 @@ Under normal autonomous operation, an AIS transceiver selects its own
 reporting interval according to its vessel class, speed, and course changes.
 Shore authorities can override that behavior in two complementary ways:
 
-* **Assigned mode (Message 16)** addresses specific stations by MMSI and
+* **Assigned mode (Message 16)** uses the Maritime Mobile Service Identity
+  (MMSI), a station identifier, to select which ships must respond. It
   instructs them to adopt a prescribed reporting rate or slot offset, directly
   altering how many slots they demand per minute.
 * **Channel management (Message 22)** defines geographic regions and assigns
@@ -51,9 +55,9 @@ carrier-sense (CS).
 
 The ``ShoreControl`` configuration adds two commands on channel A: a
 Message 16 position-rate assignment scheduled at 86 s, followed by a regional
-Message 22 at 130 s. The hexadecimal strings in the INI file define logical
-AIS messages—the base station must still transmit each burst over the air, and
-each vessel must successfully decode a command before its MAC applies it.
+Message 22 at 130 s. The hexadecimal strings in the INI file specify the contents of the AIS
+messages. The base station still has to transmit each burst. Each vessel's MAC
+can act on a command only after its receiver decodes it.
 
 Separate the two interventions
 ------------------------------
@@ -81,10 +85,9 @@ Interpret the four counts
 
 At the shore base station, ``reportsTransmitted:count`` rises cleanly with the
 number of injected commands: 77 without commands, 78 with either single
-command, and 79 with both. On ship 0, the count jumps by exactly 27 reports
-whenever the Message 16 rate assignment at 86 s is present—and stays at 42
-when only Message 22 is sent—while ships 1 and 2 transmit five times under all
-four conditions.
+command, and 79 with both. Message 16 at 86 s adds 27 reports for ship 0. With
+Message 22 alone the count stays at 42. Ships 1 and 2 each transmit five times
+under all four conditions.
 
 Those totals isolate the reporting-rate effect in this geometry, but they do
 not by themselves prove whether a vessel adopted the regional Message 22

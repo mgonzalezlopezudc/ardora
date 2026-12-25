@@ -10,6 +10,13 @@ the ANEP-87 baseline frame and its propagation separately. Then
 change only the sound speed in ARDORA. Predict which timestamps
 will move and which will stay fixed.
 
+A JANUS frame is a short acoustic message that different underwater devices
+can exchange. In :ned:`JanusNetwork` the sender’s :ned:`JanusMac` listens
+before :ned:`JanusRadio` starts sending. At the buoy :ned:`JanusApplication`
+gets the decoded frame only after its last bit arrives. Comparing the
+application clocks alone would count both listening and transmission as
+travel.
+
 .. figure:: figures/propagation-link.svg
    :width: 100%
    :alt: A 1.1 second frame takes 100 milliseconds to travel 150 meters.
@@ -29,12 +36,11 @@ Which timestamps measure range?
 -------------------------------
 
 Picture an acoustic packet as a continuous train of sound stretched along the
-water column. After :math:`\tau = d / c = 100\text{ ms}`, the front of the
-train reaches the buoy while the sensor is still emitting the remaining 1.0 s
-of the frame; the buoy cannot decode and deliver the packet until the tail
-arrives as well. Here, with frame duration :math:`T_{\text{tx}} = 1.1\text{ s}`,
-the propagation-to-transmission ratio is
-:math:`\beta = \tau / T_{\text{tx}} = 0.1 / 1.1 \approx 0.091`.
+water column. After :math:`\tau = d / c = 100\text{ ms}` the first bit reaches
+the buoy. The sensor still has 1.0 s of the frame left to send. The buoy has
+to wait for the last bit before it can deliver the packet. Here, with frame
+duration :math:`T_{\text{tx}} = 1.1\text{ s}`, the propagation-to-transmission
+ratio is :math:`\beta = \tau / T_{\text{tx}} = 0.1 / 1.1 \approx 0.091`.
 
 On a stationary link, there are two equivalent ways to measure true one-way
 propagation delay:
@@ -47,10 +53,9 @@ Both differences yield the exact same travel time. By contrast, subtracting the
 start of transmission from the *end* of reception adds the entire 1.1 s frame
 duration—an error that at 1,500 m/s would inflate a range estimate by 1,650 m.
 
-When you switch to the slower sound speed below, predict which edges of the
-receive interval will move: the entire 1.1 s span shifts later by the change in
-propagation delay :math:`\Delta \tau`, while its width remains strictly fixed
-at 1.1 s, confirming that the physical-layer waveform did not change.
+Now reduce the sound speed. Both ends of the reception interval should move
+later by the extra travel time :math:`\Delta \tau`. The interval stays 1.1 s
+wide because the modem sends the same signal.
 
 Inside a JANUS transmission
 ---------------------------
@@ -60,12 +65,12 @@ baseline packet in the original acoustic frequency band. Both stations operate
 in half-duplex mode: each listens before transmitting to verify an idle
 channel, and neither can receive while its own transducer is active.
 
-Open ``examples/janus/JanusNetwork.ned`` to inspect the node architecture. Each
-:ned:`JanusNode` composes an application, a medium access control module (MAC), a
-radio, and a mobility module. The application supplies the payload, the MAC
-monitors channel energy and decides when to release the frame, the radio shapes
-the 1.1 s acoustic signal, and the acoustic medium computes arrival times and
-received power at the peer radio.
+Open ``examples/janus/JanusNetwork.ned`` to inspect the node architecture.
+Each :ned:`JanusNode` composes an application, a medium access control module
+(MAC), a radio, and a mobility module. The application supplies the payload.
+The MAC listens and decides when the radio may send. The radio transmits for
+1.1 s. The acoustic medium determines when the signal reaches the peer and how
+much power arrives.
 
 .. literalinclude:: ../../../examples/janus/omnetpp.ini
    :language: ini
@@ -114,9 +119,9 @@ Compare the two speeds
    ardora --release -u Qtenv -c PointToPoint
    ardora --release -u Qtenv -c LowerSoundSpeed
 
-In both configurations, the sensor listens for 2.2 s and transmits for 1.1 s;
-the buoy begins receiving once the acoustic wavefront crosses the 150 m column
-and delivers the packet as soon as the trailing edge arrives.
+In both configurations the sensor listens for 2.2 s, then transmits for 1.1 s.
+The buoy starts receiving when the wavefront has crossed 150 m of water. It
+delivers the packet when the last bit arrives.
 
 .. list-table::
    :header-rows: 1

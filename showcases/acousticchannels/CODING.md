@@ -39,13 +39,15 @@ Both coded frames remain decodable because all data blocks survive.
 
 ## What the simulation models
 
-Set `*.transmitter.transmitter.parityDataBlocks = 2` with the
-[adaptive modem](ADAPTIVE.md). Zero keeps the uncoded default. A positive
-setting k must be at least two and at most the number of payload bits.
-The transmitter divides the payload into k equal blocks, rounds each
-block up to a whole bit and charges airtime for k + 1 blocks. For
-example, a 205-bit payload uses three 103-bit blocks with k = 2.
-The original packet length remains 205 bits at the receiver.
+With the [adaptive modem](ADAPTIVE.md), set
+`*.transmitter.transmitter.parityDataBlocks = 2`. The transmitter splits 205
+payload bits into two blocks, rounds each up to 103 bits and sends a third
+block for parity. The channel carries 309 coded payload bits. The receiver
+still delivers the original 205 bits.
+
+Zero selects the default uncoded mode. Otherwise choose a number of data
+blocks k between two and the payload length in bits. Each block needs a whole
+number of bits and the transmitter charges airtime for k + 1 blocks.
 
 ```mermaid
 flowchart LR

@@ -1,20 +1,18 @@
 How does bandwidth change an acoustic link budget?
 ==================================================
 
-The receiver reports a better average signal-to-noise ratio (SNR).
-Can a modem that depends on the weakest part of the band now have
-more trouble decoding the packet?
+A receiver reports a higher average signal-to-noise ratio (SNR), yet the
+weakest part of the band has become harder to decode. How can both be true?
 
-Water absorbs different frequencies at different rates. A number
-calculated at the centre of the band can hide both a strong lower
-edge and a weak upper edge. These two ARDORA comparisons separate
-what the ocean removes from what background noise adds.
+A hydrophone is an underwater microphone. Its passband determines which sounds
+reach the receiver. A wider band can admit more noise, and the water itself
+absorbs some frequencies more strongly than others.
 
-First listen at 12 kHz over a kilometre and change only the background
-noise. Then move to a separate experiment at 45 kHz over 10 km. Keep
-the noise fixed and let absorption vary across the signal. Each run
-sends one packet. Predict which part of the band will set the minimum
-before looking at the results.
+In ARDORA, first change the noise model on a 1 km link at 12 kHz. Then keep
+the noise fixed on a separate 10 km link at 45 kHz and change how
+:ned:`AcousticPathLoss` accounts for absorption across the band. Compare the
+**mean and minimum** ratios for the same packet. Counting successful packets
+alone would hide the difference.
 
 .. video:: acoustic-packets.mp4
    :width: 100%
@@ -90,12 +88,10 @@ packet-success counter would report the exact same result in both runs.
 Configuring the hydrophone and channel in ARDORA
 ------------------------------------------------
 
-Imagine selecting a hydrophone for a seabed instrument: one datasheet specifies
-its operating passband, while a site survey characterizes the local ambient
-noise spectrum. To determine whether telemetry reports will be decodable, we
-need to know how much transmitted signal power survives inside *that same band*.
-This showcase deliberately strips away channel access, retransmissions, and
-queueing so that the physical-layer link budget stands alone.
+How much of the transmitted power reaches the hydrophone inside its passband?
+We can answer this with two stationary radios. With no other sender or
+retransmission, every change in the received signal comes from the link we are
+studying.
 
 Open ``AcousticComparison.ned`` to inspect the topology. An active packet source
 feeds a transmitting `GenericRadio <https://inet.omnetpp.org/docs/4.8/api/types/inet.physicallayer.wireless.generic.GenericRadio.html>`__, while a second radio feeds a passive

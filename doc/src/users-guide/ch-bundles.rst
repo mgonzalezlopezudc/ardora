@@ -341,12 +341,14 @@ limits govern every session:
   accept. A 58-byte transfer limit causes the peer to refuse a 59-byte bundle
   before transfer even begins.
 
-From the ARDORA root (with OMNeT++ build tools and a release library), run
-``sh showcases/dtncollection/run_contacts.sh tcpcl`` and inspect the printed
-temporary directory: compare cases ``0`` and ``1`` for segmentation, case ``5``
-for transfer refusal, and cases ``14`` and ``15`` for reassembly. See the
-:doc:`TCPCL walkthrough </showcases/dtncollection/tcpcl/doc/index>` for
-session idle timeouts and keepalive tuning.
+With the OMNeT++ build tools and a release library ready, run ``sh
+showcases/dtncollection/run_contacts.sh tcpcl`` from the ARDORA root. Open the
+temporary directory printed by the script. Compare cases ``0`` and ``1`` to
+see one bundle travel in different numbers of segments. Case ``5`` shows a
+refused transfer. Cases ``14`` and ``15`` show how the receiver puts fragments
+back together. The :doc:`TCPCL walkthrough
+</showcases/dtncollection/tcpcl/doc/index>` also covers idle timeouts and
+keepalives.
 
 What reaches the relay in a protected transfer?
 -----------------------------------------------

@@ -5,6 +5,11 @@ the same failure. Now send the second copy by terrestrial VDE while keeping
 the faulty port. Shore receives the record **52.51 ms after service
 begins**.
 
+Follow the first two attempts in `MarineUnifiedMultiBearerGateway`. Compare
+their selected services before counting the copies at shore. Two attempts on
+the same failed route give a useful control for the run that uses different
+routes.
+
 A different route helps only if it avoids the failed component. Both routes
 still need the same gateway and shore host. This experiment isolates one
 deterministic failure. It gives no estimate of the probability of

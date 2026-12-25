@@ -19,9 +19,9 @@ behind each lifeline.
 
 ## Run the control
 
-From the ARDORA root with both release libraries built and the three
-environments loaded, run this Bash block. Each invocation creates a fresh
-results directory.
+Build INET and ARDORA in release mode. Load the OMNeT++, INET and ARDORA
+environments in that order. Run the following Bash commands from the ARDORA
+root. Each run gets a new results directory.
 
 ```bash
 (

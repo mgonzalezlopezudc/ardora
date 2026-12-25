@@ -269,13 +269,15 @@ candidate's last successful response. Fall back to the first eligible
 anchor in rotation when no score applies. Preserve the rotation order
 for ties.
 
-Test a policy change in ``showcases/underwaterranging/anchor-selection.ini``.
-Compare ``RoundRobinSingleOutage`` with ``RoundRobinDeferredSingleOutage``.
-Setting ``anchorFailureBackoff`` to 5 s reduces mean failed observations
-from six to three, but position error increases from 0.615 to 0.658 m
-root mean square. Inspect request times and anchor IDs before judging
-the policy by its failure count. The adjacent ``check_anchor_selection.py``
-reconstructs choices and checks for fewer failures on each seed.
+A beacon has stopped answering. Is it worth waiting five seconds before trying
+that beacon again? In ``showcases/underwaterranging/anchor-selection.ini``
+compare ``RoundRobinSingleOutage`` with ``RoundRobinDeferredSingleOutage``.
+
+With ``anchorFailureBackoff`` set to 5 s, the mean number of failed
+observations falls from six to three. Yet the root mean square position error
+rises from 0.615 to 0.658 m. Check which anchors the vehicle called and when.
+The neighbouring ``check_anchor_selection.py`` script reconstructs those
+choices and checks for fewer failures on each seed.
 
 .. _dg:underwater:docking:
 

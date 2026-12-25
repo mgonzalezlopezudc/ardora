@@ -14,6 +14,12 @@ tracker has its own clock. Each time it decodes a position report,
 it keeps the fix and starts counting how long it has been since
 that update. Follow the three rows from left to right.
 
+A **fix** is a measured position. At :ned:`AisShoreStation`,
+:ned:`AisReporting` passes decoded reports to :ned:`AisVesselTracker`. The
+tracker can keep the last fix on display after it has stopped projecting the
+ship’s motion. Read the two rows of the timeline separately. A stationary
+marker may simply be an old fix.
+
 .. figure:: figures/outage.svg
    :width: 100%
    :alt: The ship is offline from 150 to 240 seconds. The prediction disappears at the 161 second sample and the fix at 166. Both return at 301 seconds.
@@ -186,10 +192,10 @@ geometry effects:
   polarization so that short initial intra-cluster links stay within the
   supported P.526 admittance domain.
 
-Each output CSV stores raw simulation ticks, physical carrier frequency in Hz,
-and desired signal power in W; delivery coordinates and motion retain native
-AIS integer encodings, tracker coordinates are in degrees, missing entries are
-left empty, and completed runs end with a trailing ``COMPLETE`` record.
+Check the units before comparing the CSV files. Times are simulation ticks,
+frequency is in hertz and desired signal power is in watts. Delivered
+coordinates and motion use AIS integer codes. Tracker coordinates are in
+degrees. Missing values are blank. A complete run ends with ``COMPLETE``.
 
 Download the simulation configuration:
 :download:`omnetpp.ini <../omnetpp.ini>`

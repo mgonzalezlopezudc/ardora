@@ -18,6 +18,12 @@ identities and departure time before comparing the two predictions.
    Each row shows both positions at departure. The dotted lines follow
    the moving endpoints. The arrows give the propagation delay in both runs.
 
+In the analytical run, :ned:`MarineTraceMobility` supplies the positions and
+:ned:`AcousticRadioMedium` calculates the path. In the replay,
+:ned:`ImportedAcousticRadioMedium` reads the path from the same data set as
+the motion. Compare **delay and received power separately**. Two paths can
+take the same time and still deliver different amounts of energy.
+
 .. video:: acousticmobilereplay-packets.mp4
    :width: 100%
    :align: center
@@ -95,9 +101,10 @@ packet. Keeping this distinction in mind prevents off-by-frame-duration
 discrepancies when comparing physical-layer propagation traces against
 application-layer delivery logs.
 
-With a transmitted power of :math:`P_{\mathrm{tx}} = 1\,\mu\text{W}`, a
-background noise floor of N = 1 pW, and an imported power gain of
-G = 0.000040, the received signal power is 40 pW and the linear SNIR is
+The transmitter sends :math:`P_{\mathrm{tx}} = 1\,\mu\text{W}`. Multiply by
+the imported power gain G = 0.000040 to obtain 40 pW at the receiver. With a
+noise floor of 1 pW and no interference, the linear
+signal-to-noise-and-interference ratio (SNIR) is
 
 .. math::
 

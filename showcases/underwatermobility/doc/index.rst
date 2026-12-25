@@ -19,6 +19,13 @@ alongside the chart to see which way the vehicle is moving.
    The Qtenv canvas at the start of ``Survey``. The orange line shows
    the planned horizontal track. The icon marks the starting position.
 
+:ned:`MarineTraceMobility` supplies a three-dimensional position at each
+instant. Compare the vehicle’s height with the buoy’s height at the **same
+time**. The square of that difference adds to the squared horizontal distance.
+The resulting straight-line distance, called the *slant range*, determines the
+travel time in a constant-speed acoustic model. The trace alone measures
+motion.
+
 What the 2D map leaves out
 --------------------------
 

@@ -11,6 +11,13 @@ passes it to the local gateway over UDP loopback and sends it
 over Ethernet. Follow both clocks, starting one at the sensor
 and one at the buoy.
 
+Follow one acoustic frame through :ned:`MarineJanusReceiver`. After decoding,
+:ned:`MarineJanusEventMapper` creates a record with source 77.
+:ned:`MarineJanusUdpForwarder` passes that record on over UDP. The first
+sequence number is zero. Find it at shore and subtract the **buoy’s**
+timestamp. To measure the full journey, start instead at the underwater
+sender’s original event.
+
 .. figure:: figures/janus-path.svg
    :align: center
    :width: 100%
@@ -86,13 +93,12 @@ capture of the underwater acoustic frame does not contain them.
    :language: ini
    :lines: 38-53
 
-Read the socket addresses in pairs to keep the two UDP hops straight:
-:ned:`MarineJanusUdpForwarder` sends from loopback port 1000 to port 2000;
-:ned:`MarineObservationGateway` listens on port 2000 and transmits out its
-Ethernet interface at 10.2.0.1; and the shore sink listens at 10.2.0.2 on port
-3000. Seeing two UDP transfers for the same sequence number is therefore normal
-and expected—count only the final shore receiver when tallying delivered
-reports.
+The first UDP hop stays inside the buoy. :ned:`MarineJanusUdpForwarder` sends
+from loopback port 1000 to :ned:`MarineObservationGateway` on port 2000. For
+the second hop the gateway uses its Ethernet address 10.2.0.1. The sink
+listens at 10.2.0.2 on port 3000. Seeing two UDP transfers for the same
+sequence number is therefore normal and expected—count only the final shore
+receiver when tallying delivered reports.
 
 Predicting the queue trace
 --------------------------
@@ -160,9 +166,9 @@ three-stage packet pipeline for both observations in a single view:
    resulting UDP ``observation`` from ``10.2.0.1:2001`` to ``shore``
    (``10.2.0.2:3000``).
 
-Pause Qtenv just after 3.4 s and inspect the buoy: the acoustic frame has
-completed, the forwarder has sent its local UDP datagram, and the gateway
-already buffers the observation while the shore sink still shows zero receipts.
+Pause Qtenv just after 3.4 s. At the buoy, reception of the acoustic frame has
+ended and the forwarder has sent its local UDP datagram. The gateway already
+holds the observation. The shore sink still shows zero receipts.
 Advance past 4 s and watch the gateway's submission count and the sink's unique
 receipt count increment together.
 

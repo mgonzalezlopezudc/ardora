@@ -64,10 +64,10 @@ to release and [native tests](../../README.md#add-a-debug-build) to debug.
 | `make docs` | Local HTML manuals and generated NED and C++ reference |
 | `make validation` | Six receiver comparisons with logs, input snapshots and a JSON report |
 
-The static checks skip external URLs and wildcard imports. A name match
-cannot establish which component owns a parameter, whether a signal
-carries the declared type or what a dynamically constructed name resolves
-to. Verify those properties with the model running.
+The static checks skip external URLs and wildcard imports. Finding a name in a
+file tells you that the name exists. Run the model to check which module owns
+a parameter, what type a signal carries and which object a name built at run
+time identifies.
 
 The [verification workflow](../../.github/workflows/verification.yml)
 runs the project, manual, model and showcase checks, receiver comparisons and six

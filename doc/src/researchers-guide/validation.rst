@@ -72,6 +72,13 @@ radio also exposes them. Require **10,000 attempts** and **zero
 out-of-table queries**. A signal rejected before the attempt
 increments neither attempts nor PER failures.
 
+.. figure:: sampling-bounds.svg
+   :width: 100%
+   :alt: The observed 1,022 failures and expected 1,000 lie inside the test bounds of 913 to 1,089 failures.
+
+   Read the first row as a test of the failure count in a new run. The bounds
+   apply to this number of attempts and this configured probability.
+
 The two-sided binomial bounds divide a family-wise significance
 level of 0.01 across three profiles. In the first row the observed
 1,022 lies between 913 and 1,089. Another seed can give a different
@@ -129,9 +136,11 @@ for any systematic change in the remainder.
    subtracting slant-range travel time leaves a fixed overhead constant to
    within 10 ns across all six full-delivery controls.
 
-The 12 cells cross horizontal ranges of **20, 1,000, and 3,000 m**, sound
-speeds of **1,450 and 1,550 m/s**, and sensitivity thresholds of **−130 and
-−80 dBm** with a 15 m vertical depth offset.
+Keep the receiver 15 m above or below the transmitter. Choose a horizontal
+separation of 20, 1,000 or 3,000 m. At each separation, try both sound speeds
+(1,450 and 1,550 m/s) and both sensitivity settings (−130 and −80 dBm). That
+gives 3 × 2 × 2 = 12 cases. Use the sloping distance between the endpoints for
+the travel time.
 
 * **Cutoff check:** At 3,000 m, the −80 dBm threshold drops all three datagrams
   at both sound speeds, while −130 dBm delivers all three at every range and

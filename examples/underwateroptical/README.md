@@ -4,6 +4,11 @@ At 4 s the logger stops receiving a vehicle's optical reports.
 The transmitter still works. Has the vehicle turned, or has its
 path taken the logger outside the beam?
 
+`OpticalInterface` sends a narrow beam. `OpticalPathLoss` checks the
+transmitter’s direction and the receiver’s field of view. A logger can sit
+inside the beam while facing away from it. Check the reception at 4 s against
+both angles.
+
 Send the same 16-byte synthetic water-quality observation at 1,
 4 and 7 s. Start with fixed alignment, compare fixed misalignment
 and then replay the three-dimensional survey. Run from this

@@ -45,6 +45,7 @@ the exact boundary and the expected rejection. Use the
 contrasting input that should change the verdict and retain its observed
 failure with the evidence.
 
-Use `make check-project` for repository checks, `make check-models` with
-the upstream checkout for static model checks and `make check-manual` for
-the headless manual check. Build the actual API pages with `make docs`.
+Run `make check-project` to check the repository. With the upstream INET
+checkout available, `make check-models` also checks the model definitions. Use
+`make check-manual` to check the manual without a display and `make docs` to
+build the manual and the API pages.

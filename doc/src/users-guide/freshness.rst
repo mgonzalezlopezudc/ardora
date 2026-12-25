@@ -141,11 +141,10 @@ arrival and approaches :math:`D+P` just before the next. With a
 age target after the first arrival. Lose one update and the peak
 approaches 17 s. A regular schedule with no spare time is fragile.
 
-Return to the :doc:`ferry <chart>`. A missed report also makes that
-track older, but a straight course and an abrupt turn give very
-different prediction errors at the same age. Choose the quantity
-the operator needs. For a chart it may be metres of position error.
-For a sensor it may be seconds without a usable reading.
+Return to the :doc:`ferry <chart>`. Two reports may both be 30 s old. A
+straight-line prediction can still fit the ferry that kept its course and miss
+the one that turned. A navigator may therefore need the error in metres. For a
+salinity display, count the seconds without a usable reading.
 
 For a final experiment, try the :doc:`two-source capstone
 </showcases/maritimecapstone/doc/index>`. Before comparing total

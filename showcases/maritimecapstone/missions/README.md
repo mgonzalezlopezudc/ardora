@@ -4,6 +4,12 @@ What does a successful survey have to deliver? For a storm warning the first
 alarm matters. For a reef survey the highest temperature may matter more.
 Pick the measurement before choosing a mission pair.
 
+`MarineObservationSource` creates a record at the sensor or vehicle. The buoy
+can offer it to a coastal or satellite service. At the ground relay
+`BundleProtocolAgent` can hold it until a link opens. Follow the source and
+sequence number all the way to the shore application. A handoff at the buoy
+answers only the first part of the delivery question.
+
 [Follow-up experiments, the reef peak and the global coverage atlas](../expedition/README.md)
 
 [Illustrated report](index.html) · [Print edition](report.pdf) · [Interactive comparison](compare.html) · [Model evidence](maturity.html) · [All 75 proposals](ROADMAP.md)

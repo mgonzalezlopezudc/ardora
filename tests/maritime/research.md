@@ -193,7 +193,14 @@ The first broad smoke campaign tried one configuration per discovered INI (inclu
 
 After adding the native maritime missions INI, I repeated the representative selection over all 54 discovered INIs. Each of the 53 short checks passed, including StormFixed, and the 40 s NoRelay run passed separately. Both catalogue runs used the same release library (SHA-256 `656c5e8fe748cea6bc735ce74e76a0744cec8624cb4d33d91c10cadd97d3b457`). Showcase guides that refer to scenarios in examples or separate tools remain covered by their own regression paths. The full maritime regression suite remains the complementary behavioral check. The external comparator and evidence dashboard run on ordinary Python without INET.
 
-The `missions` suite ran five JANUS battery cases, five clock calibration cases, eight delivery feedback controls, five online access cases, four online gateway cases and 16 paired mission cases in release and debug builds. It also tested an invalid delivery report configuration, a sub-tick observation epoch and three invalid feedback settings, and ran nine synthetic modem calibration unit tests. Every check passed.
+The `missions` suite passed in both release and debug builds. It covered five
+JANUS battery cases, five clock calibration cases, eight delivery feedback
+controls, five online access cases, four online gateway cases and 16 paired
+mission cases.
+
+The checks also covered an invalid delivery report configuration, an
+observation epoch shorter than one simulation tick and three invalid feedback
+settings. All nine synthetic modem calibration unit tests passed.
 
 ```sh
 python3 tests/maritime/research.py smoke "$work/representatives" \

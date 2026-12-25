@@ -1,5 +1,6 @@
 """Check the six standalone receiver references and retain the evidence."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import hashlib
 import json
@@ -76,11 +77,34 @@ def run_case(config, mode, output, record):
         record.update(evaluate(config, list(csv.DictReader(stream))))
 
 
+def validate(mode, output, jobs):
+    # Each simulator and export owns a directory. Retain all six verdicts in
+    # reference order even when a case fails or finishes out of order.
+    def check(config):
+        record = {"passed": False}
+        try:
+            run_case(config, mode, output, record)
+        except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+            record["error"] = str(error)
+        return record
+
+    cases = {}
+    configs = [*PER, *POWER]
+    with ThreadPoolExecutor(max_workers=min(jobs, len(configs))) as pool:
+        for config, record in zip(configs, pool.map(check, configs)):
+            cases[config] = record
+            print(config, "PASS" if record["passed"] else "FAIL", record.get("error", ""), flush=True)
+    return cases
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["release", "debug"], default="release")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--jobs", type=int, default=1, help="concurrent receiver configurations")
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
     output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(prefix="ardora-validation-"))
     if args.output:
         output.mkdir(parents=True)
@@ -93,7 +117,7 @@ def main():
     inputs += [HERE / "validate.py", ROOT / "showcases/wireless/maritimepropagation/link-budget.ini",
                ROOT / "showcases/wireless/maritimepropagation/MaritimePropagation.ned"]
     evidence = dict(revision=None, changes=None, mode=args.mode,
-                    libraries={str(p): digest(p) for p in libraries}, cases={})
+                    libraries={str(p): digest(p) for p in libraries})
     if (ROOT / ".git").exists():
         evidence.update(revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                         changes=subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True).splitlines())
@@ -102,13 +126,7 @@ def main():
         target = output / "inputs" / path.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(path.read_bytes())
-    for config in [*PER, *POWER]:
-        record = evidence["cases"][config] = {"passed": False}
-        try:
-            run_case(config, args.mode, output, record)
-        except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
-            record["error"] = str(error)
-        print(config, "PASS" if record["passed"] else "FAIL", record.get("error", ""), flush=True)
+    evidence["cases"] = validate(args.mode, output, args.jobs)
     evidence["unchanged"] = (all(digest(p) == evidence["libraries"][str(p)] for p in libraries)
                              and all(digest(p) == digest(output / "inputs" / p.relative_to(ROOT)) for p in inputs))
     evidence["passed"] = evidence["unchanged"] and all(r["passed"] for r in evidence["cases"].values())

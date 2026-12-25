@@ -38,5 +38,31 @@ class ReceiverValidation(unittest.TestCase):
             evaluate("FreeSpace", attributes("FreeSpace", "42") + [sample])
 
 
+class ParallelValidation(unittest.TestCase):
+    def test_isolated_failures_and_order(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from threading import Barrier
+        from unittest.mock import patch
+        from validate import PER, POWER, validate
+
+        started = Barrier(2, timeout=5)
+
+        def run(config, mode, output, record):
+            started.wait()
+            if config == "SyntheticPer05":
+                raise ValueError("missing recording")
+            record.update(passed=True, name=config)
+
+        log = StringIO()
+        with patch("validate.run_case", run), redirect_stdout(log):
+            cases = validate("debug", None, 2)
+        self.assertEqual(list(cases), [*PER, *POWER])
+        self.assertEqual([line.split()[0] for line in log.getvalue().splitlines()], list(cases))
+        self.assertEqual(cases.pop("SyntheticPer05"), dict(passed=False, error="missing recording"))
+        for name, record in cases.items():
+            self.assertEqual(record, dict(passed=True, name=name))
+
+
 if __name__ == "__main__":
     unittest.main()

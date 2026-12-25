@@ -294,12 +294,11 @@ def report(current, prior):
         for step in ("build", "validation", "native"):
             previous = old[step] if old and same_phase(run, old, step) else {}
             row(f"{mode} {step}", run[step], previous)
-    for mode in ("debug", "release"):
-        shards = current[mode]["native"].get("shard_seconds")
-        if shards:
-            print(f"\n{mode.capitalize()} batches took {shards[0]:.2f} s and {shards[1]:.2f} s. "
-                  "Native wall time uses the longer batch. CPU and cache counts sum both runners. "
-                  "Setup, build and receiver timings refer to the first runner.")
+    shards = current["debug"]["native"].get("shard_seconds")
+    if shards:
+        print(f"\nDebug batches took {shards[0]:.2f} s and {shards[1]:.2f} s. "
+              "Native wall time uses the longer batch. CPU and cache counts sum both runners. "
+              "Setup, build and receiver timings refer to the first runner.")
     print("\n| Mode | Framework cache | Compiler hits | Previous hits |")
     print("|---|---|---:|---:|")
 
@@ -363,15 +362,14 @@ def main():
         sys.exit("Expected measure or report")
     folder, history = map(Path, sys.argv[2:])
     expected = None
+    debug = [folder / "verification-debug"]
     if os.environ.get("FULL_NATIVE") == "true":
         expected = (folder / "script-benchmarks/fixtures.txt").read_text().splitlines()
+        debug = [folder / "verification-debug-1", folder / "verification-debug-2"]
     current = dict(commit=os.environ["GITHUB_SHA"],
-                   scripts=script_samples(folder / "script-benchmarks/script-benchmarks.json"))
-    for mode in ("debug", "release"):
-        split = expected is not None and (mode == "debug" or os.environ.get("SPLIT_RELEASE") == "true")
-        suffixes = ("-1", "-2") if split else ("",)
-        paths = [folder / f"verification-{mode}{suffix}" for suffix in suffixes]
-        current[mode] = simulation(*paths, expected=expected)
+                   scripts=script_samples(folder / "script-benchmarks/script-benchmarks.json"),
+                   debug=simulation(*debug, expected=expected),
+                   release=simulation(folder / "verification-release", expected=expected))
     prior = json.loads(history.read_text()) if history.exists() else {}
     current["history"] = report(current, prior)
     history.parent.mkdir(parents=True, exist_ok=True)

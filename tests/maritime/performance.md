@@ -25,20 +25,21 @@ python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch
 
 The receiver checks use separate simulation and export directories and report in reference order. Omitting `JOBS` keeps validation serial. The native batch runs unit, module and protocol selections in order. It retains the selection, logs and timings for each category, continues after fixture failures and rejects missing, duplicate, skipped or failed results. Without `--batch`, the suite keeps its usual fail-fast behavior.
 
-Full verification splits debug fixtures across two runners. Append `--shard 1` or `--shard 2` to reproduce one batch. Omitting the option runs every fixture. The first byte of the SHA-256 hash of each repository-relative path assigns odd values to batch 1 and even values to batch 2. Adding a fixture leaves every other assignment unchanged. The performance job checks the combined debug results and the release results against the tracked fixture list.
+Full verification uses two debug runners and one release runner. To reproduce one debug batch locally, append `--shard 1` or `--shard 2` to the `maritime.py native` command. Omitting the option runs every fixture. The first byte of the SHA-256 hash of each repository-relative path assigns odd values to batch 1 and even values to batch 2. Adding a fixture leaves every other assignment unchanged. The performance job checks each build against the tracked fixture list. Missing, duplicate, unexpected or failing results in either build fail the workflow.
 
 Each runner starts the longest fixtures first within each category, using durations from its last successful full job. A cache miss keeps the usual order. New fixtures still run, and removed fixtures stay out of the selection. To reproduce this ordering locally, append `--longest-first /path/to/durations.jsonl` to the native batch command using the matching verification artifact.
 
 For a smaller comparison, pass individual switches after `--jobs`.
 
 ```bash
-tests/run-test --jobs 4 --batch-generate --reuse-probe-rules --limit-ned \
+tests/run-test --jobs 4 --batch-generate --reuse-probe-rules --reuse-launcher --limit-ned \
     --keep-going --durations trial.jsonl tests/protocol/vdes/M20922VdesShared*.test
 ```
 
 * `--batch-generate` runs `opp_test gen` once for distinct, identifier-safe names. Repeated names, ambiguous names or a failed extraction use individual generation. Separate categories keep same-named unit and module fixtures apart.
 * `--reuse-probe-rules` copies Makefile rules between single-source probes in the same suite. Complex probes still run `opp_makemake`. Every fixture retains its own object files, library, simulator and working directory.
-* `--limit-ned` omits INET examples, showcases, tutorials and test networks. Unit, AIS, JANUS and VDES fixtures also omit unused ARDORA scenarios and INET packages outside their radio dependencies. Omit the option when diagnosing a missing type. The launcher and receiver checks use the normal NED path.
+* `--reuse-launcher` asks the stock INET launcher for the simulator command once per category. Each fixture starts a new process. A custom `TOOL` or a fixture with a `%env` directive keeps the ordinary launcher.
+* `--limit-ned` omits INET examples, showcases, tutorials and test networks. Unit, module, AIS, JANUS, ranging and VDES fixtures can also skip unused scenario, queueing and radio packages. Standalone activities using the generated test network can skip both model trees. Module fixtures with full INET hosts, visualizers or external scenarios keep the broader selection. Omit the option when diagnosing a missing type. Receiver checks use the normal NED path.
 * `--durations` records worker elapsed seconds and exit status in a new JSON lines file. Use `--longest-first trial.jsonl` to schedule previously slow successes first. Only the current command selects fixtures and repetitions.
 * Replace `--durations` with `--profile` for generation, probe build, startup and simulation loop times with Bash 5. The wrapper adds overhead. A missing finish marker can be intentional in an error test. Batch generation precedes worker timing, so omit `--batch-generate` to measure individual extraction.
 
@@ -48,17 +49,17 @@ The **performance** artifact retains the current measurements and up to twelve p
 
 Build, receiver validation and native timings compare independently on the same runner CPU model, framework key and framework cache status. Input fingerprints include the command and relevant tracked files. A fixture edit invalidates the native comparison while preserving receiver comparisons. Build time covers ARDORA. Peak memory is the largest child process RSS. Summed worker seconds include overlap, so use phase wall time for turnaround.
 
-Inspect `verification-release` and either `verification-debug` (focused) or both `verification-debug-1` and `verification-debug-2` (full) for fixture logs, `durations.jsonl` and compiler records. The first debug runner validates receivers. The full debug summary shows its setup, build and validation times. Native wall time is the longer of the two batch durations. Native CPU time and compiler counts sum both runners. The report requires matching CPU models and framework cache states on both runners for timing comparisons.
+Inspect `verification-release` and either `verification-debug` (focused) or both `verification-debug-1` and `verification-debug-2` (full) for fixture logs, `durations.jsonl` and compiler records. The first debug runner validates receivers and supplies setup, build and validation times. Full debug wall time for native fixtures is the longer batch duration. Native CPU time and compiler counts sum both debug runners. The report compares timings only when CPU models and framework cache states match across runs.
 
 The family tables show median and nearest-rank 90th percentile fixture times. A warm native sample has at least 95% compiler hits. After six matching warm commits, the report compares median native wall time for the last three commits with the preceding three. A rise of 10% prompts review. It also flags two consecutive matching samples at least 20% above the preceding median when three or more older samples exist.
 
-The setup table counts checkout of the two frameworks, package installation and ARDORA compiler cache restoration as one interval. A package fallback means the cached files were incomplete and the runner contacted the mirror. A compiler fallback means the runner restored a snapshot under a related key. The slowdown check compares setup times only when both cache states match.
+The setup table measures the interval from starting the two framework checkouts and Ubuntu installation to completing the concurrent restores and installation. A partial package hit means the runner fetched missing archives. A fallback means it also had to refresh package lists. A compiler fallback means the runner restored a snapshot under a related key. The slowdown check compares setup times only when both cache states match.
 
-To include queueing and setup, run `_scripts/ci-turnaround RUN_ID [RUN_ID ...]` with the GitHub CLI. Compare successful first attempts of the same selection and cache state. Setup includes the concurrent compiler restore. The restore column also counts it. Runner seconds sum parallel jobs.
+To include queueing and setup, run `_scripts/ci-turnaround RUN_ID [RUN_ID ...]` with the GitHub CLI. Compare successful first attempts of the same selection and cache state. Setup and restore times can overlap. Use `total` for elapsed time including the performance report and `runner_seconds` for the sum of all job durations.
 
 ## Build and cache choices
 
-Ubuntu package lists and downloads include OpenSSL and expire weekly by key. An incomplete snapshot falls back to the mirror. Installation overlaps the two pinned source fetches and compiler cache restoration. A stalled fetch gets 15 seconds, then one fresh attempt with a 60-second timeout. The library keys include the installation path, installed dependencies, toolchain, runner image, architecture, mode, revisions and build flags.
+Ubuntu package lists and downloads include OpenSSL and expire weekly by key. Simulation jobs skip tools used only for documentation, debugging and host networking. Installation overlaps the two pinned source fetches and compiler cache restoration. A cached package list also carries a fingerprint of the installed build environment. The runner uses that fingerprint to start restoring OMNeT++ and INET early. It checks the keys against the installed versions before using either library. A mismatch discards the restored trees and recovers the pinned sources from Git. A stalled fetch gets 15 seconds, then one fresh attempt with a 60-second timeout. The library keys include the installation path, installed dependencies, toolchain, runner image, architecture, mode, revisions and build flags.
 
 Full verification uses `-Og -D_GLIBCXX_ASSERTIONS=1` for debug OMNeT++ and binds calls to functions defined inside INET at link time with `-Wl,-Bsymbolic-functions` in both modes. This preserves debug checks but can affect stepping and function interposition. Focused and local builds keep their original flags. A cold debug INET build without a compiler archive precompiles its header before starting parallel compilation.
 
@@ -69,6 +70,33 @@ A run with no compiler misses skips the upload. When the snapshot key changes, t
 The incremental archive is limited to 16 MiB, roughly the size of a focused release snapshot. If it grows larger, the job saves a compact snapshot when the key is new. GitHub keeps existing keys immutable, so the job skips an oversized upload on an exact match.
 
 Run `_scripts/ci-prune-probes` to preview older snapshots eligible for deletion. Only `--apply` deletes them. It retains the newest two and the most recently accessed snapshot in each group.
+
+## Why release runs on one runner
+
+Two release runners saved 2 s in median workflow time and consumed 70 more runner seconds (19%) in a four-run comparison. Debug finished last in both split runs. The small elapsed difference falls within the observed variation, so the workflow keeps one release runner.
+
+All four GitHub Actions runs at [`818c9bdb`](https://github.com/mgonzalezlopezudc/ardora/commit/818c9bdb98a0f230c37c2c9f520fbca3edc3787b) used two debug runners. Both builds passed all 407 fixtures and six receiver checks. Every framework restore and compiler request hit the cache. Runner CPUs varied, and some runners needed additional Ubuntu packages. These runs measure the cost of the two configurations on hosted runners. They cannot isolate the effect of the split from differences in hardware and setup.
+
+| Verification run | Release runners | Through last check (s) | Including report (s) | Runner seconds |
+|---|---:|---:|---:|---:|
+| [51862545914](https://github.com/mgonzalezlopezudc/ardora/actions/runs/51862545914) | 1 | 122 | 130 | 359 |
+| [51862552513](https://github.com/mgonzalezlopezudc/ardora/actions/runs/51862552513) | 2 | 122 | 134 | 458 |
+| [51862664826](https://github.com/mgonzalezlopezudc/ardora/actions/runs/51862664826) | 2 | 120 | 129 | 419 |
+| [51862671037](https://github.com/mgonzalezlopezudc/ardora/actions/runs/51862671037) | 1 | 121 | 137 | 378 |
+
+## Local simulator startup
+
+A short fixture can spend more CPU time loading network definitions than running events. To isolate that cost, the following measurements launch an empty `network PerfTest {}` with Cmdenv, OMNeT++ 6.5.0 and INET 4.8.0. Each cell gives median user plus system CPU seconds for six fresh processes on one shared Linux host. The order alternated between passes. Each process loaded both libraries and reached `finish()`. The count includes the test network itself.
+
+| Launch and network selection | NED files | Release CPU s | Debug CPU s |
+|---|---:|---:|---:|
+| Original module selection | 1,554 | 0.603 | 1.338 |
+| Original radio selection | 663 | 0.418 | 0.844 |
+| Reuse launcher arguments with the original radio selection | 663 | 0.381 | 0.832 |
+| Reuse arguments and trim unused queueing and wireless packages | 533 | 0.362 | 0.760 |
+| Reuse arguments for a standalone activity | 1 | 0.275 | 0.518 |
+
+The narrower radio selection applies to 273 of the 407 fixtures. Another 45 standalone activities can skip both model trees. All other fixtures keep the broader network selection. The measurements exclude probe compilation and the one-time cost of resolving launcher arguments. The empty network does not exercise any protocol behavior.
 
 ## Local VDES measurements
 

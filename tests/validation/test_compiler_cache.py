@@ -20,7 +20,9 @@ class CompilerCacheTest(unittest.TestCase):
                 # incremental archive and are now in the local cache too.
                 stats = dict(local_storage_miss=changes, cache_miss=1, remote_storage_error=0)
                 self.assertEqual(snapshot(stats, store), "incremental" if changes < 5 else "compact")
+                self.assertEqual(snapshot(stats, store, exact=True), "incremental")
             self.assertEqual(snapshot(dict(local_storage_miss=4, cache_miss=0), store), "none")
+            self.assertEqual(snapshot(dict(local_storage_miss=0, cache_miss=0), store, exact=True), "none")
 
     def test_fall_back_to_compact_for_missing_oversized_or_failed_store(self):
         stats = dict(local_storage_miss=1, cache_miss=1, remote_storage_error=0)
@@ -34,6 +36,7 @@ class CompilerCacheTest(unittest.TestCase):
             self.assertEqual(snapshot(dict(stats, remote_storage_error=1), store), "compact")
             (store / "another").write_bytes(b"x")
             self.assertEqual(snapshot(stats, store), "compact")
+            self.assertEqual(snapshot(stats, store, exact=True), "none")
 
     def test_pruning_separates_batches_and_complete_snapshots(self):
         base = "ccache-v1-ubuntu24-X64-debug-omnet-inet-full-ardora-20261129.29.1-compact-" + "a" * 64

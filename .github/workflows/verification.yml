@@ -152,7 +152,7 @@ jobs:
       # debug batches can initially restore the same unpartitioned archive.
       - name: Restore incremental ARDORA compiler entries
         id: incremental
-        if: steps.probes.outputs.cache-hit != 'true' && contains(steps.probes.outputs.cache-matched-key, '-compact-')
+        if: contains(steps.probes.outputs.cache-matched-key, '-compact-')
         uses: actions/cache/restore@v5
         with:
           path: ${{ runner.temp }}/ardora-incremental
@@ -254,7 +254,8 @@ jobs:
             echo "CCACHE_REMOTE_STORAGE=$CCACHE_REMOTE_STORAGE" >> "$GITHUB_ENV"
           fi
           ccache --zero-stats
-          python3 tests/performance.py measure "$RUNNER_TEMP/build.json" make -j"$(nproc)" MODE="$MODE"
+          CCACHE_STATSLOG="$RUNNER_TEMP/build-compiler.log" \
+            python3 tests/performance.py measure "$RUNNER_TEMP/build.json" make -j"$(nproc)" MODE="$MODE"
       - name: Validate receivers
         if: matrix.shard != 2
         working-directory: ardora
@@ -335,9 +336,9 @@ jobs:
           key: ${{ steps.dependencies.outputs.cache-primary-key }}
       - name: Prepare ARDORA compiler cache for upload
         id: retain
-        if: >-
-          github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') &&
-          steps.probes.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true')
+        env:
+          EXACT_SNAPSHOT: ${{ steps.probes.outputs.cache-hit }}
         run: |
           kind=$(ardora/_scripts/ci-retain-probes)
           echo "Compiler snapshot: $kind"
@@ -369,6 +370,7 @@ jobs:
             ${{ runner.temp }}/native.json
             ${{ runner.temp }}/validation.json
             ${{ runner.temp }}/ccache.txt
+            ${{ runner.temp }}/build-compiler.log
             ${{ runner.temp }}/native-compiler.log
             ${{ runner.temp }}/framework.txt
             ${{ runner.temp }}/workload.txt

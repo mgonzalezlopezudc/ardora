@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
-"""Choose what to upload after a successful build without an exact cache hit."""
+"""Choose what to upload after a successful ARDORA build."""
 import os
 from pathlib import Path
 
 
-def snapshot(stats, incremental):
-    # Local misses include objects recovered from the incremental archive.
-    # Roll them into the next snapshot once five active objects have changed.
-    if int(stats["local_storage_miss"]) >= 5:
-        return "compact"
+def snapshot(stats, incremental, *, exact=False):
     if int(stats["cache_miss"]) == 0:
         return "none"
+    # Local misses include objects recovered from the incremental archive.
+    # GitHub cannot replace an exact snapshot, even if ccache missed objects.
+    if not exact and int(stats["local_storage_miss"]) >= 5:
+        return "compact"
     # Successive edits to the same file can accumulate obsolete versions
     # without ever reaching five active objects. Bound that archive as well.
     size = sum(path.stat().st_size for path in incremental.rglob("*") if path.is_file())
     if not size or size > 16 * 1024 * 1024 or int(stats["remote_storage_error"]):
-        return "compact"
+        return "none" if exact else "compact"
     return "incremental"
 
 
 if __name__ == "__main__":
     root = Path(os.environ["RUNNER_TEMP"])
+    exact = os.environ.get("EXACT_SNAPSHOT") == "true"
     if os.environ.get("CCACHE_REMOTE_STORAGE"):
         counters = dict(line.split() for line in (root / "ccache.txt").read_text().splitlines())
-        print(snapshot(counters, root / "ardora-incremental"))
+        print(snapshot(counters, root / "ardora-incremental", exact=exact))
     else:
-        print("compact")
+        print("none" if exact else "compact")

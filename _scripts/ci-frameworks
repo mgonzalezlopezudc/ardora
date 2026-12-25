@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# The upstream configuration scripts set CCACHE_DIR and change directories.
+set -eo pipefail
+scripts="$GITHUB_WORKSPACE/tools/_scripts/github"
+if [[ $SIMULATOR_HIT != true ]]; then
+    CFLAGS_EXTRA="$OMNET_CFLAGS" source "$scripts/build-omnetpp.sh"
+else
+    source "$GITHUB_WORKSPACE/omnetpp/setenv" -q
+fi
+if [[ $INET_HIT == true ]]; then exit 0; fi
+
+# Preserve ARDORA's all-feature INET configuration, including OpenSceneGraph.
+source "$scripts/configure-inet.sh"
+make src/inet/features.h MODE="$MODE"
+if [[ $USE_INET_PCH == true ]]; then
+    # Finish the header before parallel builds. Do not relax ccache checks.
+    export CCACHE_DISABLE=1
+    make -C src MODE="$MODE" USE_PRECOMPILED_HEADER=yes pch
+    make -C src -j"$(nproc)" MODE="$MODE" USE_PRECOMPILED_HEADER=yes LDFLAGS_EXTRA="$INET_LDFLAGS"
+else
+    make -C src -j"$(nproc)" MODE="$MODE" USE_PRECOMPILED_HEADER=no LDFLAGS_EXTRA="$INET_LDFLAGS"
+fi

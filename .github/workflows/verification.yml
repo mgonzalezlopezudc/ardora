@@ -1,18 +1,23 @@
 name: ARDORA verification
 
 on:
+  schedule:
+    - cron: '37 3 * * 1'  # Monday, UTC
   pull_request:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
       native:
-        description: Run the complete native fixture selection after the focused checks
+        description: Run the complete native fixture selection including the focused checks
         type: boolean
         default: false
 
 permissions:
   contents: read
+
+env:
+  FULL_NATIVE: ${{ github.event_name == 'schedule' || inputs.native || false }}
 
 jobs:
   documentation:
@@ -35,20 +40,24 @@ jobs:
         run: |
           if [ ! -x /usr/bin/time ]; then sudo apt-get install -y time; fi
           make benchmark-scripts OUTPUT="$RUNNER_TEMP/script-benchmarks.json"
+          git show HEAD:tests/performance.py > "$RUNNER_TEMP/performance.py"
       - uses: actions/upload-artifact@v4
         with:
           name: script-benchmarks
-          path: ${{ runner.temp }}/script-benchmarks.json
+          path: |
+            ${{ runner.temp }}/script-benchmarks.json
+            ${{ runner.temp }}/performance.py
           if-no-files-found: error
 
   simulation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: ${{ (github.event_name == 'schedule' || inputs.native) && 240 || 120 }}
     strategy:
       fail-fast: false
       matrix:
         mode: [release, debug]
     env:
+      OMNET_REVISION: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f # OMNeT++ 6.5.0
       MODE: ${{ matrix.mode }}
       CCACHE_DIR: /home/runner/work/ardora-ccache
       CCACHE_COMPILERCHECK: content
@@ -56,47 +65,101 @@ jobs:
       - uses: actions/checkout@v6
         with:
           path: ardora
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/doc/*
+            /doc/project/enforcement/models.py
+            !/audit/
+            !/plan/
       - uses: actions/checkout@v6
-        id: inet
+        id: tools
         with:
           repository: inet-framework/inet
-          ref: d32fbda99f64004f9797f40da6626b1b390cf033 # INET v4.8.0
-          path: inet
-      - uses: actions/checkout@v6
-        id: omnetpp
+          ref: &inet_release d32fbda99f64004f9797f40da6626b1b390cf033 # INET v4.8.0
+          path: tools
+          sparse-checkout: |
+            _scripts/github
+      - name: Identify the weekly Ubuntu package snapshot
+        id: packages
+        run: echo "key=apt-v1-$ImageOS-$ImageVersion-$RUNNER_ARCH-$(date -u +%G%V)-${{ hashFiles('tools/_scripts/github/install-packages.sh', 'ardora/_scripts/ci-packages') }}" >> "$GITHUB_OUTPUT"
+      - name: Restore Ubuntu packages
+        uses: actions/cache/restore@v5
+        id: apt
         with:
-          repository: omnetpp/omnetpp
-          ref: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f # OMNeT++ 6.5.0
-          path: omnetpp
+          path: ${{ runner.temp }}/ardora-apt
+          key: ${{ steps.packages.outputs.key }}
+      - name: Install framework dependencies and OpenSSL alongside source checkouts
+        env:
+          INET_REVISION: *inet_release
+        run: ardora/_scripts/ci-setup ${{ steps.apt.outputs.cache-hit == 'true' && 'hit' || 'miss' }}
+      - name: Identify the source trees and build flags
+        id: sources
+        run: |
+          omnet_cflags=
+          inet_ldflags=
+          suite=focused
+          if [[ "$FULL_NATIVE" == true ]]; then
+            suite=full
+            inet_ldflags=-Wl,-Bsymbolic-functions
+            if [[ "$MODE" == debug ]]; then
+              # Keep both simulator and standard library assertions enabled.
+              omnet_cflags="-Og -D_GLIBCXX_ASSERTIONS=1"
+            fi
+          fi
+          echo "omnet_cflags=$omnet_cflags" >> "$GITHUB_OUTPUT"
+          echo "inet_ldflags=$inet_ldflags" >> "$GITHUB_OUTPUT"
+          pair="$ImageOS-$RUNNER_ARCH-$MODE-$OMNET_REVISION-${{ steps.tools.outputs.commit }}"
+          echo "prefix=ccache-v1-$pair" >> "$GITHUB_OUTPUT"
+          echo "suite=$suite" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
+      # Only ccache can check individual objects before package versions are known.
+      - name: Restore ARDORA compiler cache
+        uses: actions/cache/restore@v5
+        id: probes
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.sources.outputs.prefix }}-${{ steps.sources.outputs.suite }}-ardora-${{ steps.sources.outputs.image }}-compact-${{ hashFiles('ardora/Makefile', 'ardora/src/**', 'ardora/tests/run-test', 'ardora/tests/parallel-fixtures.py', 'ardora/tests/**/*.test', 'ardora/tests/**/*.h', 'ardora/tests/**/*.cc') }}
+          restore-keys: |
+            ${{ steps.sources.outputs.prefix }}-${{ steps.sources.outputs.suite }}-ardora-
+            ${{ steps.sources.outputs.prefix }}-ardora-
+            ${{ steps.sources.outputs.prefix }}-focused-ardora-
+      - name: Wait for Ubuntu packages
+        run: ardora/_scripts/ci-setup --wait
+      - uses: actions/cache/save@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && matrix.mode == 'release' && steps.apt.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ardora-apt
+          key: ${{ steps.packages.outputs.key }}
       - run: make -C ardora check-models
-      - uses: ./inet/.github/actions/packages
-      - name: Install OpenSSL headers and identify the build environment
+      - name: Identify the build environment
         id: cache
+        env:
+          OMNET_CFLAGS: ${{ steps.sources.outputs.omnet_cflags }}
+          INET_LDFLAGS: ${{ steps.sources.outputs.inet_ldflags }}
         shell: bash
         run: |
-          sudo apt-get install -y libssl-dev
-          pair="$ImageOS-$RUNNER_ARCH-$MODE-${{ steps.omnetpp.outputs.commit }}-${{ steps.inet.outputs.commit }}"
-          echo "prefix=ccache-v1-$pair" >> "$GITHUB_OUTPUT"
-          echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
-          # OMNeT++ embeds absolute paths. Other packages on two runners
-          # with the same image can differ even when the build inputs match.
-          packages=$(inet/_scripts/github/install-packages.sh list)
+          packages=$(tools/_scripts/github/install-packages.sh list)
           read -r -a dependencies <<< "$packages"
+          # The simulator embeds absolute paths. Include the pinned build scripts,
+          # compiler, linker and installed dependencies in each library key.
           environment=$({
-            echo "$GITHUB_WORKSPACE"
+            echo "$GITHUB_WORKSPACE" "$OMNET_CFLAGS"
             clang++ --version
             ld.lld --version
             dpkg-query -W "${dependencies[@]}" libssl-dev libc6-dev libstdc++6
           } | sha256sum | cut -d ' ' -f 1)
-          echo "frameworks=frameworks-v2-$pair-$ImageVersion-$environment" >> "$GITHUB_OUTPUT"
+          base="$ImageOS-$RUNNER_ARCH-$MODE-$OMNET_REVISION-${{ steps.tools.outputs.commit }}-$ImageVersion-$environment"
+          echo "omnet=omnet-v1-$base" >> "$GITHUB_OUTPUT"
+          echo "inet=inet-v1-$base-$(git hash-object --stdin <<< "$INET_LDFLAGS")" >> "$GITHUB_OUTPUT"
       # The checkouts supply source headers, Python tools and NED files. Restore
       # only build products for the same runner image and build dependencies.
-      - name: Restore OMNeT++ and INET
+      - name: Restore OMNeT++
         uses: actions/cache/restore@v5
-        id: frameworks
+        id: simulator
         with:
-          key: ${{ steps.cache.outputs.frameworks }}
-          path: &frameworks |
+          key: ${{ steps.cache.outputs.omnet }}
+          path: &simulator |
             omnetpp/bin
             omnetpp/lib
             omnetpp/configure.user
@@ -104,6 +167,12 @@ jobs:
             omnetpp/include/omnetpp/platdep/config.h
             omnetpp/include/omnetpp/sim_std_m.h
             omnetpp/src/qtenv/ui_mainwindow.h
+      - name: Restore INET
+        uses: actions/cache/restore@v5
+        id: libraries
+        with:
+          key: ${{ steps.cache.outputs.inet }}
+          path: &libraries |
             inet/.nedexclusions
             inet/.oppfeaturestate
             inet/src/inet/features.h
@@ -111,68 +180,109 @@ jobs:
             inet/src/**/*_m.h
             inet/src/libINET*.so
       # On a new runner image, ccache can still reuse compatible objects.
-      # Both pinned INET build scripts set CCACHE_DIR to this path.
-      - uses: actions/cache/restore@v5
+      # The pinned OMNeT++ build script sets CCACHE_DIR to this path.
+      - name: Restore framework compiler cache
+        uses: actions/cache/restore@v5
         id: dependencies
-        if: steps.frameworks.outputs.cache-hit != 'true'
+        if: steps.simulator.outputs.cache-hit != 'true' || steps.libraries.outputs.cache-hit != 'true'
         with:
           path: /home/runner/work/ccache
-          key: ${{ steps.cache.outputs.prefix }}-dependencies-${{ steps.cache.outputs.image }}
-          restore-keys: ${{ steps.cache.outputs.prefix }}-dependencies-
+          key: ${{ steps.sources.outputs.prefix }}-dependencies-${{ steps.sources.outputs.suite }}-${{ steps.sources.outputs.image }}
+          restore-keys: |
+            ${{ steps.sources.outputs.prefix }}-dependencies-
       - name: Build OMNeT++ and INET
-        if: steps.frameworks.outputs.cache-hit != 'true'
-        run: |
-          source "$GITHUB_WORKSPACE/inet/_scripts/github/build-omnetpp.sh"
-          source "$GITHUB_WORKSPACE/inet/_scripts/github/build-inet.sh"
-      - uses: actions/cache/restore@v5
-        id: probes
-        with:
-          path: ${{ env.CCACHE_DIR }}
-          key: ${{ steps.cache.outputs.prefix }}-ardora-${{ steps.cache.outputs.image }}-${{ hashFiles('ardora/Makefile', 'ardora/src/**', 'ardora/tests/run-test', 'ardora/tests/**/*.test', 'ardora/tests/**/*.h') }}
-          restore-keys: ${{ steps.cache.outputs.prefix }}-ardora-
+        if: steps.simulator.outputs.cache-hit != 'true' || steps.libraries.outputs.cache-hit != 'true'
+        env:
+          SIMULATOR_HIT: ${{ steps.simulator.outputs.cache-hit }}
+          INET_HIT: ${{ steps.libraries.outputs.cache-hit }}
+          OMNET_CFLAGS: ${{ steps.sources.outputs.omnet_cflags }}
+          INET_LDFLAGS: ${{ steps.sources.outputs.inet_ldflags }}
+          USE_INET_PCH: ${{ matrix.mode == 'debug' && steps.libraries.outputs.cache-hit != 'true' && !steps.dependencies.outputs.cache-matched-key }}
+        run: ardora/_scripts/ci-frameworks
       - name: Build ARDORA
         working-directory: ardora
         run: |
-          source ../omnetpp/setenv -q
-          source ../inet/setenv -q
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
           ccache --zero-stats
-          make -j"$(nproc)" MODE="$MODE"
-      - name: Validate receivers and exercise protocol boundaries
+          python3 tests/performance.py measure "$RUNNER_TEMP/build.json" make -j"$(nproc)" MODE="$MODE"
+      - name: Validate receivers
         working-directory: ardora
         run: |
-          source ../omnetpp/setenv -q
-          source ../inet/setenv -q
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
-          make validation OUTPUT="$RUNNER_TEMP/validation"
-          tests/run-test --jobs 2 tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test \
-            tests/protocol/ais/M13716AisGmskInterference.test \
-            tests/module/AcousticLinkBudget_1.test tests/protocol/janus/JanusScheduledService.test \
-            tests/protocol/maritime/MarineVdeTerGateway.test 2>&1 | tee "$RUNNER_TEMP/focused.log"
+          python3 tests/performance.py measure "$RUNNER_TEMP/validation.json" make validation JOBS=4 OUTPUT="$RUNNER_TEMP/validation"
+      - name: Run native fixtures
+        working-directory: ardora
         shell: bash
-      - name: Full native suite
-        if: inputs.native
-        working-directory: ardora
         run: |
-          source ../omnetpp/setenv -q
-          source ../inet/setenv -q
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
           source ./setenv
-          python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 2 --output "$RUNNER_TEMP/native"
-      - name: Show ARDORA and probe compiler cache statistics
-        run: ccache --show-stats
-      - name: Save OMNeT++ and INET
+          export ARDORA_PROBE_STATS="$RUNNER_TEMP/probes"
+          mkdir "$ARDORA_PROBE_STATS"
+          if [[ "$FULL_NATIVE" == true ]]; then
+            native=(python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch --output "$RUNNER_TEMP/native")
+            python3 tests/performance.py measure "$RUNNER_TEMP/native.json" "${native[@]}"
+            cat "$RUNNER_TEMP"/native/*.jsonl > "$RUNNER_TEMP/durations.jsonl"
+          else
+            native=(tests/run-test --jobs 2 --durations "$RUNNER_TEMP/durations.jsonl"
+                    tests/unit/VdesSlotClock_1.test tests/module/AisSlotObservations_1.test
+                    tests/protocol/ais/M13716AisGmskInterference.test
+                    tests/module/AcousticLinkBudget_1.test tests/protocol/janus/JanusScheduledService.test
+                    tests/protocol/maritime/MarineVdeTerGateway.test)
+            python3 tests/performance.py measure "$RUNNER_TEMP/native.json" "${native[@]}" 2>&1 | tee "$RUNNER_TEMP/focused.log"
+          fi
+      - name: Collect native compiler records
+        if: always()
+        run: |
+          if compgen -G "$RUNNER_TEMP/probes/*.log" >/dev/null; then
+            cat "$RUNNER_TEMP"/probes/*.log > "$RUNNER_TEMP/native-compiler.log"
+          fi
+      - name: Record compiler cache statistics and comparison inputs
+        id: compiler
+        working-directory: ardora
+        shell: bash
+        run: |
+          awk -F ': ' '/^model name/ {print $2; exit}' /proc/cpuinfo | tee "$RUNNER_TEMP/cpu.txt"
+          nproc
+          ccache --show-stats
+          ccache --print-stats > "$RUNNER_TEMP/ccache.txt"
+          # Accumulate small edits against the last snapshot. Recompiling a few
+          # files costs less storage than saving another complete debug archive.
+          awk '$1 == "cache_miss" {print "misses=" $2}' "$RUNNER_TEMP/ccache.txt" >> "$GITHUB_OUTPUT"
+          echo "OMNeT++ ${{ steps.simulator.outputs.cache-hit == 'true' && 'hit' || 'miss' }}, INET ${{ steps.libraries.outputs.cache-hit == 'true' && 'hit' || 'miss' }}" > "$RUNNER_TEMP/framework.txt"
+          {
+            echo "${{ steps.cache.outputs.inet }}-$FULL_NATIVE"
+            cat "$RUNNER_TEMP/framework.txt"
+          } | sha256sum > "$RUNNER_TEMP/workload.txt"
+      - name: Save OMNeT++
         uses: actions/cache/save@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.frameworks.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.simulator.outputs.cache-hit != 'true'
         with:
-          path: *frameworks
-          key: ${{ steps.frameworks.outputs.cache-primary-key }}
+          path: *simulator
+          key: ${{ steps.simulator.outputs.cache-primary-key }}
+      - name: Save INET
+        uses: actions/cache/save@v5
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.libraries.outputs.cache-hit != 'true'
+        with:
+          path: *libraries
+          key: ${{ steps.libraries.outputs.cache-primary-key }}
       - uses: actions/cache/save@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.dependencies.outcome == 'success' && steps.dependencies.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.dependencies.outcome == 'success' && steps.dependencies.outputs.cache-hit != 'true' && (matrix.mode != 'debug' || steps.simulator.outputs.cache-hit != 'true' || steps.dependencies.outputs.cache-matched-key != '')
         with:
           path: /home/runner/work/ccache
           key: ${{ steps.dependencies.outputs.cache-primary-key }}
+      # ccache refreshes the timestamps of reused objects. Trim only the
+      # ARDORA directory, once the entire selected suite has succeeded.
+      - name: Trim inactive ARDORA compiler entries
+        id: trim
+        if: >-
+          github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') &&
+          steps.probes.outputs.cache-hit != 'true' &&
+          (!contains(steps.probes.outputs.cache-matched-key, '-compact-') || steps.compiler.outputs.misses >= 5)
+        run: ccache --evict-older-than 3600s
       - uses: actions/cache/save@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.probes.outputs.cache-hit != 'true'
+        if: steps.trim.outcome == 'success'
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ${{ steps.probes.outputs.cache-primary-key }}
@@ -182,5 +292,41 @@ jobs:
           name: verification-${{ matrix.mode }}
           path: |
             ${{ runner.temp }}/validation
-            ${{ runner.temp }}/focused.log
             ${{ runner.temp }}/native
+            ${{ runner.temp }}/focused.log
+            ${{ runner.temp }}/durations.jsonl
+            ${{ runner.temp }}/build.json
+            ${{ runner.temp }}/native.json
+            ${{ runner.temp }}/validation.json
+            ${{ runner.temp }}/ccache.txt
+            ${{ runner.temp }}/native-compiler.log
+            ${{ runner.temp }}/framework.txt
+            ${{ runner.temp }}/workload.txt
+            ${{ runner.temp }}/cpu.txt
+
+  performance:
+    needs: [documentation, python, simulation]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: measurements
+      - uses: actions/cache/restore@v5
+        id: previous
+        with:
+          path: history/performance.json
+          key: performance-v1-${{ env.FULL_NATIVE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: performance-v1-${{ env.FULL_NATIVE }}-
+      - name: Compare validated results
+        run: python3 -I measurements/script-benchmarks/performance.py report measurements history/performance.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: performance
+          path: history/performance.json
+          if-no-files-found: error
+      - uses: actions/cache/save@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: history/performance.json
+          key: ${{ steps.previous.outputs.cache-primary-key }}

@@ -1,0 +1,68 @@
+"""Exercise the hosted setup scripts without GitHub or system package changes."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+
+SCRIPTS = Path(__file__).resolve().parents[2] / "_scripts"
+
+
+class SetupTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.scripts = self.root / "ardora/_scripts"
+        self.scripts.mkdir(parents=True)
+        for name in ("ci-setup", "ci-fetch", "ci-packages"):
+            shutil.copy(SCRIPTS / name, self.scripts)
+        self.tool("tools/_scripts/github/install-packages.sh", 'echo "make clang"')
+        self.tool("sudo", """
+            echo "$*" >> "$RUNNER_TEMP/packages"
+            if [[ "$*" == *--no-download* ]]; then exit 2; fi
+            if [[ "$*" == *install* ]]; then exit "${INSTALL_STATUS:-0}"; fi
+        """)
+        self.tool("git", """
+            if [[ $1 == init ]]; then mkdir "$4"; exit; fi
+            if [[ $3 == fetch ]]; then
+                [[ ! -e $2/shallow.lock ]]
+                touch "$2/shallow.lock"
+                if [[ $2 == */15 ]]; then exit 124; fi
+                echo "${!#}" > "$2/pin"
+            else
+                [[ "$3" == checkout && "${!#}" == "$(cat "$2/pin")" ]]
+            fi
+        """)
+
+    def tool(self, name, script):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("#!/bin/bash\nset -eu\n" + script)
+        path.chmod(0o755)
+
+    def invoke(self, script, *args, **overrides):
+        env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}", RUNNER_TEMP=str(self.root),
+                   OMNET_REVISION="omnet-pin", INET_REVISION="inet-pin", **overrides)
+        return subprocess.run([self.scripts / script, *args], env=env, cwd=self.root, timeout=15,
+                              text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+    def test_isolated_fetch_retry_and_incomplete_snapshot(self):
+        result = self.invoke("ci-setup", "hit")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(result.stdout.count("Retrying"), 2)
+        self.assertEqual(self.invoke("ci-setup", "--wait").returncode, 0)
+        lines = (self.root / "packages").read_text().splitlines()
+        self.assertIn("--no-download", lines[0])
+        self.assertIn("update", lines[1])
+        self.assertIn("make clang libssl-dev", lines[2])
+        self.assertNotEqual(self.invoke("ci-fetch", "inet", "repository", "another").returncode, 0)
+        self.assertEqual((self.root / "inet/pin").read_text().strip(), "inet-pin")
+
+    def test_failed_or_interrupted_install_fails_setup(self):
+        self.assertEqual(self.invoke("ci-setup", "miss", INSTALL_STATUS="7").returncode, 0)
+        self.assertEqual(self.invoke("ci-setup", "--wait").returncode, 7)
+        (self.root / "apt.status").unlink()
+        self.assertNotEqual(self.invoke("ci-setup", "--wait").returncode, 0)

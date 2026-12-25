@@ -1,0 +1,68 @@
+%description:
+Compare idle AIS listening with INET at and around the edges of a background
+pulse. A pulse may extend beyond the declared noise interval or cover only
+part of it. The resulting noise must use the listening bandwidth.
+
+%file: check.cc
+#include "../protocol/ProtocolCheck.h"
+#include "inet/common/math/Functions.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarMediumAnalogModel.h"
+#include "inet/physicallayer/wireless/common/radio/packetlevel/BandListening.h"
+#include "inet/physicallayer/wireless/common/signal/Interference.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+
+class CheckBackground : public cSimpleModule
+{
+    void initialize() override
+    {
+        const auto model = check_and_cast<ScalarMediumAnalogModel *>(getParentModule()->getSubmodule("model"));
+        const Hz frequency(161975000);
+        BandListening band(nullptr, 0, 6, Coord::ZERO, Coord::ZERO, frequency, Hz(25000));
+        auto check = [&](simtime_t lower, simtime_t upper, Hz center) {
+            auto pulse = makeShared<math::Boxcar1DFunction<W, simtime_t>>(lower, upper, W(1e-14));
+            Interference idle(new ScalarNoise(1, 5, center, Hz(12500), pulse), new std::vector<const IReception *>());
+            std::unique_ptr<const INoise> actual(model->computeNoise(&band, &idle));
+            std::unique_ptr<const INoise> expected(model->ScalarMediumAnalogModel::computeNoise(&band, &idle));
+            const auto noise = check_and_cast<const ScalarNoise *>(actual.get());
+            PROTOCOL_CHECK(noise->getCenterFrequency() == frequency && noise->getBandwidth() == Hz(25000));
+            PROTOCOL_CHECK(noise->getStartTime() == expected->getStartTime() && noise->getEndTime() == expected->getEndTime());
+            for (int time = 1; time <= 5; ++time) {
+                const auto before = SimTime(time) - SimTime::fromRaw(1);
+                PROTOCOL_CHECK(noise->computeMaxPower(before, before) == expected->computeMaxPower(before, before));
+                PROTOCOL_CHECK(noise->computeMaxPower(time, time) == expected->computeMaxPower(time, time));
+                PROTOCOL_CHECK(noise->computeMinPower(before, time) == expected->computeMinPower(before, time));
+            }
+        };
+        check(1, 5, frequency);
+        check(0, 6, frequency);
+        check(2, 4, frequency);
+        check(1, 5, Hz(162025000));
+        EV << "Idle AIS power verified\n";
+    }
+
+    void handleMessage(cMessage *) override { throw cRuntimeError("Unexpected message"); }
+};
+Define_Module(CheckBackground);
+
+%file: test.ned
+import ardora.physicallayer.wireless.ais.AisScalarMediumAnalogModel;
+
+simple CheckBackground {
+    parameters:
+        @class(::CheckBackground);
+}
+
+network BackgroundFixture {
+    submodules:
+        model: AisScalarMediumAnalogModel;
+        probe: CheckBackground;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = BackgroundFixture
+
+%contains: stdout
+Idle AIS power verified

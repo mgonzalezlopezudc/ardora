@@ -323,13 +323,6 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
 
 Define_Module(FatdmaProbe);
 
-class FatdmaSink : public cSimpleModule
-{
-    void handleMessage(cMessage *message) override { delete message; }
-};
-
-Define_Module(FatdmaSink);
-
 %activity:
 EV << "FATDMA probe compiled\n";
 
@@ -340,7 +333,6 @@ import inet.common.scenario.ScenarioManager;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple FatdmaProbe like IApp
 {
@@ -352,12 +344,6 @@ simple FatdmaProbe like IApp
     gates:
         input socketIn;
         output socketOut;
-}
-
-simple FatdmaSink
-{
-    gates:
-        input in[2];
 }
 
 network AisTestNet
@@ -372,20 +358,17 @@ network AisTestNet
         shore: AisShoreStation { mmsi = 250000001; hasApp = true; }
         vessel: AisVessel { mmsi = 250000002; profile = "classA"; hasApp = true; }
         scenarioManager: ScenarioManager;
-        scriptedRadio: AisRadioPort {
+        scriptedRadio: ScriptedAisRadio {
             parameters:
                 mobilityModule = "^.^.^.vessel.mobility";
                 radioMediumModule = "^.^.radioMedium";
         }
-        sink: FatdmaSink;
     connections allowunconnected:
-        for i=0..1 {
-            scriptedRadio.receiveOut[i] --> sink.in[i];
-        }
 }
 
 %inifile: omnetpp.ini
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 sim-time-limit = 255s
 seed-set = 1

@@ -25,7 +25,9 @@ python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch
 
 The receiver checks use separate simulation and export directories and report in reference order. Omitting `JOBS` keeps validation serial. The native batch runs unit, module and protocol selections in order. It retains the selection, logs and timings for each category, continues after fixture failures and rejects missing, duplicate, skipped or failed results. Without `--batch`, the suite keeps its usual fail-fast behavior.
 
-Full GitHub Actions jobs start the longest fixtures first within each category. Debug and release each keep the durations from their last successful full job. A cache miss keeps the usual order. New fixtures still run, and removed fixtures stay out of the selection. To reproduce this ordering locally, append `--longest-first /path/to/durations.jsonl` to the native batch command using the matching verification artifact.
+Full verification splits debug fixtures across two runners. Append `--shard 1` or `--shard 2` to reproduce one batch. Omitting the option runs every fixture. The first byte of the SHA-256 hash of each repository-relative path assigns odd values to batch 1 and even values to batch 2. Adding a fixture leaves every other assignment unchanged. The performance job checks the combined debug results and the release results against the tracked fixture list.
+
+Each runner starts the longest fixtures first within each category, using durations from its last successful full job. A cache miss keeps the usual order. New fixtures still run, and removed fixtures stay out of the selection. To reproduce this ordering locally, append `--longest-first /path/to/durations.jsonl` to the native batch command using the matching verification artifact.
 
 For a smaller comparison, pass individual switches after `--jobs`.
 
@@ -46,7 +48,9 @@ The **performance** artifact retains the current measurements and up to twelve p
 
 Build, receiver validation and native timings compare independently on the same runner CPU model, framework key and framework cache status. Input fingerprints include the command and relevant tracked files. A fixture edit invalidates the native comparison while preserving receiver comparisons. Build time covers ARDORA. Peak memory is the largest child process RSS. Summed worker seconds include overlap, so use phase wall time for turnaround.
 
-Inspect `verification-debug` and `verification-release` for receiver evidence, fixture logs, `durations.jsonl` and compiler records. The family tables show median and nearest-rank 90th percentile fixture times. A warm native sample has at least 95% compiler hits. After six matching warm commits, the report compares median native wall time for the last three commits with the preceding three. A rise of 10% prompts review. It also flags two consecutive matching samples at least 20% above the preceding median when three or more older samples exist.
+Inspect `verification-release` and either `verification-debug` (focused) or both `verification-debug-1` and `verification-debug-2` (full) for fixture logs, `durations.jsonl` and compiler records. The first debug runner validates receivers. The full debug summary shows its setup, build and validation times. Native wall time is the longer of the two batch durations. Native CPU time and compiler counts sum both runners. The report requires matching CPU models and framework cache states on both runners for timing comparisons.
+
+The family tables show median and nearest-rank 90th percentile fixture times. A warm native sample has at least 95% compiler hits. After six matching warm commits, the report compares median native wall time for the last three commits with the preceding three. A rise of 10% prompts review. It also flags two consecutive matching samples at least 20% above the preceding median when three or more older samples exist.
 
 The setup table counts checkout of the two frameworks, package installation and ARDORA compiler cache restoration as one interval. A package fallback means the cached files were incomplete and the runner contacted the mirror. A compiler fallback means the runner restored a snapshot under a related key. The slowdown check compares setup times only when both cache states match.
 
@@ -109,3 +113,9 @@ The JANUS receiver listens from 9440 to 13600 Hz. Only 416 of the analytical mod
 | Release | 24.57 s | 14.05 s |
 
 Each pair used one pass of `opp_test run` with prebuilt probes and the same libraries, seed and simulation limits. A separate release probe compared 238,699 ship and shore observations in order. The station, direction, times, channel, bandwidth, message identity and re-encoded frame bits matched. Removing the sinks changes event numbers, so the radio-state comparison used simulation times and values.
+
+## Scripted AIS traffic and satellite sharing
+
+In 22 more AIS fixtures, the [scripted radio](../protocol/ais/fixture/ScriptedAisRadio.ned) transmits through the production AIS transmitter. It retains the carrier-sense ramp where configured. Removing the two listening radios and their sinks changes event numbers and medium workload counters. The stations being tested retain their receivers. In both builds, the 163 scenarios preserved transmission counts and all 496,191 retained vector samples by time and value.
+
+[Uncoordinated sharing](../protocol/vdes/M20922VdesUncoordinatedSharing.test) checks 128 trials through the [service observations](../protocol/vdes/check-uncoordinated-sharing.py) printed by the probe. Disabling parameter and statistic recording reduced local debug CPU time from 48.07 s to 37.62 s and release from 15.13 s to 12.67 s. Each pair used one pass with the same compiled probe on a shared host. All 6,792 V55 lines and each trial's final event count matched. Remove the two recording overrides to inspect the full result files.

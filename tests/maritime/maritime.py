@@ -378,11 +378,15 @@ class Suite:
         for name, folder, args in checks:
             run_command([sys.executable, *args], ROOT / "showcases" / folder, self.output / f"{name}.log")
 
-    def native(self, select_only, batch=False, longest_first=None):
+    def native(self, select_only, batch=False, longest_first=None, shard=None):
         failures = []
         for category in ("unit", "module", "protocol"):
             path = self.output / f"{category}.json"
             files = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "tests" / category).rglob("*.test"))
+            if shard is not None:
+                # Both runners must agree even if only one restored durations.
+                # Assign by path so adding a fixture leaves other probes in their caches.
+                files = [f for f in files if hashlib.sha256(f.encode()).digest()[0] % 2 == shard % 2]
             require(files, f"No {category} tests found")
             path.write_text(json.dumps({"selected": files}, indent=2))
             if not select_only:
@@ -625,6 +629,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="+", choices=["all", "select", *SUITES, *STUDIES])
     parser.add_argument("--batch", action="store_true", help="use CI fixture optimizations and finish all native checks")
+    parser.add_argument("--shard", type=int, choices=(1, 2), help="run one of two disjoint native batches")
     parser.add_argument("--longest-first", type=Path, help="order each native batch using previous durations.jsonl")
     parser.add_argument("--jobs", type=int, default=1, help="parallel native fixtures or simulations per study campaign")
     parser.add_argument("--mode", choices=["debug", "release"],
@@ -645,6 +650,8 @@ def main():
     suites = SUITES if args.suites == ["all"] else args.suites
     if args.batch and "native" not in suites:
         parser.error("--batch requires the native suite")
+    if args.shard is not None and not args.batch:
+        parser.error("--shard requires --batch")
     if args.longest_first is not None:
         if not args.batch:
             parser.error("--longest-first requires --batch")
@@ -674,7 +681,7 @@ def main():
     suite = Suite(output, args.mode, args.jobs)
     for kind in suites:
         if kind in ("native", "select"):
-            suite.native(kind == "select", args.batch, args.longest_first)
+            suite.native(kind == "select", args.batch, args.longest_first, args.shard)
         elif kind in ("python", "live"):
             suite.python(kind == "live")
         elif kind == "benchmark":

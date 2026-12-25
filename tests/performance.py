@@ -84,38 +84,59 @@ def percentiles(seconds):
     return dict(count=len(ordered), median=median(ordered), p90=ordered[ceil(0.9 * len(ordered)) - 1])
 
 
-def fixture_groups(path):
+def fixture_groups(rows):
     groups = defaultdict(list)
-    with path.open() as stream:
-        for line in stream:
-            row = json.loads(line)
-            groups[fixture_family(row["fixture"])].append(row["elapsed_s"])
+    for row in rows:
+        groups[fixture_family(row["fixture"])].append(row["elapsed_s"])
     return {family: dict(seconds=sum(times), **percentiles(times)) for family, times in groups.items()}
 
 
-def simulation(folder):
-    result = {name: json.loads((folder / f"{name}.json").read_text()) for name in ("build", "validation", "native")}
+def simulation(folder, *others, expected=None):
+    """Validation runs once. Collect all native work across the build's runners."""
+    result = {name: json.loads((folder / f"{name}.json").read_text()) for name in ("build", "validation")}
     setup = folder / "setup.json"
     if setup.exists():
         result["setup"] = json.loads(setup.read_text())
-    stats = dict(line.split() for line in (folder / "ccache.txt").read_text().splitlines())
-    hits = int(stats["direct_cache_hit"]) + int(stats["preprocessed_cache_hit"])
-    total = hits + int(stats["cache_miss"])
-    result["compiler"] = dict(hits=hits, calls=total)
+    folders = (folder, *others)
+    samples = [json.loads((f / "native.json").read_text()) for f in folders]
+    if others:
+        # Keep the slower batch duration independent of queue and setup delays.
+        result["native"] = dict(elapsed_seconds=max(s["elapsed_seconds"] for s in samples),
+                                cpu_seconds=sum(s["cpu_seconds"] for s in samples),
+                                peak_rss_kib=max(s["peak_rss_kib"] for s in samples),
+                                inputs="/".join(s["inputs"] for s in samples),
+                                shard_seconds=[s["elapsed_seconds"] for s in samples])
+    else:
+        result["native"] = samples[0]
+    stats = Counter()
+    lines = []
+    rows = []
+    for path in folders:
+        for line in (path / "ccache.txt").read_text().splitlines():
+            key, value = line.split()
+            if key in ("direct_cache_hit", "preprocessed_cache_hit", "cache_miss"):
+                stats[key] += int(value)
+        log = path / "native-compiler.log"
+        if log.exists():
+            lines.extend(log.read_text().splitlines())
+        durations = path / "durations.jsonl"
+        if expected is not None or durations.exists():
+            rows.extend(map(json.loads, durations.read_text().splitlines()))
+    hits = stats["direct_cache_hit"] + stats["preprocessed_cache_hit"]
+    result["compiler"] = dict(hits=hits, calls=hits + stats["cache_miss"])
     # ccache logs one result per line. A direct miss may still hit after preprocessing.
-    log = folder / "native-compiler.log"
-    if log.exists():
-        lines = log.read_text().splitlines()
+    if lines:
         result["native"]["probe_groups"] = probe_groups(lines)
         counts = Counter(lines)
         hits = counts["direct_cache_hit"] + counts["preprocessed_cache_hit"]
         result["native"]["compiler"] = dict(hits=hits, calls=hits + counts["cache_miss"])
-    durations = folder / "durations.jsonl"
-    if durations.exists():
-        result["native"]["fixture_groups"] = fixture_groups(durations)
-    result["framework"] = (folder / "framework.txt").read_text().strip()
-    result["workload"] = (folder / "workload.txt").read_text().strip()
-    result["cpu"] = (folder / "cpu.txt").read_text().strip()
+    if expected is not None:
+        if sorted(row["fixture"] for row in rows) != sorted(expected) or any(row["exit"] != 0 for row in rows):
+            raise ValueError(f"{folder.name}: missing, duplicate, unexpected or failed fixture")
+    if rows:
+        result["native"]["fixture_groups"] = fixture_groups(rows)
+    for key in ("framework", "workload", "cpu"):
+        result[key] = " / ".join((f / f"{key}.txt").read_text().strip() for f in folders)
     return result
 
 
@@ -270,6 +291,11 @@ def report(current, prior):
         for step in ("build", "validation", "native"):
             previous = old[step] if old and same_phase(run, old, step) else {}
             row(f"{mode} {step}", run[step], previous)
+    shards = current["debug"]["native"].get("shard_seconds")
+    if shards:
+        print(f"\nDebug batches took {shards[0]:.2f} s and {shards[1]:.2f} s. "
+              "Native wall time uses the longer batch. CPU and cache counts sum both runners. "
+              "Setup, build and receiver timings refer to the first runner.")
     print("\n| Mode | Framework cache | Compiler hits | Previous hits |")
     print("|---|---|---:|---:|")
 
@@ -328,10 +354,15 @@ def main():
     if sys.argv[1] != "report":
         sys.exit("Expected measure or report")
     folder, history = map(Path, sys.argv[2:])
+    expected = None
+    debug = [folder / "verification-debug"]
+    if os.environ.get("FULL_NATIVE") == "true":
+        expected = (folder / "script-benchmarks/fixtures.txt").read_text().splitlines()
+        debug = [folder / "verification-debug-1", folder / "verification-debug-2"]
     current = dict(commit=os.environ["GITHUB_SHA"],
                    scripts=script_samples(folder / "script-benchmarks/script-benchmarks.json"),
-                   debug=simulation(folder / "verification-debug"),
-                   release=simulation(folder / "verification-release"))
+                   debug=simulation(*debug, expected=expected),
+                   release=simulation(folder / "verification-release", expected=expected))
     prior = json.loads(history.read_text()) if history.exists() else {}
     current["history"] = report(current, prior)
     history.parent.mkdir(parents=True, exist_ok=True)

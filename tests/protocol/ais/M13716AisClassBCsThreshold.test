@@ -102,8 +102,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import inet.queueing.sink.PassivePacketSink;
 import inet.physicallayer.wireless.common.backgroundnoise.IsotropicScalarBackgroundNoise;
 
 module FloorNoise extends IsotropicScalarBackgroundNoise
@@ -120,16 +118,12 @@ module EnergyEmitter
 {
     submodules:
         mobility: StationaryMobility;
-        sink[2]: PassivePacketSink;
-        radio: AisRadioPort {
+        radio: ScriptedAisRadio {
             parameters:
                 mobilityModule = "^.^.^.mobility";
                 radioMediumModule = "^.^.^.radioMedium";
         }
     connections allowunconnected:
-        for i=0..1 {
-            radio.receiveOut[i] --> sink[i].in;
-        }
 }
 
 network AisSensingTest
@@ -149,6 +143,7 @@ network AisSensingTest
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisSensingTest
 sim-time-limit = 612s
 cmdenv-event-banners = false

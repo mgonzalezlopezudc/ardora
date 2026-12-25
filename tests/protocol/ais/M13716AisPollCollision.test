@@ -114,8 +114,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import inet.queueing.sink.PassivePacketSink;
 
 simple Observer
 {
@@ -131,20 +129,17 @@ network PollCollisionNetwork
         radioMedium: AisRadioMedium;
         ship: AisVessel { mmsi = 244001001; profile = "classBSo"; }
         emitterMobility: StationaryMobility;
-        emitter: AisRadioPort {
+        emitter: ScriptedAisRadio {
             mobilityModule = "^.^.^.emitterMobility";
             radioMediumModule = "^.^.radioMedium";
         }
-        sink[2]: PassivePacketSink;
         observer: Observer;
     connections allowunconnected:
-        for i=0..1 {
-            emitter.receiveOut[i] --> sink[i].in;
-        }
 }
 
 %inifile: omnetpp.ini
 [General]
+ned-path = ../../fixture
 network = PollCollisionNetwork
 sim-time-limit = 800s
 seed-set = 0

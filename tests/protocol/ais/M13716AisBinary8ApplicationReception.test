@@ -172,13 +172,6 @@ class BroadcastStimulus : public cSimpleModule, public cListener
 
 Define_Module(BroadcastStimulus);
 
-class BroadcastReceptionSink : public cSimpleModule
-{
-    void handleMessage(cMessage *message) override { delete message; }
-};
-
-Define_Module(BroadcastReceptionSink);
-
 %activity:
 EV << "Broadcast receiver compiled\n";
 
@@ -188,7 +181,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple BroadcastReceiver like IApp
 {
@@ -201,12 +193,6 @@ simple BroadcastReceiver like IApp
 
 simple BroadcastStimulus
 {
-}
-
-simple BroadcastReceptionSink
-{
-    gates:
-        input in[2];
 }
 
 network AisTestNet
@@ -224,21 +210,18 @@ network AisTestNet
         csEnabled: AisVessel { mmsi = 244001004; hasApp = true; profile = "classBCs"; }
         noApp: AisVessel { mmsi = 244001005; }
         shore: AisShoreStation { mmsi = 1234500; hasApp = true; }
-        scriptedRadio: AisRadioPort {
+        scriptedRadio: ScriptedAisRadio {
             parameters:
                 mobilityModule = "^.^.^.shore.mobility";
                 radioMediumModule = "^.^.radioMedium";
         }
         stimulus: BroadcastStimulus;
-        sink: BroadcastReceptionSink;
     connections allowunconnected:
-        for i=0..1 {
-            scriptedRadio.receiveOut[i] --> sink.in[i];
-        }
 }
 
 %inifile: omnetpp.ini
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 sim-time-limit = 5s
 seed-set = 1

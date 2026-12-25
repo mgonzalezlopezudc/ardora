@@ -222,6 +222,22 @@ fi
             self.assertEqual(command[command.index("--durations") + 2:], selected)
             self.assertNotIn("removed.test", selected)
 
+    def test_shards_cover_each_category_once_with_independent_history(self):
+        batches = []
+        history = self.directory / "previous.jsonl"
+        history.write_text('{"fixture":"removed.test","exit":0,"elapsed_s":100}\n')
+        for shard in (1, 2):
+            with patch("maritime.run_command") as run, patch("maritime.check_batch"), patch("builtins.print"):
+                Suite(self.directory, "debug", jobs=4).native(
+                    False, batch=True, shard=shard, longest_first=history if shard == 1 else None)
+            self.assertEqual(run.call_count, 3)
+            commands = [call.args[0] for call in run.call_args_list]
+            batches.append([cmd[cmd.index("--durations") + 2:] for cmd in commands])
+        for category, left, right in zip(("unit", "module", "protocol"), *batches):
+            expected = sorted(str(f.relative_to(ROOT)) for f in (ROOT / "tests" / category).rglob("*.test"))
+            self.assertTrue(left and right)
+            self.assertEqual(sorted(left + right), expected)
+
     def test_batch_requires_each_success_and_rejects_skips(self):
         durations = self.directory / "durations.jsonl"
         log = self.directory / "fixture.log"

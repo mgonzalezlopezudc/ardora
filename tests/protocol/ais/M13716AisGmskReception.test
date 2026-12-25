@@ -187,7 +187,6 @@ import inet.mobility.static.StationaryMobility;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
 import ardora.physicallayer.wireless.ais.AisRadioPort;
 import ardora.physicallayer.wireless.ais.AisReceiver;
-import inet.queueing.sink.PassivePacketSink;
 
 module ObservedAisReceiver extends AisReceiver
 {
@@ -227,15 +226,11 @@ module RawEmitter
 {
     submodules:
         mobility: StationaryMobility;
-        radio: AisRadioPort {
+        radio: ScriptedAisRadio {
             mobilityModule = "^.^.^.mobility";
             radioMediumModule = "^.^.^.radioMedium";
         }
-        sink[2]: PassivePacketSink;
     connections allowunconnected:
-        for i=0..1 {
-            radio.receiveOut[i] --> sink[i].in;
-        }
 }
 
 network AisGmskReceptionTest
@@ -251,6 +246,7 @@ network AisGmskReceptionTest
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisGmskReceptionTest
 sim-time-limit = 0.4s
 cmdenv-event-banners = false

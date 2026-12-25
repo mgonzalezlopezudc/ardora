@@ -127,8 +127,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import inet.queueing.sink.PassivePacketSink;
 
 simple Observer
 {
@@ -148,21 +146,18 @@ network AisTestNet
         radioMedium: AisRadioMedium;
         shore: AisShoreStation { mmsi = 1234500; }
         ship: AisVessel { mmsi = 244001001; profile = "classBCs"; }
-        scriptedRadio: AisRadioPort {
+        scriptedRadio: ScriptedAisRadio {
             mobilityModule = "^.^.^.shore.mobility";
             radioMediumModule = "^.^.radioMedium";
         }
-        scriptedSink[2]: PassivePacketSink;
         observer: Observer;
     connections allowunconnected:
-        for i=0..1 {
-            scriptedRadio.receiveOut[i] --> scriptedSink[i].in;
-        }
 }
 
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 sim-time-limit = 800s
 seed-set = 0

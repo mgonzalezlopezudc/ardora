@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from copy import deepcopy
 from io import StringIO
+import json
 from pathlib import Path
 import runpy
 import subprocess
@@ -160,6 +161,39 @@ class PerformanceTest(unittest.TestCase):
             result = simulation(folder)
             self.assertEqual(result["native"]["compiler"], dict(hits=2, calls=3))
             self.assertEqual(result["compiler"], dict(hits=9, calls=10))
+
+    def test_full_debug_checks_the_union_and_counts_both_runners(self):
+        simulation = runpy.run_path(str(SCRIPT))["simulation"]
+        with tempfile.TemporaryDirectory() as directory:
+            first, second = [Path(directory) / name for name in ("debug-1", "debug-2")]
+            expected = ["tests/unit/a.test", "tests/unit/b.test"]
+            for path, fixture, seconds in zip((first, second), expected, (3, 5)):
+                path.mkdir()
+                for key in ("framework", "workload", "cpu"):
+                    (path / f"{key}.txt").write_text(path.name)
+                (path / "build.json").write_text("{}")
+                (path / "native.json").write_text(json.dumps(dict(
+                    elapsed_seconds=seconds, cpu_seconds=seconds * 2, peak_rss_kib=seconds, inputs=path.name)))
+                (path / "ccache.txt").write_text("direct_cache_hit 2\npreprocessed_cache_hit 1\ncache_miss 1\n")
+                (path / "native-compiler.log").write_text(f"direct_cache_hit\n# build\t{fixture}\t0\t1\n")
+                (path / "durations.jsonl").write_text(json.dumps(dict(fixture=fixture, elapsed_s=seconds, exit=0)))
+            (first / "validation.json").write_text("{}")
+            run = simulation(first, second, expected=expected)
+            self.assertEqual(run["cpu"], "debug-1 / debug-2")
+            self.assertEqual(run["compiler"], dict(hits=6, calls=8))
+            native = run["native"]
+            self.assertEqual(native["elapsed_seconds"], 5)
+            self.assertEqual(native["cpu_seconds"], 16)
+            self.assertEqual(native["peak_rss_kib"], 5)
+            self.assertEqual(native["shard_seconds"], [3, 5])
+            self.assertEqual(native["compiler"], dict(hits=2, calls=2))
+            self.assertEqual(native["probe_groups"]["unit"]["builds"], 2)
+            self.assertEqual(native["fixture_groups"]["unit"]["median"], 4)
+            for fixture, status in [(None, 0), (expected[0], 0), ("other.test", 0), (expected[1], 1)]:
+                row = json.dumps(dict(fixture=fixture, exit=status)) if fixture else ""
+                (second / "durations.jsonl").write_text(row)
+                with self.assertRaisesRegex(ValueError, "missing, duplicate"):
+                    simulation(first, second, expected=expected)
 
     def test_native_warm_alert_requires_comparable_runs_and_material_delay(self):
         current = self.current["debug"]["native"]

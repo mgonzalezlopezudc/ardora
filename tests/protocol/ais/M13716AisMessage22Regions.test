@@ -232,8 +232,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import inet.queueing.sink.PassivePacketSink;
 
 simple Observer
 {
@@ -250,15 +248,11 @@ module ScriptedShore
 {
     submodules:
         mobility: StationaryMobility;
-        radio: AisRadioPort {
+        radio: ScriptedAisRadio {
             mobilityModule = "^.^.^.mobility";
             radioMediumModule = "^.^.^.radioMedium";
         }
-        sink[2]: PassivePacketSink;
     connections allowunconnected:
-        for i=0..1 {
-            radio.receiveOut[i] --> sink[i].in;
-        }
 }
 
 network AisMessage22RegionsTest
@@ -280,6 +274,7 @@ network AisMessage22RegionsTest
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisMessage22RegionsTest
 sim-time-limit = ${limit=28s,86409s,28s}
 *.swapReceivers = ${false,false,true ! limit}

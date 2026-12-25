@@ -252,13 +252,6 @@ class ArbitrationProbe : public cSimpleModule, public cListener, public AisSocke
 
 Define_Module(ArbitrationProbe);
 
-class ArbitrationSink : public cSimpleModule
-{
-    void handleMessage(cMessage *message) override { delete message; }
-};
-
-Define_Module(ArbitrationSink);
-
 %activity:
 EV << "Arbitration probe compiled\n";
 
@@ -270,7 +263,6 @@ import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.node.ais.AisShoreStation;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple ArbitrationProbe like IApp
 {
@@ -279,12 +271,6 @@ simple ArbitrationProbe like IApp
     gates:
         input socketIn;
         output socketOut;
-}
-
-simple ArbitrationSink
-{
-    gates:
-        input in[2];
 }
 
 network AisTestNet
@@ -302,20 +288,17 @@ network AisTestNet
         shore: AisShoreStation if shoreCase { mmsi = 1234500; hasApp = true; }
         scenarioManager: ScenarioManager;
         sourceMobility: StationaryMobility;
-        scriptedRadio: AisRadioPort {
+        scriptedRadio: ScriptedAisRadio {
             parameters:
                 mobilityModule = "^.^.^.sourceMobility";
                 radioMediumModule = "^.^.radioMedium";
         }
-        sink: ArbitrationSink;
     connections allowunconnected:
-        for i=0..1 {
-            scriptedRadio.receiveOut[i] --> sink.in[i];
-        }
 }
 
 %inifile: omnetpp.ini
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 sim-time-limit = ${variant} >= 9 ? 264s : 195s
 seed-set = 1

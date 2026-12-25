@@ -53,24 +53,31 @@ jobs:
           if [ ! -x /usr/bin/time ]; then sudo apt-get install -y time; fi
           make benchmark-scripts OUTPUT="$RUNNER_TEMP/script-benchmarks.json"
           git show HEAD:tests/performance.py > "$RUNNER_TEMP/performance.py"
+          git ls-tree -r --name-only HEAD tests/unit tests/module tests/protocol | grep '\.test$' > "$RUNNER_TEMP/fixtures.txt"
       - uses: actions/upload-artifact@v7
         with:
           name: script-benchmarks
           path: |
             ${{ runner.temp }}/script-benchmarks.json
             ${{ runner.temp }}/performance.py
+            ${{ runner.temp }}/fixtures.txt
           if-no-files-found: error
 
   simulation:
+    name: simulation (${{ matrix.shard && format('debug-{0}', matrix.shard) || matrix.mode }})
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ (github.event_name == 'schedule' || inputs.native) && 240 || 120 }}
     strategy:
       fail-fast: false
       matrix:
-        mode: [release, debug]
+        include: >-
+          ${{ fromJSON((github.event_name == 'schedule' || inputs.native)
+            && '[{"mode":"release"},{"mode":"debug","shard":1},{"mode":"debug","shard":2}]'
+            || '[{"mode":"release"},{"mode":"debug"}]') }}
     env:
       OMNET_REVISION: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f # OMNeT++ 6.5.0
       MODE: ${{ matrix.mode }}
+      SELECTION: ${{ matrix.shard && format('debug-{0}', matrix.shard) || matrix.mode }}
       CCACHE_DIR: /home/runner/work/ardora-ccache
       CCACHE_COMPILERCHECK: content
     steps:
@@ -118,6 +125,7 @@ jobs:
             suite=full
             inet_ldflags=-Wl,-Bsymbolic-functions
             if [[ "$MODE" == debug ]]; then
+              suite=full-$SELECTION
               # Keep both simulator and standard library assertions enabled.
               omnet_cflags="-Og -D_GLIBCXX_ASSERTIONS=1"
             fi
@@ -137,6 +145,7 @@ jobs:
           key: ${{ steps.sources.outputs.prefix }}-${{ steps.sources.outputs.suite }}-ardora-${{ steps.sources.outputs.image }}-compact-${{ hashFiles('ardora/Makefile', 'ardora/src/**', 'ardora/tests/run-test', 'ardora/tests/parallel-fixtures.py', 'ardora/tests/**/*.test', 'ardora/tests/**/*.h', 'ardora/tests/**/*.cc') }}
           restore-keys: |
             ${{ steps.sources.outputs.prefix }}-${{ steps.sources.outputs.suite }}-ardora-
+            ${{ matrix.shard && format('{0}-full-ardora-', steps.sources.outputs.prefix) || '' }}
             ${{ steps.sources.outputs.prefix }}-focused-ardora-
             ${{ steps.sources.outputs.prefix }}-ardora-
       - name: Wait for Ubuntu packages
@@ -231,6 +240,7 @@ jobs:
           ccache --zero-stats
           python3 tests/performance.py measure "$RUNNER_TEMP/build.json" make -j"$(nproc)" MODE="$MODE"
       - name: Validate receivers
+        if: matrix.shard != 2
         working-directory: ardora
         run: |
           export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
@@ -243,8 +253,10 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/previous-durations.jsonl
-          key: native-durations-v1-${{ matrix.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: native-durations-v1-${{ matrix.mode }}-
+          key: native-durations-v2-${{ env.SELECTION }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            native-durations-v2-${{ env.SELECTION }}-
+            native-durations-v1-${{ matrix.mode }}-
       - name: Run native fixtures
         working-directory: ardora
         shell: bash
@@ -255,6 +267,7 @@ jobs:
           mkdir "$ARDORA_PROBE_STATS"
           if [[ "$FULL_NATIVE" == true ]]; then
             native=(python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch --output "$RUNNER_TEMP/native")
+            if [[ "$MODE" == debug ]]; then native+=(--shard "${{ matrix.shard }}"); fi
             previous="$RUNNER_TEMP/previous-durations.jsonl"
             if [[ -s "$previous" ]]; then native+=(--longest-first "$previous"); fi
             python3 tests/performance.py measure "$RUNNER_TEMP/native.json" "${native[@]}"
@@ -293,18 +306,18 @@ jobs:
           } | sha256sum > "$RUNNER_TEMP/workload.txt"
       - name: Save OMNeT++
         uses: actions/cache/save@v5
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.simulator.outputs.cache-hit != 'true'
+        if: matrix.shard != 2 && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.simulator.outputs.cache-hit != 'true'
         with:
           path: *simulator
           key: ${{ steps.simulator.outputs.cache-primary-key }}
       - name: Save INET
         uses: actions/cache/save@v5
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.libraries.outputs.cache-hit != 'true'
+        if: matrix.shard != 2 && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.libraries.outputs.cache-hit != 'true'
         with:
           path: *libraries
           key: ${{ steps.libraries.outputs.cache-primary-key }}
       - uses: actions/cache/save@v5
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.dependencies.outcome == 'success' && steps.dependencies.outputs.cache-hit != 'true' && (matrix.mode != 'debug' || steps.simulator.outputs.cache-hit != 'true' || steps.dependencies.outputs.cache-matched-key != '')
+        if: matrix.shard != 2 && github.ref == 'refs/heads/main' && (github.event_name == 'push' || env.FULL_NATIVE == 'true') && steps.dependencies.outcome == 'success' && steps.dependencies.outputs.cache-hit != 'true' && (matrix.mode != 'debug' || steps.simulator.outputs.cache-hit != 'true' || steps.dependencies.outputs.cache-matched-key != '')
         with:
           path: /home/runner/work/ccache
           key: ${{ steps.dependencies.outputs.cache-primary-key }}
@@ -325,7 +338,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: verification-${{ matrix.mode }}
+          name: verification-${{ env.SELECTION }}
           path: |
             ${{ runner.temp }}/validation
             ${{ runner.temp }}/native

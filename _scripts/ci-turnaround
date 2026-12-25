@@ -19,7 +19,9 @@ def timings(run):
     if run["attempt"] != 1 or run["conclusion"] != "success":
         raise ValueError("use successful first attempts to exclude retry delays")
     jobs = {job["name"]: job for job in run["jobs"]}
-    checks = [jobs[name] for name in ("simulation (debug)", "simulation (release)", "python", "documentation")]
+    debug = ["debug"] if "simulation (debug)" in jobs else ["debug-1", "debug-2"]
+    simulations = {mode: jobs[f"simulation ({mode})"] for mode in debug + ["release"]}
+    checks = [*simulations.values(), jobs["python"], jobs["documentation"]]
     last = max(checks, key=lambda job: job["completedAt"])
     report = jobs["performance"]
     total = seconds(run["createdAt"], run["updatedAt"])
@@ -31,7 +33,7 @@ def timings(run):
                            total=total,
                            runner_seconds=sum(seconds(job["startedAt"], job["completedAt"])
                                               for job in checks + [report]))
-    for mode, job in zip(("debug", "release"), checks):
+    for mode, job in simulations.items():
         steps = [step for step in job["steps"] if step["conclusion"] == "success"]
 
         def duration(*prefixes):
@@ -56,7 +58,7 @@ def show(mode, row):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", type=int, nargs="+", help="verification run IDs")
-    samples = {"workflow": [], "debug": [], "release": []}
+    samples = {}
     for number in parser.parse_args().runs:
         run = json.loads(subprocess.check_output([
             "gh", "run", "view", str(number), "--json", "attempt,conclusion,createdAt,updatedAt,jobs"]))
@@ -66,11 +68,13 @@ def main():
         except (ValueError, KeyError) as error:
             parser.error(f"{number} requires a completed verification workflow ({error})")
         for mode, row in rows:
-            samples[mode].append(row)
+            samples.setdefault(mode, []).append(row)
             show(mode, row)
-    if len(samples["debug"]) > 1:
+    if len(samples["workflow"]) > 1:
         print("Median seconds [minimum to maximum]")
         for mode, rows in samples.items():
+            if len(rows) < 2:
+                continue
             summary = {}
             for key in rows[0]:
                 values = [row[key] for row in rows]

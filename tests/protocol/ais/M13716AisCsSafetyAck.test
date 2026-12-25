@@ -127,7 +127,6 @@ import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
 import ardora.physicallayer.wireless.ais.AisRadioPort;
 import inet.mobility.static.StationaryMobility;
-import inet.queueing.sink.PassivePacketSink;
 
 simple Observer
 {
@@ -140,15 +139,11 @@ module EnergyEmitter
 {
     submodules:
         mobility: StationaryMobility;
-        sink[2]: PassivePacketSink;
-        radio: AisRadioPort {
+        radio: ScriptedAisRadio {
             mobilityModule = "^.^.^.mobility";
             radioMediumModule = "^.^.^.radioMedium";
         }
     connections allowunconnected:
-        for i=0..1 {
-            radio.receiveOut[i] --> sink[i].in;
-        }
 }
 
 module Peer
@@ -189,6 +184,7 @@ network AisTestNet
 
 %inifile: omnetpp.ini
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 sim-time-limit = 235s
 seed-set = 0

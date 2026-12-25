@@ -175,8 +175,6 @@ import inet.applications.contract.IApp;
 import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import inet.queueing.sink.PassivePacketSink;
 
 simple AccessApp like IApp
 {
@@ -198,20 +196,17 @@ network ClassBSoAccess
         }
         radioMedium: AisRadioMedium;
         vessel: AisVessel { mmsi = 250000001; hasApp = true; }
-        injector: AisRadioPort {
+        injector: ScriptedAisRadio {
             mobilityModule = "^.^.^.vessel.mobility";
             radioMediumModule = "^.^.radioMedium";
         }
         observer: Observer;
-        sink[2]: PassivePacketSink;
     connections allowunconnected:
-        for i=0..1 {
-            injector.receiveOut[i] --> sink[i].in;
-        }
 }
 
 %inifile: omnetpp.ini
 [General]
+ned-path = ../../fixture
 network = ClassBSoAccess
 sim-time-limit = 345s
 cmdenv-express-mode = true

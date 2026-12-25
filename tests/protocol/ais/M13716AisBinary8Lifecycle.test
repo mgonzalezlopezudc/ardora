@@ -321,13 +321,6 @@ class BroadcastLifecycle : public cSimpleModule, public cListener, public AisSoc
 
 Define_Module(BroadcastLifecycle);
 
-class BroadcastLifecycleSink : public cSimpleModule
-{
-    void handleMessage(cMessage *message) override { delete message; }
-};
-
-Define_Module(BroadcastLifecycleSink);
-
 %activity:
 EV << "Broadcast lifecycle fixture compiled\n";
 
@@ -337,7 +330,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple BroadcastLifecycle like IApp
 {
@@ -347,12 +339,6 @@ simple BroadcastLifecycle like IApp
     gates:
         input socketIn;
         output socketOut;
-}
-
-simple BroadcastLifecycleSink
-{
-    gates:
-        input in[2];
 }
 
 network AisTestNet
@@ -371,16 +357,12 @@ network AisTestNet
         ship: AisVessel if !shoreCase { mmsi = 250000001; hasApp = true; }
         shore: AisShoreStation if shoreCase { mmsi = 250000001; hasApp = true; }
         receiver: AisVessel { mmsi = 244001002; hasApp = parent.receiverApp; }
-        scriptedRadio: AisRadioPort if assignmentCase {
+        scriptedRadio: ScriptedAisRadio if assignmentCase {
             parameters:
                 mobilityModule = "^.^.^.receiver.mobility";
                 radioMediumModule = "^.^.radioMedium";
         }
-        sink: BroadcastLifecycleSink if assignmentCase;
     connections allowunconnected:
-        for i=0..1 {
-            scriptedRadio.receiveOut[i] --> sink.in[i] if assignmentCase;
-        }
 }
 
 %file: acceleration.movements
@@ -388,6 +370,7 @@ network AisTestNet
 
 %inifile: omnetpp.ini
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 sim-time-limit = 142s
 seed-set = 1

@@ -158,7 +158,6 @@ import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
 import ardora.physicallayer.wireless.ais.AisRadioPort;
 import ardora.physicallayer.wireless.ais.AisReceiver;
-import inet.queueing.sink.PassivePacketSink;
 
 module ObservedAisReceiver extends AisReceiver
 {
@@ -196,15 +195,11 @@ module RawEmitter
 {
     submodules:
         mobility: StationaryMobility;
-        radio: AisRadioPort {
+        radio: ScriptedAisRadio {
             mobilityModule = "^.^.^.mobility";
             radioMediumModule = "^.^.^.radioMedium";
         }
-        sink[2]: PassivePacketSink;
     connections allowunconnected:
-        for i=0..1 {
-            radio.receiveOut[i] --> sink[i].in;
-        }
 }
 
 network AisGmskRetuneTest
@@ -226,6 +221,7 @@ network AisGmskRetuneTest
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisGmskRetuneTest
 sim-time-limit = 0.4s
 output-scalar-file = regional.sca

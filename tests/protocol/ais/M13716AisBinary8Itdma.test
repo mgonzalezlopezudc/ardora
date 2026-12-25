@@ -592,13 +592,6 @@ class ItdmaProbe : public cSimpleModule, public cListener, public AisSocket::Cal
 
 Define_Module(ItdmaProbe);
 
-class ItdmaSink : public cSimpleModule
-{
-    void handleMessage(cMessage *message) override { delete message; }
-};
-
-Define_Module(ItdmaSink);
-
 %activity:
 EV << "ITDMA probe compiled\n";
 
@@ -608,7 +601,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import ardora.node.ais.AisShoreStation;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
 
 simple ItdmaProbe like IApp
 {
@@ -618,12 +610,6 @@ simple ItdmaProbe like IApp
     gates:
         input socketIn;
         output socketOut;
-}
-
-simple ItdmaSink
-{
-    gates:
-        input in[2];
 }
 
 network AisTestNet
@@ -637,20 +623,17 @@ network AisTestNet
         radioMedium: AisRadioMedium;
         ship: AisVessel { mmsi = 250000001; hasApp = true; }
         receiver: AisShoreStation { mmsi = 1234500; hasApp = true; }
-        scriptedRadio: AisRadioPort {
+        scriptedRadio: ScriptedAisRadio {
             parameters:
                 mobilityModule = "^.^.^.receiver.mobility";
                 radioMediumModule = "^.^.radioMedium";
         }
-        sink: ItdmaSink;
     connections allowunconnected:
-        for i=0..1 {
-            scriptedRadio.receiveOut[i] --> sink.in[i];
-        }
 }
 
 %inifile: omnetpp.ini
 [General]
+ned-path = ../../fixture
 network = AisTestNet
 sim-time-limit = 1200s
 seed-set = 1

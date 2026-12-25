@@ -151,8 +151,6 @@ import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
 import inet.mobility.static.StationaryMobility;
 import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
-import ardora.physicallayer.wireless.ais.AisRadioPort;
-import inet.queueing.sink.PassivePacketSink;
 
 simple Observer
 {
@@ -172,21 +170,18 @@ network ClassBCsSynchronization
         radioMedium: AisRadioMedium;
         ship: AisVessel { mmsi = 244001001; profile = "classBCs"; }
         sourceMobility: StationaryMobility;
-        sourceRadio: AisRadioPort {
+        sourceRadio: ScriptedAisRadio {
             radioMediumModule = "^.^.radioMedium";
             mobilityModule = "^.^.^.sourceMobility";
             carrierSense = true;
         }
-        sourceSink[2]: PassivePacketSink;
         observer: Observer;
     connections allowunconnected:
-        for i=0..1 {
-            sourceRadio.receiveOut[i] --> sourceSink[i].in;
-        }
 }
 
 %inifile: omnetpp.ini
 [General]
+ned-path = ../../fixture
 network = ClassBCsSynchronization
 sim-time-limit = 156s
 seed-set = 0

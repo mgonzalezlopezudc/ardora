@@ -16,6 +16,9 @@ network = VdeSatBulletinFixture
 ned-path = ../../fixture
 sim-time-limit = 300s
 cmdenv-event-banners = false
+# The checker consumes V55 events from stdout for all 128 trials.
+**.param-recording = false
+**.statistic-recording = false
 # Keep probe observations and warnings without dumping every radio reception.
 *.probe.cmdenv-log-level = info
 **.cmdenv-log-level = warn

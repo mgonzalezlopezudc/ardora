@@ -268,7 +268,6 @@ import ardora.node.ais.AisVessel;
 import ardora.physicallayer.wireless.ais.AisRadioMedium;
 import ardora.physicallayer.wireless.ais.AisRadioPort;
 import ardora.physicallayer.wireless.ais.AisReceiver;
-import inet.queueing.sink.PassivePacketSink;
 
 simple Observer
 {
@@ -311,16 +310,12 @@ module EnergyEmitter
 {
     submodules:
         mobility: StationaryMobility;
-        sink[2]: PassivePacketSink;
-        radio: AisRadioPort {
+        radio: ScriptedAisRadio {
             parameters:
                 mobilityModule = "^.^.^.mobility";
                 radioMediumModule = "^.^.^.radioMedium";
         }
     connections allowunconnected:
-        for i=0..1 {
-            radio.receiveOut[i] --> sink[i].in;
-        }
 }
 
 network AisSensingTest
@@ -341,6 +336,7 @@ network AisSensingTest
 %inifile: omnetpp.ini
 
 [General]
+ned-path = ../../fixture
 network = AisSensingTest
 *.observer.scenario = ${case=0,0,1,1,2,2,3,3,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
 *.observer.busyPrefix = ${prefix=10,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1,2,3,4,5,6,7,8,9,-2,-3 ! case}

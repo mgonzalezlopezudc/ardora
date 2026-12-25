@@ -1,0 +1,71 @@
+%description:
+Move a radio's parent between two stations, then delete it and check
+the node lookup again.
+
+%file: check.cc
+#include "ardora/physicallayer/wireless/vdes/VdesRadioMedium.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+
+class CheckMedium : public VdesRadioMedium
+{
+    void initialize(int stage) override
+    {
+        VdesRadioMedium::initialize(stage);
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto first = getParentModule()->getSubmodule("first");
+        auto second = getParentModule()->getSubmodule("second");
+        auto port = first->getSubmodule("port");
+        auto type = cModuleType::get("ardora.physicallayer.wireless.vdes.VdesRadio");
+        // No physical-layer initialization is needed to look up a radio in the module tree.
+        auto module = type->create("radio", port);
+        auto radio = check_and_cast<IRadio *>(module);
+        if (findRadioNode(radio) != first)
+            throw cRuntimeError("Could not identify the initial station");
+        port->changeParentTo(second);
+        if (findRadioNode(radio) != second)
+            throw cRuntimeError("Moving the port retained the old station");
+        port->deleteModule();
+        if (!radioNodes.empty())
+            throw cRuntimeError("A deleted radio remained in the station cache");
+        EV << "Radio owner change passed\n";
+    }
+};
+Define_Module(CheckMedium);
+
+%file: test.ned
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+module Port {}
+module First {
+    parameters:
+        @networkNode;
+    submodules:
+        port: Port;
+}
+module Second {
+    parameters:
+        @networkNode;
+}
+module CheckedMedium extends VdesRadioMedium {
+    parameters:
+        @class(::CheckMedium);
+}
+network RadioNodes {
+    submodules:
+        radioMedium: CheckedMedium;
+        first: First;
+        second: Second;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = RadioNodes
+
+%contains: stdout
+Radio owner change passed
+
+%not-contains: stderr
+undisposed object

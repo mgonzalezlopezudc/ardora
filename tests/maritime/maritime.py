@@ -394,7 +394,7 @@ class Suite:
                 if batch:
                     if longest_first is not None:
                         options += ["--longest-first", str(longest_first)]
-                    options += ["--keep-going", "--batch-generate", "--reuse-probe-rules", "--limit-ned",
+                    options += ["--keep-going", "--batch-generate", "--reuse-probe-rules", "--reuse-launcher", "--limit-ned",
                                 "--durations", str(path.with_suffix(".jsonl"))]
                 try:
                     run_command(["env", f"MODE={self.mode}", "tests/run-test", *options, *files],

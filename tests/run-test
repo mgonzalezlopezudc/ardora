@@ -23,7 +23,15 @@ for file in "$@"; do (
     # a directory left by an interrupted run or owned by a concurrent test.
     # Fixtures resolve input data relative to <suite>/<work>/<test>.
     work=".ardora-test.$mode.${file%.test}"
-    if ! mkdir -m 700 -- "$work" 2>/dev/null; then
+    # Concurrent uutils mkdir invocations can both report success for one
+    # directory. Claim its name exclusively before creating it.
+    if (set -C; : > "$work.lock") 2>/dev/null; then
+        claim="$work.lock"
+        if ! mkdir -m 700 -- "$work" 2>/dev/null; then
+            work=$(mktemp -d .ardora-test.XXXXXX)
+        fi
+        rm -f -- "$claim"
+    else
         work=$(mktemp -d .ardora-test.XXXXXX)
     fi
     trap 'rm -rf "$work"' EXIT

@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import tempfile
 import unittest
@@ -97,6 +98,15 @@ fi
         self.assertTrue((owned / "keep").exists())
         self.assertEqual(list(self.directory.glob(".ardora-test.*")), [owned])
 
+    def test_existing_claim_uses_private_directory_without_removing_claim(self):
+        claim = self.directory / ".ardora-test.debug.plain.lock"
+        claim.write_text("other worker")
+        result = self.invoke("plain.test")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn(".ardora-test.debug.plain ", result.stdout)
+        self.assertEqual(claim.read_text(), "other worker")
+        self.assertEqual(list(self.directory.glob(".ardora-test.*")), [claim])
+
     def test_failure_stops_dispatch_and_keeps_diagnostics(self):
         for options in ([], ["--jobs", "2"]):
             with self.subTest(options=options):
@@ -172,6 +182,49 @@ fi
         self.assertTrue(all(row["elapsed_s"] > 0 and "generate_s" not in row for row in rows))
         self.assertNotEqual(self.invoke("--jobs", "1", "--durations", "current.jsonl", "new.test").returncode, 0)
 
+    def test_reuse_launcher_preserves_arguments_and_defers_environment_overrides(self):
+        (self.directory / "bin").mkdir()
+        self.tool("bin/inet", r"""
+echo "$1" >> "$INET_ROOT/launches"
+if [[ -n ${TOOL:-} && $TOOL != custom ]]; then
+    $TOOL "$INET_ROOT/simulator" "two words" "" "$1"
+else
+    echo "ordinary launcher"
+fi
+""")
+        self.tool("simulator", """
+[[ $1 == 'two words' && -z $2 && $3 == --debug && $4 == -l && ${!#} == 'case name' ]]
+echo "cached command"
+""")
+        self.tool("opp_test", """
+if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
+"$ARDORA_ROOT/bin/ardora" "case name"
+""")
+        (self.directory / "environment.test").write_text("%env: INET_OMNETPP_OPTIONS=-v\n")
+        (self.directory / "plain.test").touch()
+        with patch.dict(os.environ, TOOL=""):
+            result = self.invoke("--jobs", "1", "--reuse-launcher", "plain.test", "plain.test", "environment.test")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(result.stdout.count("cached command"), 2)
+        self.assertEqual(result.stdout.count("ordinary launcher"), 1)
+        self.assertEqual((self.directory / "launches").read_text().splitlines(), ["--debug", "--debug"])
+        with patch.dict(os.environ, TOOL="custom"):
+            result = self.invoke("--jobs", "1", "--reuse-launcher", "plain.test", mode="release")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("ordinary launcher", result.stdout)
+        self.assertEqual((self.directory / "launches").read_text().splitlines()[-1], "--release")
+
+    def test_only_standalone_activities_can_omit_all_model_packages(self):
+        exclusions = runpy.run_path(str(ROOT / "tests/parallel-fixtures.py"))["fixture_exclusions"]
+        suite = ROOT / "tests/module"
+        activity = "%activity:\n"
+        self.assertTrue(exclusions(suite, activity, "radio").endswith(";inet;ardora"))
+        for directive in ("%file: test.ned", "network = Custom", "include scenario.ini",
+                          "%prerun-command: prepare", "cModuleType::get(name)"):
+            self.assertTrue(exclusions(suite, activity + directive, "radio").endswith(";radio"))
+        for dependency in ("inet.node.inet.StandardHost", "examples/mobility", "GeoMapCanvasVisualizer", "ned-path"):
+            self.assertEqual(exclusions(suite, dependency, "radio"), "")
+
     def test_batch_isolates_case_directories_and_reuses_simple_rules(self):
         before = set((ROOT / "tests").glob(".ardora-test.*"))
         result = self.invoke("--jobs", "1", "--batch-generate", "--reuse-probe-rules", "--keep-going",
@@ -208,6 +261,7 @@ fi
             self.assertEqual(paths, recorded["selected"])
             self.assertIn("--keep-going", command)
             self.assertIn("--limit-ned", command)
+            self.assertIn("--reuse-launcher", command)
 
     def test_timing_history_orders_each_batch_without_changing_selection(self):
         history = self.directory / "previous.jsonl"

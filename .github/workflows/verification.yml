@@ -12,11 +12,16 @@ on:
         description: Run the complete native fixture selection including the focused checks
         type: boolean
         default: false
+      split_release:
+        description: Use two release runners for the complete native selection
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 env:
+  SPLIT_RELEASE: ${{ inputs.native && inputs.split_release || false }}
   FULL_NATIVE: ${{ github.event_name == 'schedule' || inputs.native || false }}
 
 jobs:
@@ -64,20 +69,22 @@ jobs:
           if-no-files-found: error
 
   simulation:
-    name: simulation (${{ matrix.shard && format('debug-{0}', matrix.shard) || matrix.mode }})
+    name: simulation (${{ matrix.shard && format('{0}-{1}', matrix.mode, matrix.shard) || matrix.mode }})
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ (github.event_name == 'schedule' || inputs.native) && 240 || 120 }}
     strategy:
       fail-fast: false
       matrix:
         include: >-
-          ${{ fromJSON((github.event_name == 'schedule' || inputs.native)
+          ${{ fromJSON(inputs.native && inputs.split_release
+            && '[{"mode":"release","shard":1},{"mode":"release","shard":2},{"mode":"debug","shard":1},{"mode":"debug","shard":2}]'
+            || (github.event_name == 'schedule' || inputs.native)
             && '[{"mode":"release"},{"mode":"debug","shard":1},{"mode":"debug","shard":2}]'
             || '[{"mode":"release"},{"mode":"debug"}]') }}
     env:
       OMNET_REVISION: ccd51e11a4abcb2052cdccfb9e3ae8e02c6a389f # OMNeT++ 6.5.0
       MODE: ${{ matrix.mode }}
-      SELECTION: ${{ matrix.shard && format('debug-{0}', matrix.shard) || matrix.mode }}
+      SELECTION: ${{ matrix.shard && format('{0}-{1}', matrix.mode, matrix.shard) || matrix.mode }}
       CCACHE_DIR: /home/runner/work/ardora-ccache
       CCACHE_COMPILERCHECK: content
     steps:
@@ -124,8 +131,8 @@ jobs:
           if [[ "$FULL_NATIVE" == true ]]; then
             suite=full
             inet_ldflags=-Wl,-Bsymbolic-functions
+            if [[ -n "${{ matrix.shard }}" ]]; then suite=full-$SELECTION; fi
             if [[ "$MODE" == debug ]]; then
-              suite=full-$SELECTION
               # Keep both simulator and standard library assertions enabled.
               omnet_cflags="-Og -D_GLIBCXX_ASSERTIONS=1"
             fi
@@ -150,7 +157,7 @@ jobs:
             ${{ steps.sources.outputs.prefix }}-focused-ardora-
             ${{ steps.sources.outputs.prefix }}-ardora-
       # Keep the additions tied to the exact archive they supplement. Two
-      # debug batches can initially restore the same unpartitioned archive.
+      # batches can initially restore the same unpartitioned archive.
       - name: Restore incremental ARDORA compiler entries
         id: incremental
         if: contains(steps.probes.outputs.cache-matched-key, '-compact-')
@@ -219,7 +226,7 @@ jobs:
             git -C "$tree" checkout-index --all
           done
       - uses: actions/cache/save@v5
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && matrix.mode == 'release' && steps.apt.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && matrix.mode == 'release' && matrix.shard != 2 && steps.apt.outputs.cache-hit != 'true'
         with:
           path: ${{ runner.temp }}/ardora-apt
           key: ${{ steps.packages.outputs.key }}
@@ -293,9 +300,11 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/previous-durations.jsonl
-          key: native-durations-v2-${{ env.SELECTION }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: native-durations-v3-${{ env.SELECTION }}-run-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
+            native-durations-v3-${{ env.SELECTION }}-run-
             native-durations-v2-${{ env.SELECTION }}-
+            ${{ matrix.mode == 'release' && matrix.shard && 'native-durations-v2-release-' || '' }}
             native-durations-v1-${{ matrix.mode }}-
       - name: Run native fixtures
         working-directory: ardora
@@ -307,7 +316,7 @@ jobs:
           mkdir "$ARDORA_PROBE_STATS"
           if [[ "$FULL_NATIVE" == true ]]; then
             native=(python3 tests/maritime/maritime.py native --mode "$MODE" --jobs 4 --batch --output "$RUNNER_TEMP/native")
-            if [[ "$MODE" == debug ]]; then native+=(--shard "${{ matrix.shard }}"); fi
+            if [[ -n "${{ matrix.shard }}" ]]; then native+=(--shard "${{ matrix.shard }}"); fi
             previous="$RUNNER_TEMP/previous-durations.jsonl"
             if [[ -s "$previous" ]]; then native+=(--longest-first "$previous"); fi
             python3 tests/performance.py measure "$RUNNER_TEMP/native.json" "${native[@]}"
@@ -411,8 +420,8 @@ jobs:
         id: previous
         with:
           path: history/performance.json
-          key: performance-v1-${{ env.FULL_NATIVE }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: performance-v1-${{ env.FULL_NATIVE }}-
+          key: performance-v1-${{ env.SPLIT_RELEASE == 'true' && 'split' || env.FULL_NATIVE }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: performance-v1-${{ env.SPLIT_RELEASE == 'true' && 'split' || env.FULL_NATIVE }}-
       - name: Compare validated results
         run: python3 -I measurements/script-benchmarks/performance.py report measurements history/performance.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7

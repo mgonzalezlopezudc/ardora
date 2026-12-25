@@ -23,6 +23,7 @@ class SetupTest(unittest.TestCase):
         self.tool("sudo", """
             echo "$*" >> "$RUNNER_TEMP/packages"
             if [[ "$*" == *--no-download* ]]; then exit "${OFFLINE_STATUS:-2}"; fi
+            if [[ "$*" == *Dir::Cache::Archives*install* && -n ${PARTIAL_STATUS:-} ]]; then exit "$PARTIAL_STATUS"; fi
             if [[ "$*" == *install* ]]; then exit "${INSTALL_STATUS:-0}"; fi
         """)
         self.tool("git", """
@@ -50,15 +51,17 @@ class SetupTest(unittest.TestCase):
                               text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
     def test_isolated_fetch_retry_and_incomplete_snapshot(self):
-        result = self.invoke("ci-setup", "hit")
+        result = self.invoke("ci-setup", "hit", PARTIAL_STATUS="1")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(result.stdout.count("Retrying"), 2)
         self.assertEqual(self.invoke("ci-setup", "--wait").returncode, 0)
         self.assertEqual((self.root / "apt.source").read_text().strip(), "fallback")
         lines = (self.root / "packages").read_text().splitlines()
         self.assertIn("--no-download", lines[0])
-        self.assertIn("update", lines[1])
-        self.assertIn("make clang libssl-dev", lines[2])
+        self.assertIn("Dir::Cache::Archives", lines[1])
+        self.assertIn("update", lines[2])
+        self.assertIn("make clang libssl-dev", lines[3])
+        self.assertNotIn("Dir::Cache::Archives", lines[3])
         self.assertNotEqual(self.invoke("ci-fetch", "inet", "repository", "another").returncode, 0)
         self.assertEqual((self.root / "inet/pin").read_text().strip(), "inet-pin")
 
@@ -68,6 +71,13 @@ class SetupTest(unittest.TestCase):
         self.assertEqual(source.read_text().strip(), "miss")
         self.assertEqual(self.invoke("ci-packages", "hit", OFFLINE_STATUS="0").returncode, 0)
         self.assertEqual(source.read_text().strip(), "hit")
+
+    def test_partial_snapshot_reuses_the_archives_without_refreshing_lists(self):
+        self.assertEqual(self.invoke("ci-packages", "hit").returncode, 0)
+        self.assertEqual((self.root / "apt.source").read_text().strip(), "partial")
+        offline, online = (self.root / "packages").read_text().splitlines()
+        self.assertIn("Dir::Cache::Archives", online)
+        self.assertEqual(offline.replace("--no-download ", ""), online)
 
     def test_failed_or_interrupted_install_fails_setup(self):
         self.assertEqual(self.invoke("ci-setup", "miss", INSTALL_STATUS="7").returncode, 0)

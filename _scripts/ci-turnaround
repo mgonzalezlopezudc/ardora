@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare completed verification runs of the same suite using GitHub CLI."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import json
 from statistics import median
@@ -19,8 +20,11 @@ def timings(run):
     if run["attempt"] != 1 or run["conclusion"] != "success":
         raise ValueError("use successful first attempts to exclude retry delays")
     jobs = {job["name"]: job for job in run["jobs"]}
-    debug = ["debug"] if "simulation (debug)" in jobs else ["debug-1", "debug-2"]
-    simulations = {mode: jobs[f"simulation ({mode})"] for mode in debug + ["release"]}
+    simulations = {}
+    for mode in ("debug", "release"):
+        names = [mode] if f"simulation ({mode})" in jobs else [f"{mode}-1", f"{mode}-2"]
+        for name in names:
+            simulations[name] = jobs[f"simulation ({name})"]
     checks = [*simulations.values(), jobs["python"], jobs["documentation"]]
     last = max(checks, key=lambda job: job["completedAt"])
     report = jobs["performance"]
@@ -60,21 +64,27 @@ def show(mode, row):
     print(f"{mode:7} " + ", ".join(f"{key} {value}" for key, value in row.items()))
 
 
+def fetch_run(number):
+    return json.loads(subprocess.check_output([
+        "gh", "run", "view", str(number), "--json", "attempt,conclusion,createdAt,updatedAt,jobs"]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", type=int, nargs="+", help="verification run IDs")
     samples = {}
-    for number in parser.parse_args().runs:
-        run = json.loads(subprocess.check_output([
-            "gh", "run", "view", str(number), "--json", "attempt,conclusion,createdAt,updatedAt,jobs"]))
-        print(f"Run {number} (seconds)")
-        try:
-            rows = list(timings(run))
-        except (ValueError, KeyError) as error:
-            parser.error(f"{number} requires a completed verification workflow ({error})")
-        for mode, row in rows:
-            samples.setdefault(mode, []).append(row)
-            show(mode, row)
+    numbers = parser.parse_args().runs
+    # Limit concurrent GitHub requests and print runs in the requested order.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for number, run in zip(numbers, pool.map(fetch_run, numbers)):
+            print(f"Run {number} (seconds)")
+            try:
+                rows = list(timings(run))
+            except (ValueError, KeyError) as error:
+                parser.error(f"{number} requires a completed verification workflow ({error})")
+            for mode, row in rows:
+                samples.setdefault(mode, []).append(row)
+                show(mode, row)
     if len(samples["workflow"]) > 1:
         print("Median seconds [minimum to maximum]")
         for mode, rows in samples.items():

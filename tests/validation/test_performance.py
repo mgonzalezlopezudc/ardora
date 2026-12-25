@@ -166,7 +166,15 @@ class PerformanceTest(unittest.TestCase):
             self.assertEqual(result["native"]["compiler"], dict(hits=2, calls=3))
             self.assertEqual(result["compiler"], dict(hits=9, calls=10))
 
-    def test_full_debug_checks_the_union_and_counts_both_runners(self):
+    def test_shard_summary_identifies_each_split_build(self):
+        self.current["debug"]["native"]["shard_seconds"] = [5, 6]
+        self.assertNotIn("Release batches", self.report())
+        self.current["release"]["native"]["shard_seconds"] = [3, 4]
+        report = self.report()
+        self.assertIn("Debug batches took 5.00 s and 6.00 s", report)
+        self.assertIn("Release batches took 3.00 s and 4.00 s", report)
+
+    def test_split_build_checks_the_union_and_counts_both_runners(self):
         simulation = runpy.run_path(str(SCRIPT))["simulation"]
         with tempfile.TemporaryDirectory() as directory:
             first, second = [Path(directory) / name for name in ("debug-1", "debug-2")]

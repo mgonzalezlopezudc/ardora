@@ -40,7 +40,7 @@ def generate_batch(files, directory):
 
 def radio_exclusions(inet):
     """Keep radio, mobility and energy models plus their common INET interfaces."""
-    unused = ["ardora.examples", "ardora.showcases", "ardora.tutorials", "ardora.validation", "ardora.visualizer"]
+    unused = ["ardora.visualizer"]
 
     def visit(folder, prefix):
         for child in sorted(folder.iterdir()):
@@ -48,18 +48,49 @@ def radio_exclusions(inet):
                 continue
             package = prefix + child.name
             if package.endswith(".contract") or package in (
-                    "clock", "common", "mobility", "queueing", "power", "environment",
+                    "clock", "common", "mobility", "power", "environment",
+                    "queueing.base", "queueing.queue", "queueing.filter", "queueing.sink", "queueing.source",
                     "linklayer.base", "linklayer.acking", "linklayer.common", "networklayer.common",
-                    "node.base", "physicallayer.wireless", "applications.udpapp"):
+                    "node.base", "physicallayer.wireless.common", "physicallayer.wireless.generic", "applications.udpapp"):
                 continue
             if package in ("applications", "linklayer", "networklayer", "node",
-                           "physicallayer", "protocolelement", "transportlayer"):
+                           "physicallayer", "physicallayer.wireless", "protocolelement", "queueing", "transportlayer"):
                 visit(child, package + ".")
             else:
                 unused.append("inet." + package)
 
     visit(inet / "src/inet", "")
     return ";".join(unused)
+
+
+def launch_arguments(directory):
+    """Ask the pinned INET launcher for the simulator and each argument once."""
+    mode = os.environ.get("MODE") or "debug"
+    launcher = Path(os.environ["INET_ROOT"]) / "bin/inet"
+    if os.environ.get("TOOL") or mode not in ("debug", "release"):
+        return None
+    # INET runs TOOL before the actual command. NUL preserves argument boundaries.
+    command = subprocess.check_output([launcher, "--" + mode], env=dict(os.environ, TOOL=r"printf %s\0"))
+    if not command.endswith(b"\0") or command.startswith(b"\0"):
+        raise ValueError("INET did not return a simulator command")
+    path = Path(directory) / "inet.argv"
+    path.write_bytes(command)
+    return str(path)
+
+
+def fixture_exclusions(suite, source, reduced):
+    # Module fixtures using complete hosts, visualizers or external scenarios
+    # need the general network definitions.
+    if suite.name == "module" and re.search(
+            r"inet\.node\.inet|inet\.networklayer\.configurator|visualizer|ned-path|examples/|showcases/|tutorials/",
+            source, re.I):
+        return ""
+    scenarios = "ardora.examples;ardora.showcases;ardora.tutorials;ardora.validation"
+    # Plain opp_test activities use the generated Test network alone.
+    custom_network = r"\.ned\b|ned-path|cModuleType|cChannelType|^\s*(?:%(?:prerun-command|testprog):|include\s|network\s*=)"
+    if "%activity:" in source and not re.search(custom_network, source, re.M):
+        return scenarios + ";inet;ardora"
+    return scenarios + ";" + reduced
 
 
 def main():
@@ -69,6 +100,7 @@ def main():
     parser.add_argument("--longest-first", type=Path, help="order selected fixtures by previous JSON lines")
     parser.add_argument("--batch-generate", action="store_true", help="extract distinct fixtures together before starting workers")
     parser.add_argument("--reuse-probe-rules", action="store_true", help="reuse make rules for simple probes")
+    parser.add_argument("--reuse-launcher", action="store_true", help="resolve INET launch arguments once per batch")
     parser.add_argument("--limit-ned", action="store_true", help="omit unused network definitions in ARDORA fixtures")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--durations", type=Path, help="record elapsed seconds without wrapping the simulator")
@@ -82,7 +114,7 @@ def main():
         with args.longest_first.open() as history:
             args.files = longest_first(args.files, history)
     destination = args.profile or args.durations
-    batch = args.batch_generate or args.reuse_probe_rules
+    batch = args.batch_generate or args.reuse_probe_rules or args.reuse_launcher
     if not (destination or args.keep_going or batch or args.limit_ned) and (args.jobs == 1 or len(args.files) == 1):
         os.execv(runner, [runner, *args.files])
 
@@ -92,7 +124,7 @@ def main():
     # opp_makemake may relativize the include paths. Share rules only for
     # sibling work directories in the same suite.
     templates = {suite: f"probe-{i}.mk" for i, suite in enumerate(sorted(suites))}
-    radio = {runner.parent / folder for folder in ("unit", "protocol/ais", "protocol/vdes", "protocol/janus")}
+    radio = {runner.parent / folder for folder in ("unit", "module", "protocol/ais", "protocol/vdes", "protocol/janus", "protocol/ranging")}
     if args.limit_ned:
         base = "inet.examples;inet.showcases;inet.tutorials;inet.tests;inet.validation"
         reduced = radio_exclusions(Path(os.environ["INET_ROOT"])) if suites & radio else ""
@@ -115,8 +147,14 @@ def main():
                 suite = Path(path).resolve().parent
                 if timing:
                     env["ARDORA_TIMING"] = timing.name
+                source = ""
+                if (arguments or (args.limit_ned and suite in radio)) and Path(path).is_file():
+                    source = Path(path).read_text()
+                if arguments and not re.search(r"^%\s*env\s*:", source, re.M):
+                    env["ARDORA_INET_ARGV"] = arguments
                 if args.limit_ned:
-                    exclusions = [env.get("OMNETPP_NED_PACKAGE_EXCLUSIONS"), base, reduced if suite in radio else ""]
+                    extra = fixture_exclusions(suite, source, reduced) if suite in radio else ""
+                    exclusions = [env.get("OMNETPP_NED_PACKAGE_EXCLUSIONS"), base, extra]
                     env["OMNETPP_NED_PACKAGE_EXCLUSIONS"] = ";".join(filter(None, exclusions))
                 if args.reuse_probe_rules:
                     env["ARDORA_PROBE_RULES"] = str(Path(directory) / templates[suite])
@@ -146,6 +184,7 @@ def main():
     stream = destination.open("x") if destination else nullcontext()
     scratch = tempfile.TemporaryDirectory(prefix=".ardora-test.", dir=runner.parent) if batch else nullcontext()
     with stream as profile, scratch as directory, ThreadPoolExecutor(max_workers=workers) as pool:
+        arguments = launch_arguments(directory) if args.reuse_launcher else None
         generated = args.batch_generate and generate_batch(args.files, directory)
         futures = [pool.submit(worker) for _ in range(workers)]
         for future in futures:

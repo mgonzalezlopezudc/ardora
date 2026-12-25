@@ -30,7 +30,13 @@ if [[ ${1:-} == hit ]]; then
         echo hit > "$RUNNER_TEMP/apt.source"
         exit 0
     fi
-    echo "Cached packages are incomplete. Retrying from the mirror."
+    # Even on the same runner image, preinstalled package revisions vary.
+    # Keep the cached archives and fetch only the missing dependencies first.
+    if "${apt[@]}" "${options[@]}" "${install[@]}"; then
+        echo partial > "$RUNNER_TEMP/apt.source"
+        exit 0
+    fi
+    echo "Cached package lists could not satisfy the install. Refreshing from the mirror."
     sudo apt-get -o Acquire::Retries=10 update
     "${apt[@]}" -o Acquire::Retries=10 "${install[@]}"
     echo fallback > "$RUNNER_TEMP/apt.source"

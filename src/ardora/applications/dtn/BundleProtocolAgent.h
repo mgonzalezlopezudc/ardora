@@ -45,6 +45,11 @@ class INET_API BundleProtocolAgent : public ApplicationBase
         bool udpAttempted = false;
         size_t activeTcpTransfers = 0;
         size_t tcpTransfersWithUnsentData = 0;
+        bool originatedHere = false;
+        // Kept with the retained bytes so expiry and restart cannot leave a
+        // recovery opportunity attached to a different admission.
+        std::string firstRelay;
+        std::vector<std::string> onwardContacts;
     };
 
     /** Retained bundle properties needed to compute a scheduled UDP route. */
@@ -229,9 +234,10 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     void debitCredits(const BundleIdentity& identity, uint16_t credits);
     /** During a store outage the adapter must retain its per-contact markers. */
     bool isStoreOffline() const { return storeOffline; }
-    /** Only unattempted bundles eligible for scheduled UDP forwarding have a snapshot. */
-    std::optional<ScheduledSnapshot> getScheduledSnapshot(const BundleIdentity& identity) const;
-    void markUdpAttempt(const BundleIdentity& identity);
+    /** A recovery snapshot requires an attempted local bundle with a retained onward path. */
+    std::optional<ScheduledSnapshot> getScheduledSnapshot(const BundleIdentity& identity, bool recovery = false) const;
+    void markUdpAttempt(const BundleIdentity& identity, const std::string& firstRelay = {},
+                        const std::vector<std::string>& onwardContacts = {});
     size_t countUdpAttemptedRecords() const;
     void recordUdpDisposition(bool submitted);
     void recordLtpSubmission();

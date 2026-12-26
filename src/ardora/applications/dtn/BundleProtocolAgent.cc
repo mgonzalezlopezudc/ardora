@@ -185,13 +185,14 @@ bool BundleProtocolAgent::supportsScheduledUdpRouting() const
            !refragmentPayloadBytes && !maxReassemblyBytes;
 }
 
-std::optional<BundleProtocolAgent::ScheduledSnapshot> BundleProtocolAgent::getScheduledSnapshot(const BundleIdentity& identity) const
+std::optional<BundleProtocolAgent::ScheduledSnapshot> BundleProtocolAgent::getScheduledSnapshot(const BundleIdentity& identity, bool recovery) const
 {
     Enter_Method_Silent();
     if (!store || storeOffline)
         return std::nullopt;
     const auto record = forwardingRecords.find(identity);
-    if (record == forwardingRecords.end() || record->second.udpAttempted)
+    if (record == forwardingRecords.end() || record->second.udpAttempted != recovery ||
+        (recovery && record->second.onwardContacts.empty()))
         return std::nullopt;
     const auto entry = store->entries.find(identity);
     if (entry == store->entries.end() || !entry->second.wire || entry->second.expiryMs <= getCurrentDtnTime())
@@ -378,7 +379,8 @@ void BundleProtocolAgent::importQueue(const char *path)
         auto result = staged.admitDecoded(std::move(wire), decoded, nowMs, expiry, maxDataBundleResidenceMs != 0);
         if (!result.acceptedIdentity || expiry <= epochOffsetMs + saved / ticksPerMs)
             throw cRuntimeError("Duplicate or stale bundle queue entry %zu", i);
-        records.emplace(*result.acceptedIdentity, ForwardingRecord{decoded.primary.destination, SimTime::fromRaw(admission)});
+        auto& record = records.emplace(*result.acceptedIdentity, ForwardingRecord{decoded.primary.destination, SimTime::fromRaw(admission)}).first->second;
+        record.originatedHere = true;
     }
     if (input.peek() != std::char_traits<char>::eof() || input.bad())
         throw cRuntimeError("Invalid bundle queue trailer");
@@ -492,10 +494,21 @@ Ptr<const BytesChunk> BundleProtocolAgent::prepareForwardingData(const BundleIde
     return updated ? makeShared<BytesChunk>(*updated) : nullptr;
 }
 
-void BundleProtocolAgent::markUdpAttempt(const BundleIdentity& identity)
+void BundleProtocolAgent::markUdpAttempt(const BundleIdentity& identity, const std::string& firstRelay,
+                                         const std::vector<std::string>& onwardContacts)
 {
     Enter_Method_Silent();
-    forwardingRecords.at(identity).udpAttempted = true;
+    auto& record = forwardingRecords.at(identity);
+    if (record.udpAttempted) {
+        // A second submission consumes the only fallback, even if it is lost.
+        record.firstRelay.clear();
+        record.onwardContacts.clear();
+    }
+    else if (record.originatedHere && !onwardContacts.empty()) {
+        record.firstRelay = firstRelay;
+        record.onwardContacts = onwardContacts;
+    }
+    record.udpAttempted = true;
 }
 
 size_t BundleProtocolAgent::countUdpAttemptedRecords() const
@@ -621,6 +634,8 @@ void BundleProtocolAgent::handleRequest(const BundleRequest& request, uint64_t n
     const auto creditExpiry = initialCredits ?
         SimTime::fromRaw((primary.creationMs + primary.lifetimeMs + 1 - epochOffsetMs) * ticksPerMs) : SIMTIME_ZERO;
     handleAccepted(*result.acceptedIdentity, primary.destination, nowMs, std::nullopt, initialCredits, creditExpiry);
+    if (auto record = forwardingRecords.find(*result.acceptedIdentity); record != forwardingRecords.end())
+        record->second.originatedHere = true;
 }
 
 void BundleProtocolAgent::originateFragments(const BundleRequest& request, const BundlePrimaryBlock& primary, uint64_t nowMs)

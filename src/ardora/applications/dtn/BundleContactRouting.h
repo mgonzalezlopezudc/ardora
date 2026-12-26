@@ -47,6 +47,7 @@ class INET_API BundleContactRouting
         simtime_t start;
         simtime_t finish;
         simtime_t arrival;
+        std::vector<std::string> onwardContacts; // Ordered contact IDs after the first hop.
     };
 
     /** Reduce a supported service endpoint to its canonical routing node, or return no value. */
@@ -73,11 +74,14 @@ class INET_API BundleContactRouting
     /**
      * Find the earliest arrival strictly before expiry. The first hop must be eligible and respect
      * the local pacing time and contact cursor. No pacing time means no route.
+     * Exclude withdrawn contacts throughout the path. A recovery search also
+     * avoids the first relay that may already have the bundle in its store.
      */
     static std::optional<Route> route(const std::vector<Contact>& contacts, const std::string& local,
                                       const std::string& destination, simtime_t now, simtime_t expiry,
                                       size_t budgetBytes, const std::map<std::string, simtime_t>& cursors,
-                                      std::optional<simtime_t> pace, const std::set<std::string>& eligibleFirstContacts);
+                                      std::optional<simtime_t> pace, const std::set<std::string>& eligibleFirstContacts,
+                                      const std::set<std::string>& withdrawn = {}, const std::string& avoidNode = {});
 };
 
 } // namespace inet::dtn

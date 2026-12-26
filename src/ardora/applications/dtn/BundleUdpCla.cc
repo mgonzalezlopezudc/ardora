@@ -104,6 +104,41 @@ bool BundleUdpCla::isScheduledRoutingConfigured() const
     return par("scheduledRouting").boolValue();
 }
 
+void BundleUdpCla::updateWithdrawals()
+{
+    std::set<std::string> next;
+    for (const auto& id : cStringTokenizer(par("withdrawnContacts").stringValue()).asVector())
+        if (!next.insert(id).second)
+            throw cRuntimeError("Duplicate withdrawn contact '%s'", id.c_str());
+    if (!scheduledRouting && !next.empty())
+        throw cRuntimeError("Withdrawing contacts requires scheduled routing");
+
+    // Replacing a notice must not change when an uninterrupted withdrawal
+    // was first learned, even if the adapter was stopped in the meantime.
+    std::set<std::string> early;
+    size_t matched = 0;
+    for (const auto& contact : scheduledPlan) {
+        if (!next.count(contact.id))
+            continue;
+        ++matched;
+        if (simTime() < contact.open || withdrawnBeforeOpen.count(contact.id))
+            early.insert(contact.id);
+    }
+    if (matched != next.size())
+        throw cRuntimeError("Unknown contact ID in withdrawnContacts");
+    withdrawnContacts = std::move(next);
+    withdrawnBeforeOpen = std::move(early);
+}
+
+void BundleUdpCla::handleParameterChange(const char *name)
+{
+    if (started && name && std::string_view(name) == "withdrawnContacts") {
+        updateWithdrawals();
+        if (socket)
+            scheduleContact();
+    }
+}
+
 void BundleUdpCla::loadConfiguration()
 {
     const auto port = par("localPort").intValue();
@@ -119,6 +154,9 @@ void BundleUdpCla::loadConfiguration()
     if (started && requestedScheduled != scheduledRouting)
         throw cRuntimeError("Cannot change scheduled routing on restart");
     scheduledRouting = requestedScheduled;
+    recoverWithdrawnRoute = par("recoverWithdrawnRoute").boolValue();
+    if (recoverWithdrawnRoute && !scheduledRouting)
+        throw cRuntimeError("Route recovery requires scheduled routing");
     const auto peerFields = cStringTokenizer(par("peers").stringValue()).asVector();
     const auto routeFields = cStringTokenizer(par("routes").stringValue()).asVector();
     const auto contactFields = cStringTokenizer(par("contacts").stringValue()).asVector();
@@ -192,6 +230,7 @@ void BundleUdpCla::loadConfiguration()
             !gate("socketOut")->isPathOK())
             throw cRuntimeError("Scheduled contact plan and local peer bindings disagree");
     }
+    updateWithdrawals();
     if (spray) {
         const auto capacity = par("sprayLedgerCapacity").intValue();
         const auto attempts = par("sprayAttempts").intValue();
@@ -397,7 +436,12 @@ std::optional<BundleUdpCla::ScheduledCandidate> BundleUdpCla::findScheduledCandi
     const auto& records = agent->getForwardingRecords();
     std::optional<ScheduledCandidate> best;
     for (const auto& [identity, record] : records) {
-        const auto snapshot = agent->getScheduledSnapshot(identity);
+        const bool recovery = record.udpAttempted;
+        if (recovery && (!recoverWithdrawnRoute ||
+            std::none_of(record.onwardContacts.begin(), record.onwardContacts.end(),
+                         [this](const auto& id) { return withdrawnBeforeOpen.count(id); })))
+            continue;
+        const auto snapshot = agent->getScheduledSnapshot(identity, recovery);
         if (!snapshot || snapshot->wireBytes > maxBundleBytes)
             continue;
         std::set<std::string> firstContacts;
@@ -410,7 +454,7 @@ std::optional<BundleUdpCla::ScheduledCandidate> BundleUdpCla::findScheduledCandi
         }
         const auto route = BundleContactRouting::route(scheduledPlan, scheduledLocalNode, snapshot->destination,
             simTime(), snapshot->expiry, snapshot->wireBytes + IPV4_UDP_HEADER_BYTES,
-            scheduledCursors, nextAllowed, firstContacts);
+            scheduledCursors, nextAllowed, firstContacts, withdrawnContacts, record.firstRelay);
         if (!route)
             continue;
         const auto contact = std::find_if(scheduledPlan.begin(), scheduledPlan.end(), [&](const auto& item) {
@@ -420,7 +464,7 @@ std::optional<BundleUdpCla::ScheduledCandidate> BundleUdpCla::findScheduledCandi
         const auto peer = std::find_if(peers.begin(), peers.end(), [&](const Peer& item) { return item.node == contact->to; });
         ASSERT(peer != peers.end());
         ScheduledCandidate candidate{identity, record.admissionTime, static_cast<size_t>(peer - peers.begin()),
-                                     snapshot->wireBytes, *route};
+                                     snapshot->wireBytes, *route, recovery};
         if (!best || std::tie(candidate.route.start, candidate.admissionTime, candidate.identity) <
                      std::tie(best->route.start, best->admissionTime, best->identity))
             best = std::move(candidate);
@@ -527,7 +571,15 @@ void BundleUdpCla::serviceScheduledContact()
     packet->addTag<FragmentationReq>()->setDontFragment(true);
     std::unique_ptr<Packet> observation(hasListeners(bundleSubmittedSignal) ? packet->dup() : nullptr);
     socket->sendTo(packet, peer.address, peer.port);
-    agent->markUdpAttempt(candidate->identity);
+    if (recoverWithdrawnRoute && !candidate->recovery)
+        agent->markUdpAttempt(candidate->identity, peer.node, candidate->route.onwardContacts);
+    else
+        agent->markUdpAttempt(candidate->identity);
+    if (candidate->recovery)
+        ++scheduledRecoveries;
+    EV_INFO << "Scheduled UDP " << (candidate->recovery ? "recovery" : "submission")
+            << " via " << candidate->route.firstContactId << " to " << peer.node
+            << " predicted arrival " << candidate->route.arrival << endl;
     scheduledCursors[candidate->route.firstContactId] = candidate->route.finish;
     advancePacing();
     ++submitted;
@@ -706,8 +758,10 @@ void BundleUdpCla::finish()
     recordScalar("refusedIngressSize", refusedIngressSize);
     recordScalar("received", received);
     recordScalar("socketErrors", socketErrors);
-    if (scheduledRouting)
+    if (scheduledRouting) {
+        recordScalar("scheduledRecoveries", scheduledRecoveries);
         recordScalar("submissionMarkers", agent->countUdpAttemptedRecords());
+    }
     else
         recordScalar("submissionMarkers", submissions.size());
     recordScalar("refusalMarkers", refusals.size());

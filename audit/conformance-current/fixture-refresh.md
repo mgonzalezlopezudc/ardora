@@ -16,7 +16,8 @@ The revisions below also change Class A entry, optical gain, gateway
 expiry, DTN recovery and the terrestrial VDE acknowledgment window.
 Two new AIS fixtures cover fleet entry and local reservation visibility.
 One integrated VDES fixture follows all three ships through overload.
-The [refresh table](fixture-refresh.csv) identifies the resulting 44
+Three [long simulations](../../tests/resilience/README.md) run separately from the regular suite.
+The [refresh table](fixture-refresh.csv) identifies the resulting 47
 paths, their selections, the observed behavior and the remaining limits.
 The other 366 fixture files still match the earlier index.
 
@@ -257,6 +258,33 @@ The archive records decoded messages only, so the missed transmission
 counts in the fleet probe cannot be checked against it.
 
 ## Local verification
+
+### Long simulations and displaced AIS renewals
+
+The [resilience campaign](../../tests/resilience/README.md) passed in
+debug and release on the working tree based on `8f5af204`. The two
+builds also passed all 410 regular fixtures without skips. The regular
+replay used the original 18 Class A entry runs. After adding seed 234,
+the final 20-run fixture passed separately in both builds. The combined
+index matches all 413 fixture files. The [inventory](../../doc/project/audit/fixtures.csv)
+counts checks written directly in the regular fixtures. The 15 checks
+moved into the [shared observer](../../tests/protocol/ais/ClassAReportingProbe.h)
+still run in the hourly cases.
+
+In a private release build, restoring the old renewal decision caused
+the 24-hour test to fail at 7,561.333 s. The ship announced a voyage
+report instead of renewing a displaced position. A search of stationary
+one-hour runs with seeds 9 through 240 reproduced the failure with seed
+234 at 3,240.187 s. Restoring the same decision failed exactly one of
+the 20 regular entry runs.
+
+Five separate changes to private release fixtures also failed their
+expected checks. Stopping AIS two minutes early left the last reporting
+window uncovered. Extending bulletin validity to 27 minutes kept the
+shore broadcasting after the expected expiry. Doubling bundle capacity
+removed the expected refusal. Moving the last relay replay past the stop
+time reduced submissions from eight to seven. Delaying the last UDP
+receiver restart lost a required delivery.
 
 ### Full replay with sustained fleet load
 

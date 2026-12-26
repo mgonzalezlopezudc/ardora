@@ -12,6 +12,10 @@ on:
         description: Run the complete native fixture selection including the focused checks
         type: boolean
         default: false
+      resilience:
+        description: Run the 6 to 24 hour maritime simulations in release mode
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -342,6 +346,14 @@ jobs:
                     tests/protocol/maritime/MarineVdeTerGateway.test)
             python3 tests/performance.py measure "$RUNNER_TEMP/native.json" "${native[@]}" 2>&1 | tee "$RUNNER_TEMP/focused.log"
           fi
+      - name: Run long maritime simulations
+        if: matrix.mode == 'release' && (github.event_name == 'schedule' || inputs.resilience)
+        working-directory: ardora
+        shell: bash
+        run: |
+          export OMNETPP_ROOT="$GITHUB_WORKSPACE/omnetpp" INET_ROOT="$GITHUB_WORKSPACE/inet"
+          source ./setenv
+          python3 tests/maritime/maritime.py resilience --mode release --jobs 3 --output "$RUNNER_TEMP/resilience"
       - name: Collect native compiler records
         if: always()
         run: |
@@ -407,6 +419,7 @@ jobs:
           path: |
             ${{ runner.temp }}/validation
             ${{ runner.temp }}/native
+            ${{ runner.temp }}/resilience
             ${{ runner.temp }}/focused.log
             ${{ runner.temp }}/durations.jsonl
             ${{ runner.temp }}/setup.json

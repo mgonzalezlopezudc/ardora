@@ -1075,9 +1075,10 @@ void AisMac::transmitReport(const std::vector<std::pair<uint32_t, int64_t>>& reu
         // renewal and leave a hole in every subsequent frame. Static and
         // application traffic can still use their RATDMA opportunities.
         const bool canAnnounce = position && !migration && !useMigratedReservations && !pendingRetirement && !assigned;
-        // A regular Class A position must carry its SOTDMA renewal.
-        // Announcing a voyage report here would discard the next recurrence.
-        const bool renewPosition = profile == CLASS_A && ownSlots[pendingChannel].count(pendingSlot);
+        // A shore reservation can displace a regular Class A position.
+        // Its replacement has no ownSlots entry yet, but still needs to
+        // renew the original nominal slot instead of announcing Message 5.
+        const bool renewPosition = profile == CLASS_A && position && !itdma;
         if (canAnnounce && !renewPosition && !isCarrierSense() && announcedStaticSlot == -1 &&
             nominalStatic >= now && nominalStatic < now + positionInterval && pendingChannel == staticChannel) {
             const auto first = std::max(pendingSlot + 2, slotAt(nominalStatic));

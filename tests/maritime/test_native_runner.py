@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from maritime import ROOT, Suite, check_batch
+from maritime import ROOT, SUITES, Suite, check_batch
 
 
 class NativeRunnerTest(unittest.TestCase):
@@ -301,6 +301,15 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
             expected = sorted(str(f.relative_to(ROOT)) for f in (ROOT / "tests" / category).rglob("*.test"))
             self.assertTrue(left and right)
             self.assertEqual(sorted(left + right), expected)
+
+    def test_resilience_selection_is_complete_and_opt_in(self):
+        self.assertNotIn("resilience", SUITES)
+        with patch("maritime.run_command") as run, patch("maritime.check_batch") as check:
+            Suite(self.directory, "release", jobs=3).resilience()
+        expected = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "tests/resilience").glob("*.test"))
+        self.assertTrue(expected)
+        self.assertEqual([arg for arg in run.call_args.args[0] if arg.endswith(".test")], expected)
+        check.assert_called_once_with(expected, self.directory / "resilience.jsonl", self.directory / "resilience.log")
 
     def test_batch_requires_each_success_and_rejects_skips(self):
         durations = self.directory / "durations.jsonl"

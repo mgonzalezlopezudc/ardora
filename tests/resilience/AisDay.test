@@ -1,0 +1,72 @@
+%description:
+Follow Class A reservations and paired shore receipts for 24 hours at a fixed position.
+
+%includes:
+#include "../protocol/ais/ClassAReportingProbe.h"
+
+%global:
+class Observer : public inet::aistest::ClassAReportingProbe
+{
+    void verify() const override
+    {
+        checkEntry(SIMTIME_ZERO, SimTime(60));
+        const int displaced = verifySustainedReporting(24 * 60);
+        AIS_CHECK(displaced > 0 && simTime() == SimTime(86400));
+    }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Observer compiled\n";
+
+%file: test.ned
+
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        bool fast;
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            parameters:
+                sceneLatitude = 52deg;
+                sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001; profile = "classA"; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = AisTestNet
+sim-time-limit = 86400s
+seed-set = 5
+**.statistic-recording = false
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.shore.mobility.initialY = 0m
+*.observer.fast = false
+*.ship.mobility.typename = "LinearMobility"
+*.ship.mobility.speed = 0mps
+*.ship.reporting.navigationStatus = 0
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 1200m
+
+%contains: stdout
+AIS protocol observations passed

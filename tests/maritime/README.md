@@ -53,10 +53,11 @@ Use Python 3.11 or later. Invocations that include `native`, including `all`, de
 | `live` | [Live NMEA loopback](../../examples/aisnmea/test_nmea_live.py) requires a debug build with [NetworkEmulationSupport](../../COMPATIBILITY.md#choose-inet-features), local UDP sockets and permission to trace child processes with `strace`. Set `AIS_NMEA_MULTIPART=1` for the additional long case. |
 | `select` | List the extracted unit, module and protocol fixtures without executing them. |
 | `native` | Run the selected fixtures with OMNeT++ `opp_test`. Use `--jobs` to run independent fixtures concurrently. |
+| `resilience` | [Long simulations](../resilience/README.md) follow AIS renewal, terrestrial VDE service and gateway recovery for 6 to 24 simulated hours. |
 | `benchmark` | Paired acoustic medium access comparisons at several sensor counts. Requires SciPy and GNU `/usr/bin/time`. |
 | `scale` | AIS vessel fleet and VDE-SAT constellation scaling. Requires GNU `/usr/bin/time`. |
 
-Run the aggregate selection with `python3 tests/maritime/maritime.py all`. It includes both the 3D and live UDP cases, so enable `VisualizationOsg` and `NetworkEmulationSupport` in the same INET tree and build both modes. Request navigation and cooperation explicitly.
+Run the aggregate selection with `python3 tests/maritime/maritime.py all`. It includes both the 3D and live UDP cases, so enable `VisualizationOsg` and `NetworkEmulationSupport` in the same INET tree and build both modes. Request navigation, cooperation and resilience explicitly.
 
 Run the newer mission and feedback experiments independently with `python3 tests/maritime/maritime.py missions --mode release`. The output directory contains one log per component and the saved delivery, online-access and paired-mission results. The battery and online-gateway checkers manage their own temporary results and assert native outcomes before returning.
 

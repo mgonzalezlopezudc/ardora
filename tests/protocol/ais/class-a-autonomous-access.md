@@ -7,11 +7,11 @@ and observes regular Message 1 and shore delivery. The synchronization test
 starts a vessel with a displaced clock and verifies its transmitted
 synchronization state and phase.
 
-The entry fixture runs seeds 0 through 8 at ten-second and two-second
+The entry fixture runs seeds 0 through 8 and 234 at ten-second and two-second
 reporting intervals. It checks three or fifteen kept Message 3 transmissions
 per channel, respectively. Each increment must point to the next observed
 transmission on that frequency. The final increment must be zero before
-Message 1. The [strict check](check-first-frame) runs all 18 cases.
+Message 1. The [strict check](check-first-frame) runs all 20 cases.
 The [earlier mismatch](../../../audit/conformance-full-follow-up/README.md#first-frame-reservations)
 is preserved as a baseline.
 
@@ -25,7 +25,7 @@ slots. It cannot establish the probability of choosing each slot.
 
 ## Following a position report for an hour
 
-Seeds 5–8 run for an hour at each speed. In these fixed-rate cases the
+Seeds 5–8 and 234 run for an hour at each speed. In these fixed-rate cases the
 first selected slot anchors the schedule. At 14 m/s, nominal positions
 are 75 slots apart and alternate channels. A report may move seven whole
 slots either way under M.1371-6 Table 16. At rest with navigation status
@@ -43,6 +43,13 @@ The shore must receive each position on the matching channel with the
 same identity, message type and communication state within 1 ms of its
 departure. Simultaneous shore transmissions put its receivers to sleep.
 The time bound covers the distances in this scenario.
+
+Seed 234 reproduces a displacement near the ninth voyage report at
+rest. At 3,240.187 s the old scheduler used Message 3 to announce the
+voyage report. That left the replacement position without a renewal.
+The replacement now carries Message 1 and the voyage report gets its
+own opportunity. The [day-long simulation](../../resilience/README.md)
+uses the same [observer](ClassAReportingProbe.h) with seed 5.
 
 ## Changes of reporting interval
 

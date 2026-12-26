@@ -379,6 +379,16 @@ class Suite:
         for name, folder, args in checks:
             run_command([sys.executable, *args], ROOT / "showcases" / folder, self.output / f"{name}.log")
 
+    def resilience(self):
+        """Keep long simulations opt-in and fail if any expected fixture is missing or skipped."""
+        files = ["tests/resilience/AisDay.test", "tests/resilience/DtnGatewayRecovery.test",
+                 "tests/resilience/VdeTerRenewal.test"]
+        durations = self.output / "resilience.jsonl"
+        log = self.output / "resilience.log"
+        run_command(["env", f"MODE={self.mode}", "tests/run-test", "--jobs", str(self.jobs),
+                     "--keep-going", "--durations", str(durations), *files], ROOT, log)
+        check_batch(files, durations, log)
+
     def native(self, select_only, batch=False, longest_first=None, shard=None):
         failures = []
         for category in ("unit", "module", "protocol"):
@@ -628,7 +638,7 @@ def main():
         compare_studies(parser.parse_args(sys.argv[2:]))
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suites", nargs="+", choices=["all", "select", *SUITES, *STUDIES])
+    parser.add_argument("suites", nargs="+", choices=["all", "select", "resilience", *SUITES, *STUDIES])
     parser.add_argument("--batch", action="store_true", help="use CI fixture optimizations and finish all native checks")
     parser.add_argument("--shard", type=int, choices=(1, 2), help="run one of two disjoint native batches")
     parser.add_argument("--longest-first", type=Path, help="order each native batch using previous durations.jsonl")

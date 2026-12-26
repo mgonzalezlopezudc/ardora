@@ -20,6 +20,8 @@ class PortCallVisualizer : public SimpleModule, public cListener
     cTextFigure *position = nullptr;
     cTextFigure *data = nullptr;
     cTextFigure *ack = nullptr;
+    cTextFigure *weather = nullptr;
+    cTextFigure *aid = nullptr;
     cPolylineFigure *track = nullptr;
     cLineFigure *link = nullptr;
     simtime_t visibleUntil = 0;
@@ -66,7 +68,8 @@ class PortCallVisualizer : public SimpleModule, public cListener
         link->setEndArrowhead(cFigure::ARROW_TRIANGLE);
         overlay->addFigure(link);
         auto panel = new cRectangleFigure();
-        panel->setBounds({12, 12, 392, 125});
+        const bool reports = par("showHarbourReports");
+        panel->setBounds({12, 12, 392, reports ? 180.0 : 125.0});
         panel->setCornerRadius(7);
         panel->setOutlined(false);
         panel->setFilled(true);
@@ -78,6 +81,27 @@ class PortCallVisualizer : public SimpleModule, public cListener
         position = caption(58, "AIS    Waiting for a position at shore", "#77e6ef", 10);
         data = caption(87, "VDE-TER    Waiting for short data", "#ffcb70", 10);
         ack = caption(114, "No acknowledgement yet", "#ffffff", 9);
+        if (reports) {
+            weather = caption(140, "Waiting for weather", "#77e6ef", 10);
+            aid = caption(166, "Waiting for an aid report", "#ffffff", 10);
+            ship->getModuleByPath(".aisApp")->subscribe("weatherReport", this);
+            ship->getModuleByPath(".aisApp")->subscribe("aidReport", this);
+        }
+        if (par("showWarnings").boolValue()) {
+            data->setText("S-124    Waiting for a warning");
+            ship->getModuleByPath(".terApp")->subscribe("activeWarnings", this);
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, const char *text, cObject *) override
+    {
+        auto label = signal == registerSignal("weatherReport") ? weather : aid;
+        label->setText(text);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t count, cObject *) override
+    {
+        data->setText(opp_stringf("S-124    %lld active    at %.1f s", (long long)count, simTime().dbl()).c_str());
     }
 
     virtual void preDelete(cComponent *root) override

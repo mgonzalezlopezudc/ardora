@@ -496,6 +496,28 @@ sensitivity, increment neither counter. Compare the :doc:`three synthetic
 profiles </showcases/underwater/reception/doc/index>` before using your
 own sea-trial table.
 
+How much time does another exchange cost?
+-----------------------------------------
+
+Run ``python3 tests/maritime/acoustic_services.py --suite carp`` from
+the ARDORA root after a release build. The Channel-aware Routing
+Protocol (CARP) asks nearby relays to advertise their route quality.
+In ``DownstreamPulse``, the source hears relay A acknowledge the
+first sample. The buoy never gets it. Look for the missing
+acknowledgement **at relay A**. Its next reply advertises a lower
+quality, so the source chooses B. Compare the time spent sending
+control packets with the depth-based forwarding run ``Dbr``.
+
+To isolate the cost of asking for a measurement, use the direct
+150 m link in ``showcases/maritimeiot``. The optional MIoT integration
+lets the buoy poll every three seconds or register once for CoAP
+Observe notifications. After building MIoT with its SenML codec,
+run ``make check-miot``. Compare ``SenmlLoss`` and ``SenmlDelayed``.
+Both runs repeat a lost notification. In the second, the sensor
+also waits 1.5 s before publishing the next sample. The buoy sees
+the same number of bytes, but keeps its previous reading for
+1.5 s longer. The trace preserves the original measurement time.
+
 Optical links in ARDORA
 -----------------------
 

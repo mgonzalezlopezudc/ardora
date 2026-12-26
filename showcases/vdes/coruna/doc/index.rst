@@ -215,6 +215,62 @@ from :ned:`AisMeasurementObserver`. Run ``python3 replay.py`` to update
 the HTML after a change. The video and Qtenv captures show the original
 run and remain fixed.
 
+Does the ship know the buoy is back?
+------------------------------------
+
+At 480 s the entrance buoy has returned to its station. In one run
+the ship still has an active warning about it. Find the last **two**
+messages the ship needs. A new AIS report describes where the buoy is.
+Only the port's cancellation withdraws its earlier warning.
+
+From ``showcases/vdes/coruna`` run the two configurations below. The
+Qtenv panel shows the last weather report, the last aid report and
+the number of warnings the ship has accepted and still considers active.
+
+.. code-block:: bash
+
+   ardora --release -u Qtenv -i images -f harbour.ini -c ConnectedPort -r 0
+   ardora --release -u Qtenv -i images -f harbour.ini -c MissedCancellation -r 0
+
+* **At 190 s**, shore submits AIS Message 21 on behalf of the mark.
+  Its off-position flag is set. Its timestamp field is 60, which means
+  the time is unavailable. The receiver displays an unknown status.
+  The next report has a usable timestamp. At 200.915 s the ship learns
+  that the mark is off station. The Message 14 safety broadcast at
+  210 s is an explicit choice by the simulated port.
+* **At 235 s**, shore repeats the water level sampled at 60 s. The ship
+  keeps the newer measurement of −35 cm relative to chart datum.
+  An unavailable measurement has a separate code from zero. The
+  weather application uses the day, hour and minute in AIS Message 8.
+  It accepts at most one update per site and measurement minute.
+* **At 248.693 s**, the ship accepts a navigational warning after the
+  complete S-124 dataset arrives over terrestrial VDE. In this experiment
+  the two dataset transfers take the place of the berth exchange.
+* **At 385.662 s**, the ship receives the buoy's restored position.
+  The authority withdraws the warning at 400 s. In ``ConnectedPort``
+  it submits the cancellation five seconds later and the ship accepts
+  it at 407.413 s. In ``MissedCancellation`` the port omits the second
+  transfer. At 480 s the warning has been obsolete for 80 s.
+
+Try ``HarbourReports`` to keep the original berth traffic and add AIS
+reports alone. Run ``FixedBeacon`` to see why the same flag on a fixed
+beacon suggests a positioning anomaly. ``Hydrography`` uses a synthetic
+current and water level series. In ``OldWeather``, shore delays each
+water level by two more minutes. Each report exceeds the same 180 s
+age limit when received and the display accepts none.
+
+Inspect ``received.nmea`` for the ship's received messages and
+``shore.csv`` for the separate admission, transmission and reception
+times. From the project root, ``python3 tests/maritime/harbour_services.py``
+checks the logical payloads and burst durations independently.
+The modeled fields follow the
+`IALA entry for DAC 001, FI 31 <https://www.iala.int/asm/meteorological-hydrographic-data/>`_
+and `ITU-R M.1371-6 <https://www.itu.int/rec/R-REC-M.1371-6-202602-I/en>`_,
+Annex 7 Tables 55, 56, 71 and 72. The fixed station uses the existing
+broadcast scheduler to send 272-bit aid reports. The exercise omits
+name extensions and autonomous aid scheduling. The S-124 transport
+mapping, sample times and display rules are scenario choices.
+
 Chart source
 ------------
 

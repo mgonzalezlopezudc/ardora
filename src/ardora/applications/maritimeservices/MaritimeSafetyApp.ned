@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+package ardora.applications.maritimeservices;
+
+import inet.applications.contract.IApp;
+import inet.common.SimpleModule;
+
+// Sends complete S-124 exercise datasets over addressed terrestrial VDE segments.
+// A request asks a named shore station for its current file using short data.
+// The warning register survives a change of shore station.
+//
+simple MaritimeSafetyApp extends SimpleModule like IApp
+{
+    parameters:
+        xml schedule = default(xml("<service/>")); // Chronological send and request elements. See showcases/maritimeservices.
+        string latestFile = default(""); // Reply to a request with this file. Empty disables replies.
+        string area = default(""); // If supplied, use only this generalArea location name.
+        double lifetime @unit(s) = default(60s); // VDE transfer lifetime from submission.
+        @signal[activeWarnings](type=long); // Size of the local register after each accepted dataset.
+        @class(vdes::ter::MaritimeSafetyApp);
+        @display("i=ardora/block/vdes_traffic");
+    gates:
+        input socketIn;
+        output socketOut;
+}

@@ -47,6 +47,35 @@ their neighbours over the acoustic link. A successful docking exchange
 models signalling and charging. Mechanical capture, performance at sea
 and conformance to a standard each need separate evidence.
 
+## Follow a warning into port
+
+A buoy drifts off station. The port sends a navigational warning, then
+withdraws it. At 480 s, what does the ship still believe? Compare
+`ConnectedPort` and `MissedCancellation` in the
+[A Coruña exercise](showcases/vdes/coruna/doc/index.rst).
+Both ships receive the same AIS reports. Only one receives the cancellation.
+
+After the [release build](#build-ardora), run `make check-services` to
+exercise the following research profiles. The command also uses `uv` for
+the HDF5 import tests. The tests print the directories containing their
+simulation logs and measurements.
+
+| Experiment | First comparison |
+|---|---|
+| [Hydrography and coastal propagation](showcases/maritimecoast/README.md) | Drift from surface currents, water level age and a headland blocking AIS reception |
+| [Warnings, route updates and bridge Ethernet](showcases/maritimeservices/README.md) | Missing a cancellation during a shore station change and recovering the current notice |
+| [Underwater relay selection](showcases/maritimecarp/README.md) | CARP, depth-based forwarding and flooding with the same acoustic disturbance |
+| [Delayed bundle confirmation](showcases/maritimeltp/README.md) | LTP, UDP and TCPCLv4 over an interrupted contact |
+| [Calling and maritime broadcasts](showcases/maritimeradio/README.md) | Routine DSC calling, NAVTEX text and NAVDAT file reception |
+| [Compare VDES measurement records](showcases/maritimecoast/field/README.md) | Matched bursts, disagreement and missing field observations |
+
+**Optional MIoT integration.** To compare polling with CoAP Observe on an
+acoustic link, follow the [MIoT setup](showcases/maritimeiot/README.md).
+`make check-miot` uses MIoT's CoAP and SenML implementations. A checkout
+with only CoAP can run the text experiments with
+`python3 tests/maritime/acoustic_services.py --suite miot --text-only`.
+Core builds and `make check-services` run without MIoT.
+
 ## Build and run on Linux
 
 The sensor is 25 m from the buoy. A sound pulse makes that trip in about 17

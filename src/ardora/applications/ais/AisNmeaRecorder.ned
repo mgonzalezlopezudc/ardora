@@ -11,7 +11,7 @@ import inet.common.SimpleModule;
 simple AisNmeaRecorder extends SimpleModule
 {
     parameters:
-        string stationModule = default(""); // Path to the station containing the reporting and mac submodules.
+        string stationModule = default(""); // Path to an AIS or VDES station with reporting and either mac or aisMac.
         string outputFile = default(""); // Optional binary output file for the NMEA sentences. Empty keeps signal output only.
         bool recordOwnReports = default(true); // Include own transmissions as AIVDO sentences alongside received AIVDM sentences.
         @class(ais::AisNmeaRecorder);

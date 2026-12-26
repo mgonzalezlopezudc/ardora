@@ -25,6 +25,18 @@ clean:
 check: all
 	INET_ROOT="$(INET_ROOT)" python3 showcases/maritime/run_demo.py
 
+.PHONY: check-services check-miot
+check-services: all
+	python3 tests/maritime/harbour_services.py --mode "$(MODE)"
+	python3 tests/maritime/acoustic_services.py --suite carp --mode "$(MODE)"
+	python3 showcases/maritimeservices/check.py --mode "$(MODE)"
+	python3 showcases/maritimeradio/check.py --mode "$(MODE)"
+	uv run --with h5py python showcases/maritimecoast/check_hydro.py
+	python3 -m unittest discover -s showcases/maritimecoast/field
+
+check-miot: all
+	python3 tests/maritime/acoustic_services.py --suite miot --mode "$(MODE)"
+
 .PHONY: docs preview-manual publish-docs
 docs:
 	INET_ROOT="$(INET_ROOT)" uv run --python '>=3.13' --with-requirements doc/requirements.txt python doc/build.py

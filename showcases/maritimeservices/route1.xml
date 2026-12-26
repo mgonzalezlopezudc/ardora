@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Upload id="51" dataProductType="S421">
+  <S421:Dataset gml:id="harbour1" xmlns:S421="http://www.iho.int/S421/gml/cs0/1.0"
+                xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xlink="http://www.w3.org/1999/xlink"
+                xmlns:S100="http://www.iho.int/s100gml/1.0">
+    <member>
+      <S421:Route gml:id="route">
+        <routeFormatVersion>1.0</routeFormatVersion>
+        <routeID>EXERCISE</routeID>
+        <routeEditionNo>1</routeEditionNo>
+        <routeWaypoints xlink:href="#sequence"/>
+      </S421:Route>
+    </member>
+    <member>
+      <S421:RouteWaypoints gml:id="sequence">
+        <routeWaypoint xlink:href="#start"/>
+        <routeWaypoint xlink:href="#end"/>
+      </S421:RouteWaypoints>
+    </member>
+    <member>
+      <S421:RouteWaypoint gml:id="end">
+        <geometry>
+          <S100:pointProperty>
+            <S100:Point gml:id="b" srsName="urn:ogc:def:crs:EPSG::4326">
+              <gml:pos>43.3620 -8.3930</gml:pos>
+            </S100:Point>
+          </S100:pointProperty>
+        </geometry>
+        <routeWaypointID>2</routeWaypointID>
+      </S421:RouteWaypoint>
+    </member>
+    <member>
+      <S421:RouteWaypoint gml:id="start">
+        <geometry>
+          <S100:pointProperty>
+            <S100:Point gml:id="a" srsName="urn:ogc:def:crs:EPSG::4326">
+              <gml:pos>43.3700 -8.3700</gml:pos>
+            </S100:Point>
+          </S100:pointProperty>
+        </geometry>
+        <routeWaypointID>1</routeWaypointID>
+      </S421:RouteWaypoint>
+    </member>
+  </S421:Dataset>
+</Upload>

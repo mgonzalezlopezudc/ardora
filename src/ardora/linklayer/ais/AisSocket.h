@@ -38,6 +38,8 @@ class INET_API AisSocket : public SocketBase
         virtual void addressedReceived(const AisAddressedMessage& message, int frequency) {}
         /** Inspect a borrowed Message 14 and its reception frequency in hertz. */
         virtual void safetyBroadcastReceived(const AisSafetyBroadcast& message, int frequency) {}
+        /** Message 21 retains the logical bit representation used by the relay. */
+        virtual void aidReceived(const AisRelayPayload& message, int frequency) {}
         /** Inspect the borrowed binary broadcast and its reception frequency in hertz. */
         virtual void broadcastReceived(const AisBinaryBroadcast& message, int frequency) = 0;
     };
@@ -67,6 +69,8 @@ class INET_API AisSocket : public SocketBase
      * ID used by Callback::broadcastCompleted().
      */
     uint64_t broadcast(uint32_t dac, uint32_t fi, const std::vector<uint8_t>& data);
+    /** Submit a base-length Message 21 from a fixed station, without the name extension. */
+    uint64_t broadcastAid(uint32_t aidMmsi, const std::vector<bool>& body);
     /** Submit Message 14 with six-bit AIS text. Results use broadcastCompleted(). */
     uint64_t broadcastSafety(const std::string& text);
     /** Submit a Message 6 using a sequence number unique within this destination and message type. */

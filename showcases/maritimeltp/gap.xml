@@ -1,0 +1,8 @@
+<script>
+    <at t="2.05s">
+        <set-channel-param src-module="sink" dest-module="sensor" par="disabled" value="true"/>
+    </at>
+    <at t="8s">
+        <set-channel-param src-module="sink" dest-module="sensor" par="disabled" value="false"/>
+    </at>
+</script>

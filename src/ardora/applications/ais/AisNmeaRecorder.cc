@@ -32,8 +32,14 @@ void AisNmeaRecorder::initialize(int stage)
     }
     else if (stage == INITSTAGE_LAST) {
         auto station = getModuleByPath(par("stationModule"));
-        if (!station || !(reporting = station->getSubmodule("reporting")) || !(mac = station->getSubmodule("mac")))
-            throw cRuntimeError("stationModule must identify an AIS station with reporting and mac modules");
+        if (station) {
+            reporting = station->getSubmodule("reporting");
+            mac = station->getSubmodule("mac");
+            if (!mac)
+                mac = station->getSubmodule("aisMac");
+        }
+        if (!reporting || !mac)
+            throw cRuntimeError("stationModule must identify an AIS or VDES station with reporting and an AIS MAC");
         reporting->subscribe(receivedSignal, this);
         if (par("recordOwnReports").boolValue())
             mac->subscribe(transmittedSignal, this);

@@ -40,6 +40,22 @@ uint64_t AisSocket::broadcast(uint32_t dac, uint32_t fi, const std::vector<uint8
     return id;
 }
 
+uint64_t AisSocket::broadcastAid(uint32_t aidMmsi, const std::vector<bool>& body)
+{
+    if (!isOpen())
+        throw cRuntimeError("AIS aid report needs a bound socket");
+    auto request = new AisServiceRequest("AIS aid report");
+    const auto id = ++nextRequestId;
+    request->setOperation(AIS_BROADCAST_ATON);
+    request->setRequestId(id);
+    request->setAidMmsi(aidMmsi);
+    request->setAidBodyArraySize(body.size());
+    for (size_t i = 0; i < body.size(); ++i)
+        request->setAidBody(i, body[i]);
+    sendRequest(request);
+    return id;
+}
+
 uint64_t AisSocket::broadcastSafety(const std::string& text)
 {
     if (!isOpen())
@@ -137,6 +153,7 @@ void AisSocket::processMessage(cMessage *message)
                 if (callback && (state == BOUND || state == CLOSING))
                     callback->addressedCompleted(indication->getRequestId(), indication->getResult());
                 break;
+            case AIS_BROADCAST_ATON:
             case AIS_BROADCAST_SAFETY:
             case AIS_BROADCAST:
                 if (callback && (state == BOUND || state == CLOSING))
@@ -152,6 +169,8 @@ void AisSocket::processMessage(cMessage *message)
             callback->addressedReceived(*addressed, frequency.get());
         else if (const auto safety = dynamicPtrCast<const AisSafetyBroadcast>(payload))
             callback->safetyBroadcastReceived(*safety, frequency.get());
+        else if (payload->getMessageId() == 21)
+            callback->aidReceived(*packet->peekAtFront<AisRelayPayload>(), frequency.get());
         else
             callback->broadcastReceived(*packet->peekAtFront<AisBinaryBroadcast>(), frequency.get());
     }

@@ -1,0 +1,12 @@
+{
+  "campaign": "Example coastal transect",
+  "kind": "synthetic",
+  "model_run": "Hand-written predictions for arithmetic checks, no simulation",
+  "measurement_source": "Invented outcomes and receiver power values",
+  "clock_alignment": "UTC burst start in both tables, synthetic clock offset below 2 ms",
+  "time_tolerance_ms": 2,
+  "power_reference": "Mean signal at receiver antenna input over the burst, dBm",
+  "transmitter": "Shore, 10 W mean EIRP, antenna 20 m, 100 kHz bandwidth, terrestrial Link ID 17",
+  "receiver_setup": "Ship, 10 m mast, assumed sensitivity -100 dBm, no calibration",
+  "route_conditions": "Open sea and sheltered legs, idealized calm water"
+}

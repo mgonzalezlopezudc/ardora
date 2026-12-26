@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LGPL-3.0-or-later
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd)
+: "${INET_ROOT:?Source ARDORA setenv first}"
+miot=$(cd "${MIOT_ROOT:-$root/../MIoT}" && pwd)
+mode=${MODE:-release}
+case $mode in
+    release) suffix= ;;
+    debug) suffix=_dbg ;;
+    *) echo "Use MODE=debug or MODE=release" >&2; exit 1 ;;
+esac
+library="$miot/src/libMIoT$suffix.so"
+test -r "$library" || { echo "Build MIoT with MODE=$mode first" >&2; exit 1; }
+export LD_LIBRARY_PATH="$INET_ROOT/src:$miot/src${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# Detect an incomplete dependency build before compiling a new adapter.
+unresolved=$(LC_ALL=C ldd -r "$library" 2>&1 | awk '/undefined symbol|not found/')
+if [[ -n $unresolved ]]; then
+    echo "$unresolved" >&2
+    echo "Rebuild MIoT with MODE=$mode and INET_ROOT=$INET_ROOT or select another MIOT_ROOT" >&2
+    exit 1
+fi
+# Include the optional codec in the compiler flags, so adding a header
+# invalidates cached objects even if an earlier build never included it.
+flags=()
+if [[ -r "$miot/src/miot/applications/lwm2m/LwM2mEndpoint.h" ]]; then
+    if ! nm -DC --defined-only "$library" | awk '
+        /inet::lwm2m::encodeSenml\(/ {encode=1}
+        /inet::lwm2m::decodeSenml\(/ {decode=1}
+        END {exit !(encode && decode)}'; then
+        echo "MIoT SenML headers and $library disagree. Rebuild MIoT first." >&2
+        exit 1
+    fi
+    flags+=(-DARDORA_HAS_MIOT_SENML)
+fi
+mkdir -p "$root/out/miot-adapter"
+cd "$root/out/miot-adapter"
+ln -sf "$root/integrations/miot/AcousticTemperature.cc" .
+opp_makemake -f --make-so -o ArdoraMIoT -DINET_IMPORT "${flags[@]}" \
+    -I"$INET_ROOT/src" -I"$miot/src" -L"$INET_ROOT/src" -L"$miot/src" '-lMIoT$(D)' '-lINET$(D)'
+# Only one translation unit. Never reuse its dependency file across checkouts.
+make MODE="$mode" clean
+make MODE="$mode"

@@ -15,10 +15,26 @@ while read -r dir; do folders+=("$root/$dir"); done < "$root/.nedfolders"
 export OMNETPP_IMAGE_PATH="$root/images:$INET_ROOT/images:${OMNETPP_IMAGE_PATH:-}"
 # Resolve libARDORA's INET dependency to the same checkout loaded by bin/inet.
 export LD_LIBRARY_PATH="$INET_ROOT/src${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# Keep MIoT's protocol registrations and NED imports out of ordinary runs.
+extra=()
+if [[ ${1:-} == --miot ]]; then
+    shift
+    miot=${MIOT_ROOT:-"$root/../MIoT"}
+    suffix=
+    if [[ $mode == debug ]]; then suffix=_dbg; fi
+    if [[ ! -r "$miot/src/libMIoT$suffix.so" || ! -d "$miot/src/miot" ]]; then
+        echo "Set MIOT_ROOT to MIoT built with MODE=$mode for this INET installation" >&2
+        exit 1
+    fi
+    folders+=("$miot/src" "$root/integrations/miot")
+    extra+=(-l "$miot/src/MIoT")
+    export LD_LIBRARY_PATH="$INET_ROOT/src:$miot/src:$LD_LIBRARY_PATH"
+    export OMNETPP_IMAGE_PATH="$miot/images:$OMNETPP_IMAGE_PATH"
+fi
 IFS=:
 # OMNeT++ adds the mode suffix to each -l base name, including test probes.
 command=("$INET_ROOT/bin/inet" "--$mode")
 if [[ -n ${ARDORA_INET_ARGV:-} && -z ${TOOL:-} && $mode == "${ARDORA_MODE:-}" ]]; then
     mapfile -d '' -t command < "$ARDORA_INET_ARGV"
 fi
-exec "${command[@]}" -l "$root/src/ARDORA" -n "${folders[*]}" "$@"
+exec "${command[@]}" -l "$root/src/ARDORA" "${extra[@]}" -n "${folders[*]}" "$@"

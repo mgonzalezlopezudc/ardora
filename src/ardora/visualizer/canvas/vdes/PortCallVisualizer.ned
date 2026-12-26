@@ -13,6 +13,8 @@ simple PortCallVisualizer extends SimpleModule
         string shipModule; // Relative path to the moving VdesVessel.
         string shoreModule; // Relative path to the VdesShoreStation.
         double animationSpeed = default(0); // Simulation seconds per animation second, zero leaves the rate to Qtenv.
+        bool showHarbourReports = default(false); // Display the ship's decoded met and aid updates.
+        bool showWarnings = default(false); // Show the warning register instead of short messages.
         @class(PortCallVisualizer);
         @display("i=ardora/block/canvas_visualizer");
 }

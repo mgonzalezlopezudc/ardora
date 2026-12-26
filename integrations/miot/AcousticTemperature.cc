@@ -1,0 +1,193 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+#include <charconv>
+#include <climits>
+#include <fstream>
+#include <string_view>
+
+#include "miot/applications/coap/CoapClient.h"
+#include "miot/applications/coap/CoapServer.h"
+#ifdef ARDORA_HAS_MIOT_SENML
+#include "miot/applications/lwm2m/LwM2mEndpoint.h"
+#endif
+
+namespace inet::maritimeiot {
+
+using namespace inet::coap;
+using Payload = std::vector<uint8_t>;
+
+// The MIoT codec supports numeric absolute names and nonnegative integers.
+// Two private resource IDs pair a Celsius reading with its simulation time
+// in milliseconds. This is a SenML payload, not a standardized LwM2M object.
+#ifdef ARDORA_HAS_MIOT_SENML
+static constexpr auto TEMPERATURE = "/32769/0/1";
+static constexpr auto TIME_MS = "/32769/0/2";
+#endif
+
+static int64_t integer(std::string_view text)
+{
+    int64_t result;
+    auto parsed = std::from_chars(text.data(), text.data() + text.size(), result);
+    if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size() || result < 0)
+        throw cRuntimeError("Expected a nonnegative integer in an acoustic temperature reading");
+    return result;
+}
+
+class AcousticTemperatureServer : public CoapServer
+{
+    struct Reading {
+        simtime_t time;
+        simtime_t available;
+        int temperature;
+    };
+    cMessage *sample = nullptr;
+    std::vector<Reading> samples;
+    size_t index = 0;
+
+    void parseAndValidateParameters() override
+    {
+        CoapServer::parseAndValidateParameters();
+#ifndef ARDORA_HAS_MIOT_SENML
+        if (par("senml").boolValue())
+            throw cRuntimeError("SenML requires MIoT's LwM2mEndpoint and Senml codec. Rebuild the MIoT adapter.");
+#endif
+        std::ifstream input(resolveResourcePath(par("sampleTrace")));
+        std::string line;
+        if (!std::getline(input, line) || (line != "timeNs,valueC" && line != "timeNs,valueC,availableNs"))
+            throw cRuntimeError("Expected timeNs,valueC with an optional availableNs column");
+        const bool delayed = line == "timeNs,valueC,availableNs";
+        while (std::getline(input, line)) {
+            auto split = line.find(',');
+            if (split == std::string::npos)
+                throw cRuntimeError("Missing temperature field");
+            auto ns = integer(line.substr(0, split));
+            auto end = line.find(',', split + 1);
+            if (delayed != (end != std::string::npos))
+                throw cRuntimeError("Temperature row does not match the trace header");
+            auto celsius = integer(line.substr(split + 1, end - split - 1));
+            auto availableNs = delayed ? integer(line.substr(end + 1)) : ns;
+            if (ns % 1000000 || ns / 1000000 > INT_MAX || celsius > 100)
+                throw cRuntimeError("Expected integer 0..100 Celsius and exact time 0..INT_MAX ms");
+            auto time = SimTime(ns / 1000000, SIMTIME_MS);
+            auto available = SimTime(availableNs, SIMTIME_NS);
+            if (available < time || (!samples.empty() && (time <= samples.back().time || available <= samples.back().available)))
+                throw cRuntimeError("Require increasing sample and publication times with no early publication");
+            samples.push_back({time, available, int(celsius)});
+        }
+        if (samples.empty() || !input.eof())
+            throw cRuntimeError("Empty or invalid acoustic temperature trace");
+        sample = new cMessage("sample water temperature");
+    }
+
+    void onEndpointStart() override
+    {
+        CoapServer::onEndpointStart();
+        while (index < samples.size() && samples[index].available <= simTime())
+            publish(samples[index++]);
+        if (index < samples.size())
+            scheduleAt(samples[index].available, sample);
+    }
+
+    void publish(const Reading& reading)
+    {
+        auto value = std::to_string(reading.temperature);
+        auto ms = std::to_string(reading.time.inUnit(SIMTIME_MS));
+        Payload data;
+        int format = 0;
+#ifdef ARDORA_HAS_MIOT_SENML
+        if (par("senml").boolValue()) {
+            data = lwm2m::encodeSenml({{TEMPERATURE, {lwm2m::Resource::INTEGER, value}},
+                                      {TIME_MS, {lwm2m::Resource::INTEGER, ms}}});
+            format = lwm2m::SENML;
+        }
+        else
+#endif
+        {
+            auto text = ms + "," + value;
+            data.assign(text.begin(), text.end());
+        }
+        if (!updateResourceValue("/water", data, format))
+            throw cRuntimeError("Missing MIoT /water resource");
+    }
+
+    void handleSubclassSelfMessage(cMessage *msg) override
+    {
+        if (msg != sample)
+            return CoapServer::handleSubclassSelfMessage(msg);
+        publish(samples.at(index++));
+        if (index < samples.size())
+            scheduleAt(samples[index].available, sample);
+    }
+
+    void onEndpointStop() override { cancelEvent(sample); CoapServer::onEndpointStop(); }
+    void onEndpointCrash() override { cancelEvent(sample); CoapServer::onEndpointCrash(); }
+
+  public:
+    ~AcousticTemperatureServer() override { cancelAndDelete(sample); }
+};
+
+class AcousticTemperatureClient : public CoapClient
+{
+    simtime_t latest = -1;
+    unsigned encodedBytes = 0;
+
+    void receiveSample(int format, const Payload& body)
+    {
+        int64_t ms, value;
+#ifdef ARDORA_HAS_MIOT_SENML
+        if (format == lwm2m::SENML) {
+            lwm2m::Records records;
+            if (!lwm2m::decodeSenml(body, records) || records.size() != 2 ||
+                !records.count(TEMPERATURE) || !records.count(TIME_MS) ||
+                records.at(TEMPERATURE).type != lwm2m::Resource::INTEGER ||
+                records.at(TIME_MS).type != lwm2m::Resource::INTEGER)
+                throw cRuntimeError("Invalid SenML temperature pack");
+            ms = integer(records.at(TIME_MS).value);
+            value = integer(records.at(TEMPERATURE).value);
+        }
+        else
+#endif
+        {
+            std::string text(body.begin(), body.end());
+            auto split = text.find(',');
+            if (format != 0 || split == std::string::npos)
+                throw cRuntimeError("Expected a text temperature report");
+            ms = integer(text.substr(0, split));
+            value = integer(text.substr(split + 1));
+        }
+        if (ms > INT_MAX || value > 100 || SimTime(ms, SIMTIME_MS) > simTime())
+            throw cRuntimeError("Temperature or time outside the acoustic sensor profile");
+        encodedBytes += body.size();
+        auto time = SimTime(ms, SIMTIME_MS);
+        if (time > latest) {
+            latest = time;
+            emit(registerSignal("waterTemperature"), long(value));
+            emit(registerSignal("sampleAge"), simTime() - time);
+        }
+    }
+
+    void onRequestCompleted(uint64_t id, const CoapPeerEndpoint& peer, const Ptr<const CoapHeader>& header,
+                            const Payload& body) override
+    {
+        auto previous = getCompletedResponses().size();
+        CoapClient::onRequestCompleted(id, peer, header, body);
+        if (!par("observe").boolValue() && getCompletedResponses().size() > previous)
+            receiveSample(getCompletedResponses().back().contentFormat, body);
+    }
+
+    void onObserveNotification(const CoapClientObserveNotification& notification) override
+    {
+        receiveSample(notification.contentFormat, notification.payload);
+    }
+
+    void finish() override
+    {
+        recordScalar("encodedBytesReceived", encodedBytes);
+        CoapClient::finish();
+    }
+};
+
+Define_Module(AcousticTemperatureServer);
+Define_Module(AcousticTemperatureClient);
+
+} // namespace inet::maritimeiot

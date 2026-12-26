@@ -1334,7 +1334,7 @@ void AisMac::handleApplicationRequest(AisServiceRequest *request)
             applicationSocket.reset();
             indicate(socketId, operation, AIS_SUCCESS);
         }
-        else if (operation == AIS_BROADCAST || operation == AIS_BROADCAST_SAFETY)
+        else if (operation == AIS_BROADCAST || operation == AIS_BROADCAST_SAFETY || operation == AIS_BROADCAST_ATON)
             submitBroadcast(*request);
         else if (operation == AIS_ADDRESSED_BINARY || operation == AIS_ADDRESSED_SAFETY)
             submitAddressed(*request);
@@ -1677,6 +1677,13 @@ void AisMac::submitBroadcast(const AisServiceRequest& request)
     const auto count = request.getApplicationDataArraySize();
     const auto operation = request.getOperation();
     const bool safety = operation == AIS_BROADCAST_SAFETY;
+    const bool aid = operation == AIS_BROADCAST_ATON;
+    if (result == AIS_SUCCESS && aid) {
+        if (profile != SHORE)
+            result = AIS_UNSUPPORTED;
+        else if (request.getAidBodyArraySize() != 234 || request.getAidMmsi() == 0 || request.getAidMmsi() > 999999999)
+            result = AIS_INVALID_DATA;
+    }
     const std::string text = request.getText();
     if (result == AIS_SUCCESS && (safety ?
         (text.empty() || text.size() > 161 || std::any_of(text.begin(), text.end(), [](char c) { return c < ' ' || c > '_'; })) :
@@ -1688,7 +1695,16 @@ void AisMac::submitBroadcast(const AisServiceRequest& request)
     }
 
     Ptr<AisMessage> payload;
-    if (safety) {
+    if (aid) {
+        auto message = makeShared<AisRelayPayload>();
+        message->setMessageId(21);
+        message->setChunkLength(b(272));
+        message->setBodyArraySize(request.getAidBodyArraySize());
+        for (size_t i = 0; i < request.getAidBodyArraySize(); ++i)
+            message->setBody(i, request.getAidBody(i));
+        payload = message;
+    }
+    else if (safety) {
         auto message = makeShared<AisSafetyBroadcast>();
         message->setText(text.c_str());
         message->setChunkLength(b(40 + 8 * ((6 * text.size() + 7) / 8)));
@@ -1704,9 +1720,9 @@ void AisMac::submitBroadcast(const AisServiceRequest& request)
             message->setApplicationData(i, request.getApplicationData(i));
         payload = message;
     }
-    payload->setMmsi(reporting->getMmsi());
+    payload->setMmsi(aid ? request.getAidMmsi() : reporting->getMmsi());
     const auto length = encodeAisFrame(payload)->getChunkLength();
-    const auto limit = profile == SHORE && preferReservedBroadcastAccess ? 5 : 3;
+    const auto limit = aid ? 2 : (profile == SHORE && preferReservedBroadcastAccess ? 5 : 3);
     int span = 1;
     while (span <= limit && !fitsAisSlots(length, span, false))
         ++span;
@@ -2070,7 +2086,8 @@ bool AisMac::tryPlanApplication(simtime_t boundary)
 void AisMac::finishBroadcast(AisServiceResult result)
 {
     const auto id = applicationRequests.front().id;
-    const auto operation = applicationRequests.front().payload->getMessageId() == 14 ? AIS_BROADCAST_SAFETY : AIS_BROADCAST;
+    const auto messageId = applicationRequests.front().payload->getMessageId();
+    const auto operation = messageId == 14 ? AIS_BROADCAST_SAFETY : (messageId == 21 ? AIS_BROADCAST_ATON : AIS_BROADCAST);
     applicationRequests.pop_front();
     if (applicationAccess == BROADCAST_ITDMA)
         broadcastReservation->socket.reset();
@@ -2194,9 +2211,9 @@ void AisMac::receiveFrame(Packet *packet)
     report->addTag<SignalTimeInd>()->setStartTime(timing->getStartTime());
     report->getTagForUpdate<SignalTimeInd>()->setEndTime(timing->getEndTime());
     const auto id = message->getMessageId();
-    if ((id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 14 || id == 15) && profile != SCRIPTED) {
+    if ((id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 14 || id == 15 || id == 21) && profile != SCRIPTED) {
         const auto limit = isCarrierSense() ? 1 : 5;
-        // Messages 8 and 14 have no allocation field. Count only the span needed by this received burst.
+        // Messages 8, 14 and 21 have no allocation field. Count only the span needed by this received burst.
         int span = 1;
         while (span <= limit && !fitsAisSlots(packet->getDataLength(), span, false))
             ++span;
@@ -2205,7 +2222,7 @@ void AisMac::receiveFrame(Packet *packet)
                 slots.reserve(frequencies[channel], slotAt(timing->getStartTime() + aisBitTime(3)), span,
                               message->getMmsi(), peers.at(message->getMmsi()).base);
             const auto addressed = dynamicPtrCast<const AisAddressedMessage>(message);
-            const bool broadcastDelivery = id == 14 || (id == 8 && (!isCarrierSense() || par("receiveBinaryBroadcasts").boolValue()));
+            const bool broadcastDelivery = id == 14 || id == 21 || (id == 8 && (!isCarrierSense() || par("receiveBinaryBroadcasts").boolValue()));
             const bool addressedDelivery = addressed && addressed->getDestination() == reporting->getMmsi() &&
                 (!isCarrierSense() || id == 12);
             if (applicationSocket && (broadcastDelivery || addressedDelivery)) {
@@ -2215,7 +2232,7 @@ void AisMac::receiveFrame(Packet *packet)
             }
         }
     }
-    const bool affectsAllocations = id <= 4 || id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 14 || id == 15 || id == 18 || id == 20;
+    const bool affectsAllocations = id <= 4 || id == 6 || id == 7 || id == 8 || id == 12 || id == 13 || id == 14 || id == 15 || id == 18 || id == 20 || id == 21;
     if (affectsAllocations && scheduler->isScheduled() && scheduler->getKind() == RANDOM_ACCESS) {
         if (!refreshRandomAccess(true)) {
             cancelEvent(scheduler);

@@ -11,7 +11,16 @@ source ./setenv
 python3 showcases/field/replay.py --check
 ```
 
-Add `--results /path/to/new-directory` to retain the raw files. Omit `--check` to refresh the embedded data. Each scenario also runs independently from this directory. For example, use `ardora --release -u Qtenv -i data -f gate.ini -c Confirmed -r 0` to follow the three vessels on the satellite image.
+Add `--results /path/to/new-directory` to retain the raw files. Omit `--check` to refresh the embedded data.
+
+For Qtenv, change to `showcases/field`. Monterey Canyon and Heron Reef place the stations on the map. At Axial, the map marks the shared sensor and buoy location beside the satellite network diagram. ARDORA loads these images from `images/maps/field` at the project root. Golden Gate follows the moving vessels and loads its image with `-i data`.
+
+```bash
+ardora --release -u Qtenv -f canyon.ini -c JanuaryWindow -r 0
+ardora --release -u Qtenv -i data -f gate.ini -c Confirmed -r 0
+ardora --release -u Qtenv -f reef.ini -c ReefOutage -r 0
+ardora --release -u Qtenv -f axial.ini -c Backup -r 0
+```
 
 | Scene | INI file | Configurations |
 | --- | --- | --- |

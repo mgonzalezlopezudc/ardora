@@ -39,9 +39,9 @@ class Run:
             elif line.startswith("attr "):
                 _, key, value = line.split(maxsplit=2)
                 attrs[key] = value
-            elif line.startswith((f"par {network}.", f"scalar {network}.")):
+            elif line.startswith((f"par {network} ", f"par {network}.", f"scalar {network}.")):
                 kind, module, key, value = line.split(maxsplit=3)
-                field = module.removeprefix(network + ".") + "." + key
+                field = key if module == network else module.removeprefix(network + ".") + "." + key
                 if kind == "par":
                     self.params[field] = json.loads(json.loads(value)) if value.startswith('"\\"') else value
                 elif not key.startswith('"'):
@@ -70,13 +70,15 @@ class Run:
         for key, value in expected.items():
             require(self.counts[key] == value, f"{self.config} {key}: got {self.counts[key]}, expected {value}")
 
-    def check_diagram(self, *stations):
+    def check_diagram(self, *stations, project=False):
         # StationaryMobility can read the canvas again on every Qtenv refresh,
         # even if it ignored the canvas during initialization.
         for node in stations:
-            for flag in ("initFromDisplayString", "updateFromDisplayString", "updateDisplayString"):
+            for flag in ("initFromDisplayString", "updateFromDisplayString"):
                 require(self.params[f"{node}.mobility.{flag}"] == "false",
-                        f"{self.config}: {flag} must be off for the schematic position of {node}")
+                        f"{self.config}: {flag} must be off for {node}")
+            require(self.params[f"{node}.mobility.updateDisplayString"] == ("true" if project else "false"),
+                    f"{self.config}: wrong canvas projection setting for {node}")
 
     def bursts(self, radio, until):
         result, start = [], None
@@ -123,6 +125,8 @@ def canyon(run):
             and run.params["relay.mobility.initialLongitude"] == "-121.874deg"
             and run.params["relay.mobility.initialAltitude"] == "-100m", "Wrong relay location")
     for node, site in sites.items():
+        pixel = [round(x * size) for x, size in zip(site["xy"], (1100, 528))]
+        require([int(run.params[node + axis]) for axis in "XY"] == pixel, "Wrong map position for " + node)
         for axis, value in [("Latitude", site["lat"]), ("Longitude", site["lon"]), ("Altitude", 65-site["depth"])]:
             actual = run.params[f"{node}.mobility.initial{axis}"]
             require(math.isclose(float(actual.removesuffix("deg").removesuffix("m")), value), "Wrong mooring")
@@ -146,7 +150,11 @@ def canyon(run):
 
 
 def reef(run):
-    run.check_diagram("source", "relayA", "relayB", "sink")
+    run.check_diagram("source", "relayA", "relayB", "sink", project=True)
+    west, south, east, north = SITES["heron"]
+    sx, sy = map(float, run.params["projection.viewScale"].split())
+    ox, oy = map(float, run.params["projection.viewTranslation"].split())
+    require(run.params["projection.viewAngle"] == "x right y up z out", "Reef map must face north")
     # Reports are spaced far enough apart for at most one to be in flight.
     outage = run.config != "Reef"
     backup = run.config != "ReefIsolated"
@@ -157,6 +165,9 @@ def reef(run):
         position = [float(run.params[f"{node}.mobility.initial{axis}"].removesuffix("m")) for axis in "XYZ"]
         require(position == [x, y, -depth] and run.params[node + ".app[0].depth"] == f"{depth}m",
                 "Map and routing depth disagree for " + node)
+        lon, lat = 151.9195 + x/102200, -23.44245 + y/110750
+        pixel = (1080 * (lon-west)/(east-west), 88 + 720 * (north-lat)/(north-south))
+        require(math.dist(pixel, (ox + x*sx, oy - y*sy)) < 0.5, "Wrong map position for " + node)
     routes = ["relayA"] * 2 + (["relayB" if backup else None] * 4 if outage else ["relayA"] * 4)
     script = json.loads(run.params["scenario.script"])
     require(('crash module="relayA"' in script) == outage

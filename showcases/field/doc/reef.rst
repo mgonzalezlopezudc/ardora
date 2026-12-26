@@ -12,10 +12,11 @@ timer that kept B quiet lets it deliver the remaining four readings.**
    :alt: The first two readings pass through A. After A fails, compare delivery with and without forwarding at B.
 
 Choose **Heron Reef** and **A fails** in the
-:download:`offline replay <../replay.html>`. The map looks down on
-the lagoon. Qtenv shows the relative depths from the side. The island
-receiver is ``sink`` in the diagram. The map contains modified
-Copernicus Sentinel data from 2026.
+:download:`offline replay <../replay.html>`. Both the replay and Qtenv
+look down on the lagoon. The sensor is east of the island receiver
+(``sink``). Relay A is north of B. The two relays also differ in depth.
+A is 1 m below the surface and B is 3 m below it. The map contains
+modified Copernicus Sentinel data from 2026.
 
 Which relay wins?
 -----------------

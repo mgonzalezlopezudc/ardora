@@ -21,10 +21,11 @@ From the caldera to the surface
 -------------------------------
 
 Run ``Backup`` from ``showcases/field``. Follow the
-:ref:`Qtenv instructions <field-qtenv>`. The drawing shows the connections
-between modules. The buoy uses ``gateway`` for its application and
-``ship[0]`` for its satellite radio. They represent two parts of one
-station in this experiment.
+:ref:`Qtenv instructions <field-qtenv>`. The dot on the relief map
+marks Central Caldera. The sensor and buoy share that point on the
+map because the buoy sits directly above the sensor. Follow the
+packet in the network diagram on the left. The buoy uses ``gateway``
+for its application and ``ship[0]`` for its satellite radio.
 
 .. code-block:: bash
 

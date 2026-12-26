@@ -34,7 +34,8 @@ network UnderwaterRoutingComparison
         @figure[surfaceLabel](type=text; pos=14,82; text="Surface (Z = 0 m)"; color=#103550; zIndex=-1);
         @figure[midLabel](type=text; pos=14,186; text="Relay layer"; color=#103550; zIndex=-1);
         @figure[deepLabel](type=text; pos=14,372; text="Seabed sensor layer"; color=#ffffff; zIndex=-1);
-        *.mobility.updateDisplayString = false;
+        // Keep the depth diagram fixed unless a derived network supplies a map projection.
+        *.mobility.updateDisplayString = default(false);
     submodules:
         configurator: Ipv4NetworkConfigurator {
             @display("p=75,38;is=s");

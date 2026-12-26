@@ -39,6 +39,8 @@ Relief derived from Ryan et al. (2009), [Global Multi-Resolution Topography Synt
 
 Both relief images use slope shading. Their PNG companions encode depth rounded to whole metres as red + 256 × green, with 65535 for missing cells. Grey areas have no depth. The simulation uses unrounded geographic inputs from the configuration.
 
+The NED editor and Qtenv share PNG copies of the canyon, reef and caldera maps in `images/maps/field` at the ARDORA root. The preparation script converts the replay JPEGs to these display images. The PNGs here in `data` are numeric depth grids for the replay.
+
 ## Regenerate the extracts
 
 The simulation runner requires only Python's standard library. The optional preparation step needs internet access and several hundred megabytes of temporary space. From showcases/field, run the following in Bash. The script reads only the needed windows from the Sentinel cloud-optimised GeoTIFFs. The upstream GMRT synthesis and source archives can change.

@@ -58,6 +58,16 @@ def relief(name, elevations, spacing, levels, colours):
     Image.fromarray(np.stack((h % 256, h // 256, h*0), -1).astype("uint8")).save(DATA / (name + ".png"))
 
 
+def canvas_maps():
+    # The NED editor resolves PNG and GIF figures. Keep the compact JPEGs
+    # in the offline replay and use the same pixels on the Qtenv canvas.
+    maps = DATA.parents[2] / "images/maps/field"
+    maps.mkdir(parents=True, exist_ok=True)
+    for name in ("canyon", "heron", "axial"):
+        with Image.open(DATA / (name + ".jpg")) as image:
+            image.save(maps / (name + ".png"))
+
+
 def canyon(raw):
     def records(stem):
         return openpyxl.load_workbook(raw / f"MBCCE_{stem}.xlsx", data_only=True).active.values
@@ -125,4 +135,5 @@ if __name__ == "__main__":
     tracks(raw)
     sites = {name: satellite(name, *scene) for name, scene in SCENES.items()}
     sites.update(canyon=canyon(raw), axial=axial(raw))
+    canvas_maps()
     (DATA / "sites.json").write_text(json.dumps(sites, indent=2, allow_nan=False) + "\n")

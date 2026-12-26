@@ -13,32 +13,43 @@ import inet.node.inet.StandardHost;
 network Canyon
 {
     parameters:
-        @display("bgb=790,360,#e8f4fa");
-        @figure[slope](type=polygon; points=0,315,200,300,560,202,790,190,790,360,0,360; fillColor=#96b9ac; lineOpacity=0; zIndex=-1);
+        // Map positions on the 1100 x 528 UTM relief, selected by deployment.
+        int ms1X;
+        int ms1Y;
+        int ms2X;
+        int ms2Y;
+        @display("bgb=1100,528");
+        @figure[chart](type=image; image="maps/field/canyon"; pos=0,0; size=1100,528; anchor=nw; zIndex=-2);
+        @figure[heading](type=rectangle; pos=18,18; size=290,80; cornerRadius=7; fillColor=#062438; fillOpacity=0.9; lineOpacity=0);
+        @figure[title](type=text; pos=35,29; anchor=nw; text="Monterey Canyon"; font=,16,bold; color=white);
+        @figure[route](type=text; pos=35,64; anchor=nw; text="Alert    MS1 → relay → MS2"; font=,11,bold; color=#86e8df);
+        @figure[scale](type=polyline; points=24,494,24,500,153.4,500,153.4,494; lineWidth=3; lineColor=white);
+        @figure[distance](type=text; pos=89,488; anchor=s; text="1 km"; font=,11,bold; color=white);
+        @figure[credit](type=label; pos=1082,512; anchor=se; halo=true; text="Relief from USGS, CSUMB and MBARI · Unsuitable for navigation");
         *.mobility.updateDisplayString = false;
     submodules:
         geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem {
-            @display("p=100,40;is=s");
+            @display("p=150,578;is=s");
         }
         configurator: Ipv4NetworkConfigurator {
-            @display("p=290,40;is=s");
+            @display("p=410,578;is=s");
         }
         acousticMedium: AcousticRadioMedium {
-            @display("p=480,40;is=s");
+            @display("p=670,578;is=s");
         }
         recorder: MarineObservationRecorder {
             sourceModules = "^.ms1.app[0]";
             relayModules = "^.relay.app[0]";
             sinkModule = "^.ms2.app[0]";
-            @display("p=670,40;is=s");
+            @display("p=930,578;is=s");
         }
         ms1: StandardHost {
-            @display("p=680,145;i=ardora/detailed/sensor");
+            @display("p=$ms1X,$ms1Y;i=ardora/detailed/sensor");
         }
         relay: StandardHost {
-            @display("p=395,180;i=ardora/detailed/relay");
+            @display("p=539,284;i=ardora/detailed/relay");
         }
         ms2: StandardHost {
-            @display("p=110,252;i=ardora/detailed/sensor");
+            @display("p=$ms2X,$ms2Y;i=ardora/detailed/sensor");
         }
 }

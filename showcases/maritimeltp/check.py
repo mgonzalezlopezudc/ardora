@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Read the actual LTP exchanges on the sensor's PPP interface independently of the model."""
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from itertools import zip_longest
 from pathlib import Path
 import struct
 import sys
@@ -14,6 +15,16 @@ from harbour_services import expected, require, simulate
 SENDER = "sensor.app[0].ltp"
 SINK = "sink.app[0].ltp"
 APP = "sink.app[0].endpoint"
+
+# The sensor captures outgoing frames at the end of serialization and
+# incoming ones after propagation. At 1 Mbit/s each byte takes 8 us.
+PROPAGATION_NS = 100_000_000
+CP_NS = 63 * 8_000
+REPORT_NS = 58 * 8_000
+ACK_NS = 48 * 8_000
+# The sender starts its timer when it submits all four data frames.
+CHECKPOINT_RTT = 2 * PROPAGATION_NS + 3 * 62 * 8_000 + CP_NS + REPORT_NS
+REPORT_RTT = 2 * PROPAGATION_NS + REPORT_NS + ACK_NS
 
 
 @dataclass
@@ -93,9 +104,18 @@ def check_block(trace, size, holes, case):
         require([(f.kind, f.fields) for f in trace[count + 1:]] == [(14, (2,)), (15, ())],
                 "Missing receiver cancellation exchange")
         return
-    ack = trace[count + 1]
-    require(ack.kind == 9 and ack.fields == (report,), "Missing report acknowledgement")
-    tail = trace[count + 2:]
+    tail = trace[count + 1:]
+    if case == "OutstandingReports":
+        # The older report keeps its original one-second timer even after
+        # the repair report has been acknowledged.
+        original = trace[count]
+        retry = replace(original, ns=original.ns + 1_000_000_000)
+        require(tail[-2:] == [retry, Frame(retry.ns + ACK_NS, original.session, 9, (report,), b"")],
+                "Expected the original report and its late acknowledgement")
+        tail = tail[:-2]
+    else:
+        require(tail[0].kind == 9 and tail[0].fields == (report,), "Missing report acknowledgement")
+        tail = tail[1:]
     if case in ("CancelRepair", "CancelRetry"):
         retries = 2 if case == "CancelRetry" else 1
         require([(f.kind, f.fields) for f in tail] == [(12, (5,))] * retries + [(13, ())],
@@ -115,6 +135,13 @@ def check_block(trace, size, holes, case):
         require(not tail, "Unexpected traffic after full claim")
 
 
+def check_confirmation(data, module, ns):
+    expected(data, module, ltpConfirmed=int(ns is not None), ltpCancelled=int(ns is None))
+    actual = data.get(module + ".ltpConfirmedAt")
+    observed = None if actual is None else round(actual * 10**9)
+    require(observed == ns, f"{module} confirmation expected at {ns} ns, got {observed}")
+
+
 def exercise(folder, mode, case):
     data = simulate(folder, mode, "maritimeltp", case, "omnetpp.ini", 15)
     packets = list(frames(folder / case / "sensor.pcap"))
@@ -122,7 +149,7 @@ def exercise(folder, mode, case):
     for packet in packets:
         sessions.setdefault(packet.session, []).append(packet)
     paired = case == "ConcurrentRepair"
-    lost = case in ("Repair", "CancelRepair", "CancelRetry", "Reordered")
+    lost = case in ("Repair", "OutstandingReports", "CancelRepair", "CancelRetry", "Reordered")
     cancelled = case in ("CancelRepair", "CancelRetry")
     count = 2 if paired else 1
     require(len(sessions) == count, "Session count")
@@ -147,6 +174,12 @@ def exercise(folder, mode, case):
     delivery = data.get(APP + ".deliveredAtNs")
     if cancelled:
         require(delivery is None, "Partial block reached BP")
+    elif case == "OutstandingReports":
+        expected(data, SENDER, ltpAttempts=2)
+        expected(data, SINK, ltpAttempts=3)
+        require(delivery == first[5].ns + PROPAGATION_NS, "Delivery did not follow the repair")
+        check_confirmation(data, SENDER, first[6].ns)
+        check_confirmation(data, SINK, first[-1].ns + PROPAGATION_NS)
     elif case == "Reordered":
         require(delivery == 2140992000 and delivery < first[4].ns, "Late segment did not precede the repair")
     elif case == "ThreeOutages":
@@ -160,9 +193,91 @@ def exercise(folder, mode, case):
                 and abs(data[SENDER + ".ltpSuspendedSeconds"] - 0.06) < 1e-9,
                 "Outage before the nominal reply changed its arrival")
     else:
-        require(delivery == (first[-3].ns if holes else first[3].ns) + 100000000,
+        require(delivery == (first[-3].ns if holes else first[3].ns) + PROPAGATION_NS,
                 "Delivery does not match last required transmission")
     print(case, len(packets), "PPP frames,", count, "session(s), delivery ns", delivery, flush=True)
+    return packets
+
+
+def timed_exchange(folder, mode, name, trace, *options):
+    directory = folder / name
+    directory.mkdir()
+    data = simulate(directory, mode, "maritimeltp", "Segmented", "omnetpp.ini", 15, *options)
+    packets = frames(directory / "Segmented/sensor.pcap")
+    for index, (wanted, actual) in enumerate(zip_longest(trace, packets), 1):
+        require(actual == wanted, f"{name} frame {index} expected {wanted}, got {actual}")
+    expected(data, APP, deliveredAtNs=2_101_992_000)
+    expected(data, SINK, ltpDelivered=1)
+    for module in (SENDER, SINK):
+        expected(data, module, ltpSessions=1, ltpSocketErrors=0)
+    return data
+
+
+def timer_boundaries(folder, mode, baseline):
+    cp, report, ack = baseline[3:]
+    require(report.ns == 2_000_000_000 + CHECKPOINT_RTT and ack.ns - cp.ns == REPORT_RTT,
+            "Segmented no longer matches the wired timer controls")
+    for node, rtt in (("sensor", CHECKPOINT_RTT), ("sink", REPORT_RTT)):
+        for offset in (-1, 0, 1):
+            name = f"{node}-timeout-{rtt + offset}ns"
+            # At equality the previously scheduled timer fires first in
+            # this network. Check the entire trace through the 15 s limit.
+            retry = offset <= 0
+            repeat_cp = retry and node == "sensor"
+            trace = baseline[:5]
+            first_ack = ack
+            if repeat_cp:
+                # The repeated checkpoint occupies the link ahead of the ACK.
+                repeated = replace(cp, ns=report.ns + offset + CP_NS)
+                trace.append(repeated)
+                first_ack = replace(ack, ns=repeated.ns + ACK_NS)
+            trace.append(first_ack)
+            if retry:
+                if repeat_cp:
+                    arrival = repeated.ns + 2 * PROPAGATION_NS + REPORT_NS
+                else:
+                    arrival = report.ns + rtt + offset
+                trace.extend([replace(report, ns=arrival), replace(ack, ns=arrival + ACK_NS)])
+            data = timed_exchange(folder, mode, name, trace, f"--*.{node}.app[0].ltp.timeout={rtt + offset}ns")
+            check_confirmation(data, SENDER, report.ns)
+            check_confirmation(data, SINK, first_ack.ns + PROPAGATION_NS)
+            expected(data, SENDER, ltpAttempts=1 + repeat_cp, ltpDuplicateBlockBytes=11 * repeat_cp, ltpIgnored=0)
+            expected(data, SINK, ltpAttempts=1 + retry, ltpRepeatedCheckpoints=int(repeat_cp), ltpIgnored=int(retry))
+            print(name, "retry" if retry else "no retry", flush=True)
+
+
+def cancellation_races(folder, mode, baseline):
+    cp, report, ack = baseline[3:]
+    # A cancellation takes 44 bytes and its acknowledgement takes 43.
+    cancel_ns, reply_ns = 44 * 8_000, 43 * 8_000
+    sender_cancel = Frame(report.ns + cancel_ns, cp.session, 12, (2,), b"")
+    late_ack = replace(ack, ns=ack.ns + cancel_ns)
+    sender_reply = Frame(sender_cancel.ns + 2 * PROPAGATION_NS + reply_ns, cp.session, 13, (), b"")
+    for name in ("SenderTie", "ReceiverTie", "CrossedCancels"):
+        sender = name != "ReceiverTie"
+        receiver = name != "SenderTie"
+        crossed = sender and receiver
+        trace = baseline[:5] + ([sender_cancel, late_ack] if sender else [ack])
+        options = ["--**.ltp.maxRetries=0"]
+        if sender:
+            options.append(f"--*.sensor.app[0].ltp.timeout={CHECKPOINT_RTT}ns")
+        if receiver:
+            # In the crossed case, cancel while the sender's request is in flight.
+            timeout = 200_000_000 if crossed else REPORT_RTT
+            options.append(f"--*.sink.app[0].ltp.timeout={timeout}ns")
+            arrival = cp.ns + 2 * PROPAGATION_NS + timeout + cancel_ns
+            trace.extend([Frame(arrival, cp.session, 14, (2,), b""),
+                          Frame(arrival + reply_ns, cp.session, 15, (), b"")])
+        if sender:
+            trace.append(sender_reply)
+        data = timed_exchange(folder, mode, name, trace, *options)
+        check_confirmation(data, SENDER, None if sender else report.ns)
+        check_confirmation(data, SINK, None)
+        expected(data, SENDER, ltpAttempts=1, ltpDuplicateBlockBytes=0, ltpIgnored=int(crossed),
+                 ltpCancelSent=int(sender), ltpCancelAcks=int(sender and not crossed))
+        expected(data, SINK, ltpAttempts=1, ltpIgnored=1 + crossed,
+                 ltpCancelSent=int(receiver), ltpCancelAcks=int(receiver and not crossed))
+        print(name, "delivered once, late acknowledgements ignored", flush=True)
 
 
 def replay(folder, mode, node, records, *options):
@@ -243,9 +358,12 @@ def main():
     args = parser.parse_args()
     folder = Path(tempfile.mkdtemp(prefix="ardora-ltp-"))
     print(folder, flush=True)
-    for case in ("Segmented", "Repair", "ConcurrentRepair", "Reordered", "ThreeOutages", "BriefOutage",
+    baseline = exercise(folder, args.mode, "Segmented")
+    for case in ("Repair", "OutstandingReports", "ConcurrentRepair", "Reordered", "ThreeOutages", "BriefOutage",
                  "CancelRepair", "CancelReport", "CancelRetry"):
         exercise(folder, args.mode, case)
+    timer_boundaries(folder, args.mode, baseline)
+    cancellation_races(folder, args.mode, baseline)
     scripted_peer(folder, args.mode)
     scripted_sender(folder, args.mode)
 

@@ -81,6 +81,7 @@ bytes and application results. These are run 0 results on the wired link.
 |---|---:|---|
 | Segmented | 2.101992 | Four data frames, one report, one acknowledgement. |
 | Repair | 2.303432 | The extra exchange costs 16 repeated bundle bytes. |
+| OutstandingReports | 2.303048 | The repair leaves immediately because the sender suppresses the first acknowledgement. The original report still needs a reply. |
 | ConcurrentRepair | 2.304904 | Two 87-byte bundles carry two coded symbols. One session repairs bytes 16–31 and 48–63 while the other completes. Both symbols reconstruct the 47-byte message. |
 | Reordered | 2.140992 | The missing frame arrives late. The receiver delivers once and still answers the repair checkpoint. |
 | ThreeOutages | 3.101992 | The data, report and acknowledgement each wait for a different opening at 3, 5 and 7 s. |
@@ -104,6 +105,37 @@ counts complete block handoffs to BPv7, before application processing.
 retries. `ltpAttempts` counts checkpoint or report attempts. Cancellation
 requests and received cancellation acknowledgements have separate
 counters, `ltpCancelSent` and `ltpCancelAcks`.
+
+## What if the reply arrives at the timeout?
+
+The checker reruns `Segmented` with each timeout set one nanosecond
+before the expected reply, exactly at it and one nanosecond after it.
+At 1 Mbit/s each byte takes 8 µs to transmit. Add 100 ms of propagation
+in each direction to the following frame times.
+
+| Timer | Frames on the wire | Expected wait |
+|---|---|---:|
+| Sender waiting for the report | Three 62-byte data frames, a 63-byte checkpoint and a 58-byte report | 202.456 ms |
+| Sink waiting for the report acknowledgement | A 58-byte report and a 48-byte acknowledgement | 200.848 ms |
+
+The timer fires first on a tie in this simulation. This ordering depends
+on the local event schedule. With retries available, a timeout before
+or at the reply repeats the checkpoint or report once. A timeout one
+tick later leaves the six original frames unchanged.
+
+With zero retries, inspect `SenderTie/Segmented/sensor.pcap` and
+`ReceiverTie/Segmented/sensor.pcap`. In the first run the sender cancels
+and still acknowledges the late report. In the second the sender has
+already confirmed the transfer when the sink cancels. In
+`CrossedCancels` the sink cancels while the sender's cancellation is
+in flight. Each engine acknowledges the peer's request and ignores
+the subsequent reply to its own. The sink delivers once in all three runs.
+
+For a different delay, follow the report serial numbers in
+`OutstandingReports/sensor.pcap`. The sender confirms the repaired
+block at 2.403512 s. The sink has received the acknowledgement for the
+repair by 2.503896 s, but its original report remains outstanding.
+Only the reply to that report's retry closes the session at 3.302856 s.
 
 ## Contact plan and timer accounting
 
@@ -142,9 +174,9 @@ a bounded subset of [RFC 5326](https://www.rfc-editor.org/rfc/rfc5326.html).
 | RFC 5326 sections | Modeled behavior | Controls |
 |---|---|---|
 | §§3.1–3.2 | Version 0, variable-length integers, reliable data, reports, acknowledgements and cancellation over UDP | [Segment byte vectors and size limits](../../tests/unit/LtpSegment_1.test), PPP captures and malformed peer reports |
-| §§6.2–6.8 | Timers, suspension and resumption, checkpoint and report retries | Gap, BriefOutage, ThreeOutages, ReportLoss, AckLoss |
-| §§6.9, 6.11–6.14 | Complete block delivery, synchronous claims, repair, report acknowledgement | Segmented, Repair, Reordered, ConcurrentRepair |
-| §§6.15–6.20, 6.22 | Cancellation requests, acknowledgements, retry and repair limits | CancelRepair, CancelRetry, CancelReport, scripted peer |
+| §§6.2–6.8 | Timers, suspension and resumption, checkpoint and report retries | Gap, BriefOutage, ThreeOutages, ReportLoss, AckLoss, Segmented timeout checks |
+| §§6.9, 6.11–6.14 | Complete block delivery, synchronous claims, repair, report acknowledgement | Segmented, Repair, OutstandingReports, Reordered, ConcurrentRepair |
+| §§6.15–6.20, 6.22 | Cancellation requests, acknowledgements, retry and repair limits | CancelRepair, CancelRetry, CancelReport, SenderTie, ReceiverTie, CrossedCancels, scripted peer |
 
 At `startTime` the adapter offers the current live forwarding records
 once to one peer. Each session carries one unfragmented BPv7 bundle as

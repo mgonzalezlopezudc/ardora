@@ -131,6 +131,38 @@ class AcousticTemperatureClient : public CoapClient
     simtime_t latest = -1;
     unsigned encodedBytes = 0;
     unsigned notAcceptable = 0;
+    int64_t maxResubscriptions = 0;
+    simtime_t resubscribeDelay;
+    simtime_t maxSampleAge;
+
+    void parseAndValidateParameters() override
+    {
+        CoapClient::parseAndValidateParameters();
+        maxResubscriptions = par("maxResubscriptions").intValue();
+        resubscribeDelay = par("resubscribeDelay");
+        maxSampleAge = par("maxSampleAge");
+        // MIoT counts the first GET and subsequent attempts in a signed int.
+        if (maxResubscriptions < 0 || maxResubscriptions >= INT_MAX)
+            throw cRuntimeError("Require nonnegative resubscription count below INT_MAX");
+        if (resubscribeDelay <= SIMTIME_ZERO || maxSampleAge < SIMTIME_ZERO)
+            throw cRuntimeError("Require nonnegative sample age limit and positive resubscription delay");
+        if (maxResubscriptions && (!observeOption || requestMethodCode != COAP_CODE_GET || numRequests != 1))
+            throw cRuntimeError("Temperature recovery requires a single configured Observe GET");
+    }
+
+    void onRequestFailed(uint64_t id, const char *reason, uint8_t code) override
+    {
+        // MIoT removes the failed registration (initial or refresh) in the base call.
+        const bool registration = pendingObserveRegistrations.count(id) != 0;
+        CoapClient::onRequestFailed(id, reason, code);
+        if (!registration || code != 0 || !maxResubscriptions || numRequestsSent > maxResubscriptions)
+            return;
+        // Reuse the client's send timer and per-start send count. The first
+        // configured GET consumes no recovery budget. MIoT handles stop/crash.
+        auto next = simTime() + resubscribeDelay;
+        if (stopTime < SIMTIME_ZERO || next < stopTime)
+            scheduleNextSend(next);
+    }
 
     void receiveSample(int format, const Payload& body)
     {
@@ -160,10 +192,15 @@ class AcousticTemperatureClient : public CoapClient
             throw cRuntimeError("Temperature or time outside the acoustic sensor profile");
         encodedBytes += body.size();
         auto time = SimTime(ms, SIMTIME_MS);
+        auto age = simTime() - time;
+        if (maxSampleAge > SIMTIME_ZERO && age > maxSampleAge) {
+            emit(registerSignal("rejectedSampleAge"), age);
+            return;
+        }
         if (time > latest) {
             latest = time;
             emit(registerSignal("waterTemperature"), long(value));
-            emit(registerSignal("sampleAge"), simTime() - time);
+            emit(registerSignal("sampleAge"), age);
         }
     }
 

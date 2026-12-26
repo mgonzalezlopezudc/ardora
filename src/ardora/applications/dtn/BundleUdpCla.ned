@@ -26,7 +26,9 @@ simple BundleUdpCla extends SimpleModule like IApp
         int sprayLedgerCapacity = default(64); // Each of the outgoing and incoming ledgers.
         int sprayAttempts = default(2); // Total submissions per offer, paced like other data.
         string contacts = default(""); // Space-separated peer index, opening and closing decimal seconds triples.
-        bool scheduledRouting = default(false); // Use the static contact-plan research routing profile.
+        bool scheduledRouting = default(false); // Use the contact-plan research routing profile.
+        string withdrawnContacts @mutable = default(""); // Local view of unavailable plan IDs, separated by spaces. Replace the list to restore contacts.
+        bool recoverWithdrawnRoute = default(false); // Allow one alternate source handoff if an onward contact is withdrawn before opening.
         int contactPlanVersion = default(1); // Format version of the scheduled contact plan.
         string contactPlanFile = default(""); // CSV file of directed contacts with opening and closing times, bit rates and one-way delays.
         string scheduledPeerNodes = default(""); // Canonical node IDs in peer order.

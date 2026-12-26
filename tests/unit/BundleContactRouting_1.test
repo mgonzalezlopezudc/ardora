@@ -78,6 +78,34 @@ while (std::getline(input, line)) {
     ++count;
 }
 REQUIRE(count == 4);
+// The second route starts with a different peer but would return to B.
+// A retained copy there could suppress the new arrival as a duplicate.
+const auto alternatives = Routing::parsePlan(
+    "contact_id,from_node,to_node,open_s,close_s,rate_bps,owlt_s\n"
+    "ab,dtn://a/,dtn://b/,0,1,800,0\n"
+    "bc,dtn://b/,dtn://c/,1,2,800,0\n"
+    "cd,dtn://c/,dtn://d/,2,3,800,0\n"
+    "ae,dtn://a/,dtn://e/,1,2,800,0\n"
+    "eb,dtn://e/,dtn://b/,2,3,800,0\n"
+    "bd,dtn://b/,dtn://d/,3,4,800,0\n"
+    "ad,dtn://a/,dtn://d/,5,6,800,0\n");
+const auto search = [&](int now, const std::set<std::string>& withdrawn, const std::string& avoid) {
+    return Routing::route(alternatives, "dtn://a/", "dtn://d/", SimTime(now), SimTime(7), 100,
+                          {}, SIMTIME_ZERO, {"ab", "ae", "ad"}, withdrawn, avoid);
+};
+const auto original = search(0, {}, "");
+REQUIRE(original && original->firstContactId == "ab" && original->arrival == SimTime(3));
+REQUIRE(original->onwardContacts == std::vector<std::string>({"bc", "cd"}));
+const auto detour = search(1, {"cd"}, "");
+REQUIRE(detour && detour->firstContactId == "ae" && detour->arrival == SimTime(4));
+REQUIRE(detour->onwardContacts == std::vector<std::string>({"eb", "bd"}));
+const auto independent = search(1, {"cd"}, "dtn://b/");
+REQUIRE(independent && independent->firstContactId == "ad" && independent->onwardContacts.empty());
+REQUIRE(independent->arrival == SimTime(6));
+REQUIRE(!search(1, {"cd", "ad"}, "dtn://b/"));
+const auto restored = search(0, {}, "");
+REQUIRE(restored && restored->onwardContacts == original->onwardContacts);
+
 REQUIRE(Routing::nodeForEndpoint("ipn:23.1") == "ipn:23.0");
 REQUIRE(Routing::nodeForEndpoint("ipn:23.2") == "ipn:23.0");
 REQUIRE(Routing::nodeForEndpoint("ipn:0.23.1") == "ipn:23.0");

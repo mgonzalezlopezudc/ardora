@@ -77,6 +77,7 @@ class INET_API BundleUdpCla : public ApplicationBase, public UdpSocket::ICallbac
         size_t peerIndex;
         size_t wireBytes;
         BundleContactRouting::Route route;
+        bool recovery;
     };
 
     using Marker = std::pair<BundleIdentity, size_t>;
@@ -120,6 +121,10 @@ class INET_API BundleUdpCla : public ApplicationBase, public UdpSocket::ICallbac
     std::optional<simtime_t> nextAllowed = SIMTIME_ZERO;
     bool scheduledRouting = false;
     bool scheduledPlanLoaded = false;
+    bool recoverWithdrawnRoute = false;
+    std::set<std::string> withdrawnContacts;
+    std::set<std::string> withdrawnBeforeOpen;
+    size_t scheduledRecoveries = 0;
     std::string scheduledLocalNode;
     std::string savedPlanFile;
     std::string savedPeerConfiguration;
@@ -140,6 +145,7 @@ class INET_API BundleUdpCla : public ApplicationBase, public UdpSocket::ICallbac
     size_t submittedBytes = 0;
 
     void loadConfiguration();
+    void updateWithdrawals();
     void clearContactState();
     bool hasTimelyContact(size_t peerIndex, simtime_t expiry) const;
     std::optional<Candidate> findCandidate();
@@ -154,6 +160,7 @@ class INET_API BundleUdpCla : public ApplicationBase, public UdpSocket::ICallbac
 
   protected:
     void initialize(int stage) override;
+    void handleParameterChange(const char *name) override;
     void handleMessageWhenUp(cMessage *msg) override;
     void handleMessageWhenDown(cMessage *msg) override;
     void handleStartOperation(LifecycleOperation *operation) override;

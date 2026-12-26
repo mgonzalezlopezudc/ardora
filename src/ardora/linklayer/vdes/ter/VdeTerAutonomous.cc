@@ -60,6 +60,9 @@ void VdeTerMac::updateDataAccess()
     const auto duplex = board != nullptr && board->value.duplex;
     if (dataAccessInitialized && accessController == controller && activeDuplex == duplex)
         return;
+    // Only a direct transfer between shore controllers is a handover.
+    // Initial acquisition and changes to the same controller's board are silent.
+    const bool handover = dataAccessInitialized && accessController && controller && accessController != controller;
     const auto bandChanged = !dataAccessInitialized || controller.has_value() != accessController.has_value() || activeDuplex != duplex;
     accessController = controller;
     activeDuplex = duplex;
@@ -96,6 +99,8 @@ void VdeTerMac::updateDataAccess()
     nextSearchSlot = nextSlot();
     scheduleDataSession();
     scheduleShortAccess();
+    if (handover)
+        emit(registerSignal("vdeControllerChanged"), intval_t(*controller));
 }
 
 bool VdeTerMac::isRacOpportunity(int64_t slot, VdeTerMap map) const

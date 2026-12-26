@@ -1,0 +1,185 @@
+%description:
+Follow each western and eastern warning transmission through both radios,
+the service sockets and the ship's warning register on the same passage.
+
+%extraargs: -c Replay --network=WarningCrossing -r 0
+%postrun-command: python3 ../../check-warning-crossing.py test.out
+
+%file: fixture.ned
+import ardora.showcases.maritimeservices.WarningPassage;
+
+channel CrossingTap extends ned.IdealChannel
+{
+    @class(::CrossingTap);
+}
+
+simple CrossingProbe
+{
+    @class(::CrossingProbe);
+}
+
+network WarningCrossing extends WarningPassage
+{
+    submodules:
+        probe: CrossingProbe;
+}
+
+%inifile: omnetpp.ini
+include ../../../../../showcases/maritimeservices/omnetpp.ini
+
+%file: observer.cc
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include <functional>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "inet/common/packet/Packet.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "ardora/linklayer/vdes/ter/VdeServiceRequest_m.h"
+#include "ardora/linklayer/vdes/ter/VdeTerDataFragment_m.h"
+#include "ardora/linklayer/vdes/ter/VdeTerMac.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+using namespace inet::vdes::ter;
+
+class CrossingTap : public cIdealChannel
+{
+  public:
+    std::function<void(cMessage *)> observe;
+    Result processMessage(cMessage *message, const SendOptions&, simtime_t) override
+    {
+        observe(message);
+        return Result();
+    }
+};
+
+Define_Channel(CrossingTap);
+
+class CrossingProbe : public cSimpleModule, public cListener
+{
+    std::map<const IRadio *, uint32_t> radios;
+    const VdeTerMac *ship = nullptr;
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    static void tap(cGate *output, std::function<void(cMessage *)> observe)
+    {
+        auto destination = output->getNextGate();
+        output->disconnect();
+        auto channel = check_and_cast<CrossingTap *>(cChannelType::get("CrossingTap")->create("observe"));
+        channel->observe = std::move(observe);
+        output->connectTo(destination, channel);
+    }
+
+    static std::string hex(const std::vector<uint8_t>& bytes)
+    {
+        const char *digits = "0123456789abcdef";
+        std::string text;
+        for (auto byte : bytes) {
+            text += digits[byte >> 4];
+            text += digits[byte & 15];
+        }
+        return text;
+    }
+
+    template<typename T> static std::string payload(const T& data)
+    {
+        std::vector<uint8_t> bytes;
+        for (size_t i = 0; i < data.getPayloadArraySize(); ++i)
+            bytes.push_back(data.getPayload(i));
+        return hex(bytes);
+    }
+
+    static std::ostream& event(const char *kind, uint32_t station)
+    {
+        return std::cout << "CROSS " << simTime().inUnit(SIMTIME_PS) << " " << kind << " " << station << " ";
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        auto tx = check_and_cast<const ITransmission *>(value);
+        auto sender = radios.find(tx->getTransmitterRadio());
+        if (sender == radios.end())
+            return;
+        const auto bytes = tx->getPacket()->peekDataAsBytes()->getBytes();
+        if (bytes.at(0) == 11) // Bulletin acquisition is checked by the handover fixture.
+            return;
+        auto board = ship->getActiveBoard();
+        event("tx", sender->second) << (board ? std::get<0>(board->identity) : 0) << " "
+            << tx->getEndTime().inUnit(SIMTIME_PS) << " " << hex(bytes) << std::endl;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t active, cObject *) override
+    {
+        event("active", ship->getParentModule()->par("mmsi").intValue()) << active << std::endl;
+    }
+
+    static void socketOutput(uint32_t node, cMessage *message)
+    {
+        if (auto indication = dynamic_cast<VdeServiceIndication *>(message)) {
+            if (indication->getOperation() == VDE_SEND)
+                event("result", node) << indication->getRequestId() << " " << indication->getResult() << std::endl;
+            return;
+        }
+        auto packet = check_and_cast<Packet *>(message);
+        if (auto data = dynamicPtrCast<const VdeTerSegmentData>(packet->peekData()))
+            event("segment", node) << data->getSourceId() << " " << data->getDestinationId() << " "
+                << data->getTransactionSequence() << " " << payload(*data) << std::endl;
+        else {
+            auto query = packet->peekAtFront<VdeTerShortData>();
+            event("query", node) << query->getSourceId() << " " << query->getDestinationId() << " "
+                << int(query->getMessageType()) << " " << payload(*query) << std::endl;
+        }
+    }
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        for (int i = 0; i < 3; ++i) {
+            auto node = i == 2 ? network->getSubmodule("ship") : network->getSubmodule("shore", i);
+            auto radio = node->getSubmodule("terRadio");
+            auto mac = check_and_cast<VdeTerMac *>(node->getSubmodule("terMac"));
+            const uint32_t id = node->par("mmsi").intValue();
+            radios.emplace(check_and_cast<IRadio *>(radio->getSubmodule("transmitter")), id);
+            if (i == 2)
+                ship = mac;
+            tap(radio->gate("receiveOut", 2), [id](auto m) {
+                auto p = check_and_cast<Packet *>(m);
+                const auto bytes = p->peekDataAsBytes()->getBytes();
+                if (bytes.at(0) != 11)
+                    event("rx", id) << p->hasBitError() << " " << hex(bytes) << std::endl;
+            });
+            tap(node->getSubmodule("terApp")->gate("socketOut"), [id](auto m) {
+                auto request = check_and_cast<VdeServiceRequest *>(m);
+                if (request->getOperation() == VDE_SEND)
+                    event("submit", id) << request->getRequestId() << " " << request->getDestinationId()
+                        << " " << request->getMode() << " " << payload(*request) << std::endl;
+            });
+            tap(mac->gate("appOut"), [id](auto m) { socketOutput(id, m); });
+        }
+        network->getSubmodule("ship")->getSubmodule("terApp")->subscribe("activeWarnings", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+    }
+
+    void finish() override
+    {
+        event("finish", 0) << "complete" << std::endl;
+    }
+
+  public:
+    ~CrossingProbe() override { unsubscribeAll(); }
+};
+
+Define_Module(CrossingProbe);
+
+%contains: stdout
+Simulation time limit reached -- at t=720s

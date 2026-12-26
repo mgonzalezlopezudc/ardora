@@ -146,7 +146,8 @@ bool BundleContactRouting::fitsPeer(size_t wireBytes, size_t maxBundleBytes, siz
 std::optional<BundleContactRouting::Route> BundleContactRouting::route(
     const std::vector<Contact>& contacts, const std::string& local, const std::string& destination,
     simtime_t now, simtime_t expiry, size_t budgetBytes, const std::map<std::string, simtime_t>& cursors,
-    std::optional<simtime_t> pace, const std::set<std::string>& eligibleFirstContacts)
+    std::optional<simtime_t> pace, const std::set<std::string>& eligibleFirstContacts,
+    const std::set<std::string>& withdrawn, const std::string& avoidNode)
 {
     if (!pace || local == destination || now >= expiry)
         return std::nullopt;
@@ -164,7 +165,8 @@ std::optional<BundleContactRouting::Route> BundleContactRouting::route(
         if (node == destination)
             return labels.at(node).route;
         for (const auto& contact : contacts) {
-            if (contact.from != node || (node == local && !eligibleFirstContacts.count(contact.id)))
+            if (contact.from != node || contact.to == avoidNode || withdrawn.count(contact.id) ||
+                (node == local && !eligibleFirstContacts.count(contact.id)))
                 continue;
             auto start = std::max(at, contact.open);
             if (node == local) {
@@ -190,9 +192,11 @@ std::optional<BundleContactRouting::Route> BundleContactRouting::route(
                 continue;
             auto result = labels.at(node).route;
             if (!result)
-                result = Route{contact.id, start, finish, arrival};
-            else
+                result = Route{contact.id, start, finish, arrival, {}};
+            else {
+                result->onwardContacts.push_back(contact.id);
                 result->arrival = arrival;
+            }
             labels.insert_or_assign(contact.to, Label{arrival, result});
             queue.emplace(arrival, contact.to);
         }

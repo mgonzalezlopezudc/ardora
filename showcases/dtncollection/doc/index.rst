@@ -140,7 +140,7 @@ the convergence layer hand the serialized bundle across the first hop.
 Expand ``bundle`` in Qtenv. Start at the outside and count 7 bytes for PPP, 20
 for IPv4 and 8 for UDP. The remaining 59 bytes form the CBOR-encoded BPv7
 bundle. In its primary block find the destination endpoint identifier
-(``dtn://sink/app``), creation time (``1.000 s``) and lifetime. The payload
+(``dtn://sink/app``), creation time (``2000 ms`` on the DTN clock, or 1 s of simulation time) and lifetime. The payload
 block follows.
 
 Four ways to spend the first contact
@@ -223,6 +223,45 @@ saving link capacity and storage at the relay.
            python3 summarize.py "results/$c-#0.sca" --horizon-seconds 45
        done
    done
+
+Can the sensor recover after pickup?
+------------------------------------
+
+In ``withdrawal.ini``, the ship collects the reading at 5 s. A direct
+sensor-to-shore link opens at 35 s. This gives the sensor a second
+way to reach shore if the ship loses its planned contact at 25 s.
+All three links use wired PPP. The scenario changes the agents'
+knowledge of contact availability while the physical links stay up.
+
+.. figure:: figures/withdrawal.svg
+   :width: 100%
+   :alt: With both nodes informed, source recovery restores delivery at 35.001752 seconds. With only the sensor informed, the later copy is a duplicate.
+
+   In all three runs the sensor submits the same bundle at 5 s.
+   The notice at 12 s reaches the nodes shown in the second column.
+   Compare the two shore arrivals in the last row with the single
+   delivery to the application.
+
+From ``showcases/dtncollection``, run the comparison or open one case
+in Qtenv.
+
+.. code-block:: sh
+
+   python3 check_withdrawal.py --mode release
+   ardora --release -u Qtenv -f withdrawal.ini -c WithdrawalRecovery -r 0
+
+Start with ``WithdrawalDisabled``. Both nodes hear the news at 12 s.
+The relay cancels its send and the sensor has already used its one
+attempt. In ``WithdrawalRecovery``, enable
+``recoverWithdrawnRoute`` at the sensor. The direct link carries the
+retained copy at 35 s. Shore receives it at 35.001752 s.
+
+Now try ``WithdrawalFalseAlarm``. The relay receives no notice and
+sends at 25 s. The sensor still sends at 35 s. The receiver's UDP
+adapter counts two arrivals. The bundle agent remembers the first
+identity and delivers the reading once. Finally, ``WithdrawalExpiry``
+shortens the lifetime to 30 s. The original bundle expires at
+31.001 s and cannot use the direct link.
 
 Next, follow :doc:`two observations sharing a contact <../../scheduledobservation/doc/index>`.
 

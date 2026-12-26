@@ -17,6 +17,7 @@ tests/unit/BundleContactRouting_1.test,0,5,exception+stdout
 tests/unit/BundleEncoding_1.test,0,61,exception+stdout
 tests/unit/BundleErasureCode_1.test,0,2,exception+stdout
 tests/unit/BundleStore_1.test,0,42,exception+stdout
+tests/unit/CoastalTrackPathLoss_1.test,0,2,exception+stdout
 tests/unit/CooperativeWireCodec_1.test,0,1,exception+stdout
 tests/unit/JanusBackgroundEstimation_1.test,0,24,exception+stdout
 tests/unit/JanusBaselineFormat_1.test,0,7,exception+stdout
@@ -236,6 +237,7 @@ tests/protocol/dtn/BundleReportDefaults.test,0,10,exception+file+stdout
 tests/protocol/dtn/BundleScheduledRetention.test,0,0,file+stdout
 tests/protocol/dtn/BundleScheduledRouting.test,0,0,file+diagnostic+stdout
 tests/protocol/dtn/BundleScheduledTcpConflict.test,0,0,diagnostic+stdout
+tests/protocol/dtn/BundleScheduledWithdrawal.test,0,0,file+stdout
 tests/protocol/dtn/BundleSprayWait.test,0,1,exception+file+diagnostic+stdout
 tests/protocol/dtn/BundleTcpHopCount.test,0,11,exception+file+stdout
 tests/protocol/dtn/BundleTcpKeepaliveBoundary.test,0,12,exception+stdout
@@ -403,6 +405,8 @@ tests/protocol/vdes/M20922VdeTerTbbChannels.test,0,0,postrun+stdout
 tests/protocol/vdes/M20922VdeTerTbbDualLeg.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerTbbEncoding.test,0,4,exception+stdout
 tests/protocol/vdes/M20922VdeTerTbbReception.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerWarningHandover.test,0,1,exception+stdout
+tests/protocol/vdes/M20922VdeTerWarningRecovery.test,0,0,postrun+stdout
 tests/protocol/vdes/M20922VdeTerWarningSession.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdesAisAdmissionState.test,0,0,stdout
 tests/protocol/vdes/M20922VdesAisAsmCandidateRules.test,0,0,stdout
@@ -420,6 +424,7 @@ tests/protocol/vdes/M20922VdesTerrestrialSharing.test,0,0,stdout
 tests/protocol/vdes/M20922VdesUncoordinatedSharing.test,0,0,postrun+stdout
 tests/protocol/vdes/VdeSatConstellationHandover.test,0,6,exception+stdout
 tests/protocol/vdes/VdeSatObservationSegment.test,0,0,stdout
+tests/protocol/vdes/VdeTerDownlinkPriority.test,0,0,stdout
 tests/protocol/vdes/VdeTerMotionProvider.test,0,0,stdout
 tests/protocol/vdes/VdeTerRepeatedRestart.test,0,36,exception+stdout
 tests/protocol/vdes/VdesEquipmentScheduling.test,0,3,exception+stdout

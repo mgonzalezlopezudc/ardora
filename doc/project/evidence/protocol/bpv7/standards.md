@@ -153,9 +153,11 @@ In the golden bundle the primary CRC is `c1dee542` and the payload CRC is `6c831
 ## Scheduled UDP forwarding
 
 [RFC 9171 §5.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.4)
-leaves route selection to the implementation. The static graph, estimated
-service time, peer filtering and one local attempt are INET research choices.
-They imply neither CCSDS SABR conformance nor successful remote receipt.
+leaves route selection to the implementation. ARDORA models a directed
+contact plan, estimated service time and peer filtering. By default each
+node submits a retained bundle at most once. Local withdrawal notices and
+one optional source recovery are ARDORA policies. These choices imply
+neither CCSDS SABR conformance nor successful remote receipt.
 The [routing cases](../../../../../tests/protocol/dtn/bundle-scheduled-routing.md)
 exercise a limited node mapping, including only decimal two-component IPN
 addresses in the supported range. [RFC 9758](https://www.rfc-editor.org/rfc/rfc9758.html)

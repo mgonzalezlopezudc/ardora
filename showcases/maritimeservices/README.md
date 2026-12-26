@@ -47,9 +47,12 @@ it, schedules bursts and checks acknowledgements.
 | `Earlier` | West submits the cancellation at 385 s | 388.213 s | 108.213 s |
 | `Passage` | West submits it at 386 s | Still missing at 720 s | 440 s through the end of the run |
 | `Recovery` | The ship also queries east at 470 s | 479.466 s | 199.466 s |
+| `AutoRecovery` | The ship queries on the change of controller | 397.866 s | 117.866 s |
+| `AutoNoFile` | East acknowledges the automatic query but has no file | Still missing at 720 s | 440 s through the end of the run |
+| `AutoEarlier` | West submits at 385 s with automatic queries enabled | 388.213 s | 108.213 s |
 | `Replay` | East repeats the cancellation and then the original issue | 479.466 s | 199.466 s |
 
-These are seed-set 0, run 0 observations. All four ships accept the issue
+These are seed-set 0, run 0 observations. All seven runs deliver the issue
 at 123.893 s. In the first two runs, the one-second change moves the
 transfer to a later radio opportunity. Enable `**.terMac.cmdenv-log-level =
 info` to see fragment attempts. In `Passage`, west gets `VDE_NO_ACK` for
@@ -72,6 +75,64 @@ checks that delayed delivery of the original cannot reinstate it. In
 `Outside` the ship accepts a different named area and therefore excludes
 all four received datasets. This is a general-area name comparison.
 The model does not evaluate polygons along a route.
+
+### Ask the next controller automatically
+
+`AutoRecovery` extends `Passage` with `*.ship.terApp.queryOnHandover = true`.
+At 388.8 s the ship changes controller from 2240001 to 2240002.
+Its MAC signals the new station identity to the warning application.
+The application has an active warning and submits one query. The ship
+transmits it at 394.08 s, while west is still retrying its transfer.
+East acknowledges the query, obtains its own allocation and sends the
+cancellation. Compare the ship's `queryCount`, `requestsSucceeded`,
+`lastProvider` and `warningsActive` in the three automatic runs.
+
+The [handover probe](../../tests/protocol/vdes/vde-ter-warning-handover.md)
+checks which bulletin applies. The [crossing probe](../../tests/protocol/vdes/vde-ter-downlink.md#follow-the-cancellation-across-stations)
+checks the actual transmissions. The service checker also starts the
+final leg 24 s earlier. The query advances to 364.8 s and the ship
+accepts the cancellation at 373.866 s. The shore schedules stay fixed.
+
+This policy is off by default. It ignores first acquisition, refreshes
+from the same controller and acquisition after an interval without a
+selected controller. Explicitly scheduled requests remain independent.
+The query and single-file reply are exercise conventions. A station
+cannot supply a complete list of outstanding warnings through this
+exchange.
+
+### Queue a cancellation behind routine repeats
+
+Start with `Congested`. East has one assignable data lane, numbered 3.
+It submits three repeats of `issue.gml` at 389, 391 and 392 s. The ship
+has already seen this issue. At 394.106 s its query reaches east, which
+submits `cancel.gml` as request 4. In `Priority`, set only
+`*.shore[1].terApp.expediteReplies = true`. The first repeat is already
+complete. The next grant now carries request 4 ahead of requests 2 and 3.
+
+| Configuration | Eastern lifetime | Confirmed request IDs in order | Expired IDs | Ship clears warning |
+|---|---:|---|---|---:|
+| `Congested` | 60 s | 1, 2, 3, 4 | None | 421.866 s |
+| `Priority` | 60 s | 1, 4, 2, 3 | None | 402.666 s |
+| `CongestedDeadline` | 13 s | 1, 2 | 3, 4 | Still active at 720 s |
+| `PriorityDeadline` | 13 s | 1, 4 | 2, 3 | 402.666 s |
+
+The short lifetime is an exercise input chosen to leave room for two
+transfers. The [radio check](../../tests/protocol/vdes/vde-ter-downlink.md#priority-under-load)
+follows each grant and its fragments. Compare the ship's
+`cancellationsAccepted` with the station's `requestsSucceeded`.
+The deadline runs have identical success counts but different displays.
+
+To give east lanes 3 through 5, append `'--*.shore[1].terMac.uplinkLanes=5'`
+to the launcher command. The service checker repeats the two 60 s runs
+with this setting. The cancellation reaches the ship at 407.493 s in
+arrival order and 397.893 s with priority. One ship still has only one
+active transfer from this station at a time.
+
+The preference applies to every reply to a recognized query, regardless
+of file contents. It does not classify messages by inspecting GML.
+The repeat load, lane limits and lifetimes are synthetic. They show
+which work waits and expires under one schedule. They do not predict
+waiting times in an operating port.
 
 ### Which warning survives a cancellation?
 

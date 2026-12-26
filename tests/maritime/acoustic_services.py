@@ -173,6 +173,76 @@ def iot(output, mode, senml):
                   f"14 C detected after {delays[case]:.3f} s, {stale:.3f} s stale", flush=True)
         require(delays["Observe"] < delays["Poll"] and delays["Loss"] - delays["Observe"] >= 2,
                 f"Expected a visible retry penalty, observed {delays}")
+    observe_recovery(output, mode, senml)
+
+
+def observe_recovery(output, mode, senml):
+    sink, sensor = "sink.app[0]", "sensor.app[0]"
+
+    def run(config, horizon, starts, sends, failures, temperatures, rejected=0):
+        result = simulate(output, mode, config, ROOT / "integrations/miot/experiments.ini", horizon, miot=True)
+        requested = [t for t, _ in result.vector(sink, "requestStarted:vector")]
+        packets = result.vector(sink, "packetSent:vector(packetBytes)")
+        # Only the GETs exceed a four-byte empty ACK in these client traces.
+        sent = [t for t, size in packets if size > 4]
+        if config == "RefreshFailure":
+            # MIoT jitters the refresh. Compare offsets from that request
+            # while checking that it actually falls within the outage.
+            require(len(requested) == 3 and 4.9 < requested[1] < 18 and sent[0] == requested[0] == 1,
+                    f"Unexpected refresh requests {requested}, sent {sent}")
+            refresh = requested[1]
+            starts = [1] + [round(refresh + t, 9) for t in starts]
+            sends = [1] + [round(refresh + t, 9) for t in sends]
+        require(requested == starts and sent == sends, f"{config} started {requested}, sent {sent}")
+        result.check(sink, "requestFailed:sum", failures)
+        result.check(sink, "requestCompleted:sum", len(starts) - failures)
+        result.check(sink, "retransmission:sum", failures)
+        result.check(sink, "activeObservations:last", int(len(starts) > failures))
+        result.check(sink, "notificationReceived:sum", len(temperatures) + rejected)
+        result.check(sink, "waterTemperature:count", len(temperatures))
+        result.check(sink, "rejectedSampleAge:count", rejected)
+        if temperatures:
+            readings = result.vector(sink, "waterTemperature:vector")
+            ages = result.vector(sink, "sampleAge:vector")
+            require([v for _, v in readings] == temperatures, f"{config} displayed {readings}")
+            # Each value occurs just once in temperature.csv.
+            for (arrival, value), (stamp, age) in zip(readings, ages, strict=True):
+                created = {12: 0, 14: 5, 13: 9}[value]
+                require(arrival == stamp and abs(arrival - age - created) < 1e-8,
+                        f"{config} lost the time of the {value} C reading")
+        total = sum(result.scalar(node, "packetSent:sum(packetBytes)") for node in (sensor, sink))
+        print(f"{config}: GETs sent at {sent} s, {failures} failed, {temperatures} C accepted, "
+              f"{rejected} stale, {total:g} CoAP bytes")
+        return result
+
+    for config in ("Blackout", "StopAtReconnect"):
+        run(config, 15, [1], [1, 3], 1, [])
+    run("PersistentBlackout", 18, [1, 8], [1, 3, 8, 10], 2, [])
+    run("SecondChance", 18, [1, 9, 17], [1, 3, 9, 11, 17], 2, [13])
+    # At the default 8 bps MIoT waits 19 s after the 19-byte GET times out at 7 s.
+    run("PacedReconnect", 32, [1, 8], [1, 3, 26], 1, [13])
+
+    for prefix in (["", "Senml"] if senml else [""]):
+        recovered = run(prefix + "Reconnect", 15, [1, 8], [1, 3, 8], 1, [14, 13])
+        filtered = run(prefix + "FreshOnly", 15, [1, 8], [1, 3, 8], 1, [13], 1)
+        first, update = recovered.vector(sink, "sampleAge:vector")
+        require(8 < first[0] < 9 and first[1] > 2 and update[1] < 2 and
+                filtered.vector(sink, "rejectedSampleAge:vector") == [first] and
+                filtered.vector(sink, "sampleAge:vector") == [update], f"{prefix} age filter changed the update")
+        for result in (recovered, filtered):
+            result.check(sink, "encodedBytesReceived", 74 if prefix else 14)
+        for node in (sensor, sink):
+            name = "packetSent:vector(packetBytes)"
+            require(recovered.vector(node, name) == filtered.vector(node, name), "Filtering changed CoAP traffic")
+
+    # Relative to the missed refresh, retry at +2 s, time out at +6 s
+    # and submit a new registration at +7 s.
+    result = run("RefreshFailure", 24, [0, 7], [0, 2, 7], 1, [12, 13])
+    result.check(sensor, "retransmission:sum", 1)
+    for node, name in ((sink, "activeObservations"), (sensor, "activeObservers")):
+        changes = result.vector(node, name + ":vector")
+        require([v for _, v in changes] == [1, 0, 1] and changes[0][0] < 4.9 < changes[1][0] < 18 < changes[2][0],
+                f"{node} did not lose and restore its subscription: {changes}")
 
 
 def main():

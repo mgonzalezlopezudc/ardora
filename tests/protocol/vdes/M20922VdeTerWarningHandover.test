@@ -1,0 +1,233 @@
+%description:
+Follow the two terrestrial bulletin boards heard by the ship in Recovery.
+Delay eastern acquisition by removing Message 22 from seven broadcasts.
+
+%file: fixture.ned
+import ardora.showcases.maritimeservices.WarningPassage;
+
+channel HandoverTap extends ned.IdealChannel
+{
+    @class(::HandoverTap);
+}
+
+simple HandoverObserver
+{
+    parameters:
+        bool delayEast;
+        @class(::HandoverObserver);
+}
+
+network HandoverFixture extends WarningPassage
+{
+    submodules:
+        observer: HandoverObserver;
+}
+
+%inifile: omnetpp.ini
+include ../../../../../showcases/maritimeservices/omnetpp.ini
+
+[Config Handover]
+extends = Recovery
+network = HandoverFixture
+sim-time-limit = 491s
+*.observer.delayEast = ${delay=false,true}
+
+%extraargs: -c Handover -r 0..1
+
+%file: observer.cc
+// SPDX-License-Identifier: LGPL-3.0-or-later
+#include <algorithm>
+#include <cstdint>
+#include <functional>
+#include <iostream>
+
+#include "inet/common/packet/Packet.h"
+#include "ardora/linklayer/vdes/ter/VdeTerMac.h"
+
+using namespace inet;
+using namespace inet::vdes::ter;
+
+class HandoverTap : public cIdealChannel
+{
+  public:
+    std::function<bool(Packet *)> filter;
+
+    Result processMessage(cMessage *msg, const SendOptions&, simtime_t) override
+    {
+        Result result;
+        result.discard = filter(check_and_cast<Packet *>(msg));
+        return result;
+    }
+};
+
+Define_Channel(HandoverTap);
+
+class HandoverObserver : public cSimpleModule, public cListener
+{
+    enum Shore { WEST, EAST, NONE };
+    // 1,781,424,120 POSIX seconds at 2.4 s per frame.
+    static constexpr int64_t epochFrame = 742260050;
+    VdeTerMac *ship = nullptr;
+    bool delayEast = false;
+    int fragments[2] = {};
+    simtime_t completed[2];
+    int dropped = 0, checks = 0, handovers = 0;
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    static void require(bool ok, const char *why)
+    {
+        if (!ok)
+            throw cRuntimeError("Handover at %s: %s", simTime().str().c_str(), why);
+    }
+
+    bool bulletin(Packet *packet)
+    {
+        // Link ID 11 precedes a 54-byte block. Compare the actual bytes
+        // leaving the ship's lower bulletin receiver, before MAC decoding.
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        require(!packet->hasBitError() && bytes.size() == 55 && bytes[0] == 11, "bad bulletin block");
+        const auto station = bytes[8] == 1 ? WEST : EAST;
+        const int n = fragments[station]++;
+        const int i = n % 4;
+        const int frame = (station == WEST ? 0 : 3) + 25 * (n / 4) + (i != 0);
+        const int position = i == 0 ? 2 : i - 1;
+        const auto start = SimTime(frame * 2400 + position * 160, SIMTIME_MS);
+        const auto end = start + SimTime(496) / 19200;
+        require(simTime() >= end && simTime() < end + SimTime(1, SIMTIME_MS), "unexpected BBSC opportunity");
+        const uint32_t mmsi = uint32_t(bytes[4]) << 24 | bytes[5] << 16 | bytes[6] << 8 | bytes[7];
+        require(mmsi == 2240001u + station && bytes[8] == station + 1 &&
+                bytes[1] == (i == 0 ? 20 : i == 3 ? 22 : 21) &&
+                bytes[2] == 0 && bytes[3] == (i == 3 ? 12 : 50), "wrong sender, controller, type or length");
+        const int version = i == 0 ? 10 : 9;
+        require(bytes[version] == 0 && bytes[version + 1] == 1 && bytes[version + 2] == (i == 0 ? 4 : i) &&
+                (i != 0 || bytes[9] == 2), "version or fragment sequencing");
+
+        // M.2092-2 Tables 43–44. Shared start, lifetime and simplex map
+        // followed by the two different service rectangles and priorities.
+        static constexpr uint8_t plan[38] = {
+            0x31, 0xc1, 0x1c, 0x78, 0, 15, 15, 1, 0, 0x50, 0x45, 0, 8, 0x0c, 0x20, 0x82, 8, 0x20, 3,
+            0x20, 0x64, 6, 0x60, 0xe8, 1, 0x60, 0xe8, 1, 0x60, 0xe8, 1, 0x60, 0xe8, 1, 0x60, 0xe8, 1, 0
+        };
+        static constexpr uint8_t area[2][9] = {
+            {0xfb, 0x17, 0x9a, 0x5e, 0x12, 0xd1, 0x04, 0xb4, 0x41},
+            {0x69, 0x78, 0x1a, 0x5e, 0x1f, 0x62, 0xd4, 0xb4, 0x40}
+        };
+        if (i == 0)
+            require(std::equal(plan, plan + 38, bytes.begin() + 13), "changed validity or channel plan");
+        else {
+            if (i == 1)
+                require(std::equal(area[station], area[station] + 9, bytes.begin() + 12), "changed area or priority");
+            require(std::all_of(bytes.begin() + (i == 1 ? 21 : 12), bytes.begin() + 1 + bytes[3],
+                    [](uint8_t b) { return b == 0; }), "unexpected authentication fields");
+        }
+        if (i == 3) {
+            if (delayEast && station == EAST && n < 28) {
+                ++dropped;
+                return true;
+            }
+            if (completed[station] == SIMTIME_ZERO)
+                completed[station] = simTime();
+        }
+        return false;
+    }
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        delayEast = par("delayEast");
+        const auto node = getParentModule()->getSubmodule("ship");
+        ship = check_and_cast<VdeTerMac *>(node->getSubmodule("terMac"));
+        ship->subscribe("vdeControllerChanged", this);
+        auto gate = node->getSubmodule("terRadio")->gate("receiveOut", 0);
+        auto destination = gate->getNextGate();
+        gate->disconnect();
+        auto tap = check_and_cast<HandoverTap *>(cChannelType::get("HandoverTap")->create("observe"));
+        tap->filter = [this](Packet *packet) { return bulletin(packet); };
+        gate->connectTo(destination, tap);
+
+        const auto tick = SimTime::fromRaw(1);
+        for (int ms : {4800, 388800, 432000}) {
+            const auto time = SimTime(ms, SIMTIME_MS);
+            for (auto t : {time - tick, time, time + tick})
+                sample(t);
+        }
+        for (int ms : {122400, 300000, 388450, 388451, 477600})
+            sample(SimTime(ms, SIMTIME_MS));
+    }
+
+    void sample(simtime_t time)
+    {
+        auto check = new cMessage("check selection");
+        check->setSchedulingPriority(100); // After the MAC's frame-boundary processing.
+        scheduleAt(time, check);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        delete message;
+        ++checks;
+        const auto now = simTime();
+        const auto eastTime = SimTime(delayEast ? 432000 : 388800, SIMTIME_MS);
+        // The last two samples around the geographic edge straddle
+        // longitude -5025999.5 in the ship's rounded AIS position units.
+        const auto expected = now < SimTime(4800, SIMTIME_MS) ? NONE :
+            now <= SimTime(388450, SIMTIME_MS) ? WEST : now < eastTime ? NONE : EAST;
+        const auto board = ship->getActiveBoard();
+        require(ship->permitsMobileTransmission() == (expected != NONE), "wrong mobile transmission permission");
+        if (expected == NONE)
+            require(!board, "inapplicable or incomplete board selected");
+        else {
+            const int eligible = expected == WEST ? 2 : delayEast ? 180 : 5;
+            require(board && board->identity == VdeTerMac::BoardKey{2240001u + expected, expected + 1, 1} &&
+                    completed[expected] != SIMTIME_ZERO && board->received == completed[expected] &&
+                    board->eligibleFrame == epochFrame + eligible && board->expiry == SimTime(900) &&
+                    board->value.priority == (expected == WEST ? 1 : 0), "wrong bulletin provenance");
+        }
+        if (now == SimTime(122400, SIMTIME_MS) || now == SimTime(388450, SIMTIME_MS) ||
+            now == SimTime(477600, SIMTIME_MS)) {
+            // The western grant announced at 387.84 s targets the next
+            // frame, when the vessel will have left that area.
+            const auto frame = epochFrame + (expected == EAST ? 199 : now < SimTime(300) ? 51 : 162);
+            const int channel = expected == WEST ? 3 : 7;
+            require(!ship->observesUplinkAssignment(channel, frame - 1) &&
+                    ship->observesUplinkAssignment(channel, frame) &&
+                    ship->observesUplinkAssignment(channel, frame + 2) &&
+                    !ship->observesUplinkAssignment(channel, frame + 3),
+                    "missing or overlong downlink allocation");
+            require(!ship->permitsAssignedData(frame * 90 + (expected == WEST ? 1 : 3)),
+                    "downlink allocation used as ship uplink");
+        }
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t, intval_t controller, cObject *) override
+    {
+        const auto board = ship->getActiveBoard();
+        require(!delayEast && handovers == 0 && source == ship && controller == 2240002 &&
+                simTime() == SimTime(388800, SIMTIME_MS) && board &&
+                std::get<0>(board->identity) == controller, "unexpected or premature handover notification");
+        ++handovers;
+    }
+
+    void finish() override
+    {
+        require(handovers == (delayEast ? 0 : 1), "wrong number of direct changes between controllers");
+        require(checks == 14 && fragments[WEST] == 36 && fragments[EAST] == 36 && dropped == (delayEast ? 7 : 0),
+                "incomplete handover exercise");
+        std::cout << "Bulletin handover passed" << std::endl;
+    }
+
+  public:
+    ~HandoverObserver() override { unsubscribeAll(); }
+};
+
+Define_Module(HandoverObserver);
+
+%contains: stdout
+Bulletin handover passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

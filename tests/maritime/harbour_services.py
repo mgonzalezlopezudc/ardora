@@ -3,13 +3,15 @@
 """Run the port, coastal profiles and single-hop convergence layers in matched controls."""
 import argparse
 import csv
+import math
+import xml.etree.ElementTree as ET
 from functools import reduce
 from operator import xor
 from pathlib import Path
 import subprocess
 import tempfile
 
-from maritime import ROOT, require
+from maritime import ROOT, Results, require
 
 
 def simulate(folder, mode, scenario, name, ini, horizon, *options):
@@ -178,6 +180,73 @@ def transfer(folder, mode):
         print(name, "delivery ns", delivery)
 
 
+def crossing(folder, mode):
+    """Match actual transmissions, receiver states and decoded reports on the same voyage."""
+    reference = None
+    rows = []
+    for name in ("TrackOpen", "TrackRidge", "TrackSensitive", "TrackTwoRay"):
+        simulate(folder, mode, "maritimecoast", name, "crossing.ini", 320)
+        target = folder / name
+        results = target / "results.csv"
+        sca, = target.glob("*.sca")
+        vec, = target.glob("*.vec")
+        subprocess.run(["opp_scavetool", "export", "-F", "CSV-R", "-x", "precision=17", "-o", results,
+                        "-f", "type =~ scalar OR type =~ vector", sca, vec], check=True, stdout=subprocess.DEVNULL)
+        run = Results(results, name, 1)
+        radio = "ship[0].radio.transmitter"
+        run.check("ship[0].mac", "reportsTransmitted:count", 26)
+        run.check(radio, "rfTransmissions:count", 26)
+        tx = run.vector(radio, "transmissionState:vector")
+        starts = [time for time, state in tx if state == 2]
+        ends = [time for time, state in tx if state == 1 and time > 0]
+        # INET's receiver enters BUSY (2) for detectable energy below
+        # sensitivity, or RECEIVING (3) when it attempts the frame.
+        arrivals = sorted((time, channel, state) for channel in (0, 1)
+                          for time, state in run.vector(f"shore.radio.receiver[{channel}]", "receptionState:vector")
+                          if state in (2, 3))
+        require(len(starts) == len(ends) == len(arrivals) == 26, f"{name} incomplete RF traces")
+        schedule = (tx, [(time, ch) for time, ch, state in arrivals])
+        if reference is None:
+            reference = schedule
+        require(schedule == reference, f"{name} changed the transmission or channel schedule")
+        decoded = [time for time, _ in run.vector("shore.reporting", "reportsReceived:vector(packetBytes)")]
+        run.check("shore.reporting", "reportsReceived:count", len(decoded))
+        require(len(decoded) == (17 if name == "TrackRidge" else 26), f"{name} unexpected report count")
+        accepted = 0
+        sensitivity = -90 if name == "TrackSensitive" else -80
+        ridge = name in ("TrackRidge", "TrackSensitive")
+        if name != "TrackTwoRay":
+            profile = "track-ridge.xml" if ridge else "track-open.xml"
+            samples = ET.parse(ROOT / "showcases/maritimecoast" / profile).getroot()
+            tables = [[(float(row.get("x")), float(row.get(key))) for row in samples] for key in ("lowDb", "highDb")]
+        for start, end, (arrival, channel, state) in zip(starts, ends, arrivals, strict=True):
+            x = -800 + 5 * start
+            delay = math.hypot(x, 10000, 10) / 299792458
+            require(start < end and abs(arrival - start - delay) < 1e-10, f"{name} wrong arrival at {start}")
+            loss = ""
+            if name != "TrackTwoRay":
+                # Independent link budget for a 12.5 W Class A report with unit antenna gains.
+                points = tables[channel]
+                (a, left), (b, right) = next((p, q) for p, q in zip(points, points[1:]) if p[0] <= x <= q[0])
+                loss = ((b - x) * left + (x - a) * right) / (b - a)
+                above = 10 * math.log10(12500) - loss >= sensitivity
+                require(above == (state == 3), f"{name} disagrees with link budget at {x} m")
+            received = ""
+            if state == 3:
+                require(accepted < len(decoded) and abs(decoded[accepted] - end - delay) < 1e-10,
+                        f"{name} missing shore report for transmission at {start}")
+                received = decoded[accepted]
+                accepted += 1
+            rows.append((name, start, end, x, channel + 1, loss, sensitivity, arrival, int(state == 3), received))
+        require(accepted == len(decoded), f"{name} unexpected shore reports")
+        gap = max(b - a for a, b in zip(decoded, decoded[1:]))
+        print(f"{name} shore decoded {len(decoded)}/26, longest interval {gap:.3f} s")
+    with (folder / "crossing.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow("config tx_s tx_end_s ship_x_m ais_channel profile_loss_db sensitivity_dbm arrival_s decoded decoded_s".split())
+        writer.writerows(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("debug", "release"), default="release")
@@ -191,6 +260,7 @@ def main():
         count = data["shore.reporting.reportsReceived:count"]
         require(count == (0 if name == "Headland" else 12), f"Unexpected reception count in {name}")
         print(name, "shore receptions", int(count))
+    crossing(folder, args.mode)
 
 
 if __name__ == "__main__":

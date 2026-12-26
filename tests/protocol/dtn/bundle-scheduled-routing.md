@@ -98,3 +98,43 @@ debug run passed the contacts, blind replication, credit, format, delivery
 report, Hop Count, static deletion, residence and TCPCL Previous Node controls.
 
 These scenarios cover the simulator's configured singleton IPv4/UDP profile and local retention semantics. They leave full SABR route reservation, convergence-layer-confirmed forwarding, and interoperable BPv7 extension handling outside the claim.
+
+## Contact withdrawals
+
+Run [BundleScheduledWithdrawal.test](BundleScheduledWithdrawal.test)
+from the ARDORA root with the matching libraries.
+
+```sh
+MODE=release tests/run-test tests/protocol/dtn/BundleScheduledWithdrawal.test
+MODE=debug tests/run-test tests/protocol/dtn/BundleScheduledWithdrawal.test
+```
+
+A offers one bundle at zero. The normal route uses `ab` at 1 s and
+`bd` at 4 s. The first direct contact `ad` opens at 6 s. The default
+one-attempt rule still applies at B. A can spend one extra handoff
+only when recovery is enabled and an onward contact from its chosen
+route was withdrawn before opening. Each adapter receives its own
+complete list of withdrawn IDs. A missing notice at A is observable
+even when B has stopped sending.
+
+| Runs | Changed input | Required observation |
+|---|---|---|
+| 0–1 | Healthy plan, then A learns of the withdrawal at 0.5 s | Delivery through B, then a single direct handoff without recovery |
+| 2–3 | Only B learns of the failure, then both learn but recovery is off | A sends to B once. D receives nothing. |
+| 4–5 | Both know, then only A knows | D receives the fallback alone, then both copies. Each run delivers one reading. |
+| 6 | A restores the contact at 3 s | The pending second submission disappears. |
+| 7–8 | A receives the notice at 3.999999999 s or 4 s | Only the earlier notice permits an additional handoff. |
+| 9–10 | A learns while its adapter is stopped, then a separate run also withdraws `ad` | On restart A sends at 6 s. With `ad` unavailable it retains the earlier notice and sends at 8 s. |
+| 11–12 | Withdraw an unused contact, then offer a faster fallback via B | No extra send for an unrelated notice. A bypasses B on recovery. |
+| 13 | Only a route arriving at 12.001 s remains | The predicted arrival equals the first expired tick. No second send. |
+| 14 | A loses all timely paths and restores them at 2 s | The first hop finishes exactly at its 3 s close and reaches B. |
+
+The probe compares every scheduled submission with the original 59
+bytes, checks the 94-byte PPP transmission and matches the arrival
+1.752 ms later at the neighboring adapter. At D it checks the delivered
+source, creation time, sequence and all 16 payload bytes. The
+[route unit test](../../unit/BundleContactRouting_1.test) also excludes
+a path that would return to B through a different first hop.
+
+These cases exercise local plan updates. They do not model dissemination
+of notices, loss detection or an acknowledgement from the destination.

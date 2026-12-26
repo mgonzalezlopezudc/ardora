@@ -501,6 +501,24 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 shore->submit(firstVessel, 17, true);
             return;
         }
+        if (scenario == "downlinkPriority") {
+            if (actionIndex++ == 0) {
+                shore->submitSegment(firstVessel, payload(1, 1));
+                scheduleAt(SimTime(7), action);
+                return;
+            }
+            // One announced transfer, then four queued requests for the same vessel.
+            require(announcements == 1 && counts.empty(), "Expected an initial grant before the first data burst");
+            for (unsigned id = 2; id <= 5; id++) {
+                if (variant && (id == 3 || id == 5))
+                    shore->submitExpeditedDownlink(firstVessel, payload(id, id));
+                else
+                    shore->submitSegment(firstVessel, payload(id, id));
+            }
+            shore->submitExpeditedDownlink(0, {6});
+            ships[0]->submitExpeditedDownlink(controller, {7});
+            return;
+        }
         if (actionIndex++ == 0) {
             if (scenario == "relay") {
                 ships[0]->submitSegment(firstVessel + 1, payload(initialLength, 17));
@@ -587,7 +605,8 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         const bool fresh = retryAfterDenial && retryStart != SIMTIME_ZERO;
         if (scenario == "continuation" && !fresh)
             observeContinuation(tx, messages);
-        const auto downlink = scenario == "downlink" || scenario == "shoreBroadcast" || continuationDownlink();
+        const auto downlink = scenario == "downlink" || scenario == "downlinkPriority" ||
+            scenario == "shoreBroadcast" || continuationDownlink();
         for (const auto& message : messages) {
             if (scenario == "relay") {
                 if (const auto announcement = dynamicPtrCast<const VdeTerResourceRequest>(message)) {
@@ -841,6 +860,26 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     verifyDeliveryAt(shore, 0, firstVessel, initialLength, 17);
                 else
                     require(shore->segments.empty(), "Shore delivered incomplete broadcast");
+            }
+        }
+        else if (scenario == "downlinkPriority") {
+            const auto& outcomes = shore->outcomes;
+            const auto rejected = std::make_pair(VDE_INVALID_DATA, SimTime(7));
+            require(outcomes.size() == 6 && outcomes.at(6) == rejected && results.size() == 1 && results.at(1) == rejected,
+                "Expedited broadcast and ship-originated expedited transfer must fail on submission");
+            const auto order = variant ? std::array<unsigned, 5>{1, 3, 5, 2, 4} : std::array<unsigned, 5>{1, 2, 3, 4, 5};
+            require(announcements == 5 && counts.size() == 5 && feedback.size() == 5 && ships[0]->segments.size() == 5,
+                "Expected one grant, data frame, ACK and delivery for each valid request");
+            auto previous = SimTime(7);
+            for (size_t i = 0; i < order.size(); i++) {
+                const auto id = order[i];
+                const auto& [result, completed] = outcomes.at(id);
+                require(result == VDE_SUCCESS && completed > previous, "Wrong downlink completion order");
+                const auto& segment = ships[0]->segments[i];
+                require(segment->getTransactionSequence() == i && segment->getPayloadArraySize() == id,
+                    "Queue preference changed the active transfer or violated FIFO within a class");
+                verifyDeliveryAt(ships[0], firstVessel, controller, id, id);
+                previous = completed;
             }
         }
         else if (scenario == "downlink") {

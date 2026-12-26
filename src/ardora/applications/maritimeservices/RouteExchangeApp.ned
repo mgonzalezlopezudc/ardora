@@ -9,6 +9,7 @@ import inet.common.SimpleModule;
 // Uses an ARDORA XML envelope and terrestrial VDE service. This does
 // not implement the IEC REST, discovery or security interfaces.
 //
+// Relative input files use the directory where the parameter was assigned.
 simple RouteExchangeApp extends SimpleModule like IApp
 {
     parameters:

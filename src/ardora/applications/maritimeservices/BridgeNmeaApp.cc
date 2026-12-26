@@ -52,6 +52,7 @@ class BridgeNmeaApp : public ApplicationBase, public cListener, public UdpSocket
     int displayed = 0;
     int rejected = 0;
     int ageSamples = 0;
+    int socketErrors = 0;
     simtime_t ageSum;
 
     void clear()
@@ -144,7 +145,7 @@ class BridgeNmeaApp : public ApplicationBase, public cListener, public UdpSocket
         scheduleAfter(par("displayDelay"), packet);
     }
 
-    void socketErrorArrived(UdpSocket *, Indication *indication) override { delete indication; }
+    void socketErrorArrived(UdpSocket *, Indication *indication) override { ++socketErrors; delete indication; }
     void socketClosed(UdpSocket *) override {}
 
     using cListener::finish;
@@ -154,6 +155,7 @@ class BridgeNmeaApp : public ApplicationBase, public cListener, public UdpSocket
         recordScalar("sentencesReceived", received);
         recordScalar("sentencesRejected", rejected);
         recordScalar("sentencesDisplayed", displayed);
+        recordScalar("socketErrors", socketErrors);
         recordScalar("displayAgeSamples", ageSamples);
         if (ageSamples)
             recordScalar("meanDisplayAgeSeconds", ageSum.dbl() / ageSamples);

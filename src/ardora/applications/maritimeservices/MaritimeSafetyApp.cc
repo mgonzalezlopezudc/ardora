@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <map>
 #include <set>
 #include <tuple>
 
@@ -91,7 +90,7 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback
     size_t nextAction = 0;
     std::set<WarningId> seen;
     std::set<WarningId> cancelled;
-    std::map<WarningId, Warning> active;
+    std::set<WarningId> active;
     simtime_t activeSince;
     simtime_t timeActive;
     int submitted = 0;
@@ -146,7 +145,8 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback
                 auto at = SimTime::parse(requiredAttribute(item, "at").c_str());
                 if (at < SIMTIME_ZERO || (!actions.empty() && at < actions.back().at) || (kind != "request" && kind != "send"))
                     throw cRuntimeError("Expected chronological request or send entries");
-                actions.push_back({at, positiveNumber(requiredAttribute(item, "to")), kind == "send" ? requiredAttribute(item, "file") : ""});
+                actions.push_back({at, positiveNumber(requiredAttribute(item, "to")),
+                                   kind == "send" ? segmentPath(par("schedule"), requiredAttribute(item, "file")) : ""});
             }
         }
     }
@@ -189,7 +189,7 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback
         for (size_t i = 0; i < query.size(); ++i)
             if (data.getPayload(i) != query[i])
                 return;
-        submit(data.getSourceId(), par("latestFile").stdstringValue());
+        submit(data.getSourceId(), segmentPath(par("latestFile"), par("latestFile").stdstringValue()));
     }
 
     void segmentReceived(const VdeTerSegmentData& data) override
@@ -219,7 +219,7 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback
         else {
             if (active.empty())
                 activeSince = simTime();
-            active.emplace(warning.id, warning);
+            active.insert(warning.id);
             lastIssue = simTime();
             accepted++;
         }
@@ -246,8 +246,7 @@ class MaritimeSafetyApp : public ApplicationBase, public VdeSocket::Callback
         recordScalar("warningsAccepted", accepted);
         recordScalar("cancellationsAccepted", cancellations);
         recordScalar("warningsActive", active.size());
-        for (const auto& entry : active) {
-            const auto& [agency, series, type, year, number] = entry.first;
+        for (const auto& [agency, series, type, year, number] : active) {
             EV_INFO << "Active S-124 agency=" << agency << " series=" << series << " type=" << type
                     << " year=" << year << " number=" << number << endl;
         }

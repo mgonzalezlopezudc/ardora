@@ -89,8 +89,8 @@ with the same topology. Only its IoT suite loads MIoT.
 
 | Group and basis | Stimulus and comparison | Assessment |
 |---|---|---|
-| L1 · H133–170 · [RFC 5326 §§6.5–6.6](https://www.rfc-editor.org/rfc/rfc5326.html#section-6.5) | Close the contact before or after a report departs. Check 5.95 s versus zero elapsed sender suspension, delivery time and confirmation. Start inside the gap with and without expiry. | Effective for the selected sender timer and initial contact. A blanket pause charged a future interval for a report already travelling. InFlight checks the blocked acknowledgement independently at both ends. The 101 ms allowance includes the simulated 100 ms propagation. |
-| L2 · H133–170 · [RFC 5326 §§6.7–6.8](https://www.rfc-editor.org/rfc/rfc5326.html#section-6.8) | Lose a report. A repeated checkpoint must trigger another report at about 3.1 s, before the receiver's five-second timer. Compare duplicate bytes and one application delivery. Lose just the acknowledgement separately. | Effective. Equal timers formerly hid a missing duplicate response. Complements L1. No partial claims, multi-segment blocks or cancellation exchanges. |
+| L1 · H133–178 · [RFC 5326 §§6.5–6.6](https://www.rfc-editor.org/rfc/rfc5326.html#section-6.5) | Close the contact before or after a report departs. Check 5.95 s versus zero elapsed sender suspension, delivery time and confirmation. Start inside the gap with and without expiry. | Effective for the selected sender timer and initial contact. A blanket pause charged a future interval for a report already travelling. InFlight checks the blocked acknowledgement independently at both ends. The 101 ms allowance includes the simulated 100 ms propagation. |
+| L2 · H133–178 · [RFC 5326 §§6.7–6.8](https://www.rfc-editor.org/rfc/rfc5326.html#section-6.8) | Lose a report. A repeated checkpoint must trigger another report at about 3.1 s, before the receiver's five-second timer. Compare duplicate bytes and one application delivery. Lose just the acknowledgement separately. | Effective. Equal timers formerly hid a missing duplicate response. Complements L1. No partial claims, multi-segment blocks or cancellation exchanges. |
 | U1 · U44–110 · [CARP research model §III](https://ece.northeastern.edu/fac-ece/basagni/papers/BasagniPPS12a.pdf) | Change advertised ranks, then change only the learning weight from 0.25 to 0.75. Compare peer vectors, timeout location, unique deliveries, age and integrated energy. | Effective for the fixed-rank experiment. Equal ranks hid missing normalization, and one weight hid a hard-coded update. No dynamic rank discovery. |
 | U2 · U111–177 · [RFC 7641 §§2 and 3.1](https://www.rfc-editor.org/rfc/rfc7641.html#section-3.1) and [RFC 7252 §5.10.4](https://www.rfc-editor.org/rfc/rfc7252.html#section-5.10.4) | Decline Observe, deliver a normal GET result and check one reading. Refuse an unsupported representation with 4.06 and check no reading. | Effective for fallback and refusal. Partial for Observe freshness. Delayed lower sequence numbers and refresh during loss could fail without disturbing these samples. |
 | U3 · U138–177 and MIoT SenmlCbor_1 · [RFC 8428 §§4.5.1 and 6](https://www.rfc-editor.org/rfc/rfc8428.html#section-4.5.1) | Exercise binary names beginning with a letter, ordered samples, noise and delayed availability. Compare an independent literal pack and invalid encodings in MIoT. | Complementary to U2. A shared encoder and decoder previously accepted leading slashes in resolved names. Effective for the bounded codec. No claim for arbitrary SenML documents. |
@@ -132,6 +132,11 @@ be inferred from these experiments.
 The [seven hosted jobs](https://github.com/mgonzalezlopezudc/ardora/actions/runs/51986858340)
 passed for the baseline commit. The revised workflow passed local
 `actionlint`. Its new service steps still need a hosted run.
+
+The table records the checks at `fb6404cb`. Integration adds one further
+LTP control for a future closure cancelled by early confirmation. The
+bridge checks now also require zero socket errors and launch the
+simulations outside the scenario directory.
 
 The local builds used OMNeT++ 6.5.0 and INET 4.8.0. Counts include expected
 rejections. Each row gives the total per build mode, including reruns of

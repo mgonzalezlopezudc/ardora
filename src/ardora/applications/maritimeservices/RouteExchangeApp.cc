@@ -131,7 +131,7 @@ class RouteExchangeApp : public ApplicationBase, public VdeSocket::Callback
             std::set<uint32_t> ids;
             for (auto item : par("uploads").xmlValue()->getChildrenByTagName("upload")) {
                 auto at = SimTime::parse(requiredAttribute(item, "at").c_str());
-                auto data = readSegment(requiredAttribute(item, "file"));
+                auto data = readSegment(segmentPath(par("uploads"), requiredAttribute(item, "file")));
                 auto id = uploadId(readDocument(getEnvir(), std::string(data.begin(), data.end())));
                 if (at < SIMTIME_ZERO || (!uploads.empty() && at < uploads.back().at) || !ids.insert(id).second)
                     throw cRuntimeError("Expected chronological route uploads with unique identifiers");

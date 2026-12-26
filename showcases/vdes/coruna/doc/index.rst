@@ -229,8 +229,8 @@ the number of warnings the ship has accepted and still considers active.
 
 .. code-block:: bash
 
-   ardora --release -u Qtenv -i images -f harbour.ini -c ConnectedPort -r 0
-   ardora --release -u Qtenv -i images -f harbour.ini -c MissedCancellation -r 0
+   ardora --release -u Qtenv -i images -f harbour.ini -c ConnectedPort -r 0 --result-dir=results/ConnectedPort
+   ardora --release -u Qtenv -i images -f harbour.ini -c MissedCancellation -r 0 --result-dir=results/MissedCancellation
 
 * **At 190 s**, shore submits AIS Message 21 on behalf of the mark.
   Its off-position flag is set. Its timestamp field is 60, which means
@@ -276,6 +276,9 @@ current and water level series. In ``OldWeather``, shore delays each
 water level by two more minutes. Each report exceeds the same 180 s
 age limit when received and the display accepts none.
 
+Use a separate result directory for each run, such as
+``--result-dir=results/HarbourReports`` for the comparison above.
+Reusing a directory overwrites the previous logs.
 Inspect ``received.nmea`` for the ship's received messages and
 ``shore.csv`` for the separate admission, transmission and reception
 times. From the project root, ``python3 tests/maritime/harbour_services.py``

@@ -7,7 +7,7 @@ import inet.common.SimpleModule;
 
 // Experimental IEC 61162-450 bridge profile. A configured recorder makes
 // this endpoint a sender. A listener checks each datagram before display.
-//
+// Only sentences with a simulation creation time contribute to mean display age.
 simple BridgeNmeaApp extends SimpleModule like IApp
 {
     parameters:

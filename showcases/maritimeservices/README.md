@@ -16,7 +16,12 @@ python3 showcases/maritimeservices/check.py --mode release
 ```
 
 The checker prints a fresh directory containing a log and scalar file for
-each run. Use `--mode debug` with the debug libraries. To inspect the ship
+each run. It launches each simulation in that directory. The shore station
+resolves relative warning and route filenames from the configuration
+that assigned the parameter. For example, `issue.gml` beside
+`omnetpp.ini` remains available when the working directory changes.
+
+Use `--mode debug` with the debug libraries. To inspect the ship
 in Qtenv, run the following in the same shell and open `ship.terApp`.
 
 ```bash

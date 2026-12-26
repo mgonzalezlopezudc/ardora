@@ -9,6 +9,7 @@ import inet.common.SimpleModule;
 // A request asks a named shore station for its current file using short data.
 // The warning register survives a change of shore station.
 //
+// Relative input files use the directory where the parameter was assigned.
 simple MaritimeSafetyApp extends SimpleModule like IApp
 {
     parameters:

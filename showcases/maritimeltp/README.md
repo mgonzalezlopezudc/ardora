@@ -45,6 +45,11 @@ holds the report until the next opportunity.
 | Udp and UdpGap | 2.100752 | UDP sent the block once. There is no transport receipt. |
 | Tcp and TcpGap | 2.705240 and 9.705240 | TCPCLv4 had to establish a session. The outage interrupted establishment. |
 
+The checker also runs `Clear` with a planned gap starting at 2.5 s.
+The complete report arrives before that gap. The timer must record
+zero suspended seconds even though its original deadline falls inside
+the planned closure.
+
 The endpoint rejects duplicate delivery or a different payload. Compare
 `ltpConfirmed` separately at each end. At the sender it denotes a complete
 reception claim. At the receiver it denotes the report acknowledgement.

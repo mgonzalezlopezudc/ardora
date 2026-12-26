@@ -4,6 +4,7 @@
 #define __ARDORA_SERVICEXML_H
 
 #include <charconv>
+#include <filesystem>
 #include <fstream>
 
 #include "ardora/linklayer/vdes/ter/VdeTerUnsignedSegment.h"
@@ -42,6 +43,11 @@ inline std::string field(cXMLElement *parent, const char *name)
     if (!text || !*text)
         throw cRuntimeError("Empty field %s", name);
     return text;
+}
+
+inline std::string segmentPath(const cPar& parameter, const std::string& file)
+{
+    return (std::filesystem::path(parameter.getBaseDirectory()) / file).string();
 }
 
 inline std::vector<uint8_t> readSegment(const std::string& file)

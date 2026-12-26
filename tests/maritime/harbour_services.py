@@ -131,6 +131,14 @@ def harbour(folder, mode):
 
 
 def transfer(folder, mode):
+    # The report cancels a timeout that would otherwise span the entire gap.
+    future = folder / "future-gap"
+    future.mkdir()
+    data = simulate(future, mode, "maritimeltp", "Clear", "omnetpp.ini", 15,
+                    "--**.ltp.gapStart=2.5s", "--**.ltp.gapEnd=8s")
+    expected(data, "sensor.app[0].ltp", ltpConfirmed=1, ltpAttempts=1, ltpSuspendedSeconds=0)
+    require(2 < data["sensor.app[0].ltp.ltpConfirmedAt"] < 2.5, "Report did not precede the gap")
+
     for name in ("Clear", "Gap", "ReportLoss", "AckLoss", "Expired", "Udp", "Tcp", "TcpGap", "UdpGap", "UnannouncedGap",
                  "ClosedStart", "InFlight", "ExpireInGap"):
         data = simulate(folder, mode, "maritimeltp", name, "omnetpp.ini", 15)

@@ -24,8 +24,8 @@ def run(directory, mode, config, limit, *options, error=None):
     target = directory / config
     target.mkdir()
     with (target / "run.log").open("w") as log:
-        proc = subprocess.run([LAUNCHER, "--" + mode, "-u", "Cmdenv", "-c", scenario, "-r", "0",
-                               f"--result-dir={target}", *options], cwd=HERE, stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.run([LAUNCHER, "--" + mode, "-u", "Cmdenv", "-f", HERE / "omnetpp.ini", "-c", scenario, "-r", "0",
+                               f"--result-dir={target}", *options], cwd=target, stdout=log, stderr=subprocess.STDOUT)
     output = (target / "run.log").read_text()
     if error:
         require(proc.returncode != 0 and error in output, f"{config} expected {error}")
@@ -107,7 +107,7 @@ def routes(directory, mode):
     # Only the following valid upload 52 warrants an application receipt.
     bad = directory / "bad.xml"
     bad.write_text((HERE / "route1.xml").read_text().replace('href="#end"', 'href="#missing"'))
-    override = f"""--*.shore[0].terApp.uploads=xml("<uploads><upload at='60s' file='{bad}'/><upload at='120s' file='route2.xml'/></uploads>")"""
+    override = f"""--*.shore[0].terApp.uploads=xml("<uploads><upload at='60s' file='{bad}'/><upload at='120s' file='{HERE / "route2.xml"}'/></uploads>")"""
     result = run(directory, mode, "Routes-recovery", 190, override)
     compare(result, "shore[0].terApp", uploadsDelivered=2, uploadsOpened=1, lastOpenedUploadId=52)
     compare(result, "ship.terApp", routesInstalled=1, staleRoutes=0, malformedUploads=1, routeEdition=2,
@@ -141,11 +141,11 @@ sim-time-limit = 5s
 *.adapter.app[0].io.destAddress = "239.192.0.2"
 *.adapter.app[0].io.destPort = 60002
 """)
-    result = run(directory, mode, scenario, 5, "-f", "omnetpp.ini", "-f", str(config))
+    result = run(directory, mode, scenario, 5, "-f", str(config))
     for i in [0, 1]:
         module = f"console[{i}].app[0]"
         compare(result, module, sentencesReceived=1, sentencesDisplayed=expected,
-                sentencesRejected=1 - expected, displayAgeSamples=0)
+                sentencesRejected=1 - expected, displayAgeSamples=0, socketErrors=0)
         require((module, "meanDisplayAgeSeconds") not in result, "Unexpected age for a wire-only datagram")
 
 
@@ -156,7 +156,7 @@ def bridge(directory, mode):
     compare(result, "adapter.app[0]", sentencesSent=count)
     for i in [0, 1]:
         compare(result, f"console[{i}].app[0]", sentencesReceived=count, sentencesRejected=0,
-                sentencesDisplayed=count, displayAgeSamples=count)
+                sentencesDisplayed=count, displayAgeSamples=count, socketErrors=0)
     delay = result["console[0].app[0]", "meanDisplayAgeSeconds"]
     require(0 < delay < 0.001, "Unexpected Ethernet transit time")
     compare(result, "console[1].app[0]", meanDisplayAgeSeconds=delay + 0.5)
